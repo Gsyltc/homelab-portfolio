@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://homelab.local/schemas/laya-shadow.json",
+  "title": "auth_type_preselectionne_shadow",
+  "description": "Artefact de mesure du canal ombre. Jamais un livrable, jamais consommé par le workflow.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["artefact", "livrable", "run_id", "horodatage", "source", "contrat", "decision"],
+  "properties": {
+    "artefact": {"const": "auth_type_preselectionne_shadow"},
+    "livrable": {"const": false},
+    "run_id": {"type": "string", "format": "uuid"},
+    "horodatage": {"type": "string"},
+    "base_url": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["sha256", "caracteres", "tronquee"],
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "caracteres": {"type": "integer", "minimum": 1},
+        "tronquee": {"type": "boolean"}
+      }
+    },
+    "contrat": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"type": "string"},
+        "version": {"type": "integer"}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auth_type", "route", "motif"],
+      "properties": {
+        "auth_type": {"enum": ["oidc", "saml", "ldap", "local", "forwardauth", "humain"]},
+        "route": {"enum": ["auto", "review"]},
+        "motif": {"type": "string"}
+      }
+    },
+    "preuve": {"type": "object"},
+    "erreur": {"type": "string"}
+  }
+}

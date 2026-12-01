@@ -1,0 +1,28 @@
+{
+  "id": "database-preselection",
+  "version": 1,
+  "min_confidence": 0.8,
+  "max_len": 8192,
+  "questions": {
+    "postgres_disponible": {
+      "type": "noul",
+      "instructions": "La documentation annonce-t-elle un support PostgreSQL ?"
+    },
+    "mysql_disponible": {
+      "type": "noul",
+      "instructions": "La documentation annonce-t-elle un support MySQL ?"
+    },
+    "mariadb_disponible": {
+      "type": "noul",
+      "instructions": "La documentation annonce-t-elle un support MariaDB ?"
+    },
+    "mongodb_disponible": {
+      "type": "noul",
+      "instructions": "La documentation annonce-t-elle un support MongoDB ?"
+    },
+    "stockage_embarque": {
+      "type": "noul",
+      "instructions": "La documentation annonce-t-elle un stockage local ou integre des donnees, par exemple SQLite ou des fichiers dans un volume ?"
+    }
+  }
+}

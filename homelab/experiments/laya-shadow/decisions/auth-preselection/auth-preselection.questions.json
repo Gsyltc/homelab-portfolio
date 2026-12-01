@@ -1,0 +1,28 @@
+{
+  "id": "auth-preselection",
+  "version": 5,
+  "min_confidence": 0.8,
+  "max_len": 8192,
+  "questions": {
+    "oidc_disponible": {
+      "type": "noul",
+      "instructions": "Le service supporte-t-il OIDC, SSO ou OAuth ?"
+    },
+    "saml_disponible": {
+      "type": "noul",
+      "instructions": "Le service supporte-t-il SAML ?"
+    },
+    "ldap_disponible": {
+      "type": "noul",
+      "instructions": "Le service supporte-t-il LDAP ?"
+    },
+    "auth_locale_disponible": {
+      "type": "noul",
+      "instructions": "Le service supporte-t-il l'authentification locale ?"
+    },
+    "auth_locale_desactivable": {
+      "type": "noul",
+      "instructions": "Si l'authentification locale est disponible, peut-elle etre desactivee ?"
+    }
+  }
+}
