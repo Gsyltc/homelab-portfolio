@@ -65,7 +65,7 @@ flowchart TD
 
 | Phase | N° | Nom | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- | --- |
-| **Phase 0** | Initialisation | Initialisation | [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`auth-preselection`](stages/initialisation/auth-preselection.md) · [`database-preselection`](stages/initialisation/database-preselection.md) · [`network-preselection`](stages/initialisation/network-preselection.md) | Non (bootstrap déterministe) |
+| **Phase 0** | Initialisation | Initialisation | [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`auth-preselection`](stages/initialisation/auth-preselection.md) · [`auth-preselection-shadow`](stages/initialisation/auth-preselection-shadow.md) *(parallèle, advisory)* · [`database-preselection`](stages/initialisation/database-preselection.md) · [`database-preselection-shadow`](stages/initialisation/database-preselection-shadow.md) *(parallèle, advisory)* · [`network-preselection`](stages/initialisation/network-preselection.md) | Non (bootstrap déterministe) |
 | **Phase 1** | Idéation | Idéation | [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (intention + périmètre) |
 | **Phase 2** | Cadrage | Inception | [`n8n-absolute-rule`](stages/cadrage/n8n-absolute-rule.md) · [`domain-triage`](stages/cadrage/domain-triage.md) · [`intake-framing`](stages/cadrage/intake-framing.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
 | **Phase 3** | Production | Construction | [`autonomy-mode`](stages/production/autonomy-mode.md) · [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
@@ -128,7 +128,9 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
 6. **Pré-sélections obligatoires** (demande de stack Docker / Proxmox)
    - **Deployment-target-preselection** : image Docker + recherche Helper-Scripts
    - **Auth-preselection** : type d'authentification recommandé
+   - **Auth-preselection-shadow** *(parallèle, advisory)* : même extrait de doc, exécution du script ombre (`homelab/scripts/decisions/auth-preselection/preselection_auth.py`, contrat dans `homelab/experiments/laya-shadow/decisions/auth-preselection/`), résultat `livrable: false` en commentaire d'issue séparé préfixé `[CANAL OMBRE — ADVISORY]` ; aucun effet sur `auth_type_preselectionne`, les sensors, les gates ou le message A2A
    - **Database-preselection** : base de données recommandée
+   - **Database-preselection-shadow** *(parallèle, advisory)* : même extrait de doc, script ombre (`homelab/scripts/decisions/database-preselection/preselection_database.py`, contrat dans `homelab/experiments/laya-shadow/decisions/database-preselection/`), résultat `livrable: false` en commentaire préfixé `[CANAL OMBRE D6 — ADVISORY]` ; aucun effet sur `database_service_preselectionne`, les sensors, les gates ou le message A2A
    - **Network-preselection** : réseau Traefik recommandé
 
 7. **Intent-capture**
@@ -151,6 +153,7 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
 - Aucune n'est sautée ni remplacée par « non vérifié »
 - Aucune question à l'humain avant l'étape 9, sauf intention ambiguë (étape 7)
 - Aucune liste de questions improvisée
+- `auth-preselection-shadow` et `database-preselection-shadow` sont strictement parallèles : leurs artefacts ne sont consommés par aucun stage actif et ne remplacent ni RULE-GL-011 ni la règle de `database-preselection`
 
 > **Propagation de `$CORE_HOME`** : le Tech Lead transmet `$CORE_HOME` et `fiches_a_recharger` dans chaque message A2A `delegation` (voir [`protocols/governance-security.md`](protocols/governance-security.md) § « Schéma du message A2A »).
 
@@ -293,6 +296,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 **Règles absolues** :
 - **Règle n8n** : dès que « n8n » apparaît explicitement, délégation immédiate à l'Expert n8n (voir [`stages/cadrage/n8n-absolute-rule.md`](stages/cadrage/n8n-absolute-rule.md)). Une demande ambiguë hors stack passe d'abord par le triage de domaine ([`stages/cadrage/domain-triage.md`](stages/cadrage/domain-triage.md))
 - **Sélection automatique du type d'authentification** (`oidc → forwardauth → local`) préservée ; en cas de doute → humain
+- **Canal ombre Laya** : `auth-preselection-shadow` et `database-preselection-shadow` restent advisory et parallèles ; ils ne modifient ni `auth_type_preselectionne` / `database_service_preselectionne`, ni RULE-GL-011, ni la règle de `database-preselection`, ni les gates. La règle v5 de D5 n'est pas la règle active.
 - **Terraform ne déploie pas** (`terraform init/apply/destroy` interdits)
 - **Aucun secret** (voir ci-dessus)
 - **Pas de `${SNI}`** dans un livrable Terraform
@@ -393,6 +397,7 @@ sequenceDiagram
 - [`protocols/report-format.md`](protocols/report-format.md) — format unique du compte-rendu A2A (YAML en pièce jointe + mention valide), schéma [`protocols/report-format.schema.yaml`](protocols/report-format.schema.yaml)
 - [`protocols/scopes-and-axes.md`](protocols/scopes-and-axes.md) — scopes, axes Depth / vérification, matrice stage × scope
 - [`stages/`](stages/) — fiches de stage des 5 phases
+- [`homelab/experiments/laya-shadow/README.md`](../experiments/laya-shadow/README.md) — contrat et preuves du canal ombre advisory
 - [`homelab/rules/`](../rules/README.md) — mémoire de règles multi-couches
 - [`homelab/sensors/`](../sensors/README.md) — manifestes des verification gates & sensors
 - [`homelab/scopes/`](../scopes/README.md) — source d'identité des 8 scopes Homelab
