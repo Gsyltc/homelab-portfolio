@@ -27,7 +27,7 @@ Les deux décisions doivent pouvoir évoluer séparément : leurs contrats, règ
 
 ## Décision
 
-1. **Séparation des répertoires** : les contrats, schémas et documentation sont organisés en `homelab/experiments/laya-shadow/decisions/<nom-de-la-decision>/` (D5 : `auth-preselection/`, D6 : `database-preselection/`). Les scripts (règle, comparaison, tests) sont dans `homelab/scripts/decisions/<nom-de-la-decision>/`. Le registre des ADR numérotés à la racine `decisions/` reste inchangé dans son format.
+1. **Séparation des répertoires** : les contrats, schémas et documentation sont organisés en `homelab/decisions/<nom-de-la-decision>/` (D5 : `auth-preselection/`, D6 : `database-preselection/`). Les scripts (règle, comparaison, tests) sont dans `homelab/scripts/decisions/<nom-de-la-decision>/`. Le registre des ADR numérotés à la racine `decisions/` reste inchangé dans son format.
 2. **Nouveau stage de Phase 0** `database-preselection-shadow`, enregistré dans `homelab/common/conductor.md`. Il s'exécute **en parallèle** de `database-preselection`, avec les mêmes entrées (`detection_stack_existante_vs_nouvelle`, `lien_documentation_officielle`) et la même dépendance `deployment-target-preselection` — donc sans créer de chaîne sérielle.
 3. **Canal advisory** : il produit `database_type_preselectionne_shadow` avec `livrable: false`, consigné dans un commentaire d'issue séparé préfixé `[CANAL OMBRE D6 — ADVISORY]`, avec le verdict Keep / Modify / Redo. Aucune écriture dans `database_service_preselectionne`, `preselection.json` ou `.a-valider/`.
 4. **Aucun effet de bord** : `sensors: []`, `human_gate: none`, aucun message A2A, aucun gate, aucune modification des fiches actives à l'exécution.
@@ -43,6 +43,6 @@ Les deux décisions doivent pouvoir évoluer séparément : leurs contrats, règ
 ## Références
 
 - [ADR-0055](0055-canal-ombre-laya-preselection-advisory-parallele.md) — canal ombre D5
-- [`homelab/experiments/laya-shadow/README.md`](../homelab/experiments/laya-shadow/README.md) — vue d'ensemble du harnais
-- [`homelab/common/stages/initialisation/database-preselection.md`](../homelab/common/stages/initialisation/database-preselection.md) — règle active D6
+- [`README.md`](../homelab/scripts/decisions/README.md) — vue d'ensemble du harnais
+- [`database-preselection.md`](../homelab/common/stages/initialisation/database-preselection.md) — règle active D6
 - HOM-324 (décisions D1–D7) et HOM-325 (évaluation Laya)

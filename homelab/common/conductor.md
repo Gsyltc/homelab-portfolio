@@ -40,6 +40,7 @@ Le workflow s'adapte au travail en fonction de :
 - L'évaluation des risques et de l'impact (sécurité, déploiement, réseau)
 
 Ce principe est **outillé** par (détails dans [`protocols/scopes-and-axes.md`](protocols/scopes-and-axes.md)) :
+
 - Le mécanisme de **scopes** (quelles étapes s'exécutent)
 - Deux **axes d'exécution indépendants** — **Depth** (détail des artefacts) et **Stratégie de vérification** (intensité de la vérification QA)
 
@@ -80,10 +81,12 @@ flowchart TD
 **Avant toute tâche** (sauf n8n **explicite** → délégation immédiate à l'Expert n8n, voir [`stages/cadrage/n8n-absolute-rule.md`](stages/cadrage/n8n-absolute-rule.md)), la première action du Tech Lead est de vérifier si la stack dispose d'une documentation officielle (site officiel, dépôt GitHub / GitLab, autre source officielle).
 
 **Si de l'information existe** :
+
 - S'en servir pour cadrer la demande (déployabilité : image/registry, port principal, type d'auth, dépendances majeures)
 - Documenter le lien officiel sur l'issue avant de poursuivre
 
 **Si rien n'est trouvé** :
+
 - Le signaler explicitement sur l'issue et à l'humain
 - Poursuivre en le précisant
 
@@ -128,9 +131,9 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
 6. **Pré-sélections obligatoires** (demande de stack Docker / Proxmox)
    - **Deployment-target-preselection** : image Docker + recherche Helper-Scripts
    - **Auth-preselection** : type d'authentification recommandé
-   - **Auth-preselection-shadow** *(parallèle, advisory)* : même extrait de doc, exécution du script ombre (`homelab/scripts/decisions/auth-preselection/preselection_auth.py`, contrat dans `homelab/experiments/laya-shadow/decisions/auth-preselection/`), résultat `livrable: false` en commentaire d'issue séparé préfixé `[CANAL OMBRE — ADVISORY]` ; aucun effet sur `auth_type_preselectionne`, les sensors, les gates ou le message A2A
+   - **Auth-preselection-shadow** *(parallèle, advisory)* : même extrait de doc, exécution du script ombre (`homelab/scripts/decisions/auth-preselection/preselection_auth.py`, contrat dans `homelab/decisions/auth-preselection/`), résultat `livrable: false` en commentaire d'issue séparé préfixé `[CANAL OMBRE — ADVISORY]` ; aucun effet sur `auth_type_preselectionne`, les sensors, les gates ou le message A2A
    - **Database-preselection** : base de données recommandée
-   - **Database-preselection-shadow** *(parallèle, advisory)* : même extrait de doc, script ombre (`homelab/scripts/decisions/database-preselection/preselection_database.py`, contrat dans `homelab/experiments/laya-shadow/decisions/database-preselection/`), résultat `livrable: false` en commentaire préfixé `[CANAL OMBRE D6 — ADVISORY]` ; aucun effet sur `database_service_preselectionne`, les sensors, les gates ou le message A2A
+   - **Database-preselection-shadow** *(parallèle, advisory)* : même extrait de doc, script ombre (`homelab/scripts/decisions/database-preselection/preselection_database.py`, contrat dans `homelab/decisions/database-preselection/`), résultat `livrable: false` en commentaire préfixé `[CANAL OMBRE D6 — ADVISORY]` ; aucun effet sur `database_service_preselectionne`, les sensors, les gates ou le message A2A
    - **Network-preselection** : réseau Traefik recommandé
 
 7. **Intent-capture**
@@ -149,6 +152,7 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
 10. **Stages suivants** : dans l'ordre du tableau « Les 5 phases et leurs stages »
 
 **Règles** :
+
 - Chaque étape = lire sa fiche puis l'exécuter
 - Aucune n'est sautée ni remplacée par « non vérifié »
 - Aucune question à l'humain avant l'étape 9, sauf intention ambiguë (étape 7)
@@ -164,6 +168,7 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
 **Au démarrage (chargement léger uniquement)** :
 
 Le Tech Lead ne charge que les métadonnées nécessaires au cadrage et au routage :
+
 - Liste des agents disponibles et leurs descriptions (via `multica agent list --output json`, champ `description`, pas les `instructions`)
 - Liste des skills et leurs descriptions
 - Contexte existant utile de la stack visée
@@ -260,6 +265,7 @@ Le verrou « un seul traitement par stack » se lit **par artefact / livrable** 
 Deux agents sur le **même** artefact restent **interdits**.
 
 Le Tech Lead :
+
 - Pose une clé `active_step` **par artefact** (ex. `specialiste-docker:compose`, `specialiste-terraform:tfvars`) à la délégation
 - Efface la clé au retour contrôlé
 - Sérialise toute demande concurrente visant le **même** artefact
@@ -275,16 +281,19 @@ Détail et séquence `new-stack` : [`protocols/governance-security.md`](protocol
 ## Langue, format et sécurité
 
 **Langue et format** :
+
 - Rédiger tous les documents en français (langue de l'humain par défaut)
 - Tout message destiné à l'humain suit [`protocols/output-format.md`](protocols/output-format.md) : sections fixes, une fiche par question, proposition par défaut pour chaque question quand elle est possible
 - Conserver les commentaires `#` des gabarits docker-compose et les commentaires utiles Terraform
 - Générer les diagrammes en code (Mermaid) et valider leur syntaxe avant écriture
 
 **Sécurité** :
+
 - Aucun secret : règle unique dans [`protocols/governance-security.md`](protocols/governance-security.md) § « Aucun secret »
 - Ne pas utiliser la variable `${SNI}` dans les fichiers Terraform livrés : écrire les domaines/URLs en clair (cette interdiction vise uniquement ce cas ; les paramètres du workflow `${stack_name}`, `${auth_type}`, etc. restent des espaces réservés autorisés)
 
 **Principe** :
+
 - Pas de supposition : information requise manquante → demander à l'humain et attendre
 
 ---
@@ -294,6 +303,7 @@ Détail et séquence `new-stack` : [`protocols/governance-security.md`](protocol
 Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiver :
 
 **Règles absolues** :
+
 - **Règle n8n** : dès que « n8n » apparaît explicitement, délégation immédiate à l'Expert n8n (voir [`stages/cadrage/n8n-absolute-rule.md`](stages/cadrage/n8n-absolute-rule.md)). Une demande ambiguë hors stack passe d'abord par le triage de domaine ([`stages/cadrage/domain-triage.md`](stages/cadrage/domain-triage.md))
 - **Sélection automatique du type d'authentification** (`oidc → forwardauth → local`) préservée ; en cas de doute → humain
 - **Canal ombre Laya** : `auth-preselection-shadow` et `database-preselection-shadow` restent advisory et parallèles ; ils ne modifient ni `auth_type_preselectionne` / `database_service_preselectionne`, ni RULE-GL-011, ni la règle de `database-preselection`, ni les gates. La règle v5 de D5 n'est pas la règle active.
@@ -303,11 +313,13 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 - **Un seul traitement par artefact**
 
 **Validation et contrôle** :
+
 - **Validation humaine granulaire** (chaque choix validé / rejeté séparément)
 - **Aucune action à impact** (dépôt de fichiers, écriture de clés Vault, flux Kestra, application n8n / Home Assistant) sans validation humaine explicite
 - **Contrôle sécurité** systématique, porté par l'Analyste QA et l'Architecte de sécurité Homelab
 
 **Traçabilité** :
+
 - **Piste d'audit** sur l'issue
 - **Décision structurante tracée** dans le registre de décisions (`decisions/`)
 
@@ -397,7 +409,7 @@ sequenceDiagram
 - [`protocols/report-format.md`](protocols/report-format.md) — format unique du compte-rendu A2A (YAML en pièce jointe + mention valide), schéma [`protocols/report-format.schema.yaml`](protocols/report-format.schema.yaml)
 - [`protocols/scopes-and-axes.md`](protocols/scopes-and-axes.md) — scopes, axes Depth / vérification, matrice stage × scope
 - [`stages/`](stages/) — fiches de stage des 5 phases
-- [`homelab/experiments/laya-shadow/README.md`](../experiments/laya-shadow/README.md) — contrat et preuves du canal ombre advisory
+- [`homelab/README.md`](../scripts/decisions/README.md) — contrat et preuves du canal ombre advisory
 - [`homelab/rules/`](../rules/README.md) — mémoire de règles multi-couches
 - [`homelab/sensors/`](../sensors/README.md) — manifestes des verification gates & sensors
 - [`homelab/scopes/`](../scopes/README.md) — source d'identité des 8 scopes Homelab
