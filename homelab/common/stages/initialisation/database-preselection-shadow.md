@@ -33,12 +33,12 @@ Reprendre l'extrait de la section base de données / stockage déjà lu par `dat
 
 ### Step 2 — Exécution du canal ombre
 
-Depuis `$CORE_HOME`, exécuter le script advisory avec son contrat (script : [`homelab/scripts/decisions/database-preselection/`](../../../../homelab/scripts/decisions/database-preselection/), contrat : [`homelab/experiments/laya-shadow/decisions/database-preselection/`](../../../experiments/laya-shadow/decisions/database-preselection/README.md)) :
+Depuis `$CORE_HOME`, exécuter le script advisory avec son contrat (script : [`homelab/scripts/decisions/database-preselection/`](../../../../homelab/scripts/decisions/database-preselection/), contrat : [`homelab/decisions/database-preselection/`](../../../decisions/database-preselection/README.md)) :
 
 ```bash
 python3 "$CORE_HOME/homelab/scripts/decisions/database-preselection/preselection_database.py" \
   --doc <extrait-stockage.txt> \
-  --contract "$CORE_HOME/homelab/experiments/laya-shadow/decisions/database-preselection/database-preselection.questions.json" \
+  --contract "$CORE_HOME/homelab/decisions/database-preselection/database-preselection.questions.json" \
   --out <fichier-temporaire-advisory.json>
 ```
 

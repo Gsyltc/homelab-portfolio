@@ -17,14 +17,14 @@ humain explicite, jamais un taux d'accord seul.
 ## Décisions — un répertoire par décision
 
 Chaque décision garde son contrat, son schéma et sa documentation sous
-`homelab/experiments/laya-shadow/decisions/<nom-de-la-decision>/`. Les scripts
+`homelab/decisions/<nom-de-la-decision>/`. Les scripts
 (règle, comparaison, tests) sont dans `homelab/scripts/decisions/<nom-de-la-decision>/`
 pour pouvoir évoluer sans affecter les autres :
 
 | Décision | Répertoire | Artefact ombre | Stage parallèle |
-|---|---|---|---|
-| D5 — authentification | [`decisions/auth-preselection/`](decisions/auth-preselection/README.md) | `auth_type_preselectionne_shadow` | [`auth-preselection-shadow`](../../common/stages/initialisation/auth-preselection-shadow.md) |
-| D6 — base de données | [`decisions/database-preselection/`](decisions/database-preselection/README.md) | `database_type_preselectionne_shadow` | [`database-preselection-shadow`](../../common/stages/initialisation/database-preselection-shadow.md) |
+| --- | --- | --- | --- |
+| D5 — authentification | [`decisions/auth-preselection/`](../../decisions/auth-preselection/README.md) | `auth_type_preselectionne_shadow` | [`auth-preselection-shadow`](../../common/stages/initialisation/auth-preselection-shadow.md) |
+| D6 — base de données | [`decisions/database-preselection/`](../../decisions/database-preselection/README.md) | `database_type_preselectionne_shadow` | [`database-preselection-shadow`](../../common/stages/initialisation/database-preselection-shadow.md) |
 
 Les deux stages sont enregistrés dans le
 [`conductor`](../../common/conductor.md) et cadrés par
@@ -80,7 +80,7 @@ une valeur par défaut (sauf règle explicite du contrat D5).
 ## Verdicts de comparaison
 
 | Verdict | Signification |
-|---|---|
+| --- | --- |
 | `accord` | mêmes types, humain a validé (Keep) |
 | `vrai_positif` | l'ombre a trouvé la valeur retenue après correction |
 | `accord_sur_reference_erronee` | les deux canaux ont manqué la correction |

@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-CONTRACT = HERE / "../../../../homelab/experiments/laya-shadow/decisions/database-preselection/database-preselection.questions.json"
+CONTRACT = HERE / "../../../../homelab/decisions/database-preselection/database-preselection.questions.json"
 MAX_STATE_CHARS = 50_000  # limite serveur Laya (state)
 TIMEOUT_SECONDS = 120  # chargement à froid d'un checkpoint possible
 YES_THRESHOLD = 0.5

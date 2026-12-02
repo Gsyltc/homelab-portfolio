@@ -30,7 +30,7 @@ Il s'agit de mesurer cette règle dans le workflow réel sans toucher au chemin 
 1. **Nouveau stage de Phase 0** `auth-preselection-shadow`, enregistré dans `homelab/common/conductor.md`. Il s'exécute **en parallèle** de `auth-preselection`, avec les mêmes entrées (`detection_stack_existante_vs_nouvelle`, `lien_documentation_officielle`) et la même dépendance `deployment-target-preselection` — donc sans créer de chaîne sérielle.
 2. **Canal advisory** : il produit `auth_type_preselectionne_shadow` avec `livrable: false`, consigné dans un commentaire d'issue séparé préfixé `[CANAL OMBRE — ADVISORY]`, avec le verdict de comparaison Keep / Modify / Redo. Aucune écriture dans `auth_type_preselectionne`, `preselection.json` ou `.a-valider/`.
 3. **Aucun effet de bord** : `sensors: []`, `human_gate: none`, aucun message A2A, aucun sensor, aucun gate, aucune modification des fiches actives à l'exécution. Le défaut est `humain` / `review` si Laya est indisponible ou s'abstient sur la question décisive.
-4. **Implémentation additive** : contrats, schémas et documentation sous `homelab/experiments/laya-shadow/` ; scripts sous `homelab/scripts/decisions/` ; aucun fichier existant du workflow n'est réécrit, seules des mentions d'enregistrement sont ajoutées au conducteur.
+4. **Implémentation additive** : contrats, schémas et documentation sous `homelab/` ; scripts sous `homelab/scripts/decisions/` ; aucun fichier existant du workflow n'est réécrit, seules des mentions d'enregistrement sont ajoutées au conducteur.
 5. **Promotion exclue** : la règle v5 n'est pas adoptée. La réintroduire exigerait un nouvel ADR, les actions de l'ADR-0024 pour SAML/LDAP, un contrôle sécurité et un gate humain dédié.
 
 ## Conséquences

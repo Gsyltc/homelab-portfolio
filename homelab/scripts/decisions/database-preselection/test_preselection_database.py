@@ -41,7 +41,7 @@ class DecideTests(unittest.TestCase):
             "mongodb_disponible",
             "stockage_embarque",
         ))
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/database-preselection/database-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/database-preselection/database-preselection.questions.json").read_text())
         self.assertEqual(tuple(contract["questions"]), shadow.QUESTION_ORDER)
 
     def test_postgres_prioritaire(self):
@@ -108,13 +108,13 @@ class DecideTests(unittest.TestCase):
             shadow.decide(all_answers(postgres_disponible=1.2))
 
     def test_contract_drift_echec_ferme(self):
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/database-preselection/database-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/database-preselection/database-preselection.questions.json").read_text())
         contract["questions"].pop("mongodb_disponible")
         with self.assertRaises(shadow.ShadowError):
             shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
 
     def test_contract_order_drift_echec_ferme(self):
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/database-preselection/database-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/database-preselection/database-preselection.questions.json").read_text())
         contract["questions"] = dict(reversed(list(contract["questions"].items())))
         with self.assertRaises(shadow.ShadowError):
             shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
@@ -138,7 +138,7 @@ class CallLayaTests(unittest.TestCase):
             captured["body"] = json.loads(request.data.decode("utf-8"))
             return FakeResponse(json.dumps({"answers": all_answers()}).encode())
 
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/database-preselection/database-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/database-preselection/database-preselection.questions.json").read_text())
         with mock.patch.object(shadow.urllib.request, "urlopen", fake_urlopen), \
              mock.patch.dict(os.environ, {}, clear=True):
             shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
@@ -153,7 +153,7 @@ class CallLayaTests(unittest.TestCase):
         self.assertFalse(any(k.lower() == "authorization" for k in captured["headers"]))
 
     def test_serveur_indisponible_fail_closed(self):
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/database-preselection/database-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/database-preselection/database-preselection.questions.json").read_text())
         with mock.patch.object(shadow.urllib.request, "urlopen",
                                side_effect=urllib.error.URLError("refused")):
             result = shadow.build_result("doc", contract, "http://127.0.0.1:8000")

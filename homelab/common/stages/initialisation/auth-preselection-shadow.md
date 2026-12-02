@@ -33,12 +33,12 @@ Reprendre l'extrait de la section authentification déjà lu par `auth-preselect
 
 ### Step 2 — Exécution du canal ombre
 
-Depuis `$CORE_HOME`, exécuter le script advisory avec son contrat (script : [`homelab/scripts/decisions/auth-preselection/`](../../../../homelab/scripts/decisions/auth-preselection/), contrat : [`homelab/experiments/laya-shadow/decisions/auth-preselection/`](../../../experiments/laya-shadow/decisions/auth-preselection/README.md)) :
+Depuis `$CORE_HOME`, exécuter le script advisory avec son contrat (script : [`homelab/scripts/decisions/auth-preselection/`](../../../../homelab/scripts/decisions/auth-preselection/), contrat : [`homelab/decisions/auth-preselection/`](../../../decisions/auth-preselection/README.md)) :
 
 ```bash
 python3 "$CORE_HOME/homelab/scripts/decisions/auth-preselection/preselection_auth.py" \
   --doc <extrait-authentification.txt> \
-  --contract "$CORE_HOME/homelab/experiments/laya-shadow/decisions/auth-preselection/auth-preselection.questions.json" \
+  --contract "$CORE_HOME/homelab/decisions/auth-preselection/auth-preselection.questions.json" \
   --out <fichier-temporaire-advisory.json>
 ```
 

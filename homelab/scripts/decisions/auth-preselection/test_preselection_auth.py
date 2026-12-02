@@ -42,7 +42,7 @@ class DecideTests(unittest.TestCase):
             "auth_locale_disponible",
             "auth_locale_desactivable",
         ))
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/auth-preselection/auth-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
         self.assertEqual(tuple(contract["questions"]), shadow.QUESTION_ORDER)
 
     def test_oidc_prioritaire_sur_tous_les_autres(self):
@@ -137,13 +137,13 @@ class DecideTests(unittest.TestCase):
             shadow.decide(data)
 
     def test_contract_drift_echec_ferme(self):
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/auth-preselection/auth-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
         contract["questions"].pop("ldap_disponible")
         with self.assertRaises(shadow.ShadowError):
             shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
 
     def test_contract_order_drift_echec_ferme(self):
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/auth-preselection/auth-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
         contract["questions"] = dict(reversed(list(contract["questions"].items())))
         with self.assertRaises(shadow.ShadowError):
             shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
@@ -168,7 +168,7 @@ class CallLayaTests(unittest.TestCase):
             captured["timeout"] = timeout
             return FakeResponse(json.dumps({"answers": all_answers()}).encode())
 
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/auth-preselection/auth-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
         with mock.patch.object(shadow.urllib.request, "urlopen", fake_urlopen), \
              mock.patch.dict(os.environ, {}, clear=True):
             shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
@@ -198,7 +198,7 @@ class CallLayaTests(unittest.TestCase):
             captured["headers"] = dict(request.header_items())
             return FakeResponse(json.dumps({"answers": all_answers()}).encode())
 
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/auth-preselection/auth-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
         try:
             with mock.patch.object(shadow.urllib.request, "urlopen", fake_urlopen), \
                  mock.patch.dict(os.environ, {"LAYA_API_KEY_FILE": str(secret)}, clear=True):
@@ -209,7 +209,7 @@ class CallLayaTests(unittest.TestCase):
         self.assertEqual(captured["headers"]["Authorization"], "Bearer cle-de-test")
 
     def test_serveur_indisponible_fail_closed(self):
-        contract = json.loads((HERE / "../../../../homelab/experiments/laya-shadow/decisions/auth-preselection/auth-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
         with mock.patch.object(shadow.urllib.request, "urlopen",
                                side_effect=urllib.error.URLError("refused")):
             result = shadow.build_result("doc", contract, "http://127.0.0.1:8000")
