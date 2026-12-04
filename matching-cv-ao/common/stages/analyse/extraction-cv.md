@@ -25,9 +25,9 @@ outputs: "Profils CV YAML + fiches Markdown du jour + verdict d'éligibilité (s
 ## Objectif
 Extraire les CV fournis en **pièces jointes de l'issue**, produire les livrables versionnés dans `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/`, puis **supprimer la copie de travail** (originaux non conservés). La date reportée est **toujours celle du jour**.
 
-> **Extraction conditionnée à la fourniture d'un CV.** Seuls les collaborateurs avec une pièce jointe PDF/DOCX sont ré-extraits. Sans pièce jointe, le matching réutilise la **dernière version extraite** (cache) ; son âge est contrôlé contre `SEUIL_PEREMPTION_ANALYSE` (12 mois par défaut) — au-delà ⇒ `a_verifier` (axe `fraicheur_cv`) + mention humaine, jamais de scoring silencieux.
+> **Extraction conditionnée à la fourniture d'un CV.** Seuls les collaborateurs avec une pièce jointe PDF/DOCX sont ré-extraits. Sans pièce jointe, le matching réutilise la **dernière version extraite** (cache) ; son âge est contrôlé contre `SEUIL_PEREMPTION_ANALYSE` (12 mois par défaut) — au-delà ⇒ `a_verifier` (axe `fraicheur_cv`) + signalement au Coordinateur (gate), jamais de scoring silencieux.
 
-> **Champs OBLIGATOIRES pour chaque profil** : `nom`, `type_collaborateur`, `remuneration`, `disponibilite` (`date_disponibilite` + `taux_utilisation`), `localisation.ville`, `etudes[]`, `certifications[]`, `mifi`. Donnée non déterminable ⇒ `null`/`[]` + mention humaine ; **jamais** omettre ni inventer. Ces champs sont contrôlés au Step 3 et par les sensors.
+> **Champs OBLIGATOIRES pour chaque profil** : `nom`, `type_collaborateur`, `remuneration`, `disponibilite` (`date_disponibilite` + `taux_utilisation`), `localisation.ville`, `etudes[]`, `certifications[]`, `mifi`. Donnée non déterminable ⇒ `null`/`[]` + signalement au Coordinateur (gate) ; **jamais** omettre ni inventer. Ces champs sont contrôlés au Step 3 et par les sensors.
 
 ## Steps
 ### Step 1 — Déléguer au Gestionnaire CV · Coordinateur Matching
@@ -41,14 +41,14 @@ Appliquer la délégation de [stage-protocol](../../protocols/stage-protocol.md)
 - **`type_collaborateur`** ∈ `alithya | recrutement | offre_conditionnelle | pigiste | non_disponible` (qualifie la disponibilité). Transitions **strictes**, seul l'état courant est porté : `recrutement → offre_conditionnelle | pigiste | alithya`, `offre_conditionnelle → alithya`, tout état `→ non_disponible` ; aucune autre (pas de retour arrière, pas de `pigiste → alithya`). Transition hors graphe ⇒ signaler, ne pas appliquer. `pigiste` ⇒ `taux_utilisation = 0` (100 % disponible).
 - **Rémunération** (`remuneration` : `taux_horaire_cad` pour un pigiste, `salaire_annuel_cad` pour alithya/offre conditionnelle), **disponibilité** (`date_disponibilite`, `taux_utilisation`), **localisation** (`ville` requise, `region`/`pays` si dispo).
 - **Études** `etudes[]` et **certifications** `certifications[]` **distinctes** (`nom`, `organisme`, `annee_obtention`, `date_expiration`, `reference`).
-- **MIFI** (`equivalence_requise` ∈ `non_requise | oui | non | a_verifier`, `niveau_equivalent_qc`, `reference_mifi`, `etude_concernee`). Études étrangères sans MIFI ⇒ `a_verifier` + mention humaine.
-- **Ne rien inventer** : donnée manquante ⇒ `null` / `[]` + mention humaine (type, ville, MIFI, rémunération, projet non tranchés).
+- **MIFI** (`equivalence_requise` ∈ `non_requise | oui | non | a_verifier`, `niveau_equivalent_qc`, `reference_mifi`, `etude_concernee`). Études étrangères sans MIFI ⇒ `a_verifier` + signalement au Coordinateur (gate).
+- **Ne rien inventer** : donnée manquante ⇒ `null` / `[]` + signalement au Coordinateur (gate) (type, ville, MIFI, rémunération, projet non tranchés).
 - **Versionner** : archiver les versions antérieures Markdown **et** YAML dans `cv/archives/`, écrire le couple du jour `<YYYY-mm-dd>-<nom>.{md,yaml}` à la racine, renseigner `analyse_yaml` et `source_cv` (`provenance: issue-attachment`, `conserve: false`). Journaliser les pièces jointes traitées **avant** suppression. Schéma complet : compétence `cv-analyse`.
 
 ### Step 2 — Filtrer l'éligibilité · Gestionnaire CV
 Appliquer le filtre **avant** le scoring, au regard de `ao-profils-recherches` :
 - **Axes** : `etudes` (strict, éliminatoire), `mifi` (si nécessaire), `experiences`, `localisation` (strict si `sur_site`/`hybride`), `certifications` (strict si `obligatoire`), `disponibilite` (strict si `non_disponible`), + `coherence` / `fraicheur_cv`.
-- **Localisation** : `mode ∈ {sur_site, hybride}` et distance > `rayon_km` (70 par défaut) ⇒ `exclu`. Ville manquante ⇒ `a_verifier` + mention humaine. `teletravail`/`non_precise` ⇒ critère non applicable.
+- **Localisation** : `mode ∈ {sur_site, hybride}` et distance > `rayon_km` (70 par défaut) ⇒ `exclu`. Ville manquante ⇒ `a_verifier` + signalement au Coordinateur (gate). `teletravail`/`non_precise` ⇒ critère non applicable.
 - **Études** : niveau requis non atteint après équivalence MIFI tranchée et compensation prévue par l'AO ⇒ `exclu`. MIFI non tranché ⇒ `a_verifier`. Les certifications ne comptent pas pour le niveau d'études.
 - **Certifications** : `obligatoire` non détenue ou expirée ⇒ `exclu` (correspondance `nom`/`organisme`, variantes tolérées). Détention non tranchée ⇒ `a_verifier`. `souhaitee`/`nice-to-have` n'exclut jamais.
 - **Disponibilité** : `non_disponible` ⇒ `exclu`. Autres types n'excluent pas ; type non tranché ⇒ `a_verifier`.

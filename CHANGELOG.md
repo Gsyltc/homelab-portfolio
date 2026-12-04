@@ -9,6 +9,16 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **Formes de commentaire A2A explicitées — `matching-cv-ao`** (réf. EXPE-160).
+  Le tableau des formes de commentaire distingue désormais l'émetteur et le destinataire (délégation, retour
+  A2A, gate humaine) et couvre explicitement le **stage délégué à gate légère** : le spécialiste **déclare** la
+  gate (`gate_humaine`) et rend la main ; le Coordinateur **seul** la présente, après réception et contrôle.
+  Chaque cas porte un exemple conforme et ses contre-exemples (mission en prose, retour qui reformule le YAML,
+  gate postée par un spécialiste, gate sans mention humaine active). La **mention humaine active** est rendue
+  obligatoire à la clôture de toute gate. L'interdiction pour un spécialiste d'écrire à l'humain est propagée
+  aux fiches `parse-ao` / `extraction-cv`, aux sensors concernés et au scope `format-cv`. Modifs :
+  `common/protocols/governance-security.md`, `common/stages/analyse/{parse-ao,extraction-cv}.md`,
+  `sensors/{README,gates,localisation,equivalence-mifi}.md`, `scopes/format-cv.md`, `README.md`.
 - **Procédure de lancement des sensors explicitée — `matching-cv-ao`** (réf. EXPE-159).
   Les sensors restent **déclaratifs** (aucun script), mais « comment les lancer » est désormais décrit sans
   ambiguïté : qui (agent qui écrit / Coordinateur au gate), quand (après production, avant gate humaine), lecture

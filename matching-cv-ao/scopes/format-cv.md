@@ -18,7 +18,7 @@ Seuls trois stages s'exécutent sous ce scope :
 
 - **[`chargement-cv`](../common/stages/initialisation/chargement-cv.md)** (Initialisation) — repérage / inventaire des CV sources à traiter (pièces jointes de l'issue) et des analyses existantes.
 - **[`extraction-cv`](../common/stages/analyse/extraction-cv.md)** (Analyse) — récupération des CV sources depuis les **pièces jointes de l'issue**, extraction des informations
-  structurées (dont l'**équivalence MIFI** — objet `mifi` à 4 états, avec mention humaine pour tout `a_verifier`), production de la **fiche d'analyse Markdown versionnée** à la racine de `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/` (anciennes
+  structurées (dont l'**équivalence MIFI** — objet `mifi` à 4 états, avec signalement au Coordinateur pour tout `a_verifier`), production de la **fiche d'analyse Markdown versionnée** à la racine de `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/` (anciennes
   fiches déplacées dans `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/archives/`) et du **YAML d'analyse versionné**, puis **suppression de la copie de
   travail téléchargée** — le tout daté du **jour**.
 - **[`mise-a-jour-cv`](../common/stages/cloture/mise-a-jour-cv.md)** (Clôture) — mise à jour des CV et **production du CV livrable au format DOCX (par défaut) à partir des gabarits fournis** (CV long / CV court / format client spécifique, dans `${ROOT_DIRECTORY}/gabarits/cv/` — jamais inventés) — **Markdown possible sur demande explicite de l'humain** —, dans la même arborescence stricte enracinée sur `${ROOT_DIRECTORY}`.

@@ -36,7 +36,7 @@ Appliquer la délégation de [stage-protocol](../../protocols/stage-protocol.md)
 - **Détecter le mode de travail** (`localisation_travail.mode` ∈ `teletravail|sur_site|hybride|non_precise`) et, pour `sur_site`/`hybride`, la ville/adresse du site + `rayon_km` (défaut 70).
 - **Détecter les certifications requises** (`certifications_requises[]` : `nom`, `organisme`, `criticite` ∈ `obligatoire|souhaitee|nice-to-have`, `reference_ao`). `obligatoire` = critère éliminatoire en aval.
 - **Évaluer l'expertise de firme** (`expertise_firme`) : `exigee`, `criteres_attendus`, `couverture` appuyée sur `clients/*.yaml`, `verdict` ∈ `conforme|minimums_non_atteints|indeterminable`, `gate_humaine` ∈ `aucune|legere`. Non bloquant ; `verdict ≠ conforme` ⇒ `gate_humaine: legere` + `detail_gate`.
-- **Ne rien inventer** : donnée absente ⇒ `null` / `non_precise` / `[]` ; caractère exigé ambigu d'une certification ⇒ `souhaitee` + mention humaine.
+- **Ne rien inventer** : donnée absente ⇒ `null` / `non_precise` / `[]` ; caractère exigé ambigu d'une certification ⇒ `souhaitee` + signalement au Coordinateur (gate).
 - Schéma détaillé : compétence `rfp-analyse`.
 
 ### Step 2 — Contrôler le livrable · Analyste RFP

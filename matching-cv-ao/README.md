@@ -102,7 +102,7 @@ Transitions **strictes** (seul l'état courant est porté) : `recrutement → of
 
 ## Équivalence MIFI & conformité études
 
-Chaque profil porte un objet `mifi` à **4 états** (`non_requise`, `oui`, `non`, `a_verifier` ; non tranché ⇒ mention humaine). Pour un **AO gouvernemental**, le niveau d'études est un **critère éliminatoire** (filtre amont + double check aval du Matcher). Détail : `cv-analyse` (MIFI, filtre) et `matching-scoring` (double check).
+Chaque profil porte un objet `mifi` à **4 états** (`non_requise`, `oui`, `non`, `a_verifier` ; non tranché ⇒ signalement au Coordinateur, repris à la gate). Pour un **AO gouvernemental**, le niveau d'études est un **critère éliminatoire** (filtre amont + double check aval du Matcher). Détail : `cv-analyse` (MIFI, filtre) et `matching-scoring` (double check).
 
 ## Localisation & certifications
 
