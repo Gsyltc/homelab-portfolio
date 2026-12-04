@@ -23,23 +23,22 @@ outputs: "Classement final avec recommandations"
 # Classement des profils
 
 ## Objectif
-Produire le classement final des profils et préparer la présentation pour validation humaine granulaire.
+Produire le classement final et préparer la présentation pour la validation granulaire.
 
 ## Steps
-### Step 1 — Agrégation et tri
-Agrégérer les résultats de matching, trier par score décroissant, grouper par recommandation (recommandé / possible / déconseillé). Produire **deux sections d'écartement distinctes**, définies une seule fois dans le protocole `governance-security` (§ Catégories décisionnelles — non-retenus & exclus) :
+### Step 1 — Agréger et trier · Coordinateur Matching
+Agréger les résultats, trier par score décroissant, grouper par recommandation (recommandé / possible / déconseillé). Produire **deux sections d'écartement distinctes** ([governance-security](../../protocols/governance-security.md) § Catégories décisionnelles) :
+- **« Exclus — non-conformité études »** : `exclu` pour niveau d'études non conforme (AO gouvernemental), avec `motif_exclusion`.
+- **« Non retenus — éligibilité »** : `exclu` / `a_verifier` du filtre amont (**jamais scorés**), avec leurs `raisons[] {axe, detail}`.
 
-- **« Exclus — non-conformité études (Matcher) »** — profils `exclu` pour non-conformité du niveau d'études (AO gouvernemental) **sortis du classement principal**, avec pour chacun le `motif_exclusion` (niveau requis vs niveau du collaborateur, équivalence MIFI, compensation appliquée le cas échéant).
-- **« Non retenus (Gestionnaire CV) »** — non-retenus du filtre d'éligibilité amont (`cv-eligibilite`, **jamais scorés**), en deux sous-listes `exclu` / `a_verifier`, chacune avec ses **raisons par axe** (`{axe, detail}`) ; ne rien inventer.
+### Step 2 — Structurer l'artefact · Coordinateur Matching
+Pour chaque profil, renseigner dans le YAML `classement-final` : nom, `type_collaborateur` (pour la colonne « Type »), `remuneration`, score total, détail par critère, recommandation, justification, et — pour un AO gouvernemental — `conformite_etudes.conforme` + `motif_exclusion` si `non`. **Pas de Markdown ici** : la restitution humaine détaillée se fait à [`presentation-resultats`](../validation/presentation-resultats.md).
 
-### Step 2 — Préparation de la présentation
-Pour chaque profil, structurer dans l'artefact **YAML joint** `classement-final` : nom, **`type_collaborateur`** (repris tel quel — `alithya | recrutement | offre_conditionnelle | pigiste | non_disponible` — pour alimenter la **colonne « Type »** de la présentation : pigiste / interne / offre conditionnelle), **`remuneration`** (reprise telle quelle : taux horaire $CAD/h pour un pigiste, salaire annuel $CAD/an pour alithya/offre conditionnelle), score total, détail par critère, recommandation, justification, et — pour un AO gouvernemental — le **statut de conformité des études** (`conformite_etudes.conforme`) et, si `conforme = "non"`, le **motif d'exclusion**. **Pas de Markdown ici** : le classement est un artefact A2A ; sa **restitution lisible et détaillée à l'humain** intervient à la gate du stage `presentation-resultats` (présentation profil par profil détaillée).
-
-### Step 3 — Confirmation de résumé (piste d'audit)
-Joindre l'artefact `classement-final` (YAML) à l'issue via `multica attachment` et poster un commentaire **minimal** le référençant. Ce stage est `inline` (pas de délégation, pas de mention A2A) ; la confirmation avant validation granulaire est portée par la gate humaine du stage suivant, **sans récap Markdown ici**.
+### Step 3 — Tracer le classement · Coordinateur Matching
+Joindre `classement-final` et poster un commentaire minimal le référençant. Stage `inline`, sans délégation ni gate.
 
 ## Sensors
-Outputs: `classement-final` → transmis directement à la Phase 3 (`presentation-resultats`), sans gate humaine à cette frontière.
+Outputs: `classement-final` → Phase 3 ([`presentation-resultats`](../validation/presentation-resultats.md)), sans gate humaine à cette frontière.
 Imports: none.
 
 ## Learn

@@ -1,6 +1,6 @@
 # Sensor `expertise-firme` — traçabilité de l'expertise de firme vis-à-vis de l'AO
 
-Manifeste déclaratif du sensor qui contrôle l'objet **`expertise_firme`** produit par le stage `parse-ao` (Analyste RFP) lorsqu'un AO exige une **expérience/expertise de firme**, au regard du **référentiel des contextes clients** `${ROOT_DIRECTORY}/clients/*.yaml`. **Advisory et non bloquant** : produit un rapport et déclenche, le cas échéant, une **gate humaine légère** ; il ne bloque jamais le workflow ni le gate humain.
+Manifeste déclaratif du sensor qui contrôle l'objet **`expertise_firme`** produit par le stage [`parse-ao`](../common/stages/analyse/parse-ao.md) (Analyste RFP) lorsqu'un AO exige une **expérience/expertise de firme**, au regard du **référentiel des contextes clients** `${ROOT_DIRECTORY}/clients/*.yaml`. **Advisory et non bloquant** : produit un rapport et déclenche, le cas échéant, une **gate humaine légère** ; il ne bloque jamais le workflow ni le gate humain.
 
 ## Objet
 

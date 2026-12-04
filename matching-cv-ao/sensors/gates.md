@@ -2,6 +2,8 @@
 
 Manifeste déclaratif des **verification gates** du workflow Matching AO ↔ CV. **Advisory** : produit un rapport, ne bloque jamais le gate humain.
 
+**Exécution** : procédure unique de lancement (qui, quand, comment consigner) dans [sensors/README](README.md#lancer-un-sensor--procédure-unique).
+
 À chaque **frontière de phase**, en amont de la validation humaine, contrôles déterministes :
 
 1. **`artefacts-presents`** — les artefacts requis en sortie de phase existent.
@@ -58,7 +60,7 @@ boundaries:
 
 ## Rapport de gate (piste d'audit — artefact YAML joint)
 
-Le « Rapport de vérification » est un **artefact YAML joint à l'issue** (type `rapport-verification` du **message A2A** — schéma défini une seule fois dans `governance-security`, **non redéfini ici**, format YAML compact — [ADR-0033](../../decisions/0033-format-yaml-compact-message-a2a.md)), posté avant la validation humaine. Il porte les **verdicts structurés** par check : `ok` (✅ conforme) · `ecart` (⚠️ écart) · `indisponible` (⛔). Structure des verdicts (dans le champ `resultat`/`verdicts` du message A2A) :
+Le « Rapport de vérification » est un **artefact YAML joint à l'issue** (type `rapport-verification` du **message A2A** — schéma défini une seule fois dans [governance-security](../common/protocols/governance-security.md), **non redéfini ici**, format YAML compact — [ADR-0033](../../decisions/0033-format-yaml-compact-message-a2a.md)), posté avant la validation humaine. Il porte les **verdicts structurés** par check : `ok` (✅ conforme) · `ecart` (⚠️ écart) · `indisponible` (⛔). Structure des verdicts (dans le champ `resultat`/`verdicts` du message A2A) :
 
 ```yaml
 type: rapport-verification
@@ -73,6 +75,6 @@ verdicts:
   - {check: expertise-firme, statut: ok | ecart | indisponible, detail: "conforme / non exigée | minimums non atteints ou indéterminable (gate humaine légère, non bloquante) (frontière Analyse → Matching ; détail : matching-cv-ao/sensors/expertise-firme.md)"}
 ```
 
-> **Validité YAML** : en notation *flow* (`{...}`), toute valeur `detail` contenant `:` suivi d'un espace, une virgule, `${...}`, `{` ou `}` est **mise entre guillemets** (règle définie dans `governance-security`). Les `detail` vides sont **omis**.
+> **Validité YAML** : en notation *flow* (`{...}`), toute valeur `detail` contenant `:` suivi d'un espace, une virgule, `${...}`, `{` ou `}` est **mise entre guillemets** (règle définie dans [governance-security](../common/protocols/governance-security.md)). Les `detail` vides sont **omis**.
 
 Seuls les checks pertinents à la frontière considérée sont inclus (voir la carte `boundaries` ci-dessus — à la frontière **Analyse → Matching**, les checks `disponibilite-complete`, `equivalence-mifi`, `localisation-complete`, `expertise-firme` s'ajoutent). La source du rapport (`matching-cv-ao/sensors/gates.md`) est rappelée dans le champ `de`/`reference_audit` du message A2A.

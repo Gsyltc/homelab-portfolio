@@ -9,6 +9,31 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **Procédure de lancement des sensors explicitée — `matching-cv-ao`** (réf. EXPE-159).
+  Les sensors restent **déclaratifs** (aucun script), mais « comment les lancer » est désormais décrit sans
+  ambiguïté : qui (agent qui écrit / Coordinateur au gate), quand (après production, avant gate humaine), lecture
+  du manifeste, chargement strict, verdicts `ok` / `ecart` / `indisponible`, consignation dans le
+  `rapport-verification` YAML joint, puis suite à donner. Lien depuis `stage-protocol` (temps 4/5),
+  `stage-definition` et `gates.md`. Modifs : `sensors/README.md`, `sensors/gates.md`,
+  `common/protocols/stage-protocol.md`, `common/protocols/stage-definition.md`.
+- **Ordre retour A2A → gate humaine corrigé dans `parse-ao` et `extraction-cv` — `matching-cv-ao`** (réf. EXPE-159).
+  Le spécialiste termine par son retour A2A (YAML joint + mention active du Coordinateur, sans prose) ; la gate
+  humaine légère est présentée par le Coordinateur Matching **après réception**, plus aucun Step exécuté par le
+  spécialiste ne la lui confie. Modifs : `common/stages/analyse/parse-ao.md`, `common/stages/analyse/extraction-cv.md`
+  (cohérence `stage-protocol` temps 2/3 et `governance-security`).
+- **Clarté, concision et agnosticité plateforme de `matching-cv-ao`** (réf. EXPE-159).
+  Chaque Step nomme désormais **un acteur unique** (`### Step N — Action · Acteur`) ; la prose est condensée sans
+  perte ; les garde-fous sont **consolidés dans `governance-security`** (acteurs, communication, 10 invariants,
+  boucle bornée, catégories décisionnelles, notes de génération, entrées non fiables). Nouveau protocole
+  **`plateforme.md`** : primitives neutres, puis section **Multica** finale (mentions, `multica attachment`,
+  `trigger_outcomes`, statuts) applicable **uniquement** si le workflow tourne sur Multica. Tous les autres
+  fichiers deviennent agnostiques et s'y réfèrent. Les **rôles** sont définis une seule fois dans
+  `governance-security` (doublon retiré de `conductor`) et les renvois internes (protocols, stages, sensors,
+  scopes) sont des **liens Markdown**. Les **règles mandatory** sont réaffirmées et rendues explicites : *lazy
+  loading* (charger léger, différer), communication A2A (YAML joint + mention active) et humain (Markdown
+  détaillé aux gates), avec une **checklist mandatory** dans `governance-security` et un rappel dans chaque
+  protocole/stage. Modifs : `common/conductor.md`, `common/protocols/*`, `common/stages/**`, `scopes/**`,
+  `sensors/**`, `README.md`.
 - **Candidats-règles en fin de workflow, séparés de la validation du livrable.** Plus de remontée aux gates : les
   candidats sont consignés au fil du workflow et présentés une seule fois, dans un message distinct, au Step 2 de
   `closure` (une décision par règle, défaut proposé, notification courte). Modifs : `conductor`, `closure`, `homelab/rules/README.md`,

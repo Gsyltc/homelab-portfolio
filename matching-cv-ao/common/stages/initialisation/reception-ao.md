@@ -23,21 +23,21 @@ outputs: "Confirmation de réception + chemin du PDF"
 # Réception de l'AO
 
 ## Objectif
-Vérifier la présence et l'accessibilité du PDF d'appel d'offres fourni par l'humain.
+Vérifier la présence de l'AO et l'enregistrer à l'emplacement de travail.
 
 ## Steps
-### Step 1 — Vérification de l'AO
-Vérifier que l'AO est disponible : PDF, DOCX ou contenu de l'issue. Si absent, demander à l'humain de le fournir.
+### Step 1 — Vérifier l'AO · Coordinateur Matching
+Contrôler que l'AO est disponible (PDF, DOCX ou contenu de l'issue). Absent ⇒ demander à l'humain de le fournir et s'arrêter.
 
-### Step 2 — Création de la structure de répertoire
-Créer le répertoire de destination : `${ROOT_DIRECTORY}/ao/<client>/<titre-ao>/`. Copier l'AO dans ce répertoire.
+### Step 2 — Créer la structure · Coordinateur Matching
+Créer `${ROOT_DIRECTORY}/ao/<client>/<titre-ao>/` et y copier l'AO.
 
-### Step 3 — Documenter la réception (piste d'audit)
-Tracer la réception sur l'issue comme **artefact YAML joint** `ao-pdf-received` (`multica attachment`), portant : nom du fichier PDF reçu, chemin de stockage, date de réception. Stage `inline` sans gate humaine → **pas de récap Markdown**, pas de mention A2A ; le commentaire se limite à référencer l'artefact joint (trace d'audit).
+### Step 3 — Tracer la réception · Coordinateur Matching
+Joindre l'artefact `ao-pdf-received` (nom du fichier, chemin, date) et poster un commentaire minimal qui le référence. Stage `inline` sans gate : pas de récap Markdown.
 
 ## Sensors
 Outputs: `ao-pdf-received` → Phase Initialisation (gate: none).
 Imports: none.
 
 ## Learn
-Aucune boucle d'apprentissage pour un bootstrap déterministe. Journaliser les informations sur l'issue.
+Bootstrap déterministe : journaliser la réception sur l'issue.

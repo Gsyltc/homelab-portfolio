@@ -17,42 +17,42 @@ requires_stage: [presentation-resultats]
 sensors: []
 scopes: [standard, complex, express]
 inputs: "Profils validés"
-outputs: "Livrable final (artefact YAML joint `livraison-finale`) + présentation finale Markdown DÉTAILLÉE à l'humain"
+outputs: "Livrable final YAML + présentation finale Markdown détaillée"
 ---
 
 # Livraison
 
 ## Objectif
-Produire et livrer le résumé final du matching à l'humain. **Gate `explicit`** : le livrable structuré est un **artefact YAML joint** `livraison-finale` (source machine / piste d'audit), mais la **présentation finale à l'humain reste TRÈS DÉTAILLÉE en Markdown** — l'humain lit un rapport complet et lisible, jamais du JSON brut ni un simple pointeur vers le fichier.
 
-> **Présentation finale = détaillée (exigence humaine, non négociable).** La réduction de prose du workflow vaut pour les **échanges A2A** (agent↔agent, portés par YAML joint) ; elle **ne s'applique pas** à la présentation finale à l'humain. Le récap de livraison doit **reprendre en clair** l'ensemble du contenu du livrable (résumé AO, profils retenus avec scores et justification détaillée, non-retenus et exclusions avec motifs, grille, recommandations), pas seulement l'action « valider ».
+Produire et livrer le résumé final du matching. Le livrable structuré est un **YAML joint** (source/audit) ; la **présentation finale à l'humain reste très détaillée** en Markdown — jamais du JSON brut ni un simple pointeur.
 
 ## Steps
-### Step 1 — Production du livrable final (YAML joint)
-Produire l'artefact **YAML joint** `livraison-finale` (via `multica attachment`) contenant :
-- Résumé de l'AO analysée
-- Liste des profils retenus avec scores et justification
-- **Section obligatoire « collaborateurs non retenus » (filtre d'éligibilité Gestionnaire CV)** : **chaque collaborateur écarté en amont du matching** (issu de `cv-eligibilite`) en distinguant les deux sous-états `exclu` / `a_verifier`, chacun avec ses **raisons par axe** (`{axe, detail}`). Catégories, sous-états et axes définis une seule fois dans le protocole `governance-security` (§ Catégories décisionnelles — non-retenus & exclus). **Obligatoire**, même si aucun collaborateur n'est concerné (indiquer alors « aucun »).
-- **Pour un AO gouvernemental : bloc « exclus — non-conformité études »** listant les collaborateurs **exclus pour non-conformité du niveau d'études** (`recommandation = "exclu"`), avec le **motif d'exclusion**. **Obligatoire** et **distinct** de la section « collaborateurs non retenus » ci-dessus (voir `governance-security`, même section).
-- Grille remplie (si disponible)
-- Recommandations
 
-### Step 2 — Présentation finale DÉTAILLÉE + validation explicite
-Présenter à l'humain une **présentation finale Markdown détaillée et lisible** reprenant l'intégralité du contenu du livrable (le YAML joint `livraison-finale` reste la source/piste d'audit) :
-- **Résumé de l'AO analysée** (client, objet, exigences clés, profils recherchés).
-- **Profils retenus** — pour **chaque** profil : nom, **score total**, **détail par critère** (les critères et leur pondération immuable sont définis dans la compétence `matching-scoring`), **recommandation** et **justification**.
-- **Collaborateurs non retenus** (filtre d'éligibilité Gestionnaire CV) — sous-états `exclu` / `a_verifier` avec **raisons par axe** (`{axe, detail}`).
-- **Pour un AO gouvernemental** : bloc **« exclus — non-conformité études »** avec le **motif d'exclusion** par collaborateur.
-- **Grille remplie** (si disponible) et **recommandations**.
+### Step 1 — Produire le livrable · Coordinateur Matching
 
-Terminer par la **demande de validation explicite** (mention de l'humain + « valider la livraison »). Le détail ci-dessus est présenté **en clair dans le commentaire**, pas seulement pointé. Sur approbation, marquer la livraison comme terminée.
+Joindre `livraison-finale` contenant :
 
-### Step 3 — Notification
-Si demandé, envoyer une notification ntfy à l'humain.
+- Résumé des profils recherchés ;
+- Date de début de mandat (si disponible) ;
+- Pour chaque profils :
+  - candidats retenus avec scores et justification ;
+  - **section obligatoire « collaborateurs non retenus »** : chaque écarté en amont, sous-états `exclu` / `a_verifier` avec `raisons[] {axe, detail}` (même si « aucun ») ;
+- **AO gouvernemental** : bloc distinct « exclus — non-conformité études » avec `motif_exclusion` ;
+- grille remplie (si disponible) et recommandations.
+
+### Step 2 — Présenter et valider · Coordinateur Matching + Humain
+
+Présenter à l'humain une **restitution Markdown détaillée** reprenant l'intégralité du livrable : résumé des profils recherchés, profil par profil (nom, score, détail par critère, recommandation, justification), non-retenus et raisons, exclus études, grille et recommandations. Le YAML reste la source ; la présentation en reprend le contenu en clair. Terminer par la **demande de validation explicite** (mention humaine + « valider la livraison »). Sur approbation, marquer la livraison terminée.
+
+### Step 3 — Notifier (optionnel) · Coordinateur Matching
+
+Si demandé, envoyer une notification à l'humain (compétence `ntfy-notifications`).
 
 ## Sensors
+
 Outputs: `livraison-finale` → Phase Clôture (gate: explicit).
 Imports: none.
 
 ## Learn
-Documenter sur l'issue la livraison finale et les validations.
+
+Documenter la livraison finale et les validations.

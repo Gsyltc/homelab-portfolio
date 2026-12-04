@@ -4,7 +4,7 @@ Manifeste déclaratif du sensor qui contrôle la présence **obligatoire** de l'
 
 ## Objet
 
-Chaque collaborateur du YAML `cv-profils` (produit par le stage `extraction-cv`, Gestionnaire CV) **doit** porter une disponibilité complète, structurée en objet, ainsi qu'un **type de collaborateur** :
+Chaque collaborateur du YAML `cv-profils` (produit par le stage [`extraction-cv`](../common/stages/analyse/extraction-cv.md), Gestionnaire CV) **doit** porter une disponibilité complète, structurée en objet, ainsi qu'un **type de collaborateur** :
 
 - `type_collaborateur` — statut du collaborateur qui **qualifie sa disponibilité**, l'une des **5 valeurs** (`enum`) : `alithya` (interne, disponible selon `disponibilite`) · `recrutement` (candidat en cours de recrutement, disponible conditionnellement à l'embauche) · `offre_conditionnelle` (disponible seulement si l'AO est remporté) · `pigiste` (travailleur autonome / freelance, **toujours disponible à 100 % ⇒ `taux_utilisation` = `0`**) · `non_disponible` (ne peut pas être positionné — **écarté du matching**). Ce champ suit une **machine à états à transitions STRICTES** (seul l'**état courant** est porté, **aucun historique**) : transitions autorisées `recrutement → offre_conditionnelle`, `recrutement → pigiste`, `recrutement → alithya`, `offre_conditionnelle → alithya`, et depuis tout état `→ non_disponible` (se retire / ne pige plus / démission) ; **toute autre transition est interdite** et **signalée** à l'humain (voir § Frontière, règle `transition-stricte`) ;
 - `disponibilite.date_disponibilite` — date ISO `AAAA-MM-JJ` à partir de laquelle le collaborateur est disponible ;

@@ -1,34 +1,31 @@
-# Protocole — revue (reviewer)
+# Protocole — revue
 
-Deux natures de revue coexistent dans le workflow, adaptées au domaine matching AO ↔ CV.
+Deux natures de revue, adaptées au domaine matching AO ↔ CV.
 
-## 1. Revue de cohérence (Reviewer de cohérence)
+## 1. Revue de cohérence
 
 Portée : cohérence **exigences AO ↔ profils extraits**, absence de conflits entre critères, complétude / structure / format des livrables YAML.
 
-- **Portée par une fonction « review-only » distincte** : le **Reviewer de cohérence** (si existant dans le workspace), sollicité par mention A2A **par le coordinateur** à réception d'un livrable d'un agent spécialiste.
-- Vérifie : correspondance exigences ↔ profils, absence de critère non tracé, absence de profil orphelin, respect des conventions (format JSON, **communication agent↔agent par fichier YAML joint** — commentaire minimal = mention active + nom de fichier —, présentation agent↔humain **Markdown détaillée aux gates** ; voir `governance-security` « Règle A2A »).
-- Verdict : demande de correction à l'agent responsable (via le coordinateur), ou passage à l'étape suivante (validation humaine).
-- **Classe** `review_class: advisory`. La revue de cohérence **ne remplace jamais** la validation humaine.
+- **Reviewer de cohérence** (si la fonction existe dans le workspace), sollicité par le coordinateur à réception d'un livrable.
+- Vérifie : correspondance exigences ↔ profils, absence de critère non tracé, absence de profil orphelin, respect des conventions (YAML joint pour l'A2A + commentaire minimal ; Markdown détaillé aux gates humaines — voir [governance-security](governance-security.md) § Communication).
+- Verdict : demande de correction à l'agent responsable (via le coordinateur), ou passage à la validation humaine.
+- `review_class: advisory` — **ne remplace jamais** la validation humaine.
 
 ## 2. Pas de revue de sécurité
 
-Contrairement aux workflows `core/` et `homelab/`, le workflow Matching AO ↔ CV ne produit ni architecture ni infrastructure. **La revue de sécurité n'est pas applicable** par défaut.
+Le workflow ne produit ni architecture ni infrastructure. La revue de sécurité **n'est pas applicable** par défaut. Exception : domaine sensible (santé, finance, données personnelles) → revue sollicitée sur décision de l'humain.
 
-Exception : si l'AO concerne un domaine sensible (santé, finance, données personnelles), le coordinateur peut solliciter une revue de sécurité sur décision de l'humain.
-
-## Articulation des revues et du gate humain
+## Articulation avec la gate humaine
 
 ```mermaid
 flowchart LR
-    L[Livrable produit] --> RC[Revue coherence - optionnelle]
+    L[Livrable] --> RC[Revue cohérence - optionnelle]
     RC --> VH[Validation humaine granulaire]
-    VH -.->|Redo / Modify| L
+    VH -.->|Modify / Redo| L
 ```
 
-- La revue de cohérence **prépare** le gate humain ; elle ne le remplace pas.
-- La **validation humaine granulaire** reste l'unique gate décisionnel contraignant (invariant).
+La revue **prépare** la gate humaine ; elle ne la remplace pas. La **validation humaine granulaire** reste l'unique gate décisionnel contraignant.
 
 ## Fin de revue
 
-L'agent de revue notifie en retour l'assigneur / le demandeur par mention sur l'issue, avec un résumé clair des conclusions et recommandations. Une revue n'est jamais close sans cette notification.
+L'agent de revue notifie l'assigneur/demandeur avec un résumé clair des conclusions. Une revue n'est jamais close sans cette notification.
