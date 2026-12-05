@@ -83,12 +83,19 @@ ils ne s'exécutent jamais conjointement sur une même issue ou un même livrabl
 Ces invariants s'appliquent à chaque workflow **pris séparément** ; ils ne créent aucun
 lien entre eux.
 
-- **Coordination par l'issue** : chaque étape, décision et délégation est tracée en
-  commentaire ; la piste d'audit vit sur l'issue Multica, jamais dans un fichier séparé.
-- **Délégation A2A par mention valide** `[@Label](mention://agent/<uuid>)` avec mission
-  claire (objectif, périmètre, critères d'acceptation). **Ne jamais deviner un UUID** :
-  le résoudre via `multica agent list --output json`. Vérifier `trigger_outcomes` après
-  chaque mention.
+- **Coordination par l'issue** : la piste d'audit vit sur l'issue Multica, jamais dans un
+  fichier séparé. Elle est portée par les **artefacts joints** (YAML de mission / retour /
+  rapport) et par le **commentaire minimal qui les référence** (mention active + nom du
+  fichier), **pas par un récit d'étape**. L'**entrée brute** des demandes et arbitrages
+  humains est consignée sans être résumée ; l'historique n'est jamais écrasé.
+- **Délégation A2A par mention valide** `[@Label](mention://agent/<uuid>)` : la **mission
+  claire** (objectif, périmètre, critères d'acceptation) vit dans le **YAML de mission
+  joint**, jamais en prose dans le commentaire — celui-ci se limite à la mention active + le
+  nom du fichier. Le **retour** suit la même forme : YAML joint + **mention active de
+  l'assigneur en dernière action**, c'est ce lien qui déclenche la reprise. Formes exactes :
+  `message A2A` du `governance-security` de la fiche de workflow applicable.
+  **Ne jamais deviner un UUID** : le résoudre via `multica agent list --output json`.
+  Vérifier `trigger_outcomes` après chaque mention.
 - **Le coordinateur coordonne, les spécialistes produisent** — le coordinateur ne produit
   pas les livrables (hors vérification / domaines sans agent dédié).
 - **Validation humaine granulaire** : chaque choix est validé / rejeté séparément ; rien

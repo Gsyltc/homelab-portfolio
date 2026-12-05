@@ -17,8 +17,8 @@ Aucune n'est optionnelle ; source unique et détail : [governance-security](comm
 
 - **Lazy loading** — charger au démarrage uniquement le léger (métadonnées CV, résumé AO, liste des agents) ; différer les contenus complets (CV, AO, grille) au stage qui en a besoin. Un chargement complet prématuré est une non-conformité.
 - **Communication agent ↔ agent** — YAML joint + commentaire minimal (mention active + nom du fichier) ; la mission et le livrable ne transitent **jamais** en prose.
-- **Communication agent ↔ humain** — restitution Markdown **détaillée** aux gates ; jamais l'enveloppe brute ni un simple pointeur.
-- **Validation humaine granulaire**, **piste d'audit** sur l'issue, **ne jamais inventer**. Un doute ⇒ halt-and-ask.
+- **Communication agent ↔ humain** — gate Markdown **focalisée sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint), présentée par le **seul Coordinateur** et close par une **mention humaine active** ; jamais l'enveloppe brute, jamais un simple pointeur, jamais la recopie intégrale du YAML.
+- **Validation humaine granulaire**, **piste d'audit** sur l'issue (artefacts joints + commentaire minimal de référence, sans récit d'étape), **ne jamais inventer**. Un doute ⇒ halt-and-ask.
 
 ## Structure
 
@@ -121,8 +121,9 @@ Référentiel partagé : **un fichier par client** dans `${ROOT_DIRECTORY}/clien
 ## Communication
 
 Définie une seule fois dans [governance-security](common/protocols/governance-security.md) :
-- **Agent ↔ Agent** : **YAML joint** (message A2A, format compact) + commentaire minimal (mention active + nom du fichier). Mission et livrable jamais en prose.
-- **Agent ↔ Humain** : **Markdown détaillé aux gates** — restitution complète (profils, scores, critères, justifications, exclusions).
+- **Agent ↔ Agent** : **YAML joint** (message A2A, format compact) + commentaire minimal (mention active + nom du fichier). La mission (objectif, périmètre, critères d'acceptation) et le livrable vivent **dans le YAML**, jamais en prose dans le fil.
+- **Retour** : YAML `retour` joint + **mention active de l'assigneur en dernière action** ; c'est ce lien qui déclenche la reprise (une réponse en clair ne déclenche rien).
+- **Agent ↔ Humain** : **gate focalisée sur la décision** — décision en tête, faits-clés bornés, options Keep / Modify / Redo, renvoi au YAML joint pour le détail ; close par une **mention humaine active** obligatoire. Jamais de recopie/reformulation intégrale du YAML, jamais un simple pointeur.
 
 Les mécanismes concrets (syntaxe de mention, pièces jointes, statuts, vérification du déclenchement) sont dans [plateforme](common/protocols/plateforme.md).
 
@@ -149,6 +150,6 @@ Les mécanismes concrets (syntaxe de mention, pièces jointes, statuts, vérific
 5. Valider les profils un par un (Keep / Modify / Redo).
 6. Valider la livraison finale.
 
-## Multica — uniquement si la plateforme d'exécution est Multica
+## Plateforme d'exécution
 
-Si le workflow tourne sur **Multica**, utiliser les mécanismes de [plateforme](common/protocols/plateforme.md) (§ Multica) : mentions `mention://agent/<uuid>` / `mention://member/<uuid>`, `multica agent list --output json` pour résoudre un UUID, `multica attachment` pour les pièces jointes, `trigger_outcomes` après chaque mention, `multica issue status` pour le statut. **Sur toute autre plateforme, ces commandes ne s'appliquent pas** : fournir un équivalent des primitives neutres.
+Le workflow décrit des **primitives neutres** — mention active, artefact joint, piste d'audit, gate humaine, statut — valables sur toute plateforme d'agents collaboratifs. Les mécanismes concrets (syntaxe des liens de mention, pièces jointes, statuts, vérification du déclenchement) sont définis **une seule fois** dans [plateforme](common/protocols/plateforme.md), dont la section finale ne s'applique que si la plateforme d'exécution est Multica. Sur toute autre plateforme, fournir un équivalent des primitives neutres. Aucune commande ni syntaxe de lien n'est codée en dur dans ce README.
