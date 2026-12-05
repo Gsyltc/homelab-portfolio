@@ -46,13 +46,13 @@ Avant le retour, vérifier que le YAML contient : `ao` (dont `client_gouvernemen
 Appliquer le retour de [stage-protocol](../../protocols/stage-protocol.md) (temps 3) : joindre le YAML `retour` + `resume-ao.yaml`, commentaire minimal clos par la **mention active du Coordinateur Matching**. **Aucune gate humaine** : le spécialiste ne la présente pas.
 
 ### Step 4 — Gate humaine légère · Coordinateur Matching (après réception)
-Une fois le retour reçu, contrôler le livrable puis présenter à l'humain un **récap Markdown détaillé** (le YAML reste la source/audit) :
-- politique d'équivalence (`equivalence_diplomes`) ou son absence ;
-- mode de travail + ville/adresse + rayon (70 km par défaut) ;
-- certifications requises, en distinguant `obligatoire` (éliminatoire) de `souhaitee`/`nice-to-have` ;
-- `expertise_firme` (verdict + couverture).
+Une fois le retour reçu, contrôler le livrable puis présenter à l'humain une **gate focalisée sur la décision** (pas de recopie/reformulation intégrale du YAML ; le YAML joint reste la source/audit) :
+- **Décision en tête** : valider l'analyse AO (et, si `verdict ≠ conforme`, confirmer « poursuivre / compléter `clients/` »).
+- **Faits-clés bornés** : politique d'équivalence (`equivalence_diplomes`) ou son absence ; mode de travail + ville/adresse + rayon (70 km par défaut) ; certifications requises en distinguant `obligatoire` (éliminatoire) / `souhaitee` / `nice-to-have` ; `expertise_firme` (verdict + couverture).
+- **Options** : Keep / Modify / Redo (et, si `verdict ≠ conforme`, choix explicite poursuivre ou compléter `clients/`).
+- **Renvoi** au `resume-ao.yaml` joint pour le détail complet.
 
-Si `verdict ≠ conforme`, **signaler + demander une confirmation légère** (poursuivre ou compléter `clients/`), sans arrêt automatique. Demander la validation (Keep / Modify / Redo).
+Clore par la **mention humaine active** (obligatoire) puis vérifier le déclenchement et les `trigger_outcomes` ; s'il n'a pas eu lieu ⇒ **halt-and-ask**. Sans arrêt automatique sur `verdict ≠ conforme` (signalement + confirmation légère).
 
 ## Sensors
 Outputs: `ao-exigences`, `ao-profils-recherches`, `ao-expertise-firme` → Phase Analyse (gate: light). `ao-expertise-firme` déclenche une gate légère si les minimums ne sont pas atteints.

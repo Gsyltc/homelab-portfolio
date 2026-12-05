@@ -23,12 +23,12 @@ flowchart LR
 | **3. Production** | agent lead (+ supports) | Produire les artefacts `produces`, dans la langue de l'humain, et tracer l'avancement sur l'issue. |
 | **4. Sensors** | agent qui écrit | **Lancer chaque sensor déclaré** en appliquant son manifeste — procédure unique : [sensors/README](../../sensors/README.md#lancer-un-sensor--procédure-unique). Verdict par règle (`ok` / `ecart` / `indisponible`) consigné. **Advisory** : n'autorise aucun raccourci. |
 | **5. Gate de phase** | Coordinateur | **Lancer les verification gates** ([gates.md](../../sensors/gates.md)) et joindre le **rapport de vérification** YAML *avant* la gate humaine. Un écart est signalé, jamais bloquant. |
-| **6. Validation humaine** | Coordinateur + Humain | Selon `human_gate` : `none`, `light`, `granular`, `explicit`. Boucle **Keep / Modify / Redo bornée** (voir [governance-security](governance-security.md)). |
+| **6. Validation humaine** | Coordinateur + Humain | Selon `human_gate` : `none`, `light`, `granular`, `explicit`. Gate **focalisée sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint) ; **jamais** de recopie/reformulation intégrale du YAML. Clôture par **mention humaine active** + vérification du déclenchement et des `trigger_outcomes`. Boucle **Keep / Modify / Redo bornée** (voir [governance-security](governance-security.md)). |
 
 ## Règles de passage entre agents
 
 - **Mission (Coordinateur → lead)** : type `delegation` du `message A2A` ([governance-security](governance-security.md)). Objectif, périmètre et critères d'acceptation vivent **dans le YAML joint**, jamais en prose dans le fil.
-- **Livrable** : agent ↔ agent = **YAML joint** ; agent ↔ humain = **Markdown détaillé aux gates**. L'humain ne lit jamais l'enveloppe brute.
+- **Livrable** : agent ↔ agent = **YAML joint** ; agent ↔ humain = **Markdown focalisé sur la décision** (faits-clés, options, renvoi au YAML) — **jamais** de recopie/reformulation intégrale du YAML, jamais l'enveloppe brute.
 - **Retour (lead → assigneur), obligatoire et dernière action** : joindre le YAML `retour` (résultat + artefacts), puis poster la **mention active de l'assigneur** + le nom du YAML. C'est ce lien qui déclenche le run de reprise.
 - **Identité** : UUID/identifiant **résolu à chaque fois**, jamais copié d'une consigne ni codé en dur. Jamais d'auto-mention.
 - **`for_each`** : le cycle 3→6 s'exécute une fois par instance de l'artefact nommé.

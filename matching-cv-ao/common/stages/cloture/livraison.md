@@ -42,7 +42,13 @@ Joindre `livraison-finale` contenant :
 
 ### Step 2 — Présenter et valider · Coordinateur Matching + Humain
 
-Présenter à l'humain une **restitution Markdown détaillée** reprenant l'intégralité du livrable : résumé des profils recherchés, profil par profil (nom, score, détail par critère, recommandation, justification), non-retenus et raisons, exclus études, grille et recommandations. Le YAML reste la source ; la présentation en reprend le contenu en clair. Terminer par la **demande de validation explicite** (mention humaine + « valider la livraison »). Sur approbation, marquer la livraison terminée.
+Présenter à l'humain une **gate focalisée sur la décision** (pas de recopie/reformulation intégrale du YAML ; le YAML `livraison-finale` joint reste la source/audit) :
+- **Décision en tête** : valider la livraison finale (oui / corrections demandées).
+- **Faits-clés bornés** : résumé des profils recherchés ; par profil retenu nom + score + recommandation + justification courte ; non-retenus (`exclu` / `a_verifier`) avec raisons par axe ; exclus études (AO gouvernemental) avec motif ; grille/recommandations — points saillants uniquement.
+- **Options** : Valider / Modify / Redo.
+- **Renvoi** au `livraison-finale.yaml` joint pour le détail complet.
+
+Clore par la **mention humaine active** (obligatoire) avec la demande de validation explicite, puis vérifier le déclenchement et les `trigger_outcomes` ; s'il n'a pas eu lieu ⇒ **halt-and-ask**. Sur approbation, marquer la livraison terminée.
 
 ### Step 3 — Notifier (optionnel) · Coordinateur Matching
 

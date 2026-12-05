@@ -18,7 +18,7 @@ Deux vecteurs, **jamais interchangeables**. Détail et source unique : [governan
 
 - **Agent ↔ Agent** : **YAML joint** (message A2A) + commentaire minimal = **mention active + nom du fichier**. La mission et le livrable vivent dans le YAML, **jamais en prose** dans le fil.
 - **Retour** : YAML `retour` + **mention active de l'assigneur**, en **dernière action** ; c'est ce lien qui déclenche la reprise (une réponse en clair ne déclenche rien).
-- **Agent ↔ Humain** : **Markdown détaillé aux gates** — l'humain ne lit **jamais** l'enveloppe brute ni un simple pointeur.
+- **Agent ↔ Humain** : gate **focalisée sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint) — **jamais** de recopie/reformulation intégrale du YAML, jamais un simple pointeur. Mention humaine **active obligatoire** à la clôture ; déclenchement et `trigger_outcomes` **vérifiés**.
 - **Identité** : jamais d'UUID deviné ; **aucune auto-mention** active ; déclenchement **vérifié** après le post.
 - **Un échange hors de ces deux vecteurs est non conforme** ⇒ corriger ou **halt-and-ask**.
 
@@ -79,7 +79,9 @@ Avant toute exécution, le coordinateur charge **le minimum**, puis **diffère**
 
 ## OBLIGATOIRE — Boucle aux gates : Keep / Modify / Redo
 
-À chaque gate granulaire, le coordinateur présente **chaque profil séparément** et demande, par élément :
+À chaque gate (légère ou granulaire), le coordinateur présente une gate **focalisée sur la décision** : décision en tête, faits-clés bornés, renvoi au YAML joint pour le détail complet — **sans recopier ni reformuler intégralement le YAML**. Il la clôt par la **mention humaine active** puis vérifie le déclenchement et les `trigger_outcomes`.
+
+À chaque gate granulaire, il présente **chaque profil séparément** et demande, par élément :
 
 - **✅ Keep** — validé, on avance.
 - **💬 Modify** — l'humain reformule ; ajuster et re-présenter **cet élément uniquement**.
