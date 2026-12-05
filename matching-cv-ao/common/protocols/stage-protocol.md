@@ -29,18 +29,35 @@ flowchart LR
 
 - **Mission (Coordinateur → lead)** : type `delegation` du `message A2A` ([governance-security](governance-security.md)). Objectif, périmètre et critères d'acceptation vivent **dans le YAML joint**, jamais en prose dans le fil.
 - **Livrable** : agent ↔ agent = **YAML joint** ; agent ↔ humain = **Markdown focalisé sur la décision** (faits-clés, options, renvoi au YAML) — **jamais** de recopie/reformulation intégrale du YAML, jamais l'enveloppe brute.
-- **Retour (lead → assigneur), obligatoire et dernière action** : joindre le YAML `retour` (résultat + artefacts), puis poster la **mention active de l'assigneur** + le nom du YAML. C'est ce lien qui déclenche le run de reprise.
+- **Retour (lead → assigneur), obligatoire et dernière action** : joindre le YAML `retour` (résultat + artefacts), puis poster la **mention active de l'assigneur** + le nom du YAML. C'est ce lien qui déclenche le run de reprise. À la réception, le Coordinateur applique le **contrôle de forme** avant toute reprise (voir § Contrôle de réception).
 - **Identité** : UUID/identifiant **résolu à chaque fois**, jamais copié d'une consigne ni codé en dur. Jamais d'auto-mention.
 - **`for_each`** : le cycle 3→6 s'exécute une fois par instance de l'artefact nommé.
 
-## Checklist de sortie — `mode: subagent`
+## Contrôle de réception — retour A2A (Coordinateur)
 
-Un stage délégué n'est **terminé** que si les quatre cases sont cochées, dans cet ordre :
+À la réception d'un retour de délégation, **avant** de reprendre le travail ou de présenter la gate, le Coordinateur vérifie la **forme du commentaire** (pas le fond du livrable, qui relève des artefacts / sensors / gates) :
+
+1. ☑ **Forme conforme** — le commentaire ne contient que la mention active de l'assigneur + le nom du fichier YAML joint. Aucune prose de livrable, aucun résumé, aucun verdict narratif, aucune gate annoncée par le spécialiste.
+2. ☑ **YAML de retour joint et exploitable** — l'artefact YAML nommé est bien joint et lisible.
+
+**Retour non conforme** (prose, reformulation du YAML, gate/mention humaine émise par le spécialiste, contenu manquant) :
+- **Ne pas propager** : ne pas recopier le contenu non conforme, ne pas le prendre comme source à la place du YAML.
+- **Signaler l'écart sur l'issue** (trace admise : signalement d'écart / `halt-and-ask`) en précisant l'écart observé et la forme attendue (mention active + nom du YAML joint, sans prose).
+- **Demander un renvoi conforme** au spécialiste par un commentaire A2A minimal (mention active du spécialiste + nom du YAML attendu), sans reformuler le livrable à sa place.
+- **Sans boucle infinie** : si le spécialiste renvoie un retour non conforme une **seconde fois**, ou si l'écart bloque la décision, ⇒ **halt-and-ask** à l'humain avec le constat ; ne jamais enchaîner les relances silencieuses.
+
+Ce contrôle est **obligatoire**. Un retour non conforme n'est pas « accepté quand même » : il est corrigé ou escaladé.
+
+## Checklist de sortie / réception A2A — `mode: subagent`
+
+**Côté spécialiste (sortie)** — un stage délégué n'est **terminé** que si les quatre cases sont cochées, dans cet ordre :
 
 1. ☑ **Contexte chargé en lazy loading** — aucun contenu complet (CV, AO, grille) chargé avant le stage qui en a besoin ; le différé est tracé.
 2. ☑ **Livrable produit et vérifié** — artefacts `produces` écrits sous `${ROOT_DIRECTORY}`, YAML de retour joint, contrôle passé, piste d'audit posée.
-3. ☑ **Lien de retour actif posé** — mention de l'assigneur + nom du YAML, identifiant résolu, pas d'auto-mention.
+3. ☑ **Retour A2A conforme** — commentaire = **mention active de l'assigneur + nom du YAML joint uniquement** (aucune prose, aucun résumé, aucun verdict narratif) ; identifiant résolu, pas d'auto-mention.
 4. ☑ **Déclenchement vérifié** — le run de reprise a bien été déclenché ; sinon **halt-and-ask**, ne pas conclure.
+
+**Côté Coordinateur (réception)** — avant toute reprise / gate : appliquer le § **Contrôle de réception** (forme du commentaire + YAML exploitable) ; retour non conforme ⇒ signaler l'écart, demander un renvoi conforme, escalader en `halt-and-ask` au second échec ou si la décision est bloquée.
 
 Tant qu'une case manque, la tâche est **incomplète** : ne jamais considérer une règle comme optionnelle ni rendre la main comme si le stage était clos.
 

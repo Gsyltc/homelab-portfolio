@@ -123,6 +123,7 @@ Un agent **ne conclut pas** s'il ne peut pas attester chaque point. Un seul poin
 - [ ] **Contexte** — chargé en **lazy loading** : rien de complet chargé avant le stage qui en a besoin ; le différé est tracé.
 - [ ] **Vecteur A2A** — YAML joint + commentaire minimal (mention active + nom du fichier), **aucune** prose de mission/livrable.
 - [ ] **Retour** — YAML `retour` joint + **mention active de l'assigneur comme dernière action** ; déclenchement vérifié.
+- [ ] **Réception (Coordinateur)** — à la réception d'un retour A2A, forme vérifiée avant reprise (commentaire = mention active + nom du YAML uniquement ; YAML joint exploitable). Retour non conforme ⇒ ne pas propager, signaler l'écart sur l'issue, demander renvoi conforme (A2A minimal) ; au second échec ou si la décision est bloquée ⇒ **halt-and-ask** à l'humain (détail : [stage-protocol](stage-protocol.md) § Contrôle de réception).
 - [ ] **Gate humaine** — si elle s'applique : un spécialiste la **déclare** (`gate_humaine` du retour) et rend la main ; le **Coordinateur** la présente, en **Markdown focalisé sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML) close par une **mention humaine active** ; **aucune recopie/reformulation intégrale du YAML**, jamais un pointeur ni le YAML brut ; déclenchement et `trigger_outcomes` vérifiés.
 - [ ] **Invariants** — validation granulaire, piste d'audit, aucune invention, aucun secret, aucun livrable hors `${ROOT_DIRECTORY}`.
 

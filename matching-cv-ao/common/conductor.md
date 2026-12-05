@@ -18,6 +18,7 @@ Deux vecteurs, **jamais interchangeables**. Détail et source unique : [governan
 
 - **Agent ↔ Agent** : **YAML joint** (message A2A) + commentaire minimal = **mention active + nom du fichier**. La mission et le livrable vivent dans le YAML, **jamais en prose** dans le fil.
 - **Retour** : YAML `retour` + **mention active de l'assigneur**, en **dernière action** ; c'est ce lien qui déclenche la reprise (une réponse en clair ne déclenche rien).
+- **Contrôle de réception** : à chaque retour A2A, le Coordinateur vérifie la forme **avant toute reprise** (commentaire = mention active + nom du YAML joint uniquement ; YAML joint exploitable). Retour non conforme ⇒ **ne pas propager**, signaler l'écart sur l'issue, demander un renvoi conforme (A2A minimal, sans reformuler le livrable) ; au **second échec** ou si la décision est bloquée ⇒ **halt-and-ask** à l'humain. Détail : [stage-protocol](protocols/stage-protocol.md) § Contrôle de réception.
 - **Agent ↔ Humain** : gate **focalisée sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint) — **jamais** de recopie/reformulation intégrale du YAML, jamais un simple pointeur. Mention humaine **active obligatoire** à la clôture ; **déclenchement vérifié**.
 - **Identité** : identifiant d'agent **jamais deviné** ; **aucune auto-mention** active ; déclenchement **vérifié** après le post.
 - **Un échange hors de ces deux vecteurs est non conforme** ⇒ corriger ou **halt-and-ask**.
