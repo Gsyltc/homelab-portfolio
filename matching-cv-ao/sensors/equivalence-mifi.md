@@ -4,7 +4,7 @@ Manifeste déclaratif du sensor qui contrôle la présence et la cohérence de l
 
 ## Objet
 
-Chaque collaborateur du YAML `cv-profils` (produit par le stage `extraction-cv`, Gestionnaire CV) **doit** porter un objet `mifi` documentant si son niveau d'études nécessite une **équivalence MIFI** (Ministère de l'Immigration, de la Francisation et de l'Intégration). Le champ pivot `equivalence_requise` porte **4 états** :
+Chaque collaborateur du YAML `cv-profils` (produit par le stage [`extraction-cv`](../common/stages/analyse/extraction-cv.md), Gestionnaire CV) **doit** porter un objet `mifi` documentant si son niveau d'études nécessite une **équivalence MIFI** (Ministère de l'Immigration, de la Francisation et de l'Intégration). Le champ pivot `equivalence_requise` porte **4 états** :
 
 - `non_requise` — **diplôme canadien** : aucune équivalence nécessaire ; `niveau_equivalent_qc` = le niveau tel quel.
 - `oui` — le collaborateur **possède le MIFI** : `niveau_equivalent_qc` reconnu (DEC, BAC, etc.).
@@ -41,7 +41,7 @@ portee: "chaque objet de la liste collaborateurs"
 
 - Le sensor **ne bloque pas** : il **signale** dans le « Rapport d'équivalence MIFI » sur l'issue chaque collaborateur dont l'objet `mifi` est absent, incohérent (état hors énumération, `niveau_equivalent_qc` manquant alors que `equivalence_requise` = `oui`/`non_requise`), ou en état **`a_verifier`** (MIFI non tranché — réponse humaine attendue), et **propose de revenir compléter** le CV avant de présenter le contenu à l'humain.
 - Les collaborateurs en `a_verifier` sont **listés explicitement** pour que l'humain tranche (passage à `oui` avec niveau, ou `non`) — le sensor ne présume rien.
-- **Rappel de portée** : ce sensor est advisory et ne décide **pas** de l'éligibilité. La décision revient au filtre d'éligibilité (Gestionnaire CV) : une équivalence **tranchée `non`** face à un AO exigeant un niveau d'études rend l'axe **Études strict non atteint** ⇒ collaborateur `exclu` ; une équivalence **non tranchée** (`a_verifier`) laisse le collaborateur `a_verifier` (mention humaine — ne rien inventer).
+- **Rappel de portée** : ce sensor est advisory et ne décide **pas** de l'éligibilité. La décision revient au filtre d'éligibilité (Gestionnaire CV) : une équivalence **tranchée `non`** face à un AO exigeant un niveau d'études rend l'axe **Études strict non atteint** ⇒ collaborateur `exclu` ; une équivalence **non tranchée** (`a_verifier`) laisse le collaborateur `a_verifier` (signalement au Coordinateur — ne rien inventer).
 - L'humain reste seul décideur : demander la correction, ou valider en connaissance de cause en actant l'écart sur l'issue.
 
 ## Rapport de sensor (piste d'audit)

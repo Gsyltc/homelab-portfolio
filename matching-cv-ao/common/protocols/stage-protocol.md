@@ -1,65 +1,66 @@
-# Protocole — exécution générique d'un stage
+# Protocole — exécution d'un stage
 
-Cycle standard qu'un stage suit, quel que soit sa phase. Il ne se substitue jamais aux instructions propres de la fiche de stage ; il en fixe l'ossature commune, adaptée au moteur A2A Multica (mentions UUID, statut d'issue, piste d'audit sur l'issue).
+Ossature commune à toute fiche de stage. La fiche dit **quoi** et **qui** ; ce protocole dit **comment** se déroule un stage. Les mécanismes concrets (mentions, pièces jointes, statuts) sont définis dans [plateforme](plateforme.md).
+
+> **RÈGLES MANDATORY.** Un stage ne se conclut pas si le **lazy loading**, la **communication** (YAML joint + mention active pour l'A2A ; Markdown détaillé pour l'humain) ou le **retour actif** est manquant. Ces règles ne sont **jamais** optionnelles : un doute ⇒ **halt-and-ask**. Source unique : [governance-security](governance-security.md) (§ Communication, § Garde-fous, § Checklist mandatory).
 
 ## Cycle en 6 temps
 
 ```mermaid
 flowchart LR
-    E[1 Entree] --> D[2 Delegation A2A]
+    E[1 Entrée] --> D[2 Délégation]
     D --> P[3 Production]
-    P --> S[4 Sensors a l ecriture]
-    S --> G[5 Verification gate a la frontiere]
-    G --> V[6 Validation humaine granulaire]
-    V -.->|Redo / Modify| P
+    P --> S[4 Sensors]
+    S --> G[5 Gate de phase]
+    G --> V[6 Validation humaine]
+    V -.->|Modify / Redo| P
 ```
 
-### 1. Entrée — pré-requis et contexte
-- Vérifier que les `requires_stage` sont satisfaits et que les artefacts `consumes` (marqués `required: true`) existent. Sinon : **halt-and-ask** (ne jamais deviner).
-- Charger, **à la demande**, uniquement le contexte nécessaire au stage.
+| Temps | Acteur | Action |
+| --- | --- | --- |
+| **1. Entrée** | agent lead | Vérifier `requires_stage` et les `consumes` requis ; charger le contexte **en lazy loading** — uniquement ce qui est nécessaire au stage, jamais les contenus complets par anticipation ([governance-security](governance-security.md) invariant #11). Prérequis manquant ⇒ **halt-and-ask**. |
+| **2. Délégation** (si `mode: subagent`) | Coordinateur | Produire le **YAML de mission**, le joindre, poster la **mention active** du lead + le nom du YAML. `mode: inline` ⇒ aucun YAML, le coordinateur exécute. **Pas de prose** |
+| **3. Production** | agent lead (+ supports) | Produire les artefacts `produces`, dans la langue de l'humain, et tracer l'avancement sur l'issue. |
+| **4. Sensors** | agent qui écrit | **Lancer chaque sensor déclaré** en appliquant son manifeste — procédure unique : [sensors/README](../../sensors/README.md#lancer-un-sensor--procédure-unique). Verdict par règle (`ok` / `ecart` / `indisponible`) consigné. **Advisory** : n'autorise aucun raccourci. |
+| **5. Gate de phase** | Coordinateur | **Lancer les verification gates** ([gates.md](../../sensors/gates.md)) et joindre le **rapport de vérification** YAML *avant* la gate humaine. Un écart est signalé, jamais bloquant. |
+| **6. Validation humaine** | Coordinateur + Humain | Selon `human_gate` : `none`, `light`, `granular`, `explicit`. Gate **focalisée sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint) ; **jamais** de recopie/reformulation intégrale du YAML. Clôture par **mention humaine active** + vérification du déclenchement et des `trigger_outcomes`. Boucle **Keep / Modify / Redo bornée** (voir [governance-security](governance-security.md)). |
 
-### 2. Délégation A2A (si `mode: subagent`)
-- Le coordinateur **téléverse un fichier YAML de mission** (type `delegation` du **message A2A** — schéma défini une seule fois dans `governance-security`, format YAML compact) via `multica attachment`, puis poste un commentaire **minimal** : une **mention valide** `[@Label](mention://agent/<uuid>)` + le **nom du fichier YAML joint**. **Aucune prose de mission dans le fil** (objectif, périmètre, critères vivent dans le YAML).
-- **Ne jamais deviner un UUID** : le résoudre via `multica agent list --output json` (champ `id`). Vérifier `trigger_outcomes` après chaque mention.
-- Si `mode: inline`, le coordinateur exécute directement (pas de YAML de mission ni de mention).
-- Si `for_each` est déclaré, le cycle 3→6 s'exécute **une fois par instance** de l'artefact nommé.
+## Règles de passage entre agents
 
-### 3. Production
-- La fonction `lead_agent` produit les artefacts `produces`, dans la langue de l'humain.
-- **Agent ↔ Agent = fichier YAML joint** (message A2A, schéma unique dans `governance-security`, format YAML compact) : le livrable et son contexte voyagent dans un **YAML téléversé** (`multica attachment`), pas en prose dans le fil. **Agent ↔ Humain** : Markdown **détaillé aux gates humaines** (présentation finale très détaillée) — l'humain lit une restitution lisible et complète, jamais l'enveloppe brute.
-- Chaque décision structurante est tracée sur l'issue.
-- L'agent trace son avancement sur l'issue (piste d'audit au fil de l'eau).
+- **Mission (Coordinateur → lead)** : type `delegation` du `message A2A` ([governance-security](governance-security.md)). Objectif, périmètre et critères d'acceptation vivent **dans le YAML joint**, jamais en prose dans le fil.
+- **Livrable** : agent ↔ agent = **YAML joint** ; agent ↔ humain = **Markdown focalisé sur la décision** (faits-clés, options, renvoi au YAML) — **jamais** de recopie/reformulation intégrale du YAML, jamais l'enveloppe brute.
+- **Retour (lead → assigneur), obligatoire et dernière action** : joindre le YAML `retour` (résultat + artefacts), puis poster la **mention active de l'assigneur** + le nom du YAML. C'est ce lien qui déclenche le run de reprise. À la réception, le Coordinateur applique le **contrôle de forme** avant toute reprise (voir § Contrôle de réception).
+- **Identité** : UUID/identifiant **résolu à chaque fois**, jamais copié d'une consigne ni codé en dur. Jamais d'auto-mention.
+- **`for_each`** : le cycle 3→6 s'exécute une fois par instance de l'artefact nommé.
 
-> ⛔ **UN STAGE DÉLÉGUÉ N'EST JAMAIS TERMINÉ SANS LIEN DE RETOUR ACTIF.** Produire le livrable
-> ne suffit pas : tant que le lien de mention actif vers l'assigneur n'est pas posé ET que ses
-> `trigger_outcomes` ne sont pas vérifiés, la tâche est **incomplète** et la chaîne A2A reste
-> bloquée (incident EXPE-58 : un « à toi pour la suite » en texte clair n'a réveillé personne).
+## Contrôle de réception — retour A2A (Coordinateur)
 
-- **Retour de délégation (obligatoire, à la charge de l'agent délégataire)** : en fin de production, l'agent lead **téléverse un fichier YAML de retour** (type `retour` du message A2A — résultat + artefacts produits) puis poste un **commentaire minimal** clos par le lien de mention actif `[@Assigneur](mention://agent/<uuid-assigneur>)` vers **l'agent qui l'a délégué**, suivi du **nom du fichier YAML joint** — sans reformuler le livrable en prose. UUID **résolu à chaque fois** via `multica agent list --output json` (à partir du **nom** de l'assigneur donné dans le JSON de mission), **jamais copié depuis la consigne de délégation ni codé en dur**. C'est **ce lien, posé par l'agent qui termine, qui enqueue le run de reprise de l'assigneur**. Une mention en texte clair ou une simple réponse dans le fil **n'enqueue aucun run**. Réciproquement, **aucun agent ne se mentionne lui-même** avec un lien actif (règle générale — voir `governance-security` « Règle A2A »).
-- **Vérification `trigger_outcomes`** : après le post, l'agent lead vérifie les `trigger_outcomes` de son commentaire (statuts `blocked` / `coalesced` / `deferred`). Si la mention n'a pas déclenché le run attendu, il le signale sur l'issue (halt-and-ask) plutôt que de considérer la tâche terminée.
+À la réception d'un retour de délégation, **avant** de reprendre le travail ou de présenter la gate, le Coordinateur vérifie la **forme du commentaire** (pas le fond du livrable, qui relève des artefacts / sensors / gates) :
 
-### 4. Sensors à l'écriture
-- À l'écriture d'un artefact, les `sensors` déclarés se déclenchent et leur verdict est consigné en commentaire. **Advisory** — n'autorise aucun raccourci.
+1. ☑ **Forme conforme** — le commentaire ne contient que la mention active de l'assigneur + le nom du fichier YAML joint. Aucune prose de livrable, aucun résumé, aucun verdict narratif, aucune gate annoncée par le spécialiste.
+2. ☑ **YAML de retour joint et exploitable** — l'artefact YAML nommé est bien joint et lisible.
 
-### 5. Verification gate à la frontière de phase
-- À la sortie de la phase, le coordinateur exécute le gate de traçabilité et **joint le « Rapport de vérification » en YAML** (type `rapport-verification` du message A2A — verdicts structurés, voir `sensors/gates.md`) *avant* la validation humaine ; le commentaire ne fait que le référencer. Un écart n'est reformulé en Markdown que s'il **requiert l'humain** (mention + action). Un écart est signalé, jamais bloquant.
+**Retour non conforme** (prose, reformulation du YAML, gate/mention humaine émise par le spécialiste, contenu manquant) :
+- **Ne pas propager** : ne pas recopier le contenu non conforme, ne pas le prendre comme source à la place du YAML.
+- **Signaler l'écart sur l'issue** (trace admise : signalement d'écart / `halt-and-ask`) en précisant l'écart observé et la forme attendue (mention active + nom du YAML joint, sans prose).
+- **Demander un renvoi conforme** au spécialiste par un commentaire A2A minimal (mention active du spécialiste + nom du YAML attendu), sans reformuler le livrable à sa place.
+- **Sans boucle infinie** : si le spécialiste renvoie un retour non conforme une **seconde fois**, ou si l'écart bloque la décision, ⇒ **halt-and-ask** à l'humain avec le constat ; ne jamais enchaîner les relances silencieuses.
 
-### 6. Validation humaine granulaire
-- Selon `human_gate` : `none` (aucune — Initialisation), `light` (approbation extraction — Analyse), `granular` (choix par choix — Validation), `explicit` (validation explicite — Clôture).
-- Boucle **Keep / Modify / Redo** par élément (voir `conductor.md`). Sur `Modify` / `Redo`, retour au temps 3 pour l'élément concerné uniquement.
-- **Boucle bornée (obligatoire, impact tokens direct)** : avant d'entrer dans la boucle pour un élément, fixer *en tête de boucle* sa **condition de sortie explicite** ; `max_iterations` **= 3** tours Modify/Redo **par élément** (compteur unique Modify+Redo, tracé sur l'issue). Un élément est **terminé** quand : **Keep**, **OU** exclusion actée, **OU** `max_iterations` atteint. Au-delà du cap : **halt-and-ask** (garder en l'état / exclure / consigne précise via mention active), **jamais** de nouvelle relance autonome. Définition complète : `conductor.md` § « Bornage de la boucle ».
+Ce contrôle est **obligatoire**. Un retour non conforme n'est pas « accepté quand même » : il est corrigé ou escaladé.
 
-## Contrôle — non contournable
-Le coordinateur valide chaque livrable avant validation humaine. La grille d'évaluation ne sera **jamais inventée** — elle sera demandée à l'humain si absente.
+## Checklist de sortie / réception A2A — `mode: subagent`
 
-## Checklist de sortie de stage (`mode: subagent`) — non contournable
-Un stage délégué (`mode: subagent`) n'est considéré **terminé** QUE lorsque les trois cases sont cochées, **dans cet ordre** :
+**Côté spécialiste (sortie)** — un stage délégué n'est **terminé** que si les quatre cases sont cochées, dans cet ordre :
 
-1. ☑ **Livrable produit, joint en YAML et vérifié** — artefacts `produces` écrits sous `${ROOT_DIRECTORY}` absolu, **YAML de retour (message A2A) téléversé** via `multica attachment`, contrôle du livrable (Step « Contrôle ») passé, piste d'audit posée sur l'issue.
-2. ☑ **Lien de retour ACTIF posé** — le commentaire **minimal** de livrable se termine par `[@<Nom assigneur>](mention://agent/<uuid>)` + le **nom du fichier YAML joint**, UUID résolu via `multica agent list --output json` (jamais copié/codé en dur), jamais une auto-mention, **sans reformuler le livrable en prose**. C'est ce lien qui enqueue le run de reprise.
-3. ☑ **`trigger_outcomes` vérifié** — la mention a bien déclenché le run attendu ; sinon (`blocked`/`coalesced`/`deferred`) → **halt-and-ask** sur l'issue, ne pas conclure.
+1. ☑ **Contexte chargé en lazy loading** — aucun contenu complet (CV, AO, grille) chargé avant le stage qui en a besoin ; le différé est tracé.
+2. ☑ **Livrable produit et vérifié** — artefacts `produces` écrits sous `${ROOT_DIRECTORY}`, YAML de retour joint, contrôle passé, piste d'audit posée.
+3. ☑ **Retour A2A conforme** — commentaire = **mention active de l'assigneur + nom du YAML joint uniquement** (aucune prose, aucun résumé, aucun verdict narratif) ; identifiant résolu, pas d'auto-mention.
+4. ☑ **Déclenchement vérifié** — le run de reprise a bien été déclenché ; sinon **halt-and-ask**, ne pas conclure.
 
-Tant que 2 ou 3 manque, la tâche est **incomplète** : ne jamais rendre la main comme si le stage était clos.
+**Côté Coordinateur (réception)** — avant toute reprise / gate : appliquer le § **Contrôle de réception** (forme du commentaire + YAML exploitable) ; retour non conforme ⇒ signaler l'écart, demander un renvoi conforme, escalader en `halt-and-ask` au second échec ou si la décision est bloquée.
+
+Tant qu'une case manque, la tâche est **incomplète** : ne jamais considérer une règle comme optionnelle ni rendre la main comme si le stage était clos.
 
 ## Halt-and-ask
-Le cycle s'arrête et interroge l'humain dès : échec / impossibilité d'un livrable ; écart ou contrôle requis ; gate / sensor en écart ; décision structurante nouvelle non cadrée ; action à impact / destructive (jamais autonome).
+
+Le cycle s'arrête et interroge l'humain dès : livrable impossible ; écart ou contrôle requis ; gate/sensor en écart ; décision structurante non cadrée ; action à impact ou destructive.

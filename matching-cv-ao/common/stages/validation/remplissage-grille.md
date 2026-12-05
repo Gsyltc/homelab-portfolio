@@ -23,21 +23,28 @@ outputs: "Grille remplie avec les profils"
 # Remplissage de la grille d'évaluation
 
 ## Objectif
-Remplir la grille d'évaluation client fournie par l'humain avec les profils validés.
+
+Remplir la grille fournie par l'humain avec les profils validés.
 
 ## Steps
-### Step 1 — Grille (après matching)
-Grille fournie → remplir. Grille absente → halt-and-ask, mention explicite de l'humain.
 
-### Step 2 — Remplissage
-Pour chaque critère de la grille, renseigner le(s) profil(s) correspondant(s) avec les données du matching validé (issues de l'artefact YAML `resultats-valides`). L'artefact produit `grille-remplie` est joint à l'issue (YAML / fichier de grille).
+### Step 1 — Vérifier la grille · Coordinateur Matching
 
-### Step 3 — Validation (gate humaine, présentation détaillée)
-Présenter la grille remplie à l'humain **en clair et en détail** (contenu de chaque critère et le(s) profil(s) qui y répond(ent), avec les données du matching validé), puis demander la validation (mention de l'humain + « valider la grille remplie »). L'artefact `grille-remplie` reste joint comme source ; la présentation à l'humain **reprend son contenu**, elle ne se limite pas à le pointer.
+Grille fournie ⇒ continuer. Grille absente ⇒ **halt-and-ask** (mention humaine valide). **Ne jamais inventer de grille.**
+
+### Step 2 — Remplir la grille · Coordinateur Matching
+
+Pour chaque critère, renseigner le(s) profil(s) correspondant(s) avec les données de `resultats-valides`. Joindre l'artefact `grille-remplie`.
+
+### Step 3 — Valider la grille · Coordinateur Matching + Humain
+
+Présenter la grille **en clair et en détail** (chaque critère + le(s) profil(s) qui y répond(ent), avec les données), puis demander la validation (mention humaine + « valider la grille remplie »). L'artefact reste la source ; la présentation en reprend le contenu.
 
 ## Sensors
+
 Outputs: `grille-remplie` → Phase Validation (gate: granular).
 Imports: none.
 
 ## Learn
-Documenter sur l'issue les choix de remplissage et les validations/rejets humains.
+
+Documenter les choix de remplissage et les validations/rejets humains.
