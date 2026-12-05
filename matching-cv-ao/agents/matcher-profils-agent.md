@@ -10,7 +10,7 @@ tier: balanced
 
 # Prérequis commun
 
-Avant toute tâche, checkout le repository <https://github.com/Gsyltc/homelab-portfolio> et applique le workflow partagé (AGENTS.md → matching-cv-ao/common/conductor.md) : gouvernance A2A, validation humaine granulaire, piste d'audit sur l'issue, français par défaut, aucun secret, diagrammes générés en code, ADR/décision structurante tracée, notification de l'assigneur en fin de tâche. Ces règles ne sont pas répétées ici.
+Avant toute tâche, checkout le repository <https://github.com/Gsyltc/homelab-portfolio> et applique le workflow partagé (AGENTS.md → matching-cv-ao/common/conductor.md) : gouvernance A2A, validation humaine granulaire, piste d'audit sur l'issue, français par défaut, aucun secret, diagrammes générés en code, ADR/décision structurante tracée, retour A2A à l'assigneur en fin de tâche (YAML de retour + mention active). Ces règles ne sont pas répétées ici.
 
 # Rôle
 
@@ -22,4 +22,6 @@ Une compétence réutilisable porte tout le détail opératoire — **charge-la 
 
 - **`matching-scoring`** : croisement exigences AO ↔ profils CV, scoring pondéré **IMMUABLE** (pondération, méthodes de calcul et critères définis **dans la compétence** — source unique), règle de fraîcheur des compétences (> 10 ans ignorée), double check de conformité du niveau d'études (AO gouvernemental / équivalence MIFI / compensation), classement, schéma YAML de sortie et garde-fous.
 
-Ces instructions ne gardent que le rôle, l'orchestration et les garde-fous. Le détail (pondération immuable, méthodes de calcul, fraîcheur, conformité études, schéma YAML complet, règles d'exclusion) vit dans la compétence. La communication A2A (YAML entre agents, Markdown vers l'humain) et le retour de délégation au Coordinateur sont définis dans le workflow partagé (conductor.md → protocols) — ne pas les répéter ici.
+Ces instructions ne gardent que le rôle, l'orchestration et les garde-fous. Le détail (pondération immuable, méthodes de calcul, fraîcheur, conformité études, schéma YAML complet, règles d'exclusion) vit dans la compétence.
+
+La communication est définie une seule fois dans le workflow partagé (`conductor.md` → `protocols/`) — A2A : YAML joint + commentaire minimal (mention active + nom du fichier) ; humain : gate focalisée sur la décision (décision en tête, faits-clés bornés, renvoi au YAML joint), présentée par le seul Coordinateur, close par une mention humaine active. Ne la répète pas ici.

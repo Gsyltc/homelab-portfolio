@@ -31,3 +31,9 @@ Cette section ne s'applique **que** si le workflow tourne sur **Multica**. Sur u
 - **Piste d'audit** : commentaires de l'issue Multica (`multica issue comment add`).
 - **Auto-mention interdite** : un agent ne se mentionne jamais lui-même avec un lien actif.
 - **Notifications** : optionnelles, via la compétence `ntfy-notifications` du workspace.
+- **Instructions d'agent** : le **corps** d'une fiche `<workflow>/agents/<agent>.md` (après le front-matter) **est** le texte d'instructions. Après toute modification, re-déployer l'agent depuis la fiche — `display_name` → `--name`, `description` → `--description` (**255 caractères max**, limite plateforme), corps → `--instructions` :
+  ```bash
+  multica agent update <id> --name "<display_name>" --description "<description>"
+  multica agent update <id> --instructions "$(awk 'BEGIN{d=0} d<2 && /^---$/{d++; next} d>=2' <workflow>/agents/<agent>.md)"
+  ```
+  Contrôle de non-divergence : comparer le texte déployé (`multica agent get <id> --output json`, champ `instructions`) au corps de la fiche ; l'écart doit être vide. Le dépôt est la source unique : ne jamais éditer une instruction directement dans la plateforme.

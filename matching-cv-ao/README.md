@@ -63,6 +63,25 @@ Acteurs et responsabilités : source unique dans [governance-security](common/pr
 | [**Gestionnaire CV**](agents/gestionnaire-cv-agent.md) | Extrait les CV, filtre l'éligibilité, maintient les contextes clients, produit les CV. |
 | [**Matcher Profils**](agents/matcher-profils-agent.md) | Croise profils ↔ exigences, calcule le score pondéré. |
 
+## Synchronisation des agents déployés
+
+**Le dépôt est la source unique.** Le corps d'une fiche `agents/<agent>.md` (après le front-matter) **est** le texte d'instructions de l'agent déployé ; `display_name` et `description` viennent du front-matter. La `description` déployée est **limitée à 255 caractères** par la plateforme : les front-matters des fiches doivent rester dans cette borne (le détail vit dans le corps et les compétences). Les compétences restent importées et assignées séparément (voir [CONTRIBUTING](../CONTRIBUTING.md)).
+
+| Rôle déployé | Fiche (source) |
+| --- | --- |
+| Coordinateur Matching | [`agents/coordinateur-matching-agent.md`](agents/coordinateur-matching-agent.md) |
+| Analyste RFP | [`agents/analyste-rfp-agent.md`](agents/analyste-rfp-agent.md) |
+| Gestionnaire CV | [`agents/gestionnaire-cv-agent.md`](agents/gestionnaire-cv-agent.md) |
+| Matcher Profils | [`agents/matcher-profils-agent.md`](agents/matcher-profils-agent.md) |
+
+**Règle de couplage (anti-divergence).** Une évolution d'instruction se fait **en un seul geste** :
+
+1. modifier la fiche dans le dépôt ;
+2. re-déployer l'agent depuis la fiche (nom, description, instructions) — avant de clôturer la PR/issue ;
+3. vérifier la non-divergence : le texte déployé doit être **identique** au corps de la fiche.
+
+Aucune correction directe dans la plateforme : une correction repasse toujours par la fiche. Une PR qui touche `agents/` déclare l'état du déploiement (déployé, ou non + raison/ticket). Mécanismes concrets (commandes, comparaison) : [plateforme](common/protocols/plateforme.md) § Multica.
+
 ## Compétences (skills)
 
 Le détail opératoire vit dans le plugin `rh-assistant` ; les fiches d'agent restent **slim**.
