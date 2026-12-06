@@ -42,7 +42,7 @@ Appliquer la délégation de [stage-protocol](../../protocols/stage-protocol.md)
 Vérifier les livrables et leur emplacement sous `${ROOT_DIRECTORY}`, puis appliquer le retour de [stage-protocol](../../protocols/stage-protocol.md) (temps 3) : YAML `retour` + commentaire minimal clos par la **mention active du Coordinateur Matching**.
 
 ### Step 3 — Valider le résultat · Coordinateur Matching + Humain
-Présenter **en détail** les mises à jour et le CV livrable produit (format, type de gabarit, ou Markdown sur demande) pour **validation explicite** avant finalisation. Le YAML reste la source ; la présentation reprend en clair ce qui a changé.
+Présenter les mises à jour et le CV livrable produit (format, type de gabarit, ou Markdown sur demande) pour **validation explicite** avant finalisation, sous forme de gate **focalisée sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint — forme exacte : [governance-security](../../protocols/governance-security.md) § Communication), close par la **mention humaine active**. Le YAML reste la source ; la présentation résume les changements, sans recopie.
 
 ## Sensors
 Outputs: `cv-mis-a-jour` → Phase Clôture (gate: explicit).

@@ -7,7 +7,7 @@ Deux natures de revue, adaptées au domaine matching AO ↔ CV.
 Portée : cohérence **exigences AO ↔ profils extraits**, absence de conflits entre critères, complétude / structure / format des livrables YAML.
 
 - **Reviewer de cohérence** (si la fonction existe dans le workspace), sollicité par le coordinateur à réception d'un livrable.
-- Vérifie : correspondance exigences ↔ profils, absence de critère non tracé, absence de profil orphelin, respect des conventions (YAML joint pour l'A2A + commentaire minimal ; Markdown détaillé aux gates humaines — voir [governance-security](governance-security.md) § Communication).
+- Vérifie : correspondance exigences ↔ profils, absence de critère non tracé, absence de profil orphelin, respect des conventions (YAML joint pour l'A2A + commentaire minimal ; Markdown focalisé sur la décision aux gates humaines — voir [governance-security](governance-security.md) § Communication).
 - Verdict : demande de correction à l'agent responsable (via le coordinateur), ou passage à la validation humaine.
 - `review_class: advisory` — **ne remplace jamais** la validation humaine.
 
