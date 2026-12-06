@@ -32,7 +32,7 @@ Agréger les résultats, trier par score décroissant, grouper par recommandatio
 - **« Non retenus — éligibilité »** : `exclu` / `a_verifier` du filtre amont (**jamais scorés**), avec leurs `raisons[] {axe, detail}`.
 
 ### Step 2 — Structurer l'artefact · Coordinateur Matching
-Pour chaque profil, renseigner dans le YAML `classement-final` : nom, `type_collaborateur` (pour la colonne « Type »), `remuneration`, score total, détail par critère, recommandation, justification, et — pour un AO gouvernemental — `conformite_etudes.conforme` + `motif_exclusion` si `non`. **Pas de Markdown ici** : la restitution humaine détaillée se fait à [`presentation-resultats`](../validation/presentation-resultats.md).
+Pour chaque profil, renseigner dans le YAML `classement-final` : nom, `type_collaborateur` (pour la colonne « Type »), `remuneration`, score total, détail par critère, recommandation, justification, et — pour un AO gouvernemental — `conformite_etudes.conforme` + `motif_exclusion` si `non`. **Pas de Markdown ici** : la restitution humaine focalisée sur la décision se fait à [`presentation-resultats`](../validation/presentation-resultats.md).
 
 ### Step 3 — Tracer le classement · Coordinateur Matching
 Joindre `classement-final` et poster un commentaire minimal le référençant. Stage `inline`, sans délégation ni gate.

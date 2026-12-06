@@ -17,14 +17,14 @@ requires_stage: [presentation-resultats]
 sensors: []
 scopes: [standard, complex, express]
 inputs: "Profils validés"
-outputs: "Livrable final YAML + présentation finale Markdown détaillée"
+outputs: "Livrable final YAML + présentation finale Markdown focalisée sur la décision"
 ---
 
 # Livraison
 
 ## Objectif
 
-Produire et livrer le résumé final du matching. Le livrable structuré est un **YAML joint** (source/audit) ; la **présentation finale à l'humain reste très détaillée** en Markdown — jamais du JSON brut ni un simple pointeur.
+Produire et livrer le résumé final du matching. Le livrable structuré est un **YAML joint** (source/audit) ; la **présentation finale à l'humain** est un Markdown **focalisé sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint — forme exacte : [governance-security](../../protocols/governance-security.md) § Communication) — jamais du JSON brut, ni un simple pointeur, ni une recopie du YAML.
 
 ## Steps
 

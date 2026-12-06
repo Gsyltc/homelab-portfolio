@@ -2,7 +2,7 @@
 
 Ossature commune à toute fiche de stage. La fiche dit **quoi** et **qui** ; ce protocole dit **comment** se déroule un stage. Les mécanismes concrets (mentions, pièces jointes, statuts) sont définis dans [plateforme](plateforme.md).
 
-> **RÈGLES MANDATORY.** Un stage ne se conclut pas si le **lazy loading**, la **communication** (YAML joint + mention active pour l'A2A ; Markdown détaillé pour l'humain) ou le **retour actif** est manquant. Ces règles ne sont **jamais** optionnelles : un doute ⇒ **halt-and-ask**. Source unique : [governance-security](governance-security.md) (§ Communication, § Garde-fous, § Checklist mandatory).
+> **RÈGLES MANDATORY.** Un stage ne se conclut pas si le **lazy loading**, la **communication** (YAML joint + mention active pour l'A2A ; Markdown focalisé sur la décision pour l'humain) ou le **retour actif** est manquant. Ces règles ne sont **jamais** optionnelles : un doute ⇒ **halt-and-ask**. Source unique : [governance-security](governance-security.md) (§ Communication, § Garde-fous, § Checklist mandatory).
 
 ## Cycle en 6 temps
 
