@@ -15,7 +15,7 @@ Ce protocole fixe la **forme** (structure, concision, proposition par défaut). 
 - Phrases courtes, une idée par puce. Aucune reformulation de ce que l'issue ou le livrable contient déjà.
 - Rien d'implicite : chaque question, risque ou action reste compréhensible seul. La concision ne justifie jamais d'omettre un écart, une source ou une condition de levée d'un blocage.
 - Les valeurs sont écrites en clair (FQDN complet, chemin, nom de clé Vault), jamais sous forme de gabarit (`<stack>.<domaine>`).
-- Tableaux seulement pour une comparaison réelle. Cellules télégraphiques.
+- Tableaux pour une comparaison réelle ou pour le tableau de décisions du gate léger (§3). Cellules télégraphiques.
 - Ni secret ni valeur Vault ([`governance-security.md`](governance-security.md) § « Aucun secret »), jamais `${SNI}`.
 
 ## 2. Structure : quatre sections, dans cet ordre
@@ -40,7 +40,7 @@ Présente seulement s'il en existe. Une puce par point, avec son renvoi vers la 
 
 ### `## Décisions à prendre`
 
-Présente si et seulement si l'**humain** doit intervenir. Elle contient **une fiche par question**, numérotée, avec ces champs dans cet ordre :
+Présente si et seulement si l'**humain** doit intervenir. Deux formes selon le gate : **tableau** pour le gate **léger** d'Idéation (§3) ; **fiches D<n>** pour les gates **granulaires** et **explicites**. La forme fiche contient **une fiche par question**, numérotée, avec ces champs dans cet ordre :
 
 ```markdown
 ### D<n>. <intitulé court de la question>
@@ -63,11 +63,21 @@ Règles :
 
 ## 3. Gabarit de la proposition initiale (phase Idéation, gate léger)
 
-Les sept points de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) suivent le format des fiches ci-dessus. Pour chacun, la proposition par défaut est le résultat de la pré-sélection (cible, FQDN, auth, base, réseau). Quand une pré-sélection retient une seule option, elle est la proposition par défaut. Quand elle en laisse deux, le Tech Lead désigne l'option recommandée et la justifie, l'autre devient l'alternative.
+Le message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 1 suit cet ordre ; chaque bloc est omis s'il est vide :
+
+1. **Tableau des décisions** — `| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |`
+   - Une ligne par décision, `#` = `D<n>`, `Réponse attendue` = `Keep | Modify | Redo`.
+   - La proposition par défaut est le résultat de la pré-sélection. Deux options : la recommandée est la proposition, l'autre l'alternative. Une seule option ou une source unique : ce n'est pas une décision, la valeur va dans le bloc suivant et n'apparaît pas ici.
+   - `Impact` : ce que le choix change (fichiers, clés Vault, actions humaines).
+2. **Paramètres déduits sans question** — `| Paramètre | Valeur | Source |` ; valeurs en clair, jamais un gabarit.
+3. **Valeurs Vault** — `| Montage | Clé | Catégorie | Proposition | État | Besoin |` ; noms, catégories et états seulement ([ADR-0057](../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md)), aucune valeur secrète.
+4. **Actions humaines à réaliser** — une puce par action qui bloque le déploiement : nom de clé ou prérequis, aucune valeur.
+
+Un `|` littéral dans une cellule s'écrit `\|`.
 
 ## 4. Gabarit de la demande de paramètres (phase Cadrage, gate granulaire)
 
-Les blocs de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions D<n> avec la valeur déduite comme proposition par défaut et sa source. Les clés Vault sont listées par nom seulement, avec leur `besoin`. Les actions humaines hors workflow (création des clés, secrets, dossiers NFS) sont rappelées en fin de message.
+Les blocs de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions `D<n>` avec la valeur déduite comme proposition par défaut et sa source ; les clés Vault reprennent le bloc du §3 (nom, catégorie, état, besoin). Les actions humaines hors workflow (création des clés, secrets, dossiers NFS) sont rappelées en fin de message.
 
 ## 5. Notification courte à chaque gate humain
 

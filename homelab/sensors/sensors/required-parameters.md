@@ -6,7 +6,7 @@ default_severity: advisory
 severity_overrides:
   - scopes: [new-stack, infra-terraform]
     severity: blocking
-description: "Vérifie que parametres.json (stage required-parameters-collection) contient tous les paramètres requis, avec des valeurs valides."
+description: "Vérifie que parametres.json (stage required-parameters-collection) contient tous les paramètres requis, avec des noms, catégories et états valides."
 category: governance
 fire_on: gate
 matches: "**/.a-valider/*/*/parametres.json"
@@ -40,12 +40,12 @@ Check déterministe exécuté **au gate `phase2-phase3`** (Cadrage → Productio
   "database_service": "mariadb",
   "vault": {
     "secrets": [
-      {"nom": "<nom attendu par l'application>", "besoin": "clé de chiffrement exigée par la doc (section …)"},
-      {"nom": "<nom attendu par l'application>", "besoin": "client secret OIDC (auth_type = oidc)"}
+      {"nom": "<nom attendu par l'application>", "besoin": "clé de chiffrement exigée par la doc (section …)", "categorie": "generable", "etat": "a_renseigner"},
+      {"nom": "<nom attendu par l'application>", "besoin": "client secret OIDC (auth_type = oidc)", "categorie": "humain", "etat": "a_renseigner"}
     ],
     "variables": [
-      {"nom": "<nom attendu par l'application>", "besoin": "URL publique (fqdn) exigée par la doc"},
-      {"nom": "<nom attendu par l'application>", "besoin": "hôte de la base (database_service = mariadb)"}
+      {"nom": "<nom attendu par l'application>", "besoin": "URL publique (fqdn) exigée par la doc", "categorie": "variable", "etat": "renseigne"},
+      {"nom": "<nom attendu par l'application>", "besoin": "hôte de la base (database_service = mariadb)", "categorie": "variable", "etat": "a_renseigner"}
     ]
   },
   "mode_execution": "gated"
@@ -65,12 +65,14 @@ Check déterministe exécuté **au gate `phase2-phase3`** (Cadrage → Productio
 | `traefik_network` | Requis si `cible` = `swarm`. Réseau listé dans [`network.md`](../../../plugins/homelab-assistant/skills/docker-composer/references/network.md). |
 | `valkey_enabled` | Booléen, requis si `cible` = `swarm`. |
 | `database_service` | Optionnel : `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
-| `vault` | Requis : `secrets` et `variables`, listes (éventuellement vides) d'objets `{nom, besoin, categorie?, valeur?}`. Règles de champs : voir « Champs de `vault` » ci-dessous. |
+| `vault` | Requis : `secrets` et `variables`, listes (éventuellement vides) d'objets `{nom, besoin, categorie?, etat}`. **Aucun champ de valeur.** Règles de champs : voir « Champs de `vault` » ci-dessous. |
 | `mode_execution` | Requis : `gated` (défaut) ou `autonome` (voir [`autonomy-mode`](../../common/stages/production/autonomy-mode.md)). |
 
 Contrôles transverses :
 - Clé inconnue → écart (faute de frappe, paramètre hors contrat).
 - Valeur non résolue (`<…>`, `${…}` autre que `${ENVIRONMENT}`, `TODO`, `TBD`, `xxx`) → écart.
+- Champ porteur d'une valeur (`valeur`, `value`, `contenu`) → écart : `parametres.json` ne porte que nom, catégorie et état.
+- Valeur réservée (`-`, vide ou espaces seuls, `to_change` sans distinction de casse) → écart, signalée par le nom de la clé. Ces sentinelles ne sont jamais une valeur valide.
 - Clé ressemblant à un secret (`password`, `secret`, `token`, `api_key`, `private_key`) → écart, signalée par son nom seul. **La valeur n'est jamais lue ni affichée.**
 
 Les valeurs de référence sont lues dans leurs sources uniques. Une source illisible donne `⛔`, jamais `✅` (SG-2).
@@ -88,15 +90,19 @@ Le sensor contrôle la forme et la complétude, pas la pertinence des choix. Il 
 
 ## Champs de `vault`
 
+Catégories, marqueur `to_change` et écriture : [ADR-0057](../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md). L'artefact ne porte que noms, catégories et états.
+
 - `nom` : libre, celui attendu par l'application.
   - Lettre ou `_` en tête, puis lettres, chiffres, `_`, `.`, `-`.
   - 128 caractères maximum, unique dans sa liste.
 - `besoin` : non vide.
 - `categorie` (optionnelle, défaut `humain`) :
-  - `generable` : secret aléatoire, dans `secrets` seulement ;
-  - `variable` : variable non secrète à valeur validée, dans `variables` seulement ;
-  - `humain` : créée par l'humain.
-- `valeur` : **uniquement** pour `variable`.
-  - Concrète : ni vide ni espace réservé. Jamais pour un secret.
-  - Un nom évoquant un secret ne peut pas être `variable`.
-  - Refusée si elle embarque un identifiant (`://user:pass@hote`) ou une chaîne de type clé / jeton (32 caractères ou plus sans séparateur).
+  - `generable` : valeur sensible ou secrète, dans `secrets` seulement ; générée puis marquée `to_change` ;
+  - `variable` : non secrète, connue et validée, dans `variables` seulement ;
+  - `humain` : non secrète, détenue par l'humain ou un tiers ; écrite seulement après validation d'une valeur déduite.
+  - Catégorie absente → `humain` ; doute sur le caractère secret → `generable`.
+- `etat` : requis, `a_renseigner` ou `renseigne`.
+  - `a_renseigner` : valeur inconnue, absente, provisoire (`to_change`) ou non validée.
+  - `renseigne` : valeur réelle disponible.
+  - L'état déclaré ne prouve pas la valeur : le contrôle des valeurs réelles vit dans le blocage de déploiement ([ADR-0058](../../../decisions/0058-blocage-deploiement-valeurs-provisoires.md)).
+- Aucun champ de valeur : ni `valeur`, ni contenu de clé dans `parametres.json`. La valeur vit dans Vault, jamais dans l'artefact.

@@ -29,30 +29,30 @@ Valider *qu'on part dans la bonne direction* et confirmer le scope, avant d'enga
 
 ### Step 1 — Présenter la proposition initiale
 
-C'est la **première sollicitation de l'humain** : tout ce qui précède s'exécute sans question (sauf intention ambiguë, `intent-capture`). Le message suit [`output-format`](../../protocols/output-format.md) (sections `Résumé`, `Sensors`, `Décisions à prendre`) ; chaque point ci-dessous est une décision avec sa **proposition par défaut** (résultat de la pré-sélection). Un seul message, au format suivant, chaque point numéroté et validé séparément (Keep / Modify / Redo) :
+C'est la **première sollicitation de l'humain** : tout ce qui précède s'exécute sans question (sauf intention ambiguë, `intent-capture`). Un seul message, au format [`output-format`](../../protocols/output-format.md) §3. Chaque ligne est validée séparément (Keep / Modify / Redo).
 
-```
-1. Intention : <reformulation>
-2. Scope : <scope> — axes Depth <…> / vérification <…>
-3. Cible de déploiement :
-   - Proxmox : <lien du script Helper-Scripts>      (si disponible)
-   - Docker Swarm : <image>                         (si disponible)
-4. FQDN : <valeur complète, ex. sync-in.jeedom-gaston.ovh> — ce domaine te convient-il ?
-5. Authentification recommandée : <type> — <justification + lien doc> | à trancher : <options>
-6. Base de données recommandée : <postgres (mutualisé) | mariadb | … | none> — <justification + lien doc> | à trancher : <options>
-7. Réseau Traefik recommandé (si Docker Swarm) : <réseau, ex. traefik_frontend> — <justification>
-```
+Décisions de cette phase, une ligne chacune, et source de leur proposition par défaut :
 
-Point 3 : options issues de [`deployment-target-preselection`](../initialisation/deployment-target-preselection.md), seules les disponibles sont listées. Deux options → l'humain choisit. Une seule → elle est retenue, l'indiquer (ex. « Docker Swarm retenu, aucun script Proxmox trouvé — variantes testées : … »). Stack existante → cible actuelle. Ne jamais présumer le choix.
-Point 4 : valeur calculée selon la règle `${fqdn}` de [`required-parameters-collection`](../cadrage/required-parameters-collection.md), jamais un gabarit. Point 5 : résultat de [`auth-preselection`](../initialisation/auth-preselection.md). Point 6 : résultat de [`database-preselection`](../initialisation/database-preselection.md). Point 7 : résultat de [`network-preselection`](../initialisation/network-preselection.md). Points 3 à 7 : stacks uniquement.
+| # | Décision | Source |
+| --- | --- | --- |
+| D1 | Intention | reformulation de [`intent-capture`](intent-capture.md) Step 1 |
+| D2 | Scope et axes | [`scope-detection`](scope-detection.md) — la confirmation peut monter le contrôle, jamais le descendre sans trace |
+| D3 | Cible de déploiement | [`deployment-target-preselection`](../initialisation/deployment-target-preselection.md) |
+| D4 | FQDN d'exposition | règle `${fqdn}` de [`required-parameters-collection`](../cadrage/required-parameters-collection.md) |
+| D5 | Authentification | [`auth-preselection`](../initialisation/auth-preselection.md) |
+| D6 | Base de données | [`database-preselection`](../initialisation/database-preselection.md) |
+| D7 | Réseau Traefik | [`network-preselection`](../initialisation/network-preselection.md) |
+
+- **Valeurs Vault** : liste issue de [`intent-capture`](intent-capture.md) Step 3 ; catégories et marqueur.
+- **D3 à D7 et Valeurs Vault** : stacks uniquement.
 
 ### Step 2 — Gate léger (Keep / Modify / Redo)
 
-L'humain approuve ou ajuste. C'est un gate **léger** : il valide *quoi* et *jusqu'où*, pas *comment* (les paramètres détaillés sont figés en Cadrage). Sur les scopes légers (`config-change`), ce gate reste **resserré** mais n'est pas supprimé. Rien n'engage le Cadrage tant que l'intention et le périmètre ne sont pas approuvés et le scope confirmé (l'auto-détection est un plancher : la confirmation peut monter le contrôle, jamais le descendre sans trace).
+L'humain approuve ou ajuste. C'est un gate **léger** : il valide *quoi* et *jusqu'où*, pas *comment* (les paramètres détaillés sont figés en Cadrage). Sur les scopes légers (`config-change`), ce gate reste **resserré** sans être supprimé. Rien n'engage le Cadrage tant que l'intention et le périmètre ne sont pas approuvés et le scope confirmé ; l'auto-détection du contrôle est un plancher ([`scopes-and-axes`](../../protocols/scopes-and-axes.md)).
 
 ### Step 3 — Poser le label de cible
 
-Une fois la cible validée au point 3, poser sur l'issue (et sur ses sous-issues de livrable) le label correspondant : **Docker Swarm** → `Docker Swarm` ; **Proxmox** → `Proxmox`. Jamais avant cette validation.
+Une fois la cible validée à la ligne D3, poser sur l'issue (et sur ses sous-issues de livrable) le label correspondant : **Docker Swarm** → `Docker Swarm` ; **Proxmox** → `Proxmox`. Jamais avant cette validation.
 
 ## Sensors
 

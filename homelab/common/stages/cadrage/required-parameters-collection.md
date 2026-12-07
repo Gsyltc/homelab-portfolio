@@ -38,12 +38,12 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 | FQDN d'exposition `${fqdn}` | Déductible | Nom de domaine complet. Voir « Détail : FQDN » ci-dessous. |
 | Paramètres OIDC `${oidc_params}` | Déductible (si `${auth_type}` = `oidc`) | IdP, nom du client, redirect URI, scopes — voir Step 3. Sans objet pour les autres types. |
 | Stockage `${storage}` | Déductible | NFS du Homelab : serveur `truenas`, chemin `/mnt/datas/${ENVIRONMENT}/<services\|databases>/<stack_name>`. **Source unique** : [`template.yml`](../../../../plugins/homelab-assistant/skills/docker-composer/references/template.yml) (section `VOLUMES`) de la skill `docker-composer`. Ne jamais demander le serveur ni le chemin. |
-| Secrets et variables Vault `${vault}` | Déductible | **Noms uniquement, jamais de valeur.** Voir « Détail : Vault » ci-dessous. |
+| Secrets et variables Vault `${vault}` | Déductible | **Noms, catégorie et état uniquement, jamais de valeur.** Voir « Détail : Vault » ci-dessous. |
 | Réseau Traefik `${traefik_network}` | Déductible | **Source unique** : liste et réseau par défaut définis dans la skill `docker-composer` ([`references/network.md`](../../../../plugins/homelab-assistant/skills/docker-composer/references/network.md)). Validé au gate léger ([`network-preselection`](../initialisation/network-preselection.md)), repris sans redemander. |
 | Activer Valkey `${valkey_enabled}` | Déductible | `true`, `false` — le Homelab possède **déjà** un Valkey/Redis mutualisé : ne pas recréer ce service, s'y connecter (règle portée par la skill `docker-composer`). |
 | Service base de données `${database_service}` | Optionnel | `postgres`, `mysql`, `mariadb`, `mongodb`, `none` — validé au gate léger ([`database-preselection`](../initialisation/database-preselection.md)), repris sans redemander. |
 
-**Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) (une décision par bloc, valeur déduite comme **proposition par défaut**, toute valeur manquante connue incluse dès ce message) : le Tech Lead propose en bloc les valeurs par défaut déduites restantes (`${storage}`, `${valkey_enabled}`, `${vault}` et, si `oidc`, `${oidc_params}`) ainsi que le **mode d'exécution** de la Production (options et défaut : [`autonomy-mode`](../production/autonomy-mode.md)), et attend la confirmation ou correction de l'humain.
+**Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les valeurs par défaut déduites restantes (`${storage}`, `${valkey_enabled}`, `${vault}` et, si `oidc`, `${oidc_params}`) ainsi que le **mode d'exécution** de la Production (options et défaut : [`autonomy-mode`](../production/autonomy-mode.md)), et attend la confirmation ou correction de l'humain.
 
 ### Détail : FQDN `${fqdn}`
 
@@ -60,10 +60,8 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
   - Noms attendus par l'application : sa documentation fait foi, aucun nom imposé par le workflow.
   - Sources : éléments exigés par la documentation officielle, plus ceux induits par les paramètres retenus.
   - Exemples : secrets (client secret si `oidc`, mot de passe si base dédiée, compte admin initial) ; variables (URL publique `${fqdn}`, hôte / nom de la base, issuer OIDC).
-- **Chaque entrée porte** :
-  - son `besoin` (pourquoi elle existe) ;
-  - sa `categorie` : `generable` (secret aléatoire créable par le Tech Lead), `variable` (non secrète, avec sa `valeur` validée) ou `humain` (valeur que seul l'humain détient ; défaut en cas de doute).
-- La catégorie est montrée à l'humain et conditionne l'option d'écriture des clés Vault du gate final.
+- **Champs** `nom`, `besoin`, `categorie`, `etat` : source unique, sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md) § « Champs de `vault` » ; catégories et marqueur : [ADR-0057](../../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md). Le Cadrage ne fixe que les noms, les catégories et l'état.
+- Une valeur inconnue n'est **jamais inventée ni devinée** : elle reste `a_renseigner` et l'élément qui en dépend attend ([`conductor.md`](../../conductor.md), « Élément dépendant d'une valeur manquante »).
 - **Emplacements** (layout : skill `homelab-vault-access`) : secrets → `services/<stack_name>` ; variables → `env_variables/<stack_name>`.
 - Stack existante : lister les clés présentes (noms seuls). Liste vide si aucun besoin.
 
@@ -75,7 +73,7 @@ Avant de poser le message, le Tech Lead identifie les paramètres qui **dépende
 - Il **n'est pas validé sans elle** (règle : [`conductor.md`](../../conductor.md), « Élément dépendant d'une valeur manquante »).
 - Valeur non fournie : l'élément et ses dérivés (scope, variable Vault, action humaine) sont retirés ensemble plutôt que livrés incomplets.
 
-La création des clés Vault proposées reste une action humaine (agent Vault dédié à créer plus tard) : le message le signale.
+Une valeur déjà définie ou validée à l'Idéation ([`intent-capture`](../ideation/intent-capture.md) Step 3) est reprise sans redemander. L'écriture des clés Vault est proposée au gate final, sur un « oui » explicite.
 
 ### Step 2 — Sélection automatique du type d'authentification
 
@@ -85,7 +83,7 @@ La création des clés Vault proposées reste une action humaine (agent Vault d�
 2. **`forwardauth`** — auth locale désactivable, ou aucune auth ;
 3. **`local`** — auth locale non désactivable.
 
-**En cas de doute** → l'option est présentée à l'humain au gate léger (point 5 de [`intent-scope-approval`](../ideation/intent-scope-approval.md)). Le doute ne bascule **jamais** vers un choix implicite.
+**En cas de doute** → l'option est présentée à l'humain au gate léger (ligne D5 de [`intent-scope-approval`](../ideation/intent-scope-approval.md)). Le doute ne bascule **jamais** vers un choix implicite.
 
 > **SAML / LDAP non supportés.** Ces deux types ne sont implémentés ni côté middlewares Traefik ni côté template Terraform, et sont exclus de la règle de sélection. Si une stack requiert SAML ou LDAP : **demander à l'humain**.
 
@@ -109,7 +107,7 @@ Règles :
 
 ### Step 4 — Écrire `parametres.json`
 
-Après la confirmation de l'humain, écrire les valeurs retenues dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json`. Format et règles : sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md).
+Après la confirmation de l'humain, écrire les paramètres retenus — noms, catégories et états des clés Vault, jamais une valeur — dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json`. Format et règles : sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md).
 
 ## Sensors
 
