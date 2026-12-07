@@ -4,16 +4,16 @@ parties_prenantes: Architecte de sécurité Homelab
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-11-15"
 supersedes: ""
-superseded_by: "0057-valeurs-provisoires-to-change-blocage-deploiement-kestra.md"
+superseded_by: "0057-ecriture-cles-vault-nouvelle-stack.md"
 ---
 
 # Écriture Vault limitée à la création de clés d'une nouvelle stack (amende ADR-0044)
 
 ## Status
 
-Superseded
+Superseded par [ADR-0057](0057-ecriture-cles-vault-nouvelle-stack.md)
 
-> Statut **Superseded** : remplacé par l'[ADR-0057](0057-valeurs-provisoires-to-change-blocage-deploiement-kestra.md) (accepté le 2026-12-06). Le contenu ci-dessous reste la référence historique : l'ADR-0057 reprend à l'identique les décisions 1, 2, 4, 5, 6 et 7 et remplace la décision 3.
+> Statut **Superseded** : l'[ADR-0057](0057-ecriture-cles-vault-nouvelle-stack.md) remplace la décision 3 ; les décisions 1, 2, 4, 5, 6 et 7 sont reprises à l'identique. Le contenu ci-dessous reste la référence historique.
 
 ## Date de création
 
@@ -62,6 +62,10 @@ Superseded
 
 - **IMP-001** : `homelab-vault-access` Étape 4, `human-granular-validation` (décision 3), `file-deposit` Step 3 bis, `kestra-deployment`, `required-parameters` (`categorie`, `valeur`), `plugins/homelab-assistant/README.md`, `homelab/scopes/service-version-update.md`.
 - **IMP-002** : invariants de gouvernance inchangés (SG-1..6, SEC-1..5).
+
+## Historique des amendements
+
+2026-12-06 — Statut porté à `Superseded` ; lien `superseded_by` renseigné au front matter vers l'[ADR-0057](0057-ecriture-cles-vault-nouvelle-stack.md). Contenu de décision inchangé.
 
 ## Références
 
