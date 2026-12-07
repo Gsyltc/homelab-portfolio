@@ -13,7 +13,7 @@ superseded_by: ""
 
 Proposed
 
-> En attente de la **revue de l'Architecte de sécurité Homelab** et de l'**acceptation humaine**. L'[ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) n'est ni modifié ni complété : son champ `superseded_by` reste vide et son contenu fait foi pour l'historique (décision 1).
+> En attente de l'**acceptation humaine** et du **re-contrôle partiel de l'Architecte de sécurité Homelab** après le RENVOI du 2026-12-06 (P1 et P2 corrigés, P3 à P5 traités). L'[ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) n'est ni modifié ni complété : son champ `superseded_by` reste vide et son contenu fait foi pour l'historique (décision 1).
 
 ## Date de création
 
@@ -42,19 +42,24 @@ Compléments humains du 2026-12-06 (HOM-338) :
 
 ## Décision
 
-1. **Supersession.** Le présent ADR supersède l'ADR-0054. L'ADR-0054 reste inchangé (contenu et front-matter) ; l'absence de `superseded_by` sur 0054 est un écart assumé par décision humaine.
+1. **Supersession.** Le présent ADR supersède l'ADR-0054. L'ADR-0054 reste inchangé (contenu et front-matter) ; l'absence de `superseded_by` sur 0054 est un écart assumé par décision humaine. **Portée exacte de la supersession** : les décisions 1, 2, 4, 5, 6 et 7 de l'ADR-0054 sont **reprises à l'identique** et s'étendent aux clés `humain` (déclenchement par « oui » explicite, écrivain, policy, limites du rôle, garde-fous techniques — détail en décision 5) ; **seule sa décision 3 est remplacée** (décision 3 ci-dessous). Tout ce que l'ADR-0054 énonce et que le présent ADR ne reprend pas explicitement reste en vigueur.
 2. **Collecte au plus tôt.** Les valeurs inconnues et non déductibles sont listées dès l'**Idéation** dans une `décision` à deux listes : *valeurs à définir* et *valeurs déduites à valider*. Aucune valeur n'est devinée. Le Cadrage fige ensuite les noms et catégories dans `parametres.json`.
 3. **Catégories et écriture** (remplace la décision 3 de l'ADR-0054) :
    - `generable` : toute valeur **sensible ou secrète** (mot de passe, clé, jeton, secret client). Valeur générée par l'agent, préfixée `to_change-<VALEUR GENEREE>`, écrite par l'agent.
    - `variable` : valeur **non secrète, connue et validée**. Écrite telle quelle.
-   - `humain` : valeur **non secrète** que seul l'humain détient, issue d'un tiers ou dérivée de plusieurs valeurs. La clé est écrite par l'agent uniquement si une valeur provisoire non secrète est explicitement définie ; sinon elle reste à créer ou à renseigner par l'humain. Le préfixe `to_change` s'applique aux **valeurs générées** (`generable`), pas aux clés.
+   - `humain` : valeur **non secrète** que seul l'humain détient, issue d'un tiers ou dérivée de plusieurs valeurs. La clé est écrite par l'agent uniquement si une **valeur déduite a été validée par l'humain à l'Idéation** ; une clé `humain` inconnue n'est **pas écrite** et bloque par absence. Le préfixe `to_change` s'applique aux **valeurs générées** (`generable`) uniquement : aucune valeur de clé `humain` ne porte de marqueur. Un secret détenu par un tiers (client secret OIDC) reste `generable` : `to_change` généré, à remplacer par l'humain.
    - Doute sur la nature secrète d'une valeur → traitée `generable` (échec sûr). Absence de catégorie → `humain` (défaut 0054 conservé).
 4. **Marqueur unique.** Seul `to_change` marque une valeur provisoire. `-` et la valeur vide ne sont plus des valeurs provisoires valides : elles sont réservées et refusées par `required-parameters`. `VERSION` reste exclu (D23 de HOM-334).
-5. **Écriture encadrée.** Création seule, jamais d'écrasement. Garde-fous de l'ADR-0054 conservés : check-and-set KV v2, AppRole d'écriture dédié, injection par l'environnement, `trap`, révocation du token, noms validés. La portée s'étend aux clés `humain`.
-6. **Blocage avant déploiement.** Le contrôle bloquant vit dans `kestra-deployment` Step 2, **avant** l'appel au flux, et non au gate `phase4-cloture` (situé après le déploiement). Pour **chaque** clé de la stack : valeur présente, non vide, différente de `-`, sans `to_change`. Échec → aucun lancement, issue `blocked`, message listant les **noms** de clés en cause.
-7. **Autorisation et lancement séparés.** Le « oui » au déploiement recueilli au gate final **ne vaut pas lancement**. Confirmation humaine que les valeurs sont ajustées **et** sensor conforme = déploiement **autorisé**. Le **lancement** exige une approbation humaine explicite distincte, recueillie **après** un contrôle conforme. Après correction : relancer le sensor, puis redemander l'accord.
+5. **Écriture encadrée** — décisions 2, 4, 5, 6 et 7 de l'ADR-0054 reprises à l'identique, étendues aux clés `humain` :
+   - **Déclenchement** : « oui » explicite à la décision « écriture des clés Vault », sur la liste `vault` montrée à l'humain (défaut « non », absence de réponse = non). Une liste modifiée après le « oui » annule l'accord. Ce « oui » d'**écriture** reste distinct du « oui » de **lancement** (décision 7).
+   - **Écrivain** : le **Tech Lead Homelab, lui seul**, via l'**AppRole d'écriture dédié** ; identifiants portés uniquement par l'environnement de cet agent, **jamais de repli sur le rôle de lecture** (échec propre si absents).
+   - **Policy** : `read` + `create` + `update` **nominatifs** sur `services/data/<stack>` et `env_variables/data/<stack>` de la stack traitée ; aucun joker, ni `delete`, ni `destroy`, ni `list`. **Aucune capability nouvelle.**
+   - **Limites du rôle** : `token_ttl` court et `token_max_ttl` identique, `token_num_uses` borné, `secret_id_ttl` et `secret_id_num_uses` limités, `token_bound_cidrs` sur l'hôte du Tech Lead si possible ; variables d'écriture **absentes** de l'environnement des autres agents.
+   - **Garde-fous techniques** : **création seule**, jamais d'écrasement ; check-and-set KV v2 ; injection par l'environnement (`env.K`, `env.V`), jamais en argument de commande ; `trap` effaçant les variables et révoquant le token ; noms de stack et de clés validés par expression régulière.
+6. **Blocage avant déploiement.** Le contrôle bloquant vit dans `kestra-deployment` Step 2, **avant** l'appel au flux, et non au gate `phase4-cloture` (situé après le déploiement). Pour **chaque** clé de la stack (ensemble attendu défini en IMP-008) : valeur présente, non vide, différente de `-`, sans `to_change`. Échec → aucun lancement, issue `blocked`, message listant les **noms** de clés en cause.
+7. **Autorisation et lancement séparés.** Le « oui » au déploiement recueilli au gate final **ne vaut pas lancement**. Confirmation humaine que les valeurs sont ajustées **et** sensor conforme = déploiement **autorisé**. Le **lancement** exige une approbation humaine explicite distincte, recueillie **après** un contrôle conforme : le Step 2 **rejoue le contrôle immédiatement avant l'appel**, sans réutiliser un résultat antérieur. La `metadata.version` KV v2 des deux chemins est relevée au contrôle conforme (donnée non secrète) ; une version différente au lancement **annule l'approbation**. L'approbation est un message humain postérieur au contrôle conforme, jamais une parole d'agent. Après correction : relancer le sensor, puis redemander l'accord.
 8. **Contrôle final.** À la clôture, la même règle de valeur s'applique. Une clé non conforme est affichée par son **nom** avec mention de blocage. Aucune valeur n'est jamais émise, journalisée ni transmise.
-9. **Sensor.** Nouveau sensor bloquant dédié (nom indicatif `vault-placeholder-absent`), ou mode dédié d'un sensor existant. Il n'émet que des **noms de clés et verdicts**. Un Vault injoignable, un 403 ou un 404 est `⛔` **bloquant**, jamais lu comme conforme (SG-2). La voie de contrôle (lecture pour comparaison ou hash) est le point ouvert D-02.
+9. **Sensor.** Un **nouveau sensor distinct**, `vault-placeholder-absent` (nom indicatif), déclaré dans son propre manifeste comme exception bornée à l'invariant « existence seule, jamais la valeur ». `vault-secret-exists` reste **inchangé** : aucune lecture de valeur n'y est ajoutée, **même en mode dédié**. Le sensor n'émet que des **noms de clés et motifs** (absente, vide, tiret, `to_change`) ; ni longueur, ni hash, ni extrait de valeur, ni empreinte dans `versions.json`. Vault injoignable, 403, 404 ou lecture partielle = `⛔` **bloquant**, jamais conforme (SG-2). Voie de contrôle retenue : **lecture pour comparaison sans émission** (D-02).
 10. **Périmètre d'application.** Prochain workflow uniquement. Aucune issue en cours n'est reprise ; HOM-334 reste une dérogation ponctuelle.
 11. **Gouvernance.** Revue de l'Architecte de sécurité Homelab sur cet ADR et la skill `homelab-vault-access` ; QA de l'Analyste QA sur le sensor. Aucune modification de stage, de skill ou de sensor avant acceptation de cet ADR.
 
@@ -63,8 +68,8 @@ Compléments humains du 2026-12-06 (HOM-338) :
 | Id | Question | Décision |
 | --- | --- | --- |
 | **D-01** | Valeur provisoire d'une clé `humain` **non secrète** inconnue : préfixe `to_change` aussi, ou réservé aux `generable` ? | `to_change` s'applique aux **valeurs générées** (`generable`) uniquement, pas aux clés `humain`. Une clé `humain` inconnue reste à renseigner par l'humain ; elle est bloquante tant qu'elle est absente, vide ou égale à `-`. |
-| **D-02** | Le sensor doit chercher `to_change` dans les valeurs, alors que `vault-secret-exists` est « existence seule, jamais la valeur ». Quelle voie ? | Lecture pour comparaison **sans émission** (nom + verdict seulement). Métadonnées KV v2 ou hash restent des alternatives à instruire en revue sécurité. |
-| **D-03** | Identité qui lit les valeurs pour le sensor. | Rôle de lecture existant (accès déjà nécessaire à la stack) ; aucun privilège nouveau. À confirmer en revue sécurité. |
+| **D-02** | Le sensor doit chercher `to_change` dans les valeurs, alors que `vault-secret-exists` est « existence seule, jamais la valeur ». Quelle voie ? | **Lecture pour comparaison sans émission** (nom + motif seulement). Hash écarté : Vault ne le calcule pas, il faut lire la valeur, et un hash ne détecte pas un préfixe `to_change-<aléa>`. Métadonnées KV v2 (`custom_metadata`) écartées : elles ne suivent pas la valeur (une correction dans l'interface ne les met pas à jour → faux conforme ou blocage durable) et exigent une capability d'écriture supplémentaire. |
+| **D-03** | Identité qui lit les valeurs pour le sensor. | Rôle de **lecture** existant ; aucun privilège nouveau. Le sensor ne doit **jamais** utiliser le rôle d'écriture, réservé au Tech Lead, ni se replier dessus. Le rôle de lecture partagé couvre déjà `services/data/*` et `env_variables/data/*` ; le restreindre un jour par stack réduirait l'exposition (hors périmètre, observation). |
 
 ## Conséquences
 
@@ -78,7 +83,7 @@ Compléments humains du 2026-12-06 (HOM-338) :
 ### Négatives
 
 - **NEG-001** : l'ADR-0054 est superseded sans porter lui-même le lien inverse.
-- **NEG-002** : exception bornée à l'invariant « existence seule, jamais la valeur » (comparaison sans émission), à valider par la revue sécurité.
+- **NEG-002** : exception bornée à l'invariant « existence seule, jamais la valeur » (comparaison sans émission), validée par la revue sécurité (D-02, P3).
 - **NEG-003** : deux actes humains en fin de parcours (confirmation des valeurs, puis approbation du lancement).
 - **NEG-004** : un secret `generable` écrit en placeholder est inutilisable tant que l'humain ne l'a pas remplacé ; c'est l'effet voulu.
 
@@ -86,7 +91,7 @@ Compléments humains du 2026-12-06 (HOM-338) :
 
 - **ALT-001** : conserver l'ADR-0054 et la dérogation `-`. Rejetée : conflit d'ADR non résolu, échec silencieux côté application.
 - **ALT-002** : aucun placeholder ; blocage sur existence des clés + confirmation humaine. Rejetée : Kestra démarre avec un secret manquant et échoue tardivement.
-- **ALT-003** : contrôle par hash ou métadonnées KV v2. Renvoyée à D-02 avec la revue sécurité.
+- **ALT-003** : contrôle par hash ou métadonnées KV v2. Rejetée (D-02) : le hash n'est pas calculé par Vault et ne détecte pas un préfixe `to_change-<aléa>` ; les métadonnées ne suivent pas la valeur et exigent une capability d'écriture supplémentaire.
 
 ## Notes d'implémentation
 
@@ -95,11 +100,13 @@ Compléments humains du 2026-12-06 (HOM-338) :
 - **IMP-003** — Validation : `human-granular-validation.md` (décisions 3 et 4), `kestra-deployment.md` (Step 2 bloquant), `deployment-prereqs-check.md`, `file-deposit.md` (Step 3 bis), `closure.md` (contrôle final).
 - **IMP-004** — Protocoles : `conductor.md` (« élément dépendant d'une valeur manquante »), `output-format.md` (message de gate et blocage), `homelab/sensors/gates.md` (frontière et sensor).
 - **IMP-005** — Skills : `homelab-vault-access` (Étape 4, règle absolue 7, description), `docker-composer` si son gabarit d'environnement porte encore `-`.
-- **IMP-006** — Sensors : nouveau sensor bloquant + tests (403, 404, `⛔`, vide, `-`, `to_change`).
+- **IMP-006** — Sensors : nouveau sensor bloquant `vault-placeholder-absent` (manifeste, script, déclaration dans `gates.md`) + tests (403, 404, `⛔`, vide, `-`, `to_change`) ; identifiant ajouté à l'enum de `report-format.schema.yaml`.
 - **IMP-007** — Documentation : `plugins/homelab-assistant/README.md`, `CHANGELOG.md`, montée de version mineure du plugin ; règle de capitalisation en fin de boucle.
+- **IMP-008** — Périmètre du contrôle (critères de HOM-343) : ensemble attendu issu de `parametres.json` et des références du compose, **jamais** des clés trouvées dans Vault ; ensemble vide ou illisible = `⛔` ; les deux montages lus sans repli vers `secret/` ; non conformes : absente, `null`, non-chaîne, vide ou espaces seuls, `-`, `to_change` sans distinction de casse ; lecture dans le processus (jamais en `argv`), `set +x`, `stderr` supprimé, aucun fichier temporaire ni trace de corps de réponse ; tests à valeurs synthétiques.
 
 ## Références
 
 - **REF-001** : [ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) — écriture Vault limitée à la création de clés.
 - **REF-002** : HOM-334 — stack Overlook, cinq clés `humain` à `-`, décision D29.
 - **REF-003** : HOM-338 — mise en œuvre, découpage et points ouverts.
+- **REF-004** : rapport `review-securite-adr-0057.yaml` (HOM-339) — RENVOI du 2026-12-06, constats P1 à P5.
