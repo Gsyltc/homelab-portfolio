@@ -1,9 +1,9 @@
 ---
 auteurs: Sylvain Goubaud
 parties_prenantes: Architecte de sécurité Homelab
-accepte_par: ""
-accepte_le: ""
-supersedes: "[ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md)"
+accepte_par: Sylvain Goubaud
+accepte_le: "2026-12-06"
+supersedes: "0054-ecriture-vault-creation-cles-nouvelle-stack.md"
 superseded_by: ""
 ---
 
@@ -11,9 +11,9 @@ superseded_by: ""
 
 ## Status
 
-Proposed
+Accepted
 
-> En attente de l'**acceptation humaine** et du **re-contrôle partiel de l'Architecte de sécurité Homelab** après le RENVOI du 2026-12-06 (P1 et P2 corrigés, P3 à P5 traités). L'[ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) n'est ni modifié ni complété : son champ `superseded_by` reste vide et son contenu fait foi pour l'historique (décision 1).
+> Statut **Accepted** : acceptation humaine du 2026-12-06 (`accepte_par`, HOM-339). Revue de l'Architecte de sécurité Homelab : **APPROUVÉ**, aucun constat critique ou majeur ; la réserve 404 est portée par les critères de HOM-343. L'[ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) reste la référence historique et porte le lien inverse `superseded_by`.
 
 ## Date de création
 
@@ -40,9 +40,19 @@ Compléments humains du 2026-12-06 (HOM-338) :
 - application au **prochain workflow**, jamais aux issues en cours ;
 - mise à jour des `README` et application des règles de rédaction du workspace.
 
+## Critères de décision
+
+| ID | Critère | Importance |
+| --- | --- | --- |
+| CRI-001 | Échec sûr : aucune valeur provisoire n'atteint un déploiement | must |
+| CRI-002 | Aucune valeur de secret émise, journalisée ou transmise | must |
+| CRI-003 | Aucun privilège Vault nouveau au-delà de l'écriture encadrée de l'ADR-0054 | must |
+| CRI-004 | Contrôle unique, sur la valeur effective, avec un seul marqueur | should |
+| CRI-005 | Détection des valeurs manquantes au plus tôt, dès l'Idéation | should |
+
 ## Décision
 
-1. **Supersession.** Le présent ADR supersède l'ADR-0054. L'ADR-0054 reste inchangé (contenu et front-matter) ; l'absence de `superseded_by` sur 0054 est un écart assumé par décision humaine. **Portée exacte de la supersession** : les décisions 1, 2, 4, 5, 6 et 7 de l'ADR-0054 sont **reprises à l'identique** et s'étendent aux clés `humain` (déclenchement par « oui » explicite, écrivain, policy, limites du rôle, garde-fous techniques — détail en décision 5) ; **seule sa décision 3 est remplacée** (décision 3 ci-dessous). Tout ce que l'ADR-0054 énonce et que le présent ADR ne reprend pas explicitement reste en vigueur.
+1. **Supersession.** Le présent ADR supersède l'ADR-0054. L'ADR-0054 n'est pas réécrit : seul son front-matter porte le lien inverse `superseded_by` vers le présent ADR (décision humaine du 2026-12-06), son contenu reste la référence historique. **Portée exacte de la supersession** : les décisions 1, 2, 4, 5, 6 et 7 de l'ADR-0054 sont **reprises à l'identique** et s'étendent aux clés `humain` (déclenchement par « oui » explicite, écrivain, policy, limites du rôle, garde-fous techniques — détail en décision 5) ; **seule sa décision 3 est remplacée** (décision 3 ci-dessous). Tout ce que l'ADR-0054 énonce et que le présent ADR ne reprend pas explicitement reste en vigueur.
 2. **Collecte au plus tôt.** Les valeurs inconnues et non déductibles sont listées dès l'**Idéation** dans une `décision` à deux listes : *valeurs à définir* et *valeurs déduites à valider*. Aucune valeur n'est devinée. Le Cadrage fige ensuite les noms et catégories dans `parametres.json`.
 3. **Catégories et écriture** (remplace la décision 3 de l'ADR-0054) :
    - `generable` : toute valeur **sensible ou secrète** (mot de passe, clé, jeton, secret client). Valeur générée par l'agent, préfixée `to_change-<VALEUR GENEREE>`, écrite par l'agent.
@@ -82,7 +92,7 @@ Compléments humains du 2026-12-06 (HOM-338) :
 
 ### Négatives
 
-- **NEG-001** : l'ADR-0054 est superseded sans porter lui-même le lien inverse.
+- **NEG-001** : l'ADR-0054 est superseded ; son contenu n'est plus la source de vérité et seul son front-matter renvoie au présent ADR.
 - **NEG-002** : exception bornée à l'invariant « existence seule, jamais la valeur » (comparaison sans émission), validée par la revue sécurité (D-02, P3).
 - **NEG-003** : deux actes humains en fin de parcours (confirmation des valeurs, puis approbation du lancement).
 - **NEG-004** : un secret `generable` écrit en placeholder est inutilisable tant que l'humain ne l'a pas remplacé ; c'est l'effet voulu.

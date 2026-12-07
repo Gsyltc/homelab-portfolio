@@ -4,16 +4,16 @@ parties_prenantes: Architecte de sécurité Homelab
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-11-15"
 supersedes: ""
-superseded_by: ""
+superseded_by: "0057-valeurs-provisoires-to-change-blocage-deploiement-kestra.md"
 ---
 
 # Écriture Vault limitée à la création de clés d'une nouvelle stack (amende ADR-0044)
 
 ## Status
 
-Accepted
+Superseded
 
-> Statut **Accepted** : l'humain (`accepte_par`, 2026-11-15) a retenu l'**option A** (AppRole d'écriture dédié) sur HOM-320. Revue de l'Architecte de sécurité Homelab : RENVOI corrigé, re-contrôle partiel demandé avant commit.
+> Statut **Superseded** : remplacé par l'[ADR-0057](0057-valeurs-provisoires-to-change-blocage-deploiement-kestra.md) (accepté le 2026-12-06). Le contenu ci-dessous reste la référence historique : l'ADR-0057 reprend à l'identique les décisions 1, 2, 4, 5, 6 et 7 et remplace la décision 3.
 
 ## Date de création
 
