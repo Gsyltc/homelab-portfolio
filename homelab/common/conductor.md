@@ -285,7 +285,7 @@ Détail et séquence `new-stack` : [`protocols/governance-security.md`](protocol
 **Langue et format** :
 
 - Rédiger tous les documents en français (langue de l'humain par défaut)
-- Tout message destiné à l'humain suit [`protocols/output-format.md`](protocols/output-format.md) : sections fixes, une fiche par question, proposition par défaut pour chaque question quand elle est possible
+- Tout message destiné à l'humain suit [`protocols/output-format.md`](protocols/output-format.md) : sections fixes, un tableau de décisions (une ligne par décision), proposition par défaut pour chaque question quand elle est possible
 - Conserver les commentaires `#` des gabarits docker-compose et les commentaires utiles Terraform
 - Générer les diagrammes en code (Mermaid) et valider leur syntaxe avant écriture
 

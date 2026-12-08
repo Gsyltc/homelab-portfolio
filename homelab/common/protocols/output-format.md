@@ -5,6 +5,7 @@
 Ce protocole fixe la **forme** (structure, concision, proposition par défaut). Il ne change **ni** la boucle Keep / Modify / Redo ([`conductor.md`](../conductor.md)), **ni** la mention humaine et la gate ([`governance-security.md`](governance-security.md) § « Règle A2A »), **ni** la clôture de la boucle A2A ([`stage-protocol.md`](stage-protocol.md)).
 
 > **Le destinataire fixe la forme.**
+>
 > - **Destinataire = l'humain** : ce protocole (prose réduite, sections fixes, une proposition par défaut par question).
 > - **Destinataire = un agent** : YAML joint (message A2A) et commentaire réduit à la mention active et au nom du fichier. Voir [`producer-report.md`](producer-report.md) et [`report-format.md`](report-format.md). Aucune des sections ci-dessous n'y figure.
 >
@@ -15,7 +16,7 @@ Ce protocole fixe la **forme** (structure, concision, proposition par défaut). 
 - Phrases courtes, une idée par puce. Aucune reformulation de ce que l'issue ou le livrable contient déjà.
 - Rien d'implicite : chaque question, risque ou action reste compréhensible seul. La concision ne justifie jamais d'omettre un écart, une source ou une condition de levée d'un blocage.
 - Les valeurs sont écrites en clair (FQDN complet, chemin, nom de clé Vault), jamais sous forme de gabarit (`<stack>.<domaine>`).
-- Tableaux pour une comparaison réelle ou pour le tableau de décisions du gate léger (§3). Cellules télégraphiques.
+- Tableaux pour une comparaison réelle, le tableau des sensors (§2) et le tableau de décisions (§2, toutes phases). Cellules télégraphiques.
 - Ni secret ni valeur Vault ([`governance-security.md`](governance-security.md) § « Aucun secret »), jamais `${SNI}`.
 
 ## 2. Structure : quatre sections, dans cet ordre
@@ -26,11 +27,11 @@ Toujours présente. Une puce par résultat : quoi + où (artefact, chemin en cod
 
 ### `## Sensors`
 
-Présente seulement si le stage ou le gate déclare au moins un sensor. Une puce par sensor, sans phrase :
+Présente seulement si le stage ou le gate déclare au moins un sensor. Tableau, une ligne par sensor :
 
-```markdown
-- `<sensor-id>` (`fire_on: write|gate`) — <artefact> : ✅ conforme | ⚠️ écart — <une ligne> | ⛔ indisponible — <motif du script>
-```
+| Sensor | Déclenchement | Artefact | Verdict | Détail |
+| --- | --- | --- | --- | --- |
+| `<sensor-id>` | `write` / `gate` | `<artefact>` | ✅ conforme / ⚠️ écart / ⛔ indisponible | <une ligne ou motif> |
 
 Aucun sensor déclaré n'est omis (SG-2). `⛔ indisponible` n'est jamais lu comme conforme. La section est advisory : elle ne vaut pas validation.
 
@@ -38,42 +39,39 @@ Aucun sensor déclaré n'est omis (SG-2). `⛔ indisponible` n'est jamais lu com
 
 Présente seulement s'il en existe. Une puce par point, avec son renvoi vers la décision correspondante. Sinon, la section est omise (ne pas écrire « aucun »).
 
+- **Blocage des valeurs Vault** : une puce par clé non conforme, forme `⛔ <nom de clé> — <motif>`. Motifs énumérés : `absente`, `vide`, `tiret` (`-`), `to_change`, `indisponible`. **Jamais de valeur**, ni longueur, ni hash, ni extrait. L'issue passe en `blocked` et le déploiement n'est pas lancé.
+
 ### `## Décisions à prendre`
 
-Présente si et seulement si l'**humain** doit intervenir. Deux formes selon le gate : **tableau** pour le gate **léger** d'Idéation (§3) ; **fiches D<n>** pour les gates **granulaires** et **explicites**. La forme fiche contient **une fiche par question**, numérotée, avec ces champs dans cet ordre :
+Présente si et seulement si l'**humain** doit intervenir. Tableau pour toutes les phases (gate léger, granulaire ou explicite) :
 
-```markdown
-### D<n>. <intitulé court de la question>
-- **Contexte** : <pourquoi la question se pose, source : doc officielle, règle, rapport QA>
-- **Proposition par défaut** : ✅ <valeur ou choix concret> — <justification en une ligne>
-- **Alternatives** : <option B> ; <option C> (<compromis en une ligne chacune>)
-- **Impact** : <ce qui change selon le choix : fichiers, clés Vault, actions humaines>
-- **Réponse attendue** : Keep | Modify (<valeur>) | Redo
-```
-
-Règles :
-- **Chaque question porte une proposition par défaut**, formulée comme une valeur concrète et prête à être retenue. Répondre « Keep » suffit à la valider.
-- **Pas de proposition possible** (information que seul l'humain détient, ex. nom d'un groupe, choix de goût) : écrire `**Proposition par défaut** : aucune — <motif>` et lister les options. Ne jamais inventer une valeur.
-- **Une valeur manquante bloque la question qui en dépend** : la question est posée avec cette valeur (`**À fournir** : <valeur attendue>` dans la fiche), jamais validée sans elle (ex. un scope `groups` ne se valide pas sans le nom du mapping). Voir [`conductor.md`](../conductor.md), « Élément dépendant d'une valeur manquante ».
-- Les questions sont regroupées en **un seul message par gate**. Toute valeur manquante connue au moment du gate y figure. Pas de questions posées au fil de l'eau.
-- Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Keep, D2 Modify : …`).
-- **Livrables à relire** : si le gate porte sur des fichiers, ajouter avant les décisions `### Livrables à relire`, une puce par fichier (chemin en code inline, sous `.a-valider/<id-tâche>/<stack>/` avant dépôt).
-- **Mention humaine** : le message se clôt par `[@Nom](mention://member/<user_id>)` suivi de l'action attendue. L'UUID vient de `multica workspace member list --output json`, jamais deviné. Aucune mention humaine hors d'une action réellement attendue.
-- Gate `light`, `granular` ou `explicit` : indiquer laquelle et ce qui avance après la réponse. Sur blocage : mention humaine et issue `blocked`.
-
-## 3. Gabarit de la proposition initiale (phase Idéation, gate léger)
-
-Le message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 1 suit cet ordre ; chaque bloc est omis s'il est vide :
-
-1. **Tableau des décisions** — `| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |`
-   - Une ligne par décision, `#` = `D<n>`, `Réponse attendue` = `Keep | Modify | Redo`.
-   - La proposition par défaut est le résultat de la pré-sélection. Deux options : la recommandée est la proposition, l'autre l'alternative. Une seule option ou une source unique : ce n'est pas une décision, la valeur va dans le bloc suivant et n'apparaît pas ici.
-   - `Impact` : ce que le choix change (fichiers, clés Vault, actions humaines).
-2. **Paramètres déduits sans question** — `| Paramètre | Valeur | Source |` ; valeurs en clair, jamais un gabarit.
-3. **Valeurs Vault** — `| Montage | Clé | Catégorie | Proposition | État | Besoin |` ; noms, catégories et états seulement ([ADR-0057](../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md)), aucune valeur secrète.
-4. **Actions humaines à réaliser** — une puce par action qui bloque le déploiement : nom de clé ou prérequis, aucune valeur.
+| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |
+| --- | --- | --- | --- | --- | --- |
+| D<n> | <pourquoi la question se pose ; source> | ✅ <valeur concrète> — <justification> | <option B/C + compromis> | <fichiers, clés Vault, actions humaines> | Keep / Modify (<valeur>) / Redo |
 
 Un `|` littéral dans une cellule s'écrit `\|`.
+
+Règles :
+
+- **Chaque question porte une proposition par défaut**, formulée comme une valeur concrète et prête à être retenue. Répondre « Keep » suffit à la valider.
+- **Pas de proposition possible** (information que seul l'humain détient, ex. nom d'un groupe, choix de goût) : écrire `aucune — <motif>` dans la colonne proposition et lister les options en alternatives. Ne jamais inventer une valeur.
+- **Une valeur manquante bloque la question qui en dépend** : la question est posée avec `À fournir : <valeur attendue>`, jamais validée sans elle (ex. un scope `groups` ne se valide pas sans le nom du mapping). Voir [`conductor.md`](../conductor.md), « Élément dépendant d'une valeur manquante ».
+- Les questions sont regroupées en **un seul message par gate**. Toute valeur manquante connue au moment du gate y figure. Pas de questions posées au fil de l'eau.
+- Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Keep, D2 Modify : …`).
+- **Clés Vault dans une décision** : nom, catégorie et état seulement ; jamais une valeur. Catégories et règles d'écriture : [ADR-0057](../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md).
+- **Livrables à relire** : si le gate porte sur des fichiers, ajouter avant les décisions `### Livrables à relire`, une puce par fichier (chemin en code inline, sous `.a-valider/<id-tâche>/<stack>/` avant dépôt).
+- **Mention humaine** : le message se clôt par une mention active de l'humain suivi de l'action attendue (syntaxe : [`plateforme.md`](plateforme.md)). L'identifiant est résolu, jamais deviné. Aucune mention humaine hors d'une action réellement attendue.
+- Gate `light`, `granular` ou `explicit` : indiquer laquelle et ce qui avance après la réponse. Sur blocage : mention humaine et issue `blocked`.
+
+## 3. Blocs propres à la proposition initiale (phase Idéation, gate léger)
+
+Le message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 1 suit l'ordre du §2, puis ces blocs ; chacun est omis s'il est vide :
+
+1. **Paramètres déduits sans question** — `| Paramètre | Valeur | Source |` ; valeurs en clair, jamais un gabarit.
+2. **Valeurs Vault** — `| Montage | Clé | Catégorie | Proposition | État | Besoin |` ; forme détaillée propre à cette phase, règle de non-divulgation au §2.
+3. **Actions humaines à réaliser** — une puce par action qui bloque le déploiement : nom de clé ou prérequis, aucune valeur.
+
+Règle de pré-sélection : la proposition par défaut est le résultat de la pré-sélection. Deux options : la recommandée est la proposition, l'autre l'alternative. Une seule option ou une source unique : ce n'est pas une décision, la valeur va dans le bloc « Paramètres déduits » et n'apparaît pas dans le tableau.
 
 ## 4. Gabarit de la demande de paramètres (phase Cadrage, gate granulaire)
 
@@ -89,7 +87,7 @@ Les blocs de [`required-parameters-collection`](../stages/cadrage/required-param
 - **Message** : une phrase, rédigée par le Tech Lead et transmise telle quelle dans le YAML (champ `message`). Forme : `<Prénom>, merci de <action> de la phase de <phase> pour la stack <stack>`.
 - **Titre** : `<stack> : phase de <phase>`. **Priorité** : `high`. Lien vers l'issue si l'outil le permet.
 - **Contenu interdit** : aucune valeur, aucune décision, aucun secret, aucun détail du livrable. Le message dit quoi faire et où, rien de plus.
-- `<Prénom>` : celui de l'humain mentionné dans le gate (membre résolu par `multica workspace member list --output json`). Sans prénom connu, omettre `<Prénom>, ` plutôt que de l'inventer.
+- `<Prénom>` : celui de l'humain mentionné dans le gate (identité résolue selon [`plateforme.md`](plateforme.md)). Sans prénom connu, omettre `<Prénom>,` plutôt que de l'inventer.
 
 | Gate | `<phase>` | `<action>` |
 | --- | --- | --- |
