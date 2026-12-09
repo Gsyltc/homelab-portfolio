@@ -101,6 +101,7 @@ $defs:
         - terraform-no-sni
         - traefik-coherence
         - vault-secret-exists
+        - vault-placeholder-absent
       fire_on:
         type: string
         description: Moment de déclenchement du sensor, repris du manifeste (homelab/sensors/).

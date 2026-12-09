@@ -317,10 +317,10 @@ class TestRequiredParameters(unittest.TestCase):
             "traefik_network": "traefik_frontend",
             "valkey_enabled": False,
             "database_service": "mariadb",
-            "vault": {"secrets": [{"nom": "auth.encryptionKey", "besoin": "clé de chiffrement exigée par la doc"},
-                                  {"nom": "OIDC_CLIENT_SECRET", "besoin": "client secret OIDC"}],
-                      "variables": [{"nom": "publicUrl", "besoin": "URL publique exigée par la doc"},
-                                    {"nom": "DB_HOST", "besoin": "hôte de la base"}]},
+            "vault": {"secrets": [{"nom": "auth.encryptionKey", "besoin": "clé de chiffrement exigée par la doc", "categorie": "generable", "etat": "a_renseigner"},
+                                  {"nom": "OIDC_CLIENT_SECRET", "besoin": "client secret OIDC", "categorie": "humain", "etat": "a_renseigner"}],
+                      "variables": [{"nom": "publicUrl", "besoin": "URL publique exigée par la doc", "categorie": "variable", "etat": "renseigne"},
+                                    {"nom": "DB_HOST", "besoin": "hôte de la base", "categorie": "variable", "etat": "renseigne"}]},
             "mode_execution": "gated",
         }
 
@@ -386,7 +386,7 @@ class TestRequiredParameters(unittest.TestCase):
 
     def test_vault_free_naming_accepted(self):
         params = self.valid()
-        params["vault"]["secrets"].append({"nom": "db_password", "besoin": "mot de passe MariaDB dédiée"})
+        params["vault"]["secrets"].append({"nom": "db_password", "besoin": "mot de passe MariaDB dédiée", "etat": "a_renseigner"})
         self.assertEqual(verdict(self.run_with(params)), OK)
 
     def test_vault_entry_without_besoin_is_gap(self):
@@ -408,7 +408,7 @@ class TestRequiredParameters(unittest.TestCase):
 
     def test_vault_variables_same_rules(self):
         params = self.valid()
-        params["vault"]["variables"].append({"nom": "server.port", "besoin": "port interne"})
+        params["vault"]["variables"].append({"nom": "server.port", "besoin": "port interne", "etat": "renseigne"})
         self.assertEqual(verdict(self.run_with(params)), OK)
         params["vault"]["variables"][0]["besoin"] = ""
         params["vault"]["variables"].append(dict(params["vault"]["variables"][1]))
@@ -433,6 +433,18 @@ class TestRequiredParameters(unittest.TestCase):
         params["mode_execution"] = "auto"
         self.assertIn("mode_execution", self.findings(self.run_with(params)))
 
+    def test_reserved_values_rejected(self):
+        params = self.valid()
+        params["stack_name"] = "-"
+        rep = self.run_with(params)
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("valeur réservée interdite", self.findings(rep))
+        params = self.valid()
+        params["vault"]["secrets"][0]["etat"] = "to_change"
+        rep = self.run_with(params)
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("valeur réservée interdite", self.findings(rep))
+
     def test_unknown_key_is_gap(self):
         params = self.valid()
         params["fdqn"] = "x"
@@ -448,7 +460,7 @@ class TestRequiredParameters(unittest.TestCase):
     def test_vault_categories(self):
         params = self.valid()
         params["vault"]["secrets"][0]["categorie"] = "generable"
-        params["vault"]["variables"][0].update({"categorie": "variable", "valeur": "https://sync.jeedom-gaston.ovh"})
+        params["vault"]["variables"][0].update({"categorie": "variable", "etat": "renseigne"})
         self.assertEqual(verdict(self.run_with(params)), OK)
 
     def test_secret_never_carries_a_value(self):
@@ -461,9 +473,15 @@ class TestRequiredParameters(unittest.TestCase):
     def test_variable_requires_value_and_no_secret_name(self):
         params = self.valid()
         params["vault"]["variables"][0]["categorie"] = "variable"
-        self.assertEqual(verdict(self.run_with(params)), GAP)  # valeur manquante
-        params["vault"]["variables"][0].update({"valeur": "x", "nom": "DB_PASSWORD"})
-        self.assertEqual(verdict(self.run_with(params)), GAP)  # nom évoquant un secret
+        params["vault"]["variables"][0]["etat"] = "a_renseigner"
+        self.assertEqual(verdict(self.run_with(params)), OK)  # etat requis, pas de valeur dans parametres.json
+        params["vault"]["variables"][0]["etat"] = "invalide"
+        self.assertIn("vault.variables[0].etat", self.findings(self.run_with(params)))
+        params["vault"]["variables"][0]["etat"] = "renseigne"
+        params["vault"]["variables"][0]["valeur"] = "x"
+        rep = self.run_with(params)
+        self.assertEqual(verdict(rep), GAP)  # champ valeur interdit
+        self.assertIn("vault.variables[0].valeur", self.findings(rep))
 
     def test_variable_value_with_credentials_rejected(self):
         for bad in ("postgres://app:S3cr3t@db:5432/x", "abcdefghijklmnopqrstuvwxyz0123456789ABCD"):
@@ -606,7 +624,7 @@ class TestDispatcher(unittest.TestCase):
 
     def test_all_manifests_valid(self):
         manifests = sensor.load_manifests()
-        self.assertEqual(len(manifests), 9)
+        self.assertEqual(len(manifests), 10)
         for sid, m in manifests.items():
             self.assertTrue(m.valid, f"{sid} invalide : {m.missing}")
             self.assertIsNotNone(sensor.load_check(sid), f"{sid} : script absent/invalide")
@@ -817,3 +835,245 @@ class TestGateScopeDir(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --------------------------------------------------------------------------- #
+# vault-placeholder-absent
+# --------------------------------------------------------------------------- #
+
+
+class TestVaultPlaceholderAbsent(unittest.TestCase):
+    REL = ".a-valider/HOM-1/sync-in/parametres.json"
+
+    def setUp(self):
+        self.p = Project()
+        # Import du module pour patcher les appels Vault.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "vault_placeholder_absent",
+            Path(__file__).resolve().parents[1] / "sensors" / "vault_placeholder_absent.py",
+        )
+        self.mod = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(self.mod)
+
+    def tearDown(self):
+        self.p.cleanup()
+
+    @staticmethod
+    def params(secrets=None, variables=None, stack="sync-in"):
+        return {
+            "stack_name": stack,
+            "vault": {
+                "secrets": secrets if secrets is not None else [
+                    {"nom": "DB_PASSWORD", "besoin": "mdp", "categorie": "generable", "etat": "a_renseigner"}
+                ],
+                "variables": variables if variables is not None else [
+                    {"nom": "PUBLIC_URL", "besoin": "url", "categorie": "variable", "etat": "renseigne"}
+                ],
+            },
+        }
+
+    def write_params(self, params):
+        self.p.write(self.REL, json.dumps(params))
+        return self.REL
+
+    def run_sensor(self, params):
+        rel = self.write_params(params)
+        ctx = self.mod.Ctx(self.p.root, [rel], True)
+        return self.mod.run(ctx)
+
+    def patch_vault(self, login_ok=True, mounts=None, login_exc=None):
+        """monte: dict (mount, stack) -> (status, data_dict_or_None)"""
+        mounts = mounts or {}
+
+        def fake_login():
+            if login_exc is not None:
+                raise self.mod.VaultUnavailable(login_exc)
+            if not login_ok:
+                raise self.mod.VaultUnavailable("vault injoignable")
+            return "tok"
+
+        def fake_read(token, mount, stack):
+            return mounts.get((mount, stack), (404, None))
+
+        def fake_revoke(token):
+            return None
+
+        self.mod.vault_login = fake_login
+        self.mod.vault_read_mount = fake_read
+        self.mod._revoke = fake_revoke
+
+    def findings(self, results):
+        return " ".join(f for r in results for f in r.findings)
+
+    def verdicts(self, results):
+        return [r.verdict for r in results]
+
+    def test_conforme(self):
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (200, {"DB_PASSWORD": "valeur-synthetique-ok"}),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, OK)
+        self.assertIn("aucune valeur provisoire", res[0].summary)
+
+    def test_to_change_is_gap(self):
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (200, {"DB_PASSWORD": "to_change-abc123"}),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, GAP)
+        f = self.findings(res)
+        self.assertIn("DB_PASSWORD : to_change", f)
+        self.assertNotIn("to_change-abc123", json.dumps([r.to_dict() for r in res], ensure_ascii=False))
+
+    def test_vide_is_gap(self):
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (200, {"DB_PASSWORD": "   "}),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, GAP)
+        self.assertIn("DB_PASSWORD : vide", self.findings(res))
+
+    def test_tiret_is_gap(self):
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (200, {"DB_PASSWORD": "-"}),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, GAP)
+        self.assertIn("DB_PASSWORD : tiret", self.findings(res))
+
+    def test_absente_key_is_gap(self):
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (200, {}),  # clé absente
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, GAP)
+        self.assertIn("DB_PASSWORD : absente", self.findings(res))
+
+    def test_403_is_unavailable(self):
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (403, None),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, UNAVAILABLE)
+        self.assertIn("DB_PASSWORD : indisponible", self.findings(res))
+
+    def test_404_on_mount_with_expected_keys_is_unavailable(self):
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (404, None),  # montage attendu (a une clé)
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, UNAVAILABLE)
+        self.assertIn("DB_PASSWORD : indisponible", self.findings(res))
+
+    def test_vault_unreachable_is_unavailable(self):
+        params = self.params()
+        self.patch_vault(login_ok=False)
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, UNAVAILABLE)
+        self.assertIn("vault injoignable", res[0].summary)
+
+    def test_stack_sans_secret_404_non_bloquant(self):
+        # Aucun secret attendu => le montage services n'est pas lu ; 404 services ne bloque pas.
+        params = self.params(secrets=[], variables=[
+            {"nom": "PUBLIC_URL", "besoin": "url", "categorie": "variable", "etat": "renseigne"}
+        ])
+        calls = []
+
+        def fake_login():
+            return "tok"
+
+        def fake_read(token, mount, stack):
+            calls.append((mount, stack))
+            if mount == "services":
+                return (404, None)  # ne devrait pas être appelé
+            return (200, {"PUBLIC_URL": "https://app.example.test"})
+
+        self.mod.vault_login = fake_login
+        self.mod.vault_read_mount = fake_read
+        self.mod._revoke = lambda t: None
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, OK)
+        self.assertNotIn(("services", "sync-in"), calls)
+
+    def test_ensemble_vide_is_unavailable(self):
+        params = self.params(secrets=[], variables=[])
+        self.patch_vault(mounts={})
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, UNAVAILABLE)
+        self.assertIn("ensemble attendu vide ou illisible", res[0].summary)
+
+    def test_parametres_illisible_is_unavailable(self):
+        self.p.write(self.REL, "{not json")
+        ctx = self.mod.Ctx(self.p.root, [self.REL], True)
+        res = self.mod.run(ctx)
+        self.assertEqual(res[0].verdict, UNAVAILABLE)
+
+    def test_to_change_case_insensitive(self):
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (200, {"DB_PASSWORD": "TO_CHANGE-xyz"}),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, GAP)
+        self.assertIn("DB_PASSWORD : to_change", self.findings(res))
+
+    def test_no_value_leak_in_output(self):
+        sentinel = "VALEUR_SYNTHETIQUE_NE_DOIT_PAS_SORTIR"
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (200, {"DB_PASSWORD": sentinel}),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        blob = json.dumps([r.to_dict() for r in res], ensure_ascii=False)
+        self.assertNotIn(sentinel, blob)
+
+    def test_blocking_severity_on_deploy_scopes(self):
+        m = sensor.load_manifests()["vault-placeholder-absent"]
+        self.assertEqual(sensor.resolve_severity(m, "new-stack"), "blocking")
+        self.assertEqual(sensor.resolve_severity(m, "service-version-update"), "blocking")
+        self.assertEqual(sensor.resolve_severity(m, "config-change"), "blocking")
+
+    def test_timeout_or_network_error_is_unavailable(self):
+        params = self.params()
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (0, None),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, UNAVAILABLE)
+        self.assertIn("DB_PASSWORD : indisponible", self.findings(res))
+
+    def test_partial_read_is_unavailable(self):
+        # structure inattendue (data.data manquant) => indisponible
+        params = self.params()
+        # On simule en renvoyant status 200 mais data None (comme le ferait notre parsing)
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (200, None),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test"}),
+        })
+        res = self.run_sensor(params)
+        self.assertEqual(res[0].verdict, UNAVAILABLE)
+
+    def test_no_file_is_unavailable(self):
+        ctx = self.mod.Ctx(self.p.root, [], False)
+        res = self.mod.run(ctx)
+        self.assertEqual(res[0].verdict, UNAVAILABLE)

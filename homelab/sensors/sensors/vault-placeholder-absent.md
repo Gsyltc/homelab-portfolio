@@ -1,0 +1,37 @@
+---
+id: vault-placeholder-absent
+kind: deterministic
+command: "python3 homelab/scripts/sensor.py fire vault-placeholder-absent"
+default_severity: advisory
+severity_overrides:
+  - scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
+    severity: blocking
+description: "Contrôle que chaque clé attendue d'une stack porte une valeur réelle (ni absente, ni vide, ni -, ni to_change). Lit les valeurs pour comparer sans les émettre ; noms et motifs uniquement."
+category: security
+fire_on: gate
+matches: "**/.a-valider/*/*/parametres.json"
+origine: HOM-338
+---
+
+# Sensor `vault-placeholder-absent` — aucune valeur provisoire
+
+Check déterministe exécuté par le stage [`kestra-deployment`](../../common/stages/validation/kestra-deployment.md) (Step 2, avant l'appel au flux, rejoué avant le lancement) et en trace finale par [`closure`](../../common/stages/validation/closure.md) Step 1. Il n'est porté par aucun gate de phase (`gates.md`). **Bloquant** sur les scopes de déploiement. Contrôle sans émission ([ADR-0059](../../../decisions/0059-controle-valeurs-vault-sans-emission.md)), blocage ([ADR-0058](../../../decisions/0058-blocage-deploiement-valeurs-provisoires.md)).
+
+## Contrat
+
+- Ensemble contrôlé : clés attendues issues de `parametres.json` (`vault.secrets` → montage `services`, `vault.variables` → montage `env_variables`) et des références Vault du compose du même répertoire. **Jamais** les clés trouvées dans Vault. Ensemble vide ou illisible = `⛔`.
+- Les deux montages sont lus en lecture stricte (identité de lecture), **sans repli** vers `secret/`.
+- Non conforme : clé absente, `null`, non-chaîne, vide ou espaces seuls, `-`, `to_change` (casse ignorée).
+- Indisponible (`⛔`, jamais conforme) : Vault injoignable, 403, timeout, lecture partielle, ensemble vide/illisible, 404 sur un montage portant au moins une clé attendue. Un montage sans clé attendue (stack sans secret) n'est pas lu ; son 404 n'est pas bloquant.
+- Sortie : **nom de clé et motif énuméré** uniquement (`absente`, `vide`, `tiret`, `to_change`, `indisponible`). Aucune valeur, longueur, hash, extrait ni empreinte.
+
+## Sortie (piste d'audit)
+
+```
+Sensor vault-placeholder-absent — <fichier>   (source : homelab/sensors/sensors/vault-placeholder-absent.md @ <commit>)
+- verdict : ✅ aucune valeur provisoire | ⛔ <clé> : <motif> | ⛔ indisponible : <motif>
+```
+
+## Garde-fou
+
+Lecture pour comparaison sans émission, dans le processus, sans trace de valeur (`stderr` outils supprimé, aucun fichier temporaire, `set +x`). Parsing statique pour l'ensemble attendu ; lecture Vault sous identité de lecture uniquement. Ne remplace pas la validation humaine ni le contrôle sécurité (SG-3).

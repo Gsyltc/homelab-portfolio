@@ -38,8 +38,10 @@ OIDC_KEYS = {"idp", "client_name", "redirect_uri", "scopes"}
 STORAGE_KEYS = {"server", "paths"}
 VAULT_KEYS = {"secrets", "variables"}
 VAULT_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{0,127}$")
-VAULT_ENTRY_KEYS = {"nom", "besoin", "categorie", "valeur"}
-VAULT_CATEGORIES = {"generable", "variable", "humain"}  # défaut implicite : humain (créée par l'humain)
+VAULT_ENTRY_KEYS = {"nom", "besoin", "categorie", "etat"}
+VAULT_CATEGORIES = {"generable", "variable", "humain"}  # défaut implicite : humain
+ETATS = {"a_renseigner", "renseigne"}
+RESERVED_RE = re.compile(r"to_change", re.I)
 CIBLES = {"swarm", "proxmox"}
 AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
 DATABASES = {"postgres", "mysql", "mariadb", "mongodb", "none"}
@@ -90,7 +92,7 @@ def nfs_server() -> str | None:
 
 
 def _walk(node, path: str, gaps: list[str]) -> None:
-    """Clés de secret (nom seul, jamais la valeur) et valeurs non résolues."""
+    """Clés de secret (nom seul, jamais la valeur) et valeurs non résolues/réservées."""
     if isinstance(node, dict):
         for k, v in node.items():
             sub = f"{path}.{k}" if path else k
@@ -101,8 +103,12 @@ def _walk(node, path: str, gaps: list[str]) -> None:
     elif isinstance(node, list):
         for i, v in enumerate(node):
             _walk(v, f"{path}[{i}]", gaps)
-    elif isinstance(node, str) and PLACEHOLDER_RE.search(node):
-        gaps.append(f"{path} : valeur non résolue (gabarit ou espace réservé)")
+    elif isinstance(node, str):
+        stripped = node.strip()
+        if stripped == "-" or RESERVED_RE.search(node):
+            gaps.append(f"{path} : valeur réservée interdite (- ou to_change)")
+        elif PLACEHOLDER_RE.search(node):
+            gaps.append(f"{path} : valeur non résolue (gabarit ou espace réservé)")
 
 
 def _unknown(obj: dict, allowed: set[str], where: str, gaps: list[str]) -> None:
@@ -214,18 +220,12 @@ def check(params: dict) -> tuple[list[str], list[str]]:
                     gaps.append(f"{where}.categorie : « generable » réservé à vault.secrets")
                 elif cat == "variable" and k != "variables":
                     gaps.append(f"{where}.categorie : « variable » réservé à vault.variables")
-                if "valeur" in e:
-                    # Seule une variable non secrète validée porte une valeur ; jamais un secret (la valeur n'est pas citée).
-                    if cat != "variable":
-                        gaps.append(f"{where}.valeur : interdite hors catégorie « variable » (un secret n'a jamais de valeur ici)")
-                    elif not _nonempty_str(e.get("valeur")) or PLACEHOLDER_RE.search(e["valeur"]):
-                        gaps.append(f"{where}.valeur : valeur concrète requise (ni vide, ni espace réservé)")
-                    elif CRED_IN_VALUE_RE.search(e["valeur"]):
-                        gaps.append(f"{where}.valeur : évoque un identifiant ou un jeton (URL user:pass@, chaîne de type clé) : à déclarer dans vault.secrets")
-                    elif isinstance(nom, str) and SECRET_KEY_RE.search(nom):
-                        gaps.append(f"{where} : nom de clé évoquant un secret, à déclarer dans vault.secrets (catégorie humain)")
-                elif cat == "variable":
-                    gaps.append(f"{where}.valeur : requise pour la catégorie « variable »")
+                etat = e.get("etat")
+                if etat not in ETATS:
+                    gaps.append(f"{where}.etat : requis, valeurs {sorted(ETATS)}")
+                for forbidden in ("valeur", "value", "contenu"):
+                    if forbidden in e:
+                        gaps.append(f"{where}.{forbidden} : champ interdit (parametres.json ne porte que nom, catégorie et état)")
     return gaps, missing_src
 
 
