@@ -4,4 +4,7 @@ Règles propres à la phase **Validation et Déploiement** (Phase 3 : passage en
 
 Précédence : sous `global` et `stack`, au-dessus de `scope`.
 
-> Aucune règle apprise pour l'instant. Les règles confirmées et non conflictuelles seront ajoutées ci-dessous, au format `RULE-PH-NNN`.
+## Valeurs provisoires Vault et déploiement
+
+- **RULE-PH-003** — Une valeur Vault provisoire (`to_change`) ou réservée (`-`, vide) bloque le déploiement ; le contrôle n'affiche que les **noms** des clés en cause, jamais les valeurs, et le lancement exige une approbation humaine distincte. Contrat porté par `kestra-deployment` (Step 2) et `homelab-vault-access` ; décisions [ADR-0057](../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md), [ADR-0058](../../../decisions/0058-blocage-deploiement-valeurs-provisoires.md), [ADR-0059](../../../decisions/0059-controle-valeurs-vault-sans-emission.md).
+  - _portée_ : phase Validation · _origine_ : HOM-338 (arbitrage humain D-01/D-02, acceptation des ADR-0057/0058/0059, 2026-12-06) · _ajoutée le_ : 2026-12-09

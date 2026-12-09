@@ -9,6 +9,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 - **Détection de stack : recherche sous `${WORK_DIRECTORY}` uniquement** (HOM-298). `stack-detection` impose la résolution préalable de `${WORK_DIRECTORY}` et interdit de chercher dans le checkout du workflow (`$CORE_HOME`) ; variable non résolue → `blocked` + question à l'humain. Rappel ajouté au Tech Lead Homelab.
 
 ### Changed
+- **`homelab-vault-access` — écriture des clés d'une nouvelle stack** (HOM-342). Les clés `humain`
+  sont écrites avec une valeur déduite validée par l'humain (sans marqueur) ; le préfixe `to_change`
+  est réservé aux clés `generable` ; création seule. Trois écritures encadrées au total. Voir
+  `decisions/0057-…`. `README.md` : mapping Vault et arbre des skills alignés (ajout `terraform-qa`).
 - **Clés de version par service dans Vault** (HOM-297). Pour une stack docker compose à plusieurs
   services à versions distinctes, une clé `VERSION_<NOM_DU_SERVICE>` par service remplace la clé
   unique `VERSION` (qui reste valable si les versions sont communes). Skill `homelab-vault-access`
@@ -16,6 +20,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
   § convention) et stages `version-impact-analysis` / `version-update-application` alignés.
 
 ### Added
+- **Contrôle bloquant `vault-placeholder-absent` avant le déploiement** (HOM-343). Contrôle par clé
+  de stack (présente, non vide, différente de `-`, sans `to_change`) ; Vault injoignable, 403 et 404
+  sur un montage attendu bloquent ; sortie limitée au nom de la clé et à un motif. Voir
+  `decisions/0058-…` et `decisions/0059-…`.
 - **Paramètres OIDC déduits au cadrage** (HOM-308). `required-parameters-collection` : nouveau paramètre `${oidc_params}` (IdP Authentik, client = `${stack_name}`, redirect URI depuis la doc officielle et `${fqdn}`, scopes), proposé en validation globale unique ; aucun secret. Invariant `oidc → forwardauth → local` inchangé (SEC-1).
 - **Skill `homelab-vault-access` — écriture encadrée de la clé `VERSION`** (parcours
   `service-version-update`, HOM-263). Nouvelle **Étape 3** : écriture en read-modify-write de la
