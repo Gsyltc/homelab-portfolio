@@ -29,11 +29,17 @@ Consigner l'intention déclarée et sa clarté avant toute conception.
 
 ### Step 1 — Reformuler l'intention
 
-Reformuler l'intention à partir de l'entrée brute déjà consignée ([`labels-audit-init`](../initialisation/labels-audit-init.md)), sans la recopier. Cette reformulation est le point 1 de [`intent-scope-approval`](intent-scope-approval.md).
+Reformuler l'intention à partir de l'entrée brute déjà consignée ([`labels-audit-init`](../initialisation/labels-audit-init.md)), sans la recopier. Cette reformulation est la ligne D1 de [`intent-scope-approval`](intent-scope-approval.md).
 
 ### Step 2 — Évaluer la clarté
 
 Aucune supposition : une intention ambiguë est **clarifiée avec l'humain** avant d'avancer.
+
+### Step 3 — Collecter les valeurs Vault inconnues
+
+Avant le gate léger, établir la liste des valeurs Vault nécessaires à la stack : noms et catégories, et pour chacune la proposition déduite de la documentation officielle ou des conventions du Homelab (avec sa source) ou, à défaut, la mention « à définir » sans valeur inventée.
+
+Cette liste rejoint le message unique du gate léger ([`intent-scope-approval`](intent-scope-approval.md) Step 1), première sollicitation de l'humain.
 
 ## Sensors
 

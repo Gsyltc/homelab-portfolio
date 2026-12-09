@@ -145,7 +145,7 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
    - [`stages/ideation/scope-detection.md`](stages/ideation/scope-detection.md)
 
 9. **Intent-scope-approval**
-   - PREMIÈRE sollicitation de l'humain, au format de sa fiche
+   - PREMIÈRE sollicitation de l'humain, au format de [`output-format`](protocols/output-format.md) §3
    - Construit à partir des résultats des étapes 5 à 8
    - [`stages/ideation/intent-scope-approval.md`](stages/ideation/intent-scope-approval.md)
 
@@ -204,6 +204,8 @@ Les valeurs de secrets / variables Vault ne sont récupérées (skill `homelab-v
 **Élément dépendant d'une valeur manquante** :
 
 Un élément qui dépend d'une valeur absente (ex. un scope `groups` qui exige le nom du mapping de groupes) n'est jamais validé seul. Le Tech Lead le présente **avec** la valeur manquante, dans la même décision, et ne l'applique qu'une fois la valeur fournie.
+
+Une valeur Vault inconnue est demandée dès l'Idéation ([`intent-capture`](stages/ideation/intent-capture.md) Step 3) : jamais inventée ni devinée, elle reste `a_renseigner` et l'élément qui en dépend attend.
 
 Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en attente** : le Tech Lead redemande la valeur, il ne délègue ni ne devine. Une valeur que l'humain décide d'omettre est tracée comme **renoncement** et l'élément dépendant est retiré.
 
@@ -283,7 +285,7 @@ Détail et séquence `new-stack` : [`protocols/governance-security.md`](protocol
 **Langue et format** :
 
 - Rédiger tous les documents en français (langue de l'humain par défaut)
-- Tout message destiné à l'humain suit [`protocols/output-format.md`](protocols/output-format.md) : sections fixes, une fiche par question, proposition par défaut pour chaque question quand elle est possible
+- Tout message destiné à l'humain suit [`protocols/output-format.md`](protocols/output-format.md) : sections fixes, un tableau de décisions (une ligne par décision), proposition par défaut pour chaque question quand elle est possible
 - Conserver les commentaires `#` des gabarits docker-compose et les commentaires utiles Terraform
 - Générer les diagrammes en code (Mermaid) et valider leur syntaxe avant écriture
 

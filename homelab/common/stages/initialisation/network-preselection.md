@@ -37,7 +37,7 @@ Choisir dans la liste de la skill `docker-composer` ([`network.md`](../../../../
 
 ## Sensors
 
-Outputs: `traefik_network_preselectionne` consigné sur l'issue et dans la section `reseau` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Présenté au point 7 de [`intent-scope-approval`](../ideation/intent-scope-approval.md).
+Outputs: `traefik_network_preselectionne` consigné sur l'issue et dans la section `reseau` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Présenté à la ligne D7 de [`intent-scope-approval`](../ideation/intent-scope-approval.md).
 Imports: none.
 
 ## Learn

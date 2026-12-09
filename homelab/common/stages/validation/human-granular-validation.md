@@ -40,22 +40,23 @@ Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terrafo
 
 1. **Livrables** : une décision par fichier (compose, `.tfvars`), avec leurs points d'information.
 2. **Dépôt** : les chemins de destination proposés ([`file-deposit`](file-deposit.md) Step 1). **Proposition par défaut : les chemins conventionnels.**
-3. **Écriture des clés Vault** ([`file-deposit`](file-deposit.md) Step 3 bis), **indépendante du déploiement Kestra** : l'humain peut la demander même s'il répond « non » à Kestra.
-   - **Proposition par défaut : non** (les clés restent une action humaine).
-   - Le message montre la liste des clés avec leur **catégorie** (nom + `generable` / `variable` / `humain`).
-   - Sur « oui » : le Tech Lead écrit uniquement les clés `generable` et `variable` ; les clés `humain` restent à créer par l'humain.
+3. **Écriture des clés Vault** ([`file-deposit`](file-deposit.md) Step 3 bis) :
+   - **Proposition par défaut : non.**
+   - Le message montre la liste des clés avec **nom, catégorie et état** (`generable` / `variable` / `humain`) — jamais une valeur.
+   - Sur « oui » : `generable` écrite avec une valeur générée préfixée `to_change-` ; `variable` écrite telle quelle ; `humain` écrite telle quelle **seulement** si une valeur déduite a été validée par l'humain à l'Idéation ou au Cadrage.
+   - Une clé `humain` inconnue **n'est pas écrite** ; elle bloque par absence jusqu'à saisie humaine. `to_change` est réservé aux `generable` ; `-` et le vide ne sont jamais écrits.
    - **Absence de réponse = non.**
    - **Une liste modifiée après le « oui » annule l'accord.**
    - Aucune valeur n'est affichée ni transmise.
-4. **Déploiement Kestra** ([`kestra-deployment`](kestra-deployment.md)) : lancer le flux `configure_service` après le dépôt.
+4. **Déploiement Kestra** ([`kestra-deployment`](kestra-deployment.md) Step 1) : **intention** de déployer, distincte de l'autorisation et du lancement.
    - Réponses possibles : **oui** ou **non** (déploiement manuel).
    - **Proposition par défaut : non**, confirmée par l'humain : une action à impact ne se déclenche jamais par défaut.
-   - **« Oui » exige que les clés Vault de la stack existent** : déjà créées par l'humain, ou écrites par le Tech Lead sur « oui » à la décision 3.
-   - Le message liste les clés (noms seuls) et rappelle les autres prérequis humains (secrets Swarm, dossiers NFS).
-   - Clés absentes : répondre « non » ; le déploiement se fera plus tard, hors de ce workflow ou par une nouvelle demande.
+   - **Le « oui » ne vaut ni confirmation des valeurs, ni autorisation, ni lancement** : le contrôle bloquant ([`kestra-deployment`](kestra-deployment.md) Step 2), la confirmation des valeurs ajustées (Step 3) et l'approbation explicite du lancement (Step 4) se font après le dépôt, sur contrôle conforme.
+   - Le message liste les clés (nom, catégorie, état) et rappelle les autres prérequis humains (secrets Swarm, dossiers NFS).
+   - Clés absentes : l'intention peut être « oui » ; le contrôle bloque jusqu'à correction et aucun lancement n'a lieu.
    - Le message demande aussi l'environnement (production ou développement).
 
-Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault ni au déploiement : les décisions 3 et 4 sont répondues à part. Il n'y a plus de question Kestra posée après le dépôt. **L'issue reste en `in_review`** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
+Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault ni au déploiement : les décisions 3 et 4 sont répondues à part. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et les deux accords de [`kestra-deployment`](kestra-deployment.md) s'appliquent. **L'issue reste en `in_review`** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
 
 ### Step 2 — Modifications demandées → retour en Production
 
@@ -67,7 +68,7 @@ Si l'humain **demande des modifications** (rejet total ou partiel), le Tech Lead
 
 ### Step 3 — Validation → dépôt
 
-Si l'humain **valide** → poursuivre en [`file-deposit.md`](file-deposit.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](kestra-deployment.md), sans nouvelle sollicitation de l'humain.
+Si l'humain **valide** → poursuivre en [`file-deposit.md`](file-deposit.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](kestra-deployment.md) : contrôle bloquant des valeurs, puis confirmation des valeurs ajustées et approbation explicite du lancement — deux actes humains distincts.
 
 ## Sensors
 

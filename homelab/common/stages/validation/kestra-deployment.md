@@ -2,7 +2,7 @@
 slug: kestra-deployment
 phase: validation
 execution: CONDITIONAL
-condition: "Uniquement sur « oui » explicite de l'humain pour lancer le déploiement Kestra (gate explicite standard, ou gate léger unique sur scope service-version-update)"
+condition: "Uniquement sur approbation humaine explicite du lancement, postérieure à un contrôle des valeurs conforme"
 lead_agent: Tech Lead Homelab
 support_agents: [Spécialiste Déploiement Kestra]
 mode: inline
@@ -13,58 +13,84 @@ human_gate: explicit
 produces: [deploiement_kestra_si_demande]
 consumes: [{artifact: depot_fichiers_confirme, required: true}]
 requires_stage: [file-deposit, version-update-application]
-sensors: []
+sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
 inputs: "Fichiers déposés et vérifiés (parcours standard) ou autorisation du gate léger unique + Terraform existant (service-version-update)"
-outputs: "Flux Kestra configure_service lancé (sur validation explicite uniquement)"
+outputs: "Déploiement Kestra autorisé puis lancé, sous deux actes humains distincts"
 ---
 
-# Déploiement Kestra (sur validation explicite uniquement)
+# Déploiement Kestra (autorisation puis lancement)
 
 ## Objectif
 
-Lancer le déploiement uniquement après un « oui » explicite de l'humain.
+Contrôler les valeurs Vault, faire autoriser le déploiement, puis faire approuver le lancement : deux actes humains distincts, jamais un consentement unique.
 
 ## Steps
 
-### Step 1 — Lire la réponse du gate final (« oui » explicite)
+### Step 1 — Lire l'intention de déploiement du gate final
 
 La question du déploiement est posée **dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 1, décision 4), avec l'environnement à préciser. Aucune question séparée après le dépôt.
 
-- **« Oui » explicite uniquement** : lancer le flux Kestra `configure_service`.
-  - Le « oui » atteste que les clés Vault de la stack existent (créées par l'humain, ou écrites par le Tech Lead sur « oui » à l'écriture des clés).
-  - Le Tech Lead le vérifie à l'étape 2 avant tout lancement.
+- **« Oui »** : consigne une **intention** de déployer, rien de plus. Ce « oui » ne vaut ni confirmation des valeurs, ni autorisation, ni lancement.
 - **« Non » ou absence de réponse** : ne rien lancer ; les fichiers déposés restent en place.
 - Réponse ambiguë (environnement manquant, par exemple) : seul cas où le Tech Lead repose la question.
 - Les fichiers restent téléchargeables pour vérification.
 
 > **Inputs MCP sur stack Docker Swarm (`deploy_stack` / `configure_service`).** Laisser `middleware` et `service_url` à leur valeur par défaut — ne jamais les renseigner ni les modifier. Le routage et le middleware d'authentification sont déjà portés par les labels Traefik du docker-compose (convention `docker-composer`, provider Swarm). Voir `RULE-GL-013` ([`../../../rules/global.md`](../../../rules/global.md)).
 
-### Step 2 — Vérifier les clés Vault puis l'accès Kestra (prérequis du déploiement)
+### Step 2 — Contrôle bloquant des valeurs (avant tout appel au flux)
 
-Après le « oui » (et après l'écriture des clés si la décision 3 était un « oui »), le Tech Lead contrôle dans l'ordre :
+Le Tech Lead lance le sensor `vault-placeholder-absent` sur l'ensemble des clés **attendues** de la stack : `vault.secrets` et `vault.variables` de `parametres.json`, plus les références Vault du compose. Jamais l'inventaire des clés trouvées dans Vault.
 
-1. **Existence des clés Vault** listées au gate final (noms seuls, skill `homelab-vault-access`, jamais la valeur).
-   - Clé absente : ne rien lancer, passer l'issue en `blocked` et signaler les clés manquantes à l'humain.
-2. **Accessibilité du flux** `configure_service`, confirmée par le **Spécialiste Déploiement Kestra** (seul agent ayant l'accès Kestra), avant tout lancement.
-   - Injoignable : ne rien lancer et le signaler à l'humain (dépôt manuel possible).
+Le contrôle lit les valeurs pour les comparer sur place et n'émet que le **nom** de la clé et un **motif**. Les deux montages sont lus (`services/<stack>` et `env_variables/<stack>`), sans repli de l'un vers l'autre.
 
-Dans tous les cas d'arrêt, les fichiers déposés restent en place.
+**Non conforme** — clé absente, `null`, non-chaîne, vide ou espaces seuls, `-`, `to_change` (casse ignorée) ; ensemble attendu vide ou illisible ; 403, timeout ou lecture partielle ; 404 sur un montage portant au moins une clé attendue (un montage sans clé attendue n'a pas d'objet et ne bloque pas) :
 
-### Step 3 — Garde-fou absolu
+- **aucun appel au flux** ; l'issue passe en `blocked` ;
+- message limité à `⛔ <nom de clé> — <motif>`, motifs énumérés (`absente`, `vide`, `tiret`, `to_change`, `indisponible`) ;
+- aucune valeur, aucune longueur, aucun hash, aucun extrait, aucune empreinte ;
+- correction par l'humain dans Vault, puis retour à ce Step.
 
-**Aucun lancement du flux `configure_service` sans validation humaine explicite de la configuration complète.** Action à impact → jamais autonome (invariant).
+**Conforme** : relever la `metadata.version` KV v2 des deux chemins. Cette empreinte sert uniquement au rejeu du Step 4 ; elle ne vaut jamais contrôle.
 
-### Step 4 — Pré-requis selon le scope (exclusifs)
+### Step 3 — Autoriser le déploiement (confirmation des valeurs ajustées)
+
+Uniquement après un Step 2 conforme. Le Tech Lead demande à l'humain de **confirmer que les valeurs sont ajustées**, en montrant les clés par **nom, catégorie et état** (jamais une valeur) et l'environnement visé.
+
+- **« Oui »** : déploiement **autorisé**, pas lancé.
+- **« Non » ou absence de réponse** : ne rien lancer ; les fichiers restent en place.
+- La parole d'un agent n'autorise jamais ; le « oui » du Step 1 ne compte pas.
+
+### Step 4 — Approuver le lancement (contrôle rejoué)
+
+L'approbation de lancement est un acte humain **distinct**, recueilli **après un contrôle conforme**. Aucun contrôle antérieur n'est réutilisé.
+
+1. **Rejouer** le Step 2. Tout écart → `blocked`, retour au Step 2.
+2. Relire la `metadata.version` des deux chemins : une version différente de celle relevée au dernier contrôle conforme **annule l'accord** ; retour au Step 2, puis au Step 3.
+3. Contrôle conforme et versions inchangées : demander l'**approbation explicite du lancement**. « Non » ou absence → aucun lancement.
+4. Vérifier l'accès au flux `configure_service` par le **Spécialiste Déploiement Kestra** (seul agent ayant l'accès Kestra). Injoignable : ne rien lancer et le signaler à l'humain (dépôt manuel possible).
+5. Juste avant l'appel, relire les versions : une différence annule l'approbation ; retour au Step 2.
+
+### Step 5 — Lancer le flux
+
+Le lancement n'a lieu qu'avec le Step 2 conforme, la confirmation du Step 3, le rejeu du Step 4 conforme et son approbation explicite. Lancer alors `configure_service`.
+
+### Step 6 — Garde-fou absolu
+
+**Aucun lancement du flux `configure_service` sans approbation humaine explicite postérieure à un contrôle conforme.** Action à impact → jamais autonome (invariant). Un « oui » antérieur au contrôle ne peut jamais déclencher un lancement.
+
+### Pré-requis selon le scope (exclusifs)
 
 Le pré-requis amont de ce stage dépend du scope et les deux voies sont **mutuellement exclusives** :
 
 - **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite.
-- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), dont le **gate léger unique** produit `depot_fichiers_confirme` et autorise, dans la même acceptation, l'écriture Vault `VERSION` **et** ce déploiement. Aucun nouveau dépôt de fichiers : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Aucune **seconde** validation n'est demandée ici sur ce parcours — le gate léger unique en amont fait foi.
+- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), dont le **gate léger unique** produit `depot_fichiers_confirme`, autorise l'écriture Vault `VERSION` et consigne l'intention de déploiement. Aucun nouveau dépôt de fichiers : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 5 : aucun consentement antérieur au contrôle ne peut le déclencher.
+
+Dans tous les cas d'arrêt, les fichiers déposés restent en place.
 
 ## Sensors
 
-Outputs: déploiement lancé (conditionnel). Gate humain **explicite** (action à impact).
+Outputs: `vault-placeholder-absent` (Steps 2 et 4 — bloquant : nom de clé et motif seuls, jamais une valeur). Gate humain **explicite** (autorisation puis lancement, action à impact).
 Imports: none.
 
 ## Learn

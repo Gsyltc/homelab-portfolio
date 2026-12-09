@@ -23,6 +23,7 @@ plugins/homelab-assistant/
     ├── docker-composer/              # SKILL.md + references/
     ├── dockerfile-validator/         # SKILL.md + scripts/ + references/ + examples/ + tests/
     ├── homelab-vault-access/         # SKILL.md
+    ├── terraform-qa/                 # SKILL.md + references/
     └── traefik-manager-read/         # SKILL.md
 ```
 
@@ -41,7 +42,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 | `docker-composer` | Spécialiste Docker / Analyste QA — génération de `docker-compose.yml` | `references/` (network, template) |
 | `dockerfile-validator` | Analyste QA — lint/audit/scan de Dockerfile (stacks *build-from-source* uniquement) | `scripts/`, `references/`, `examples/`, `tests/` |
 | `terraform-qa` | Analyste QA — vérification adversariale d'une configuration Terraform (`.tf`/`.tfvars`) | `references/` (cloudflare-dns-nb) |
-| `homelab-vault-access` | Spécialiste Docker / Analyste QA / Spécialiste Terraform — accès Vault (AppRole), lecture seule sauf deux écritures encadrées : les clés de version `VERSION` / `VERSION_<NOM_DU_SERVICE>` et la création de clés absentes d'une nouvelle stack (ADR-0054, sur « oui » explicite) | — |
+| `homelab-vault-access` | Spécialiste Docker / Analyste QA / Spécialiste Terraform — accès Vault (AppRole), lecture seule sauf trois écritures encadrées : les clés de version `VERSION` / `VERSION_<NOM_DU_SERVICE>`, les clés `generable` d'une nouvelle stack préfixées `to_change` et les clés `humain` à valeur déduite validée (ADR-0057, sur « oui » explicite) | — |
 | `traefik-manager-read` | Spécialiste Docker / Analyste QA / Architecte sécurité — lecture Traefik Manager | — |
 
 La skill de notifications (`ntfy-notifications`) est **mutualisée** : son porteur

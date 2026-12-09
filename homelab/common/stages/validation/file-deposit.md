@@ -53,19 +53,22 @@ Vérifier les fichiers déplacés : présence à l'emplacement définitif et **`
 Conditions d'écriture :
 
 - Hors « oui » explicite à la décision 3 (**absence de réponse = non**) : **aucune clé n'est écrite**.
-- Le « oui » vaut pour la liste `vault` (noms et catégories) montrée avec la décision. **Une liste modifiée après le « oui » annule l'accord** ; la décision est reposée.
+- Le « oui » vaut pour la liste `vault` (noms, catégories, états) montrée avec la décision. **Une liste modifiée après le « oui » annule l'accord** ; la décision est reposée.
 
 Sur « oui », le Tech Lead :
 
 1. Valide le nom de stack (celui de l'`active_step`) et les noms de clés.
-2. Écrit les clés de la liste `vault` de `parametres.json` (noms validés au Cadrage) via la skill `homelab-vault-access` (§ « Écriture encadrée des clés d'une nouvelle stack »).
+2. Écrit les clés de la liste `vault` de `parametres.json` via la skill `homelab-vault-access` (§ « Écriture encadrée des clés d'une nouvelle stack »), en **création seule** : jamais d'écrasement.
 
-La catégorie de chaque clé vient de `parametres.json` (`generable`, `variable`, `humain` par défaut) :
+Règle d'écriture par catégorie :
 
-- **Créables** : secrets **générables** (clé de chiffrement, secrets JWT, mot de passe de base sans autre usage imposé) générés localement, et variables non secrètes dont la valeur est connue et validée (URL publique, nom de base, issuer, identifiant). Écrits **uniquement s'ils n'existent pas** (jamais d'écrasement).
-- **Non créables par le Tech Lead** (restent à l'humain, listées dans le compte rendu par nom) : valeur choisie par l'humain (mot de passe de compte admin), valeur issue d'un système tiers (client secret OIDC créé par Authentik après déploiement Terraform), valeur dérivée de plusieurs autres (URL de connexion contenant un mot de passe).
+- `generable` (secret) : valeur générée localement, écrite préfixée `to_change-<valeur générée>`.
+- `variable` (non secret, connu et validé) : valeur écrite telle quelle.
+- `humain` (non secret, détenu par l'humain ou un tiers) : valeur écrite telle quelle **seulement** si une valeur déduite a été validée par l'humain à l'Idéation ou au Cadrage, **sans marqueur** ; sinon la clé **n'est pas écrite** et reste à créer par l'humain.
+- `to_change` est réservé aux `generable` ; `-` et la valeur vide ne sont jamais écrites.
+
 - **Trace sur l'issue** : nom de chaque clé et statut (`écrite` | `existante, non modifiée` | `à créer par l'humain` | `échec`), **jamais une valeur**. Token révoqué en fin d'opération.
-- `vault-secret-exists` contrôle ensuite l'existence des clés écrites (existence seule).
+- `vault-secret-exists` contrôle ensuite l'**existence** des clés (existence seule). Le contrôle des valeurs provisoires vit au déploiement ([`kestra-deployment`](kestra-deployment.md) Step 2) et à la clôture ([`closure`](closure.md)).
 
 ### Step 4 — Nettoyer le répertoire de relecture
 
