@@ -1,8 +1,8 @@
 ---
 auteurs: Sylvain Goubaud
 parties_prenantes: Tech Lead Homelab
-accepte_par: ""
-accepte_le: ""
+accepte_par: Sylvain Goubaud
+accepte_le: "2026-12-10"
 supersedes: "0056-canal-ombre-laya-preselection-base-de-donnees.md"
 superseded_by: ""
 ---
@@ -11,7 +11,7 @@ superseded_by: ""
 
 ## Status
 
-Proposed
+Accepted
 
 ## Date de création
 
