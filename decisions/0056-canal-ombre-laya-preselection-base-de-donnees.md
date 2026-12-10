@@ -4,14 +4,14 @@ parties_prenantes: Tech Lead Homelab
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-11-21"
 supersedes: ""
-superseded_by: ""
+superseded_by: "0061-preselection-laya-base-de-donnees-obligatoire.md"
 ---
 
 # Canal ombre Laya — pré-sélection advisory de la base de données (D6)
 
 ## Status
 
-Accepted — **périmètre expérimental uniquement**
+Superseded
 
 > Statut **Accepted** : demande explicite sur HOM-325 (commentaire du 2026-11-21, « Fait les modif pour D6 […] et modifie (en shadow) le workflow pour ajouter D6 »). Cette décision n'approuve ni la promotion d'une règle, ni la modification de la règle active de pré-sélection de base de données. Aucun secret, aucun sensor bloquant, aucune surface de déploiement.
 

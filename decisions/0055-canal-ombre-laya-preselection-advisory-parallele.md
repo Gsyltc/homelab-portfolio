@@ -4,14 +4,14 @@ parties_prenantes: Tech Lead Homelab
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-11-21"
 supersedes: ""
-superseded_by: ""
+superseded_by: "0060-preselection-laya-authentification-obligatoire.md"
 ---
 
 # Canal ombre Laya — pré-sélection advisory parallèle de l'authentification
 
 ## Status
 
-Accepted — **périmètre expérimental uniquement**
+Superseded
 
 > Statut **Accepted** : demande explicite sur HOM-325 (commentaire du 2026-11-21, « Intègre ce mécanisme dans le workflow (stage, etc. en parallèle de l'existant) »). Cette décision **n'approuve ni la promotion de la règle v5, ni la modification de la règle active** de sélection d'authentification. Aucun secret, aucun sensor bloquant, aucune surface de déploiement.
 
