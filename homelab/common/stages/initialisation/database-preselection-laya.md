@@ -49,14 +49,14 @@ Répertoire du script, du contrat (`database-preselection.questions.json`) et de
 
 Lire `decision` dans l'artefact :
 
-- `route: auto` : `recommande` = `database_type` (`postgres`, `mysql`, `mariadb`, `mongodb`, `none`).
+- `route: auto` : `recommande` = `database_type` (`postgres`, `mysql`, `mariadb`, `mongodb`, `none`) ; `alternatives` ou `deduit: true` ([`initial-proposal`](../../../sensors/sensors/initial-proposal.md)).
 - `route: review` (`humain`) ou `erreur` (service indisponible, réponse ou contrat invalide) : `options` = au moins 2 valeurs parmi `postgres`, `mysql`, `mariadb`, `mongodb`, `none`, listées d'après la documentation ; l'humain tranche au gate léger.
 
 Dans tous les cas, `justification` cite le motif Laya ; `source` est le lien vers la section de la documentation.
 
 ## Sensors
 
-Outputs: `database_service_preselectionne` consigné sur l'issue et dans la section `database` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Sans objet (ex. `infra-terraform`) : `sans_objet` + raison. Présenté à la ligne D6 de [`intent-scope-approval`](../ideation/intent-scope-approval.md).
+Outputs: `database_service_preselectionne` consigné sur l'issue et dans la section `database` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Sans objet (ex. `infra-terraform`) : `sans_objet` + raison. Présenté dans [`intent-scope-approval`](../ideation/intent-scope-approval.md).
 Imports: none.
 
 ## Learn

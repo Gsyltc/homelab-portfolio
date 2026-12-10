@@ -29,30 +29,48 @@ Valider *qu'on part dans la bonne direction* et confirmer le scope, avant d'enga
 
 ### Step 1 — Présenter la proposition initiale
 
-C'est la **première sollicitation de l'humain** : tout ce qui précède s'exécute sans question (sauf intention ambiguë, `intent-capture`). Un seul message, au format [`output-format`](../../protocols/output-format.md) §3. Chaque ligne est validée séparément (Keep / Modify / Redo).
+C'est la **première sollicitation de l'humain** : tout ce qui précède s'exécute sans question (sauf intention ambiguë, `intent-capture`). Un seul message, au format [`output-format`](../../protocols/output-format.md) §3. Chaque ligne de décision est validée séparément (Keep / Modify / Redo).
 
-Décisions de cette phase, une ligne chacune, et source de leur proposition par défaut :
+Règles de ligne (une ligne sans alternative est un paramètre déduit), de numérotation (registre, aucun identifiant fixe) et de réponse : [`output-format`](../../protocols/output-format.md) §2.
 
-| # | Décision | Source |
+| Élément | Source | Présenté comme |
 | --- | --- | --- |
-| D1 | Intention | reformulation de [`intent-capture`](intent-capture.md) Step 1 |
-| D2 | Scope et axes | [`scope-detection`](scope-detection.md) — la confirmation peut monter le contrôle, jamais le descendre sans trace |
-| D3 | Cible de déploiement | [`deployment-target-preselection`](../initialisation/deployment-target-preselection.md) |
-| D4 | FQDN d'exposition | règle `${fqdn}` de [`required-parameters-collection`](../cadrage/required-parameters-collection.md) |
-| D5 | Authentification | [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) |
-| D6 | Base de données | [`database-preselection-laya`](../initialisation/database-preselection-laya.md) |
-| D7 | Réseau Traefik | [`network-preselection`](../initialisation/network-preselection.md) |
+| Intention | reformulation de [`intent-capture`](intent-capture.md) Step 1 | paramètre déduit |
+| Scope et axes | [`scope-detection`](scope-detection.md) : la confirmation peut monter le contrôle, jamais le descendre sans trace | décision |
+| Cible de déploiement | [`deployment-target-preselection`](../initialisation/deployment-target-preselection.md) | décision si Docker et Proxmox sont disponibles, sinon paramètre déduit |
+| FQDN d'exposition | règle `${fqdn}` de [`required-parameters-collection`](../cadrage/required-parameters-collection.md) | paramètre déduit |
+| Authentification | [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) | selon `preselection.json` (ci-dessous) |
+| Base de données | [`database-preselection-laya`](../initialisation/database-preselection-laya.md) | selon `preselection.json` |
+| Réseau Traefik | [`network-preselection`](../initialisation/network-preselection.md) | selon `preselection.json` |
 
+- **Selon `preselection.json`** : `options` ou `alternatives` → décision ; `deduit: true` → paramètre déduit ; ni l'un ni l'autre → décision sans alternative, signalée par un avertissement (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)).
 - **Valeurs Vault** : liste issue de [`intent-capture`](intent-capture.md) Step 3 ; catégories et marqueur.
-- **D3 à D7 et Valeurs Vault** : stacks uniquement.
+- **Cible, FQDN, authentification, base de données, réseau et valeurs Vault** : stacks uniquement.
+
+### Step 1 bis — Gate d'ouverture fusionné (option)
+
+Le gate d'ouverture réunit ce message et la demande de paramètres du Cadrage ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 1 et 3) en **un seul message**. Il s'applique seulement si **toutes** les conditions sont réunies :
+
+1. Stack (nouvelle stack Docker ou Proxmox).
+2. Aucune section de `preselection.json` en `options` (aucun doute, aucune erreur Laya).
+3. Aucun paramètre du Cadrage ne dépend d'une valeur que seul l'humain détient ([`conductor`](../../conductor.md), « Élément dépendant d'une valeur manquante »).
+4. Si `oidc` : callback et scopes déterminés par la documentation officielle.
+
+Sinon : deux gates, comme avant.
+
+- Le Tech Lead prépare les paramètres du Cadrage avant de poster : il écrit `parametres.json` ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 4) et lance le sensor `required-parameters`, dont le verdict figure dans `## Sensors`. Rien n'est validé tant que le gate n'est pas accepté.
+- Type de gate : `granular` (`--gate-type granular`), la fiche étant `light` seulement hors fusion.
+- Gate `ouverture` ([`output-format`](../../protocols/output-format.md) §5), mêmes règles de ligne que ci-dessus.
+- Un `Modify` ou `Redo` sur une ligne re-présente les lignes qui en dépendent (FQDN → redirect URI, authentification → paramètres OIDC), avec `parametres.json` mis à jour et le sensor relancé ; le gate n'est pas accepté tant qu'une ligne reste en attente.
+- Gate accepté : le Cadrage reprend les paramètres sans redemander.
 
 ### Step 2 — Gate léger (Keep / Modify / Redo)
 
-L'humain approuve ou ajuste. C'est un gate **léger** : il valide *quoi* et *jusqu'où*, pas *comment* (les paramètres détaillés sont figés en Cadrage). Sur les scopes légers (`config-change`), ce gate reste **resserré** sans être supprimé. Rien n'engage le Cadrage tant que l'intention et le périmètre ne sont pas approuvés et le scope confirmé ; l'auto-détection du contrôle est un plancher ([`scopes-and-axes`](../../protocols/scopes-and-axes.md)).
+L'humain approuve ou ajuste (forme des réponses : [`output-format`](../../protocols/output-format.md) §2). C'est un gate **léger** : il valide *quoi* et *jusqu'où*, pas *comment* (les paramètres détaillés sont figés en Cadrage, ou ici si le gate est fusionné). Sur les scopes légers (`config-change`), ce gate reste **resserré** sans être supprimé. Rien n'engage le Cadrage tant que l'intention et le périmètre ne sont pas approuvés et le scope confirmé ; l'auto-détection du contrôle est un plancher ([`scopes-and-axes`](../../protocols/scopes-and-axes.md)).
 
 ### Step 3 — Poser le label de cible
 
-Une fois la cible validée à la ligne D3, poser sur l'issue (et sur ses sous-issues de livrable) le label correspondant : **Docker Swarm** → `Docker Swarm` ; **Proxmox** → `Proxmox`. Jamais avant cette validation.
+Une fois la cible validée (décision ou paramètre déduit accepté), poser sur l'issue (et sur ses sous-issues de livrable) le label correspondant : **Docker Swarm** → `Docker Swarm` ; **Proxmox** → `Proxmox`. Jamais avant cette validation.
 
 ### Step 4 — Arrêter Laya
 

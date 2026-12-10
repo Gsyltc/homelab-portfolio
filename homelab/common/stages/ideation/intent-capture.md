@@ -29,7 +29,7 @@ Consigner l'intention déclarée et sa clarté avant toute conception.
 
 ### Step 1 — Reformuler l'intention
 
-Reformuler l'intention à partir de l'entrée brute déjà consignée ([`labels-audit-init`](../initialisation/labels-audit-init.md)), sans la recopier. Cette reformulation est la ligne D1 de [`intent-scope-approval`](intent-scope-approval.md).
+Reformuler l'intention à partir de l'entrée brute déjà consignée ([`labels-audit-init`](../initialisation/labels-audit-init.md)), sans la recopier. Cette reformulation est présentée dans [`intent-scope-approval`](intent-scope-approval.md).
 
 ### Step 2 — Évaluer la clarté
 
