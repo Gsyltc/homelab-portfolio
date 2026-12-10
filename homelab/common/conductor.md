@@ -129,6 +129,7 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
    - [`stages/initialisation/labels-audit-init.md`](stages/initialisation/labels-audit-init.md)
 
 6. **Pré-sélections obligatoires** (demande de stack Docker / Proxmox)
+   - **Démarrage anticipé de Laya** : skill `laya`, `laya_ensure.py start`, en premier et sans attendre ; l'attente a lieu dans les stages Laya, l'arrêt à l'acceptation du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md))
    - **Deployment-target-preselection** : image Docker + recherche Helper-Scripts
    - **Auth-preselection-laya** : type d'authentification recommandé (script Laya, contrat dans `homelab/scripts/decisions/auth-preselection/`)
    - **Database-preselection-laya** : base de données recommandée (script Laya, contrat dans `homelab/scripts/decisions/database-preselection/`)

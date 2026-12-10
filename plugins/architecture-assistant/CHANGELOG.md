@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Added
+- **Skill `laya`** (HOM-364) : démarrage à la demande de `laya-serve` (sonde `/health`, verrou, jamais deux démarrages, attente 180 s), appel générique de `/v1/systemone` avec un contrat fourni, arrêt. Scripts `laya_ensure.py` et `laya_call.py` testés avec faux serveur ; aucune décision de workflow.
 - **`README.md`** documentant le plugin : structure Agent Plugins v1.0.0, mapping
   des skills par **domaine et fonction** (architecture de solution, cycle
   OpenSpec/SDD, cybersécurité, architecture de données, présentation/avant-vente,

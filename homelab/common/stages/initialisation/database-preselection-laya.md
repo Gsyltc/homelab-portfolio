@@ -33,6 +33,8 @@ Si `stack-detection` a trouvé la stack, consigner la base actuelle, lue dans sa
 
 ### Step 2 — Nouvelle stack : exécution Laya
 
+Charger la skill `laya` et garantir le service : `laya_ensure.py ensure` (démarre s'il est injoignable, jamais deux fois). Code 3 : tracer l'échec et poursuivre ; le script ci-dessous échoue alors fermé (`humain` / `review`). Le service n'est pas arrêté ici : l'arrêt suit l'acceptation du gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 4).
+
 Reprendre l'extrait de la section base de données / stockage de la documentation officielle (artefact `lien_documentation_officielle`). Depuis `$CORE_HOME` :
 
 ```bash
