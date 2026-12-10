@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sensorlib.common import UNAVAILABLE, Result  # noqa: E402
+from sensorlib.common import OK, UNAVAILABLE, Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
 
 ID = "initial-proposal"
@@ -107,7 +107,25 @@ def _check_cibles(c, gaps: list[str]) -> None:
         gaps.append("cibles : aucune cible disponible — le signaler à l'humain, ne pas poster une proposition vide")
 
 
-def _check_choice(name: str, sec, allowed: set[str], stage: str, gaps: list[str]) -> None:
+def _check_alternatives(name: str, sec: dict, allowed: set[str], gaps: list[str], warnings: list[str]) -> None:
+    """Une ligne sans alternative n'est pas une décision : `alternatives` (≥ 1) OU `deduit: true`.
+
+    Ni l'un ni l'autre : avertissement (information, jamais un écart) ; une valeur mal formée reste un écart.
+    """
+    alts, deduit = sec.get("alternatives"), sec.get("deduit")
+    if deduit is not None and deduit is not True:
+        gaps.append(f"{name}.deduit : `true` attendu")
+    elif deduit is True and "alternatives" in sec:
+        gaps.append(f"{name} : `alternatives` et `deduit` incompatibles (une valeur déduite n'a pas d'alternative)")
+    elif deduit is True:
+        return
+    elif not (isinstance(alts, list) and alts):
+        warnings.append(f"{name} : ligne sans alternative — présentée en « Paramètres déduits » sauf `alternatives` (≥ 1) ; `deduit: true` pour le confirmer")
+    elif not all(isinstance(a, str) and a in allowed and a != sec.get("recommande") for a in alts) or len(set(alts)) != len(alts):
+        gaps.append(f"{name}.alternatives : valeurs distinctes de `recommande`, parmi {sorted(allowed)}")
+
+
+def _check_choice(name: str, sec, allowed: set[str], stage: str, gaps: list[str], warnings: list[str]) -> None:
     if not isinstance(sec, dict):
         gaps.append(f"{name} : requis ({stage})")
         return
@@ -116,13 +134,17 @@ def _check_choice(name: str, sec, allowed: set[str], stage: str, gaps: list[str]
         if not _str(sec["sans_objet"]):
             gaps.append(f"{name}.sans_objet : raison requise")
         return
-    _unknown(sec, {"recommande", "options", "justification", "source"}, f"{name}.", gaps)
+    _unknown(sec, {"recommande", "options", "alternatives", "deduit", "justification", "source"}, f"{name}.", gaps)
     has_rec, has_opt = "recommande" in sec, "options" in sec
     if has_rec == has_opt:
         gaps.append(f"{name} : `recommande` OU `options` requis (un seul)")
     elif has_rec and sec["recommande"] not in allowed:
         gaps.append(f"{name}.recommande : valeurs {sorted(allowed)}")
+    elif has_rec:
+        _check_alternatives(name, sec, allowed, gaps, warnings)
     elif has_opt:
+        if "alternatives" in sec or "deduit" in sec:
+            gaps.append(f"{name} : `alternatives` et `deduit` sans objet avec `options`")
         opts = sec["options"]
         if not (isinstance(opts, list) and len(opts) >= 2 and all(o in allowed for o in opts)):
             gaps.append(f"{name}.options : au moins 2 valeurs parmi {sorted(allowed)}")
@@ -132,18 +154,20 @@ def _check_choice(name: str, sec, allowed: set[str], stage: str, gaps: list[str]
         gaps.append(f"{name}.source : requise (lien vers la doc, ou configuration actuelle)")
 
 
-def check(p: dict) -> list[str]:
+def check(p: dict, warnings: list[str] | None = None) -> list[str]:
+    """Écarts de `p` ; les avertissements (informatifs) sont ajoutés à `warnings` s'il est fourni."""
     gaps: list[str] = []
+    warnings = [] if warnings is None else warnings
     _unknown(p, SECTIONS, "", gaps)
     _walk(p, "", gaps)
     _check_cibles(p.get("cibles"), gaps)
-    _check_choice("auth", p.get("auth"), AUTH_TYPES, "auth-preselection-laya", gaps)
-    _check_choice("database", p.get("database"), DATABASES, "database-preselection-laya", gaps)
+    _check_choice("auth", p.get("auth"), AUTH_TYPES, "auth-preselection-laya", gaps, warnings)
+    _check_choice("database", p.get("database"), DATABASES, "database-preselection-laya", gaps, warnings)
     nets = traefik_networks()
     if nets is None:
         gaps.append(f"reseau : liste des réseaux Traefik illisible ({NETWORK_SRC.name})")
     else:
-        _check_choice("reseau", p.get("reseau"), nets, "network-preselection", gaps)
+        _check_choice("reseau", p.get("reseau"), nets, "network-preselection", gaps, warnings)
     return gaps
 
 
@@ -158,7 +182,16 @@ def run(ctx: Ctx) -> list[Result]:
         if not isinstance(p, dict):
             results.append(Result(ID, rel, UNAVAILABLE, "indisponible : objet JSON attendu"))
             continue
-        results.append(res(ID, rel, check(p), "pré-sélections complètes", "pré-sélections manquantes ou non résolues"))
+        warns: list[str] = []
+        gaps = check(p, warns)
+        if gaps:
+            r = res(ID, rel, gaps, "", "pré-sélections manquantes ou non résolues")
+            r.findings += [f"avertissement : {w}" for w in warns]
+        else:
+            n = len(warns)
+            r = Result(ID, rel, OK, "pré-sélections complètes" + (f", {n} avertissement(s)" if n else ""),
+                       [f"avertissement : {w}" for w in warns])
+        results.append(r)
     return results or no_scope(ID, "aucun preselection.json sous .a-valider/<id-tâche>/<stack>/")
 
 

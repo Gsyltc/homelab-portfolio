@@ -125,6 +125,15 @@ class TestRender(GateCase):
             "Lien: https://x/HOM-1",
         ])
 
+    def test_gate_ouverture(self):
+        code, out, _ = self.render(rows("a"), "ouverture")
+        self.assertEqual(code, 0)
+        self.assertIn("phase idéation · gate", out)
+        self.assertTrue(out.rstrip().endswith("valider l'intention, le périmètre et les paramètres."))
+        _, note, _ = self.render(rows("a"), "ouverture", "--part", "notification")
+        self.assertIn("Message: Sylvain, merci de valider l'intention, le périmètre et les paramètres "
+                      "de la phase de idéation pour la stack sync-in", note)
+
     def test_notification_without_name_or_link(self):
         _, out, _ = self.run_gate(["render", "--dir", str(self.dir), "--gate", "blocage", "--phase", "production",
                                    "--stack", "s", "--part", "notification"], rows("a"))
