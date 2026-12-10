@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **Recette du lot fiabilité Laya** (HOM-362). README de `homelab/scripts/decisions/` réécrits (plus de `compare.py`, de canal advisory ni de lien mort). Le Tech Lead Homelab déclare les skills `create-architecture-decision-record`, `homelab-vault-access` et `laya`.
 - **Agent de notifications agnostique et à contexte minimal** (HOM-351). Il n'exécute que la consigne reçue
   (`Titre`, `Message`, `Priorité`, `Lien`, `Tags`), ne lit ni issue ni historique, n'écrit un commentaire qu'en
   cas d'échec. Workflow `homelab` : plus de YAML `delegation-notification` ; le Tech Lead publie une consigne de
