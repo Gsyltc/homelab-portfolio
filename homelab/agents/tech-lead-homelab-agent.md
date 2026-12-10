@@ -4,6 +4,8 @@ display_name: "Tech Lead Homelab"
 description: >
     Coordinateur et contrôleur qualité central de l'équipe DevOps Homelab : lance et supervise les livrables des spécialistes (Docker, QA, Terraform, n8n, Home Assistant), applique le verrou par stack et demande les validations humaines.
 skills:
+  - create-architecture-decision-record
+  - homelab-vault-access
   - laya
 disallowedTools: Task
 tier: judgment
