@@ -27,6 +27,7 @@ plugins/architecture-assistant/
     ├── cybersecurite/                         # SKILL.md + principles/
     ├── data-warehouse-ops/                    # SKILL.md + assets/ + references/ + scripts/
     ├── git-delivery/                          # SKILL.md
+    ├── laya/                                  # SKILL.md + scripts/
     ├── openspec-archiving/                     # SKILL.md
     ├── openspec-context-loading/               # SKILL.md
     ├── openspec-implementation/                # SKILL.md
@@ -96,6 +97,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
 | `git-delivery` | Capacité technique — commit + ouverture de PR vers une branche cible fournie (`gh`/`glab`), sans logique de workflow | — |
+| `laya` | Capacité technique — démarrer `laya-serve` si injoignable (jamais deux fois), l'appeler avec un contrat fourni, l'arrêter ; sans décision de workflow | `scripts/` |
 
 ## MCP
 
