@@ -57,11 +57,34 @@ Règles :
 - **Pas de proposition possible** (information que seul l'humain détient, ex. nom d'un groupe, choix de goût) : écrire `aucune — <motif>` dans la colonne proposition et lister les options en alternatives. Ne jamais inventer une valeur.
 - **Une valeur manquante bloque la question qui en dépend** : la question est posée avec `À fournir : <valeur attendue>`, jamais validée sans elle (ex. un scope `groups` ne se valide pas sans le nom du mapping). Voir [`conductor.md`](../conductor.md), « Élément dépendant d'une valeur manquante ».
 - Les questions sont regroupées en **un seul message par gate**. Toute valeur manquante connue au moment du gate y figure. Pas de questions posées au fil de l'eau.
-- Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Keep, D2 Modify : …`).
+- Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Keep, D2 Modify : …`, ou `Keep sauf D4 Modify : …`). Un silence n'est jamais un Keep.
 - **Clés Vault dans une décision** : nom, catégorie et état seulement ; jamais une valeur. Catégories et règles d'écriture : [ADR-0057](../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md).
 - **Livrables à relire** : si le gate porte sur des fichiers, ajouter avant les décisions `### Livrables à relire`, une puce par fichier (chemin en code inline, sous `.a-valider/<id-tâche>/<stack>/` avant dépôt).
 - **Mention humaine** : le message se clôt par une mention active de l'humain suivi de l'action attendue (syntaxe : [`plateforme.md`](plateforme.md)). L'identifiant est résolu, jamais deviné. Aucune mention humaine hors d'une action réellement attendue.
 - Gate `light`, `granular` ou `explicit` : indiquer laquelle et ce qui avance après la réponse. Sur blocage : mention humaine et issue `blocked`.
+
+### Production par script
+
+Le Tech Lead ne rédige ni le tableau ni la numérotation : il fournit le **contenu des lignes** (JSON, une ligne par élément) et lance, depuis le checkout :
+
+```
+python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relecture> --gate <gate> --stack <stack> --mention <mention humaine résolue> [--prenom <Prénom>] [--gate-type light|granular|explicit] [--phase <phase>] [--link <URL>] < lignes.jsonl
+```
+
+| `type` | Champs | Rendu |
+| --- | --- | --- |
+| `resume` | `text` | puce de `## Résumé` |
+| `sensor` | `sensor`, `declenchement`, `artefact`, `verdict` (`conforme` / `ecart` / `indisponible`), `detail` | ligne de `## Sensors` |
+| `blocage` | `text`, ou `cle` + `motif` (motifs Vault du § « Points bloquants ») | puce de `## Points bloquants` |
+| `livrable` | `path` | puce de `### Livrables à relire` |
+| `decision` | `contexte`, `proposition`, `alternatives`, `impact`, `id` (re-présentation seulement) | ligne du tableau |
+| `suite` | `text` | ligne « Après la réponse » |
+
+- `--gate` : `proposition-initiale`, `parametres`, `synthese-qa-securite`, `validation-finale`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
+- Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Après Modify ou Redo, la ligne est re-présentée avec son `id`.
+- Une ligne ou une réponse qui contient un secret probable est refusée sans être recopiée.
+- `--part notification` produit la consigne du §5 à la place du message.
+- Réponse de l'humain : `gate.py parse --dir <répertoire de relecture>` (texte sur l'entrée standard) renvoie un JSON `statut` (`ok`, `partiel`, `clarification`), `reponses`, `en_attente`, `questions`. Code retour 3 : poser les `questions` à l'humain, sans les résoudre soi-même. Les réponses sans ambiguïté sont écrites au registre.
 
 ## 3. Blocs propres à la proposition initiale (phase Idéation, gate léger)
 
@@ -84,7 +107,7 @@ Les blocs de [`required-parameters-collection`](../stages/cadrage/required-param
 - **Quand** : à chaque message du Tech Lead qui attend une réponse de l'humain (gate `light`, `granular` ou `explicit`, arbitrage, blocage `blocked`). **Une notification par message de gate**, pas une par décision, aucune sur un simple compte rendu.
 - **Qui** : le Tech Lead uniquement. Il délègue l'envoi à l'**Agent de notifications** par une **consigne autosuffisante** (voir ci-dessous), sans fichier YAML ni retour A2A. Les autres agents n'appellent jamais l'Agent de notifications.
 - **Quand exactement** : après la publication du commentaire de gate, pour que la notification renvoie vers un message déjà lisible.
-- **Message** : une phrase, rédigée par le Tech Lead et transmise telle quelle dans la consigne. Forme : `<Prénom>, merci de <action> de la phase de <phase> pour la stack <stack>`.
+- **Message** : une phrase, produite par `gate.py render --part notification` et transmise telle quelle dans la consigne. Forme : `<Prénom>, merci de <action> de la phase de <phase> pour la stack <stack>`.
 - **Titre** : `<stack> : phase de <phase>`. **Priorité** : `high`. Lien vers l'issue si l'outil le permet.
 - **Contenu interdit** : aucune valeur, aucune décision, aucun secret, aucun détail du livrable. Le message dit quoi faire et où, rien de plus.
 - `<Prénom>` : celui de l'humain mentionné dans le gate (identité résolue selon [`plateforme.md`](plateforme.md)). Sans prénom connu, omettre `<Prénom>,` plutôt que de l'inventer.
@@ -100,7 +123,7 @@ Les blocs de [`required-parameters-collection`](../stages/cadrage/required-param
 
 Exemple : `Sylvain, merci de valider les informations de la phase de cadrage pour la stack sync-in`.
 
-**Consigne** : un commentaire séparé, publié après le gate, qui mentionne l'agent (mécanisme dans [`plateforme.md`](plateforme.md)) et porte les lignes `Titre`, `Message`, `Priorité: high` et `Lien` (URL de l'issue si connue), au format de [`notification-agent.md`](../../../core/agents/notification-agent.md). Cet agent ne commente qu'en cas d'échec ; un échec se traite comme un blocage.
+**Consigne** : un commentaire séparé, publié après le gate, qui mentionne l'agent (mécanisme dans [`plateforme.md`](plateforme.md)) et reprend la sortie de `gate.py render --part notification` (`Titre`, `Message`, `Priorité: high`, `Lien` si `--link` est fourni), au format de [`notification-agent.md`](../../../core/agents/notification-agent.md). Cet agent ne commente qu'en cas d'échec ; un échec se traite comme un blocage.
 
 ## 6. Ce que ce protocole ne change pas
 
