@@ -2,7 +2,7 @@
 """Sensor `initial-proposal` — applique `homelab/sensors/sensors/initial-proposal.md`.
 
 Vérifie que `preselection.json`, alimenté par les stages de pré-sélection d'Initialisation
-(`deployment-target-preselection`, `auth-preselection`, `database-preselection`,
+(`deployment-target-preselection`, `auth-preselection-laya`, `database-preselection-laya`,
 `network-preselection`), est complet avant la proposition initiale (`intent-scope-approval`).
 Une section absente ou remplie par « non vérifié » / « à trancher » sans options est un écart.
 
@@ -137,8 +137,8 @@ def check(p: dict) -> list[str]:
     _unknown(p, SECTIONS, "", gaps)
     _walk(p, "", gaps)
     _check_cibles(p.get("cibles"), gaps)
-    _check_choice("auth", p.get("auth"), AUTH_TYPES, "auth-preselection", gaps)
-    _check_choice("database", p.get("database"), DATABASES, "database-preselection", gaps)
+    _check_choice("auth", p.get("auth"), AUTH_TYPES, "auth-preselection-laya", gaps)
+    _check_choice("database", p.get("database"), DATABASES, "database-preselection-laya", gaps)
     nets = traefik_networks()
     if nets is None:
         gaps.append(f"reseau : liste des réseaux Traefik illisible ({NETWORK_SRC.name})")

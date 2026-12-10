@@ -41,7 +41,7 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 | Secrets et variables Vault `${vault}` | Déductible | **Noms, catégorie et état uniquement, jamais de valeur.** Voir « Détail : Vault » ci-dessous. |
 | Réseau Traefik `${traefik_network}` | Déductible | **Source unique** : liste et réseau par défaut définis dans la skill `docker-composer` ([`references/network.md`](../../../../plugins/homelab-assistant/skills/docker-composer/references/network.md)). Validé au gate léger ([`network-preselection`](../initialisation/network-preselection.md)), repris sans redemander. |
 | Activer Valkey `${valkey_enabled}` | Déductible | `true`, `false` — le Homelab possède **déjà** un Valkey/Redis mutualisé : ne pas recréer ce service, s'y connecter (règle portée par la skill `docker-composer`). |
-| Service base de données `${database_service}` | Optionnel | `postgres`, `mysql`, `mariadb`, `mongodb`, `none` — validé au gate léger ([`database-preselection`](../initialisation/database-preselection.md)), repris sans redemander. |
+| Service base de données `${database_service}` | Optionnel | `postgres`, `mysql`, `mariadb`, `mongodb`, `none` — validé au gate léger ([`database-preselection-laya`](../initialisation/database-preselection-laya.md)), repris sans redemander. |
 
 **Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les valeurs par défaut déduites restantes (`${storage}`, `${valkey_enabled}`, `${vault}` et, si `oidc`, `${oidc_params}`) ainsi que le **mode d'exécution** de la Production (options et défaut : [`autonomy-mode`](../production/autonomy-mode.md)), et attend la confirmation ou correction de l'humain.
 
@@ -77,15 +77,11 @@ Une valeur déjà définie ou validée à l'Idéation ([`intent-capture`](../ide
 
 ### Step 2 — Sélection automatique du type d'authentification
 
-`${auth_type}` est **optionnel** (non bloquant). Lorsque la documentation officielle précise les types possibles, le Tech Lead **choisit automatiquement** — **le premier disponible ET gratuit l'emporte** :
+`${auth_type}` est **optionnel** (non bloquant). Source unique de la règle de sélection : [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) (script et contrat Laya). Le Tech Lead reprend la valeur validée au gate léger (ligne D5 de [`intent-scope-approval`](../ideation/intent-scope-approval.md)) et ne la recalcule pas.
 
-1. **`oidc`** — OIDC / OAuth disponible et gratuit ;
-2. **`forwardauth`** — auth locale désactivable, ou aucune auth ;
-3. **`local`** — auth locale non désactivable.
+**En cas de doute** → l'option est présentée à l'humain au gate léger. Le doute ne bascule **jamais** vers un choix implicite.
 
-**En cas de doute** → l'option est présentée à l'humain au gate léger (ligne D5 de [`intent-scope-approval`](../ideation/intent-scope-approval.md)). Le doute ne bascule **jamais** vers un choix implicite.
-
-> **SAML / LDAP non supportés.** Ces deux types ne sont implémentés ni côté middlewares Traefik ni côté template Terraform, et sont exclus de la règle de sélection. Si une stack requiert SAML ou LDAP : **demander à l'humain**.
+> **SAML / LDAP non supportés.** Ces deux types ne sont implémentés ni côté middlewares Traefik ni côté template Terraform, et ne sont jamais recommandés, même si le script Laya les renvoie. Si une stack requiert SAML ou LDAP : **demander à l'humain**.
 
 ### Step 3 — Paramètres OIDC (si `${auth_type}` = `oidc`)
 
@@ -102,7 +98,7 @@ Règles :
 
 - Si la documentation officielle ne permet pas de déterminer le chemin de callback ou les scopes → **demander à l'humain** pour cette valeur uniquement ; jamais d'invention.
 - **Aucun secret** ([`governance-security.md`](../../protocols/governance-security.md) § « Aucun secret ») ; il relève de Vault (proposé dans `${vault}`, voir Step 1).
-- La règle d'auto-sélection du Step 2 (`oidc → forwardauth → local`) est **inchangée** (SEC-1) : ce Step ne fait que renseigner les paramètres une fois `oidc` retenu.
+- La règle d'auto-sélection (Step 2, `auth-preselection-laya`) est un invariant (SEC-1) : ce Step ne fait que renseigner les paramètres une fois `oidc` retenu.
 - Mapping vers le Terraform : `oauth[]` et `allowed_redirect_uris[][]` (voir la skill `configuration-applications`, [`authentification.md`](../../../../plugins/homelab-assistant/skills/configuration-applications/references/authentification.md)).
 
 ### Step 4 — Écrire `parametres.json`

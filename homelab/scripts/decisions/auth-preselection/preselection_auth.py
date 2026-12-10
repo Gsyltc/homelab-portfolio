@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Canal ombre — pré-sélection du type d'authentification via laya-serve.
+"""Canal Laya — pré-sélection du type d'authentification via laya-serve.
 
-ADVISORY uniquement : produit ``auth_type_preselectionne_shadow``, jamais
-``auth_type`` / ``auth_type_valide``. Aucune modification du workflow existant,
-aucun sensor, aucun message A2A, aucun gate.
+Produit ``auth_type_preselectionne_laya`` ; la fiche `auth-preselection-laya`
+le traduit en ``auth_type_preselectionne``.
 
 Règle de décision demandée (contrat v5) — ordre de priorité strict :
     1. OIDC / SSO / OAuth disponible                  -> oidc
@@ -18,11 +17,8 @@ Chaque « non » doit être une réponse Laya confiante : une abstention sur la
 question en cours renvoie à l'humain. Dès qu'un « oui » a tranché, les questions
 suivantes ne sont plus consultées.
 
-NOTE : règle propre à cette expérience. Elle diffère du Step 2 canonique
-(SEC-1) de homelab/common/stages/cadrage/required-parameters-collection.md,
-notamment sur SAML/LDAP (renvoi à l'humain dans la règle canonique), le critère
-« OIDC gratuit » et le défaut `forwardauth` (renvoi à l'humain dans la règle
-canonique). Le workflow existant n'a pas été modifié.
+NOTE : SAML et LDAP ne sont pas implémentés en aval (ADR-0024) : la fiche
+`auth-preselection-laya` ne les recommande pas et renvoie à l'humain.
 
 Fail closed : si Laya est indisponible, ambigu ou renvoie une réponse invalide,
 la décision est ``humain`` / ``route: review``. Python >= 3.9, stdlib uniquement.
@@ -43,7 +39,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-CONTRACT = HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json"
+CONTRACT = HERE / "auth-preselection.questions.json"
 MAX_STATE_CHARS = 50_000  # limite serveur Laya (state)
 TIMEOUT_SECONDS = 120  # chargement à froid d'un checkpoint possible
 YES_THRESHOLD = 0.5
@@ -63,8 +59,22 @@ QUESTION_ORDER = (
 REQUIRED_QUESTIONS = frozenset(QUESTION_ORDER)
 
 
-class ShadowError(RuntimeError):
-    """Toute erreur du canal ombre doit se traduire par 'humain'."""
+class LayaError(RuntimeError):
+    """Toute erreur du canal Laya doit se traduire par 'humain'."""
+
+
+def load_contract(path: Path) -> dict[str, Any]:
+    """Charge le contrat ; toute lecture ou structure invalide échoue fermé."""
+    try:
+        contract = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise LayaError(f"contrat illisible: {type(exc).__name__}") from exc
+    keys = ("id", "version", "min_confidence", "max_len", "questions")
+    if not isinstance(contract, dict) or any(key not in contract for key in keys):
+        raise LayaError("contrat invalide: clés manquantes")
+    if not isinstance(contract["questions"], dict):
+        raise LayaError("contrat invalide: questions")
+    return contract
 
 
 def _api_key() -> str | None:
@@ -78,7 +88,7 @@ def _api_key() -> str | None:
         try:
             return Path(secret_file).read_text(encoding="utf-8").strip() or None
         except OSError as exc:
-            raise ShadowError(f"LAYA_API_KEY_FILE illisible: {exc.strerror}") from exc
+            raise LayaError(f"LAYA_API_KEY_FILE illisible: {exc.strerror}") from exc
     return os.environ.get("LAYA_API_KEY") or None
 
 
@@ -111,29 +121,29 @@ def call_laya(state: str, contract: dict[str, Any], base_url: str) -> dict[str, 
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             payload = json.load(response)
     except urllib.error.HTTPError as exc:
-        raise ShadowError(f"laya-serve HTTP {exc.code}") from exc
+        raise LayaError(f"laya-serve HTTP {exc.code}") from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise ShadowError("laya-serve indisponible") from exc
+        raise LayaError("laya-serve indisponible") from exc
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise ShadowError("réponse Laya non JSON") from exc
+        raise LayaError("réponse Laya non JSON") from exc
 
     if not isinstance(payload, dict) or not isinstance(payload.get("answers"), dict):
-        raise ShadowError("réponse Laya sans answers")
+        raise LayaError("réponse Laya sans answers")
     answers = payload["answers"]
     expected = set(contract["questions"])
     if expected != REQUIRED_QUESTIONS:
-        raise ShadowError(
+        raise LayaError(
             "contrat inattendu (manquants=%s, supplémentaires=%s)"
             % (sorted(REQUIRED_QUESTIONS - expected), sorted(expected - REQUIRED_QUESTIONS))
         )
     if tuple(contract["questions"]) != QUESTION_ORDER:
-        raise ShadowError("ordre des questions inattendu")
+        raise LayaError("ordre des questions inattendu")
     if expected - set(answers):
-        raise ShadowError("réponse Laya incomplète")
+        raise LayaError("réponse Laya incomplète")
     for name in expected:
         answer = answers[name]
         if not isinstance(answer, dict) or answer.get("type") != "noul" or "noul" not in answer:
-            raise ShadowError(f"réponse Laya invalide pour {name}")
+            raise LayaError(f"réponse Laya invalide pour {name}")
     return payload
 
 
@@ -146,7 +156,7 @@ def decide(answers: dict[str, dict[str, Any]]) -> dict[str, str]:
     """
     missing = REQUIRED_QUESTIONS - set(answers)
     if missing:
-        raise ShadowError(f"réponses Laya incomplètes: {sorted(missing)}")
+        raise LayaError(f"réponses Laya incomplètes: {sorted(missing)}")
 
     class _DouteLaya(Exception):
         """Abstention sur une question dont la décision dépend."""
@@ -162,7 +172,7 @@ def decide(answers: dict[str, dict[str, Any]]) -> dict[str, str]:
             raise _DouteLaya(name)
         value = answer["noul"]
         if not isinstance(value, (int, float)) or not 0.0 <= float(value) <= 1.0:
-            raise ShadowError(f"probabilité invalide pour {name}")
+            raise LayaError(f"probabilité invalide pour {name}")
         return float(value) >= YES_THRESHOLD
 
     try:
@@ -199,12 +209,17 @@ def decide(answers: dict[str, dict[str, Any]]) -> dict[str, str]:
         }
 
 
-def build_result(doc: str, contract: dict[str, Any], base_url: str) -> dict[str, Any]:
-    """Construit l'artefact ombre, y compris en cas d'erreur (fail closed)."""
+def build_result(
+    doc: str, contract: dict[str, Any] | None, base_url: str, erreur: str | None = None
+) -> dict[str, Any]:
+    """Construit l'artefact Laya, y compris en cas d'erreur (fail closed).
+
+    ``contract`` absent (illisible) : ``erreur`` porte la cause, la décision est
+    ``humain`` / ``review``.
+    """
     truncated = len(doc) > MAX_STATE_CHARS
     result: dict[str, Any] = {
-        "artefact": "auth_type_preselectionne_shadow",
-        "livrable": False,
+        "artefact": "auth_type_preselectionne_laya",
         "run_id": str(uuid.uuid4()),
         "horodatage": datetime.now(timezone.utc).isoformat(),
         "source": {
@@ -212,10 +227,15 @@ def build_result(doc: str, contract: dict[str, Any], base_url: str) -> dict[str,
             "caracteres": len(doc),
             "tronquee": truncated,
         },
-        "contrat": {"id": contract["id"], "version": contract["version"]},
+        "contrat": {
+            "id": contract["id"] if contract else None,
+            "version": contract["version"] if contract else None,
+        },
         "base_url": base_url,
     }
     try:
+        if contract is None:
+            raise LayaError(erreur or "contrat absent")
         payload = call_laya(doc[:MAX_STATE_CHARS], contract, base_url)
         result["decision"] = decide(payload["answers"])
         result["preuve"] = {
@@ -232,11 +252,11 @@ def build_result(doc: str, contract: dict[str, Any], base_url: str) -> dict[str,
             "routing_model": payload.get("routing", {}).get("model"),
             "usage": payload.get("usage", {}),
         }
-    except ShadowError as exc:
+    except LayaError as exc:
         result["decision"] = {
             "auth_type": HUMAIN,
             "route": "review",
-            "motif": "echec_canal_ombre",
+            "motif": "echec_canal_laya",
         }
         result["erreur"] = str(exc)
     return result
@@ -251,14 +271,17 @@ def main() -> int:
     args = parser.parse_args()
 
     doc = sys.stdin.read() if args.doc == "-" else Path(args.doc).read_text(encoding="utf-8")
-    contract = json.loads(args.contract.read_text(encoding="utf-8"))
-    result = build_result(doc, contract, args.url)
+    try:
+        contract, erreur = load_contract(args.contract), None
+    except LayaError as exc:
+        contract, erreur = None, str(exc)
+    result = build_result(doc, contract, args.url, erreur)
     rendered = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.out:
         args.out.write_text(rendered, encoding="utf-8")
     else:
         sys.stdout.write(rendered)
-    return 0  # advisory : l'ombre ne bloque jamais le workflow
+    return 0  # l'échec du canal Laya ne bloque pas le workflow : décision `humain`
 
 
 if __name__ == "__main__":

@@ -1,15 +1,15 @@
-# D5 — canal ombre Laya, pré-sélection de l'authentification
+# D5 — canal Laya Laya, pré-sélection de l'authentification
 
-Décision autonome du canal ombre. Vue d'ensemble et règles communes :
+Décision autonome du canal Laya. Vue d'ensemble et règles communes :
 [`README.md`](../../README.md). Stage parallèle :
-[`auth-preselection-shadow.md`](../../../../common/stages/initialisation/auth-preselection-shadow.md).
+[`auth-preselection-laya.md`](../../../../common/stages/initialisation/auth-preselection-laya.md).
 
 - **Canal A** (référence) : le Tech Lead applique le Step 2 de
   [`required-parameters-collection.md`](../../../../common/stages/cadrage/required-parameters-collection.md)
   et consigne `auth_type_preselectionne`.
-- **Canal B** (ombre) : Laya extrait des *faits* de la documentation, puis la
+- **Canal B** (Laya) : Laya extrait des *faits* de la documentation, puis la
   règle déterministe `decide()` est appliquée en Python. Sortie :
-  `auth_type_preselectionne_shadow`.
+  `auth_type_preselectionne_laya`.
 
 ## Contrat v5
 
@@ -34,7 +34,7 @@ ordre) échoue fermé.
 **Traçabilité** : cette règle v5 diffère de RULE-GL-011 et de l'ADR-0024 —
 notamment SAML/LDAP, le critère « OIDC gratuit » et le renvoi à l'humain lorsqu'
 aucun mode n'est identifié. Le workflow actif n'est pas modifié. Promotion :
-[ADR-0055](../../../../../decisions/0055-canal-ombre-laya-preselection-advisory-parallele.md),
+[ADR-0055](../../../../../decisions/0055-canal-Laya-laya-preselection-advisory-parallele.md),
 ADR dédié et briques aval SAML/LDAP à ré-implémenter.
 
 ## Utilisation
@@ -45,18 +45,18 @@ Prérequis : `laya-serve` accessible, checkpoint `multilingual` chargé, Python 
 # 1. Canal B
 python3 homelab/scripts/decisions/auth-preselection/preselection_auth.py \
   --doc /chemin/extrait-doc-officielle.txt \
-  --out preselection_shadow.json
+  --out preselection_laya.json
 
 # 2. Canal A : le Tech Lead consigne sa décision habituelle dans auth_type_preselectionne
 
 # 3. Comparaison (labels Keep / Modify / Redo du gate léger)
 python3 homelab/scripts/decisions/auth-preselection/compare.py --reference auth_type_preselectionne.json \
-  --shadow preselection_shadow.json --label keep --out shadow-comparison.json
+  --laya preselection_laya.json --label keep --out laya-comparison.json
 
 # Si l'humain a corrigé (Modify / Redo) :
 python3 homelab/scripts/decisions/auth-preselection/compare.py --reference auth_type_preselectionne.json \
-  --shadow preselection_shadow.json --label modify \
-  --correction valeur-retenue.json --out shadow-comparison.json
+  --laya preselection_laya.json --label modify \
+  --correction valeur-retenue.json --out laya-comparison.json
 ```
 
 Variables d'environnement : `LAYA_BASE_URL` (défaut `http://127.0.0.1:8000`),

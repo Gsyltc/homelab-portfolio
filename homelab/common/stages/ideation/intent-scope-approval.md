@@ -12,7 +12,7 @@ review_class: none
 human_gate: light
 produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, fqdn_valide, auth_type_valide, database_service_valide, traefik_network_valide]
 consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: auth_type_preselectionne, required: true}, {artifact: database_service_preselectionne, required: true}, {artifact: traefik_network_preselectionne, required: true}]
-requires_stage: [scope-detection, deployment-target-preselection, auth-preselection, database-preselection, network-preselection]
+requires_stage: [scope-detection, deployment-target-preselection, auth-preselection-laya, database-preselection-laya, network-preselection]
 sensors: [initial-proposal]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Intention capturée, scope + axes proposés"
@@ -39,8 +39,8 @@ Décisions de cette phase, une ligne chacune, et source de leur proposition par 
 | D2 | Scope et axes | [`scope-detection`](scope-detection.md) — la confirmation peut monter le contrôle, jamais le descendre sans trace |
 | D3 | Cible de déploiement | [`deployment-target-preselection`](../initialisation/deployment-target-preselection.md) |
 | D4 | FQDN d'exposition | règle `${fqdn}` de [`required-parameters-collection`](../cadrage/required-parameters-collection.md) |
-| D5 | Authentification | [`auth-preselection`](../initialisation/auth-preselection.md) |
-| D6 | Base de données | [`database-preselection`](../initialisation/database-preselection.md) |
+| D5 | Authentification | [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) |
+| D6 | Base de données | [`database-preselection-laya`](../initialisation/database-preselection-laya.md) |
 | D7 | Réseau Traefik | [`network-preselection`](../initialisation/network-preselection.md) |
 
 - **Valeurs Vault** : liste issue de [`intent-capture`](intent-capture.md) Step 3 ; catégories et marqueur.

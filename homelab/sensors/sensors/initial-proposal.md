@@ -38,8 +38,8 @@ Check déterministe exécuté **avant de poster la proposition initiale** ([`int
 | Section | Écrite par | Règle |
 | --- | --- | --- |
 | `cibles` | `deployment-target-preselection` | Stack existante : `{actuelle: docker-swarm\|proxmox}`. Sinon : `docker` (`{image}` ou `null`), `proxmox` (`{script, source}` ou `null`, `script` = URL `ct/<slug>.sh` du dépôt `community-scripts/ProxmoxVE`), `variantes_testees` non vide. Au moins une cible disponible. |
-| `auth` | `auth-preselection` | `recommande` (un type) **ou** `options` (≥ 2 types), + `justification` et `source`. Ou `{sans_objet: raison}`. |
-| `database` | `database-preselection` | Même forme, valeurs `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. Ou `{sans_objet: raison}`. |
+| `auth` | `auth-preselection-laya` | `recommande` (un type) **ou** `options` (≥ 2 types), + `justification` et `source`. Ou `{sans_objet: raison}`. |
+| `database` | `database-preselection-laya` | Même forme, valeurs `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. Ou `{sans_objet: raison}`. |
 | `reseau` | `network-preselection` | Même forme, valeurs = réseaux listés dans [`network.md`](../../../plugins/homelab-assistant/skills/docker-composer/references/network.md) (liste illisible → écart). Ou `{sans_objet: raison}` (cible non Docker Swarm). |
 
 Contrôles transverses :

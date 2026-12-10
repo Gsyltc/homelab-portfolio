@@ -83,7 +83,7 @@ def summarize(out: dict, names: list[str], scores: dict) -> dict:
         "dropped": out["usage"]["state_tokens_dropped"],
         "truncated": out["usage"]["truncated"],
         "scores": scores,
-        "decision": decide(scores),  # importé : implémentation réelle du canal ombre
+        "decision": decide(scores),  # importé : implémentation réelle du canal Laya
     }
 
 
