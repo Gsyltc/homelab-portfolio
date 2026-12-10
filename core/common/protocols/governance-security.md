@@ -195,14 +195,14 @@ Un **retour A2A** (agent → coordinateur ou spécialiste, voir « Retour A2A »
 Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute sollicitation explicite de son attention), il **délègue aussi** à l'**Agent de notifications** (`DELEGATE(fonction, mission)`, ADR 0038) l'envoi d'une notification. Mention et notification sont complémentaires.
 
 - Délégation selon la mécanique du harnais courant. Sous Multica : mention A2A `[@<Label>](mention://agent/<uuid>)`, UUID résolu via `multica agent list --output json` pour la fonction « Agent de notifications », jamais deviné.
-- Contenu :
-  - **Type d'évènement** : `Issue Multica` (constante).
+- Contenu, au format de la consigne de [`notification-agent.md`](../../agents/notification-agent.md) :
+  - **Tags** : `Issue Multica` (constante).
   - **Titre** : titre de l'issue.
   - **Message** : `<Nom de l'agent qui demande la notification> demande ton attention pour la tache <Nom de la tache>. Cette tache est actuellement en <status de la tache>`
     - `<Nom de l'agent…>` : **prénom** de l'agent déclencheur (ex. « Manuel »). Exception propre aux notifications (convivialité) ; partout ailleurs, les acteurs sont désignés par leur fonction.
     - `<Nom de la tache>` : titre de l'issue.
     - `<status de la tache>` : statut courant de l'issue à l'envoi.
-- L'Agent de notifications choisit l'outil, envoie, vérifie le succès et confirme sur l'issue (sans secret).
+- L'Agent de notifications envoie et ne commente qu'en cas d'échec.
 - Si l'agent déclencheur **est** l'Agent de notifications, il envoie directement.
 - Obligation non contournable ; mêmes règles A2A (pas d'auto-mention active, UUID résolu dynamiquement).
 
