@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests du canal ombre — réponse Laya factice, aucun réseau, aucune clé."""
+"""Tests du canal Laya — réponse Laya factice, aucun réseau, aucune clé."""
 
 from __future__ import annotations
 
@@ -15,8 +15,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import compare  # noqa: E402
-import preselection_auth as shadow  # noqa: E402
+import preselection_auth as laya  # noqa: E402
 
 
 def answers(**values: float) -> dict:
@@ -28,25 +27,25 @@ def answers(**values: float) -> dict:
 
 
 def all_answers(**overrides: float) -> dict:
-    base = {name: 0.05 for name in shadow.QUESTION_ORDER}
+    base = {name: 0.05 for name in laya.QUESTION_ORDER}
     base.update(overrides)
     return answers(**base)
 
 
 class DecideTests(unittest.TestCase):
     def test_ordre_des_questions_du_contrat(self):
-        self.assertEqual(shadow.QUESTION_ORDER, (
+        self.assertEqual(laya.QUESTION_ORDER, (
             "oidc_disponible",
             "saml_disponible",
             "ldap_disponible",
             "auth_locale_disponible",
             "auth_locale_desactivable",
         ))
-        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
-        self.assertEqual(tuple(contract["questions"]), shadow.QUESTION_ORDER)
+        contract = json.loads((HERE / "auth-preselection.questions.json").read_text())
+        self.assertEqual(tuple(contract["questions"]), laya.QUESTION_ORDER)
 
     def test_oidc_prioritaire_sur_tous_les_autres(self):
-        result = shadow.decide(all_answers(
+        result = laya.decide(all_answers(
             oidc_disponible=0.96, saml_disponible=0.99, ldap_disponible=0.99,
             auth_locale_disponible=0.99, auth_locale_desactivable=0.99,
         ))
@@ -55,26 +54,26 @@ class DecideTests(unittest.TestCase):
         })
 
     def test_saml_si_oidc_non(self):
-        result = shadow.decide(all_answers(saml_disponible=0.99, ldap_disponible=0.9))
+        result = laya.decide(all_answers(saml_disponible=0.99, ldap_disponible=0.9))
         self.assertEqual(result, {
             "auth_type": "saml", "route": "auto", "motif": "saml_disponible",
         })
 
     def test_ldap_si_oidc_et_saml_non(self):
-        result = shadow.decide(all_answers(ldap_disponible=0.9,
+        result = laya.decide(all_answers(ldap_disponible=0.9,
                                            auth_locale_disponible=0.9))
         self.assertEqual(result, {
             "auth_type": "ldap", "route": "auto", "motif": "ldap_disponible",
         })
 
     def test_local_si_aucun_mode_federe_et_auth_locale_disponible(self):
-        result = shadow.decide(all_answers(auth_locale_disponible=0.9))
+        result = laya.decide(all_answers(auth_locale_disponible=0.9))
         self.assertEqual(result, {
             "auth_type": "local", "route": "auto", "motif": "auth_locale_disponible",
         })
 
     def test_forwardauth_si_local_et_desactivable(self):
-        result = shadow.decide(all_answers(auth_locale_disponible=0.9,
+        result = laya.decide(all_answers(auth_locale_disponible=0.9,
                                            auth_locale_desactivable=0.8))
         self.assertEqual(result, {
             "auth_type": "forwardauth", "route": "auto",
@@ -82,18 +81,18 @@ class DecideTests(unittest.TestCase):
         })
 
     def test_desactivable_seul_donne_forwardauth_par_defaut(self):
-        result = shadow.decide(all_answers(auth_locale_desactivable=0.9))
+        result = laya.decide(all_answers(auth_locale_desactivable=0.9))
         self.assertEqual(result["auth_type"], "forwardauth")
         self.assertEqual(result["motif"], "defaut_forwardauth")
 
     def test_aucun_mode_trouve_donne_forwardauth_par_defaut(self):
-        result = shadow.decide(all_answers())
+        result = laya.decide(all_answers())
         self.assertEqual(result, {
             "auth_type": "forwardauth", "route": "auto", "motif": "defaut_forwardauth",
         })
 
     def test_defaut_forwardauth_si_tous_les_modes_sont_non(self):
-        result = shadow.decide(all_answers(
+        result = laya.decide(all_answers(
             oidc_disponible=0.1, saml_disponible=0.1, ldap_disponible=0.1,
             auth_locale_disponible=0.1, auth_locale_desactivable=0.9,
         ))
@@ -104,49 +103,49 @@ class DecideTests(unittest.TestCase):
         data["oidc_disponible"]["abstention"] = "abstained"
         data["oidc_disponible"]["low_confidence"] = True
         self.assertEqual(
-            shadow.decide(data)["motif"], "abstention_laya:oidc_disponible"
+            laya.decide(data)["motif"], "abstention_laya:oidc_disponible"
         )
 
     def test_abstention_sur_un_mode_federe_bloque(self):
         data = all_answers(saml_disponible=0.99)
         data["saml_disponible"]["abstention"] = "abstained"
-        self.assertEqual(shadow.decide(data)["auth_type"], "humain")
+        self.assertEqual(laya.decide(data)["auth_type"], "humain")
 
     def test_abstention_sur_la_desactivabilite_bloque(self):
         data = all_answers(auth_locale_disponible=0.9)
         data["auth_locale_desactivable"]["abstention"] = "unevaluated"
         self.assertEqual(
-            shadow.decide(data)["motif"], "abstention_laya:auth_locale_desactivable"
+            laya.decide(data)["motif"], "abstention_laya:auth_locale_desactivable"
         )
 
     def test_abstention_en_aval_dun_oui_ne_bloque_pas(self):
         data = all_answers(oidc_disponible=0.96)
         data["saml_disponible"]["abstention"] = "abstained"
         data["ldap_disponible"]["abstention"] = "abstained"
-        self.assertEqual(shadow.decide(data)["auth_type"], "oidc")
+        self.assertEqual(laya.decide(data)["auth_type"], "oidc")
 
     def test_reponses_incompletes_echec_ferme(self):
         data = all_answers()
         del data["ldap_disponible"]
-        with self.assertRaises(shadow.ShadowError):
-            shadow.decide(data)
+        with self.assertRaises(laya.LayaError):
+            laya.decide(data)
 
     def test_probabilite_invalide_echec_ferme(self):
         data = all_answers(oidc_disponible=1.2)
-        with self.assertRaises(shadow.ShadowError):
-            shadow.decide(data)
+        with self.assertRaises(laya.LayaError):
+            laya.decide(data)
 
     def test_contract_drift_echec_ferme(self):
-        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "auth-preselection.questions.json").read_text())
         contract["questions"].pop("ldap_disponible")
-        with self.assertRaises(shadow.ShadowError):
-            shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
+        with self.assertRaises(laya.LayaError):
+            laya.call_laya("doc", contract, "http://127.0.0.1:8000")
 
     def test_contract_order_drift_echec_ferme(self):
-        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "auth-preselection.questions.json").read_text())
         contract["questions"] = dict(reversed(list(contract["questions"].items())))
-        with self.assertRaises(shadow.ShadowError):
-            shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
+        with self.assertRaises(laya.LayaError):
+            laya.call_laya("doc", contract, "http://127.0.0.1:8000")
 
 
 class CallLayaTests(unittest.TestCase):
@@ -168,10 +167,10 @@ class CallLayaTests(unittest.TestCase):
             captured["timeout"] = timeout
             return FakeResponse(json.dumps({"answers": all_answers()}).encode())
 
-        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
-        with mock.patch.object(shadow.urllib.request, "urlopen", fake_urlopen), \
+        contract = json.loads((HERE / "auth-preselection.questions.json").read_text())
+        with mock.patch.object(laya.urllib.request, "urlopen", fake_urlopen), \
              mock.patch.dict(os.environ, {}, clear=True):
-            shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
+            laya.call_laya("doc", contract, "http://127.0.0.1:8000")
 
         self.assertEqual(captured["url"], "http://127.0.0.1:8000/v1/systemone")
         self.assertEqual(captured["method"], "POST")
@@ -179,7 +178,7 @@ class CallLayaTests(unittest.TestCase):
         self.assertEqual(captured["body"]["min_confidence"], 0.8)
         self.assertEqual(captured["body"]["max_len"], 8192)
         self.assertEqual(len(captured["body"]["questions"]), 5)
-        self.assertEqual(list(captured["body"]["questions"]), list(shadow.QUESTION_ORDER))
+        self.assertEqual(list(captured["body"]["questions"]), list(laya.QUESTION_ORDER))
         self.assertFalse(any(k.lower() == "authorization" for k in captured["headers"]))
 
     def test_bearer_depuis_vault_file(self):
@@ -198,43 +197,66 @@ class CallLayaTests(unittest.TestCase):
             captured["headers"] = dict(request.header_items())
             return FakeResponse(json.dumps({"answers": all_answers()}).encode())
 
-        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
+        contract = json.loads((HERE / "auth-preselection.questions.json").read_text())
         try:
-            with mock.patch.object(shadow.urllib.request, "urlopen", fake_urlopen), \
+            with mock.patch.object(laya.urllib.request, "urlopen", fake_urlopen), \
                  mock.patch.dict(os.environ, {"LAYA_API_KEY_FILE": str(secret)}, clear=True):
-                shadow.call_laya("doc", contract, "http://127.0.0.1:8000")
+                laya.call_laya("doc", contract, "http://127.0.0.1:8000")
         finally:
             secret.unlink(missing_ok=True)
 
         self.assertEqual(captured["headers"]["Authorization"], "Bearer cle-de-test")
 
     def test_serveur_indisponible_fail_closed(self):
-        contract = json.loads((HERE / "../../../../homelab/decisions/auth-preselection/auth-preselection.questions.json").read_text())
-        with mock.patch.object(shadow.urllib.request, "urlopen",
+        contract = json.loads((HERE / "auth-preselection.questions.json").read_text())
+        with mock.patch.object(laya.urllib.request, "urlopen",
                                side_effect=urllib.error.URLError("refused")):
-            result = shadow.build_result("doc", contract, "http://127.0.0.1:8000")
+            result = laya.build_result("doc", contract, "http://127.0.0.1:8000")
         self.assertEqual(result["decision"]["auth_type"], "humain")
         self.assertEqual(result["decision"]["route"], "review")
         self.assertIn("erreur", result)
         self.assertNotIn("cle-de-test", json.dumps(result))
 
 
-class CompareTests(unittest.TestCase):
-    def test_accord_keep(self):
-        verdict, _ = compare.classify("oidc", "oidc", "auto", "keep", None)
-        self.assertEqual(verdict, "accord")
+class ContratIllisibleTests(unittest.TestCase):
+    """Échec fermé : l'artefact est écrit même si le contrat est inutilisable."""
 
-    def test_vrai_positif_saml(self):
-        verdict, _ = compare.classify("oidc", "saml", "auto", "modify", "saml")
-        self.assertEqual(verdict, "vrai_positif")
+    def run_main(self, contract_path: Path) -> dict:
+        import tempfile
 
-    def test_faux_positif(self):
-        verdict, _ = compare.classify("oidc", "forwardauth", "auto", "modify", "local")
-        self.assertEqual(verdict, "faux_positif")
+        with tempfile.TemporaryDirectory() as tmp:
+            doc, out = Path(tmp) / "doc.txt", Path(tmp) / "out.json"
+            doc.write_text("extrait", encoding="utf-8")
+            argv = ["x", "--doc", str(doc), "--contract", str(contract_path), "--out", str(out)]
+            with mock.patch.object(sys, "argv", argv):
+                self.assertEqual(laya.main(), 0)
+            return json.loads(out.read_text(encoding="utf-8"))
 
-    def test_abstention_justifiee(self):
-        verdict, _ = compare.classify("oidc", "humain", "review", "redo", "local")
-        self.assertEqual(verdict, "abstention_justifiee")
+    def test_contrat_absent(self):
+        result = self.run_main(HERE / "absent.json")
+        self.assertEqual(result["decision"]["auth_type"], "humain")
+        self.assertEqual(result["decision"]["route"], "review")
+        self.assertIn("contrat illisible", result["erreur"])
+
+    def test_contrat_json_invalide(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            bad.write_text("{", encoding="utf-8")
+            result = self.run_main(bad)
+        self.assertEqual(result["decision"]["auth_type"], "humain")
+        self.assertEqual(result["decision"]["route"], "review")
+
+    def test_contrat_incomplet(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            bad.write_text("{}", encoding="utf-8")
+            result = self.run_main(bad)
+        self.assertEqual(result["decision"]["auth_type"], "humain")
+        self.assertIn("contrat invalide", result["erreur"])
 
 
 if __name__ == "__main__":
