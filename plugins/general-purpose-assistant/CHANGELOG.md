@@ -15,6 +15,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
   (HOM-278).
 
 ### Changed
+- Skill `ntfy-notifications` : envoi en **un seul appel** (`scripts/send.py`, API JSON, sortie `OK <code>` ou
+  `ERREUR <cause>` sans secret) ; `SKILL.md` réduit, configuration des identifiants déplacée dans
+  `references/configuration.md`. `allowed-tools` : `Bash(python3 *)` (HOM-351).
 - Skill `ntfy-notifications` : `allowed-tools` passé en **espaces**
   (`Bash(curl) Bash(multica *)`) au lieu de virgules, conformément au format
   Agent Skills (AUQU-153).
