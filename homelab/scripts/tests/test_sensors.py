@@ -536,9 +536,12 @@ class TestInitialProposal(unittest.TestCase):
                        "proxmox": {"script": "https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/sync-in.sh",
                                    "source": "https://github.com/Sync-in/server"},
                        "variantes_testees": ["sync-in", "syncin"]},
-            "auth": {"recommande": "oidc", "justification": "SSO OIDC supporté", "source": "https://sync-in.com/docs/auth"},
-            "database": {"recommande": "mariadb", "justification": "moteur exigé", "source": "https://sync-in.com/docs/db"},
-            "reseau": {"recommande": "traefik_frontend", "justification": "application commune", "source": "network.md"},
+            "auth": {"recommande": "oidc", "alternatives": ["forwardauth"], "justification": "SSO OIDC supporté",
+                     "source": "https://sync-in.com/docs/auth"},
+            "database": {"recommande": "mariadb", "deduit": True, "justification": "moteur exigé",
+                         "source": "https://sync-in.com/docs/db"},
+            "reseau": {"recommande": "traefik_frontend", "deduit": True, "justification": "application commune",
+                       "source": "network.md"},
         }
 
     def run_with(self, p: dict, scope: str | None = None) -> dict:
@@ -595,6 +598,64 @@ class TestInitialProposal(unittest.TestCase):
         self.assertIn("auth.options", self.findings(self.run_with(p)))
         p["auth"]["options"] = ["oidc", "local"]
         self.assertEqual(verdict(self.run_with(p)), OK)
+
+    def test_line_without_alternative_is_warning_not_gap(self):
+        for k in ("auth", "database", "reseau"):
+            p = self.valid()
+            p[k].pop("alternatives", None)
+            p[k].pop("deduit", None)
+            for alts in (None, []):
+                if alts is not None:
+                    p[k]["alternatives"] = alts
+                rep = self.run_with(p)
+                self.assertEqual(verdict(rep), OK, k)
+                self.assertIn(f"avertissement : {k} : ligne sans alternative", self.findings(rep), k)
+                self.assertIn("1 avertissement(s)", rep["results"][0]["summary"])
+
+    def test_no_warning_when_alternatives_or_deduced(self):
+        rep = self.run_with(self.valid())
+        self.assertEqual(verdict(rep), OK)
+        self.assertEqual(self.findings(rep), "")
+
+    def test_warning_reported_next_to_gap(self):
+        p = self.valid()
+        p["auth"].pop("alternatives")
+        del p["database"]
+        f = self.findings(self.run_with(p))
+        self.assertIn("database : requis", f)
+        self.assertIn("avertissement : auth : ligne sans alternative", f)
+
+    def test_deduced_value_is_valid(self):
+        p = self.valid()
+        p["auth"].pop("alternatives")
+        p["auth"]["deduit"] = True
+        self.assertEqual(verdict(self.run_with(p)), OK)
+
+    def test_deduced_with_alternatives_is_gap(self):
+        p = self.valid()
+        p["auth"]["deduit"] = True
+        self.assertIn("`alternatives` et `deduit` incompatibles", self.findings(self.run_with(p)))
+
+    def test_invalid_alternatives_are_gap(self):
+        for alts in (["oidc"], ["saml"], ["local", "local"], [["local"]]):
+            p = self.valid()
+            p["auth"]["alternatives"] = alts
+            self.assertIn("auth.alternatives", self.findings(self.run_with(p)), str(alts))
+        p = self.valid()
+        p["auth"]["alternatives"] = "local"
+        rep = self.run_with(p)
+        self.assertEqual(verdict(rep), OK)
+        self.assertIn("avertissement : auth : ligne sans alternative", self.findings(rep))
+
+    def test_deduit_must_be_true(self):
+        p = self.valid()
+        p["database"]["deduit"] = "oui"
+        self.assertIn("database.deduit", self.findings(self.run_with(p)))
+
+    def test_options_reject_alternatives_and_deduit(self):
+        p = self.valid()
+        p["auth"] = {"options": ["oidc", "local"], "deduit": True, "justification": "doute", "source": "https://x.y/doc"}
+        self.assertIn("sans objet avec `options`", self.findings(self.run_with(p)))
 
     def test_unknown_network_is_gap(self):
         p = self.valid()

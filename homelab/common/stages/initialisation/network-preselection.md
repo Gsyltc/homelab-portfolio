@@ -33,11 +33,11 @@ Si `stack-detection` a trouvé la stack, consigner le réseau actuel, lu dans so
 
 ### Step 2 — Nouvelle stack
 
-Choisir dans la liste de la skill `docker-composer` ([`network.md`](../../../../plugins/homelab-assistant/skills/docker-composer/references/network.md), source unique) le réseau correspondant à la nature de l'application : sécurité / authentification, administration, télémétrie, sinon le réseau par défaut (`traefik_frontend`). Consigner la valeur et sa justification. Sans objet si la cible n'est pas Docker Swarm.
+Choisir dans la liste de la skill `docker-composer` ([`network.md`](../../../../plugins/homelab-assistant/skills/docker-composer/references/network.md), source unique) le réseau correspondant à la nature de l'application : sécurité / authentification, administration, télémétrie, sinon le réseau par défaut (`traefik_frontend`). Consigner la valeur et sa justification ; `deduit: true` (convention unique), sauf si deux réseaux conviennent : `alternatives` ([`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Sans objet si la cible n'est pas Docker Swarm.
 
 ## Sensors
 
-Outputs: `traefik_network_preselectionne` consigné sur l'issue et dans la section `reseau` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Présenté à la ligne D7 de [`intent-scope-approval`](../ideation/intent-scope-approval.md).
+Outputs: `traefik_network_preselectionne` consigné sur l'issue et dans la section `reseau` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Présenté dans [`intent-scope-approval`](../ideation/intent-scope-approval.md).
 Imports: none.
 
 ## Learn

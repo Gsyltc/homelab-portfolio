@@ -57,7 +57,10 @@ Règles :
 - **Pas de proposition possible** (information que seul l'humain détient, ex. nom d'un groupe, choix de goût) : écrire `aucune — <motif>` dans la colonne proposition et lister les options en alternatives. Ne jamais inventer une valeur.
 - **Une valeur manquante bloque la question qui en dépend** : la question est posée avec `À fournir : <valeur attendue>`, jamais validée sans elle (ex. un scope `groups` ne se valide pas sans le nom du mapping). Voir [`conductor.md`](../conductor.md), « Élément dépendant d'une valeur manquante ».
 - Les questions sont regroupées en **un seul message par gate**. Toute valeur manquante connue au moment du gate y figure. Pas de questions posées au fil de l'eau.
-- Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Keep, D2 Modify : …`, ou `Keep sauf D4 Modify : …`). Un silence n'est jamais un Keep.
+- **Une ligne sans alternative réelle n'est pas une décision** (source unique, valeur imposée par la documentation ou une convention) : elle va dans le bloc « Paramètres déduits » (§3), pas dans le tableau. Le sensor `initial-proposal` avertit, sans rejeter, quand une pré-sélection n'a ni alternative ni marqueur « déduit ».
+- Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Keep, D2 Modify : …`, ou `Keep sauf D4 Modify : …`).
+  - « Keep sauf … » vaut un Keep explicite pour chaque identifiant présenté, sauf ceux listés avec leur verbe. Chaque ligne est tracée séparément au registre.
+  - Un silence n'est jamais un Keep : sans réponse, rien n'est validé.
 - **Clés Vault dans une décision** : nom, catégorie et état seulement ; jamais une valeur. Catégories et règles d'écriture : [ADR-0057](../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md).
 - **Livrables à relire** : si le gate porte sur des fichiers, ajouter avant les décisions `### Livrables à relire`, une puce par fichier (chemin en code inline, sous `.a-valider/<id-tâche>/<stack>/` avant dépôt).
 - **Mention humaine** : le message se clôt par une mention active de l'humain suivi de l'action attendue (syntaxe : [`plateforme.md`](plateforme.md)). L'identifiant est résolu, jamais deviné. Aucune mention humaine hors d'une action réellement attendue.
@@ -80,25 +83,25 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 | `decision` | `contexte`, `proposition`, `alternatives`, `impact`, `id` (re-présentation seulement) | ligne du tableau |
 | `suite` | `text` | ligne « Après la réponse » |
 
-- `--gate` : `proposition-initiale`, `parametres`, `synthese-qa-securite`, `validation-finale`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
+- `--gate` : `proposition-initiale`, `ouverture`, `parametres`, `synthese-qa-securite`, `validation-finale`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
 - Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Après Modify ou Redo, la ligne est re-présentée avec son `id`.
 - Une ligne ou une réponse qui contient un secret probable est refusée sans être recopiée.
 - `--part notification` produit la consigne du §5 à la place du message.
 - Réponse de l'humain : `gate.py parse --dir <répertoire de relecture>` (texte sur l'entrée standard) renvoie un JSON `statut` (`ok`, `partiel`, `clarification`), `reponses`, `en_attente`, `questions`. Code retour 3 : poser les `questions` à l'humain, sans les résoudre soi-même. Les réponses sans ambiguïté sont écrites au registre.
 
-## 3. Blocs propres à la proposition initiale (phase Idéation, gate léger)
+## 3. Blocs propres à la proposition initiale (phase Idéation, gate léger ou d'ouverture)
 
-Le message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 1 suit l'ordre du §2, puis ces blocs ; chacun est omis s'il est vide :
+Le message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 1 (gate `proposition-initiale`, ou `ouverture` s'il est fusionné avec les paramètres du Cadrage) suit l'ordre du §2, puis ces blocs ; chacun est omis s'il est vide :
 
-1. **Paramètres déduits sans question** — `| Paramètre | Valeur | Source |` ; valeurs en clair, jamais un gabarit.
+1. **Paramètres déduits sans question** — `| Paramètre | Valeur | Source |` ; valeurs en clair, jamais un gabarit. La réponse Keep du gate les valide ; l'humain peut en corriger un par `Modify`.
 2. **Valeurs Vault** — `| Montage | Clé | Catégorie | Proposition | État | Besoin |` ; forme détaillée propre à cette phase, règle de non-divulgation au §2.
 3. **Actions humaines à réaliser** — une puce par action qui bloque le déploiement : nom de clé ou prérequis, aucune valeur.
 
-Règle de pré-sélection : la proposition par défaut est le résultat de la pré-sélection. Deux options : la recommandée est la proposition, l'autre l'alternative. Une seule option ou une source unique : ce n'est pas une décision, la valeur va dans le bloc « Paramètres déduits » et n'apparaît pas dans le tableau.
+Règle de pré-sélection : la proposition par défaut est le résultat de la pré-sélection. Deux options : la recommandée est la proposition, l'autre l'alternative. Une seule option : règle du §2 (« Paramètres déduits »).
 
 ## 4. Gabarit de la demande de paramètres (phase Cadrage, gate granulaire)
 
-Les blocs de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions `D<n>` avec la valeur déduite comme proposition par défaut et sa source ; les clés Vault reprennent le bloc du §3 (nom, catégorie, état, besoin). Les actions humaines hors workflow (création des clés, secrets, dossiers NFS) sont rappelées en fin de message.
+Les blocs de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions `D<n>` avec la valeur déduite comme proposition par défaut et sa source, sauf celles sans alternative (§2), qui vont dans « Paramètres déduits » ; les clés Vault reprennent le bloc du §3 (nom, catégorie, état, besoin). Les actions humaines hors workflow (création des clés, secrets, dossiers NFS) sont rappelées en fin de message.
 
 ## 5. Notification courte à chaque gate humain
 
@@ -115,6 +118,7 @@ Les blocs de [`required-parameters-collection`](../stages/cadrage/required-param
 | Gate | `<phase>` | `<action>` |
 | --- | --- | --- |
 | Proposition initiale (`intent-scope-approval`) | idéation | valider l'intention et le périmètre |
+| Ouverture fusionnée (`intent-scope-approval`) | idéation | valider l'intention, le périmètre et les paramètres |
 | Paramètres (`required-parameters-collection`) | cadrage | valider les informations |
 | Synthèse QA + sécurité (`security-delegation`) | production | arbitrer les écarts relevés |
 | Validation finale (`human-granular-validation` : livrables, dépôt, déploiement Kestra) | validation | valider les livrables, le dépôt et le déploiement |

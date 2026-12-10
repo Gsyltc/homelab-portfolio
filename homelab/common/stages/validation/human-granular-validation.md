@@ -56,6 +56,8 @@ Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terrafo
    - Clés absentes : l'intention peut être « oui » ; le contrôle bloque jusqu'à correction et aucun lancement n'a lieu.
    - Le message demande aussi l'environnement (production ou développement).
 
+Ce gate revalide l'ensemble des livrables, y compris les valeurs déjà validées au gate léger ou d'ouverture.
+
 Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault ni au déploiement : les décisions 3 et 4 sont répondues à part. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et les deux accords de [`kestra-deployment`](kestra-deployment.md) s'appliquent. **L'issue reste en `in_review`** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
 
 ### Step 2 — Modifications demandées → retour en Production

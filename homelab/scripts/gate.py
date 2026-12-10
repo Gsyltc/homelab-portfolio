@@ -35,6 +35,7 @@ PENDING, TO_REPRESENT, VALIDATED = "en_attente", "a_representer", "validee"
 # Gate -> (phase, action). `blocage` : phase fournie par --phase.
 GATES = {
     "proposition-initiale": ("idéation", "valider l'intention et le périmètre"),
+    "ouverture": ("idéation", "valider l'intention, le périmètre et les paramètres"),
     "parametres": ("cadrage", "valider les informations"),
     "synthese-qa-securite": ("production", "arbitrer les écarts relevés"),
     "validation-finale": ("validation", "valider les livrables, le dépôt et le déploiement"),

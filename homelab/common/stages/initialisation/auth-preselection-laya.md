@@ -49,7 +49,7 @@ Répertoire du script, du contrat (`auth-preselection.questions.json`) et des te
 
 Lire `decision` dans l'artefact :
 
-- `route: auto` et `auth_type` parmi `oidc`, `forwardauth`, `local` : `recommande` = ce type.
+- `route: auto` et `auth_type` parmi `oidc`, `forwardauth`, `local` : `recommande` = ce type ; `alternatives` ou `deduit: true` ([`initial-proposal`](../../../sensors/sensors/initial-proposal.md)).
 - `route: auto` et `auth_type` = `saml` ou `ldap` : types non implémentés (ADR-0024). Ne pas recommander : traiter comme le cas suivant.
 - `route: review` (`humain`), `erreur` (service indisponible, réponse ou contrat invalide) ou cas précédent : `options` = au moins 2 types parmi `oidc`, `forwardauth`, `local`, listés d'après la documentation ; l'humain tranche au gate léger. Le doute ne bascule jamais vers un choix implicite.
 
@@ -57,7 +57,7 @@ Dans tous les cas, `justification` cite le motif Laya ; `source` est le lien ver
 
 ## Sensors
 
-Outputs: `auth_type_preselectionne` consigné sur l'issue et dans la section `auth` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Sans objet (ex. `infra-terraform`) : `sans_objet` + raison. Présenté à la ligne D5 de [`intent-scope-approval`](../ideation/intent-scope-approval.md).
+Outputs: `auth_type_preselectionne` consigné sur l'issue et dans la section `auth` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Sans objet (ex. `infra-terraform`) : `sans_objet` + raison. Présenté dans [`intent-scope-approval`](../ideation/intent-scope-approval.md).
 Imports: none.
 
 ## Learn

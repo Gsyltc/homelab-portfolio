@@ -45,6 +45,8 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 
 **Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les valeurs par défaut déduites restantes (`${storage}`, `${valkey_enabled}`, `${vault}` et, si `oidc`, `${oidc_params}`) ainsi que le **mode d'exécution** de la Production (options et défaut : [`autonomy-mode`](../production/autonomy-mode.md)), et attend la confirmation ou correction de l'humain.
 
+**Gate d'ouverture fusionné** : si ces valeurs ont été validées avec la proposition initiale ([`intent-scope-approval`](../ideation/intent-scope-approval.md), « Gate d'ouverture fusionné »), les reprendre sans redemander et passer au Step 4. Aucun message de confirmation du Cadrage.
+
 ### Détail : FQDN `${fqdn}`
 
 - **Défaut** : `<stack_name>.<domaine du homelab>`.
@@ -77,7 +79,7 @@ Une valeur déjà définie ou validée à l'Idéation ([`intent-capture`](../ide
 
 ### Step 2 — Sélection automatique du type d'authentification
 
-`${auth_type}` est **optionnel** (non bloquant). Source unique de la règle de sélection : [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) (script et contrat Laya). Le Tech Lead reprend la valeur validée au gate léger (ligne D5 de [`intent-scope-approval`](../ideation/intent-scope-approval.md)) et ne la recalcule pas.
+`${auth_type}` est **optionnel** (non bloquant). Source unique de la règle de sélection : [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) (script et contrat Laya). Le Tech Lead reprend la valeur validée au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md)) et ne la recalcule pas.
 
 **En cas de doute** → l'option est présentée à l'humain au gate léger. Le doute ne bascule **jamais** vers un choix implicite.
 
@@ -103,7 +105,7 @@ Règles :
 
 ### Step 4 — Écrire `parametres.json`
 
-Après la confirmation de l'humain, écrire les paramètres retenus — noms, catégories et états des clés Vault, jamais une valeur — dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json`. Format et règles : sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md).
+Après la confirmation de l'humain (gate fusionné : fichier déjà écrit avant le gate, à mettre à jour après chaque `Modify`), écrire les paramètres retenus — noms, catégories et états des clés Vault, jamais une valeur — dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json`. Format et règles : sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md).
 
 ## Sensors
 

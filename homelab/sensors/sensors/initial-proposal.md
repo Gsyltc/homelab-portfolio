@@ -27,9 +27,9 @@ Check déterministe exécuté **avant de poster la proposition initiale** ([`int
                 "source": "https://github.com/Sync-in/server"},
     "variantes_testees": ["sync-in", "syncin"]
   },
-  "auth": {"recommande": "oidc", "justification": "SSO OIDC supporté", "source": "<lien doc>"},
-  "database": {"recommande": "mariadb", "justification": "moteur exigé par la doc", "source": "<lien doc>"},
-  "reseau": {"recommande": "traefik_frontend", "justification": "application commune", "source": "docker-composer/references/network.md"}
+  "auth": {"recommande": "oidc", "alternatives": ["forwardauth"], "justification": "SSO OIDC supporté", "source": "<lien doc>"},
+  "database": {"recommande": "mariadb", "deduit": true, "justification": "moteur exigé par la doc", "source": "<lien doc>"},
+  "reseau": {"recommande": "traefik_frontend", "deduit": true, "justification": "application commune", "source": "docker-composer/references/network.md"}
 }
 ```
 
@@ -38,11 +38,12 @@ Check déterministe exécuté **avant de poster la proposition initiale** ([`int
 | Section | Écrite par | Règle |
 | --- | --- | --- |
 | `cibles` | `deployment-target-preselection` | Stack existante : `{actuelle: docker-swarm\|proxmox}`. Sinon : `docker` (`{image}` ou `null`), `proxmox` (`{script, source}` ou `null`, `script` = URL `ct/<slug>.sh` du dépôt `community-scripts/ProxmoxVE`), `variantes_testees` non vide. Au moins une cible disponible. |
-| `auth` | `auth-preselection-laya` | `recommande` (un type) **ou** `options` (≥ 2 types), + `justification` et `source`. Ou `{sans_objet: raison}`. |
+| `auth` | `auth-preselection-laya` | `recommande` (un type) **ou** `options` (≥ 2 types), + `justification` et `source`. Ou `{sans_objet: raison}`. Avec `recommande` : `alternatives` ou `deduit: true` (voir ci-dessous). |
 | `database` | `database-preselection-laya` | Même forme, valeurs `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. Ou `{sans_objet: raison}`. |
 | `reseau` | `network-preselection` | Même forme, valeurs = réseaux listés dans [`network.md`](../../../plugins/homelab-assistant/skills/docker-composer/references/network.md) (liste illisible → écart). Ou `{sans_objet: raison}` (cible non Docker Swarm). |
 
 Contrôles transverses :
+- **Ligne sans alternative** (`auth`, `database`, `reseau` avec `recommande`) : `alternatives` (liste non vide, valeurs distinctes de `recommande`, parmi les valeurs de la section) **ou** `deduit: true` (valeur imposée, présentée en « Paramètres déduits » : [`output-format`](../../common/protocols/output-format.md) §2). Ni l'un ni l'autre → **avertissement** (information, jamais un écart : une décision peut n'avoir aucune alternative) ; les deux, ou une valeur invalide → écart. Avec `options`, ces deux clés sont sans objet.
 - Clé inconnue → écart.
 - Valeur non résolue (« non vérifié », « non recherché », « à vérifier », « inconnu », `<…>`, `TODO`, `TBD`) → écart : le stage doit être exécuté, pas contourné.
 
@@ -50,7 +51,7 @@ Contrôles transverses :
 
 ```
 Sensor initial-proposal — <fichier>   (source : homelab/sensors/sensors/initial-proposal.md @ <commit>)
-- verdict : ✅ pré-sélections complètes | ⚠️ <section> : <règle non respectée> | ⛔ indisponible : <motif>
+- verdict : ✅ pré-sélections complètes (+ `avertissement : <section> : ligne sans alternative`) | ⚠️ <section> : <règle non respectée> | ⛔ indisponible : <motif>
 ```
 
 ## Garde-fou
