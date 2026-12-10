@@ -9,6 +9,10 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **Agent de notifications agnostique et à contexte minimal** (HOM-351). Il n'exécute que la consigne reçue
+  (`Titre`, `Message`, `Priorité`, `Lien`, `Tags`), ne lit ni issue ni historique, n'écrit un commentaire qu'en
+  cas d'échec. Workflow `homelab` : plus de YAML `delegation-notification` ; le Tech Lead publie une consigne de
+  quatre lignes après chaque gate.
 - **Formes de commentaire A2A explicitées — `matching-cv-ao`** (réf. EXPE-160).
   Le tableau des formes de commentaire distingue désormais l'émetteur et le destinataire (délégation, retour
   A2A, gate humaine) et couvre explicitement le **stage délégué à gate légère** : le spécialiste **déclare** la
