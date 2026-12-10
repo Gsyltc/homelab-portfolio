@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+"""Messages de gate et réponses humaines du workflow Homelab, avec registre durable.
+
+  render --dir D --gate G --stack S [--phase P] [--prenom N] [--mention M] [--link U]
+         [--gate-type light|granular|explicit] [--part message|notification] [--input F]
+      Lignes JSON (stdin ou --input) -> message au format `output-format` (§ 2)
+      ou consigne de notification (§ 5). Les identifiants D<n> viennent du registre.
+
+  parse --dir D [--input F] [--dry-run]
+      Réponse humaine (stdin ou --input) -> JSON structuré. Ambiguïté : question de
+      clarification, jamais de devinette. Les réponses résolues sont écrites au registre.
+
+Registre : `<D>/decisions.json`, `D` = `.a-valider/<id-tâche>/<stack>`. Numérotation globale :
+aucun identifiant n'est réutilisé. Python >= 3.9, bibliothèque standard uniquement.
+Code retour : 0 = terminé, 3 = suite requise (parse), 2 = erreur d'usage ou d'entrée.
+Aucun secret : une entrée qui en contient est refusée sans être recopiée ni enregistrée.
+"""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import json
+import os
+import re
+import sys
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+
+REGISTRY = "decisions.json"
+VERSION = 1
+PENDING, TO_REPRESENT, VALIDATED = "en_attente", "a_representer", "validee"
+
+# Gate -> (phase, action). `blocage` : phase fournie par --phase.
+GATES = {
+    "proposition-initiale": ("idéation", "valider l'intention et le périmètre"),
+    "parametres": ("cadrage", "valider les informations"),
+    "synthese-qa-securite": ("production", "arbitrer les écarts relevés"),
+    "validation-finale": ("validation", "valider les livrables, le dépôt et le déploiement"),
+    "regles": ("clôture", "statuer sur les règles proposées"),
+    "blocage": (None, "débloquer la situation"),
+}
+VERDICTS = {"conforme": "✅ conforme", "ecart": "⚠️ écart", "indisponible": "⛔ indisponible"}
+VAULT_MOTIFS = {"absente", "vide", "tiret", "to_change", "indisponible"}
+VERBS = {
+    "keep": "keep", "valider": "keep", "valide": "keep", "✅": "keep",
+    "modify": "modify", "modifier": "modify", "modif": "modify", "💬": "modify",
+    "redo": "redo", "refaire": "redo", "rejeter": "redo", "❌": "redo",
+}
+
+
+class GateError(Exception):
+    """Erreur d'usage ou d'entrée (code retour 2)."""
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# --------------------------------------------------------------------------- #
+# Garde-fou secret : aucune valeur n'entre dans un message ni dans le registre
+# --------------------------------------------------------------------------- #
+
+_SECRET_KEY = re.compile(
+    r"(?i)\w*(?:password|passwd|pwd|token|secret|api[_-]?key|access[_-]?key)\w*\s*[:=]\s*['\"]?(\S{8,})"
+)
+_SECRET_OTHER = (
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{16,}"),
+)
+
+
+def looks_secret(text: str) -> bool:
+    if any(p.search(text) for p in _SECRET_OTHER):
+        return True
+    for m in _SECRET_KEY.finditer(text):
+        value = m.group(1).strip("'\"")
+        if value.startswith(("${", "vault:", "/run/secrets/")):
+            continue
+        mixed = re.search(r"[A-Za-z]", value) and re.search(r"\d", value)
+        if mixed or len(value) >= 20:
+            return True
+    return False
+
+
+def refuse_secret(text: str, where: str) -> None:
+    if looks_secret(text):
+        raise GateError(f"secret probable dans {where} : rien n'est écrit ni recopié")
+
+
+# --------------------------------------------------------------------------- #
+# Registre
+# --------------------------------------------------------------------------- #
+
+
+def load_registry(directory: Path) -> dict:
+    path = directory / REGISTRY
+    if not path.exists():
+        return {"version": VERSION, "suivant": 1, "decisions": []}
+    try:
+        reg = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise GateError(f"{path} illisible : {exc.msg}") from exc
+    if not isinstance(reg, dict) or reg.get("version") != VERSION or "decisions" not in reg:
+        raise GateError(f"{path} : format de registre inconnu")
+    reg["suivant"] = max(reg.get("suivant", 1), 1 + max((int(d["id"][1:]) for d in reg["decisions"]), default=0))
+    return reg
+
+
+def save_registry(directory: Path, reg: dict) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / REGISTRY
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(reg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def find(reg: dict, ident: str) -> dict | None:
+    return next((d for d in reg["decisions"] if d["id"] == ident), None)
+
+
+def pending(reg: dict) -> list[dict]:
+    return [d for d in reg["decisions"] if d["statut"] == PENDING]
+
+
+# --------------------------------------------------------------------------- #
+# render
+# --------------------------------------------------------------------------- #
+
+
+def cell(value: object) -> str:
+    return str(value).replace("|", "\\|").replace("\n", " ").strip()
+
+
+def read_rows(text: str) -> list[dict]:
+    rows = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise GateError(f"ligne {n} : JSON invalide ({exc.msg})") from exc
+        if not isinstance(row, dict) or "type" not in row:
+            raise GateError(f"ligne {n} : objet avec champ `type` attendu")
+        refuse_secret(line, f"la ligne {n}")
+        rows.append(row)
+    return rows
+
+
+def need(row: dict, n: int, *keys: str) -> list[str]:
+    missing = [k for k in keys if not str(row.get(k, "")).strip()]
+    if missing:
+        raise GateError(f"ligne {n} ({row['type']}) : champ(s) manquant(s) : {', '.join(missing)}")
+    return [str(row[k]) for k in keys]
+
+
+def register_decision(reg: dict, row: dict, n: int, gate: str) -> dict:
+    contexte, proposition = need(row, n, "contexte", "proposition")
+    fields = {
+        "contexte": contexte,
+        "proposition": proposition,
+        "alternatives": str(row.get("alternatives", "")).strip(),
+        "impact": str(row.get("impact", "")).strip(),
+    }
+    ident = row.get("id")
+    if ident:
+        dec = find(reg, str(ident))
+        if dec is None:
+            raise GateError(f"ligne {n} : identifiant inconnu {ident}")
+        if dec["statut"] != TO_REPRESENT:
+            raise GateError(f"ligne {n} : {ident} n'est pas à re-présenter (statut {dec['statut']})")
+        dec.update(fields, statut=PENDING, represente_le=now())
+        return dec
+    dec = {"id": f"D{reg['suivant']}", "gate": gate, **fields, "statut": PENDING,
+           "propose_le": now(), "historique": []}
+    reg["suivant"] += 1
+    reg["decisions"].append(dec)
+    return dec
+
+
+def notification(gate: str, stack: str, phase: str, prenom: str, link: str) -> str:
+    action = GATES[gate][1]
+    lead = f"{prenom}, merci de" if prenom else "Merci de"
+    lines = [
+        f"Titre: {stack} : phase de {phase}",
+        f"Message: {lead} {action} de la phase de {phase} pour la stack {stack}",
+        "Priorité: high",
+    ]
+    if link:
+        lines.append(f"Lien: {link}")
+    return "\n".join(lines) + "\n"
+
+
+def message(args, rows: list[dict], reg: dict, phase: str) -> str:
+    summary, sensors, blockers, livrables, decisions, suite = [], [], [], [], [], []
+    for n, row in enumerate(rows, 1):
+        kind = row["type"]
+        if kind == "resume":
+            summary.append(need(row, n, "text")[0])
+        elif kind == "sensor":
+            sensor, decl, artefact, verdict, detail = need(row, n, "sensor", "declenchement", "artefact", "verdict", "detail")
+            if verdict not in VERDICTS:
+                raise GateError(f"ligne {n} : verdict inconnu (attendu : {', '.join(VERDICTS)})")
+            sensors.append(f"| `{cell(sensor)}` | `{cell(decl)}` | {cell(artefact)} | {VERDICTS[verdict]} | {cell(detail)} |")
+        elif kind == "blocage":
+            if row.get("cle"):
+                cle, motif = need(row, n, "cle", "motif")
+                if motif not in VAULT_MOTIFS:
+                    raise GateError(f"ligne {n} : motif Vault inconnu (attendu : {', '.join(sorted(VAULT_MOTIFS))})")
+                blockers.append(f"⛔ {cle} — {motif}")
+            else:
+                blockers.append(need(row, n, "text")[0])
+        elif kind == "livrable":
+            livrables.append(f"`{need(row, n, 'path')[0]}`")
+        elif kind == "decision":
+            decisions.append(register_decision(reg, row, n, args.gate))
+        elif kind == "suite":
+            suite.append(need(row, n, "text")[0])
+        else:
+            raise GateError(f"ligne {n} : type inconnu `{kind}`")
+    if not decisions and not blockers:
+        raise GateError("aucune décision ni point bloquant : pas de gate à présenter")
+
+    out = ["## Résumé", ""]
+    out += [f"- {s}" for s in summary]
+    out.append(f"- Service `{args.stack}` · phase {phase} · gate `{args.gate_type}`")
+    if sensors:
+        out += ["", "## Sensors", "", "| Sensor | Déclenchement | Artefact | Verdict | Détail |", "| --- | --- | --- | --- | --- |", *sensors]
+    if blockers:
+        out += ["", "## Points bloquants", ""] + [f"- {b}" for b in blockers]
+    if decisions:
+        out += ["", "## Décisions à prendre", ""]
+        if livrables:
+            out += ["### Livrables à relire", ""] + [f"- {x}" for x in livrables] + [""]
+        out += ["| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |", "| --- | --- | --- | --- | --- | --- |"]
+        for d in decisions:
+            out.append(f"| {d['id']} | {cell(d['contexte'])} | {cell(d['proposition'])} | {cell(d['alternatives'] or '—')} | "
+                       f"{cell(d['impact'] or '—')} | Keep / Modify (<valeur>) / Redo |")
+    if suite:
+        out += ["", *[f"Après la réponse : {s}" for s in suite]]
+    action = GATES[args.gate][1]
+    out += ["", f"{args.mention} {action}."]
+    return "\n".join(out) + "\n"
+
+
+def cmd_render(args) -> int:
+    phase, _ = GATES[args.gate]
+    phase = phase or args.phase
+    if not phase:
+        raise GateError("--phase requis pour le gate `blocage`")
+    if args.part == "message" and not args.mention:
+        raise GateError("--mention requise (mention de l'humain, résolue selon la plateforme)")
+    directory = Path(args.dir)
+    reg = load_registry(directory)
+    rows = read_rows(read_input(args.input))
+    if args.part == "notification":
+        sys.stdout.write(notification(args.gate, args.stack, phase, args.prenom, args.link))
+        return 0
+    text = message(args, rows, reg, phase)
+    save_registry(directory, reg)
+    sys.stdout.write(text)
+    return 0
+
+
+# --------------------------------------------------------------------------- #
+# parse
+# --------------------------------------------------------------------------- #
+
+
+def fold(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
+
+
+def verb_of(word: str) -> str | None:
+    """Verbe reconnu, fautes de frappe légères comprises ; sinon None."""
+    w = fold(word).strip(".,:;!()")
+    if w in VERBS:
+        return VERBS[w]
+    if len(w) < 4:
+        return None
+    close = difflib.get_close_matches(w, [k for k in VERBS if k.isalpha()], n=1, cutoff=0.75)
+    return VERBS[close[0]] if close else None
+
+
+_IDS = re.compile(r"(?i)^(D\d+(?:\s*(?:,|/|&|et)\s*D\d+)*)\s*(.*)$", re.S)
+_SPLIT = re.compile(r"\s*[;\n,]\s*(?=D\d+\b)", re.I)
+_SAUF = re.compile(r"(?is)^\s*(\S+)\s+(?:sauf|except\w*)\b(.*)$")
+
+
+def split_value(rest: str) -> tuple[str | None, str]:
+    """`Modify : x` -> (verbe, valeur). Verbe absent -> (None, texte)."""
+    rest = rest.strip()
+    m = re.match(r"(\S+)\s*(.*)$", rest, re.S)
+    if not m:
+        return None, ""
+    verb = verb_of(m.group(1))
+    if verb is None:
+        return None, rest
+    value = re.sub(r"^[:\-=]\s*", "", m.group(2).strip()).strip()
+    if value.startswith("(") and value.endswith(")"):
+        value = value[1:-1].strip()
+    return verb, value.strip("\"'« »")
+
+
+def parse_items(text: str) -> tuple[list[dict], list[str]]:
+    """Découpe en items {ids, verbe, valeur}. Retourne (items, questions)."""
+    items: list[dict] = []
+    questions: list[str] = []
+    carry: list[str] = []
+    if not re.search(r"(?i)\bD\d+\b", text):
+        return items, questions
+    parts = _SPLIT.split(text.strip())
+    first = parts[0] if parts else ""
+    if not re.match(r"(?i)^D\d+\b", first):
+        # texte avant le premier identifiant : tolérer le bruit, refuser un verbe orphelin
+        head = re.match(r"(?i)^(.*?)(?=\bD\d+\b)", first, re.S)
+        prefix = head.group(1) if head else first
+        if any(verb_of(w) for w in re.findall(r"[^\s,;:]+", prefix)):
+            questions.append("Écrire « D<n> Keep / Modify : <valeur> / Redo » : le verbe doit suivre l'identifiant.")
+            return items, questions
+        parts[0] = first[len(prefix):]
+        if not parts[0]:
+            parts = parts[1:]
+    for part in parts:
+        m = _IDS.match(part.strip())
+        if not m:
+            continue
+        ids = [i.upper() for i in re.findall(r"(?i)D\d+", m.group(1))]
+        verb, value = split_value(m.group(2))
+        if verb is None and not m.group(2).strip():
+            carry += ids
+            continue
+        if verb is None:
+            questions.append(f"{', '.join(carry + ids)} : réponse non reconnue (Keep, Modify : <valeur> ou Redo).")
+            carry = []
+            continue
+        items.append({"ids": carry + ids, "verbe": verb, "valeur": value})
+        carry = []
+    if carry:
+        questions.append(f"{', '.join(carry)} : réponse manquante (Keep, Modify : <valeur> ou Redo).")
+    return items, questions
+
+
+def interpret(text: str, reg: dict) -> dict:
+    pend = {d["id"]: d for d in pending(reg)}
+    questions: list[str] = []
+    answers: dict[str, dict] = {}
+    contested: set[str] = set()
+
+    def record(ident: str, verb: str, value: str) -> None:
+        if ident not in pend:
+            known = find(reg, ident)
+            why = "inconnu" if known is None else f"pas en attente (statut {known['statut']})"
+            questions.append(f"{ident} : identifiant {why}. En attente : {', '.join(pend) or 'aucun'}.")
+            return
+        if ident in contested:
+            return
+        value = "" if verb == "keep" else value  # Keep : le texte libre n'est pas une valeur
+        if ident in answers and (answers[ident]["reponse"], answers[ident]["valeur"]) != (verb, value):
+            questions.append(f"{ident} : réponses contradictoires, laquelle retenir ?")
+            del answers[ident]
+            contested.add(ident)
+            return
+        if verb == "modify" and not value:
+            questions.append(f"{ident} : Modify sans valeur, quelle valeur retenir ?")
+            return
+        answers[ident] = {"id": ident, "reponse": verb, "valeur": value}
+
+    sauf = _SAUF.match(text)
+    if sauf and verb_of(sauf.group(1)) == "keep":
+        items, qs = parse_items(sauf.group(2))
+        questions += qs
+        excepted = {i for it in items for i in it["ids"]}
+        if not excepted and not qs:
+            questions.append("« sauf » sans identifiant : lesquelles sont à exclure ?")
+        for it in items:
+            for ident in it["ids"]:
+                if it["verbe"] == "keep":
+                    questions.append(f"{ident} : « sauf » et Keep se contredisent.")
+                else:
+                    record(ident, it["verbe"], it["valeur"])
+        if excepted and not questions:
+            for ident in pend:
+                if ident not in excepted:
+                    answers[ident] = {"id": ident, "reponse": "keep", "valeur": ""}
+    else:
+        items, qs = parse_items(text)
+        questions += qs
+        if not items and not qs:
+            verb, value = split_value(text)
+            if verb and len(pend) == 1:
+                record(next(iter(pend)), verb, value)
+            elif verb:
+                questions.append("Une réponse globale n'est pas acceptée : répondre par identifiant (D<n> Keep / Modify : … / Redo).")
+            else:
+                questions.append("Aucune réponse reconnue : écrire « D<n> Keep / Modify : <valeur> / Redo ».")
+        for it in items:
+            for ident in it["ids"]:
+                record(ident, it["verbe"], it["valeur"])
+
+    remaining = [i for i in pend if i not in answers]
+    if questions:
+        status = "clarification"
+    elif remaining:
+        status = "partiel"
+    else:
+        status = "ok"
+    return {"statut": status, "reponses": list(answers.values()), "en_attente": remaining, "questions": questions}
+
+
+def apply_answers(reg: dict, answers: list[dict]) -> None:
+    stamp = now()
+    for a in answers:
+        dec = find(reg, a["id"])
+        entry = {"reponse": a["reponse"], "valeur": a["valeur"], "le": stamp}
+        dec["historique"].append(entry)
+        dec["statut"] = VALIDATED if a["reponse"] == "keep" else TO_REPRESENT
+
+
+def cmd_parse(args) -> int:
+    directory = Path(args.dir)
+    reg = load_registry(directory)
+    text = read_input(args.input)
+    refuse_secret(text, "la réponse")
+    result = interpret(text, reg)
+    # Seules les réponses sans ambiguïté figurent dans `reponses` : elles sont enregistrées.
+    if result["reponses"] and not args.dry_run:
+        apply_answers(reg, result["reponses"])
+        save_registry(directory, reg)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result["statut"] == "ok" else 3
+
+
+# --------------------------------------------------------------------------- #
+# CLI
+# --------------------------------------------------------------------------- #
+
+
+def read_input(path: str | None) -> str:
+    return Path(path).read_text(encoding="utf-8") if path else sys.stdin.read()
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Messages de gate et registre de décisions (Homelab).")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("render", help="lignes JSON -> message de gate ou consigne de notification")
+    r.add_argument("--dir", required=True, help=".a-valider/<id-tâche>/<stack>")
+    r.add_argument("--gate", required=True, choices=sorted(GATES))
+    r.add_argument("--stack", required=True)
+    r.add_argument("--phase", default="", help="requis pour `blocage`")
+    r.add_argument("--gate-type", default="granular", choices=["light", "granular", "explicit"])
+    r.add_argument("--prenom", default="")
+    r.add_argument("--mention", default="", help="mention de l'humain, résolue selon la plateforme")
+    r.add_argument("--link", default="")
+    r.add_argument("--part", default="message", choices=["message", "notification"])
+    r.add_argument("--input")
+    r.set_defaults(func=cmd_render)
+    q = sub.add_parser("parse", help="réponse humaine -> JSON structuré + registre")
+    q.add_argument("--dir", required=True)
+    q.add_argument("--input")
+    q.add_argument("--dry-run", action="store_true", help="n'écrit pas le registre")
+    q.set_defaults(func=cmd_parse)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return args.func(args)
+    except GateError as exc:
+        print(f"ERREUR {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
