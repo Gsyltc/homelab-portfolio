@@ -209,6 +209,14 @@ Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en at
 
 **Ne jamais avancer sur un élément non validé.** Interdit de fusionner des choix en une approbation globale « tout ou rien » (même en mode autonome — voir [`stages/production/docker-compose-creation.md`](stages/production/docker-compose-creation.md) et [`stages/production/autonomy-mode.md`](stages/production/autonomy-mode.md)).
 
+### Tenue du registre de décisions
+
+À chaque gate, l'état vient du registre `decisions.json` ([`protocols/review-directory.md`](protocols/review-directory.md)), jamais d'une relecture du fil.
+
+1. Présenter : `gate.py render` ([`protocols/output-format.md`](protocols/output-format.md) § 2) attribue les identifiants ; le Tech Lead ne numérote jamais.
+2. Lire la réponse : `gate.py parse`. Code 3 : poser les questions de clarification (ou redemander les éléments `en_attente`), sans deviner.
+3. Modify / Redo : ajuster l'élément, le re-présenter avec son `id`. Seul un élément `validee` avance.
+
 ### Résolution des questions / contradictions intra-stage
 
 1. **Ne pas deviner** — information requise manquante ⇒ demander à l'humain et attendre
@@ -383,6 +391,7 @@ sequenceDiagram
 
 - ☑ Rapport de vérification (gate de phase) posté avant toute validation humaine
 - ☑ Validation humaine granulaire : chaque choix Keep / Modify / Redo séparément
+- ☑ Gate rendu par `gate.py render` et réponse lue par `gate.py parse` : état dans `decisions.json`
 - ☑ Notification courte envoyée (prénom, phase, stack) à chaque gate humain, après le commentaire de gate ([`protocols/output-format.md`](protocols/output-format.md) § 5)
 - ☑ Contrôle qualité central (Analyste QA) passé avant toute revue humaine
 - ☑ Contrôle sécurité systématique sur toute surface de sécurité

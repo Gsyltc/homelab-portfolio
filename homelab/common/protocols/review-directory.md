@@ -11,7 +11,8 @@ Source unique du répertoire où sont déposés les fichiers générés en atten
 ## Contenu
 
 - Livrables générés : fichiers Docker Compose, `.tf`, `.tfvars`. Aucun fichier hors de ce répertoire avant la validation humaine explicite
-- Fichiers de travail : `parametres.json`, `preselection.json` (jamais déposés), `versions.json`
+- Fichiers de travail : `parametres.json`, `preselection.json`, `decisions.json` (jamais déposés), `versions.json`
+- `decisions.json` : registre des décisions de gate, écrit par [`gate.py`](../../scripts/gate.py) seulement ([`output-format.md`](output-format.md) § 2). Champs de chaque décision : `id` (`D<n>`, global, jamais réutilisé), `gate`, `contexte`, `proposition`, `alternatives`, `impact`, `statut` (`en_attente`, `a_representer`, `validee`), `propose_le`, `historique` (`reponse`, `valeur`, `le`). Aucun secret ni valeur Vault
 - Le commentaire de livraison consigne le chemin résolu
 
 ## Cycle de vie

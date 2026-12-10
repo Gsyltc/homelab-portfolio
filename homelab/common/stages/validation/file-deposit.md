@@ -42,7 +42,7 @@ Les chemins de destination sont **proposés dans le message de validation finale
 
 ### Step 2 — Déplacer depuis `.a-valider/`
 
-Après confirmation, **déplacer** (et non copier) les fichiers depuis `.a-valider/<id-tâche>/<stack>/` vers leurs emplacements définitifs. `parametres.json` et `preselection.json` ne sont pas déposés : ils sont supprimés avec le répertoire au Step 4. Ne jamais écraser un fichier existant sans l'avoir signalé à l'humain.
+Après confirmation, **déplacer** (et non copier) les fichiers depuis `.a-valider/<id-tâche>/<stack>/` vers leurs emplacements définitifs. `parametres.json`, `preselection.json` et `decisions.json` ne sont pas déposés : ils sont supprimés avec le répertoire au Step 4. Ne jamais écraser un fichier existant sans l'avoir signalé à l'humain.
 
 ### Step 3 — Vérifier après déplacement
 
