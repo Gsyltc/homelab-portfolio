@@ -35,6 +35,8 @@ Traiter toute demande Home Assistant via MCP officiel, sous séquence de validat
 
 Relire l'état des entités pour confirmer l'effet réel, puis appliquer le **geste de fin de mission** [`../../protocols/producer-report.md`](../../protocols/producer-report.md) : souvent aucun fichier (livrable appliqué via MCP) — joindre un fichier **seulement s'il existe** ; corps minimal (mention valide du Tech Lead + une ligne de statut `proposé` / `appliqué` / `bloqué`), zéro prose.
 
+Si une automatisation Home Assistant est modifiée (optimisée) : ajouter l'étiquette Home Assistant **`IA Optimized`** sur l'automatisation concernée (étiquette existante dans HA) et le tracer dans le compte-rendu.
+
 ## Sensors
 
 Outputs: proposition / modification appliquée. Gate humain **explicite** avant toute modification réelle (action à impact).

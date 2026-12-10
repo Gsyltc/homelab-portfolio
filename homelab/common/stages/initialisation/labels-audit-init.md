@@ -29,7 +29,8 @@ Poser les labels, initialiser la piste d'audit et charger les règles toujours a
 
 ### Step 1 — Poser les labels
 
-Poser systématiquement le label **`Homelab`**.
+- Poser systématiquement le label workspace **`Homelab`**.
+- Si la demande concerne Home Assistant (scope `home-assistant`) : poser aussi le label workspace **`Home Assistant`**.
 
 ### Step 2 — Initialiser la piste d'audit
 
