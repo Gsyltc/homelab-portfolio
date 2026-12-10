@@ -77,6 +77,10 @@ Si le service est arrêté, lent ou renvoie une réponse invalide, le script
 **échoue fermé** : `humain`, `route: review`, `erreur: ...`. Il ne devine jamais
 une valeur par défaut (sauf règle explicite du contrat D5).
 
+## Service Laya
+
+Démarrage, appel générique et arrêt de `laya-serve` : skill `laya` du plugin `architecture-assistant` (`laya_ensure.py`). Ici ne vivent que les décisions (contrats, règles, tests). Arrêt : à l'acceptation du gate léger ([`intent-scope-approval`](../../common/stages/ideation/intent-scope-approval.md) Step 4).
+
 ## Verdicts de comparaison
 
 | Verdict | Signification |

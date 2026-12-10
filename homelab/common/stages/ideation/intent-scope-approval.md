@@ -54,6 +54,10 @@ L'humain approuve ou ajuste. C'est un gate **léger** : il valide *quoi* et *jus
 
 Une fois la cible validée à la ligne D3, poser sur l'issue (et sur ses sous-issues de livrable) le label correspondant : **Docker Swarm** → `Docker Swarm` ; **Proxmox** → `Proxmox`. Jamais avant cette validation.
 
+### Step 4 — Arrêter Laya
+
+Une fois le gate léger accepté, arrêter le service Laya (skill `laya`, `laya_ensure.py stop`). Gate non accepté (Modify / Redo) : le laisser actif ; il s'arrête à l'acceptation. Un nouvel appel le redémarre à la demande.
+
 ## Sensors
 
 Outputs: intention + périmètre approuvés, scope confirmé, cible (`arbitrage_swarm_proxmox`), `${fqdn}`, `${auth_type}`, `${database_service}` et `${traefik_network}` validés (repris en Cadrage sans redemander). Imports: `initial-proposal` (gate — ✅ requis avant de poster la proposition ; bloquant sur `new-stack` / `infra-terraform`). Frontière **Idéation → Cadrage** : gate `artefacts-presents` (intention, scope confirmé) + approbation périmètre tracée — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
