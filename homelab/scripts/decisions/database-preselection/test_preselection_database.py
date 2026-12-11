@@ -147,6 +147,7 @@ class CallLayaTests(unittest.TestCase):
         self.assertEqual(captured["body"]["state"], {"documentation": "doc"})
         self.assertEqual(captured["body"]["min_confidence"], 0.8)
         self.assertEqual(captured["body"]["max_len"], 8192)
+        self.assertEqual(captured["body"]["model"], "multilingual")
         self.assertEqual(len(captured["body"]["questions"]), 5)
         self.assertEqual(list(captured["body"]["questions"]), list(laya.QUESTION_ORDER))
         self.assertFalse(any(k.lower() == "authorization" for k in captured["headers"]))
@@ -200,6 +201,113 @@ class ContratIllisibleTests(unittest.TestCase):
             result = self.run_main(bad)
         self.assertEqual(result["decision"]["database_type"], "humain")
         self.assertIn("contrat invalide", result["erreur"])
+
+
+class PiegesLayaTests(unittest.TestCase):
+    """Pièges documentés de Laya : troncature, seuil sur `answer_confidence`."""
+
+    def test_extrait_tronque_echec_ferme(self):
+        def fake_urlopen(request, timeout):
+            return io.BytesIO(json.dumps({"answers": all_answers(), "usage": {"truncated": True}}).encode("utf-8"))
+
+        with mock.patch.object(laya.urllib.request, "urlopen", fake_urlopen), self.assertRaises(laya.LayaError):
+            laya.call_laya("doc", laya.load_contract(laya.CONTRACT), "http://127.0.0.1:8000")
+
+    def test_seuil_sur_answer_confidence(self):
+        data = all_answers(postgres_disponible=0.96)
+        data["postgres_disponible"]["answer_confidence"] = 0.7
+        self.assertEqual(laya.decide(data, None, 0.8)["motif"], "abstention_laya:postgres_disponible")
+
+    def test_answer_confidence_suffisante_ne_bloque_pas(self):
+        data = all_answers(postgres_disponible=0.96)
+        data["postgres_disponible"]["answer_confidence"] = 0.96
+        self.assertEqual(laya.decide(data, None, 0.8)["database_type"], "postgres")
+
+
+class EvidenceTests(unittest.TestCase):
+    """Garde de preuve : Laya reconnaît le thème « base de données », le moteur doit figurer dans l'extrait."""
+
+    TEXT = "The application stores its data in a database. Configure the connection string and credentials."
+
+    def contract(self):
+        return laya.load_contract(laya.CONTRACT)
+
+    def evidence(self, doc):
+        return {name: laya.evidence_found(doc, q) for name, q in self.contract()["questions"].items()}
+
+    def test_contrat_porte_une_preuve_par_question(self):
+        questions = self.contract()["questions"]
+        self.assertTrue(all(q.get("preuve") for q in questions.values()))
+
+    def test_moteur_absent_oui_de_laya_non_retenu(self):
+        evidence = self.evidence(self.TEXT)
+        self.assertFalse(any(evidence.values()))
+        result = laya.decide(all_answers(postgres_disponible=0.99, stockage_embarque=0.99), evidence)
+        self.assertEqual(result["motif"], "aucun_mode_determine")
+
+    def test_moteur_present_oui_retenu(self):
+        evidence = self.evidence("Supported databases: PostgreSQL 15 and later.")
+        self.assertEqual(laya.decide(all_answers(postgres_disponible=0.96), evidence)["database_type"], "postgres")
+
+    def test_stockage_embarque_exige_un_terme(self):
+        self.assertTrue(self.evidence("Data is kept in an embedded SQLite file.")["stockage_embarque"])
+        self.assertFalse(self.evidence(self.TEXT)["stockage_embarque"])
+
+    def test_abstention_sans_preuve_ne_bloque_pas(self):
+        data = all_answers(stockage_embarque=0.99)
+        data["postgres_disponible"] = {"type": "noul", "noul": 0.6, "abstention": "abstained", "low_confidence": True}
+        evidence = self.evidence("Data is kept in an embedded SQLite file.")
+        self.assertEqual(laya.decide(data, evidence)["database_type"], "none")
+
+    def test_champ_preuve_non_envoye_au_serveur(self):
+        captured = {}
+
+        def fake_urlopen(request, timeout):
+            captured["body"] = json.loads(request.data.decode("utf-8"))
+            return io.BytesIO(json.dumps({"answers": all_answers()}).encode("utf-8"))
+
+        with mock.patch.object(laya.urllib.request, "urlopen", fake_urlopen):
+            laya.call_laya("doc", self.contract(), "http://127.0.0.1:8000")
+        self.assertTrue(all("preuve" not in q for q in captured["body"]["questions"].values()))
+
+    def test_artefact_consigne_la_preuve(self):
+        payload = {"answers": all_answers(postgres_disponible=0.99), "routing": {}, "usage": {}}
+        with mock.patch.object(laya, "call_laya", return_value=payload):
+            result = laya.build_result(self.TEXT, self.contract(), "http://127.0.0.1:8000")
+        self.assertFalse(result["preuve"]["reponses"]["postgres_disponible"]["preuve_trouvee"])
+        self.assertEqual(result["decision"]["database_type"], "humain")
+
+
+class PageOptionTests(unittest.TestCase):
+    """`--page` : le script construit lui-même l'extrait ciblé ; `--doc` reste accepté."""
+
+    def run_main(self, text, *extra):
+        import tempfile  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as tmp:
+            page, out = Path(tmp) / "page.txt", Path(tmp) / "out.json"
+            page.write_text(text, encoding="utf-8")
+            with mock.patch.object(laya, "call_laya", return_value={"answers": all_answers(postgres_disponible=0.97), "routing": {}, "usage": {}}) as call:
+                code = laya.main(["--page", str(page), "--out", str(out), *extra])
+            return code, json.loads(out.read_text(encoding="utf-8")), call
+
+    def test_extrait_construit_depuis_la_page(self):
+        padding = "Texte sans rapport. " * 400
+        code, result, call = self.run_main(padding + "PostgreSQL est supporté ici. " + padding)
+        self.assertEqual(code, 0)
+        sent = call.call_args.args[0]
+        self.assertIn("PostgreSQL", sent)
+        self.assertLess(len(sent), 10_000)
+        self.assertEqual(result["source"]["caracteres"], len(sent))
+
+    def test_page_sans_terme_extrait_vide(self):
+        code, result, _ = self.run_main("Un lecteur de musique portable.")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["decision"]["route"], "review")
+
+    def test_doc_et_page_exclusifs(self):
+        with self.assertRaises(SystemExit):
+            laya.main(["--doc", "a.txt", "--page", "b.txt"])
 
 
 if __name__ == "__main__":

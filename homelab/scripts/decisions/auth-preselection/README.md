@@ -8,15 +8,17 @@ Règles communes et requête HTTP : [`README.md`](../README.md). Stage : [`auth-
 
 | Ordre | Question (fait observé) | Impact si « oui » |
 |---|---|---|
-| 1 | Le service supporte-t-il OIDC, SSO ou OAuth ? | `oidc` |
+| 1 | Le service supporte-t-il OIDC ? | `oidc` |
 | 2 | Le service supporte-t-il SAML ? (si 1 non) | `saml` |
 | 3 | Le service supporte-t-il LDAP ? (si 1 et 2 non) | `ldap` |
 | 4 | Le service supporte-t-il l'authentification locale ? (si 1 à 3 non) | `local` |
 | 5 | Si auth locale disponible, peut-elle être désactivée ? | `forwardauth` (prioritaire sur `local`) |
-| - | Aucun mode trouvé | `forwardauth`, motif `defaut_forwardauth` |
+| - | Aucun mode trouvé, extrait contenant de l'information d'authentification | `forwardauth`, motif `defaut_forwardauth` |
 
 - Abstention sur la question décisive : `humain` / `review`. Une abstention sur une question rendue superflue par un « oui » plus prioritaire ne bloque pas.
 - Dérive du contrat (contenu ou ordre) : échec fermé.
+- **Information minimale** : le champ `information_minimale` (termes d'authentification : `oidc|openid|saml|ldap|password|login|…`) doit trouver au moins un terme dans l'extrait. Sinon : `humain` / `review`, motif `aucune_information_authentification`, sans appel à Laya ; la règle par défaut `forwardauth` ne s'applique jamais à un texte sans information.
+- **Garde de preuve** : les questions 1 à 3 portent un champ `preuve` (`oidc|openid`, `saml`, `ldap`). Terme absent de l'extrait lu par Laya : réponse « non », quel que soit le score ni l'abstention. Laya reconnaît un thème (authentification externe), pas la présence d'une fonctionnalité. Le champ n'est pas envoyé au serveur ; la preuve trouvée est consignée par question (`preuve_trouvee`).
 - `saml` et `ldap` ne sont pas implémentés en aval (ADR-0024) : le stage ne les recommande jamais et renvoie à l'humain.
 - La règle v5 diffère de RULE-GL-011 (critère « OIDC gratuit »). Cadre : [ADR-0060](../../../../decisions/0060-preselection-laya-authentification-obligatoire.md).
 

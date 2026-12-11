@@ -18,6 +18,7 @@ Règles communes et requête HTTP : [`README.md`](../README.md). Stage : [`datab
 - Un « oui » plus prioritaire rend les questions suivantes superflues : leur abstention ne bloque pas.
 - Abstention sur la question décisive, contrat dérivé, réponse invalide ou serveur indisponible : `humain` / `review` (échec fermé).
 - Aucun défaut implicite : ne pas savoir si un moteur existe ne donne jamais `none`.
+- **Garde de preuve** : chaque question porte un champ `preuve` (nom du moteur, ou `sqlite|embedded|embarqu|…` pour le stockage embarqué). Terme absent de l'extrait lu par Laya : réponse « non », quel que soit le score ni l'abstention. Le champ n'est pas envoyé au serveur ; `preuve_trouvee` est consigné par question.
 
 ## Utilisation
 
