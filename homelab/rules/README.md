@@ -18,8 +18,8 @@ Les règles capitalisent les **corrections humaines validées** afin qu'un agent
 
 ### Cycle de vie d'une règle
 
-1. **Capture** : pendant une étape, chaque correction / rejet / reformulation humaine sur un choix est un *candidat-règle* potentiel (tracé sur l'issue). L'Analyste QA (via ses `RENVOI`), les spécialistes et le Tech Lead Homelab génèrent des candidats quand un défaut de convention récurrent est signalé ou corrigé (ex. `_FILE` pour secrets, placement d'un healthcheck, réseau Traefik par défaut, `.tfvars` oublié).
-2. **Remontée** : **en fin de workflow, dans un message séparé** de la validation des livrables ([`closure`](../common/stages/validation/closure.md) Step 2), le Tech Lead Homelab propose les candidats formulés en règles courtes, avec couche et portée proposées.
+1. **Capture** : pendant une étape, chaque correction / rejet / reformulation humaine sur un choix est un *candidat-règle* potentiel (tracé sur l'issue, avec une *signature* : identifiant court en minuscules et tirets, stable d'un workflow à l'autre, ex. `healthcheck-placement`). L'Analyste QA (via ses `RENVOI`), les spécialistes et le Tech Lead Homelab génèrent des candidats quand un défaut de convention récurrent est signalé ou corrigé (ex. `_FILE` pour secrets, placement d'un healthcheck, réseau Traefik par défaut, `.tfvars` oublié).
+2. **Qualification et remontée** : en fin de workflow ([`closure`](../common/stages/validation/closure.md) Step 3), le Tech Lead Homelab qualifie chaque candidat ([qualification](#qualification-des-candidats)). Seuls les candidats structurants ou récurrents sont proposés, dans un message séparé de la validation des livrables, formulés en règles courtes, avec couche et portée proposées. Les autres vont au [récapitulatif](#récapitulatif).
 3. **Confirmation humaine** : l'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément. Rien n'est écrit sans validation explicite.
 4. **Contrôle de conflit à l'admission** : précédence des couches + invariants non contournables + (pour toute règle `global`) contrôle sécurité systématique par l'**Architecte de sécurité Homelab**.
 5. **Écriture** : la règle acceptée est ajoutée au fichier de sa couche, avec un identifiant, la date et le lien vers l'issue d'origine.
@@ -27,7 +27,7 @@ Les règles capitalisent les **corrections humaines validées** afin qu'un agent
 
 ### Déclencheurs de capture
 
-La capture est **systématique** pendant tout le workflow ; la **remontée** a lieu une seule fois, en fin de workflow : le Tech Lead Homelab propose alors les candidats-règles détectés dans la piste d'audit. L'écriture reste subordonnée à une validation humaine explicite (garde-fou).
+La capture est **systématique** pendant tout le workflow ; la **remontée** a lieu une seule fois, en fin de workflow : le Tech Lead Homelab propose alors les candidats-règles structurants ou récurrents détectés dans la piste d'audit. L'écriture reste subordonnée à une validation humaine explicite (garde-fou).
 
 Déclencheurs principaux :
 
@@ -36,6 +36,23 @@ Déclencheurs principaux :
 - **Arbitrage humain** : l'humain tranche un point récurrent → candidat (ex. choix Swarm vs Proxmox pour un type de service, convention `.tfvars` pour un type de variable).
 - **Correction Spécialiste** : un spécialiste (Docker, Terraform) corrige un pattern récurrent → candidat.
 - **Échec de sensor** (Stage 4) : un check déterministe échoue de manière récurrente sur le même type d'erreur → candidat de liaison sensor (`SENSOR_PROPOSED`, articulé au Stage 4).
+
+### Qualification des candidats
+
+Un candidat est proposé à l'humain seulement s'il est :
+
+- **structurant** : il touche un invariant (liste ci-dessous) ou un contrat (stage, script, sensor, format d'échange). Tout candidat visé par SEC-2 ou SEC-4 est structurant. Un doute sur « structurant » se tranche en proposant le candidat ;
+- **récurrent** : sa signature figure déjà au récapitulatif pour un autre workflow (au moins 2 workflows).
+
+Tout autre candidat est ordinaire : il est ajouté au récapitulatif, sans message ni notification.
+
+### Récapitulatif
+
+- **Lieu** : [`recapitulatif.md`](recapitulatif.md). Hors des couches, sans valeur normative (SEC-3).
+- **Format** : un tableau `Signature | Règle courte | Couche proposée | Issue | Date`, une ligne par candidat ordinaire et par workflow.
+- **Écriture** : le Tech Lead Homelab ajoute les lignes à la clôture. L'ajout est versionné et revu en PR (SEC-5). Une ligne sans issue ni date est invalide.
+- **Récurrence** : une ligne de même signature issue d'un autre workflow rend les lignes concernées récurrentes. Elles sont proposées comme un candidat unique, avec les liens des issues.
+- **Présentation périodique** : quand le tableau atteint 10 lignes, ou sur demande de l'humain, le Tech Lead Homelab l'ajoute au message de [`closure`](../common/stages/validation/closure.md) Step 3, une décision par ligne (✅ promouvoir en règle, ❌ retirer, 💬 reformuler). Une ligne sans réponse reste. Une ligne décidée sort du tableau. Une promotion suit le cycle de vie ci-dessus (étapes 3 à 6).
 
 ### Portée par défaut
 
@@ -94,7 +111,7 @@ Ces clauses sont **contraignantes** et ferment les vecteurs de dérive de gouver
 
 - **Capture** → commentaire sur l'issue, balise `[candidat-règle]`, avec couche et portée proposées.
 - **Décision humaine** → commentaire réponse : ✅ garde / ❌ rejette / 💬 reformule.
-- **Écriture** → commit dans `homelab/rules/`, lien vers l'issue d'origine, revue en PR.
+- **Écriture** → commit dans `homelab/rules/`, lien vers l'issue d'origine, revue en PR. Le récapitulatif suit la même traçabilité.
 - **Application** → au prochain workflow, le Tech Lead Homelab charge les couches pertinentes et trace le chargement sur l'issue (piste d'audit).
 
 La piste d'audit reste **sur l'issue** ; seule la **règle acceptée** est écrite sur disque. La règle porte toujours le lien `_origine_ : ALI-NNN` vers l'issue qui l'a fait naître.
