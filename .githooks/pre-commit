@@ -45,3 +45,18 @@ if [[ ${#agents[@]} -gt 0 ]]; then
     exit 1
   fi
 fi
+
+# Données privées de l'évaluation Laya (inventaire, URL) : jamais versionnées.
+mapfile -t private < <(
+  git diff --cached --name-only --diff-filter=ACMR \
+    | grep -E '(^|/)(corpus\.json|etiquettes-[^/]*|resultats[^/]*\.json|rapport[^/]*\.md|calibration\.(json|md)|journal\.jsonl)$' \
+    | grep -vE 'corpus\.example\.json$' \
+    | sort -u
+)
+
+if [[ ${#private[@]} -gt 0 ]]; then
+  echo "pre-commit: commit blocked — private Laya data must never be committed:" >&2
+  printf '  %s\n' "${private[@]}" >&2
+  echo "Keep them under \$LAYA_DATA_DIR (default ~/.local/share/laya), outside git." >&2
+  exit 1
+fi

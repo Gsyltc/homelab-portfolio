@@ -3,3 +3,12 @@ __pycache__/
 .a-valider/
 .obsidian/**
 Agents/**
+
+# Données privées de l'évaluation Laya : inventaire des stacks et URL, jamais versionnées
+scripts/laya-evaluation/corpus.json
+scripts/laya-evaluation/etiquettes-*
+scripts/laya-evaluation/resultats*
+scripts/laya-evaluation/rapport*
+scripts/laya-evaluation/calibration.json
+scripts/laya-evaluation/calibration.md
+**/journal.jsonl
