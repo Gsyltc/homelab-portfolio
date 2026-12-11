@@ -35,7 +35,8 @@
       "properties": {
         "auth_type": {"enum": ["oidc", "saml", "ldap", "local", "forwardauth", "humain"]},
         "route": {"enum": ["auto", "review"]},
-        "motif": {"type": "string"}
+        "motif": {"type": "string"},
+        "exclusions": {"type": "array", "items": {"enum": ["oidc_edition_payante", "saml_edition_payante", "ldap_edition_payante"]}}
       }
     },
     "preuve": {"type": "object"},
