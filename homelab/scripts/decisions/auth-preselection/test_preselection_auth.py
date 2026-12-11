@@ -177,6 +177,7 @@ class CallLayaTests(unittest.TestCase):
         self.assertEqual(captured["body"]["state"], {"documentation": "doc"})
         self.assertEqual(captured["body"]["min_confidence"], 0.8)
         self.assertEqual(captured["body"]["max_len"], 8192)
+        self.assertEqual(captured["body"]["model"], "multilingual")
         self.assertEqual(len(captured["body"]["questions"]), 5)
         self.assertEqual(list(captured["body"]["questions"]), list(laya.QUESTION_ORDER))
         self.assertFalse(any(k.lower() == "authorization" for k in captured["headers"]))
@@ -211,7 +212,7 @@ class CallLayaTests(unittest.TestCase):
         contract = json.loads((HERE / "auth-preselection.questions.json").read_text())
         with mock.patch.object(laya.urllib.request, "urlopen",
                                side_effect=urllib.error.URLError("refused")):
-            result = laya.build_result("doc", contract, "http://127.0.0.1:8000")
+            result = laya.build_result("Login with a password.", contract, "http://127.0.0.1:8000")
         self.assertEqual(result["decision"]["auth_type"], "humain")
         self.assertEqual(result["decision"]["route"], "review")
         self.assertIn("erreur", result)
@@ -257,6 +258,164 @@ class ContratIllisibleTests(unittest.TestCase):
             result = self.run_main(bad)
         self.assertEqual(result["decision"]["auth_type"], "humain")
         self.assertIn("contrat invalide", result["erreur"])
+
+
+class EvidenceTests(unittest.TestCase):
+    """Garde de preuve : Laya reconnaît un thème, le terme de la question doit figurer dans l'extrait."""
+
+    PROXY = "Use an authentication proxy for single sign-on. Firefly III keeps a keypair for OAuth tokens."
+
+    def contract(self):
+        return laya.load_contract(laya.CONTRACT)
+
+    def test_contrat_porte_les_preuves_federees(self):
+        questions = self.contract()["questions"]
+        self.assertEqual(questions["oidc_disponible"]["preuve"], "oidc|openid")
+        self.assertNotIn("preuve", questions["auth_locale_disponible"])
+
+    def test_terme_absent_oui_de_laya_non_retenu(self):
+        evidence = {name: laya.evidence_found(self.PROXY, q) for name, q in self.contract()["questions"].items()}
+        self.assertFalse(evidence["oidc_disponible"])
+        result = laya.decide(all_answers(oidc_disponible=0.99), evidence)
+        self.assertNotEqual(result["auth_type"], "oidc")
+
+    def test_terme_present_oui_de_laya_retenu(self):
+        doc = "security.oidc : OpenID Connect configuration"
+        evidence = {name: laya.evidence_found(doc, q) for name, q in self.contract()["questions"].items()}
+        self.assertEqual(laya.decide(all_answers(oidc_disponible=0.99), evidence)["auth_type"], "oidc")
+
+    def test_abstention_sans_preuve_ne_bloque_pas(self):
+        data = all_answers()
+        data["oidc_disponible"] = {"type": "noul", "noul": 0.6, "abstention": "abstained", "low_confidence": True}
+        result = laya.decide(data, {"oidc_disponible": False, "saml_disponible": False, "ldap_disponible": False})
+        self.assertEqual(result["motif"], "defaut_forwardauth")
+
+    def test_champ_preuve_non_envoye_au_serveur(self):
+        captured = {}
+
+        def fake_urlopen(request, timeout):
+            captured["body"] = json.loads(request.data.decode("utf-8"))
+            return io.BytesIO(json.dumps({"answers": all_answers()}).encode("utf-8"))
+
+        with mock.patch.object(laya.urllib.request, "urlopen", fake_urlopen):
+            laya.call_laya("doc", self.contract(), "http://127.0.0.1:8000")
+        self.assertTrue(all("preuve" not in q for q in captured["body"]["questions"].values()))
+        self.assertEqual(captured["body"]["questions"]["oidc_disponible"]["type"], "noul")
+
+    def test_artefact_consigne_la_preuve(self):
+        payload = {"answers": all_answers(oidc_disponible=0.99), "routing": {}, "usage": {}}
+        with mock.patch.object(laya, "call_laya", return_value=payload):
+            result = laya.build_result(self.PROXY, self.contract(), "http://127.0.0.1:8000")
+        self.assertFalse(result["preuve"]["reponses"]["oidc_disponible"]["preuve_trouvee"])
+        self.assertNotEqual(result["decision"]["auth_type"], "oidc")
+
+
+class PiegesLayaTests(unittest.TestCase):
+    """Pièges documentés de Laya : troncature, seuil sur `answer_confidence`."""
+
+    def _call(self, payload):
+        def fake_urlopen(request, timeout):
+            return io.BytesIO(json.dumps(payload).encode("utf-8"))
+
+        with mock.patch.object(laya.urllib.request, "urlopen", fake_urlopen):
+            return laya.call_laya("doc", laya.load_contract(laya.CONTRACT), "http://127.0.0.1:8000")
+
+    def test_extrait_tronque_echec_ferme(self):
+        for usage in ({"truncated": True}, {"state_tokens_dropped": 12}, {"truncated_questions": ["oidc_disponible"]}):
+            with self.assertRaises(laya.LayaError):
+                self._call({"answers": all_answers(), "usage": usage})
+
+    def test_usage_sain_accepte(self):
+        payload = self._call({"answers": all_answers(), "usage": {"truncated": False, "state_tokens_dropped": 0}})
+        self.assertIn("answers", payload)
+
+    def test_seuil_sur_answer_confidence(self):
+        data = all_answers(oidc_disponible=0.96)
+        data["oidc_disponible"]["answer_confidence"] = 0.7
+        result = laya.decide(data, None, 0.8)
+        self.assertEqual(result["motif"], "abstention_laya:oidc_disponible")
+
+    def test_answer_confidence_suffisante_ne_bloque_pas(self):
+        data = all_answers(oidc_disponible=0.96)
+        data["oidc_disponible"]["answer_confidence"] = 0.96
+        self.assertEqual(laya.decide(data, None, 0.8)["auth_type"], "oidc")
+
+    def test_non_confiant_est_un_non(self):
+        data = all_answers(oidc_disponible=0.0026)
+        data["oidc_disponible"]["answer_confidence"] = 0.9974
+        self.assertNotEqual(laya.decide(data, None, 0.8)["auth_type"], "oidc")
+
+    def test_answer_confidence_consignee_dans_l_artefact(self):
+        data = all_answers(oidc_disponible=0.96)
+        data["oidc_disponible"]["answer_confidence"] = 0.96
+        with mock.patch.object(laya, "call_laya", return_value={"answers": data, "routing": {}, "usage": {}}):
+            result = laya.build_result("OpenID Connect", laya.load_contract(laya.CONTRACT), "http://127.0.0.1:8000")
+        self.assertEqual(result["preuve"]["reponses"]["oidc_disponible"]["answer_confidence"], 0.96)
+
+
+class InformationMinimaleTests(unittest.TestCase):
+    """Aucun terme d'authentification dans l'extrait : renvoi à l'humain, jamais la règle par défaut."""
+
+    def contract(self):
+        return laya.load_contract(laya.CONTRACT)
+
+    def test_contrat_porte_le_motif(self):
+        self.assertIn("oidc", self.contract()["information_minimale"])
+
+    def test_extrait_sans_information_renvoye_a_l_humain_sans_appel(self):
+        with mock.patch.object(laya, "call_laya", side_effect=AssertionError("Laya ne doit pas être appelé")):
+            for doc in ("", "Ce guide décrit un lecteur de musique portable : batterie, écran, boîtier."):
+                result = laya.build_result(doc, self.contract(), "http://127.0.0.1:8000")
+                self.assertEqual(result["decision"], {"auth_type": "humain", "route": "review",
+                                                      "motif": "aucune_information_authentification"})
+                self.assertFalse(result["preuve"]["information_minimale"])
+
+    def test_extrait_avec_information_suit_la_chaine(self):
+        payload = {"answers": all_answers(), "routing": {}, "usage": {}}
+        with mock.patch.object(laya, "call_laya", return_value=payload):
+            result = laya.build_result("Use an authentication proxy and a password.", self.contract(), "http://127.0.0.1:8000")
+        self.assertEqual(result["decision"]["motif"], "defaut_forwardauth")
+        self.assertTrue(result["preuve"]["information_minimale"])
+
+    def test_contrat_sans_champ_conserve_le_comportement(self):
+        contract = self.contract()
+        contract.pop("information_minimale")
+        payload = {"answers": all_answers(), "routing": {}, "usage": {}}
+        with mock.patch.object(laya, "call_laya", return_value=payload):
+            result = laya.build_result("rien", contract, "http://127.0.0.1:8000")
+        self.assertEqual(result["decision"]["motif"], "defaut_forwardauth")
+
+
+class PageOptionTests(unittest.TestCase):
+    """`--page` : le script construit lui-même l'extrait ciblé ; `--doc` reste accepté."""
+
+    def run_main(self, text, *extra):
+        import tempfile  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as tmp:
+            page, out = Path(tmp) / "page.txt", Path(tmp) / "out.json"
+            page.write_text(text, encoding="utf-8")
+            with mock.patch.object(laya, "call_laya", return_value={"answers": all_answers(oidc_disponible=0.97), "routing": {}, "usage": {}}) as call:
+                code = laya.main(["--page", str(page), "--out", str(out), *extra])
+            return code, json.loads(out.read_text(encoding="utf-8")), call
+
+    def test_extrait_construit_depuis_la_page(self):
+        padding = "Texte sans rapport. " * 400
+        code, result, call = self.run_main(padding + "OpenID Connect est supporté ici. " + padding)
+        self.assertEqual(code, 0)
+        sent = call.call_args.args[0]
+        self.assertIn("OpenID Connect", sent)
+        self.assertLess(len(sent), 10_000)
+        self.assertEqual(result["source"]["caracteres"], len(sent))
+
+    def test_page_sans_terme_extrait_vide(self):
+        code, result, _ = self.run_main("Un lecteur de musique portable.")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["decision"]["route"], "review")
+
+    def test_doc_et_page_exclusifs(self):
+        with self.assertRaises(SystemExit):
+            laya.main(["--doc", "a.txt", "--page", "b.txt"])
 
 
 if __name__ == "__main__":

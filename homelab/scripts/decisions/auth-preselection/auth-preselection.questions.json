@@ -3,18 +3,23 @@
   "version": 5,
   "min_confidence": 0.8,
   "max_len": 8192,
+  "extrait_contexte": "password|login|username|mot de passe|sign.?in|authenticat|authentif",
+  "information_minimale": "oidc|openid|saml|ldap|password|login|username|mot de passe|sign.?in|authenticat|authentif",
   "questions": {
     "oidc_disponible": {
       "type": "noul",
-      "instructions": "Le service supporte-t-il OIDC, SSO ou OAuth ?"
+      "instructions": "Le service supporte-t-il OIDC ?",
+      "preuve": "oidc|openid"
     },
     "saml_disponible": {
       "type": "noul",
-      "instructions": "Le service supporte-t-il SAML ?"
+      "instructions": "Le service supporte-t-il SAML ?",
+      "preuve": "saml"
     },
     "ldap_disponible": {
       "type": "noul",
-      "instructions": "Le service supporte-t-il LDAP ?"
+      "instructions": "Le service supporte-t-il LDAP ?",
+      "preuve": "ldap"
     },
     "auth_locale_disponible": {
       "type": "noul",

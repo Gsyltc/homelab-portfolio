@@ -1,0 +1,19 @@
+{
+  "empreintes": {},
+  "outils_de_bases": [
+    "tool-database"
+  ],
+  "stacks": {
+    "app-example": {
+      "urls": [
+        "https://docs.example.org/app/authentication"
+      ]
+    },
+    "tool-database": {
+      "urls": [
+        "https://docs.example.org/tool/readme"
+      ]
+    }
+  },
+  "version": 1
+}

@@ -6,23 +6,28 @@
   "questions": {
     "postgres_disponible": {
       "type": "noul",
-      "instructions": "La documentation annonce-t-elle un support PostgreSQL ?"
+      "instructions": "La documentation annonce-t-elle un support PostgreSQL ?",
+      "preuve": "postgres|pgsql"
     },
     "mysql_disponible": {
       "type": "noul",
-      "instructions": "La documentation annonce-t-elle un support MySQL ?"
+      "instructions": "La documentation annonce-t-elle un support MySQL ?",
+      "preuve": "mysql"
     },
     "mariadb_disponible": {
       "type": "noul",
-      "instructions": "La documentation annonce-t-elle un support MariaDB ?"
+      "instructions": "La documentation annonce-t-elle un support MariaDB ?",
+      "preuve": "mariadb"
     },
     "mongodb_disponible": {
       "type": "noul",
-      "instructions": "La documentation annonce-t-elle un support MongoDB ?"
+      "instructions": "La documentation annonce-t-elle un support MongoDB ?",
+      "preuve": "mongo"
     },
     "stockage_embarque": {
       "type": "noul",
-      "instructions": "La documentation annonce-t-elle un stockage local ou integre des donnees, par exemple SQLite ou des fichiers dans un volume ?"
+      "instructions": "La documentation annonce-t-elle un stockage local ou integre des donnees, par exemple SQLite ou des fichiers dans un volume ?",
+      "preuve": "sqlite|embedded|embarqu|local storage|file.?based|flat.?file"
     }
   }
 }

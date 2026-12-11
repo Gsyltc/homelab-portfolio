@@ -68,6 +68,17 @@ Sinon : deux gates, comme avant.
 
 L'humain approuve ou ajuste (forme des réponses : [`output-format`](../../protocols/output-format.md) §2). C'est un gate **léger** : il valide *quoi* et *jusqu'où*, pas *comment* (les paramètres détaillés sont figés en Cadrage, ou ici si le gate est fusionné). Sur les scopes légers (`config-change`), ce gate reste **resserré** sans être supprimé. Rien n'engage le Cadrage tant que l'intention et le périmètre ne sont pas approuvés et le scope confirmé ; l'auto-détection du contrôle est un plancher ([`scopes-and-axes`](../../protocols/scopes-and-axes.md)).
 
+### Step 2 bis — Verdict Laya
+
+Pour chaque ligne pré-sélectionnée par Laya (`auth`, `database`), consigner la réponse de l'humain une fois le gate répondu :
+
+```bash
+python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" verdict \
+  --task <id-tâche> --stack <stack> --decision <auth|database> --verdict <keep|modify|redo> [--valeur <valeur retenue>]
+```
+
+`modify` exige `--valeur`. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
+
 ### Step 3 — Poser le label de cible
 
 Une fois la cible validée (décision ou paramètre déduit accepté), poser sur l'issue (et sur ses sous-issues de livrable) le label correspondant : **Docker Swarm** → `Docker Swarm` ; **Proxmox** → `Proxmox`. Jamais avant cette validation.

@@ -27,6 +27,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -36,10 +37,13 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))  # laya_extract (module partagé D5 / D6)
+from laya_extract import build_extract  # noqa: E402
 CONTRACT = HERE / "database-preselection.questions.json"
 MAX_STATE_CHARS = 50_000  # limite serveur Laya (state)
 TIMEOUT_SECONDS = 120  # chargement à froid d'un checkpoint possible
 YES_THRESHOLD = 0.5
+MODEL = "multilingual"  # checkpoint imposé : les questions du contrat sont en français
 
 HUMAIN = "humain"
 
@@ -84,13 +88,30 @@ def _api_key() -> str | None:
     return os.environ.get("LAYA_API_KEY") or None
 
 
+def evidence_found(doc: str, question: dict[str, Any]) -> bool:
+    """Vrai si l'extrait contient le terme propre à la question (champ `preuve` du contrat).
+
+    Sans champ `preuve`, la question n'est pas soumise à la garde. Laya reconnaît un thème
+    (base de données), pas la présence d'un moteur : un « oui » sans le nom du moteur dans
+    l'extrait n'est pas retenu.
+    """
+    pattern = question.get("preuve")
+    return True if not pattern else re.search(pattern, doc, re.IGNORECASE) is not None
+
+
 def call_laya(state: str, contract: dict[str, Any], base_url: str) -> dict[str, Any]:
     """POST /v1/systemone sur laya-serve (loopback par défaut)."""
     body: dict[str, Any] = {
         "state": {"documentation": state},
-        "questions": contract["questions"],
+        "questions": {
+            name: {key: value for key, value in question.items() if key != "preuve"}
+            for name, question in contract["questions"].items()
+        },
         "min_confidence": contract["min_confidence"],
         "max_len": contract["max_len"],
+        # Sans `model`, le serveur route selon la langue du document (anglais) et ignore
+        # que les questions sont en français : confiance basse, abstentions en excès.
+        "model": MODEL,
     }
     headers = {"content-type": "application/json"}
     key = _api_key()
@@ -130,10 +151,18 @@ def call_laya(state: str, contract: dict[str, Any], base_url: str) -> dict[str, 
         answer = answers[name]
         if not isinstance(answer, dict) or answer.get("type") != "noul" or "noul" not in answer:
             raise LayaError(f"réponse Laya invalide pour {name}")
+    usage = payload.get("usage") or {}
+    if usage.get("truncated") or usage.get("state_tokens_dropped") or usage.get("truncated_questions"):
+        # Un extrait coupé par le serveur peut perdre la phrase décisive : jamais de décision sur un texte partiel.
+        raise LayaError("extrait tronqué par le serveur")
     return payload
 
 
-def decide(answers: dict[str, dict[str, Any]]) -> dict[str, str]:
+def decide(
+    answers: dict[str, dict[str, Any]],
+    evidence: dict[str, bool] | None = None,
+    min_confidence: float | None = None,
+) -> dict[str, str]:
     """Applique la chaîne de priorité D6 — Laya ne choisit jamais."""
     missing = REQUIRED_QUESTIONS - set(answers)
     if missing:
@@ -146,9 +175,15 @@ def decide(answers: dict[str, dict[str, Any]]) -> dict[str, str]:
             self.name = name
 
     def is_yes(name: str) -> bool:
+        if evidence is not None and evidence.get(name) is False:
+            return False  # nom du moteur absent de l'extrait : « non », quel que soit le score de Laya
         answer = answers[name]
         gate = answer.get("abstention")
         if gate in ("abstained", "unevaluated") or answer.get("low_confidence") is True:
+            raise _DouteLaya(name)
+        # Seuil sur `answer_confidence` (probabilité de la réponse rendue), jamais sur `confidence`.
+        certainty = answer.get("answer_confidence")
+        if min_confidence is not None and isinstance(certainty, (int, float)) and certainty < min_confidence:
             raise _DouteLaya(name)
         value = answer["noul"]
         if not isinstance(value, (int, float)) or not 0.0 <= float(value) <= 1.0:
@@ -199,14 +234,18 @@ def build_result(
         "contrat": {
             "id": contract["id"] if contract else None,
             "version": contract["version"] if contract else None,
+            # Empreinte du contrat complet (libellés, preuves, seuil) : un réglage ne vaut que pour un contrat donné.
+            "empreinte": hashlib.sha256(json.dumps(contract, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16] if contract else None,
         },
         "base_url": base_url,
     }
     try:
         if contract is None:
             raise LayaError(erreur or "contrat absent")
-        payload = call_laya(doc[:MAX_STATE_CHARS], contract, base_url)
-        result["decision"] = decide(payload["answers"])
+        sent = doc[:MAX_STATE_CHARS]  # ce que Laya lit : la preuve se cherche dans le même texte
+        payload = call_laya(sent, contract, base_url)
+        evidence = {name: evidence_found(sent, q) for name, q in contract["questions"].items()}
+        result["decision"] = decide(payload["answers"], evidence, contract["min_confidence"])
         result["preuve"] = {
             "min_confidence": contract["min_confidence"],
             "max_len": contract["max_len"],
@@ -215,6 +254,8 @@ def build_result(
                     "noul": answer["noul"],
                     "abstention": answer.get("abstention"),
                     "low_confidence": answer.get("low_confidence", False),
+                    "answer_confidence": answer.get("answer_confidence"),
+                    "preuve_trouvee": evidence[name],
                 }
                 for name, answer in payload["answers"].items()
             },
@@ -231,19 +272,27 @@ def build_result(
     return result
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--doc", required=True, help="extrait de la doc officielle, ou '-' pour stdin")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--doc", help="extrait déjà préparé, ou '-' pour stdin")
+    source.add_argument("--page", type=Path, action="append",
+                        help="texte d'une page de la documentation officielle (répétable) : l'extrait est construit par le script")
     parser.add_argument("--contract", type=Path, default=CONTRACT, help="contrat de questions (JSON)")
     parser.add_argument("--url", default=os.environ.get("LAYA_BASE_URL", "http://127.0.0.1:8000"))
     parser.add_argument("--out", type=Path, help="fichier de sortie ; défaut = stdout")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    doc = sys.stdin.read() if args.doc == "-" else Path(args.doc).read_text(encoding="utf-8")
     try:
         contract, erreur = load_contract(args.contract), None
     except LayaError as exc:
         contract, erreur = None, str(exc)
+    if args.page:
+        text = "\n\n".join(page.read_text(encoding="utf-8") for page in args.page)
+        # Extrait ciblé sur les termes de preuve du contrat ; contrat illisible : texte brut, l'échec fermé suit.
+        doc = build_extract(contract, text) if contract else text[:MAX_STATE_CHARS]
+    else:
+        doc = sys.stdin.read() if args.doc == "-" else Path(args.doc).read_text(encoding="utf-8")
     result = build_result(doc, contract, args.url, erreur)
     rendered = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.out:
