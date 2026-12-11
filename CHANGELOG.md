@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **Règle d'authentification Laya v6** (HOM-365, ADR-0065 et ADR-0066 `Accepted`). Contrat D5 en version 6 : question OAuth 2.0 de connexion (preuve étroite, vaut `oidc`), exclusion d'OIDC, SAML et LDAP en édition payante (signal lexical, page des éditions ou tarifs lue en plus), `saml` et `ldap` renvoyés à l'humain par le script, extrait sans information : `forwardauth`. RULE-GL-011 réécrite, une seule règle. ADR-0060 et ADR-0064 passent `Superseded`.
 - **Recette du lot fiabilité Laya** (HOM-362). README de `homelab/scripts/decisions/` réécrits (plus de `compare.py`, de canal advisory ni de lien mort). Le Tech Lead Homelab déclare les skills `create-architecture-decision-record`, `homelab-vault-access` et `laya`.
 - **Agent de notifications agnostique et à contexte minimal** (HOM-351). Il n'exécute que la consigne reçue
   (`Titre`, `Message`, `Priorité`, `Lien`, `Tags`), ne lit ni issue ni historique, n'écrit un commentaire qu'en

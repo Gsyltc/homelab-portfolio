@@ -4,21 +4,18 @@
 Produit ``auth_type_preselectionne_laya`` ; la fiche `auth-preselection-laya`
 le traduit en ``auth_type_preselectionne``.
 
-Règle de décision demandée (contrat v5) — ordre de priorité strict :
-    1. OIDC / SSO / OAuth disponible                  -> oidc
-    2. sinon, SAML disponible                         -> saml
-    3. sinon, LDAP disponible                         -> ldap
-    4. sinon, auth locale disponible                  -> local
-    5. si auth locale disponible ET désactivable      -> forwardauth
-    Aucun mode déterminé                              -> forwardauth (par défaut)
-    Doute Laya (abstention sur la question décisive)  -> humain (fail closed).
+Règle de décision (contrat v6) — ordre de priorité strict :
+    1. OIDC disponible, sinon OAuth 2.0 de connexion      -> oidc
+       (exclu si l'extrait signale une édition payante)
+    2. sinon, SAML ou LDAP disponible (hors édition payante) -> humain (non implémentés, ADR-0024)
+    3. sinon, auth locale disponible                      -> local
+    4. si auth locale disponible ET désactivable          -> forwardauth
+    Aucun mode déterminé, avec ou sans information        -> forwardauth (par défaut)
+    Doute Laya (abstention sur la question décisive)      -> humain (fail closed).
 
 Chaque « non » doit être une réponse Laya confiante : une abstention sur la
 question en cours renvoie à l'humain. Dès qu'un « oui » a tranché, les questions
 suivantes ne sont plus consultées.
-
-NOTE : SAML et LDAP ne sont pas implémentés en aval (ADR-0024) : la fiche
-`auth-preselection-laya` ne les recommande pas et renvoie à l'humain.
 
 Fail closed : si Laya est indisponible, ambigu ou renvoie une réponse invalide,
 la décision est ``humain`` / ``route: review``. Python >= 3.9, stdlib uniquement.
@@ -50,11 +47,12 @@ MODEL = "multilingual"  # checkpoint imposé : les questions du contrat sont en 
 
 HUMAIN = "humain"
 
-# Contrat attendu (v5) : cinq questions, dans l'ordre de priorité imposé.
+# Contrat attendu (v6) : six questions, dans l'ordre de priorité imposé.
 # Toute dérive du contrat — y compris l'ordre — échoue fermé : on ne décide
 # jamais sur un jeu de questions dont on ne connaît pas la sémantique.
 QUESTION_ORDER = (
     "oidc_disponible",
+    "oauth_disponible",
     "saml_disponible",
     "ldap_disponible",
     "auth_locale_disponible",
@@ -105,6 +103,26 @@ def evidence_found(doc: str, question: dict[str, Any]) -> bool:
     """
     pattern = question.get("preuve")
     return True if not pattern else re.search(pattern, doc, re.IGNORECASE) is not None
+
+
+def edition_payante(doc: str, contract: dict[str, Any]) -> dict[str, bool]:
+    """Pour chaque mode fédéré (`oidc`, `saml`, `ldap`) : un signal d'offre payante figure-t-il près de son terme ?
+
+    Règle du champ `exclusion_payante` : `termes` (un motif par mode), `signal`, `fenetre` (caractères de part
+    et d'autre du terme). Laya ne distingue pas l'édition (« gratuit » et « réservé au payant » obtiennent tous
+    deux plus de 0,9) : la lecture est lexicale. Sans champ : aucun mode n'est exclu.
+    """
+    rule = contract.get("exclusion_payante")
+    if not rule:
+        return {}
+    signal, window = re.compile(rule["signal"], re.IGNORECASE), int(rule["fenetre"])
+    return {
+        mode: any(
+            signal.search(doc[max(0, m.start() - window): m.end() + window]) is not None
+            for m in re.finditer(terms, doc, re.IGNORECASE)
+        )
+        for mode, terms in rule["termes"].items()
+    }
 
 
 def call_laya(state: str, contract: dict[str, Any], base_url: str) -> dict[str, Any]:
@@ -176,12 +194,15 @@ def decide(
     answers: dict[str, dict[str, Any]],
     evidence: dict[str, bool] | None = None,
     min_confidence: float | None = None,
-) -> dict[str, str]:
-    """Applique la chaîne de priorité du contrat v5 — Laya ne choisit jamais.
+    payant: dict[str, bool] | None = None,
+) -> dict[str, Any]:
+    """Applique la chaîne de priorité du contrat v6 — Laya ne choisit jamais.
 
-    Les cinq questions sont évaluées dans l'ordre imposé : oidc, saml, ldap,
+    Les six questions sont évaluées dans l'ordre imposé : oidc, oauth, saml, ldap,
     auth locale, puis désactivabilité de l'auth locale. Le type d'auth final
     est toujours produit par cette fonction, jamais par le modèle.
+    `payant` : modes (`oidc`, `saml`, `ldap`) que l'extrait signale en édition payante ; ils sont exclus
+    (la chaîne continue) et l'exclusion est consignée dans `exclusions`.
     """
     missing = REQUIRED_QUESTIONS - set(answers)
     if missing:
@@ -210,38 +231,42 @@ def decide(
             raise LayaError(f"probabilité invalide pour {name}")
         return float(value) >= YES_THRESHOLD
 
+    exclusions: list[str] = []
+    payant = payant or {}
+
+    def done(decision: dict[str, Any]) -> dict[str, Any]:
+        return {**decision, "exclusions": exclusions} if exclusions else decision
+
     try:
-        # 1. OIDC / SSO / OAuth — prioritaire, sans critère de gratuité.
-        if is_yes("oidc_disponible"):
-            return {"auth_type": "oidc", "route": "auto", "motif": "oidc_disponible"}
-        # 2. SAML — uniquement si OIDC/SSO/OAuth non.
-        if is_yes("saml_disponible"):
-            return {"auth_type": "saml", "route": "auto", "motif": "saml_disponible"}
-        # 3. LDAP — uniquement si OIDC/SSO/OAuth et SAML non.
-        if is_yes("ldap_disponible"):
-            return {"auth_type": "ldap", "route": "auto", "motif": "ldap_disponible"}
-        # 4. Auth locale — uniquement si aucun mode fédéré n'est disponible.
+        # 1. OIDC, sinon OAuth 2.0 de connexion — prioritaires, sauf édition payante (exclus).
+        for question in ("oidc_disponible", "oauth_disponible"):
+            if is_yes(question):
+                if payant.get("oidc"):
+                    exclusions.append("oidc_edition_payante")
+                    break
+                return done({"auth_type": "oidc", "route": "auto", "motif": question})
+        # 2. SAML ou LDAP : non implémentés en aval (ADR-0024), jamais de choix implicite ; exclus si payants.
+        for question in ("saml_disponible", "ldap_disponible"):
+            mode = question.split("_")[0]
+            if is_yes(question):
+                if payant.get(mode):
+                    exclusions.append(f"{mode}_edition_payante")
+                    continue
+                return done({"auth_type": HUMAIN, "route": "review", "motif": f"{mode}_non_implemente"})
+        # 3. Auth locale — uniquement si aucun mode fédéré n'est retenu.
         if is_yes("auth_locale_disponible"):
-            # 5. ForwardAuth — priorité sur local si elle est désactivable.
+            # 4. ForwardAuth — priorité sur local si elle est désactivable.
             if is_yes("auth_locale_desactivable"):
-                return {
-                    "auth_type": "forwardauth",
-                    "route": "auto",
-                    "motif": "auth_locale_desactivable",
-                }
-            return {"auth_type": "local", "route": "auto", "motif": "auth_locale_disponible"}
+                return done({"auth_type": "forwardauth", "route": "auto", "motif": "auth_locale_desactivable"})
+            return done({"auth_type": "local", "route": "auto", "motif": "auth_locale_disponible"})
         # Aucun mode trouvé : ForwardAuth par défaut (demande explicite).
-        return {
-            "auth_type": "forwardauth",
-            "route": "auto",
-            "motif": "defaut_forwardauth",
-        }
+        return done({"auth_type": "forwardauth", "route": "auto", "motif": "defaut_forwardauth"})
     except _DouteLaya as doubt:
-        return {
+        return done({
             "auth_type": HUMAIN,
             "route": "review",
             "motif": f"abstention_laya:{doubt.name}",
-        }
+        })
 
 
 def build_result(
@@ -276,18 +301,21 @@ def build_result(
         sent = doc[:MAX_STATE_CHARS]  # ce que Laya lit : la preuve se cherche dans le même texte
         minimal = contract.get("information_minimale")
         if minimal and re.search(minimal, sent, re.IGNORECASE) is None:
-            # Aucun terme d'authentification dans l'extrait : ni Laya ni la règle par défaut ne décident.
-            result["decision"] = {"auth_type": HUMAIN, "route": "review", "motif": "aucune_information_authentification"}
+            # Aucun terme d'authentification dans l'extrait : Laya n'est pas appelé, ForwardAuth par défaut
+            # (ADR-0065). La justification du stage signale l'absence d'information.
+            result["decision"] = {"auth_type": "forwardauth", "route": "auto", "motif": "defaut_forwardauth_sans_information"}
             result["preuve"] = {"min_confidence": contract["min_confidence"], "max_len": contract["max_len"],
                                 "information_minimale": False, "reponses": {}}
             return result
         payload = call_laya(sent, contract, base_url)
         evidence = {name: evidence_found(sent, q) for name, q in contract["questions"].items()}
-        result["decision"] = decide(payload["answers"], evidence, contract["min_confidence"])
+        payant = edition_payante(sent, contract)
+        result["decision"] = decide(payload["answers"], evidence, contract["min_confidence"], payant)
         result["preuve"] = {
             "min_confidence": contract["min_confidence"],
             "max_len": contract["max_len"],
             "information_minimale": True,
+            "edition_payante": payant,
             "reponses": {
                 name: {
                     "noul": answer["noul"],

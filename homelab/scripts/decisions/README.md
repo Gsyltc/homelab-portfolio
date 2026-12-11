@@ -15,7 +15,7 @@ Un répertoire par décision, évolutif sans effet sur les autres.
 
 Outil de calibration, hors du workflow : [`scripts/laya-evaluation/`](../../../scripts/laya-evaluation/).
 
-Cadre : [ADR-0060](../../../decisions/0060-preselection-laya-authentification-obligatoire.md) et [ADR-0061](../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md). Les stages sont enregistrés dans le [`conductor`](../../common/conductor.md).
+Cadre : [ADR-0060](../../../decisions/0060-preselection-laya-authentification-obligatoire.md) (règle d'authentification : [ADR-0065](../../../decisions/0065-regle-authentification-laya-v6.md)) et [ADR-0061](../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md). Les stages sont enregistrés dans le [`conductor`](../../common/conductor.md).
 
 ## Requête HTTP des scripts
 

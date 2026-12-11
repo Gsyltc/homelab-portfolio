@@ -1,6 +1,6 @@
 {
   "id": "auth-preselection",
-  "version": 5,
+  "version": 6,
   "min_confidence": 0.8,
   "max_len": 8192,
   "extrait_contexte": "password|login|username|mot de passe|sign.?in|authenticat|authentif",
@@ -10,6 +10,11 @@
       "type": "noul",
       "instructions": "Le service supporte-t-il OIDC ?",
       "preuve": "oidc|openid"
+    },
+    "oauth_disponible": {
+      "type": "noul",
+      "instructions": "Le service supporte-t-il la connexion par OAuth 2.0 ?",
+      "preuve": "oauth\\W+(?:2(?:\\.0)?\\W+)?(?:\\w+\\W+){0,2}?(?:login|log.?in|sign.?in|provider|sso|authenticat\\w*|authentif\\w*|connexion)|(?:login|log.?in|sign.?in|sso|authenticat\\w*|authentif\\w*|connexion)\\W+(?:\\w+\\W+){0,2}?oauth"
     },
     "saml_disponible": {
       "type": "noul",
@@ -28,6 +33,15 @@
     "auth_locale_desactivable": {
       "type": "noul",
       "instructions": "Si l'authentification locale est disponible, peut-elle etre desactivee ?"
+    }
+  },
+  "exclusion_payante": {
+    "signal": "enterprise|paid|premium|commercial|not included|licen[cs]e key|activation key|subscription|business edition|payant|abonnement",
+    "fenetre": 150,
+    "termes": {
+      "oidc": "oidc|openid|oauth",
+      "saml": "saml",
+      "ldap": "ldap"
     }
   }
 }

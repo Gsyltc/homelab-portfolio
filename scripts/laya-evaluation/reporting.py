@@ -52,7 +52,7 @@ def report(data: dict[str, Any], args: argparse.Namespace) -> str:
     rows = data["lignes"]
     out = ["# Évaluation hors ligne de Laya", ""]
     out += [f"- Corpus : {len({r['stack'] for r in rows})} stacks (composes de `docker/stacks`, `config.tfvars` de `terraform/swarm`).",
-            f"- Répétitions par cas : {data['repetitions']}. Contrats : D5 v5, D6 v1.", ""]
+            f"- Répétitions par cas : {data['repetitions']}. Contrats : D5 v6, D6 v1.", ""]
     head = ("| Décision | Évalués | Accord | Faux positifs | Abstentions | `auto` sur doc ambiguë | Précision des `auto` | Couverture `auto` | Instables |\n"
             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for title, guard in (("Laya seule, sans garde de preuve", False), ("Laya avec garde de preuve (contrat actuel)", True)):
