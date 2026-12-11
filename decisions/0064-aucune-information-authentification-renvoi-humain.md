@@ -4,14 +4,14 @@ parties_prenantes: Tech Lead Homelab, Architecte de sécurité Homelab
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-10"
 supersedes: ""
-superseded_by: ""
+superseded_by: "0066-aucune-information-authentification-forwardauth.md"
 ---
 
 # Extrait sans information d'authentification : renvoi à l'humain
 
 ## Status
 
-Accepted
+Superseded par [ADR-0066](0066-aucune-information-authentification-forwardauth.md)
 
 ## Date de création
 

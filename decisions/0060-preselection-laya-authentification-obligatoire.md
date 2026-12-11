@@ -4,14 +4,14 @@ parties_prenantes: Tech Lead Homelab
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-10"
 supersedes: "0055-canal-ombre-laya-preselection-advisory-parallele.md"
-superseded_by: ""
+superseded_by: "0065-regle-authentification-laya-v6.md"
 ---
 
 # Pré-sélection Laya de l'authentification obligatoire à l'initialisation (D5)
 
 ## Status
 
-Accepted
+Superseded par [ADR-0065](0065-regle-authentification-laya-v6.md)
 
 ## Date de création
 
