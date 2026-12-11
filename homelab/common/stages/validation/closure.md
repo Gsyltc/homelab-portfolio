@@ -42,13 +42,20 @@ Passer l'issue à **Done** **uniquement** après la validation humaine et un Ste
 
 ### Step 3 — Capitalisation des règles (fin de workflow, message séparé)
 
-Les candidats-règles ne sont **jamais** présentés pendant un gate de validation de livrable. Ils sont consignés sur l'issue au fil du workflow (balise `[candidat-règle]`) puis remontés **une seule fois, ici**, **dans un message distinct** de celui de la validation des livrables, du dépôt et du déploiement.
+Qualification, récapitulatif et signature : [`homelab/rules/README.md`](../../../rules/README.md#qualification-des-candidats). Les candidats-règles ne sont **jamais** présentés pendant un gate de validation de livrable. Ils sont consignés sur l'issue au fil du workflow (balise `[candidat-règle]`) puis traités **une seule fois, ici**.
 
 - **Quand** : après la décision finale de l'humain sur les livrables (validation, dépôt, déploiement ou refus), jamais avant.
-- **Forme** : [`output-format`](../../protocols/output-format.md), une décision par candidat (règle courte, couche et portée proposées, **proposition par défaut**), réponse ✅ Keep / 💬 Modify / ❌ Redo par candidat. Une notification courte accompagne le message (`<Prénom>, merci de statuer sur les règles proposées de la phase de clôture pour la stack <stack>`).
-- **Aucun candidat** : aucun message, aucune notification.
+- **Qualifier** : chaque candidat est structurant, récurrent ou ordinaire. Un candidat ordinaire est ajouté à [`recapitulatif.md`](../../../rules/recapitulatif.md), sans message ni notification.
+- **Forme** : un message **distinct** de celui de la validation des livrables, du dépôt et du déploiement. [`output-format`](../../protocols/output-format.md), une décision par candidat structurant ou récurrent (règle courte, couche et portée proposées, **proposition par défaut**), réponse ✅ Keep / 💬 Modify / ❌ Redo par candidat. Le récapitulatif s'y ajoute quand il compte 10 lignes ou sur demande de l'humain. Une notification courte accompagne le message (`<Prénom>, merci de statuer sur les règles proposées de la phase de clôture pour la stack <stack>`).
+- **Rien à présenter** : aucun message, aucune notification.
 - **Après réponse** : contrôle de conflit à l'admission, contrôle sécurité de l'Architecte de sécurité Homelab pour toute règle `global` ou touchant la sécurité, écriture dans `homelab/rules/` avec identifiant, date et lien vers l'issue. Une règle écrite s'applique au **prochain** workflow, jamais au run courant. Le candidat sans réponse n'est **pas** écrit.
 - Ce message ne bloque pas la clôture : `Done` reste la décision humaine du Step 2.
+
+Contrôles :
+
+1. Un candidat ordinaire n'a produit ni message ni notification, et a une ligne au récapitulatif (signature, issue, date).
+2. Un candidat structurant ou récurrent figure au message, avec sa proposition par défaut.
+3. Aucune écriture dans une couche avant la réponse humaine, le contrôle de conflit et, si requis, le contrôle sécurité.
 
 ## Sensors
 
