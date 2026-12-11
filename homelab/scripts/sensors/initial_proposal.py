@@ -3,7 +3,7 @@
 
 Vérifie que `preselection.json`, alimenté par les stages de pré-sélection d'Initialisation
 (`deployment-target-preselection`, `auth-preselection-laya`, `database-preselection-laya`,
-`network-preselection`), est complet avant la proposition initiale (`intent-scope-approval`).
+`network-preselection`, `kuma-level-preselection-laya`), est complet avant la proposition initiale (`intent-scope-approval`).
 Une section absente ou remplie par « non vérifié » / « à trancher » sans options est un écart.
 
 Parsing **statique** (SG-4). Aucune valeur de secret n'est lue ni affichée.
@@ -39,9 +39,10 @@ def traefik_networks() -> set[str] | None:
     nets = set(re.findall(r"^-\s+([a-z0-9_]+)\s*:", text, re.M))
     return nets or None
 
-SECTIONS = {"cibles", "auth", "database", "reseau"}
+SECTIONS = {"cibles", "auth", "database", "reseau", "kuma"}
 AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
 DATABASES = {"postgres", "mysql", "mariadb", "mongodb", "none"}
+KUMA_LEVELS = {"FATAL", "ERROR", "WARN", "INFO"}
 TARGETS = {"docker-swarm", "proxmox"}
 
 URL_RE = re.compile(r"^https?://\S+$")
@@ -168,6 +169,7 @@ def check(p: dict, warnings: list[str] | None = None) -> list[str]:
         gaps.append(f"reseau : liste des réseaux Traefik illisible ({NETWORK_SRC.name})")
     else:
         _check_choice("reseau", p.get("reseau"), nets, "network-preselection", gaps, warnings)
+    _check_choice("kuma", p.get("kuma"), KUMA_LEVELS, "kuma-level-preselection-laya", gaps, warnings)
     return gaps
 
 

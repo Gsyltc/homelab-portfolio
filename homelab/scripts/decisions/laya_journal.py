@@ -37,6 +37,11 @@ DECISIONS = {
     "database": {"key": "database_type", "artefact": "database_type_preselectionne_laya", "values": {
         "postgres": "postgres_disponible", "mysql": "mysql_disponible", "mariadb": "mariadb_disponible",
         "mongodb": "mongodb_disponible", "none": "stockage_embarque"}},
+    "kuma": {"key": "kuma_level", "artefact": "kuma_level_preselectionne_laya", "values": {
+        "FATAL": ("dependance_multiple", "domotique_critique"),
+        "ERROR": ("securite_reseau_alertes", "automatisation"),
+        "WARN": ("sauvegarde", "administration"),
+        "INFO": ("developpement", "application")}},
 }
 VERDICTS = ("keep", "modify", "redo")
 MIN_VERDICTS = 20
@@ -137,7 +142,7 @@ def final_value(item: dict[str, Any]) -> str | None:
 
 
 def proposals(rows: list[dict[str, Any]], min_verdicts: int) -> dict[str, Any]:
-    """Statistiques et propositions pour une décision (D5 ou D6)."""
+    """Statistiques et propositions pour une décision (D5, D6 ou D7)."""
     judged = [r for r in rows if r["verdict"] is not None]
     auto = [r for r in judged if r["passage"]["resultat"]["route"] == "auto"]
     review = [r for r in judged if r["passage"]["resultat"]["route"] != "auto"]
@@ -164,9 +169,11 @@ def proposals(rows: list[dict[str, Any]], min_verdicts: int) -> dict[str, Any]:
     strict = defaultdict(list)  # garde trop stricte : l'humain retient une valeur dont la preuve manquait
     for item in review:
         value = final_value(item)
-        answer = item["passage"]["reponses"].get(values.get(value, "")) or {}
-        if value and answer.get("preuve_trouvee") is False:
-            strict[values[value]].append(item["passage"]["stack"])
+        mapped = values.get(value, ())
+        for question in (mapped,) if isinstance(mapped, str) else mapped:
+            answer = item["passage"]["reponses"].get(question) or {}
+            if value and answer.get("preuve_trouvee") is False:
+                strict[question].append(item["passage"]["stack"])
     return {
         "passages": len(rows), "verdicts": len(judged),
         "auto": len(auto), "auto_corriges": sum(1 for r in auto if final_value(r) != r["passage"]["resultat"]["valeur"]),

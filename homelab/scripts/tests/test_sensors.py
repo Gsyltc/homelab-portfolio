@@ -317,6 +317,7 @@ class TestRequiredParameters(unittest.TestCase):
             "traefik_network": "traefik_frontend",
             "valkey_enabled": False,
             "database_service": "mariadb",
+            "terraform": {"kuma_level": "WARN", "icons": "nextcloud", "publisher": ["Sync-in"]},
             "vault": {"secrets": [{"nom": "auth.encryptionKey", "besoin": "clé de chiffrement exigée par la doc", "categorie": "generable", "etat": "a_renseigner"},
                                   {"nom": "OIDC_CLIENT_SECRET", "besoin": "client secret OIDC", "categorie": "humain", "etat": "a_renseigner"}],
                       "variables": [{"nom": "publicUrl", "besoin": "URL publique exigée par la doc", "categorie": "variable", "etat": "renseigne"},
@@ -333,6 +334,47 @@ class TestRequiredParameters(unittest.TestCase):
 
     def test_valid(self):
         self.assertEqual(verdict(self.run_with(self.valid())), OK)
+
+    def test_terraform_required_on_swarm(self):
+        params = self.valid()
+        del params["terraform"]
+        rep = self.run_with(params)
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("terraform : requis", self.findings(rep))
+
+    def test_terraform_values_checked(self):
+        params = self.valid()
+        params["terraform"].update({"kuma_level": "warn", "icons": "Bad Icon", "publisher": []})
+        rep = self.run_with(params)
+        self.assertEqual(verdict(rep), GAP)
+        found = self.findings(rep)
+        for key in ("kuma_level", "icons", "publisher"):
+            self.assertIn(f"terraform.{key}", found)
+
+    def test_terraform_unknown_key_is_gap(self):
+        params = self.valid()
+        params["terraform"]["kuma_delai"] = "2m"
+        self.assertIn("terraform.kuma_delai : clé inconnue", self.findings(self.run_with(params)))
+
+    def test_terraform_publisher_only_with_oidc(self):
+        params = self.valid()
+        params["auth_type"] = "forwardauth"
+        del params["oidc"]
+        self.assertIn("terraform.publisher : sans objet", self.findings(self.run_with(params)))
+        del params["terraform"]["publisher"]
+        self.assertEqual(verdict(self.run_with(params)), OK)
+
+    def test_kuma_level_applies_to_proxmox(self):
+        params = self.valid()
+        params["cible"] = "proxmox"
+        for k in ("storage", "traefik_network", "valkey_enabled"):
+            params.pop(k)
+        params["terraform"] = {"kuma_level": "FATAL"}
+        self.assertEqual(verdict(self.run_with(params)), OK)
+        del params["terraform"]
+        self.assertIn("terraform : requis", self.findings(self.run_with(params)))
+        params["terraform"] = {"kuma_level": "FATAL", "icons": "proxmox"}
+        self.assertIn("terraform.icons : clé inconnue", self.findings(self.run_with(params)))
 
     def test_missing_fqdn_is_gap(self):
         params = self.valid()
@@ -382,6 +424,7 @@ class TestRequiredParameters(unittest.TestCase):
         params["cible"] = "proxmox"
         for k in ("storage", "traefik_network", "valkey_enabled"):
             del params[k]
+        params["terraform"] = {"kuma_level": "WARN"}
         self.assertEqual(verdict(self.run_with(params)), OK)
 
     def test_vault_free_naming_accepted(self):
@@ -542,6 +585,8 @@ class TestInitialProposal(unittest.TestCase):
                          "source": "https://sync-in.com/docs/db"},
             "reseau": {"recommande": "traefik_frontend", "deduit": True, "justification": "application commune",
                        "source": "network.md"},
+            "kuma": {"recommande": "WARN", "alternatives": ["ERROR"], "justification": "service d'administration",
+                     "source": "https://sync-in.com/docs/"},
         }
 
     def run_with(self, p: dict, scope: str | None = None) -> dict:
@@ -563,10 +608,22 @@ class TestInitialProposal(unittest.TestCase):
         self.assertIn("auth : `recommande` OU `options`", f)
 
     def test_missing_section_is_gap(self):
-        for k in ("cibles", "auth", "database", "reseau"):
+        for k in ("cibles", "auth", "database", "reseau", "kuma"):
             p = self.valid()
             del p[k]
             self.assertEqual(verdict(self.run_with(p)), GAP, k)
+
+    def test_kuma_level_must_be_known(self):
+        p = self.valid()
+        p["kuma"]["recommande"] = "CRITICAL"
+        self.assertIn("kuma.recommande", self.findings(self.run_with(p)))
+
+    def test_kuma_options_and_not_applicable(self):
+        p = self.valid()
+        p["kuma"] = {"options": ["FATAL", "ERROR", "WARN", "INFO"], "justification": "doute Laya", "source": "https://x.io/"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
+        p["kuma"] = {"sans_objet": "cible Proxmox"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
 
     def test_no_proxmox_requires_variants(self):
         p = self.valid()

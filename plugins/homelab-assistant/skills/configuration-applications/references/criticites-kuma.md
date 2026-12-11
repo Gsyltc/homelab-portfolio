@@ -30,14 +30,17 @@ Correspondance avec les variables du template :
 
 ## Guide de choix
 
-| Niveau | Quand le choisir |
-|---|---|
-| `FATAL` | Service critique dont l'interruption bloque le Homelab ou les accès (authentification, reverse proxy, DNS). |
-| `ERROR` | Service important dont l'indisponibilité perturbe fortement l'usage courant. |
-| `WARN` | Service utile dont l'indisponibilité est gênante sans être bloquante. |
-| `INFO` | Service secondaire ou expérimental, surveillé à titre informatif. |
+Le niveau dépend de la fonction du service, pas de sa popularité.
 
-Le tableau ci-dessus est un guide : le niveau reste un choix validé avec l'humain en cas de doute.
+| Niveau | Type de service |
+|---|---|
+| `FATAL` | Service dont dépendent plusieurs autres services : serveur de fichiers, base de données, reverse proxy, serveur d'authentification, courtier de messages. Système domotique critique : serveur domotique, serveur d'équipements, serveur MQ. |
+| `ERROR` | Service touchant la sécurité, le réseau ou les alertes. Serveur d'automatisation. |
+| `WARN` | Serveur de sauvegarde. Serveur d'administration. |
+| `INFO` | Application d'usage courant. Serveur ou outil de développement. |
+
+- Un service relevant de plusieurs types : retenir le niveau le plus élevé.
+- Le niveau est une proposition : l'humain peut l'ajuster. Doute sur le type : le demander.
 
 ## Exemple
 

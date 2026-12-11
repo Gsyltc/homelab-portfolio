@@ -12,10 +12,11 @@ Un répertoire par décision, évolutif sans effet sur les autres.
 | --- | --- | --- | --- |
 | D5 : authentification | [`auth-preselection/`](auth-preselection/) | `auth_type_preselectionne_laya` | [`auth-preselection-laya`](../../common/stages/initialisation/auth-preselection-laya.md) |
 | D6 : base de données | [`database-preselection/`](database-preselection/) | `database_type_preselectionne_laya` | [`database-preselection-laya`](../../common/stages/initialisation/database-preselection-laya.md) |
+| D7 : criticité Uptime Kuma | [`kuma-level-preselection/`](kuma-level-preselection/) | `kuma_level_preselectionne_laya` | [`kuma-level-preselection-laya`](../../common/stages/initialisation/kuma-level-preselection-laya.md) |
 
 Outil de calibration, hors du workflow : [`scripts/laya-evaluation/`](../../../scripts/laya-evaluation/).
 
-Cadre : [ADR-0060](../../../decisions/0060-preselection-laya-authentification-obligatoire.md) (règle d'authentification : [ADR-0065](../../../decisions/0065-regle-authentification-laya-v6.md)) et [ADR-0061](../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md). Les stages sont enregistrés dans le [`conductor`](../../common/conductor.md).
+Cadre : [ADR-0060](../../../decisions/0060-preselection-laya-authentification-obligatoire.md) (règle d'authentification : [ADR-0065](../../../decisions/0065-regle-authentification-laya-v6.md)) [ADR-0061](../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md) et [ADR-0069](../../../decisions/0069-preselection-laya-criticite-uptime-kuma.md). Les stages sont enregistrés dans le [`conductor`](../../common/conductor.md).
 
 ## Requête HTTP des scripts
 
@@ -31,8 +32,8 @@ Service arrêté, lent ou réponse invalide : le script échoue fermé (`humain`
 À chaque passage par Laya, [`laya_journal.py`](laya_journal.py) consigne le passage puis le verdict humain dans `journal.jsonl` du répertoire privé de données (JSONL en ajout seul ; empreinte de l'extrait, scores, décision, verdict ; ni extrait ni secret).
 
 ```bash
-python3 laya_journal.py record  --task <id> --stack <stack> --decision <auth|database> --artefact <artefact.json>
-python3 laya_journal.py verdict --task <id> --stack <stack> --decision <auth|database> --verdict <keep|modify|redo> [--valeur <v>]
+python3 laya_journal.py record  --task <id> --stack <stack> --decision <auth|database|kuma> --artefact <artefact.json>
+python3 laya_journal.py verdict --task <id> --stack <stack> --decision <auth|database|kuma> --verdict <keep|modify|redo> [--valeur <v>]
 python3 laya_journal.py report  [--min-verdicts 20] [--json]
 ```
 

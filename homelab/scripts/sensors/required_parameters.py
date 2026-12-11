@@ -33,9 +33,12 @@ NETWORK_SRC = SKILLS / "docker-composer" / "references" / "network.md"
 NFS_SRC = SKILLS / "docker-composer" / "references" / "template.yml"
 
 KEYS = {"stack_name", "cible", "auth_type", "fqdn", "oidc", "storage", "traefik_network",
-        "valkey_enabled", "database_service", "vault", "mode_execution"}
+        "valkey_enabled", "database_service", "terraform", "vault", "mode_execution"}
 OIDC_KEYS = {"idp", "client_name", "redirect_uri", "scopes"}
 STORAGE_KEYS = {"server", "paths"}
+TERRAFORM_KEYS = {"kuma_level", "icons", "publisher"}
+KUMA_LEVELS = {"FATAL", "ERROR", "WARN", "INFO"}
+ICON_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 VAULT_KEYS = {"secrets", "variables"}
 VAULT_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{0,127}$")
 VAULT_ENTRY_KEYS = {"nom", "besoin", "categorie", "etat"}
@@ -47,7 +50,7 @@ AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
 DATABASES = {"postgres", "mysql", "mariadb", "mongodb", "none"}
 MODES = {"gated", "autonome"}
 
-KNOWN_KEYS = KEYS | OIDC_KEYS | STORAGE_KEYS | VAULT_KEYS | VAULT_ENTRY_KEYS
+KNOWN_KEYS = KEYS | OIDC_KEYS | STORAGE_KEYS | TERRAFORM_KEYS | VAULT_KEYS | VAULT_ENTRY_KEYS
 
 STACK_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 HOST_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
@@ -178,6 +181,8 @@ def check(params: dict) -> tuple[list[str], list[str]]:
 
     if cible == "swarm":
         _check_swarm(params, stack, gaps, missing_src)
+    if cible in CIBLES:
+        _check_terraform(params, cible, auth, gaps)
 
     db = params.get("database_service")
     if db is not None and db not in DATABASES:
@@ -261,6 +266,28 @@ def _check_swarm(params: dict, stack, gaps: list[str], missing_src: list[str]) -
 
     if not isinstance(params.get("valkey_enabled"), bool):
         gaps.append("valkey_enabled : booléen requis sur Docker Swarm")
+
+
+def _check_terraform(params: dict, cible: str, auth, gaps: list[str]) -> None:
+    """Paramètres de `config.tfvars` collectés au Cadrage (mêmes noms que les variables Terraform)."""
+    tf = params.get("terraform")
+    if not isinstance(tf, dict):
+        gaps.append("terraform : requis (kuma_level ; sur Docker Swarm aussi icons, + publisher si auth_type = oidc)")
+        return
+    _unknown(tf, TERRAFORM_KEYS if cible == "swarm" else {"kuma_level"}, "terraform.", gaps)
+    if tf.get("kuma_level") not in KUMA_LEVELS:
+        gaps.append(f"terraform.kuma_level : requis, valeurs {sorted(KUMA_LEVELS)}")
+    if cible != "swarm":
+        return  # icons et publisher : Docker Swarm seulement
+    icons = tf.get("icons")
+    if not (isinstance(icons, str) and ICON_RE.match(icons)):
+        gaps.append("terraform.icons : requis, nom d'icône de dashboard-icons (minuscules, chiffres, . _ -)")
+    pub = tf.get("publisher")
+    if auth == "oidc":
+        if not (isinstance(pub, list) and len(pub) == 1 and _nonempty_str(pub[0])):
+            gaps.append("terraform.publisher : liste d'une entrée requise si auth_type = oidc (éditeur de l'application)")
+    elif "publisher" in tf:
+        gaps.append("terraform.publisher : sans objet si auth_type ≠ oidc")
 
 
 def run(ctx: Ctx) -> list[Result]:

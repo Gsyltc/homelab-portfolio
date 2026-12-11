@@ -132,6 +132,29 @@ class JournalTests(unittest.TestCase):
         _, out, _ = run("--journal", self.journal, "report", "--json")
         self.assertEqual(json.loads(out)["database"]["auto"], 1)
 
+    def kuma_artefact(self, value="WARN", motif="sauvegarde", proof=True):
+        art = artefact(value=value, motif=motif, name="kuma_level_preselectionne_laya", key="kuma_level")
+        art["preuve"]["reponses"] = {
+            "sauvegarde": {"noul": 0.97, "answer_confidence": 0.97, "abstention": "passed", "low_confidence": False, "preuve_trouvee": proof},
+            "dependance_multiple": {"noul": 0.1, "answer_confidence": 0.9, "abstention": "passed", "low_confidence": False, "preuve_trouvee": proof},
+        }
+        return art
+
+    def test_kuma(self):
+        self.assertEqual(self.record("T", "stack-a", self.kuma_artefact(), "kuma")[0], 0)
+        self.assertEqual(self.verdict("T", "stack-a", "modify", "FATAL", decision="kuma")[0], 0)
+        self.assertEqual(self.verdict("T", "stack-a", "modify", "CRITICAL", decision="kuma")[0], 2)
+        _, out, _ = run("--journal", self.journal, "report", "--json")
+        self.assertEqual(json.loads(out)["kuma"]["auto_corriges"], 1)
+
+    def test_kuma_garde_a_revoir_couvre_les_questions_du_niveau(self):
+        art = self.kuma_artefact(value="humain", motif="aucun_niveau_determine", proof=False)
+        art["decision"]["route"] = "review"
+        self.record("T", "stackx", art, "kuma")
+        self.verdict("T", "stackx", "modify", "FATAL", decision="kuma")
+        _, out, _ = run("--journal", self.journal, "report", "--json")
+        self.assertEqual(json.loads(out)["kuma"]["gardes_a_revoir"], {"dependance_multiple": ["stackx"]})
+
     def test_rapport_ignore_les_passages_d_un_autre_contrat(self):
         self.record("T", "ancien", artefact(fingerprint="f0"))
         self.verdict("T", "ancien", "modify", "forwardauth")

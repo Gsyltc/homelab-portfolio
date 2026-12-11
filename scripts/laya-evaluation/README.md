@@ -46,15 +46,25 @@ python3 evaluate_laya.py fetch [--update]                       # télécharge, 
 python3 evaluate_laya.py labels --decision database             # propose les étiquettes à valider (md + json)
 python3 evaluate_laya.py calibrate --decision auth              # courbe seuil / couverture / précision
 python3 evaluate_laya.py run                                    # évalue ; écrit resultats.json et rapport.md
+python3 evaluate_laya.py kuma                                   # évalue D7 (criticité Uptime Kuma)
 ```
 
 Options : `--extrait cible|large`, `--only a,b` (sous-ensemble, utile par lots d'environ 10 stacks), `--repeat N --frais` (rejeu sans cache), `--garder` (ne pas arrêter Laya démarré par le script). Cache : `~/.cache/laya-eval` (`--cache`), indexé par décision, contrat (libellés et preuves compris), modèle et extrait : un rejeu complet est immédiat.
 
 Une page dont l'empreinte change est listée dans le rapport (`fetch` renvoie 1).
 
+## Décision D7 (criticité Uptime Kuma)
+
+`kuma_eval.py`, sous-commande `kuma`. Pages : README bruts du corpus, sinon racine du site officiel (les pages d'authentification ou de base de données du corpus parlent d'un thème, pas de la fonction du service). Références :
+
+- `kuma_level` déployé dans `config.tfvars` : historique antérieur à la grille, donc indicatif ;
+- `etiquettes-kuma.json` (privé, `${LAYA_DATA_DIR}/evaluation/`) : `{"stack": "FATAL|ERROR|WARN|INFO"}`, niveau attendu par la grille, à faire valider par un humain.
+
+Le rapport donne les motifs, l'accord avec chaque référence, les « oui » par question et par seuil (avec et sans garde), les abstentions et les témoins. Aucun seuil de promotion n'est défini pour D7.
+
 ## Modules
 
-`evaluate_laya.py` (commandes `truth`, `fetch`, `run`), `data_commands.py` (`labels`, `calibrate`), `documentation.py`, `layaio.py` (service, appel, cache), `config.py`, `ground_truth.py`, `labelling.py`, `calibration.py`, `reporting.py`. Extrait et données privées : [`laya_extract.py`](../../homelab/scripts/decisions/laya_extract.py), [`laya_private.py`](../../homelab/scripts/decisions/laya_private.py).
+`evaluate_laya.py` (commandes `truth`, `fetch`, `run`), `kuma_eval.py` (`kuma`), `data_commands.py` (`labels`, `calibrate`), `documentation.py`, `layaio.py` (service, appel, cache), `config.py`, `ground_truth.py`, `labelling.py`, `calibration.py`, `reporting.py`. Extrait et données privées : [`laya_extract.py`](../../homelab/scripts/decisions/laya_extract.py), [`laya_private.py`](../../homelab/scripts/decisions/laya_private.py).
 
 ## Tests
 
