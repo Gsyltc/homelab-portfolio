@@ -2,7 +2,7 @@
 """Appelle `POST /v1/systemone` de `laya-serve` avec un contrat de questions fourni par l'appelant.
 
 Le contrat (JSON) vient du workflow appelant ; ce script ne porte aucune décision.
-Contrat attendu : ``questions`` (objet), ``min_confidence``, ``max_len``.
+Contrat attendu : ``questions`` (objet), ``min_confidence``, ``max_len``, ``model`` (facultatif).
 Sortie : la réponse JSON du serveur, inchangée (stdout ou ``--out``).
 Codes : 0 réponse valide ; 4 échec (serveur, réponse ou contrat invalide).
 Clé facultative : ``LAYA_API_KEY_FILE`` (prioritaire) ou ``LAYA_API_KEY`` ; jamais en argument.
@@ -64,6 +64,10 @@ def call(doc: str, contract: dict[str, Any], base_url: str) -> dict[str, Any]:
         # Sans max_len, le serveur tronque silencieusement le document.
         "max_len": contract["max_len"],
     }
+    if contract.get("model"):
+        # Texte non anglais ou questions non anglaises : imposer le checkpoint, sinon le serveur route
+        # selon la langue du document.
+        body["model"] = contract["model"]
     headers = {"content-type": "application/json"}
     key = api_key()
     if key:
@@ -86,6 +90,9 @@ def call(doc: str, contract: dict[str, Any], base_url: str) -> dict[str, Any]:
     answers = payload.get("answers") if isinstance(payload, dict) else None
     if not isinstance(answers, dict) or set(contract["questions"]) - set(answers):
         raise CallError("réponse Laya incomplète")
+    usage = payload.get("usage") or {}
+    if usage.get("truncated") or usage.get("state_tokens_dropped") or usage.get("truncated_questions"):
+        raise CallError("document tronqué par le serveur : réduire ou cibler l'extrait")
     return payload
 
 

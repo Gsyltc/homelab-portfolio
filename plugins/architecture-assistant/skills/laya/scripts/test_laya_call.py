@@ -107,6 +107,26 @@ class LayaCallTest(unittest.TestCase):
         self.contract.unlink()
         self.assertEqual(self.run_cli(url), laya_call.EXIT_FAILURE)
 
+    def test_model_sent(self) -> None:
+        self.contract.write_text(
+            json.dumps({"questions": {"q1": {"type": "noul"}}, "min_confidence": 0.5, "max_len": 512, "model": "multilingual"}),
+            encoding="utf-8",
+        )
+        url, seen = self.serve()
+        self.assertEqual(self.run_cli(url), 0)
+        self.assertEqual(seen["body"]["model"], "multilingual")
+        self.assertEqual(seen["body"]["questions"], {"q1": {"type": "noul"}})
+
+    def test_no_model_without_contract_key(self) -> None:
+        url, seen = self.serve()
+        self.assertEqual(self.run_cli(url), 0)
+        self.assertNotIn("model", seen["body"])
+
+    def test_truncated_document_fails_closed(self) -> None:
+        for usage in ({"truncated": True}, {"state_tokens_dropped": 3}, {"truncated_questions": ["q1"]}):
+            url, _ = self.serve(body={"answers": ANSWERS, "usage": usage})
+            self.assertEqual(self.run_cli(url), laya_call.EXIT_FAILURE)
+
 
 if __name__ == "__main__":
     unittest.main()

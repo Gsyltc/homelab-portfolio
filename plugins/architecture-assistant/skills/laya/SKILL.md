@@ -43,9 +43,9 @@ python3 scripts/laya_ensure.py ensure   # idem, puis attend `/health` (180 s max
 python3 scripts/laya_call.py --contract <contrat.json> --doc <document.txt> [--out <réponse.json>]
 ```
 
-- Le contrat est fourni par le workflow : `questions` (objet), `min_confidence`, `max_len`.
+- Le contrat est fourni par le workflow : `questions` (objet), `min_confidence`, `max_len`, `model` (facultatif : `multilingual` pour des questions en français).
 - `--doc -` lit sur stdin. Document tronqué à 50 000 caractères (limite serveur).
-- Sortie : réponse du serveur inchangée (`answers.<question>`, `usage`, `routing`). Code 4 si serveur, réponse ou contrat invalide : le message est sur stderr.
+- Sortie : réponse du serveur inchangée (`answers.<question>`, `usage`, `routing`). Code 4 si serveur, réponse ou contrat invalide, ou document tronqué par le serveur : le message est sur stderr.
 - Laya classe un contexte par un lot de questions en une passe ; elle ne génère pas de texte. Interpréter les réponses reste l'affaire du workflow.
 
 ## 3. Arrêter
@@ -55,6 +55,10 @@ python3 scripts/laya_ensure.py stop
 ```
 
 Aucun arrêt automatique : le workflow appelant décide du moment. N'arrête que le serveur démarré par ce script.
+
+## Pièges
+
+Seuil sur `answer_confidence`, checkpoint imposé pour du français, texte tronqué, ordre des options, 20 options au plus : règles et mesures dans [`references/pieges.md`](references/pieges.md). À lire avant d'écrire ou de modifier un contrat de questions.
 
 ## Règles
 
