@@ -44,7 +44,7 @@ Produire le fichier (skill `docker-composer`) :
 2. Vérifier la syntaxe YAML.
 3. Déposer les fichiers dans le **répertoire de relecture** (voir ci-dessous).
 4. Appliquer le **geste de fin de mission** [`producer-report.md`](../../protocols/producer-report.md) : joindre `docker-compose.yml` **et** le message A2A `retour` (`retour-docker-<stack>.yaml`).
-5. Livrable produit et compte-rendu rendu : la sous-issue Docker passe en `in_review` (en attente de vérification QA). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+5. Livrable produit et compte-rendu rendu : la sous-issue Docker est close (`done`) ; la revue unique suit ([`reviewer.md`](../../protocols/reviewer.md)). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 > **Autorité des règles techniques (A5/A6).** La skill `docker-composer` est la **source unique** de :
 >
