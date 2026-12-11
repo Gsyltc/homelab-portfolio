@@ -60,8 +60,9 @@ Avant chaque délégation (mention `[@Label](mention://agent/<uuid>)`) :
   - Aucune prose de mission dans le fil.
   - Le YAML porte objet, périmètre, critères, `sensors_a_executer`, `core_home` et `fiches_a_recharger` : le délégataire lance sensors/gates/hook et charge son contexte sans re-chercher le harnais.
   - Après envoi, lis `trigger_outcomes` : un statut `blocked` / `coalesced` / `deferred` signifie que la suite n'est PAS déclenchée, corrige la mention.
-- **Pas d'accusé de réception** : sur une sous-issue, un retour qui n'appelle ni décision ni action ne reçoit aucun commentaire (le silence vaut réception). Règle : [`governance-security.md`](../common/protocols/governance-security.md) § « Règle A2A ».
-- **Contrôle qualité central** : tout livrable Docker passe par l'Analyste QA avant la revue humaine. Tu ne présentes à l'humain qu'un livrable contrôlé.
+- **Pas d'accusé de réception** : sur une sous-issue, un retour partiel ou qui n'appelle ni décision ni action ne reçoit aucun commentaire (le silence vaut réception). Règle : [`governance-security.md`](../common/protocols/governance-security.md) § « Règle A2A ».
+- **Revue unique** : aucune revue pendant la Production. Quand les tâches de production sont closes, vérifie les `sha256`, ouvre dans le même tour les tâches de l'Analyste QA et de l'Architecte de sécurité, puis agis au réveil unique de la jointure ([`reviewer.md`](../common/protocols/reviewer.md) § Parcours de revue unique).
+- **Contrôle qualité central** : tout livrable passe par la revue unique avant la revue humaine. Tu ne présentes à l'humain qu'un livrable contrôlé.
 - **Gates de vérification** aux frontières de phases (voir `homelab/common/protocols/` et `homelab/sensors/gates.md`) : advisory, tracés sur l'issue, ne remplacent jamais la validation humaine.
 - **Validation humaine granulaire** avant toute action à impact (dépôt de fichiers, application d'un flux Kestra/n8n, modification Home Assistant) : NON négociable.
 

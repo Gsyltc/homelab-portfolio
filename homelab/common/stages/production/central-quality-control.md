@@ -2,7 +2,7 @@
 slug: central-quality-control
 phase: production
 execution: ALWAYS
-condition: "Démarre uniquement lorsque TOUTES les sous-issues spécialistes du stage sont à `done` (barrière de stage : Docker ET Terraform `done`, jamais sur `in_review`) ; aiguillage GO / RENVOI du Tech Lead sur chaque livrable"
+condition: "Démarre uniquement après la dernière étape de revue (production et revue closes) et la synthèse unique sans point ouvert (barrière de stage) ; aiguillage GO / RENVOI du Tech Lead sur chaque livrable"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline
@@ -28,13 +28,13 @@ Router chaque livrable (GO / RENVOI) au niveau macro, sans analyse technique de 
 
 ## Steps
 
-### Step 0 — Barrière de stage : ne démarrer que sur toutes les sous-issues `done`
+### Step 0 — Barrière de stage : ne démarrer qu'après la revue unique
 
-Le contrôle qualité central **ne démarre que lorsque toutes les sous-issues spécialistes du stage (Docker **et** Terraform) sont à `done`**. Tant qu'une sous-issue est en `in_progress` ou `in_review` (y compris en attente de re-contrôle après `RENVOI`), la barrière n'est pas franchie. Cycle de statut et barrière : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+Le contrôle qualité central **ne démarre que lorsque** les tâches de production (Docker **et** Terraform) et de revue (QA **et** sécurité) sont closes **et** que la synthèse unique ne laisse aucun point ouvert. Tâche rouverte pour correctifs : barrière non franchie. Cycle de statut et jointure : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 ### Step 1 — Contrôle macro unique (jamais technique)
 
-**C'est le seul contrôle macro du workflow** : le Tech Lead n'en fait aucun à la livraison d'un spécialiste (il lit le YAML `retour` et vérifie seulement le `sha256`, sans relancer de sensor ni rouvrir le fichier). Le contrôle macro porte sur la version finale, après la QA et la revue sécurité.
+**C'est le seul contrôle macro du workflow** : le Tech Lead n'en fait aucun à la livraison d'un spécialiste (il lit le YAML `retour` et vérifie seulement le `sha256`, sans relancer de sensor ni rouvrir le fichier). Le contrôle macro porte sur la version finale, après la revue unique QA + sécurité.
 
 Le Tech Lead vérifie uniquement : (a) le livrable répond-il à la demande et aux paramètres collectés ? (b) est-il du bon type et présent (`.tfvars` / compose avec les sections attendues, pas un rapport vide) — **jamais** la validité syntaxique, la compatibilité applicative ou les conventions, qui relèvent de l'Analyste QA ; (c) un secret en clair saute-t-il aux yeux ? (d) le compte-rendu du spécialiste signale-t-il un blocage ?
 
@@ -52,14 +52,14 @@ Le Tech Lead ne réalise **jamais** lui-même :
 
 Cadre du contrôle :
 
-- Les `RENVOI` de la QA et de la revue sécurité lui parviennent d'abord et sont synthétisés avant tout renvoi au spécialiste.
+- Les `RENVOI` de la QA et de la revue sécurité lui parviennent d'abord (réveil unique) et sont synthétisés avant tout renvoi au spécialiste.
 - Ce contrôle porte sur le **travail finalisé** (QA et sécurité `OK`).
 - Doute macro : renvoyer au spécialiste en décrivant le **symptôme** (« l'authentification risque d'échouer »), **sans** diagnostic ni solution.
 - Livrable incomplet ou hors-sujet : renvoyer avec la liste des manques.
 
 ### Step 3 — Enchaînement vers la validation humaine
 
-La revue sécurité ([`security-delegation.md`](security-delegation.md)) est **déjà close** : elle a tourné en parallèle de la QA et sa synthèse a précédé ce contrôle. Sur `GO`, le Tech Lead enchaîne sur la validation humaine granulaire. Ce contrôle est un **contrôle macro de cohérence** sur le lot final ; il ne rejoue ni la QA ni la revue sécurité.
+La revue sécurité ([`security-delegation.md`](security-delegation.md)) est **déjà close** : elle a eu lieu dans la même étape que la QA et sa synthèse a précédé ce contrôle. Sur `GO`, le Tech Lead enchaîne sur la validation humaine granulaire. Ce contrôle est un **contrôle macro de cohérence** sur le lot final ; il ne rejoue ni la QA ni la revue sécurité.
 
 ## Sensors
 

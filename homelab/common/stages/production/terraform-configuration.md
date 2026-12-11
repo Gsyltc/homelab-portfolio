@@ -48,11 +48,11 @@ Livraison :
 
 1. Déposer les fichiers dans le **répertoire de relecture** (voir ci-dessous).
 2. Appliquer le **geste de fin de mission** [`producer-report.md`](../../protocols/producer-report.md) : joindre le livrable `.tf` / `.tfvars` **et** le message A2A `retour` (`retour-terraform-<stack>.yaml`).
-3. Livrable produit et compte-rendu rendu : la sous-issue Terraform passe en `in_review` (en attente de vérification QA). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+3. Livrable produit et compte-rendu rendu : la sous-issue Terraform est close (`done`) ; la revue unique suit ([`reviewer.md`](../../protocols/reviewer.md)). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 ### Step 3 — Vérification QA en aval
 
-Le livrable `.tfvars` produit passe **obligatoirement** par l'**Analyste QA** ([`quality-assurance.md`](quality-assurance.md), volet Terraform, skill `terraform-qa`) avant l'aiguillage du Tech Lead ([`central-quality-control.md`](central-quality-control.md)) : vérification systématique et obligatoire. Sur défaut, l'Analyste QA émet un `RENVOI` dans son rapport YAML adressé au **Tech Lead**, qui renvoie au Spécialiste Terraform après synthèse avec la revue sécurité ; la QA ne modifie jamais le livrable.
+Le livrable `.tfvars` passe **obligatoirement** par l'**Analyste QA** ([`quality-assurance.md`](quality-assurance.md), volet Terraform, skill `terraform-qa`) dans la revue unique de fin de Production, avant l'aiguillage du Tech Lead ([`central-quality-control.md`](central-quality-control.md)). Sur défaut, la QA émet un `RENVOI` dans son rapport YAML remis au **Tech Lead**, qui renvoie au Spécialiste Terraform après synthèse avec la revue sécurité ; la QA ne modifie jamais le livrable.
 
 > **Répertoire de relecture.** Fichiers générés déposés uniquement dans `.a-valider/<id-tâche>/<stack>/` : [`review-directory.md`](../../protocols/review-directory.md).
 

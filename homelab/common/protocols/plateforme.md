@@ -12,6 +12,7 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | **Gate humaine** | Point où l'humain décide (Keep / Modify / Redo, validation explicite) | Validation granulaire et livraison |
 | **Statut** | État de l'issue : à faire, en cours, en revue, bloqué, terminé | Suivi visuel de l'avancement |
 | **Pièce jointe** | Fichier attaché au fil, récupéré par un accès authentifié | Livrables et preuves |
+| **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes. Le coordinateur est réveillé **une seule fois**, quand la dernière tâche de l'étape est close | Production (étape 1), revue unique (étape 2) : [`reviewer.md`](reviewer.md) |
 
 **Règle** : aucun texte du workflow ne code en dur un nom d'outil, une syntaxe de lien ou une commande. Si la plateforme ne fournit pas une primitive, l'agent s'arrête et demande (halt-and-ask) au lieu de contourner.
 
@@ -24,5 +25,13 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
 - **Commentaires** : `multica issue comment add` (contenu via fichier, jamais inline pour un corps rédigé par l'agent).
 - **Statut** : `multica issue status <id> <statut>`.
 - **Pièces jointes** : récupérer via `multica attachment --help` ; ne jamais ouvrir directement une URL de ressource Multica.
+- **Jointure d'étape** : sous-issues d'une même issue, option `--stage <N>` de `multica issue create`.
+  - Production = étape 1, revue = étape 2, chaque re-vérification = étape suivante. Créer la tâche d'une étape suivante en `todo` : elle démarre quand les étapes précédentes sont closes.
+  - Une tâche assignée et créée en `todo` démarre son titulaire sans mention : joindre le YAML `delegation` dès la création (`multica issue create --attachment`).
+  - Tâche close à rouvrir (lot de correctifs) : commentaire avec mention active + YAML `delegation`, puis statut `in_progress`. Le changement de statut seul ne démarre aucun run.
+  - Pièce jointe d'une tâche : `multica issue comment add <sous-issue-id> --attachment <fichier> --content-file <ligne.md>`, sans lien de mention.
+  - Le titulaire clôt lui-même sa tâche (`multica issue status <id> done`) à la remise. `in_review` ne clôt pas et ne réveille personne.
+  - Réveil du coordinateur : natif, à la clôture de la dernière tâche de l'étape. Ne pas ajouter de règle `multica issue wakeup create --until-children-done` pour le même réveil.
+  - Une clôture qui ne ferme pas l'étape ne réveille personne.
 - **Auto-mention interdite** : un agent ne se mentionne jamais lui-même avec un lien actif.
 - **Notifications** : optionnelles, via la compétence `ntfy-notifications` du workspace.

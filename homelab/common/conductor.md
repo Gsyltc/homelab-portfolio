@@ -278,9 +278,9 @@ Le Tech Lead :
 - Efface la clé au retour contrôlé
 - Sérialise toute demande concurrente visant le **même** artefact
 
-Chaque livrable est porté par une **sous-issue `--stage 1`** suivant le cycle de statut `in_progress` → `in_review` → `done`.
+Chaque livrable est porté par une sous-issue d'étape 1 (`in_progress` → `done`). La revue QA + sécurité est unique, en fin de Production, sur le lot complet : [`protocols/reviewer.md`](protocols/reviewer.md) § Parcours de revue unique.
 
-Le **contrôle qualité central** ([`stages/production/central-quality-control.md`](stages/production/central-quality-control.md)) ne démarre qu'une fois **toutes** les sous-issues spécialistes à `done` (barrière de stage).
+Le **contrôle qualité central** ([`stages/production/central-quality-control.md`](stages/production/central-quality-control.md)) ne démarre qu'après cette revue et sa synthèse sans point ouvert (barrière de stage).
 
 Détail et séquence `new-stack` : [`protocols/governance-security.md`](protocols/governance-security.md) § concurrence et [`protocols/stage-protocol.md`](protocols/stage-protocol.md) § Cycle de statut des sous-issues & barrière de stage.
 
@@ -357,13 +357,12 @@ sequenceDiagram
     An-->>S: Config Terraform
     S->>B: Delegue creation docker-compose
     B-->>S: Compose + recapitulatif
-    Note over S,SA: QA et revue securite EN PARALLELE
-    S->>K: Delegue verification
-    S->>SA: Delegue revue securite
-    K-->>S: Rapport QA
-    SA-->>S: Jugement de posture
-    Note over S: Attente des 2 rapports
-    Note over S,K: Sous-issues : in_progress -> in_review -> done
+    Note over S,SA: Revue unique en fin de Production (etape 2)
+    S->>K: Tache de revue QA
+    S->>SA: Tache de revue securite
+    K-->>S: Rapport QA (tache close, sans mention)
+    SA-->>S: Jugement de posture (tache close, sans mention)
+    Note over S: Reveil unique a la jointure, synthese unique
     S->>M: Branche n8n si demande n8n
     M-->>S: Proposition / flux
     S->>Hu: Branche Home Assistant si demande HA
@@ -399,11 +398,12 @@ sequenceDiagram
 ### Traçabilité
 
 - ☑ Piste d'audit à jour sur l'issue (entrées brutes conservées, historique non écrasé, label `Homelab` posé)
-- ☑ Aucun accusé de réception sur les sous-issues : un retour sans décision ni action ne reçoit pas de commentaire
+- ☑ Aucun accusé de réception sur les sous-issues : un retour sans décision ni action, ou partiel, ne reçoit pas de commentaire
 
 ### Délégations et workflow
 
 - ☑ Issue parente `blocked` tant qu'une sous-issue spécialiste est ouverte (barrière de stage)
+- ☑ Aucune revue pendant la Production ; revue QA + sécurité ouverte une seule fois sur le lot complet ([`protocols/reviewer.md`](protocols/reviewer.md))
 - ☑ Délégations : message A2A `delegation` en fichier YAML joint (une mission par spécialiste, commentaire réduit à la mention active + nom du fichier)
 - ☑ UUID résolu, verrou `active_step` par artefact posé, `$CORE_HOME` + `fiches_a_recharger` portés par le YAML
 

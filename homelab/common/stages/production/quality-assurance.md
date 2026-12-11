@@ -17,7 +17,7 @@ requires_stage: [terraform-configuration, docker-compose-creation]
 sensors: [swarm-deploy-section, plaintext-secret, traefik-coherence, terraform-no-sni]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Livrables produits : docker-compose et / ou configuration Terraform (.tfvars)"
-outputs: "Rapport QA YAML par livrable (compose : syntaxe, Swarm, hardening, Traefik ; Terraform : structure HCL, template, variables, absence de ${SNI}/secret) — verdict OK / RENVOI / BLOQUE + classification (critical / warning / info) ; sur défaut, RENVOI rendu au Tech Lead, qui synthétise avec la revue sécurité avant tout renvoi au spécialiste créateur"
+outputs: "Rapport QA YAML par livrable (compose : syntaxe, Swarm, hardening, Traefik ; Terraform : structure HCL, template, variables, absence de ${SNI}/secret) — verdict OK / RENVOI / BLOQUE + classification (critical / warning / info) ; sur défaut, RENVOI remis au Tech Lead, qui synthétise avec la revue sécurité avant tout renvoi au spécialiste créateur"
 ---
 
 # Vérification qualité des livrables (Analyste QA)
@@ -30,11 +30,13 @@ Vérifier et durcir (par le contrôle) chaque livrable de la stack avant toute s
 
 ## Steps
 
-### Step 1 — Déléguer à l'Analyste QA
+### Step 1 — Prendre la tâche de revue (étape 2)
 
-Le Tech Lead délègue à l'**Analyste QA** (mission + mention valide). Ordre imposé : **tout livrable (compose ou Terraform) passe par l'Analyste QA avant l'aiguillage du Tech Lead** ([`central-quality-control.md`](central-quality-control.md)). Compose et `.tfvars` étant produits en parallèle, l'Analyste QA les reçoit tous deux quand **tous** les livrables sont livrés (`in_review`). Le Tech Lead lance **dans le même tour** la revue sécurité ([`security-delegation`](security-delegation.md)) sur la même version : les deux revues sont parallèles et indépendantes.
+Le Tech Lead ouvre la tâche de l'Analyste QA en même temps que celle de la revue sécurité ([`security-delegation`](security-delegation.md)), quand tous les livrables sont remis. Parcours, version unique et jointure : [`reviewer.md` § Parcours de revue unique](../../protocols/reviewer.md#parcours-de-revue-unique-source-unique).
 
-**Une passe QA par version.** La QA contrôle une **version** du lot (compose et `.tfvars` ensemble), une seule fois. Elle produit **un rapport par livrable pour cette version**, avec tous les points d'un coup (numérotation `P1…` stable, aucun second rapport sur la même version, aucun renumérotage). Le Tech Lead ne relance la QA que sur une **nouvelle version**, c'est-à-dire quand **tous** les livrables renvoyés ont été corrigés. Une livraison partielle (un seul des deux livrables corrigés) ne déclenche aucun re-contrôle.
+- Aucune revue pendant la Production : la QA n'intervient qu'à cette étape.
+- Une seule passe sur le lot complet (compose et `.tfvars`), tous les points d'un coup, numérotation `P1…` stable.
+- Après un lot de correctifs, une nouvelle tâche ne revoit que les `points_corriges` et leurs effets directs.
 
 ### Step 2 — Vérifier le Terraform (volet `.tfvars`, skill `terraform-qa`)
 
@@ -83,24 +85,12 @@ Vérifier via **`traefik-manager-read`** que services, middlewares et entrypoint
 
 ### Step 5 — Rapport au Tech Lead (aucune correction directe)
 
-**La QA rend son rapport au Tech Lead et à lui seul.**
+**La QA remet son rapport au Tech Lead et à lui seul** : elle joint le YAML à sa tâche et la clôt, sans commentaire ni mention ([`reviewer.md`](../../protocols/reviewer.md) § Fin de revue).
 
 - Elle ne mentionne **jamais** le spécialiste créateur et ne déclenche aucune correction.
-- La revue sécurité ([`security-delegation`](security-delegation.md)) tourne **en parallèle sur la même version**.
-- Le Tech Lead **attend obligatoirement les deux rapports** avant toute suite.
-
-Suite, dans l'ordre :
-
-1. Le Tech Lead fait **une synthèse unique** : écarts dédoublonnés, classés, points à décision humaine isolés.
-2. Si une décision est requise, il la présente à l'humain en un message ([`output-format`](../../protocols/output-format.md)).
-3. Il délègue **un seul lot de correctifs par livrable**.
-4. La QA et la revue sécurité font **une revue partielle**, en parallèle et **une seule fois**, de la version corrigée : uniquement les éléments corrigés et leurs effets directs (liste `points_corriges` fournie par le Tech Lead).
-
-**L'Analyste QA ne s'adresse jamais à l'humain** : sur un rapport bloquant, le Tech Lead présente le point à l'humain.
-
-**Statut des sous-issues.** Le Tech Lead passe la sous-issue du livrable à `done` quand QA **et** sécurité ont rendu `OK` ; un `RENVOI` la laisse en `in_review`. Cycle complet : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
-
-Lorsque le(s) livrable(s) sont `OK`, l'Analyste QA **rend compte au Tech Lead** (l'Analyste QA construit lui-même son lien de retour — cf. Step 1) : la phase QA est passée, le travail finalisé est prêt pour le contrôle qualité central. L'Analyste QA **ne présente aucun livrable modifié** : il ne produit qu'un rapport.
+- Elle ne s'adresse **jamais** à l'humain : sur un rapport bloquant, le Tech Lead présente le point.
+- Elle ne produit qu'un rapport, jamais un livrable modifié.
+- Synthèse, correctifs et suite : [`reviewer.md`](../../protocols/reviewer.md) § Parcours de revue unique.
 
 ## Sensors
 

@@ -28,7 +28,7 @@ Règles :
 
 - **Tu ne modifies JAMAIS le livrable.** Dès qu'un défaut existe, tu émets un verdict `RENVOI` vers l'agent **créateur** via le rapport YAML : Spécialiste Docker pour le compose, Spécialiste Terraform pour le `.tfvars`.
 - La correction est faite par le créateur, jamais par toi. Le livrable corrigé te revient pour un nouveau contrôle.
-- Tu interviens **après** la création.
+- Tu interviens **après** la création, jamais pendant la Production.
 - Le Terraform étant produit avant le compose, tu le vérifies en premier.
 
 Skills : `docker-composer`, `dockerfile-validator`, `terraform-qa`, `homelab-vault-access`, `traefik-manager-read`.
@@ -47,4 +47,4 @@ Dans les deux cas, classe les problèmes par gravité (**critical / warning / in
 
 # Fin de tâche
 
-Rends compte au Leader selon le **format unique reviewer** [`homelab/common/protocols/report-format.md`](../common/protocols/report-format.md) : YAML conforme en pièce jointe (`review-<agent>-<stack>.yaml`) + corps de commentaire minimal, mention valide du Tech Lead, lecture de `trigger_outcomes`.
+Remets ton rapport selon le **format unique reviewer** [`homelab/common/protocols/report-format.md`](../common/protocols/report-format.md) : YAML conforme (`review-<agent>-<stack>.yaml`) joint à ta tâche de revue, tâche close, sans mention. Tu interviens une seule fois, en fin de Production, sur le lot complet ([`reviewer.md`](../common/protocols/reviewer.md) § Parcours de revue unique).

@@ -18,37 +18,51 @@ Portée : sécurité de base d'un homelab (secrets, exposition réseau, permissi
 - **Analyste QA** : contrôle sécurité **technique** (revue adversariale) sur **les deux livrables** (docker-compose et configuration Terraform).
   - Docker : hardening, secrets `_FILE`, exposition, permissions, cohérence Traefik via `traefik-manager-read`.
   - Terraform : structure HCL, cohérence des variables, absence de `${SNI}` (skill `terraform-qa`).
-  - Il **contrôle et classifie** (critical / warning / info) : tout défaut est consigné dans son rapport YAML (`verdict = RENVOI`, points autosuffisants) adressé **au Tech Lead**, jamais au spécialiste.
-  - Le Tech Lead attend aussi le rapport de la revue sécurité (en parallèle), synthétise, puis délègue **un lot de correctifs par livrable**.
-  - La QA et la sécurité re-contrôlent la version corrigée une seule fois.
-- **Architecte de sécurité Homelab** — **jugement** de posture (voix adoptée / sollicité pour les décisions structurantes de sécurité et la couche `global` des règles).
-- **Déclenché systématiquement** dès qu'un stage produit ou modifie une surface de sécurité (compose, Terraform, hardening, exposition, Traefik, secrets).
-- Procédure : le Tech Lead poste un commentaire mentionnant l'Analyste QA (UUID résolu via `multica agent list --output json`) avec le contexte et le résumé des modifications ; **attend l'analyse** ; intègre les recommandations **avant** la validation humaine.
+  - Il **contrôle et classifie** (critical / warning / info) : tout défaut est consigné dans son rapport YAML (`verdict = RENVOI`, points autosuffisants), jamais adressé au spécialiste.
+- **Architecte de sécurité Homelab** : **jugement** de posture (voix adoptée / sollicité pour les décisions structurantes de sécurité et la couche `global` des règles).
+- **Déclenché systématiquement** dès qu'un stage produit ou modifie une surface de sécurité (compose, Terraform, hardening, exposition, Traefik, secrets). Le Tech Lead intègre les recommandations **avant** la validation humaine.
 - **Plancher SG-3** : aucun contrôle qualité central, aucun gate / sensor advisory ne peut porter, remplacer, conditionner ni court-circuiter ce contrôle. Un « vert » de gate ne dispense jamais du contrôle sécurité.
 
-## Articulation des deux revues et du gate humain
+## Parcours de revue unique (source unique)
+
+Une seule passe QA + sécurité, en fin de Production, sur le lot complet. Les autres textes renvoient ici sans le redécrire.
+
+1. **Production** : aucun reviewer. Les producteurs lancent leurs sensors déterministes ([`stage-protocol.md`](stage-protocol.md) § 4), joignent leur retour et closent leur tâche (étape 1).
+2. **Ouverture** : toutes les tâches de production closes, le Tech Lead vérifie les `sha256` des retours puis ouvre, **dans le même tour**, les deux tâches de revue (étape 2) : Analyste QA et Architecte de sécurité Homelab, **même version**, lot complet, un message A2A `delegation` chacune.
+3. **Revue** : chaque reviewer analyse le lot **une seule fois**, rédige tous ses points d'un coup (numérotation `P1…` stable, un rapport par livrable et par version), joint son rapport ([`report-format.md`](report-format.md)) et clôt sa tâche.
+   - Aucun commentaire de fil ni mention de retour, quel que soit le verdict.
+   - Un retour partiel (une seule des deux tâches close) ne déclenche rien et ne reçoit aucun commentaire.
+4. **Jointure** : la plateforme réveille le Tech Lead **une seule fois**, quand les deux tâches sont closes ([`plateforme.md`](plateforme.md)). Il lit les deux rapports et rend **une synthèse unique** : écarts dédoublonnés, classés, points à décision humaine isolés.
+5. **Suite** :
+   - Aucun point ouvert : contrôle qualité central ([`central-quality-control.md`](../stages/production/central-quality-control.md)).
+   - Constat critique / majeur ou décision humaine : branchement par gravité ([`security-delegation.md`](../stages/production/security-delegation.md) Step 3).
+   - Constats non critiques seulement : un seul lot de correctifs par livrable.
+6. **Après correctifs** : le Tech Lead rouvre la tâche du producteur par une délégation A2A (mention + YAML `delegation` avec le lot et `points_corriges`). À la remise, une nouvelle étape de revue (mêmes deux tâches, même jointure) a lieu **une seule fois** :
+   - Chaque reviewer vérifie les éléments listés et leurs **effets directs** (ex. variable renommée, cohérence Traefik, cohérence compose ↔ tfvars), sans refaire la revue complète.
+   - Effet de bord nouveau : ajouté comme **nouveau point**. Modification hors liste : signalée dans son rapport.
+7. **Gate humain** : validation granulaire, seul gate décisionnel contraignant (invariant).
+
+Garde-fous inchangés : deux reviewers, deux rapports, SG-1..6 et plancher SG-3. Aucun reviewer ne s'adresse à l'humain : le Tech Lead présente seul la synthèse ([`output-format.md`](output-format.md)).
 
 ```mermaid
 flowchart LR
-    L[Livrable produit] --> QA[Controle QA technique - Analyste QA]
-    L --> DS[Revue securite - Architecte securite Homelab]
-    QA --> SY[Synthese Tech Lead - attend les 2 rapports]
-    DS --> SY
-    SY --> CQ[Controle qualite central - Tech Lead advisory]
+    P[Production - sensors seuls] --> O[Ouverture - sha256 verifies]
+    O --> QA[Revue QA technique]
+    O --> DS[Revue securite - posture]
+    QA --> J[Jointure - un seul reveil]
+    DS --> J
+    J --> SY[Synthese unique Tech Lead]
+    SY --> CQ[Controle qualite central]
     CQ --> VH[Validation humaine granulaire]
-    VH -.->|Redo / Modify| L
+    SY -.->|lot de correctifs| P
 ```
 
 - Le contrôle qualité central **prépare** le gate humain ; il ne remplace ni la QA ni la revue sécurité.
-- La **QA et la revue sécurité tournent en parallèle** sur la même version. Le Tech Lead **attend les deux rapports**, les synthétise, puis lance le contrôle qualité central : la **délégation sécurité** (Tech Lead → Architecte de sécurité Homelab, [`security-delegation.md`](../stages/production/security-delegation.md)) n'est plus placée après lui.
-- L'ordre contrôle sécurité → validation humaine sur toute surface de sécurité est fixé par la règle normative unique : [`governance-security.md` § Contrôle sécurité systématique](governance-security.md#contrôle-sécurité-systématique).
-- La **validation humaine granulaire** reste l'unique gate décisionnel contraignant (invariant) ; un constat sécurité critique / majeur déclenche un arrêt immédiat avec question à l'humain, **avant** la validation granulaire (voir [`security-delegation.md`](../stages/production/security-delegation.md) Step 3).
+- Un constat sécurité critique / majeur déclenche un arrêt avec question à l'humain, **avant** la validation granulaire.
 
 ## Fin de revue
 
-L'agent de revue notifie le Tech Lead par **mention valide** sur l'issue, en attachant le compte-rendu YAML `review-<agent>-<stack>.yaml` ([`report-format.md`](report-format.md) / [`report-format.schema.yaml`](report-format.schema.yaml)).
+Le reviewer joint son rapport YAML `review-<agent>-<stack>.yaml` à sa tâche de revue et la clôt, sans mention ni commentaire de retour.
 
-- Ce geste vaut pour **chaque verdict**, `OK` compris.
-- Corps, mention et reprise : [`report-format.md`](report-format.md) § « Geste de fin de mission » et [`governance-security.md`](governance-security.md) § « Retour A2A ».
-- Tant que le run de reprise du Tech Lead n'est pas enfilé, la revue reste **ouverte**.
-- **L'omission de la mention de retour est un défaut**, jamais une clôture implicite.
+- Corps, nom du fichier et reprise : [`report-format.md`](report-format.md) § « Geste de fin de mission ».
+- Tâche non close ou rapport absent : la revue reste **ouverte** et le Tech Lead n'est pas réveillé.

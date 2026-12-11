@@ -12,10 +12,10 @@ Les acteurs sont désignés par leur **fonction**. Liste des fonctions et fichie
 | --- | --- |
 | **Humain (demandeur / valideur)** | Exprime le besoin, arbitre (Docker Swarm vs Proxmox, réseau Traefik, Vault), valide **chaque** décision (granulaire), autorise les actions à impact (dépôt de fichiers, flux Kestra, application n8n / Home Assistant). |
 | **Tech Lead Homelab (coordinateur)** | Lance, supervise, applique le verrou par stack, collecte les paramètres, délègue, **sollicite le contrôle sécurité**, demande les validations, orchestre la livraison et la notification. **Ne produit pas les livrables** ; contrôle qualité central (aiguillage GO / RENVOI). Aucune issue ne va en revue humaine sans son contrôle. |
-| **Spécialiste Docker** | Produit les docker-compose (skill `docker-composer`). Rend compte au Tech Lead par mention ; **sur correction d'un `RENVOI` QA, mentionne obligatoirement l'Analyste QA en retour**. |
-| **Analyste QA** | Vérifie et durcit (par le contrôle) le docker-compose (syntaxe YAML, compatibilité Swarm, hardening, cohérence Traefik via `traefik-manager-read`) ; **contrôle sans corriger** — tout défaut est rapporté **au Tech Lead**, qui synthétise avec la revue sécurité avant de le renvoyer à l'agent créateur (Spécialiste Docker / Terraform) (détail : [`quality-assurance.md` Step 5](../stages/production/quality-assurance.md) et [`reviewer.md`](reviewer.md)). **Porte le contrôle sécurité technique** (revue adversariale, plancher SG-3) et le contrôle sécurité des manifestes de sensors. Rend compte au Tech Lead une fois le livrable `OK`. |
+| **Spécialiste Docker** | Produit les docker-compose (skill `docker-composer`). Rend compte au Tech Lead ([« Retour A2A »](#retour-a2a-clôture-de-la-boucle)). Après un `RENVOI`, il corrige sur mission du Tech Lead ; il ne contacte jamais un reviewer. |
+| **Analyste QA** | Vérifie et durcit (par le contrôle) le docker-compose (syntaxe YAML, compatibilité Swarm, hardening, cohérence Traefik via `traefik-manager-read`) ; **contrôle sans corriger** — tout défaut est rapporté **au Tech Lead**, qui synthétise avec la revue sécurité avant de le renvoyer à l'agent créateur (parcours : [`reviewer.md`](reviewer.md)). **Porte le contrôle sécurité technique** (revue adversariale, plancher SG-3) et le contrôle sécurité des manifestes de sensors. |
 | **Architecte de sécurité Homelab** | **Jugement sécurité** de posture (périmètre : sécurité de base d'un homelab). Contrôleur sécurité de la couche `global` de la mémoire de règles (SEC-4). |
-| **Spécialiste Terraform** | Produit les `.tf` / `.tfvars` (skill `configuration-applications`). **N'exécute JAMAIS** `terraform init/apply/destroy` ; **jamais `${SNI}`**. Rend compte au Tech Lead ; **sur correction d'un `RENVOI` QA, mentionne obligatoirement l'Analyste QA en retour**. |
+| **Spécialiste Terraform** | Produit les `.tf` / `.tfvars` (skill `configuration-applications`). **N'exécute JAMAIS** `terraform init/apply/destroy` ; **jamais `${SNI}`**. Rend compte au Tech Lead ([« Retour A2A »](#retour-a2a-clôture-de-la-boucle)). Après un `RENVOI`, il corrige sur mission du Tech Lead ; il ne contacte jamais un reviewer. |
 | **Expert n8n** | **Toute** tâche n8n via MCP. **Règle absolue** : dès que « n8n » apparaît, délégation immédiate, pas même l'analyse par le Tech Lead. Applique après feu vert Tech Lead + validation humaine explicite. |
 | **Expert Home Assistant** | **Toute** tâche Home Assistant via MCP officiel. Séquence obligatoire : proposition → vérification Tech Lead → validation humaine explicite → modification réelle. |
 | **Agent de notifications** | Notification ntfy, déclenchée **uniquement par le Tech Lead** ; les spécialistes ne l'appellent jamais directement. Agent partagé (source unique [`core/agents/notification-agent.md`](../../../core/agents/notification-agent.md)). **Une notification courte à chaque gate humain**, consigne et format de [`output-format.md`](output-format.md) § 5 (prénom, phase, stack). |
@@ -43,14 +43,17 @@ Après tout commentaire censé déclencher un agent, l'auteur **lit `trigger_out
 
 | Cas | Mention | Texte du commentaire |
 | --- | --- | --- |
-| **Délégation / retour SANS gate humaine** (handoff A2A pur) | `[@Agent](mention://agent/<uuid>)` **actif** | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. `[@Analyste QA](mention://agent/<uuid>) — compose à contrôler → delegation-qa-<stack>.yaml` |
+| **Délégation / retour SANS gate humaine** (handoff A2A pur ; hors tâche d'étape à jointure, § « Retour A2A ») | `[@Agent](mention://agent/<uuid>)` **actif** | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. `[@Analyste QA](mention://agent/<uuid>) — compose à contrôler → delegation-qa-<stack>.yaml` |
 | **Gate humaine REQUISE** | mention de **l'humain** `[@Nom](mention://member/<user_id>)` | **Présentation Markdown DÉTAILLÉE** du contenu à décider **reprise en clair**, au format de [`output-format.md`](output-format.md) (une fiche par décision, proposition par défaut), close par l'action à effectuer. Elle **DOIT inclure les verdicts de sensors du stage** (section `## Sensors`, un sensor par puce — ou la ligne « Sensors de gate » du **Rapport de vérification**, [`../../sensors/gates.md`](../../sensors/gates.md)) — information de décision **obligatoire**, ni réduite ni masquée. Le YAML joint est la source/audit, **jamais un substitut** à la présentation. |
 
 ### Retour A2A (clôture de la boucle)
 
-- En fin de tâche, l'agent délégataire passe sa sous-issue en `in_review` et **pose lui-même** le lien de mention actif de retour `[@<Nom assigneur>](mention://agent/<uuid>)` + le **nom du fichier YAML de retour joint** : ce lien enqueue le run de reprise.
-- Cible du retour : le **Tech Lead** pour un spécialiste producteur, l'Analyste QA et l'Architecte de sécurité (le Tech Lead synthétise puis renvoie, [`reviewer.md`](reviewer.md)).
-- Commentaire de retour publié **en réponse dans le thread** de la mission : mention valide + **une** ligne de statut + nom du YAML joint. Aucune liste de points ni bloc technique. Toujours adressé au Tech Lead, jamais à l'agent de notifications.
+- En fin de tâche, l'agent délégataire joint le **YAML de retour** à sa sous-issue. Deux formes de clôture, selon la tâche :
+  - **Tâche d'étape à jointure** (production Docker / Terraform, revue QA / sécurité) : il **clôt sa tâche** ([`stage-protocol.md`](stage-protocol.md) § Cycle de statut) et **ne mentionne personne**. La jointure réveille le Tech Lead une seule fois ([`plateforme.md`](plateforme.md)).
+  - **Autre tâche** (n8n, Home Assistant, Kestra, hors étape) : il passe sa sous-issue en `in_review` et **pose lui-même** le lien de mention actif de retour `[@<Nom assigneur>](mention://agent/<uuid>)` + le nom du YAML joint : ce lien enqueue le run de reprise.
+- **Blocage** : tâche d'étape qui ne peut pas être remise (échec, information manquante) : mention du Tech Lead + une ligne de statut + YAML joint, tâche non close. Sans cela la jointure ne se ferme jamais.
+- Cible du retour : le **Tech Lead**. Les reviewers lui remettent leur rapport (il synthétise puis renvoie, [`reviewer.md`](reviewer.md)).
+- Commentaire de retour (cas avec mention) publié **en réponse dans le thread** de la mission : mention valide + **une** ligne de statut + nom du YAML joint. Aucune liste de points ni bloc technique. Toujours adressé au Tech Lead, jamais à l'agent de notifications.
 - Une mention en texte clair, ou une simple réponse, n'enqueue aucun run : la chaîne A2A est alors rompue (compte-rendu réputé non rendu, le flux s'arrête).
 - Ni secret ni `${SNI}` dans le YAML (voir § « Aucun secret »).
 
@@ -61,6 +64,7 @@ Règle posée pour le Tech Lead, étendue aux spécialistes et reviewers (Docker
 **Côté Tech Lead** : sur le retour d'un spécialiste ou d'un reviewer pour une sous-issue, aucun commentaire si le retour n'appelle ni décision ni action.
 
 - Décisions ou actions : délégation ou renvoi (mention + YAML), changement de statut qui engage la suite, demande à l'humain, synthèse.
+- Retour partiel d'une jointure d'étape (une tâche close, l'autre ouverte) : aucune action, aucun commentaire. Le Tech Lead agit au réveil unique.
 - Pas des raisons de commenter : « Reçu », « Pris en compte », reformulation du retour, annonce d'attente, confirmation d'un état déjà visible (statut, pièce jointe).
 - Le silence vaut réception : le statut de la sous-issue et `trigger_outcomes` suffisent.
 - Trace exigée par la piste d'audit (vérification d'un livrable, lien entre deux retours) : un seul commentaire sur l'issue parente, jamais en réponse sur la sous-issue.
@@ -145,7 +149,7 @@ Le verrou « un seul traitement par stack » se lit **par artefact / livrable** 
   - posée à la délégation ;
   - **effacée** au retour contrôlé.
 - **Artefacts disjoints** (compose **vs** `.tfvars`) : traitement **en parallèle** sur la même stack, typiquement via **deux sous-issues `--stage 1`**. Cycle de statut et barrière de stage : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
-- **Même artefact** : demandes **sérialisées** ; la seconde attend un point stable (livrable contrôlé, `in_review`, ou clôture).
+- **Même artefact** : demandes **sérialisées** ; la seconde attend un point stable (livrable remis et tâche close, ou clôture).
 - Aucun livrable concurrent divergent sur le même artefact.
 
 ## Contrôle sécurité systématique
@@ -161,11 +165,10 @@ Ce contrôle est **hors du périmètre automatisable** (SG-3) : aucun gate / sen
 
 Dès qu'une surface de sécurité est touchée (cas de `new-stack`), le flux est :
 
-1. **Terraform et Docker en parallèle** — deux livrables disjoints (`.tfvars` et compose) produits concurremment via **deux sous-issues `--stage 1`**. Chaque sous-issue spécialiste suit le **cycle de statut** `in_progress` (démarrage) → `in_review` (livrable produit) → `done` (livrable validé par la QA), cf. [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage). Cohérence `.tfvars` ↔ compose **réconciliée par l'Analyste QA**.
-2. **Revues QA et sécurité en parallèle** sur la même version, dès que tous les livrables sont livrés (`in_review`) : **Contrôle QA technique** (Analyste QA, [`quality-assurance.md`](../stages/production/quality-assurance.md)) **et** **délégation sécurité** (Tech Lead → Architecte de sécurité Homelab, [`security-delegation.md`](../stages/production/security-delegation.md)). Chacune rend son rapport **au Tech Lead uniquement** : aucune boucle courte directe vers le spécialiste.
-3. **Synthèse obligatoire.** Le Tech Lead **attend les deux rapports**, puis synthétise les écarts (dédoublonnés, classés, points à décision humaine isolés). Un constat critique / majeur ou un point à décision humaine : issue `blocked` et **un seul message** à l'humain. Ensuite **un seul lot de correctifs par livrable**, puis **une seule revue partielle** QA + sécurité en parallèle (éléments corrigés et effets directs, liste `points_corriges`). **QA et Architecte de sécurité ne sollicitent jamais l'humain** : le Tech Lead reçoit leurs rapports YAML et, sur un rapport bloquant, communique seul avec l'humain. La sous-issue d'un livrable reste en `in_review` jusqu'à `OK` des deux contrôles, puis passe à `done` (Docker→Docker, Terraform→Terraform), posé par le Tech Lead.
-4. **Contrôle qualité central** (Tech Lead) sur le **travail finalisé** — **démarre uniquement lorsque toutes les sous-issues spécialistes sont à `done`** (barrière de stage : Docker **et** Terraform `done`, jamais sur `in_review`) ; advisory, GO / RENVOI macro, sans rejouer QA ni sécurité.
-5. **Validation humaine granulaire** — unique gate contraignant (invariant).
+1. **Production** : Terraform ∥ Docker, deux livrables disjoints, deux sous-issues d'étape 1. Cohérence `.tfvars` ↔ compose réconciliée par l'Analyste QA. Statuts : [`stage-protocol.md` § Cycle de statut](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+2. **Revue unique** QA + sécurité sur le lot complet, une seule fois, rapports remis au Tech Lead uniquement, réveil unique, synthèse unique, un seul lot de correctifs par livrable : parcours dans [`reviewer.md`](reviewer.md) § Parcours de revue unique. **QA et Architecte de sécurité ne sollicitent jamais l'humain** : sur un rapport bloquant, le Tech Lead passe l'issue `blocked` et communique seul avec l'humain.
+3. **Contrôle qualité central** (Tech Lead) sur le **travail finalisé** : démarre après la dernière revue et la synthèse sans point ouvert ; advisory, GO / RENVOI macro, sans rejouer QA ni sécurité.
+4. **Validation humaine granulaire** : unique gate contraignant (invariant).
 
 ## Invariants non contournables
 

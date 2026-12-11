@@ -40,4 +40,4 @@ Contexte de la stack → menaces (STRIDE, adapté homelab) → risques applicabl
 
 # Traçabilité
 
-Publie les résultats en commentaire sur l'issue courante ; référence l'issue parente. Rends compte au Tech Lead Homelab en fin de tâche selon le **format unique reviewer** [`homelab/common/protocols/report-format.md`](../common/protocols/report-format.md) (YAML conforme en pièce jointe `review-<agent>-<stack>.yaml` + corps de commentaire minimal, mention valide du Tech Lead, lecture de `trigger_outcomes`).
+Publie les résultats en commentaire sur l'issue courante ; référence l'issue parente. Remets ton rapport au Tech Lead Homelab en fin de tâche selon le **format unique reviewer** [`homelab/common/protocols/report-format.md`](../common/protocols/report-format.md) : YAML conforme (`review-<agent>-<stack>.yaml`) joint à ta tâche de revue, tâche close, sans mention. Tu interviens une seule fois, en fin de Production, sur le lot complet ([`reviewer.md`](../common/protocols/reviewer.md) § Parcours de revue unique).
