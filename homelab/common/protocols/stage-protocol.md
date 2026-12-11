@@ -49,7 +49,7 @@ flowchart LR
 - La fonction `lead_agent` produit les artefacts `produces`, dans la langue de l'humain, sans secret, avec les commentaires utiles des gabarits conservés.
 - Chaque décision structurante est tracée dans le registre de décisions (`decisions/`).
 - L'agent trace son avancement sur l'issue (piste d'audit au fil de l'eau) et dépose les livrables **téléchargeables** (`multica attachment upload`).
-- **Statut de la sous-issue déléguée** : `in_review` dès le livrable produit et le compte-rendu rendu (`multica issue status <sous-issue-id> in_review`). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
+- **Statut de la sous-issue déléguée** : `done` à la remise (livrable produit et compte-rendu rendu). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 ### 4. Sensors à l'écriture
 
@@ -104,21 +104,19 @@ Ce rapport par sensor est **repris en synthèse** dans `sensors_resultats` du me
 
 ## Cycle de statut des sous-issues & barrière de stage
 
-Quand un stage délègue son travail via des **sous-issues** (stages de Production parallèles : Docker ∥ Terraform, deux sous-issues `--stage 1`), le statut de **chaque sous-issue spécialiste** suit un cycle en trois temps. L'atteinte de `done` sur **toutes** les sous-issues lève la **barrière de stage** vers l'aiguillage central.
+Un stage qui délègue via des **sous-issues** les ordonne en **étapes** (jointure d'étape : [`plateforme.md`](plateforme.md)). En Production : étape 1 = Docker ∥ Terraform ; étape 2 = revue QA ∥ sécurité ([`reviewer.md`](reviewer.md) § Parcours de revue unique).
 
-1. **`in_progress`** : début du travail, à l'ouverture de la sous-issue (délégation A2A, temps 2).
-2. **`in_review`** : livrable produit et compte-rendu rendu (temps 3). Le livrable attend sa vérification QA.
-3. **`done`** : l'Analyste QA **et** l'Architecte de sécurité Homelab ont rendu `OK` sur le livrable. Le Tech Lead passe la sous-issue correspondante à `done` (`multica issue status <sous-issue-id> done`).
-   - Correspondance un-pour-un : livrable Docker validé → sous-issue Docker `done` ; livrable Terraform validé → sous-issue Terraform `done`.
-   - Un `RENVOI` (QA ou sécurité) laisse la sous-issue en `in_review` jusqu'à `OK` des deux contrôles sur la version corrigée.
+Chaque sous-issue suit deux statuts :
 
-> `done` est ici le signal d'**acceptation technique du livrable par la QA et la revue sécurité** au sein du flux, et non la clôture humaine de l'issue parente — celle-ci reste la décision humaine portée par [`stages/validation/closure.md`](../stages/validation/closure.md).
+1. **`in_progress`** : début du travail, à l'ouverture de la sous-issue (temps 2). Le Tech Lead y remet aussi une tâche rouverte, par délégation A2A du lot de correctifs.
+2. **`done`** : remise faite (livrable produit, ou rapport de revue joint) et compte-rendu rendu (temps 3). Le titulaire clôt lui-même sa tâche.
 
-**Barrière de stage.** L'aiguillage central ([`stages/production/central-quality-control.md`](../stages/production/central-quality-control.md)) ne démarre que lorsque **toutes** les sous-issues spécialistes du stage sont à `done`.
+> `done` signifie « remise faite », jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/validation/closure.md`](../stages/validation/closure.md).
 
-- Pas de démarrage tant que Docker **et** Terraform ne sont pas `done`.
-- Une sous-issue en `in_review` (ou en attente de re-contrôle après `RENVOI`) : barrière non franchie.
-- Condition : « toutes les sous-issues `done` », jamais « au moins un livrable en `in_review` ».
+**Barrière de stage.** Une étape ne démarre que lorsque les précédentes sont closes. Le Tech Lead est réveillé une seule fois, à la clôture de la dernière tâche d'une étape. Un retour partiel ne réveille personne et ne reçoit aucun commentaire.
+
+- L'aiguillage central ([`stages/production/central-quality-control.md`](../stages/production/central-quality-control.md)) ne démarre qu'après la dernière étape de revue **et** la synthèse sans point ouvert.
+- Une tâche rouverte pour correctifs rouvre la barrière.
 
 ## Contrôle sécurité — non contournable
 

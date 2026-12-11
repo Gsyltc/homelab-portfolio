@@ -9,18 +9,11 @@ Source unique du **compte-rendu de revue** remonté par un reviewer au Tech Lead
 
 ## Geste de fin de mission (obligatoire)
 
-Règles communes (réponse dans le thread, mention valide, `trigger_outcomes`, reprise unique) : [`governance-security.md`](governance-security.md) § « Règle A2A », « Retour A2A ». Spécifique au reviewer, en toute dernière action (succès, échec ou blocage) :
+Règles communes (mention, `trigger_outcomes`, reprise unique) : [`governance-security.md`](governance-security.md) § « Règle A2A », « Retour A2A ». Spécifique au reviewer, en toute dernière action (succès, échec ou blocage) :
 
 1. Écrire le rapport conforme au schéma dans `review-<agent>-<stack>.yaml` (tokens en `kebab-case`, `<agent>` = valeur de l'enum `agent`).
-2. Le joindre au commentaire de réponse :
-
-```
-multica issue comment add <issue-id> --parent <comment-id> \
-  --attachment ./review-<agent>-<stack>.yaml \
-  --content-file ./trigger.md
-```
-
-3. Corps (`trigger.md`) : mention valide du Tech Lead + `verdict` en un mot + « rapport YAML en pièce jointe ». Le détail vit dans le YAML, jamais dans le thread.
+2. Le joindre à la **tâche de revue** (commentaire d'une ligne : `verdict` + nom du fichier, **sans mention**), puis la clore. La jointure réveille le Tech Lead une seule fois ([`reviewer.md`](reviewer.md) § Fin de revue).
+3. Revue impossible à remettre (aucun rapport exploitable) : tâche non close, même commentaire **avec** mention valide du Tech Lead. Le détail vit dans le YAML, jamais dans le thread.
 
 ### Exemple de rapport YAML
 
@@ -67,5 +60,5 @@ Le contrat complet (types, enums, obligations) est porté par [`report-format.sc
 
 Le Tech Lead lit le `verdict` (aiguillage immédiat), télécharge le YAML attaché, agrège les `points` des différents spécialistes, **passe en revue le tableau `sensors[]`** (chaque sensor déclaré doit y figurer avec son verdict ; un `indisponible` ou un `ecart` est tracé comme écart au Rapport de vérification, jamais lu comme conforme — SG-2), puis :
 
-- **Renvoi via le Tech Lead** : sur `verdict = RENVOI` d'un QA ou d'une revue sécurité, le rapport va au Tech Lead. Il attend l'autre rapport, synthétise, puis transmet **un lot de correctifs** par `id` à l'agent créateur. Il n'y a pas de boucle courte directe QA ↔ spécialiste. Mécanisme : [`quality-assurance.md` Step 5](../stages/production/quality-assurance.md) et [`reviewer.md`](reviewer.md). Le QA ne modifie jamais le livrable ; le Tech Lead est tenu informé (piste d'audit).
+- **Renvoi via le Tech Lead** : sur `verdict = RENVOI` d'un QA ou d'une revue sécurité, le rapport va au Tech Lead. Au réveil unique de la jointure, il lit les deux rapports, synthétise, puis transmet **un lot de correctifs** par `id` à l'agent créateur. Il n'y a pas de boucle courte directe QA ↔ spécialiste. Parcours : [`reviewer.md`](reviewer.md) § Parcours de revue unique. Le QA ne modifie jamais le livrable ; le Tech Lead est tenu informé (piste d'audit).
 - **Escalade humaine** : sur `arbitrage_requis = true` (ou tout choix structurant), le Tech Lead décide de l'escalade et **présente l'arbitrage à l'humain en s'appuyant sur `arbitrage_motif`**. Il peut le reformuler, mais le motif doit déjà contenir le choix, les options et le compromis (validation humaine granulaire, invariant). Les spécialistes ne s'adressent jamais directement à l'humain.

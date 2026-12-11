@@ -8,12 +8,13 @@ Source unique du **geste de fin de mission** d'un agent **producteur** (stages `
 
 ## Geste de fin de mission (obligatoire)
 
-Règles communes (réponse dans le thread, mention valide, `trigger_outcomes`, reprise unique puis `blocked` + escalade) : [`governance-security.md`](governance-security.md) § « Règle A2A », « Retour A2A ». Spécifique au producteur, en toute dernière action (livré ou bloqué) :
+Règles communes (clôture ou mention valide, réponse dans le thread, `trigger_outcomes`, reprise unique puis `blocked` + escalade) : [`governance-security.md`](governance-security.md) § « Règle A2A », « Retour A2A ». Spécifique au producteur, en toute dernière action (livré ou bloqué) :
 
 - **Joindre deux fichiers** :
   - le **livrable** ;
   - le message A2A `retour` (`retour-<agent>-<stack>.yaml`) avec `resultat` (`ok` / `ecart` / `halt`), `sensors_resultats` (un élément par sensor déclaré, verdict de `sensor.py` jamais réinterprété) et `artefacts`.
-- **Corps du commentaire** : mention valide du Tech Lead + **une** ligne de statut (`livré` / `proposé` / `appliqué` / `bloqué : <raison en une phrase>`) + nom du YAML joint.
+- **Tâche d'étape à jointure** (Docker, Terraform) : joindre le YAML à la sous-issue et la clore (`done`), sans commentaire ni mention. Mention du Tech Lead seulement sur blocage ([`governance-security.md`](governance-security.md) § « Retour A2A »).
+- **Autre tâche, corps du commentaire** : mention valide du Tech Lead + **une** ligne de statut (`livré` / `proposé` / `appliqué` / `bloqué : <raison en une phrase>`) + nom du YAML joint.
 - **Aucune** prose, relevé, liste de points, bloc technique ni rapport de sensor dans le thread de fin de mission.
 - **Mention manquante ou non enfilée** : republier uniquement la mention et le YAML `retour`. Ne jamais régénérer ni relivrer le livrable (idempotent une fois produit) : le faire est un défaut (perte de paramètres, double livraison).
 
