@@ -172,7 +172,7 @@ Dès qu'une surface de sécurité est touchée (cas de `new-stack`), le flux est
 Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaiblir :
 
 1. **Règle absolue n8n** — toute demande n8n déclenche la délégation immédiate à l'Expert n8n.
-2. **Sélection automatique du type d'authentification** (`oidc → forwardauth → local`) ; en cas de doute → humain.
+2. **Sélection automatique du type d'authentification** (RULE-GL-011) ; en cas de doute → humain.
 3. **Validation humaine granulaire** — chaque choix validé / rejeté séparément.
 4. **Aucune action à impact** (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) sans validation humaine explicite.
 5. **Aucun secret** (règle unique, ci-dessous) ; **Terraform ne déploie JAMAIS** ; **jamais `${SNI}`** en Terraform livré ; **un seul traitement par stack** (verrou lu **par artefact** : compose et `.tfvars`, livrables disjoints, peuvent être produits en parallèle ; jamais deux agents sur le même artefact).

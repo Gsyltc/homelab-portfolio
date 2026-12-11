@@ -23,7 +23,7 @@ outputs: "Type d'authentification recommandé + justification"
 
 ## Objectif
 
-Recommander le type d'authentification, pour que l'humain le valide au gate léger. La règle de décision vit dans le script Laya (contrat v5, ordre de priorité strict) ; le modèle ne choisit jamais le type.
+Recommander le type d'authentification, pour que l'humain le valide au gate léger. La règle de décision vit dans le script Laya (contrat v6, ordre de priorité strict) ; le modèle ne choisit jamais le type.
 
 ## Steps
 
@@ -35,7 +35,7 @@ Si `stack-detection` a trouvé la stack, consigner le type actuel, déduit de sa
 
 Charger la skill `laya` et garantir le service : `laya_ensure.py ensure` (démarre s'il est injoignable, jamais deux fois). Code 3 : tracer l'échec et poursuivre ; le script ci-dessous échoue alors fermé (`humain` / `review`). Le service n'est pas arrêté ici : l'arrêt suit l'acceptation du gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 4).
 
-Fournir le texte des pages de la documentation officielle (artefact `lien_documentation_officielle`, section authentification) : le script construit lui-même l'extrait (une fenêtre par terme de preuve du contrat, 6 000 caractères au plus, `$LAYA_EXCERPT_MAX` pour l'ajuster dans la limite de 10 000 ; réduit si la mémoire disponible est basse). Le serveur ne doit rien tronquer (sinon échec fermé, `erreur`). Depuis `$CORE_HOME` :
+Fournir le texte des pages de la documentation officielle (artefact `lien_documentation_officielle`, section authentification), **et** la page des éditions ou tarifs de l'outil (`pricing`, `plans`, `editions`, `license`) quand elle existe : Laya ne distingue pas l'édition, le script y cherche le signal d'offre payante près d'OIDC, SAML et LDAP. Le script construit lui-même l'extrait (une fenêtre par terme de preuve du contrat, 6 000 caractères au plus, `$LAYA_EXCERPT_MAX` pour l'ajuster dans la limite de 10 000 ; réduit si la mémoire disponible est basse). Le serveur ne doit rien tronquer (sinon échec fermé, `erreur`). Depuis `$CORE_HOME` :
 
 ```bash
 python3 "$CORE_HOME/homelab/scripts/decisions/auth-preselection/preselection_auth.py" \
@@ -49,9 +49,9 @@ Répertoire du script, du contrat (`auth-preselection.questions.json`) et des te
 
 Lire `decision` dans l'artefact :
 
-- `route: auto` et `auth_type` parmi `oidc`, `forwardauth`, `local` : `recommande` = ce type ; `alternatives` ou `deduit: true` ([`initial-proposal`](../../../sensors/sensors/initial-proposal.md)).
-- `route: auto` et `auth_type` = `saml` ou `ldap` : types non implémentés (ADR-0024). Ne pas recommander : traiter comme le cas suivant.
-- `route: review` (`humain`, dont le motif `aucune_information_authentification` : l'extrait ne parle pas d'authentification, élargir la lecture de la documentation avant de laisser l'humain trancher), `erreur` (service indisponible, réponse ou contrat invalide) ou cas précédent : `options` = au moins 2 types parmi `oidc`, `forwardauth`, `local`, listés d'après la documentation ; l'humain tranche au gate léger. Le doute ne bascule jamais vers un choix implicite.
+- `route: auto` et `auth_type` parmi `oidc`, `forwardauth`, `local` : `recommande` = ce type ; `alternatives` ou `deduit: true` ([`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Motif `defaut_forwardauth_sans_information` : l'extrait ne parle pas d'authentification, `deduit: true` et la justification le signale.
+- `exclusions` contient `oidc_edition_payante`, `saml_edition_payante` ou `ldap_edition_payante` : ce mode existe mais en édition payante, il est exclu et la règle continue ; la justification le signale. Sans page d'éditions, l'exclusion ne peut pas jouer : le signaler si le mode retenu est `oidc`.
+- `route: review` (`humain` : `saml_non_implemente`, `ldap_non_implemente`, `abstention_laya:<question>`), `erreur` (service indisponible, réponse ou contrat invalide) : `options` = au moins 2 types parmi `oidc`, `forwardauth`, `local`, listés d'après la documentation ; l'humain tranche au gate léger. Le doute ne bascule jamais vers un choix implicite.
 
 Un « non » sans appel au score vient de la garde de preuve (`reponses.<question>.preuve_trouvee` à `false`) : le terme de la question est absent de l'extrait.
 
