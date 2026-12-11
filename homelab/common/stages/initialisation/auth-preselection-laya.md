@@ -35,11 +35,11 @@ Si `stack-detection` a trouvé la stack, consigner le type actuel, déduit de sa
 
 Charger la skill `laya` et garantir le service : `laya_ensure.py ensure` (démarre s'il est injoignable, jamais deux fois). Code 3 : tracer l'échec et poursuivre ; le script ci-dessous échoue alors fermé (`humain` / `review`). Le service n'est pas arrêté ici : l'arrêt suit l'acceptation du gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 4).
 
-Reprendre l'extrait de la section authentification de la documentation officielle (artefact `lien_documentation_officielle`). Depuis `$CORE_HOME` :
+Fournir le texte des pages de la documentation officielle (artefact `lien_documentation_officielle`, section authentification) : le script construit lui-même l'extrait (une fenêtre par terme de preuve du contrat, 6 000 caractères au plus, `$LAYA_EXCERPT_MAX` pour l'ajuster dans la limite de 10 000 ; réduit si la mémoire disponible est basse). Le serveur ne doit rien tronquer (sinon échec fermé, `erreur`). Depuis `$CORE_HOME` :
 
 ```bash
 python3 "$CORE_HOME/homelab/scripts/decisions/auth-preselection/preselection_auth.py" \
-  --doc <extrait.txt> \
+  --page <page.txt> [--page <autre-page.txt>] \
   --out <fichier-temporaire.json>
 ```
 
@@ -51,9 +51,22 @@ Lire `decision` dans l'artefact :
 
 - `route: auto` et `auth_type` parmi `oidc`, `forwardauth`, `local` : `recommande` = ce type ; `alternatives` ou `deduit: true` ([`initial-proposal`](../../../sensors/sensors/initial-proposal.md)).
 - `route: auto` et `auth_type` = `saml` ou `ldap` : types non implémentés (ADR-0024). Ne pas recommander : traiter comme le cas suivant.
-- `route: review` (`humain`), `erreur` (service indisponible, réponse ou contrat invalide) ou cas précédent : `options` = au moins 2 types parmi `oidc`, `forwardauth`, `local`, listés d'après la documentation ; l'humain tranche au gate léger. Le doute ne bascule jamais vers un choix implicite.
+- `route: review` (`humain`, dont le motif `aucune_information_authentification` : l'extrait ne parle pas d'authentification, élargir la lecture de la documentation avant de laisser l'humain trancher), `erreur` (service indisponible, réponse ou contrat invalide) ou cas précédent : `options` = au moins 2 types parmi `oidc`, `forwardauth`, `local`, listés d'après la documentation ; l'humain tranche au gate léger. Le doute ne bascule jamais vers un choix implicite.
+
+Un « non » sans appel au score vient de la garde de preuve (`reponses.<question>.preuve_trouvee` à `false`) : le terme de la question est absent de l'extrait.
 
 Dans tous les cas, `justification` cite le motif Laya ; `source` est le lien vers la section de la documentation.
+
+### Step 4 — Journal du passage
+
+Consigner le passage (scores, décision, empreinte de l'extrait ; ni extrait ni secret) dans le journal privé (`$LAYA_DATA_DIR/journal.jsonl`, défaut `~/.local/share/laya/`, hors git, jamais versionné) :
+
+```bash
+python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" record \
+  --task <id-tâche> --stack <stack> --decision auth --artefact <fichier-temporaire.json>
+```
+
+Le verdict humain est consigné au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 2 bis). Une erreur d'écriture est tracée sur l'issue et n'arrête pas le stage.
 
 ## Sensors
 
@@ -63,3 +76,5 @@ Imports: none.
 ## Learn
 
 Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (patterns d'auth par famille d'applications) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)). La règle de sélection (script et contrat) est un **invariant** (non abaissable par une règle apprise — SEC-1) ; toute modification passe par un ADR et un contrôle sécurité.
+
+**Boucle de scoring Laya** : en fin de workflow, si le journal compte au moins 20 verdicts pour cette décision, lancer `python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" report`. Seuils et gardes proposés deviennent un candidat-règle **structurant** (contrat, seuil et garde changent par ADR, après confirmation humaine et contrôle sécurité) ; le rapport ne modifie rien.
