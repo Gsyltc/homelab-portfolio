@@ -51,4 +51,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : la couche `global` chargée ici est le point d'entrée de la mémoire de règles. Stage d'Initialisation → tient le journal des candidats-règles mais **saute** l'interaction liée au gate humain.
+Journal d'audit, aucune capture.

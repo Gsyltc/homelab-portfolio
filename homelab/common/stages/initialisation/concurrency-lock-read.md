@@ -51,4 +51,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : tenir le journal des candidats-règles sur l'issue. Stage d'Initialisation → **saute** l'interaction liée au gate humain.
+Journal d'audit, aucune capture.
