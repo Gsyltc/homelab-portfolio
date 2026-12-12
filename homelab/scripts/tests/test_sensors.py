@@ -1195,7 +1195,7 @@ class TestDispatcher(unittest.TestCase):
 
     def test_all_manifests_valid(self):
         manifests = sensor.load_manifests()
-        self.assertEqual(len(manifests), 15)
+        self.assertEqual(len(manifests), 16)
         for sid, m in manifests.items():
             self.assertTrue(m.valid, f"{sid} invalide : {m.missing}")
             self.assertIsNotNone(sensor.load_check(sid), f"{sid} : script absent/invalide")
