@@ -32,11 +32,11 @@ Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** a
 **Ambiguïté `n8n` vs `home-assistant` (hors stack).** Si la demande est **ambiguë** (mot « automatisation », nommage pouvant viser un flux n8n comme une automatisation Home Assistant) **et** ne concerne pas une stack Docker/Swarm ou Proxmox :
 
 - le domaine n'est **pas** tranché par mots-clés ;
-- le stage Cadrage [`domain-triage`](../stages/cadrage/domain-triage.md) le détermine par **recherche de correspondance** via les deux MCP (existence seulement, **aucune analyse**), puis aiguille :
+- le stage d'Idéation [`domain-triage`](../stages/ideation/domain-triage.md) le détermine par **recherche d'existence** via les deux MCP (**aucune analyse**), puis aiguille :
   - n8n seul → Expert n8n ;
   - Home Assistant seul → Expert Home Assistant ;
-  - les deux → remontée humaine explicite ;
-  - nulle part → création vers le spécialiste du type demandé, ou remontée humaine si vérification / modification d'un élément inexistant ;
+  - les deux → ligne du gate léger ;
+  - nulle part → création vers le spécialiste du type demandé, ou ligne du gate léger si vérification / modification d'un élément inexistant ;
 - un déclencheur n8n **explicite** conserve la règle absolue n8n ; une demande de stack conserve son routage stack.
 
 ## Axes
@@ -72,7 +72,6 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 | Idéation (1.x)                   | ✅              | ✅           | ➖               | ✅                | ✅                 | ➖                        | ⏭           | ⏭                |
 | `n8n-absolute-rule`              | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | 🔒 déclenche | ✅                |
 | `domain-triage`                  | ❌              | ❌           | ❌               | ❌                | ❌                 | ❌                        | ✅ ambigu    | ✅ ambigu         |
-| `intake-framing`                 | ✅              | ✅           | ➖               | ✅                | ✅                 | ➖                        | ⏭           | ⏭                |
 | `version-impact-analysis`        | ❌              | ❌           | ❌               | ❌                | ❌                 | ✅                        | ❌           | ❌                |
 | `required-parameters-collection` | ✅              | ✅           | ➖               | ✅                | ➖                 | ➖                        | ⏭           | ⏭                |
 | `autonomy-mode`                  | ✅              | ✅           | ➖               | ✅                | ✅                 | ❌                        | ⏭           | ⏭                |

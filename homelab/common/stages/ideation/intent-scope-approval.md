@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: light
 produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, fqdn_valide, auth_type_valide, database_service_valide, traefik_network_valide, kuma_level_valide, main_group_valide, valkey_enabled_valide]
-consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: auth_type_preselectionne, required: true}, {artifact: database_service_preselectionne, required: true}, {artifact: traefik_network_preselectionne, required: true}, {artifact: kuma_level_preselectionne, required: true}, {artifact: main_group_preselectionne, required: false}, {artifact: groupe_additionnel_propose, required: false}, {artifact: valkey_enabled_preselectionne, required: false}]
-requires_stage: [scope-detection, deployment-target-preselection, laya-preselection, network-preselection]
+consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: auth_type_preselectionne, required: true}, {artifact: database_service_preselectionne, required: true}, {artifact: traefik_network_preselectionne, required: true}, {artifact: kuma_level_preselectionne, required: true}, {artifact: main_group_preselectionne, required: false}, {artifact: groupe_additionnel_propose, required: false}, {artifact: valkey_enabled_preselectionne, required: false}, {artifact: domaine_a_arbitrer, required: false}]
+requires_stage: [intent-capture, scope-detection, domain-triage, deployment-target-preselection, laya-preselection, network-preselection]
 sensors: [initial-proposal]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Intention capturée, scope + axes proposés"

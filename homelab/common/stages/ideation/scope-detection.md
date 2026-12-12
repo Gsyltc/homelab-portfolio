@@ -12,7 +12,7 @@ review_class: none
 human_gate: none
 produces: [scope_propose, axes_proposes]
 consumes: [{artifact: intention_capturee, required: true}]
-requires_stage: [intent-capture]
+requires_stage: [intent-capture, n8n-absolute-rule, domain-triage]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Intention capturée"
@@ -33,12 +33,12 @@ Auto-détecter le scope par mots-clés (FR / EN, champ `keywords:` des fichiers 
 
 ### Step 2 — Court-circuit des branches autonomes et cas ambigu
 
-Rappel : `n8n` / `home-assistant` court-circuitent immédiatement vers leur branche autonome dès que le domaine est **explicite** (la règle absolue n8n s'applique dès qu'un déclencheur n8n **explicite** est présent — voir [`../cadrage/n8n-absolute-rule.md`](../cadrage/n8n-absolute-rule.md)).
+Rappel : `n8n` / `home-assistant` court-circuitent immédiatement vers leur branche autonome dès que le domaine est **explicite** (la règle absolue n8n s'applique dès qu'un déclencheur n8n **explicite** est présent — voir [`n8n-absolute-rule.md`](n8n-absolute-rule.md)).
 
 **Cas ambigu hors stack.** La demande est ambiguë (mot « automatisation », nommage pouvant viser un flux n8n comme une automatisation Home Assistant) **et** ne concerne pas une stack Docker/Swarm ou Proxmox.
 
 - Le domaine (`n8n` vs `home-assistant`) n'est **pas** tranché par mots-clés à l'auto-détection.
-- Il est déterminé en Cadrage par le **triage de domaine** ([`../cadrage/domain-triage.md`](../cadrage/domain-triage.md)) : recherche de correspondance MCP, existence seulement, aucune analyse.
+- Il est déterminé par le **triage de domaine** ([`domain-triage.md`](domain-triage.md)), qui précède ce stage : recherche d'existence MCP, aucune analyse. Un cas non tranché est une ligne du gate léger.
 - Ne pas forcer un scope stack sur une telle demande.
 
 ### Step 3 — Proposer les axes

@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [modification_home_assistant_proposee_ou_appliquee]
-consumes: [{artifact: intention_perimetre_approuves, required: true}, {artifact: routage_domaine_decide, required: false}]
-requires_stage: [intake-framing]
+consumes: [{artifact: domaine_detecte, required: true}, {artifact: intention_perimetre_approuves, required: true}, {artifact: routage_domaine_decide, required: false}]
+requires_stage: [stack-detection, intent-scope-approval, domain-triage]
 sensors: []
 scopes: [home-assistant]
 inputs: "Demande Home Assistant"

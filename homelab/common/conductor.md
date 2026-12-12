@@ -67,8 +67,8 @@ flowchart TD
 | Phase | N° | Nom | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- | --- |
 | **Phase 0** | Initialisation | Initialisation | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`laya-preselection`](stages/initialisation/laya-preselection.md) · [`version-impact-analysis`](stages/initialisation/version-impact-analysis.md) · [`network-preselection`](stages/initialisation/network-preselection.md) | Non (bootstrap déterministe) |
-| **Phase 1** | Idéation | Idéation | [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (intention + périmètre) ; fusionné avec les paramètres du Cadrage si les pré-sélections sont confiantes |
-| **Phase 2** | Cadrage | Inception | [`n8n-absolute-rule`](stages/cadrage/n8n-absolute-rule.md) · [`domain-triage`](stages/cadrage/domain-triage.md) · [`intake-framing`](stages/cadrage/intake-framing.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
+| **Phase 1** | Idéation | Idéation | [`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md) · [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (intention + périmètre) ; fusionné avec les paramètres du Cadrage si les pré-sélections sont confiantes |
+| **Phase 2** | Cadrage | Inception | [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
 | **Phase 3** | Production | Construction | [`autonomy-mode`](stages/production/autonomy-mode.md) · [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
 | **Phase 4** | Validation | Operation | [`deployment-prereqs-check`](stages/validation/deployment-prereqs-check.md) · [`review-and-notification`](stages/validation/review-and-notification.md) · [`human-granular-validation`](stages/validation/human-granular-validation.md) · [`file-deposit`](stages/validation/file-deposit.md) · [`version-update-application`](stages/validation/version-update-application.md) · [`kestra-deployment`](stages/validation/kestra-deployment.md) · [`closure`](stages/validation/closure.md) | Explicite |
 
@@ -78,7 +78,7 @@ flowchart TD
 
 ## Règle préalable universelle — documentation officielle
 
-Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expert n8n, voir [`stages/cadrage/n8n-absolute-rule.md`](stages/cadrage/n8n-absolute-rule.md)), la documentation officielle de la stack est recherchée et son lien consigné : [`stages/initialisation/official-documentation.md`](stages/initialisation/official-documentation.md). Elle précède l'analyse, la délégation et la génération ; elle ne les remplace pas.
+Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expert n8n, voir [`stages/ideation/n8n-absolute-rule.md`](stages/ideation/n8n-absolute-rule.md)), la documentation officielle de la stack est recherchée et son lien consigné : [`stages/initialisation/official-documentation.md`](stages/initialisation/official-documentation.md). Elle précède l'analyse, la délégation et la génération ; elle ne les remplace pas.
 
 **Limite de responsabilité** : le relevé fin de configuration est réalisé par le Spécialiste Docker en Production (voir [`stages/production/docker-compose-creation.md`](stages/production/docker-compose-creation.md)).
 
@@ -285,7 +285,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 
 **Règles absolues** :
 
-- **Règle n8n** : dès que « n8n » apparaît explicitement, délégation immédiate à l'Expert n8n (voir [`stages/cadrage/n8n-absolute-rule.md`](stages/cadrage/n8n-absolute-rule.md)). Une demande ambiguë hors stack passe d'abord par le triage de domaine ([`stages/cadrage/domain-triage.md`](stages/cadrage/domain-triage.md))
+- **Règle n8n** : dès que « n8n » apparaît explicitement, délégation immédiate à l'Expert n8n (voir [`stages/ideation/n8n-absolute-rule.md`](stages/ideation/n8n-absolute-rule.md)), avant tout autre stage d'Idéation et tout gate. Une demande ambiguë hors stack passe d'abord par le triage de domaine ([`stages/ideation/domain-triage.md`](stages/ideation/domain-triage.md))
 - **Pré-sélections Laya** : le stage `laya-preselection` est l'unique voie de pré-sélection de l'authentification, de la base de données, de la criticité Uptime Kuma, des groupes Authentik et de l'activation de Valkey ; la règle vit dans les contrats Laya, jamais dans le modèle. Doute, abstention, échec ou indisponibilité du service (mode dégradé) ou type non implémenté (SAML, LDAP) → humain.
 - **Terraform ne déploie pas** (`terraform init/apply/destroy` interdits)
 - **Aucun secret** (voir ci-dessus)

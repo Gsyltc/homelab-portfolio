@@ -11,11 +11,11 @@ reviewer: null
 review_class: none
 human_gate: granular
 produces: [parametres_requis_complets, auth_type_fige, mode_execution_choisi]
-consumes: [{artifact: cadrage_confirme, required: true}, {artifact: fqdn_valide, required: false}, {artifact: auth_type_valide, required: false}, {artifact: database_service_valide, required: false}, {artifact: traefik_network_valide, required: false}, {artifact: kuma_level_valide, required: false}, {artifact: main_group_valide, required: false}, {artifact: valkey_enabled_valide, required: false}]
-requires_stage: [intake-framing]
+consumes: [{artifact: domaine_detecte, required: true}, {artifact: scope_confirme, required: true}, {artifact: arbitrage_swarm_proxmox, required: false}, {artifact: fqdn_valide, required: false}, {artifact: auth_type_valide, required: false}, {artifact: database_service_valide, required: false}, {artifact: traefik_network_valide, required: false}, {artifact: kuma_level_valide, required: false}, {artifact: main_group_valide, required: false}, {artifact: valkey_enabled_valide, required: false}]
+requires_stage: [stack-detection, intent-scope-approval]
 sensors: [required-parameters]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
-inputs: "Cadrage confirmé + FQDN et auth validés au gate léger"
+inputs: "Domaine détecté (stack) + FQDN et auth validés au gate léger"
 outputs: "parametres.json (paramètres requis complets et valides) + ${auth_type} figé (ou arbitré par l'humain)"
 ---
 
