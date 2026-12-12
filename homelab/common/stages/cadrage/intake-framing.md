@@ -23,7 +23,7 @@ outputs: "Cadrage confirmé + domaine identifié"
 
 ## Objectif
 
-Cadrer la demande et identifier le domaine avant toute génération. La documentation officielle est déjà consignée (étape 3 de l'amorçage du [`conductor`](../../conductor.md)) : ne pas la relire.
+Cadrer la demande et identifier le domaine avant toute génération. La documentation officielle est déjà consignée (stage [`official-documentation`](../initialisation/official-documentation.md)) : ne pas la relire.
 
 ## Steps
 
