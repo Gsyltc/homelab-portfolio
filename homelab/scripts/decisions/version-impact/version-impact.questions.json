@@ -20,7 +20,7 @@
     "rupture_declaree": {
       "type": "noul",
       "instructions": "Les notes de la release ou le CHANGELOG de cette version annoncent-ils explicitement un breaking change, c'est-a-dire une rupture de compatibilite ?",
-      "preuve": "breaking[ _-]?changes?"
+      "preuve": "breaking[\\s_*-]{0,4}changes?"
     },
     "version_non_stable": {
       "type": "noul",

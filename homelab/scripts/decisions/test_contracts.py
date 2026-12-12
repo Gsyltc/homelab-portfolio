@@ -151,8 +151,9 @@ class VersionImpactTests(unittest.TestCase):
 
     def test_preuve_breaking_change_seulement(self):
         question = VERSION["questions"]["rupture_declaree"]
-        self.assertEqual(question["preuve"], "breaking[ _-]?changes?")
-        for doc in ("Breaking Changes", "breaking change", "breaking-changes", "BREAKING_CHANGE: api"):
+        self.assertEqual(question["preuve"], "breaking[\\s_*-]{0,4}changes?")
+        for doc in ("Breaking Changes", "breaking change", "breaking-changes", "BREAKING_CHANGE: api",
+                    "**Breaking** changes", "Breaking  changes", "breaking\nchange", "breaking\u00a0change"):
             with self.subTest(doc=doc):
                 self.assertTrue(rules.evidence_found(doc, question))
         for doc in ("**Breaking:** permissions", "Fix: files removed no longer fail", "Parameter deprecated", "Incompatible clients"):
@@ -188,8 +189,19 @@ class VersionImpactTests(unittest.TestCase):
                 self.assertIn(text, stage)
         for value in VERSION["regle"]["valeurs"].values():
             self.assertIn(f"`{value}`", stage)
+        self.assertIn("version-impact-acceptance", stage)
         self.assertFalse((stages / "ideation" / "version-impact-analysis.md").exists())  # un seul stage
         self.assertFalse((stages / "initialisation" / "version-update-conditions.md").exists())
+
+    def test_halt_ferme_independant_de_laya_et_invariant_non_abaissable(self):
+        """Échec fermé (Laya indisponible), acceptation humaine précise, invariant dans la mémoire de règles."""
+        stage = (REPO / "homelab" / "common" / "stages" / "initialisation" / "version-impact-analysis.md").read_text(encoding="utf-8")
+        for text in ("avant et indépendants de Laya", "jamais OK", "auteur de type **humain**", "postérieur", "les deux sources lues intégralement"):
+            with self.subTest(stage=text):
+                self.assertIn(text, stage)
+        for path in ("rules/README.md", "rules/global.md"):
+            with self.subTest(rules=path):
+                self.assertIn("abstention_laya:rupture_declaree", (REPO / "homelab" / path).read_text(encoding="utf-8"))
 
     def test_le_stage_ne_recopie_pas_les_commandes_de_la_skill(self):
         stage = (REPO / "homelab" / "common" / "stages" / "initialisation" / "version-impact-analysis.md").read_text(encoding="utf-8")

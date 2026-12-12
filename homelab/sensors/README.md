@@ -37,7 +37,8 @@ Le code retour est **0** même en écart (advisory). `--strict` renvoie 1 en cas
 - **Bloquants sur `new-stack` / `infra-terraform`** :
   - `version-livrables` : versions des livrables au gate `phase3-phase4` et avant le dépôt ; `versions.json` est généré par `homelab/scripts/versions.py` ;
   - `required-parameters` : contrôle de `parametres.json` au gate `phase2-phase3` ;
-  - `initial-proposal` : contrôle de `preselection.json` avant la proposition initiale, gate `phase0-phase1`.
+  - `initial-proposal` : contrôle de `preselection.json` avant la proposition initiale, gate `phase0-phase1` ;
+  - `version-impact-acceptance` (bloquant sur tous les scopes) : acceptation formelle dédiée de l'humain après un halt d'impact de version, gate `version-update-validation`.
 
 **Résolution** :
 
