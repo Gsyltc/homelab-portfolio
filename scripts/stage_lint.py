@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+"""Contrôle de cohérence des fiches de stage de tous les workflows du dépôt (sans agent, advisory).
+
+  stage_lint.py [--root R] [--workflow W ...] [--phase P] [--format text|json] [--strict]
+
+Lit `<workflow>/common/stages/<phase>/<stage>.md` (front-matter + corps), pour chaque workflow
+qui porte ce dossier, et applique les règles de `<workflow>/common/protocols/stage-definition.md`
+(§ Règles de cohérence). Chaque workflow est contrôlé isolément ; l'ordre des phases est lu dans
+la ligne `phase: <a|b|c>` de son `stage-definition.md`. Les règles `observer-*` ne s'appliquent
+qu'au workflow qui déclare sa phase d'observation dans `<workflow>/common/stage-lint.json`
+(`{"observer_phase": "<phase>"}`).
+
+  frontmatter            fiche illisible, slug ou phase incohérents avec le chemin
+  consumes-producteur    `consumes` sans producteur, ou obligatoire produit plus tard
+  consumes-requires      `consumes` dont aucun producteur n'est dans `requires_stage`
+  artefact-orphelin      artefact produit que personne ne consomme
+  observer-gate          phase d'observation : `human_gate` autre que `none`
+  observer-question      phase d'observation : interrogation de l'humain
+  observer-learn         phase d'observation : `## Learn` avec remontée
+  garde-fou-ordre        garde-fou ou prérequis placé après l'action qu'il protège
+  renvoi-invalide        slug, sensor, fichier ou ancre introuvable
+
+Parsing statique (aucune exécution, aucun réseau). Python >= 3.9, bibliothèque standard seule.
+Code retour : 0 (advisory, même en écart). `--strict` : 1 en cas d'écart ou de ⛔ (usage CI).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import unicodedata
+from dataclasses import dataclass, field
+from pathlib import Path
+
+REQUIRED_KEYS = ("slug", "phase", "human_gate", "produces", "consumes", "requires_stage", "sensors")
+RULES = (
+    "frontmatter", "consumes-producteur", "consumes-requires", "artefact-orphelin",
+    "observer-gate", "observer-question", "observer-learn",
+    "garde-fou-ordre", "renvoi-invalide",
+)
+
+# Heuristiques de texte (listes fermées, à enrichir par PR revue : SG-1, SG-6).
+QUESTION_RE = re.compile(
+    r"halt-and-ask|demand\w* à l['’]humain|interrog\w+|poser (?:une|la) question|question à l['’]humain",
+    re.IGNORECASE)
+REMONTEE_RE = re.compile(r"remont\w+", re.IGNORECASE)
+NEGATION_RE = re.compile(r"\b(?:aucune?|sans|jamais|ne\s+\w+\s+rien|n['’]\w+\s+rien)\b", re.IGNORECASE)
+GUARD_RE = re.compile(r"garde-?\s?fou|pr[ée]-?\s?requis|pr[ée]alable", re.IGNORECASE)
+ACTION_RE = re.compile(
+    r"^(?:[^:]*:\s*)?(?:lancer|d[ée]ployer|d[ée]placer|[ée]crire|[ée]criture|appliquer|autoriser|approuver"
+    r"|d[ée]poser|nettoyer|encha[iî]ner|supprimer|publier|pousser|cr[ée]er)\b", re.IGNORECASE)
+
+LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+
+
+@dataclass
+class Deviation:
+    rule: str
+    file: str
+    line: int
+    message: str
+    workflow: str = ""
+    phase: str = ""
+
+    def to_dict(self) -> dict:
+        return {"rule": self.rule, "workflow": self.workflow, "file": self.file, "line": self.line,
+                "message": self.message}
+
+
+@dataclass
+class Stage:
+    path: Path
+    rel: str
+    workflow: str
+    folder: str
+    meta: dict = field(default_factory=dict)
+    meta_lines: dict = field(default_factory=dict)
+    body: list = field(default_factory=list)  # [(n° de ligne, texte)]
+    errors: list = field(default_factory=list)  # [(n° de ligne, message)]
+
+    @property
+    def slug(self) -> str:
+        return str(self.meta.get("slug") or self.path.stem)
+
+    @property
+    def phase(self) -> str:
+        return self.folder
+
+    def produced(self) -> list:
+        return [a for a in _as_list(self.meta.get("produces")) if isinstance(a, str)]
+
+    def consumed(self) -> list:
+        """[(artefact, obligatoire)]."""
+        out = []
+        for item in _as_list(self.meta.get("consumes")):
+            if isinstance(item, dict) and item.get("artifact"):
+                out.append((str(item["artifact"]), item.get("required") is True))
+        return out
+
+    def requires(self) -> list:
+        return [s for s in _as_list(self.meta.get("requires_stage")) if isinstance(s, str)]
+
+
+def _as_list(v) -> list:
+    return v if isinstance(v, list) else []
+
+
+# --------------------------------------------------------------------------- #
+# Lecture du front-matter (sous-ensemble : scalaires, listes `[...]`, mappings `{...}`)
+# --------------------------------------------------------------------------- #
+
+def _split_top(s: str) -> list:
+    parts, depth, quote, cur = [], 0, None, []
+    for ch in s:
+        if quote:
+            cur.append(ch)
+            quote = None if ch == quote else quote
+        elif ch in "\"'":
+            quote = ch
+            cur.append(ch)
+        elif ch in "[{":
+            depth += 1
+            cur.append(ch)
+        elif ch in "]}":
+            depth -= 1
+            cur.append(ch)
+        elif ch == "," and depth == 0:
+            parts.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    tail = "".join(cur).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def _value(raw: str):
+    raw = raw.strip()
+    if raw.startswith("[") and raw.endswith("]"):
+        return [_value(p) for p in _split_top(raw[1:-1])]
+    if raw.startswith("{") and raw.endswith("}"):
+        out = {}
+        for part in _split_top(raw[1:-1]):
+            k, sep, v = part.partition(":")
+            if not sep:
+                raise ValueError(f"mapping invalide : {part!r}")
+            out[k.strip()] = _value(v)
+        return out
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
+        return raw[1:-1]
+    if raw in ("null", "~", ""):
+        return None
+    if raw in ("true", "false"):
+        return raw == "true"
+    return raw
+
+
+def load_stage(path: Path, root: Path, workflow: str) -> Stage:
+    st = Stage(path=path, rel=path.relative_to(root).as_posix(), workflow=workflow, folder=path.parent.name)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0].strip() != "---":
+        st.errors.append((1, "front-matter absent"))
+        return st
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    if end is None:
+        st.errors.append((1, "front-matter non fermé"))
+        return st
+    for i in range(1, end):
+        text = lines[i]
+        if not text.strip() or text.lstrip().startswith("#"):
+            continue
+        key, sep, raw = text.partition(":")
+        if not sep or text[0] in " \t":
+            st.errors.append((i + 1, f"ligne non prise en charge : {text.strip()[:60]!r}"))
+            continue
+        try:
+            st.meta[key.strip()] = _value(raw.split(" #", 1)[0] if raw.strip()[:1] not in "\"'" else raw)
+            st.meta_lines[key.strip()] = i + 1
+        except ValueError as exc:
+            st.errors.append((i + 1, f"{key.strip()} : {exc}"))
+    st.body = [(i + 1, lines[i]) for i in range(end + 1, len(lines))]
+    return st
+
+
+# --------------------------------------------------------------------------- #
+# Corps : sections, étapes, liens
+# --------------------------------------------------------------------------- #
+
+def _outside_fences(body: list):
+    inside = False
+    for n, text in body:
+        if FENCE_RE.match(text):
+            inside = not inside
+            continue
+        if not inside:
+            yield n, text
+
+
+def sections(st: Stage) -> dict:
+    """Nom de section `##` -> [(n°, texte)] (hors blocs de code)."""
+    out, cur = {}, None
+    for n, text in _outside_fences(st.body):
+        if text.startswith("## "):
+            cur = text[3:].strip()
+            out[cur] = []
+        elif cur is not None:
+            out[cur].append((n, text))
+    return out
+
+
+def headings(body: list) -> list:
+    """[(n°, titre)] des `###` d'une section."""
+    return [(n, t[4:].strip()) for n, t in body if t.startswith("### ")]
+
+
+def anchors(path: Path, cache: dict) -> set:
+    if path in cache:
+        return cache[path]
+    found, seen = set(), {}
+    inside = False
+    for text in path.read_text(encoding="utf-8").splitlines():
+        if FENCE_RE.match(text):
+            inside = not inside
+        m = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", text)
+        if inside or not m:
+            continue
+        slug = _github_slug(m.group(1))
+        n = seen.get(slug, 0)
+        seen[slug] = n + 1
+        found.add(slug if n == 0 else f"{slug}-{n}")
+    cache[path] = found
+    return found
+
+
+def _github_slug(title: str) -> str:
+    t = re.sub(r"`", "", title)
+    t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t)
+    t = unicodedata.normalize("NFC", t).lower()
+    t = re.sub(r"[^\w\- ]", "", t, flags=re.UNICODE)
+    return t.replace(" ", "-")
+
+
+# --------------------------------------------------------------------------- #
+# Règles
+# --------------------------------------------------------------------------- #
+
+def workflows_of(root: Path) -> list:
+    """Workflows du dépôt : dossiers de premier niveau portant `common/stages/`."""
+    return sorted(d.name for d in root.iterdir() if d.is_dir() and (d / "common" / "stages").is_dir())
+
+
+def declared_phases(root: Path, wf: str) -> list:
+    """Ordre des phases, lu dans la ligne `phase: <a|b|c>` du `stage-definition.md` du workflow."""
+    path = root / wf / "common" / "protocols" / "stage-definition.md"
+    if path.is_file():
+        m = re.search(r"^phase:\s*<([^>]+)>", path.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            return [p.strip() for p in m.group(1).split("|") if p.strip()]
+    return []
+
+
+def observer_phase(root: Path, wf: str) -> str | None:
+    cfg = root / wf / "common" / "stage-lint.json"
+    if not cfg.is_file():
+        return None
+    try:
+        value = json.loads(cfg.read_text(encoding="utf-8")).get("observer_phase")
+    except (ValueError, AttributeError):
+        return None
+    return value if isinstance(value, str) else None
+
+
+def sensor_ids(root: Path, wf: str) -> set:
+    """Ids des manifestes : `<wf>/sensors/sensors/*.md`, sinon `<wf>/sensors/*.md` (hors README, gates)."""
+    base = root / wf / "sensors"
+    folder = base / "sensors" if (base / "sensors").is_dir() else base
+    ids = set()
+    for p in folder.glob("*.md") if folder.is_dir() else []:
+        if p.stem.lower() in ("readme", "gates"):
+            continue
+        ids.add(p.stem)
+        head = "\n".join(p.read_text(encoding="utf-8").splitlines()[:40])
+        ids.update(re.findall(r"^id:\s*(\S+)", head, re.MULTILINE))
+        ids.update(re.findall(r"^#\s+Sensor\s+`([^`]+)`", head, re.MULTILINE))
+    return ids
+
+
+def lint(root: Path, workflows: list | None = None) -> tuple:
+    """Retourne (stages, écarts, indisponibles) pour les workflows demandés (défaut : tous)."""
+    names = workflows_of(root) if workflows is None else workflows
+    if not names:
+        return [], [], [f"aucun workflow avec `common/stages/` sous {root}"]
+    all_stages, all_devs, all_unavailable = [], [], []
+    for wf in names:
+        stages, devs, unavailable = lint_workflow(root, wf)
+        all_stages += stages
+        all_devs += devs
+        all_unavailable += unavailable
+    return all_stages, all_devs, all_unavailable
+
+
+def lint_workflow(root: Path, wf: str) -> tuple:
+    stages_dir = root / wf / "common" / "stages"
+    files = sorted(stages_dir.glob("*/*.md")) if stages_dir.is_dir() else []
+    if not files:
+        return [], [], [f"{wf} : aucune fiche de stage sous {stages_dir}"]
+    unavailable = []
+    phases = declared_phases(root, wf)
+    if not phases:
+        unavailable.append(f"{wf} : ordre des phases introuvable (ligne `phase: <a|b|c>` de stage-definition.md)")
+    observer = observer_phase(root, wf)
+
+    stages = [load_stage(p, root, wf) for p in files]
+    devs: list = []
+    by_slug = {s.slug: s for s in stages if not s.errors}
+    producers: dict = {}
+    for s in stages:
+        for art in s.produced():
+            producers.setdefault(art, []).append(s)
+    consumed_all = {a for s in stages for a, _ in s.consumed()}
+    known_sensors = sensor_ids(root, wf)
+    anchor_cache: dict = {}
+
+    def add(rule, st, line, msg):
+        devs.append(Deviation(rule, st.rel, line, msg, st.workflow, st.folder))
+
+    for st in stages:
+        for n, msg in st.errors:
+            add("frontmatter", st, n, msg)
+        if st.errors:
+            continue
+        for key in REQUIRED_KEYS:
+            if key not in st.meta:
+                add("frontmatter", st, 1, f"champ obligatoire absent : {key}")
+        if st.meta.get("slug") not in (None, st.path.stem):
+            add("frontmatter", st, st.meta_lines["slug"], f"slug « {st.meta['slug']} » différent du nom de fichier")
+        if st.meta.get("phase") not in (None, st.folder):
+            add("frontmatter", st, st.meta_lines["phase"], f"phase « {st.meta['phase']} » différente du dossier")
+        if phases and st.folder not in phases:
+            add("frontmatter", st, 1, f"dossier de phase inconnu : {st.folder}")
+
+        line_consumes = st.meta_lines.get("consumes", 1)
+        for art, required in st.consumed():
+            prods = [p for p in producers.get(art, []) if p is not st]
+            if not prods:
+                kind = "obligatoire" if required else "facultatif"
+                add("consumes-producteur", st, line_consumes, f"`{art}` ({kind}) n'a aucun producteur")
+                continue
+            if required and phases and not any(_is_before(p, st, by_slug, phases) for p in prods):
+                names = ", ".join(p.slug for p in prods)
+                add("consumes-producteur", st, line_consumes,
+                    f"`{art}` (obligatoire) est produit plus tard ({names})")
+            if not any(p.slug in st.requires() for p in prods):
+                names = ", ".join(p.slug for p in prods)
+                add("consumes-requires", st, st.meta_lines.get("requires_stage", line_consumes),
+                    f"`{art}` consommé sans `requires_stage` sur son producteur ({names})")
+        for art in st.produced():
+            if art not in consumed_all:
+                add("artefact-orphelin", st, st.meta_lines.get("produces", 1), f"`{art}` produit, jamais consommé")
+
+        for ref in st.requires():
+            if ref not in by_slug:
+                add("renvoi-invalide", st, st.meta_lines.get("requires_stage", 1), f"requires_stage : « {ref} » inconnu")
+        for sid in _as_list(st.meta.get("sensors")):
+            if isinstance(sid, str) and known_sensors and sid not in known_sensors:
+                add("renvoi-invalide", st, st.meta_lines.get("sensors", 1), f"sensor « {sid} » sans manifeste")
+
+        secs = sections(st)
+        if observer and st.folder == observer:
+            _check_observer(st, secs, add)
+        _check_guards(st, secs.get("Steps", []), add)
+        _check_links(st, anchor_cache, root, add)
+
+    return stages, devs, unavailable
+
+
+def _ancestors(st: Stage, by_slug: dict) -> set:
+    seen, todo = set(), list(st.requires())
+    while todo:
+        slug = todo.pop()
+        if slug in seen or slug not in by_slug:
+            continue
+        seen.add(slug)
+        todo.extend(by_slug[slug].requires())
+    return seen
+
+
+def _is_before(producer: Stage, consumer: Stage, by_slug: dict, phases: list) -> bool:
+    """Le producteur précède le consommateur : phase antérieure, ou même phase sans inversion.
+
+    Dans une même phase, l'ordre vient de `requires_stage` ; un producteur qui dépend (même
+    indirectement) du consommateur est une inversion. Un producteur sans lien d'ordre n'est
+    pas une inversion : `consumes-requires` le signale.
+    """
+    pi, ci = _phase_index(producer.phase, phases), _phase_index(consumer.phase, phases)
+    if pi != ci:
+        return pi < ci
+    return consumer.slug not in _ancestors(producer, by_slug)
+
+
+def _phase_index(phase: str, phases: list) -> int:
+    return phases.index(phase) if phase in phases else len(phases)
+
+
+def _check_observer(st: Stage, secs: dict, add) -> None:
+    gate = st.meta.get("human_gate")
+    if gate != "none":
+        add("observer-gate", st, st.meta_lines.get("human_gate", 1), f"human_gate « {gate} » : attendu `none`")
+    for name in ("Steps", "Sensors"):
+        for n, text in secs.get(name, []):
+            hit = QUESTION_RE.search(text)
+            if hit:
+                add("observer-question", st, n, f"interrogation de l'humain : « {hit.group(0)} »")
+    for n, text in secs.get("Learn", []):
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            if REMONTEE_RE.search(sentence) and not NEGATION_RE.search(sentence):
+                add("observer-learn", st, n, "`## Learn` avec remontée : le journal seul est permis")
+                break
+
+
+def _check_guards(st: Stage, steps: list, add) -> None:
+    action = None
+    for n, title in headings(steps):
+        short = re.split(r"\s[—–-]\s", title, maxsplit=1)[-1]
+        if GUARD_RE.search(short):
+            if action:
+                add("garde-fou-ordre", st, n, f"« {short} » placé après l'action « {action} »")
+        elif ACTION_RE.match(short):
+            action = action or short
+
+
+def _check_links(st: Stage, cache: dict, root: Path, add) -> None:
+    for n, text in _outside_fences(st.body):
+        for target in LINK_RE.findall(re.sub(r"`[^`]*`", "x", text)):
+            if re.match(r"^(?:[a-z][a-z0-9+.-]*:)", target):
+                continue
+            path_part, _, frag = target.partition("#")
+            dest = (st.path.parent / path_part).resolve() if path_part else st.path
+            if not dest.exists():
+                add("renvoi-invalide", st, n, f"fichier introuvable : {target}")
+            elif frag and dest.suffix == ".md" and frag not in anchors(dest, cache):
+                add("renvoi-invalide", st, n, f"ancre introuvable : {target}")
+
+
+# --------------------------------------------------------------------------- #
+# Sortie
+# --------------------------------------------------------------------------- #
+
+def report(stages: list, devs: list, unavailable: list, fmt: str) -> str:
+    if fmt == "json":
+        return json.dumps({
+            "stages": len(stages),
+            "verdict": "unavailable" if unavailable else ("gap" if devs else "ok"),
+            "unavailable": unavailable,
+            "deviations": [d.to_dict() for d in devs],
+        }, ensure_ascii=False, indent=2)
+    out = [f"⛔ indisponible : {m}" for m in unavailable]
+    if devs:
+        out.append(f"⚠️ écart : {len(devs)} sur {len(stages)} stage(s)")
+        for rule in RULES:
+            group = [d for d in devs if d.rule == rule]
+            if group:
+                out.append(f"\n[{rule}] {len(group)}")
+                out += [f"  {d.file}:{d.line} — {d.message}" for d in group]
+    elif not unavailable:
+        out.append(f"✅ conforme : {len(stages)} stage(s), aucun écart")
+    return "\n".join(out)
+
+
+def main(argv: list | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Contrôle de cohérence des fiches de stage des workflows")
+    ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help="racine du dépôt")
+    ap.add_argument("--workflow", action="append", metavar="W", help="workflow à contrôler (répétable ; défaut : tous)")
+    ap.add_argument("--phase", help="limite le rapport aux fiches d'une phase")
+    ap.add_argument("--format", choices=("text", "json"), default="text")
+    ap.add_argument("--strict", action="store_true", help="code 1 en cas d'écart ou de ⛔ (CI, hook)")
+    args = ap.parse_args(argv)
+
+    stages, devs, unavailable = lint(args.root.resolve(), args.workflow)
+    if args.phase:
+        stages = [s for s in stages if s.folder == args.phase]
+        devs = [d for d in devs if d.phase == args.phase]
+    print(report(stages, devs, unavailable, args.format))
+    return 1 if args.strict and (devs or unavailable) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
