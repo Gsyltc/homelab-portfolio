@@ -1,0 +1,36 @@
+name: Validate Stage Cards
+
+# Contrôle la cohérence des fiches de stage (<workflow>/common/stages/<phase>/*.md) :
+# artefacts consommés produits en amont, requires_stage, gardes, renvois (scripts/stage_lint.py).
+# Mode advisory : le job affiche les écarts sans échouer. Mode bloquant : ajouter --strict.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*/common/stages/**"
+      - "*/common/stage-lint.json"
+      - "*/common/protocols/stage-definition.md"
+      - "scripts/stage_lint.py"
+      - ".github/workflows/validate-stages.yml"
+  pull_request:
+    paths:
+      - "*/common/stages/**"
+      - "*/common/stage-lint.json"
+      - "*/common/protocols/stage-definition.md"
+      - "scripts/stage_lint.py"
+      - ".github/workflows/validate-stages.yml"
+  workflow_dispatch:
+
+jobs:
+  validate-stages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Test the linter
+        run: python3 -m unittest discover -s scripts/tests
+
+      - name: Lint stage cards
+        run: python3 scripts/stage_lint.py
