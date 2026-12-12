@@ -10,6 +10,7 @@ ce fichier en donne la lecture chronologique côté produit.
 
 ### Added
 - **Impact de version : un seul stage en Initialisation, halt sur rupture annoncée** (HOM-369, ADR-0076 `Accepted`). `version-impact-analysis` passe de l'Idéation à l'Initialisation (scope `service-version-update`, sans `requires_stage: intent-capture`) et mesure le `CHANGELOG` et la `Release` de la version cible avec la skill `laya` (contrat `version-impact` v4, preuve « breaking change »). Un signal ou un doute sur la rupture bloque l'issue et alerte l'humain ; seul l'humain débloque, par une acceptation formelle dédiée. Laya ne lève jamais un blocage. Aucun script ni commande de la skill dupliqués. Revue de l'Architecte de sécurité Homelab à obtenir avant fusion.
+- **Évaluation des décisions Laya D9 et D10** (HOM-369). Sous-commande `candidats` de `scripts/laya-evaluation/` (Valkey, impact de version). Refus de Laya pour le routage d'intention (ADR-0077), la forme du healthcheck (ADR-0075) et le type de volume NFS (ADR-0074), tous `Accepted` ou `Rejected` par Sylvain Goubaud : aucun contrat conservé.
 
 ### Changed
 - **Valkey promue en décision D9 de `laya-preselection`** (HOM-369, ADR-0073 `Accepted`). Contrat `valkey-need-preselection` v4 : `true` si la documentation cite Redis ou Valkey (section ou variables `REDIS_*`, `VALKEY_*`), sinon `false` ; doute : `options`. Section `valkey` de `preselection.json` (Docker Swarm et Proxmox), sensors `initial-proposal` et `required-parameters` mis à jour, `valkey_enabled` validé au gate léger et plus redemandé au Cadrage.
