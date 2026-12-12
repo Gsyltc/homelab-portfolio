@@ -125,7 +125,7 @@ def build_result(doc: str, contract: dict[str, Any] | None, base_url: str, erreu
         }
     except FAILURE as exc:
         result["decision"] = refuse(rule or FALLBACK_RULE, "echec_canal_laya")
-        result["erreur"] = str(exc)
+        result["erreur"] = str(exc)[:200]
     return result
 
 
@@ -143,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         contract, erreur = load_contract(args.contract), None
     except FAILURE as exc:
-        contract, erreur = None, str(exc)
+        contract, erreur = None, str(exc)[:200]
     if args.page:
         text = "\n\n".join(page.read_text(encoding="utf-8") for page in args.page)
         # Extrait ciblé sur les termes de preuve du contrat ; contrat illisible : texte brut, l'échec fermé suit.

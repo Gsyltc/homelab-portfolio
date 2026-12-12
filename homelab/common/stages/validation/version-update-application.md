@@ -13,7 +13,7 @@ human_gate: light
 produces: [version_ecrite_vault, depot_fichiers_confirme]
 consumes: [{artifact: analyse_impact_version, required: true}]
 requires_stage: [version-impact-analysis]
-sensors: [vault-secret-exists]
+sensors: [vault-secret-exists, version-impact-acceptance]
 scopes: [service-version-update]
 inputs: "Analyse d'impact de version OK (service, version visée, type de service, fichier Terraform existant)"
 outputs: "Clé VERSION écrite dans Vault (env_variables/data/<service>) + déploiement Kestra autorisé — sous une seule acceptation humaine (gate léger unique)"
@@ -40,6 +40,8 @@ acceptation autorise en une seule étape :
 2. le **déploiement Kestra** (`configure_service`) à partir du fichier Terraform **existant** du
    service (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour
    Proxmox).
+
+**Précondition** : si l'analyse a bloqué l'issue (halt), ce stage ne démarre que si l'acceptation formelle dédiée est tracée sur l'issue ([`version-impact-analysis`](../initialisation/version-impact-analysis.md) Step 4) et le sensor [`version-impact-acceptance`](../../../sensors/sensors/version-impact-acceptance.md) est ✅ (gate `version-update-validation`) ; sinon, rien n'est présenté ni écrit.
 
 C'est un gate **léger** (`human_gate: light`) et **unique** : **une seule**
 acceptation couvre les deux actions. Il reste **non supprimable** — aucune action à impact n'est

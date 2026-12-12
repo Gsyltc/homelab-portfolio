@@ -3,7 +3,7 @@
 
   laya_preselection.py --preselection P --pages M --task T --stack S --laya-dir D [--delai 180] [--sans-objet décision=raison]
 
-Une seule exécution pour D5 (`auth`), D6 (`database`), D7 (`kuma`) et D8 (`main_group`, `groupe_additionnel`) :
+Une seule exécution pour D5 (`auth`), D6 (`database`), D7 (`kuma`), D8 (`main_group`, `groupe_additionnel`) et `valkey` :
 service démarré une fois (délai d'attente `--delai`), pages lues une fois (manifeste `M`), un contrat par décision,
 journal des passages. Le moteur reste dans la skill `laya` : ses scripts sont appelés en ligne de commande depuis
 `--laya-dir` (répertoire `scripts/` de la skill). Les règles vivent dans les contrats (`decisions/<décision>/`).
@@ -11,13 +11,14 @@ journal des passages. Le moteur reste dans la skill `laya` : ses scripts sont ap
 Manifeste `M` (JSON) : `source` (lien de la documentation officielle, repli) et `pages`, liste de
 `{"fichier": texte de la page, "url": lien, "decisions": ["auth", ...]}`. Chemins relatifs au manifeste.
 
-Écrit dans `P` (qui contient déjà `cibles`) les sections `auth`, `database`, `kuma`, `main_group`, `groupe_additionnel`.
+Écrit dans `P` (qui contient déjà `cibles`) les sections `auth`, `database`, `kuma`, `main_group`, `groupe_additionnel`, `valkey`.
 Format : sensor `initial-proposal`. Cas particuliers, jamais de valeur implicite :
 - abstention, renvoi à l'humain, échec du canal ou page absente : `options`, sans `recommande` ;
 - service indisponible après le délai : mode dégradé, `options` pour toutes les décisions applicables ;
 - `auth` : sans objet uniquement pour `--sans-objet auth=infra-terraform` (toute autre raison : code 2) ;
 - `main_group` : seulement si `forwardauth` ou `oidc` est possible et la cible est Docker Swarm ;
-- `groupe_additionnel` : seulement si `oidc` est possible (propositions, jamais un choix).
+- `groupe_additionnel` : seulement si `oidc` est possible (propositions, jamais un choix) ;
+- `valkey` : Docker Swarm et Proxmox ; Redis ou Valkey cité (section, variables `REDIS_*` ou `VALKEY_*`) : `true`, sinon `false` (règle du contrat, `alternatives` : `true`) ; doute : `options`.
 
 Sortie (stdout, JSON) : trace du passage (mode, état du service, route et motif par décision, journal).
 Aucun extrait ni secret. Code 0, y compris en mode dégradé ; 2 si l'entrée est invalide (aucune section écrite).
@@ -61,8 +62,9 @@ AUTH = Decision("auth", "auth-preselection", "auth", "auth", others=False)
 DATABASE = Decision("database", "database-preselection", "database", "database", others=False)
 KUMA = Decision("kuma", "kuma-level-preselection", "kuma", "kuma", others=True)
 MAIN_GROUP = Decision("main_group", "main-group-preselection", "main_group", "groupe", others=True)
-DECISIONS = (AUTH, DATABASE, KUMA, MAIN_GROUP)
-SECTIONS = ("auth", "database", "kuma", "main_group", "groupe_additionnel")
+VALKEY = Decision("valkey", "valkey-need-preselection", "valkey", "valkey", others=True)
+DECISIONS = (AUTH, DATABASE, KUMA, MAIN_GROUP, VALKEY)
+SECTIONS = ("auth", "database", "kuma", "main_group", "groupe_additionnel", "valkey")
 AUTH_EXEMPT = "infra-terraform"  # seul scope pour lequel l'authentification est sans objet
 GROUP_AUTH = {"forwardauth", "oidc"}  # types d'authentification qui exigent un groupe Authentik
 

@@ -69,8 +69,9 @@ def artefact(key: str, value: str, motif: str, route: str = "auto", yes: dict | 
 OIDC = artefact("auth_type", "oidc", "oidc_disponible", yes={"oidc_disponible": 0.9, "auth_locale_disponible": 0.8, "auth_locale_desactivable": 0.7})
 POSTGRES = artefact("database_type", "postgres", "postgres_disponible", yes={"postgres_disponible": 0.9, "mysql_disponible": 0.7})
 KUMA = artefact("kuma_level", "WARN", "administration")
+VALKEY = artefact("valkey_enabled", "true", "valkey_requis", yes={"valkey_requis": 0.9})
 GROUP = artefact("main_group", "Gestion Gaston", "administratif_technique", groupe_additionnel=["Canada"])
-NOMINAL = {"auth-preselection": OIDC, "database-preselection": POSTGRES, "kuma-level-preselection": KUMA, "main-group-preselection": GROUP}
+NOMINAL = {"auth-preselection": OIDC, "database-preselection": POSTGRES, "kuma-level-preselection": KUMA, "main-group-preselection": GROUP, "valkey-need-preselection": VALKEY}
 SWARM = {"docker": {"image": "syncin/server"}, "proxmox": None, "variantes_testees": ["sync-in"]}
 NETWORK = {"recommande": "traefik_frontend", "deduit": True, "justification": "application commune", "source": "environnement-homelab"}
 LINK = "https://example.org/docs"
@@ -85,7 +86,7 @@ class Base(unittest.TestCase):
         self.skill.mkdir()
         for name, text in (("laya_ensure.py", STUB_ENSURE), ("laya_measure.py", STUB_MEASURE), ("laya_journal.py", STUB_JOURNAL)):
             (self.skill / name).write_text(text, encoding="utf-8")
-        for name in ("auth.txt", "editions.txt", "database.txt", "accueil.txt"):
+        for name in ("auth.txt", "editions.txt", "database.txt", "accueil.txt", "prerequis.txt"):
             (self.root / name).write_text(f"page {name}", encoding="utf-8")
         self.preselection = self.root / "preselection.json"
         self.manifest = self.root / "pages.json"
@@ -99,6 +100,7 @@ class Base(unittest.TestCase):
             {"fichier": "editions.txt", "url": LINK + "/editions", "decisions": ["auth"]},
             {"fichier": "database.txt", "url": LINK + "/database", "decisions": ["database"]},
             {"fichier": "accueil.txt", "url": LINK + "/accueil", "decisions": ["kuma", "main_group"]},
+            {"fichier": "prerequis.txt", "url": LINK + "/prerequis", "decisions": ["valkey"]},
         ]
 
     def write_preselection(self, data: dict) -> None:
@@ -142,6 +144,8 @@ class NominalTests(Base):
         self.assertEqual(data["kuma"]["alternatives"], ["FATAL", "ERROR", "INFO"])
         self.assertEqual(data["main_group"]["alternatives"], ["Développeurs", "Canada"])
         self.assertEqual(data["groupe_additionnel"]["propositions"], ["Canada"])
+        self.assertEqual(data["valkey"], {"recommande": "true", "justification": "Laya : valkey_requis", "source": LINK + "/prerequis",
+                                          "alternatives": ["false"]})
         warnings: list[str] = []
         self.assertEqual(check(data, warnings), [])
         self.assertEqual(warnings, [])
@@ -150,12 +154,13 @@ class NominalTests(Base):
         self.run_script()
         measures = {c["contract"]: c["pages"] for c in self.calls() if c["cmd"] == "measure"}
         self.assertEqual(measures, {"auth-preselection": ["auth.txt", "editions.txt"], "database-preselection": ["database.txt"],
-                                    "kuma-level-preselection": ["accueil.txt"], "main-group-preselection": ["accueil.txt"]})
+                                    "kuma-level-preselection": ["accueil.txt"], "main-group-preselection": ["accueil.txt"],
+                                    "valkey-need-preselection": ["prerequis.txt"]})
 
     def test_journal_un_passage_par_decision(self):
         _, trace, _ = self.run_script()
         recorded = [c["args"][c["args"].index("--decision") + 1] for c in self.calls() if c["cmd"] == "journal"]
-        self.assertEqual(recorded, ["auth", "database", "kuma", "groupe"])
+        self.assertEqual(recorded, ["auth", "database", "kuma", "groupe", "valkey"])
         self.assertTrue(all(item["journal"] == "ok" for item in trace["decisions"].values()))
 
     def test_journal_en_echec_n_arrete_pas_le_stage(self):
@@ -202,6 +207,23 @@ class AbstentionTests(Base):
         self.assertNotIn("recommande", auth)
         self.assertEqual(auth["options"], ["oidc", "local", "forwardauth"])
         self.assertIn("abstention_laya:oidc_disponible", auth["justification"])
+        self.assertEqual(check(self.result()), [])
+
+    def test_valkey_sans_mention_false_explicite(self):
+        self.scenario({**NOMINAL, "valkey-need-preselection": artefact("valkey_enabled", "false", "aucune_mention_valkey_redis")})
+        self.run_script()
+        valkey = self.result()["valkey"]
+        self.assertEqual((valkey["recommande"], valkey["alternatives"]), ("false", ["true"]))
+        self.assertIn("aucune_mention_valkey_redis", valkey["justification"])
+        self.assertEqual(check(self.result()), [])
+
+    def test_valkey_doute_options_true_false(self):
+        review = artefact("valkey_enabled", "humain", "abstention_laya:valkey_requis", route="review")
+        self.scenario({**NOMINAL, "valkey-need-preselection": review})
+        self.run_script()
+        valkey = self.result()["valkey"]
+        self.assertNotIn("recommande", valkey)
+        self.assertEqual(valkey["options"], ["true", "false"])
         self.assertEqual(check(self.result()), [])
 
     def test_saml_renvoye_a_l_humain_jamais_recommande(self):
@@ -255,11 +277,12 @@ class DegradedTests(Base):
         self.assertEqual((trace["mode"], trace["service"]), ("degrade", "indisponible"))
         self.assertEqual([c for c in self.calls() if c["cmd"] == "measure"], [])
         data = self.result()
-        for name in ("auth", "database", "kuma", "main_group"):
+        for name in ("auth", "database", "kuma", "main_group", "valkey"):
             self.assertNotIn("recommande", data[name])
             self.assertGreaterEqual(len(data[name]["options"]), 2)
             self.assertIn("mode_degrade", data[name]["justification"])
             self.assertEqual(trace["decisions"][name]["motif"], "mode_degrade")
+        self.assertEqual(data["valkey"]["options"], ["true", "false"])
         self.assertEqual(data["groupe_additionnel"]["propositions"], [])
         self.assertEqual(check(data), [])
 
@@ -278,6 +301,7 @@ class ApplicabilityTests(Base):
         self.assertEqual(data["main_group"], {"sans_objet": "cible non Docker Swarm"})
         self.assertEqual(data["groupe_additionnel"], {"sans_objet": "cible non Docker Swarm"})
         self.assertEqual(data["kuma"]["recommande"], "WARN")  # kuma s'applique à Docker Swarm et Proxmox
+        self.assertEqual(data["valkey"]["recommande"], "true")  # valkey s'applique à Docker Swarm et Proxmox
         self.assertNotIn("main-group-preselection", [c.get("contract") for c in self.calls()])
         self.assertEqual(check(data), [])
 
@@ -400,7 +424,7 @@ class RealEngineTests(Base):
         self.assertEqual((data["auth"]["recommande"], data["database"]["recommande"]), ("oidc", "postgres"))
         self.assertEqual(trace["decisions"]["auth"]["journal"], "ok")
         self.assertEqual(trace["decisions"]["database"]["journal"], "ok")
-        self.assertEqual(len((self.root / "prive" / "journal.jsonl").read_text().splitlines()), 4)  # une ligne par décision mesurée
+        self.assertEqual(len((self.root / "prive" / "journal.jsonl").read_text().splitlines()), 5)  # une ligne par décision mesurée
         self.assertEqual(check(data), [])
 
 
@@ -415,6 +439,7 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(lp.choices(self.contract(lp.DATABASE)), ["postgres", "mysql", "mariadb", "mongodb", "none"])
         self.assertEqual(lp.choices(self.contract(lp.KUMA)), ["FATAL", "ERROR", "WARN", "INFO"])
         self.assertEqual(lp.choices(self.contract(lp.MAIN_GROUP)), ["Gestion Gaston", "Développeurs", "Canada"])
+        self.assertEqual(lp.choices(self.contract(lp.VALKEY)), ["true", "false"])
 
     def test_correspondance_question_valeur_auth(self):
         mapping = lp.question_values(self.contract(lp.AUTH))

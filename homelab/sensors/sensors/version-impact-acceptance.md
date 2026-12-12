@@ -1,0 +1,59 @@
+---
+id: version-impact-acceptance
+kind: deterministic
+command: "python3 homelab/scripts/sensor.py fire version-impact-acceptance"
+default_severity: blocking
+description: "Vérifie que l'analyse d'impact de version est cohérente et qu'un halt n'est levé que par une acceptation formelle dédiée de l'humain."
+category: governance
+fire_on: gate
+matches: "**/.a-valider/*/*/analyse-impact-version.json"
+origine: HOM-369
+---
+
+# Sensor `version-impact-acceptance` : halt d'impact de version levé par l'humain seul
+
+Check déterministe exécuté avant la Validation du scope `service-version-update` ([`version-update-application`](../../common/stages/validation/version-update-application.md)) et au gate `version-update-validation`, sur `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/analyse-impact-version.json`. Écrit par [`version-impact-analysis`](../../common/stages/initialisation/version-impact-analysis.md) Step 4. Invariant : « Laya ne lève jamais un blocage » ([ADR-0076](../../../decisions/0076-laya-impact-de-version.md), `RULE-GL-014`).
+
+## Format du fichier
+
+```json
+{
+  "version_cible": "2.0.0",
+  "enjeux": ["rupture"],
+  "halt": true,
+  "blocage": {"commentaire": "<id du commentaire de blocage>", "date": "2026-12-12T10:00:00Z"},
+  "acceptation": {
+    "par": {"nom": "<membre>", "type": "humain"},
+    "commentaire": "<id du message de l'humain>",
+    "date": "2026-12-12T10:30:00Z",
+    "version": "2.0.0",
+    "enjeux": ["rupture"]
+  }
+}
+```
+
+## Contrat de vérification (`checks`)
+
+| Clé | Règle |
+| --- | --- |
+| `version_cible` | Requise, non vide. |
+| `enjeux` | Liste (éventuellement vide) de signaux distincts (`rupture`, `non_stable`, `migration`, `variable_env`, ou toute autre cause de halt du stage). |
+| `halt` | Booléen. `true` si et seulement si un enjeu est relevé. |
+| `blocage` | Avec `halt` : `commentaire` (message de blocage) et `date` ISO. |
+| `acceptation` | Avec `halt` : requise. `par` = `{nom, type: humain}` ; `commentaire` distinct du blocage ; `date` postérieure au blocage ; `version` = `version_cible` ; `enjeux` nomme chaque enjeu relevé. Sans `halt` : non requise. |
+
+Contrôles transverses :
+- Clé inconnue → écart.
+- Halt sans acceptation → écart (**bloquant** : le scope ne passe pas en Validation).
+- Nouvelle version cible ou nouvel enjeu → nouvelle acceptation (version ou enjeux différents → écart).
+
+## Sortie (piste d'audit)
+
+```
+Sensor version-impact-acceptance — <fichier>   (source : homelab/sensors/sensors/version-impact-acceptance.md @ <commit>)
+- verdict : ✅ analyse cohérente, halt levé par une acceptation formelle ou absent | ⚠️ <règle non respectée> | ⛔ indisponible : <motif>
+```
+
+## Garde-fou
+
+Le sensor contrôle la forme et la cohérence, pas l'identité réelle de l'auteur : le Tech Lead reporte le type d'auteur lu sur l'issue, et un type `agent` ou absent est un écart. Il ne remplace ni le gate léger ni la validation humaine (SG-3). Parsing statique uniquement (SG-4).

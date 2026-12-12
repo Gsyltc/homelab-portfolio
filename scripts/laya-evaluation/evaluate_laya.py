@@ -11,6 +11,7 @@ Sous-commandes :
     calibrate  courbe seuil / couverture / précision par question sur les étiquettes
     kuma    évalue la décision D7 (criticité Uptime Kuma), voir `kuma_eval.py`
     groupe  évalue la décision D8 (groupe Authentik principal), voir `group_eval.py`
+    candidats  évalue les décisions candidates non promues, voir `candidates_eval.py`
     run     démarre Laya si besoin (`laya_ensure.py`), évalue, écrit `resultats.json` et `rapport.md`
 
 La documentation n'est jamais copiée dans le dépôt : `corpus.json` ne contient que
@@ -35,6 +36,7 @@ from laya_private import private_output  # noqa: E402
 from data_commands import cmd_calibrate, cmd_labels  # noqa: E402
 from documentation import decision_excerpt, fingerprint, get_page, html_to_text  # noqa: E402,F401
 from layaio import call, ensure_laya, load_module, stop_laya  # noqa: E402
+from candidates_eval import CANDIDATES, cmd_candidats  # noqa: E402
 from group_eval import cmd_groupe  # noqa: E402
 from kuma_eval import cmd_kuma  # noqa: E402
 from reporting import report  # noqa: E402
@@ -205,6 +207,12 @@ def main() -> int:
     groupe.add_argument("--frais", action="store_true", help="ignore le cache des résultats")
     groupe.add_argument("--laya-url", default=os.environ.get("LAYA_BASE_URL", "http://127.0.0.1:8000"))
     groupe.add_argument("--garder", action="store_true", help="ne pas arrêter Laya démarré par ce script")
+    cand = sub.add_parser("candidats", help="évalue les décisions candidates (non promues)")
+    cand.add_argument("--decision", choices=sorted(CANDIDATES), help="une seule décision (défaut : toutes)")
+    cand.add_argument("--out", type=Path, default=private_default("candidats"), help="répertoire des résultats (privé, hors git)")
+    cand.add_argument("--frais", action="store_true", help="ignore le cache des résultats")
+    cand.add_argument("--laya-url", default=os.environ.get("LAYA_BASE_URL", "http://127.0.0.1:8000"))
+    cand.add_argument("--garder", action="store_true", help="ne pas arrêter Laya démarré par ce script")
     run = sub.add_parser("run")
     run.add_argument("--out", type=Path, default=private_default("sorties"), help="répertoire des résultats (privé, hors git)")
     run.add_argument("--repeat", type=int, default=1, help="exécutions par cas (contrôle de reproductibilité, avec --frais)")
@@ -216,7 +224,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.cmd in ("truth", "run", "kuma", "groupe") and args.work_dir is None:
         parser.error("--work-dir ou ${WORK_DIRECTORY} requis")
-    return {"truth": cmd_truth, "fetch": cmd_fetch, "labels": cmd_labels, "calibrate": cmd_calibrate, "run": cmd_run, "kuma": cmd_kuma, "groupe": cmd_groupe}[args.cmd](args)
+    return {"truth": cmd_truth, "fetch": cmd_fetch, "labels": cmd_labels, "calibrate": cmd_calibrate, "run": cmd_run, "kuma": cmd_kuma, "groupe": cmd_groupe, "candidats": cmd_candidats}[args.cmd](args)
 
 
 if __name__ == "__main__":

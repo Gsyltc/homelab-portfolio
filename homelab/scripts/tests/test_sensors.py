@@ -403,7 +403,7 @@ class TestRequiredParameters(unittest.TestCase):
     def test_kuma_level_applies_to_proxmox(self):
         params = self.valid()
         params["cible"] = "proxmox"
-        for k in ("storage", "traefik_network", "valkey_enabled"):
+        for k in ("storage", "traefik_network"):
             params.pop(k)
         params["terraform"] = {"kuma_level": "FATAL"}
         self.assertEqual(verdict(self.run_with(params)), OK)
@@ -458,9 +458,19 @@ class TestRequiredParameters(unittest.TestCase):
     def test_proxmox_skips_swarm_params(self):
         params = self.valid()
         params["cible"] = "proxmox"
+        for k in ("storage", "traefik_network"):
+            del params[k]
+        params["terraform"] = {"kuma_level": "WARN"}
+        self.assertEqual(verdict(self.run_with(params)), OK)
+
+    def test_valkey_enabled_requis_sur_proxmox_aussi(self):
+        params = self.valid()
+        params["cible"] = "proxmox"
         for k in ("storage", "traefik_network", "valkey_enabled"):
             del params[k]
         params["terraform"] = {"kuma_level": "WARN"}
+        self.assertIn("valkey_enabled : booléen requis", self.findings(self.run_with(params)))
+        params["valkey_enabled"] = True
         self.assertEqual(verdict(self.run_with(params)), OK)
 
     def test_vault_free_naming_accepted(self):
@@ -599,6 +609,83 @@ class TestRequiredParameters(unittest.TestCase):
         self.assertIn("parametres_requis_complets : ✅", out)
 
 
+class TestVersionImpactAcceptance(unittest.TestCase):
+    REL = ".a-valider/HOM-1/sync-in/analyse-impact-version.json"
+
+    def setUp(self):
+        self.p = Project()
+
+    def tearDown(self):
+        self.p.cleanup()
+
+    @staticmethod
+    def halted() -> dict:
+        return {"version_cible": "2.0.0", "enjeux": ["rupture"], "halt": True,
+                "blocage": {"commentaire": "c-1", "date": "2026-12-12T10:00:00Z"},
+                "acceptation": {"par": {"nom": "Sylvain", "type": "humain"}, "commentaire": "c-2", "date": "2026-12-12T10:30:00Z",
+                                "version": "2.0.0", "enjeux": ["rupture"]}}
+
+    def run_with(self, data) -> dict:
+        self.p.write(self.REL, json.dumps(data))
+        return fire(self.p.root, "version-impact-acceptance", [self.REL])
+
+    def findings(self, rep: dict) -> str:
+        return " ".join(f for r in rep["results"] for f in r["findings"])
+
+    def test_halt_leve_par_une_acceptation_humaine(self):
+        self.assertEqual(verdict(self.run_with(self.halted())), OK)
+
+    def test_sans_enjeu_ni_halt(self):
+        self.assertEqual(verdict(self.run_with({"version_cible": "2.0.1", "enjeux": [], "halt": False})), OK)
+
+    def test_halt_sans_acceptation_bloque(self):
+        data = self.halted()
+        del data["acceptation"]
+        rep = self.run_with(data)
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("acceptation formelle dédiée", self.findings(rep))
+
+    def test_un_agent_ne_debloque_pas(self):
+        for par in ({"nom": "Mika", "type": "agent"}, {"nom": "Sylvain"}, {"type": "humain"}, "Sylvain"):
+            with self.subTest(par=par):
+                data = self.halted()
+                data["acceptation"]["par"] = par
+                self.assertIn("acceptation.par", self.findings(self.run_with(data)))
+
+    def test_acceptation_anterieure_ou_identique_au_blocage(self):
+        data = self.halted()
+        data["acceptation"]["date"] = "2026-12-12T09:00:00Z"
+        self.assertIn("postérieure au blocage", self.findings(self.run_with(data)))
+        data["acceptation"].update(date="2026-12-12T10:30:00Z", commentaire="c-1")
+        self.assertIn("distinct du commentaire de blocage", self.findings(self.run_with(data)))
+
+    def test_nouvelle_version_ou_nouvel_enjeu_exige_une_nouvelle_acceptation(self):
+        data = self.halted()
+        data["version_cible"] = "2.1.0"
+        self.assertIn("acceptation.version", self.findings(self.run_with(data)))
+        data = self.halted()
+        data["enjeux"] = ["rupture", "migration"]
+        self.assertIn("chaque enjeu relevé doit être nommé", self.findings(self.run_with(data)))
+
+    def test_coherence_enjeux_et_halt(self):
+        self.assertIn("un enjeu relevé impose le halt", self.findings(self.run_with({"version_cible": "2", "enjeux": ["rupture"], "halt": False})))
+        self.assertIn("un halt nomme au moins un enjeu", self.findings(self.run_with({"version_cible": "2", "enjeux": [], "halt": True,
+                                                                                       "blocage": {"commentaire": "c", "date": "2026-12-12T10:00:00Z"},
+                                                                                       "acceptation": self.halted()["acceptation"]})))
+
+    def test_blocage_requis_et_cle_inconnue(self):
+        data = self.halted()
+        del data["blocage"]
+        self.assertIn("blocage", self.findings(self.run_with(data)))
+        data = self.halted()
+        data["autre"] = 1
+        self.assertIn("autre : clé inconnue", self.findings(self.run_with(data)))
+
+    def test_json_invalide_indisponible(self):
+        self.p.write(self.REL, "pas du json")
+        self.assertEqual(verdict(fire(self.p.root, "version-impact-acceptance", [self.REL])), UNAVAILABLE)
+
+
 class TestInitialProposal(unittest.TestCase):
     REL = ".a-valider/HOM-1/sync-in/preselection.json"
 
@@ -627,6 +714,8 @@ class TestInitialProposal(unittest.TestCase):
                            "justification": "application technique", "source": "https://sync-in.com/docs/"},
             "groupe_additionnel": {"propositions": ["Canada", "Développeurs"], "justification": "choix de l'humain",
                                    "source": "https://sync-in.com/docs/"},
+            "valkey": {"recommande": "true", "alternatives": ["false"], "justification": "Redis requis",
+                       "source": "https://sync-in.com/docs/"},
         }
 
     def run_with(self, p: dict, scope: str | None = None) -> dict:
@@ -648,10 +737,19 @@ class TestInitialProposal(unittest.TestCase):
         self.assertIn("auth : `recommande` OU `options`", f)
 
     def test_missing_section_is_gap(self):
-        for k in ("cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel"):
+        for k in ("cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey"):
             p = self.valid()
             del p[k]
             self.assertEqual(verdict(self.run_with(p)), GAP, k)
+
+    def test_valkey_valeurs_et_options(self):
+        p = self.valid()
+        p["valkey"]["recommande"] = "oui"
+        self.assertIn("valkey.recommande", self.findings(self.run_with(p)))
+        p["valkey"] = {"options": ["true", "false"], "justification": "doute Laya", "source": "https://x.io/"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
+        p["valkey"] = {"sans_objet": "hors périmètre"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
 
     def test_kuma_level_must_be_known(self):
         p = self.valid()
@@ -814,7 +912,7 @@ class TestDispatcher(unittest.TestCase):
 
     def test_all_manifests_valid(self):
         manifests = sensor.load_manifests()
-        self.assertEqual(len(manifests), 10)
+        self.assertEqual(len(manifests), 11)
         for sid, m in manifests.items():
             self.assertTrue(m.valid, f"{sid} invalide : {m.missing}")
             self.assertIsNotNone(sensor.load_check(sid), f"{sid} : script absent/invalide")

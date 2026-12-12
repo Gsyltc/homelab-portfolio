@@ -27,10 +27,11 @@ from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
 
 ID = "initial-proposal"
 
-SECTIONS = {"cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel"}
+SECTIONS = {"cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey"}
 AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
 DATABASES = {"postgres", "mysql", "mariadb", "mongodb", "none"}
 KUMA_LEVELS = {"FATAL", "ERROR", "WARN", "INFO"}
+VALKEY_VALUES = {"true", "false"}
 TARGETS = {"docker-swarm", "proxmox"}
 
 URL_RE = re.compile(r"^https?://\S+$")
@@ -180,6 +181,7 @@ def check(p: dict, warnings: list[str] | None = None) -> list[str]:
     else:
         _check_choice("reseau", p.get("reseau"), nets, "network-preselection", gaps, warnings)
     _check_choice("kuma", p.get("kuma"), KUMA_LEVELS, "laya-preselection", gaps, warnings)
+    _check_choice("valkey", p.get("valkey"), VALKEY_VALUES, "laya-preselection", gaps, warnings)
     groups = authentik_groups()
     if groups is None:
         gaps.append(f"main_group : liste des groupes Authentik illisible ({D8_NAME})")

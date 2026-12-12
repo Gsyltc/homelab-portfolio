@@ -96,6 +96,13 @@ boundaries:
       - repertoire_travail_defini          # variable [répertoire de travail] définie et non vide
     # l'accès Kestra n'est pas contrôlé ici : prérequis du déploiement (kestra-deployment Step 2)
 
+  - id: version-update-validation
+    frontiere: "Initialisation → Phase 4 (scope service-version-update : analyse d'impact → Validation)"
+    artefacts_requis:
+      - analyse_impact_version             # version-impact-analysis : analyse consignée
+    checks: [artefacts-presents]
+    sensors: [version-impact-acceptance]   # halt levé par une acceptation formelle dédiée de l'humain — bloquant
+
   - id: phase4-cloture
     frontiere: "Phase 4 → Clôture (Validation → Done)"
     artefacts_requis:

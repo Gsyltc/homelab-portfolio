@@ -72,14 +72,25 @@ Le rapport donne les motifs, l'accord avec chaque référence, les « oui » par
 
 Le groupe additionnel (`oauth_additionnal_mapping`) n'est pas mesuré : choix de l'humain, sans Laya.
 
+## Décisions D9 et D10
+
+`candidates_eval.py`, sous-commande `candidats [--decision valkey|version]` (relecture des seuils). Contrats : [`homelab/scripts/decisions/`](../../homelab/scripts/decisions/README.md). Même extrait et même moteur que le workflow.
+
+| Décision | Texte lu | Référence |
+| --- | --- | --- |
+| `valkey` | Pages du corpus | Compose mentionnant Valkey ou Redis (hors commentaires) ; outils listés dans `outils_de_cache` du corpus exclus |
+| `version` | 3 dernières notes de version GitHub des dépôts du corpus, plus la section du `CHANGELOG.md` de la version (lecture anonyme, cache hors dépôt) | Aucune : le rapport donne les « oui » par question et par seuil |
+
+`etiquettes-<décision>.json` (privé, `${LAYA_DATA_DIR}/evaluation/`) : `{"stack": "valeur"}`, prime sur le compose. Rapport : accord, faux positifs (`auto` différent de la référence), renvois, « oui » par seuil, abstentions, témoins. Aucun seuil de promotion automatique : l'accord humain décide.
+
 ## Modules
 
-`evaluate_laya.py` (commandes `truth`, `fetch`, `run`), `kuma_eval.py` (`kuma`), `group_eval.py` (`groupe`), `data_commands.py` (`labels`, `calibrate`), `documentation.py`, `layaio.py` (service, appel, cache), `config.py`, `ground_truth.py`, `labelling.py`, `calibration.py`, `reporting.py`. `layaio.py` charge un contrat JSON (adaptateur `RuleDecision`). Extrait et données privées : [`laya_extract.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_extract.py), [`laya_private.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_private.py).
+`evaluate_laya.py` (commandes `truth`, `fetch`, `run`), `kuma_eval.py` (`kuma`), `group_eval.py` (`groupe`), `candidates_eval.py` (`candidats`), `data_commands.py` (`labels`, `calibrate`), `documentation.py`, `layaio.py` (service, appel, cache), `config.py`, `ground_truth.py`, `labelling.py`, `calibration.py`, `reporting.py`. `layaio.py` charge un contrat JSON (adaptateur `RuleDecision`). Extrait et données privées : [`laya_extract.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_extract.py), [`laya_private.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_private.py).
 
 ## Tests
 
 ```bash
-python3 -m unittest -v scripts/laya-evaluation/test_evaluate_laya.py
+python3 -m unittest discover -s scripts/laya-evaluation -p "test_*.py"
 ```
 
 Aucun réseau, aucun serveur.

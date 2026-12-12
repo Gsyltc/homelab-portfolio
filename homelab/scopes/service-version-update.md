@@ -18,10 +18,10 @@ modification structurante d'une stack existante, `service-version-update` couvre
 « un service tourne déjà, une nouvelle version est sortie, on veut y passer ». Il porte un parcours
 en **trois temps** :
 
-1. **Analyse d'impact de version** — type de service (Docker Swarm vs Proxmox), lecture de la
+1. **Analyse d'impact de version** (Initialisation) — type de service (Docker Swarm vs Proxmox), lecture de la
    version actuelle dans Vault (clé `VERSION` ou `VERSION_<NOM_DU_SERVICE>`, lecture seule), analyse de la page Release GitHub,
-   détection des breaking changes et des enjeux de configuration. Un enjeu détecté (breaking
-   change, version non stable, migration de configuration) **bloque** le parcours : l'issue passe
+   détection des breaking changes et des enjeux de configuration (skill `laya`, contrat `version-impact`). Un enjeu détecté (breaking
+   change, version non stable, migration de configuration) **bloque** le parcours (seul l'humain débloque, par une acceptation formelle dédiée) : l'issue passe
    `blocked`, aucune suite n'est engagée sans arbitrage humain.
 
 2. **Écriture de la version dans Vault** — mise à jour de la/des seule(s) clé(s) de version (`VERSION` ou `VERSION_<NOM_DU_SERVICE>`) du montage
@@ -34,7 +34,7 @@ en **trois temps** :
 
 ```mermaid
 flowchart TD
-    IA[version-impact-analysis - IDEATION] -->|enjeu : breaking change / version non stable / migration| BL[Issue blocked - arbitrage humain]
+    IA[version-impact-analysis - INITIALISATION] -->|enjeu : breaking change / version non stable / migration| BL[Issue blocked - arbitrage humain]
     IA -->|impact securite| SP[Report de priorite - scope security-patch]
     IA -->|analyse OK| VA[version-update-application - VALIDATION]
     VA -->|gate leger unique - une seule acceptation| GATE{Humain accepte ?}
@@ -52,7 +52,7 @@ flowchart TD
 - **Stack docker compose à plusieurs services avec des versions distinctes** : **une clé
   `VERSION_<NOM_DU_SERVICE>` par service** (nom en majuscules, ex. `VERSION_PROMETHEUS`,
   `VERSION_ALERTMANAGER`), référencée dans le compose par `${VERSION_<NOM_DU_SERVICE>:-<défaut>}`.
-  Ce sont ces clés qui sont lues (Idéation) et écrites (Validation). Les anciens noms
+  Ce sont ces clés qui sont lues (Initialisation) et écrites (Validation). Les anciens noms
   spécifiques (`DOCKER_<X>_IMAGE`…) ne sont plus utilisés.
 
 - Si certains services d'une stack partagent la même version, ils partagent `VERSION` ; seuls les
