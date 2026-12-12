@@ -60,6 +60,13 @@ Kiro CLI (agent, `hooks.postToolUse`) — chemin **ancré** sur le checkout (`$C
 
 Le hook est **branché par défaut** sur les **agents producteurs de livrables** homelab (champ `hooks.postToolUse`, matcher `fs_write`) comme **filet déterministe** : **Spécialiste Docker** (compose) et **Spécialiste Terraform** (`.tf`/`.tfvars`). Il déclenche les sensors `fire_on: write` à chaque écriture, sans dépendre de la discipline manuelle. Il **ne remplace pas** le lancement explicite des sensors au temps 4 du [`stage-protocol`](../common/protocols/stage-protocol.md) ni le compte rendu `## Sensors` — il reste **advisory** (code 0, jamais bloquant).
 
+## Contrôle des fiches de stage
+
+Le contrôle de cohérence des fiches (`consumes` produits en amont, `requires_stage`, Initialisation sans gate ni question ni remontée, garde-fou avant l'action, renvois) est assuré par le linter générique `scripts/stage_lint.py`, commun à tous les workflows. Règles, options et hook : [`CONTRIBUTING.md`](../../CONTRIBUTING.md#fiches-de-stage).
+
+- Phase d'observation de ce workflow : [`../common/stage-lint.json`](../common/stage-lint.json) (`initialisation`).
+- Mode advisory ; le mode bloquant est activé à la recette de HOM-380.
+
 ## Garde-fou : advisory par défaut, bloquant conditionnel (sécurité)
 
 - La grande majorité des gates et sensors **ne bloquent jamais** : ils laissent une trace d'audit factuelle sans arrêter le flux.
