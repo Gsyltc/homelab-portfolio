@@ -80,7 +80,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 | `sensor` | `sensor`, `declenchement`, `artefact`, `verdict` (`conforme` / `ecart` / `indisponible`), `detail` | ligne de `## Sensors` |
 | `blocage` | `text`, ou `cle` + `motif` (motifs Vault du § « Points bloquants ») | puce de `## Points bloquants` |
 | `livrable` | `path` | puce de `### Livrables à relire` |
-| `decision` | `contexte`, `proposition`, `alternatives`, `impact`, `id` (re-présentation seulement) | ligne du tableau |
+| `decision` | `contexte`, `proposition`, `alternatives`, `impact`, `signature`, `stage`, `secret` (booléen, facultatif), `id` (re-présentation seulement) | ligne du tableau |
 | `suite` | `text` | ligne « Après la réponse » |
 
 - `--gate` : `proposition-initiale`, `ouverture`, `parametres`, `synthese-qa-securite`, `validation-finale`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
@@ -88,6 +88,16 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 - Une ligne ou une réponse qui contient un secret probable est refusée sans être recopiée.
 - `--part notification` produit la consigne du §5 à la place du message.
 - Réponse de l'humain : `gate.py parse --dir <répertoire de relecture>` (texte sur l'entrée standard) renvoie un JSON `statut` (`ok`, `partiel`, `clarification`), `reponses`, `en_attente`, `questions`. Code retour 3 : poser les `questions` à l'humain, sans les résoudre soi-même. Les réponses sans ambiguïté sont écrites au registre.
+
+### Capture des candidats-règles (source unique)
+
+À chaque lecture de réponse, `gate.py parse` renvoie dans `candidats` une ligne par Modify ou Redo résolu. Le Tech Lead la consigne telle quelle sur l'issue, au tour de la lecture. Qualification, remontée et écriture : [`closure`](../stages/validation/closure.md) Step 3.
+
+- **Déclaration par le stage** : chaque ligne `decision` neuve porte `signature` (identifiant stable en minuscules et tirets, ex. `stockage`) et `stage` (slug du stage qui propose). Sans l'un des deux, `render` refuse la ligne.
+- **Forme** : `[candidat-règle] <date UTC> signature=… stage=… decision=D<n> reponse=modify|redo proposee=… retenue=…`. Un Redo n'a pas de valeur retenue (`—`).
+- **Secrets** : `secret: true` pour un champ qui porte un secret (mot de passe, jeton, clé). Sa valeur n'est jamais copiée, ni la proposée ni la retenue : la ligne garde la signature. Une valeur qui ressemble à un secret est omise de même.
+- **Valeur neutralisée** : une seule ligne, sans crochet, chevron, accent grave ni lien de mention, 120 caractères au plus. La valeur retenue vient de l'humain : elle ne s'exécute pas et ne s'applique pas dans le run courant (SEC-3).
+- Un Keep ne produit rien. `--dry-run` liste les lignes sans écrire le registre.
 
 ## 3. Blocs propres à la proposition initiale (phase Idéation, gate léger ou d'ouverture)
 
