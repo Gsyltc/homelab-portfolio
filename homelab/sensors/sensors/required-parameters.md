@@ -38,6 +38,13 @@ Check déterministe exécuté **au gate `phase2-phase3`** (Cadrage → Productio
   "traefik_network": "traefik_frontend",
   "valkey_enabled": false,
   "database_service": "mariadb",
+  "terraform": {
+    "kuma_level": "WARN",
+    "main_group": "<groupe Authentik validé>",
+    "oauth_additionnal_mapping": "<groupe additionnel, facultatif>",
+    "icons": "<nom dans dashboard-icons>",
+    "publisher": ["<éditeur de l'application>"]
+  },
   "vault": {
     "secrets": [
       {"nom": "<nom attendu par l'application>", "besoin": "clé de chiffrement exigée par la doc (section …)", "categorie": "generable", "etat": "a_renseigner"},
@@ -65,6 +72,7 @@ Check déterministe exécuté **au gate `phase2-phase3`** (Cadrage → Productio
 | `traefik_network` | Requis si `cible` = `swarm`. Réseau listé dans [`network.md`](../../../plugins/homelab-assistant/skills/docker-composer/references/network.md). |
 | `valkey_enabled` | Booléen, requis si `cible` = `swarm`. |
 | `database_service` | Optionnel : `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
+| `terraform` | Requis. Clés : `kuma_level` (`FATAL`, `ERROR`, `WARN`, `INFO` ; Docker Swarm **et** Proxmox), puis, Docker Swarm seulement : `icons` (minuscules, chiffres, `.`, `_`, `-`), `main_group` (groupe de [`main-group-preselection-laya`](../../common/stages/initialisation/main-group-preselection-laya.md) ; requis si `auth_type` = `forwardauth` ou `oidc`, absent sinon), `oauth_additionnal_mapping` (facultatif, `oidc` seulement : groupe de la même liste, différent de `main_group`), `publisher` (liste d'une entrée non vide ; requis si `auth_type` = `oidc`, absent sinon). Les tableaux `kuma_*` n'en font pas partie. Collecte : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) « Détail : Terraform ». |
 | `vault` | Requis : `secrets` et `variables`, listes (éventuellement vides) d'objets `{nom, besoin, categorie?, etat}`. **Aucun champ de valeur.** Règles de champs : voir « Champs de `vault` » ci-dessous. |
 | `mode_execution` | Requis : `gated` (défaut) ou `autonome` (voir [`autonomy-mode`](../../common/stages/production/autonomy-mode.md)). |
 

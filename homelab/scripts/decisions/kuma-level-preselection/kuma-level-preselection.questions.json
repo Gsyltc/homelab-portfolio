@@ -1,0 +1,66 @@
+{
+  "id": "kuma-level-preselection",
+  "version": 2,
+  "min_confidence": 0.8,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "plus_fort_score",
+    "artefact": "kuma_level_preselectionne_laya",
+    "cle": "kuma_level",
+    "motif_aucun": "aucun_niveau_determine",
+    "marge": 0,
+    "valeurs": {
+      "dependance_multiple": "FATAL",
+      "domotique_critique": "FATAL",
+      "securite_reseau_alertes": "ERROR",
+      "automatisation": "ERROR",
+      "sauvegarde": "WARN",
+      "administration": "WARN",
+      "developpement": "INFO",
+      "application": "INFO"
+    }
+  },
+  "questions": {
+    "dependance_multiple": {
+      "type": "noul",
+      "instructions": "Ce logiciel est-il lui-meme un serveur de fichiers, une base de donnees, un reverse proxy, un courtier de messages ou un serveur d'authentification que d'autres services utilisent ?",
+      "preuve": "file server|file sharing|object storage|s3.compatible|database server|time.?series database|key.?value store|reverse proxy|socket proxy|identity provider|authentication server|sso provider|message broker|dns server|secrets? management"
+    },
+    "domotique_critique": {
+      "type": "noul",
+      "instructions": "Ce logiciel est-il un systeme domotique critique, comme un serveur domotique, un serveur d'equipements ou un serveur de messages MQ ?",
+      "preuve": "home automation|domotique|smart home|mqtt|zigbee|z-wave|zwave|message queue|home assistant|device server"
+    },
+    "securite_reseau_alertes": {
+      "type": "noul",
+      "instructions": "Ce logiciel a-t-il pour fonction principale la securite, le reseau ou l'envoi d'alertes ?",
+      "preuve": "security (tool|scanner|platform)|firewall|vpn|intrusion|vulnerab|password manager|alerting|alertmanager|uptime|status page|network (monitoring|scanner|tool)"
+    },
+    "automatisation": {
+      "type": "noul",
+      "instructions": "Ce logiciel a-t-il pour fonction principale d'automatiser des taches ou des workflows ?",
+      "preuve": "workflow automation|automation (platform|tool|server)|orchestrat|scheduler|cron|flow.?based|low.?code"
+    },
+    "sauvegarde": {
+      "type": "noul",
+      "instructions": "Ce logiciel a-t-il pour fonction principale la sauvegarde et la restauration de donnees ?",
+      "preuve": "backup|sauvegarde|restic|restore"
+    },
+    "administration": {
+      "type": "noul",
+      "instructions": "Ce logiciel a-t-il pour fonction principale l'administration ou la gestion de serveurs, de conteneurs ou de bases de donnees ?",
+      "preuve": "container management|docker management|manage (docker|containers|servers|databases)|admin(istration)? (ui|panel|console|tool)|management (ui|console|platform)|server management"
+    },
+    "developpement": {
+      "type": "noul",
+      "instructions": "Ce logiciel est-il principalement un outil pour les developpeurs, par exemple pour le code, les diagrammes, les API ou les tests ?",
+      "preuve": "developer tool|for developers|devops|source code|diagram|sdk|api (client|testing)"
+    },
+    "application": {
+      "type": "noul",
+      "instructions": "Ce logiciel est-il une application destinee a l'usage courant des utilisateurs, par exemple documents, finances, recherche, photos ou notes ?",
+      "preuve": "self.?hosted|web (app|ui|interface)|application"
+    }
+  }
+}

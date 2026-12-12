@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://homelab.local/schemas/laya-main-group.json",
+  "title": "main_group_preselectionne_laya",
+  "description": "Artefact du canal Laya.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artefact",
+    "run_id",
+    "horodatage",
+    "source",
+    "contrat",
+    "decision"
+  ],
+  "properties": {
+    "artefact": {
+      "const": "main_group_preselectionne_laya"
+    },
+    "run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "horodatage": {
+      "type": "string"
+    },
+    "base_url": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "sha256",
+        "caracteres",
+        "tronquee"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "caracteres": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tronquee": {
+          "type": "boolean"
+        }
+      }
+    },
+    "contrat": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "main_group",
+        "route",
+        "motif",
+        "groupe_additionnel"
+      ],
+      "properties": {
+        "main_group": {
+          "enum": [
+            "Gestion Gaston",
+            "Développeurs",
+            "Canada",
+            "humain"
+          ]
+        },
+        "route": {
+          "enum": [
+            "auto",
+            "review"
+          ]
+        },
+        "motif": {
+          "type": "string"
+        },
+        "groupe_additionnel": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "Gestion Gaston",
+              "Développeurs",
+              "Canada"
+            ]
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "preuve": {
+      "type": "object"
+    },
+    "erreur": {
+      "type": "string"
+    }
+  }
+}

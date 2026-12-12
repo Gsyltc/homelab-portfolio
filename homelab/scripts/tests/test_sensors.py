@@ -317,6 +317,7 @@ class TestRequiredParameters(unittest.TestCase):
             "traefik_network": "traefik_frontend",
             "valkey_enabled": False,
             "database_service": "mariadb",
+            "terraform": {"kuma_level": "WARN", "main_group": "Canada", "icons": "nextcloud", "publisher": ["Sync-in"]},
             "vault": {"secrets": [{"nom": "auth.encryptionKey", "besoin": "clé de chiffrement exigée par la doc", "categorie": "generable", "etat": "a_renseigner"},
                                   {"nom": "OIDC_CLIENT_SECRET", "besoin": "client secret OIDC", "categorie": "humain", "etat": "a_renseigner"}],
                       "variables": [{"nom": "publicUrl", "besoin": "URL publique exigée par la doc", "categorie": "variable", "etat": "renseigne"},
@@ -333,6 +334,83 @@ class TestRequiredParameters(unittest.TestCase):
 
     def test_valid(self):
         self.assertEqual(verdict(self.run_with(self.valid())), OK)
+
+    def test_terraform_required_on_swarm(self):
+        params = self.valid()
+        del params["terraform"]
+        rep = self.run_with(params)
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("terraform : requis", self.findings(rep))
+
+    def test_terraform_values_checked(self):
+        params = self.valid()
+        params["terraform"].update({"kuma_level": "warn", "icons": "Bad Icon", "main_group": " ", "publisher": []})
+        rep = self.run_with(params)
+        self.assertEqual(verdict(rep), GAP)
+        found = self.findings(rep)
+        for key in ("kuma_level", "icons", "main_group", "publisher"):
+            self.assertIn(f"terraform.{key}", found)
+
+    def test_terraform_unknown_key_is_gap(self):
+        params = self.valid()
+        params["terraform"]["kuma_delai"] = "2m"
+        self.assertIn("terraform.kuma_delai : clé inconnue", self.findings(self.run_with(params)))
+
+    def test_terraform_forwardauth_needs_group_not_publisher(self):
+        params = self.valid()
+        params["auth_type"] = "forwardauth"
+        del params["oidc"]
+        self.assertIn("terraform.publisher : sans objet", self.findings(self.run_with(params)))
+        del params["terraform"]["publisher"]
+        self.assertEqual(verdict(self.run_with(params)), OK)
+        del params["terraform"]["main_group"]
+        self.assertIn("terraform.main_group : requis", self.findings(self.run_with(params)))
+
+    def test_terraform_without_authentik_has_no_group_nor_publisher(self):
+        params = self.valid()
+        params["auth_type"] = "none"
+        del params["oidc"]
+        self.assertEqual(sorted(k for k in ("main_group", "publisher") if k in params["terraform"]), ["main_group", "publisher"])
+        found = self.findings(self.run_with(params))
+        self.assertIn("terraform.main_group : sans objet", found)
+        self.assertIn("terraform.publisher : sans objet", found)
+        for k in ("main_group", "publisher"):
+            del params["terraform"][k]
+        self.assertEqual(verdict(self.run_with(params)), OK)
+
+    def test_main_group_must_be_a_known_authentik_group(self):
+        params = self.valid()
+        params["terraform"]["main_group"] = "Inconnu"
+        self.assertIn("terraform.main_group : groupe inconnu", self.findings(self.run_with(params)))
+
+    def test_additional_group_optional_known_and_distinct(self):
+        params = self.valid()
+        params["terraform"]["oauth_additionnal_mapping"] = "Gestion Gaston"
+        self.assertEqual(verdict(self.run_with(params)), OK)
+        params["terraform"]["oauth_additionnal_mapping"] = "Canada"
+        self.assertIn("doit différer de main_group", self.findings(self.run_with(params)))
+        params["terraform"]["oauth_additionnal_mapping"] = "Inconnu"
+        self.assertIn("oauth_additionnal_mapping : groupe inconnu", self.findings(self.run_with(params)))
+
+    def test_additional_group_only_with_oidc(self):
+        params = self.valid()
+        params["auth_type"] = "forwardauth"
+        del params["oidc"]
+        del params["terraform"]["publisher"]
+        params["terraform"]["oauth_additionnal_mapping"] = "Gestion Gaston"
+        self.assertIn("oauth_additionnal_mapping : sans objet", self.findings(self.run_with(params)))
+
+    def test_kuma_level_applies_to_proxmox(self):
+        params = self.valid()
+        params["cible"] = "proxmox"
+        for k in ("storage", "traefik_network", "valkey_enabled"):
+            params.pop(k)
+        params["terraform"] = {"kuma_level": "FATAL"}
+        self.assertEqual(verdict(self.run_with(params)), OK)
+        del params["terraform"]
+        self.assertIn("terraform : requis", self.findings(self.run_with(params)))
+        params["terraform"] = {"kuma_level": "FATAL", "icons": "proxmox"}
+        self.assertIn("terraform.icons : clé inconnue", self.findings(self.run_with(params)))
 
     def test_missing_fqdn_is_gap(self):
         params = self.valid()
@@ -382,6 +460,7 @@ class TestRequiredParameters(unittest.TestCase):
         params["cible"] = "proxmox"
         for k in ("storage", "traefik_network", "valkey_enabled"):
             del params[k]
+        params["terraform"] = {"kuma_level": "WARN"}
         self.assertEqual(verdict(self.run_with(params)), OK)
 
     def test_vault_free_naming_accepted(self):
@@ -542,6 +621,12 @@ class TestInitialProposal(unittest.TestCase):
                          "source": "https://sync-in.com/docs/db"},
             "reseau": {"recommande": "traefik_frontend", "deduit": True, "justification": "application commune",
                        "source": "network.md"},
+            "kuma": {"recommande": "WARN", "alternatives": ["ERROR"], "justification": "service d'administration",
+                     "source": "https://sync-in.com/docs/"},
+            "main_group": {"recommande": "Gestion Gaston", "alternatives": ["Développeurs"],
+                           "justification": "application technique", "source": "https://sync-in.com/docs/"},
+            "groupe_additionnel": {"propositions": ["Canada", "Développeurs"], "justification": "choix de l'humain",
+                                   "source": "https://sync-in.com/docs/"},
         }
 
     def run_with(self, p: dict, scope: str | None = None) -> dict:
@@ -563,10 +648,54 @@ class TestInitialProposal(unittest.TestCase):
         self.assertIn("auth : `recommande` OU `options`", f)
 
     def test_missing_section_is_gap(self):
-        for k in ("cibles", "auth", "database", "reseau"):
+        for k in ("cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel"):
             p = self.valid()
             del p[k]
             self.assertEqual(verdict(self.run_with(p)), GAP, k)
+
+    def test_kuma_level_must_be_known(self):
+        p = self.valid()
+        p["kuma"]["recommande"] = "CRITICAL"
+        self.assertIn("kuma.recommande", self.findings(self.run_with(p)))
+
+    def test_kuma_options_and_not_applicable(self):
+        p = self.valid()
+        p["kuma"] = {"options": ["FATAL", "ERROR", "WARN", "INFO"], "justification": "doute Laya", "source": "https://x.io/"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
+        p["kuma"] = {"sans_objet": "cible Proxmox"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
+
+    def test_main_group_must_be_a_known_authentik_group(self):
+        p = self.valid()
+        p["main_group"]["recommande"] = "Inconnu"
+        self.assertIn("main_group.recommande", self.findings(self.run_with(p)))
+
+    def test_additional_group_excludes_the_main_group(self):
+        p = self.valid()
+        p["groupe_additionnel"]["propositions"] = ["Gestion Gaston", "Canada"]
+        self.assertIn("groupe_additionnel.propositions : ne doit pas contenir", self.findings(self.run_with(p)))
+
+    def test_additional_group_proposals_may_be_empty_but_must_be_known(self):
+        p = self.valid()
+        p["groupe_additionnel"]["propositions"] = []
+        self.assertEqual(verdict(self.run_with(p)), OK)
+        p["groupe_additionnel"]["propositions"] = ["Inconnu"]
+        self.assertIn("groupe_additionnel.propositions : liste", self.findings(self.run_with(p)))
+        p["groupe_additionnel"]["propositions"] = ["Canada", "Canada"]
+        self.assertEqual(verdict(self.run_with(p)), GAP)
+
+    def test_additional_group_needs_justification_and_source(self):
+        p = self.valid()
+        del p["groupe_additionnel"]["justification"], p["groupe_additionnel"]["source"]
+        found = self.findings(self.run_with(p))
+        self.assertIn("groupe_additionnel.justification", found)
+        self.assertIn("groupe_additionnel.source", found)
+
+    def test_groups_not_applicable(self):
+        p = self.valid()
+        p["main_group"] = {"sans_objet": "auth_type none"}
+        p["groupe_additionnel"] = {"sans_objet": "oidc absent"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
 
     def test_no_proxmox_requires_variants(self):
         p = self.valid()

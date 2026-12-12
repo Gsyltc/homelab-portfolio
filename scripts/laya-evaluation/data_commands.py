@@ -19,7 +19,7 @@ LABEL_FILES = {"auth": "etiquettes-auth.json", "database": "etiquettes-database.
 
 
 def load_decision(decision: str) -> tuple[dict[str, Any], dict[str, Any], Any]:
-    module = load_module(DECISIONS[decision]["script"])
+    module = load_module(DECISIONS[decision]["source"])
     return {decision: module}, {decision: module.load_contract(module.CONTRACT)}, module
 
 

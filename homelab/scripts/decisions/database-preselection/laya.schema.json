@@ -31,7 +31,7 @@
     "decision": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["auth_type", "route", "motif"],
+      "required": ["database_type", "route", "motif"],
       "properties": {
         "database_type": {"enum": ["postgres", "mysql", "mariadb", "mongodb", "none", "humain"]},
         "route": {"enum": ["auto", "review"]},

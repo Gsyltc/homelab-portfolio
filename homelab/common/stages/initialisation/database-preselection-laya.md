@@ -23,7 +23,7 @@ outputs: "Base de données recommandée + justification"
 
 ## Objectif
 
-Recommander le service de base de données, pour que l'humain le valide au gate léger. La règle (`postgres` mutualisé du Homelab jamais recréé, sinon moteur exigé, sinon `none`) vit dans le script Laya.
+Recommander le service de base de données, pour que l'humain le valide au gate léger. La règle (`postgres` mutualisé du Homelab jamais recréé, sinon moteur exigé, sinon `none`) vit dans le contrat Laya (bloc `regle`).
 
 ## Steps
 
@@ -33,17 +33,9 @@ Si `stack-detection` a trouvé la stack, consigner la base actuelle, lue dans sa
 
 ### Step 2 — Nouvelle stack : exécution Laya
 
-Charger la skill `laya` et garantir le service : `laya_ensure.py ensure` (démarre s'il est injoignable, jamais deux fois). Code 3 : tracer l'échec et poursuivre ; le script ci-dessous échoue alors fermé (`humain` / `review`). Le service n'est pas arrêté ici : l'arrêt suit l'acceptation du gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 4).
+Charger la skill `laya`, puis lancer la mesure avec le contrat `$CORE_HOME/homelab/scripts/decisions/database-preselection/database-preselection.questions.json` et le texte des pages de la documentation officielle (artefact `lien_documentation_officielle`, section base de données / stockage). Résultat : un artefact JSON, dans un fichier temporaire.
 
-Fournir le texte des pages de la documentation officielle (artefact `lien_documentation_officielle`, section base de données / stockage) : le script construit lui-même l'extrait (une fenêtre par terme de preuve du contrat, 6 000 caractères au plus, `$LAYA_EXCERPT_MAX` pour l'ajuster dans la limite de 10 000 ; réduit si la mémoire disponible est basse). Le serveur ne doit rien tronquer (sinon échec fermé, `erreur`). Depuis `$CORE_HOME` :
-
-```bash
-python3 "$CORE_HOME/homelab/scripts/decisions/database-preselection/preselection_database.py" \
-  --page <page.txt> [--page <autre-page.txt>] \
-  --out <fichier-temporaire.json>
-```
-
-Répertoire du script, du contrat (`database-preselection.questions.json`) et des tests : [`homelab/scripts/decisions/database-preselection/`](../../../../homelab/scripts/decisions/database-preselection/). `laya-serve` écoute en loopback (`LAYA_BASE_URL`, défaut `http://127.0.0.1:8000`). Si le serveur exige une clé, elle vient de `LAYA_API_KEY_FILE` ou `LAYA_API_KEY` : jamais de valeur dans la commande, le commentaire ou l'artefact.
+Service indisponible (code 3) : tracer l'échec et poursuivre ; la mesure échoue alors fermé (`humain` / `review`, `erreur`). Le service n'est pas arrêté ici : l'arrêt suit l'acceptation du gate léger.
 
 ### Step 3 — Consignation
 
@@ -58,12 +50,7 @@ Dans tous les cas, `justification` cite le motif Laya ; `source` est le lien ver
 
 ### Step 4 — Journal du passage
 
-Consigner le passage (scores, décision, empreinte de l'extrait ; ni extrait ni secret) dans le journal privé (`$LAYA_DATA_DIR/journal.jsonl`, défaut `~/.local/share/laya/`, hors git, jamais versionné) :
-
-```bash
-python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" record \
-  --task <id-tâche> --stack <stack> --decision database --artefact <fichier-temporaire.json>
-```
+Skill `laya`, journal : consigner le passage (décision `database`, contrat du Step 2, artefact du Step 2, tâche, stack). Aucun extrait ni secret n'est écrit ; le journal est privé, hors git.
 
 Le verdict humain est consigné au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 2 bis). Une erreur d'écriture est tracée sur l'issue et n'arrête pas le stage.
 
@@ -76,4 +63,4 @@ Imports: none.
 
 Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (moteurs de base par famille d'applications) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)).
 
-**Boucle de scoring Laya** : en fin de workflow, si le journal compte au moins 20 verdicts pour cette décision, lancer `python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" report`. Seuils et gardes proposés deviennent un candidat-règle **structurant** (contrat, seuil et garde changent par ADR, après confirmation humaine et contrôle sécurité) ; le rapport ne modifie rien.
+**Boucle de scoring Laya** : en fin de workflow, si le journal compte au moins 20 verdicts pour cette décision, produire le rapport de la skill `laya`. Seuils et gardes proposés deviennent un candidat-règle **structurant** (contrat, seuil et garde changent par ADR, après confirmation humaine et contrôle sécurité) ; le rapport ne modifie rien.

@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: granular
 produces: [parametres_requis_complets, auth_type_fige, mode_execution_choisi]
-consumes: [{artifact: cadrage_confirme, required: true}, {artifact: fqdn_valide, required: false}, {artifact: auth_type_valide, required: false}, {artifact: database_service_valide, required: false}, {artifact: traefik_network_valide, required: false}]
+consumes: [{artifact: cadrage_confirme, required: true}, {artifact: fqdn_valide, required: false}, {artifact: auth_type_valide, required: false}, {artifact: database_service_valide, required: false}, {artifact: traefik_network_valide, required: false}, {artifact: kuma_level_valide, required: false}, {artifact: main_group_valide, required: false}]
 requires_stage: [intake-framing]
 sensors: [required-parameters]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
@@ -31,19 +31,30 @@ Réunir tous les paramètres requis avant de générer quoi que ce soit.
 
 Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génère rien tant qu'un paramètre requis est manquant** :
 
-| Paramètre | Requis | Valeurs |
-| --- | --- | --- |
-| Nom de la stack `${stack_name}` | Oui | Texte alphanumérique |
-| Type d'authentification `${auth_type}` | Optionnel | `none`, `local`, `forwardauth`, `oidc` — validé au gate léger, repris sans redemander. |
-| FQDN d'exposition `${fqdn}` | Déductible | Nom de domaine complet. Voir « Détail : FQDN » ci-dessous. |
-| Paramètres OIDC `${oidc_params}` | Déductible (si `${auth_type}` = `oidc`) | IdP, nom du client, redirect URI, scopes — voir Step 3. Sans objet pour les autres types. |
-| Stockage `${storage}` | Déductible | NFS du Homelab : serveur `truenas`, chemin `/mnt/datas/${ENVIRONMENT}/<services\|databases>/<stack_name>`. **Source unique** : [`template.yml`](../../../../plugins/homelab-assistant/skills/docker-composer/references/template.yml) (section `VOLUMES`) de la skill `docker-composer`. Ne jamais demander le serveur ni le chemin. |
-| Secrets et variables Vault `${vault}` | Déductible | **Noms, catégorie et état uniquement, jamais de valeur.** Voir « Détail : Vault » ci-dessous. |
-| Réseau Traefik `${traefik_network}` | Déductible | **Source unique** : liste et réseau par défaut définis dans la skill `docker-composer` ([`references/network.md`](../../../../plugins/homelab-assistant/skills/docker-composer/references/network.md)). Validé au gate léger ([`network-preselection`](../initialisation/network-preselection.md)), repris sans redemander. |
-| Activer Valkey `${valkey_enabled}` | Déductible | `true`, `false` — le Homelab possède **déjà** un Valkey/Redis mutualisé : ne pas recréer ce service, s'y connecter (règle portée par la skill `docker-composer`). |
-| Service base de données `${database_service}` | Optionnel | `postgres`, `mysql`, `mariadb`, `mongodb`, `none` — validé au gate léger ([`database-preselection-laya`](../initialisation/database-preselection-laya.md)), repris sans redemander. |
+**Origine** :
 
-**Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les valeurs par défaut déduites restantes (`${storage}`, `${valkey_enabled}`, `${vault}` et, si `oidc`, `${oidc_params}`) ainsi que le **mode d'exécution** de la Production (options et défaut : [`autonomy-mode`](../production/autonomy-mode.md)), et attend la confirmation ou correction de l'humain.
+- **Gate léger** : valeur pré-sélectionnée à l'Initialisation, validée au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md)), reprise sans redemander.
+- **Laya** : la règle vit dans le contrat Laya, jamais dans le modèle. Doute ou échec du service : l'humain tranche au gate léger, jamais de choix implicite.
+- **Cadrage** : proposée ici, avec sa valeur par défaut et sa source.
+
+| Paramètre | Requis | Origine | Valeurs et règle |
+| --- | --- | --- | --- |
+| Nom de la stack `${stack_name}` | Oui | Demande | Texte alphanumérique. |
+| Type d'authentification `${auth_type}` | Optionnel | Gate léger (Laya) | `none`, `local`, `forwardauth`, `oidc`. Voir Step 2. |
+| FQDN d'exposition `${fqdn}` | Déductible | Gate léger | Nom de domaine complet. Voir « Détail : FQDN ». |
+| Service base de données `${database_service}` | Optionnel | Gate léger (Laya) | `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
+| Réseau Traefik `${traefik_network}` | Déductible | Gate léger | **Source unique** : liste et réseau par défaut de la skill `docker-composer` ([`network.md`](../../../../plugins/homelab-assistant/skills/docker-composer/references/network.md)). |
+| Criticité Uptime Kuma `kuma_level` | Swarm, Proxmox | Gate léger (Laya) | `FATAL`, `ERROR`, `WARN`, `INFO`. |
+| Groupe Authentik principal `main_group` | `forwardauth`, `oidc` | Gate léger (Laya) | Un groupe défini par le stage. |
+| Groupe additionnel `oauth_additionnal_mapping` | `oidc`, facultatif | Gate léger (Laya, mode choix) | Un groupe proposé par Laya parmi les groupes du stage autres que `main_group`, ou aucun. Sans choix : clé absente de `parametres.json`. |
+| Paramètres OIDC `${oidc_params}` | Déductible (`oidc`) | Cadrage | IdP, nom du client, redirect URI, scopes. Voir Step 3. |
+| Stockage `${storage}` | Déductible | Cadrage | NFS du Homelab : serveur `truenas`, chemin `/mnt/datas/${ENVIRONMENT}/<services\|databases>/<stack_name>`. **Source unique** : [`template.yml`](../../../../plugins/homelab-assistant/skills/docker-composer/references/template.yml) (section `VOLUMES`). Ne jamais demander le serveur ni le chemin. |
+| Activer Valkey `${valkey_enabled}` | Déductible | Cadrage | `true`, `false`. Le Homelab possède **déjà** un Valkey/Redis mutualisé : ne pas le recréer, s'y connecter (règle de la skill `docker-composer`). |
+| Secrets et variables Vault `${vault}` | Déductible | Cadrage | **Noms, catégorie et état uniquement, jamais de valeur.** Voir « Détail : Vault ». |
+| Icône `icons` | Swarm | Cadrage | Nom de la stack par défaut. Voir « Détail : Terraform ». |
+| Éditeur `publisher` | `oidc` | Cadrage | Documentation officielle de l'application. Voir « Détail : Terraform ». |
+
+**Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les paramètres d'origine **Cadrage** (`${oidc_params}` si `oidc`, `${storage}`, `${valkey_enabled}`, `${vault}`, `icons`, `publisher`) ainsi que le **mode d'exécution** de la Production (options et défaut : [`autonomy-mode`](../production/autonomy-mode.md)), et attend la confirmation ou correction de l'humain.
 
 **Gate d'ouverture fusionné** : si ces valeurs ont été validées avec la proposition initiale ([`intent-scope-approval`](../ideation/intent-scope-approval.md), « Gate d'ouverture fusionné »), les reprendre sans redemander et passer au Step 4. Aucun message de confirmation du Cadrage.
 
@@ -52,9 +63,19 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 - **Défaut** : `<stack_name>.<domaine du homelab>`.
   - Domaine : source unique [`domaine-homelab.md`](../../../../plugins/homelab-assistant/skills/configuration-applications/references/domaine-homelab.md).
   - Préfixe déduit des FQDN des stacks existantes si une convention diffère.
-- Valeur complète déjà présentée et validée au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md)) : la reprendre sans redemander.
 - Si l'humain n'a modifié que le sous-domaine : recomposer `<sous-domaine>.<domaine du homelab>`.
 - Écrit **en clair** dans le Terraform, jamais `${SNI}`.
+
+### Détail : Terraform
+
+Variables de `config.tfvars` (format : skill `configuration-applications`). Les demander ici évite un gate en Production. Les tableaux `kuma_*` découlent de `kuma_level` : ne pas les demander.
+
+Une décision par paramètre d'origine **Cadrage** : la valeur est une proposition, jamais une validation implicite, présentée avec sa source.
+
+- `icons` : `python3 "$CORE_HOME/homelab/scripts/terraform_defaults.py" --work-dir "${WORK_DIRECTORY}" --stack <stack>`. Il renvoie `valeur` et `source`, reprises telles quelles. Nom présent dans [dashboard-icons](https://github.com/homarr-labs/dashboard-icons), sinon alternative proposée.
+- `publisher` : éditeur donné par la documentation officielle. Introuvable : `À fournir : éditeur de l'application`.
+- Script en échec (code 2) ou `valeur` nulle : `aucune — <source>`, jamais une valeur inventée. Une valeur `À fournir` est une dépendance (section suivante).
+- Paramètre non requis par `auth_type` : absent de `parametres.json`.
 
 ### Détail : Vault `${vault}`
 
@@ -77,13 +98,11 @@ Avant de poser le message, le Tech Lead identifie les paramètres qui **dépende
 
 Une valeur déjà définie ou validée à l'Idéation ([`intent-capture`](../ideation/intent-capture.md) Step 3) est reprise sans redemander. L'écriture des clés Vault est proposée au gate final, sur un « oui » explicite.
 
-### Step 2 — Sélection automatique du type d'authentification
+### Step 2 — Type d'authentification
 
-`${auth_type}` est **optionnel** (non bloquant). Source unique de la règle de sélection : [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) (script et contrat Laya). Le Tech Lead reprend la valeur validée au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md)) et ne la recalcule pas.
+`${auth_type}` est **optionnel** (non bloquant). Source unique de la règle de sélection : [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) (script et contrat Laya). Le Tech Lead reprend la valeur validée au gate léger et ne la recalcule pas.
 
-**En cas de doute** → l'option est présentée à l'humain au gate léger. Le doute ne bascule **jamais** vers un choix implicite.
-
-> **SAML / LDAP non supportés.** Ces deux types ne sont implémentés ni côté middlewares Traefik ni côté template Terraform, et ne sont jamais recommandés, même si le script Laya les renvoie. Si une stack requiert SAML ou LDAP : **demander à l'humain**.
+> **SAML / LDAP non supportés.** Ces deux types ne sont implémentés ni côté middlewares Traefik ni côté template Terraform, et ne sont jamais recommandés, même si la règle Laya les renvoie. Si une stack requiert SAML ou LDAP : **demander à l'humain**.
 
 ### Step 3 — Paramètres OIDC (si `${auth_type}` = `oidc`)
 

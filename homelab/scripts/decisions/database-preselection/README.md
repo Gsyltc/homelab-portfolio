@@ -1,10 +1,10 @@
 # D6 : pré-sélection du type de base de données
 
-Règles communes et requête HTTP : [`README.md`](../README.md). Stage : [`database-preselection-laya`](../../../common/stages/initialisation/database-preselection-laya.md). Sortie : `database_type_preselectionne_laya`, traduit en `database_service_preselectionne` par le stage. Cadre : [ADR-0061](../../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md).
+Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`database-preselection-laya`](../../../common/stages/initialisation/database-preselection-laya.md). Sortie : `database_type_preselectionne_laya`, traduit en `database_service_preselectionne` par le stage. Cadre : [ADR-0061](../../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md).
 
 ## Contrat v1
 
-`database-preselection.questions.json` (JSON, bibliothèque standard). Cinq questions `noul` sur des faits, dans cet ordre :
+`database-preselection.questions.json` : questions et règle `premier_oui` (bloc `regle`). Cinq questions `noul` sur des faits, dans cet ordre :
 
 | Ordre | Question (fait observé) | Impact si « oui » |
 |---|---|---|
@@ -20,20 +20,4 @@ Règles communes et requête HTTP : [`README.md`](../README.md). Stage : [`datab
 - Aucun défaut implicite : ne pas savoir si un moteur existe ne donne jamais `none`.
 - **Garde de preuve** : chaque question porte un champ `preuve` (nom du moteur, ou `sqlite|embedded|embarqu|…` pour le stockage embarqué). Terme absent de l'extrait lu par Laya : réponse « non », quel que soit le score ni l'abstention. Le champ n'est pas envoyé au serveur ; `preuve_trouvee` est consigné par question.
 
-## Utilisation
-
-```bash
-python3 homelab/scripts/decisions/database-preselection/preselection_database.py \
-  --doc /chemin/extrait-doc-officielle.txt \
-  --out database_preselection_laya.json
-```
-
-`--doc -` lit sur stdin. Variables : `LAYA_BASE_URL`, `LAYA_API_KEY_FILE` ou `LAYA_API_KEY`. `laya.schema.json` décrit l'artefact.
-
-## Tests
-
-```bash
-python3 -m unittest -v homelab/scripts/decisions/database-preselection/test_preselection_database.py
-```
-
-Réponses factices : aucun réseau.
+Tests : [`test_contracts.py`](../test_contracts.py). `laya.schema.json` décrit l'artefact.

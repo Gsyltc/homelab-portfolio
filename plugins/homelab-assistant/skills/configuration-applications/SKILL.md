@@ -70,13 +70,11 @@ Cas limites :
 
 ### 4. Criticité de la stack (`kuma_level`)
 
-Règle de décision : proposer un niveau parmi `FATAL` / `ERROR` / `WARN` / `INFO` en s'appuyant sur le guide de choix du fichier de référence [references/criticites-kuma.md](references/criticites-kuma.md), puis faire valider le niveau par l'humain dès qu'un doute subsiste.
-
-Repères de proposition : `FATAL` pour ce qui bloque le Homelab (authentification, reverse proxy, DNS) ; `ERROR` pour un service important dont la panne perturbe fortement l'usage ; `WARN` pour un service utile non bloquant ; `INFO` pour un service secondaire ou expérimental.
+Règle de décision : proposer un niveau parmi `FATAL` / `ERROR` / `WARN` / `INFO` selon le type du service, d'après le guide de choix du fichier de référence [references/criticites-kuma.md](references/criticites-kuma.md), puis faire valider le niveau par l'humain dès qu'un doute subsiste.
 
 Cas limites :
 
-- Doute sur l'impact réel d'une coupure (usage peu documenté, service récent) → demander systématiquement à l'humain, ne rien figer.
+- Doute sur le type du service (usage peu documenté, service récent) → demander systématiquement à l'humain, ne rien figer.
 - Les tableaux `kuma_*` ne sont remplis qu'une fois le niveau confirmé : leurs valeurs découlent exclusivement de la ligne du niveau choisi dans le fichier de référence.
 
 ## Fichiers de référence
@@ -87,6 +85,7 @@ Cas limites :
 | [references/authentification.md](references/authentification.md) | Type d'authentification : table de décision (aucune / ForwardAuth / OAuth) depuis les middlewares Traefik, avec la colonne de correspondance des middlewares nommés du Homelab, exemples, cas limites, correspondance avec les sections du template. |
 | [references/domaines-stack.md](references/domaines-stack.md) | Domaines de stack autorisés pour `domain`. |
 | [references/criticites-kuma.md](references/criticites-kuma.md) | Criticités Uptime Kuma (`FATAL`/`ERROR`/`WARN`/`INFO`) et paramètres `kuma_*` exacts associés. |
+| [references/groupes-authentik.md](references/groupes-authentik.md) | Groupes de sécurité Authentik autorisés pour `main_group` et le groupe additionnel OAuth, avec leur usage. |
 
 ## Règles transverses
 

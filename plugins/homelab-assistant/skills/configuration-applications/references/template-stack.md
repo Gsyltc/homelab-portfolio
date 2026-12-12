@@ -97,7 +97,7 @@ Section écrite uniquement si au moins un service de la stack utilise l'un des t
 
 | Variable | Type | Rôle | Exemple |
 |---|---|---|---|
-| `main_group` | `string` (scalaire) | Groupe de sécurité Authentik principal associé à la stack. | `"Canada"` |
+| `main_group` | `string` (scalaire) | Groupe de sécurité Authentik principal associé à la stack, choisi dans [groupes-authentik.md](groupes-authentik.md). | `"Canada"` |
 | `publisher` | `string[]` (tableau) | Nom de la société qui a publié le logiciel ; **une entrée par application Authentik créée en mode OAuth** — le playbook consomme `publisher` dans la boucle OAuth (`meta_publisher`). Sans application OAuth, la variable reste sans effet : conserver une entrée par application concernée uniquement. | `["Portainer.io"]` |
 
 ### Authentik — mode OAuth
@@ -109,7 +109,7 @@ Section écrite uniquement si au moins un service de la stack utilise OAuth.
 | `oauth` | `string[]` (tableau) | Noms des services de la stack nécessitant une authentification OAuth. | `["portainer"]` |
 | `allowed_redirect_uris` | tableau de tableaux d'objets | Pour chaque service OAuth, liste des URIs de redirection autorisées. Chaque entrée externe correspond à un service de `oauth` (même ordre) ; chaque objet porte `matching_mode` (mode de comparaison de l'URI, ex. `strict`) et `url` (URI de redirection OAuth). | voir template |
 | `oauth_email_verified` | `bool` (scalaire) | Exige que l'e-mail de l'utilisateur soit vérifié par Authentik. | `true` |
-| `oauth_additionnal_mapping` | `string` (scalaire) | Groupes de sécurité Authentik additionnels attribués via le mapping. Orthographe historique « additionnal » à conserver telle quelle (compatibilité avec le code existant). | `"Groupes de sécurité additionnels Authentik"` |
+| `oauth_additionnal_mapping` | `string` (scalaire) | Groupes de sécurité Authentik additionnels attribués via le mapping ; facultatif, différent de `main_group` (liste : [groupes-authentik.md](groupes-authentik.md)). Orthographe historique « additionnal » à conserver telle quelle (compatibilité avec le code existant). | `"Groupes de sécurité additionnels Authentik"` |
 
 ### Authentik — mode SAML *(retiré)*
 

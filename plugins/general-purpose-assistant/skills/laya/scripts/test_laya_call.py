@@ -117,6 +117,16 @@ class LayaCallTest(unittest.TestCase):
         self.assertEqual(seen["body"]["model"], "multilingual")
         self.assertEqual(seen["body"]["questions"], {"q1": {"type": "noul"}})
 
+    def test_contract_only_fields_not_sent(self) -> None:
+        self.contract.write_text(
+            json.dumps({"questions": {"q1": {"type": "noul", "instructions": "?", "preuve": "terme"}},
+                        "min_confidence": 0.5, "max_len": 512}),
+            encoding="utf-8",
+        )
+        url, seen = self.serve()
+        self.assertEqual(self.run_cli(url), 0)
+        self.assertEqual(seen["body"]["questions"], {"q1": {"type": "noul", "instructions": "?"}})
+
     def test_no_model_without_contract_key(self) -> None:
         url, seen = self.serve()
         self.assertEqual(self.run_cli(url), 0)

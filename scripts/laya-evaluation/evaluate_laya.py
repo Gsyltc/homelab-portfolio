@@ -9,6 +9,8 @@ Sous-commandes :
     fetch   télécharge les pages de `corpus.json`, vérifie ou met à jour les empreintes
     labels  propose les étiquettes (terme de preuve présent dans les pages) à faire valider
     calibrate  courbe seuil / couverture / précision par question sur les étiquettes
+    kuma    évalue la décision D7 (criticité Uptime Kuma), voir `kuma_eval.py`
+    groupe  évalue la décision D8 (groupe Authentik principal), voir `group_eval.py`
     run     démarre Laya si besoin (`laya_ensure.py`), évalue, écrit `resultats.json` et `rapport.md`
 
 La documentation n'est jamais copiée dans le dépôt : `corpus.json` ne contient que
@@ -33,6 +35,8 @@ from laya_private import private_output  # noqa: E402
 from data_commands import cmd_calibrate, cmd_labels  # noqa: E402
 from documentation import decision_excerpt, fingerprint, get_page, html_to_text  # noqa: E402,F401
 from layaio import call, ensure_laya, load_module, stop_laya  # noqa: E402
+from group_eval import cmd_groupe  # noqa: E402
+from kuma_eval import cmd_kuma  # noqa: E402
 from reporting import report  # noqa: E402
 
 
@@ -72,7 +76,7 @@ def classify(truth: str | None, value: str, issue: str, ambiguous: bool) -> str:
 def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     corpus = load_corpus()
     truth = ground_truth.load_truth(args.work_dir, corpus.get("outils_de_bases", ()))
-    modules = {name: load_module(spec["script"]) for name, spec in DECISIONS.items()}
+    modules = {name: load_module(spec["source"]) for name, spec in DECISIONS.items()}
     contracts = {name: modules[name].load_contract(modules[name].CONTRACT) for name in DECISIONS}
     rows: list[dict[str, Any]] = []
     drift: list[dict[str, str]] = []
@@ -189,6 +193,18 @@ def main() -> int:
     calibrate.add_argument("--frais", action="store_true", help="ignore le cache des résultats")
     calibrate.add_argument("--garder", action="store_true", help="ne pas arrêter Laya démarré par ce script")
     calibrate.add_argument("--laya-url", default=os.environ.get("LAYA_BASE_URL", "http://127.0.0.1:8000"))
+    kuma = sub.add_parser("kuma", help="évalue D7 (criticité Uptime Kuma) sur le corpus")
+    kuma.add_argument("--out", type=Path, default=private_default("kuma"), help="répertoire des résultats (privé, hors git)")
+    kuma.add_argument("--labels", type=Path, default=private_default("etiquettes-kuma.json"), help="niveaux attendus par la grille (privé)")
+    kuma.add_argument("--frais", action="store_true", help="ignore le cache des résultats")
+    kuma.add_argument("--laya-url", default=os.environ.get("LAYA_BASE_URL", "http://127.0.0.1:8000"))
+    kuma.add_argument("--garder", action="store_true", help="ne pas arrêter Laya démarré par ce script")
+    groupe = sub.add_parser("groupe", help="évalue D8 (groupe Authentik principal) sur le corpus")
+    groupe.add_argument("--out", type=Path, default=private_default("groupe"), help="répertoire des résultats (privé, hors git)")
+    groupe.add_argument("--labels", type=Path, default=private_default("etiquettes-groupe.json"), help="groupes attendus (privé)")
+    groupe.add_argument("--frais", action="store_true", help="ignore le cache des résultats")
+    groupe.add_argument("--laya-url", default=os.environ.get("LAYA_BASE_URL", "http://127.0.0.1:8000"))
+    groupe.add_argument("--garder", action="store_true", help="ne pas arrêter Laya démarré par ce script")
     run = sub.add_parser("run")
     run.add_argument("--out", type=Path, default=private_default("sorties"), help="répertoire des résultats (privé, hors git)")
     run.add_argument("--repeat", type=int, default=1, help="exécutions par cas (contrôle de reproductibilité, avec --frais)")
@@ -198,9 +214,9 @@ def main() -> int:
     run.add_argument("--laya-url", default=os.environ.get("LAYA_BASE_URL", "http://127.0.0.1:8000"))
     run.add_argument("--garder", action="store_true", help="ne pas arrêter Laya démarré par ce script")
     args = parser.parse_args()
-    if args.cmd in ("truth", "run") and args.work_dir is None:
+    if args.cmd in ("truth", "run", "kuma", "groupe") and args.work_dir is None:
         parser.error("--work-dir ou ${WORK_DIRECTORY} requis")
-    return {"truth": cmd_truth, "fetch": cmd_fetch, "labels": cmd_labels, "calibrate": cmd_calibrate, "run": cmd_run}[args.cmd](args)
+    return {"truth": cmd_truth, "fetch": cmd_fetch, "labels": cmd_labels, "calibrate": cmd_calibrate, "run": cmd_run, "kuma": cmd_kuma, "groupe": cmd_groupe}[args.cmd](args)
 
 
 if __name__ == "__main__":
