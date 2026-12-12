@@ -916,6 +916,59 @@ class TestDomainDetection(unittest.TestCase):
         self.assertEqual(sensor.resolve_severity(sensor.load_manifests()["domain-detection"], None), "advisory")
 
 
+class TestDomainExistence(unittest.TestCase):
+    def setUp(self):
+        self.p = Project()
+
+    def tearDown(self):
+        self.p.cleanup()
+
+    def run_with(self, n8n: str | None, ha: str | None) -> dict:
+        env = {k: v for k, v in os.environ.items() if k not in ("N8N_MATCH", "HA_MATCH")}
+        for name, value in (("N8N_MATCH", n8n), ("HA_MATCH", ha)):
+            if value is not None:
+                env[name] = value
+        with mock.patch.dict(os.environ, env, clear=True):
+            return fire(self.p.root, "domain-existence", [])
+
+    def cas(self, n8n: str, ha: str) -> str:
+        rep = self.run_with(n8n, ha)
+        self.assertEqual(verdict(rep), OK)
+        return rep["results"][0]["summary"].rsplit("= ", 1)[1]
+
+    def test_quatre_cas(self):
+        for n8n, ha, attendu in (("oui", "non", "n8n-seul"), ("non", "oui", "home-assistant-seul"),
+                                 ("oui", "oui", "deux-cotes"), ("non", "non", "nulle-part")):
+            with self.subTest(n8n=n8n, ha=ha):
+                self.assertEqual(self.cas(n8n, ha), attendu)
+
+    def test_casse_et_espaces_ignores(self):
+        self.assertEqual(self.cas(" OUI ", "Non"), "n8n-seul")
+
+    def test_variable_absente_vide_ou_hors_valeurs_indisponible(self):
+        for n8n, ha in ((None, "non"), ("oui", None), ("", "non"), ("oui", "   "), ("peut-etre", "non"),
+                        ("oui", "indisponible"), ("true", "false")):
+            with self.subTest(n8n=n8n, ha=ha):
+                self.assertEqual(verdict(self.run_with(n8n, ha)), UNAVAILABLE)
+
+    def test_echec_de_recherche_n_est_pas_inexistant(self):
+        self.assertNotEqual(verdict(self.run_with("indisponible", "indisponible")), OK)
+
+    def test_valeur_hors_motifs_jamais_recopiee(self):
+        sentinel = "SENTINELLE_SYNTHETIQUE_UNIQUE"
+        rep = self.run_with(sentinel, "non")
+        self.assertEqual(verdict(rep), UNAVAILABLE)
+        self.assertNotIn(sentinel, json.dumps(rep, ensure_ascii=False))
+
+    def test_aucune_delegation(self):
+        rep = self.run_with("oui", "oui")
+        self.assertEqual(len(rep["results"]), 1)
+        self.assertNotIn("délég", json.dumps(rep, ensure_ascii=False))
+
+    def test_severite_advisory(self):
+        self.assertEqual(sensor.resolve_severity(sensor.load_manifests()["domain-existence"], None), "advisory")
+
+
 class TestInitialProposal(unittest.TestCase):
     REL = ".a-valider/HOM-1/sync-in/preselection.json"
 
@@ -1142,7 +1195,7 @@ class TestDispatcher(unittest.TestCase):
 
     def test_all_manifests_valid(self):
         manifests = sensor.load_manifests()
-        self.assertEqual(len(manifests), 14)
+        self.assertEqual(len(manifests), 15)
         for sid, m in manifests.items():
             self.assertTrue(m.valid, f"{sid} invalide : {m.missing}")
             self.assertIsNotNone(sensor.load_check(sid), f"{sid} : script absent/invalide")
