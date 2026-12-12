@@ -403,7 +403,7 @@ class TestRequiredParameters(unittest.TestCase):
     def test_kuma_level_applies_to_proxmox(self):
         params = self.valid()
         params["cible"] = "proxmox"
-        for k in ("storage", "traefik_network", "valkey_enabled"):
+        for k in ("storage", "traefik_network"):
             params.pop(k)
         params["terraform"] = {"kuma_level": "FATAL"}
         self.assertEqual(verdict(self.run_with(params)), OK)
@@ -458,9 +458,19 @@ class TestRequiredParameters(unittest.TestCase):
     def test_proxmox_skips_swarm_params(self):
         params = self.valid()
         params["cible"] = "proxmox"
+        for k in ("storage", "traefik_network"):
+            del params[k]
+        params["terraform"] = {"kuma_level": "WARN"}
+        self.assertEqual(verdict(self.run_with(params)), OK)
+
+    def test_valkey_enabled_requis_sur_proxmox_aussi(self):
+        params = self.valid()
+        params["cible"] = "proxmox"
         for k in ("storage", "traefik_network", "valkey_enabled"):
             del params[k]
         params["terraform"] = {"kuma_level": "WARN"}
+        self.assertIn("valkey_enabled : booléen requis", self.findings(self.run_with(params)))
+        params["valkey_enabled"] = True
         self.assertEqual(verdict(self.run_with(params)), OK)
 
     def test_vault_free_naming_accepted(self):
@@ -627,6 +637,8 @@ class TestInitialProposal(unittest.TestCase):
                            "justification": "application technique", "source": "https://sync-in.com/docs/"},
             "groupe_additionnel": {"propositions": ["Canada", "Développeurs"], "justification": "choix de l'humain",
                                    "source": "https://sync-in.com/docs/"},
+            "valkey": {"recommande": "true", "alternatives": ["false"], "justification": "Redis requis",
+                       "source": "https://sync-in.com/docs/"},
         }
 
     def run_with(self, p: dict, scope: str | None = None) -> dict:
@@ -648,10 +660,19 @@ class TestInitialProposal(unittest.TestCase):
         self.assertIn("auth : `recommande` OU `options`", f)
 
     def test_missing_section_is_gap(self):
-        for k in ("cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel"):
+        for k in ("cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey"):
             p = self.valid()
             del p[k]
             self.assertEqual(verdict(self.run_with(p)), GAP, k)
+
+    def test_valkey_valeurs_et_options(self):
+        p = self.valid()
+        p["valkey"]["recommande"] = "oui"
+        self.assertIn("valkey.recommande", self.findings(self.run_with(p)))
+        p["valkey"] = {"options": ["true", "false"], "justification": "doute Laya", "source": "https://x.io/"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
+        p["valkey"] = {"sans_objet": "hors périmètre"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
 
     def test_kuma_level_must_be_known(self):
         p = self.valid()

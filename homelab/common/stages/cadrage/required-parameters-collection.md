@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: granular
 produces: [parametres_requis_complets, auth_type_fige, mode_execution_choisi]
-consumes: [{artifact: cadrage_confirme, required: true}, {artifact: fqdn_valide, required: false}, {artifact: auth_type_valide, required: false}, {artifact: database_service_valide, required: false}, {artifact: traefik_network_valide, required: false}, {artifact: kuma_level_valide, required: false}, {artifact: main_group_valide, required: false}]
+consumes: [{artifact: cadrage_confirme, required: true}, {artifact: fqdn_valide, required: false}, {artifact: auth_type_valide, required: false}, {artifact: database_service_valide, required: false}, {artifact: traefik_network_valide, required: false}, {artifact: kuma_level_valide, required: false}, {artifact: main_group_valide, required: false}, {artifact: valkey_enabled_valide, required: false}]
 requires_stage: [intake-framing]
 sensors: [required-parameters]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
@@ -49,12 +49,12 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 | Groupe additionnel `oauth_additionnal_mapping` | `oidc`, facultatif | Gate léger (Laya, mode choix) | Un groupe proposé par Laya parmi les groupes du stage autres que `main_group`, ou aucun. Sans choix : clé absente de `parametres.json`. |
 | Paramètres OIDC `${oidc_params}` | Déductible (`oidc`) | Cadrage | IdP, nom du client, redirect URI, scopes. Voir Step 3. |
 | Stockage `${storage}` | Déductible | Cadrage | NFS du Homelab : serveur et chemin dans [`environnement-homelab`](../../protocols/environnement-homelab.md) (source unique). Ne jamais demander le serveur ni le chemin. |
-| Activer Valkey `${valkey_enabled}` | Déductible | Cadrage | `true`, `false`. Le Homelab possède **déjà** un Valkey/Redis mutualisé : ne pas le recréer, s'y connecter (règle de la skill `docker-composer`). |
+| Activer Valkey `${valkey_enabled}` | Swarm, Proxmox | Gate léger (Laya) | `true`, `false`. Application qui utilise Redis ou Valkey : dans les deux cas, le Homelab possède **déjà** un Valkey mutualisé : ne pas le recréer, s'y connecter (règle de la skill `docker-composer`). |
 | Secrets et variables Vault `${vault}` | Déductible | Cadrage | **Noms, catégorie et état uniquement, jamais de valeur.** Voir « Détail : Vault ». |
 | Icône `icons` | Swarm | Cadrage | Nom de la stack par défaut. Voir « Détail : Terraform ». |
 | Éditeur `publisher` | `oidc` | Cadrage | Documentation officielle de l'application. Voir « Détail : Terraform ». |
 
-**Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les paramètres d'origine **Cadrage** (`${oidc_params}` si `oidc`, `${storage}`, `${valkey_enabled}`, `${vault}`, `icons`, `publisher`) ainsi que le **mode d'exécution** de la Production (`gated` par défaut, ou `autonome`), et attend la confirmation ou correction de l'humain.
+**Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les paramètres d'origine **Cadrage** (`${oidc_params}` si `oidc`, `${storage}`, `${vault}`, `icons`, `publisher`) ainsi que le **mode d'exécution** de la Production (`gated` par défaut, ou `autonome`), et attend la confirmation ou correction de l'humain.
 
 **Gate d'ouverture fusionné** : si ces valeurs ont été validées avec la proposition initiale (gate d'ouverture fusionné), les reprendre sans redemander et passer au Step 4. Aucun message de confirmation du Cadrage.
 

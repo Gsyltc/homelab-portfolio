@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests des contrats D6 (base de données), D7 (criticité Uptime Kuma) et D8 (groupe Authentik).
+"""Tests des contrats D6 (base de données), D7 (criticité Uptime Kuma), D8 (groupe Authentik) et Valkey.
 
 Réponses de Laya simulées, aucun réseau : chaque contrat du dépôt passe par le moteur de la skill `laya`
 (`laya_rules`, `laya_measure`). Les décisions attendues sont celles des anciens scripts par décision.
@@ -39,6 +39,7 @@ def load(directory: str) -> dict:
 
 
 DATABASE, KUMA, GROUP = load("database-preselection"), load("kuma-level-preselection"), load("main-group-preselection")
+VALKEY = load("valkey-need-preselection")
 
 
 def answers(contract: dict, **values: float) -> dict:
@@ -57,7 +58,7 @@ def evidence(contract: dict, doc: str) -> dict:
 
 class ContractShapeTests(unittest.TestCase):
     def test_contrats_valides_et_modele_impose(self):
-        for contract in (DATABASE, KUMA, GROUP):
+        for contract in (DATABASE, KUMA, GROUP, VALKEY):
             with self.subTest(id=contract["id"]):
                 rules.check_rule(contract)
                 self.assertEqual(contract["model"], "multilingual")
@@ -65,13 +66,14 @@ class ContractShapeTests(unittest.TestCase):
                 self.assertTrue(all(q.get("preuve") for q in contract["questions"].values()))
 
     def test_types_de_regle(self):
-        self.assertEqual([c["regle"]["type"] for c in (DATABASE, KUMA, GROUP)], ["premier_oui", "plus_fort_score", "plus_fort_score"])
+        self.assertEqual([c["regle"]["type"] for c in (DATABASE, KUMA, GROUP, VALKEY)], ["premier_oui", "plus_fort_score", "plus_fort_score", "etapes"])
         self.assertEqual([c["regle"].get("marge", 0) for c in (KUMA, GROUP)], [0, 0.05])
         self.assertEqual(GROUP["regle"]["secondaires"], "groupe_additionnel")
         self.assertNotIn("secondaires", KUMA["regle"])
 
     def test_schemas_decrivent_l_artefact(self):
-        for directory, contract in (("database-preselection", DATABASE), ("kuma-level-preselection", KUMA), ("main-group-preselection", GROUP)):
+        for directory, contract in (("database-preselection", DATABASE), ("kuma-level-preselection", KUMA), ("main-group-preselection", GROUP),
+                                    ("valkey-need-preselection", VALKEY)):
             with self.subTest(directory=directory):
                 rule = contract["regle"]
                 schema = json.loads((HERE / directory / "laya.schema.json").read_text(encoding="utf-8"))
@@ -80,7 +82,7 @@ class ContractShapeTests(unittest.TestCase):
                 keys = [rule["cle"], "route", "motif"] + ([rule["secondaires"]] if "secondaires" in rule else [])
                 self.assertEqual(decision["required"], keys)
                 self.assertEqual(set(decision["properties"]), set(keys))
-                self.assertEqual(set(decision["properties"][rule["cle"]]["enum"]), set(rule["valeurs"].values()) | {"humain"})
+                self.assertEqual(set(decision["properties"][rule["cle"]]["enum"]), set(rules.value_questions(rules.check_rule(contract))) | {"humain"})
 
 
 class JournalTests(unittest.TestCase):
@@ -90,7 +92,8 @@ class JournalTests(unittest.TestCase):
         cases = {"auth-preselection": ("auth_type", "auth_type_preselectionne_laya", {"oidc", "saml", "ldap", "local", "forwardauth"}),
                  "database-preselection": ("database_type", "database_type_preselectionne_laya", {"postgres", "mysql", "mariadb", "mongodb", "none"}),
                  "kuma-level-preselection": ("kuma_level", "kuma_level_preselectionne_laya", {"FATAL", "ERROR", "WARN", "INFO"}),
-                 "main-group-preselection": ("main_group", "main_group_preselectionne_laya", {"Gestion Gaston", "Développeurs", "Canada"})}
+                 "main-group-preselection": ("main_group", "main_group_preselectionne_laya", {"Gestion Gaston", "Développeurs", "Canada"}),
+                 "valkey-need-preselection": ("valkey_enabled", "valkey_enabled_preselectionne_laya", {"true", "false"})}
         for directory, (key, artefact, values) in cases.items():
             with self.subTest(directory=directory):
                 spec = laya_journal.contract_spec(HERE / directory / f"{directory}.questions.json")
@@ -99,6 +102,38 @@ class JournalTests(unittest.TestCase):
     def test_valeurs_de_kuma_regroupent_les_questions_du_niveau(self):
         spec = laya_journal.contract_spec(HERE / "kuma-level-preselection" / "kuma-level-preselection.questions.json")
         self.assertEqual(spec["values"]["FATAL"], ["dependance_multiple", "domotique_critique"])
+
+
+class ValkeyTests(unittest.TestCase):
+    def d(self, doc: str = "", **scores: float) -> dict:
+        return decide(VALKEY, answers(VALKEY, **scores), evidence(VALKEY, doc) if doc else None, VALKEY["min_confidence"])
+
+    def test_redis_ou_valkey_cite_donne_true(self):
+        for doc in ("Requires Redis for sessions", "Set VALKEY_HOST to the server address"):
+            with self.subTest(doc=doc):
+                self.assertEqual(self.d(doc, valkey_requis=0.95)["valkey_enabled"], "true")
+
+    def test_aucune_mention_donne_false_explicite(self):
+        result = self.d("Installation guide")
+        self.assertEqual((result["valkey_enabled"], result["route"], result["motif"]), ("false", "auto", "aucune_mention_valkey_redis"))
+
+    def test_garde_de_preuve(self):
+        self.assertEqual(self.d("Uses a local cache", valkey_requis=0.99)["valkey_enabled"], "false")
+
+    def test_abstention_renvoie_a_l_humain(self):
+        data = answers(VALKEY)
+        data["valkey_requis"]["abstention"] = "abstained"
+        result = decide(VALKEY, data, None, VALKEY["min_confidence"])
+        self.assertEqual((result["valkey_enabled"], result["route"]), ("humain", "review"))
+
+    def test_une_seule_question_et_false_dans_les_valeurs(self):
+        self.assertEqual(list(VALKEY["questions"]), ["valkey_requis"])
+        self.assertEqual(rules.value_questions(rules.check_rule(VALKEY)), {"true": ["valkey_requis"], "false": []})
+
+    def test_stage_et_script_executent_le_contrat(self):
+        script = (HERE.parent / "laya_preselection.py").read_text(encoding="utf-8")
+        self.assertIn("valkey-need-preselection", script)
+        self.assertIn("valkey-need-preselection", STAGE.read_text(encoding="utf-8"))
 
 
 class DatabaseTests(unittest.TestCase):

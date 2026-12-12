@@ -10,13 +10,13 @@ summary_confirmation: none
 reviewer: null
 review_class: none
 human_gate: none
-produces: [auth_type_preselectionne, database_service_preselectionne, kuma_level_preselectionne, main_group_preselectionne, groupe_additionnel_propose]
+produces: [auth_type_preselectionne, database_service_preselectionne, kuma_level_preselectionne, main_group_preselectionne, groupe_additionnel_propose, valkey_enabled_preselectionne]
 consumes: [{artifact: detection_stack_existante_vs_nouvelle, required: true}, {artifact: lien_documentation_officielle, required: true}, {artifact: cibles_disponibles, required: true}]
 requires_stage: [deployment-target-preselection]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Stack détectée + documentation officielle (lue à l'étape 3 de l'amorçage) + cibles disponibles"
-outputs: "Authentification, base de données, criticité Uptime Kuma, groupe Authentik principal et groupe additionnel recommandés + justification"
+outputs: "Authentification, base de données, criticité Uptime Kuma, groupe Authentik principal, groupe additionnel et activation de Valkey recommandés + justification"
 ---
 
 # Pré-sélection Laya
@@ -32,6 +32,7 @@ Pré-sélectionner en une exécution les décisions que Laya mesure sur la docum
 | Criticité Uptime Kuma | `kuma` | `kuma-level-preselection` | Présentation du service |
 | Groupe Authentik principal | `main_group` | `main-group-preselection` | Présentation du service |
 | Groupe additionnel OIDC | `groupe_additionnel` | `main-group-preselection` (mêmes réponses) | Présentation du service |
+| Valkey | `valkey` | `valkey-need-preselection` | Prérequis, architecture ou installation (`requirements`, `architecture`, `install`, `configuration`) : les pages d'authentification ou de base de données citent rarement Redis. Redis ou Valkey donnent le même résultat. Docker Swarm et Proxmox |
 
 Garde de preuve, échec fermé et journal : skill `laya`. Présentation du service : README du projet, accueil de la documentation. Une page d'authentification ou de base de données parle d'un thème, pas de la fonction du service.
 
@@ -47,6 +48,7 @@ Si `stack-detection` a trouvé la stack : consigner les valeurs actuelles en `re
 | `database` | La configuration de la stack |
 | `kuma` | `config.tfvars` : `${WORK_DIRECTORY}/terraform/swarm` (Docker Swarm) ou `${WORK_DIRECTORY}/terraform/services` (Proxmox) |
 | `main_group`, `groupe_additionnel` | `config.tfvars` de `${WORK_DIRECTORY}/terraform/swarm` (`main_group`, `oauth_additionnal_mapping`) |
+| `valkey` | Le compose de la stack (`true` si elle se connecte à Valkey ou Redis, sinon `false`) ; stack Proxmox : sa configuration |
 
 ### Step 2 — Nouvelle stack : pages
 
@@ -58,7 +60,7 @@ Lire la documentation officielle (artefact `lien_documentation_officielle`) **un
            {"fichier": "accueil.txt", "url": "<lien>", "decisions": ["kuma", "main_group"]}]}
 ```
 
-- `decisions` : `auth`, `database`, `kuma`, `main_group`. Une page peut servir plusieurs décisions.
+- `decisions` : `auth`, `database`, `kuma`, `main_group`, `valkey`. Une page peut servir plusieurs décisions.
 - `url` de la première page d'une décision : `source` de sa section. Liens publics, sans jeton ni paramètre d'accès. Décision sans page : `options`, sans appel à Laya.
 
 ### Step 3 — Exécution
@@ -77,6 +79,7 @@ Le script démarre le service (skill `laya`, une fois), mesure chaque décision,
 | Service indisponible après `--delai` (180 s) | **Mode dégradé** : `options` pour toutes les décisions applicables, motif `mode_degrade` |
 | `main_group` | `sans_objet` si la cible n'est pas Docker Swarm, ou si ni `forwardauth` ni `oidc` n'est possible |
 | `groupe_additionnel` | `propositions` (mode choix, jamais le groupe principal), `sans_objet` si `oidc` n'est pas possible |
+| `valkey` | Redis ou Valkey cité dans une section ou par des variables `REDIS_*` ou `VALKEY_*` : `true`. Aucune mention : `false` (règle du contrat, motif `aucune_mention_valkey_redis`, alternative `true`). Doute : `options` |
 
 Le service n'est pas arrêté ici : l'arrêt suit l'acceptation du gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 4).
 
@@ -113,7 +116,7 @@ Source unique des correspondances question → valeur de D7 et D8 ; le contrat e
 
 ## Sensors
 
-Outputs: `auth_type_preselectionne`, `database_service_preselectionne`, `kuma_level_preselectionne`, `main_group_preselectionne` et `groupe_additionnel_propose` consignés sur l'issue et dans les sections `auth`, `database`, `kuma`, `main_group` et `groupe_additionnel` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Présentés au gate léger, repris sans redemander au Cadrage.
+Outputs: `auth_type_preselectionne`, `database_service_preselectionne`, `kuma_level_preselectionne`, `main_group_preselectionne`, `groupe_additionnel_propose` et `valkey_enabled_preselectionne` consignés sur l'issue et dans les sections `auth`, `database`, `kuma`, `main_group`, `groupe_additionnel` et `valkey` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Présentés au gate léger, repris sans redemander au Cadrage.
 Imports: none.
 
 ## Learn

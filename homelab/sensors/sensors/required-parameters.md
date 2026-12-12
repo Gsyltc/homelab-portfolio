@@ -70,7 +70,7 @@ Check déterministe exécuté **au gate `phase2-phase3`** (Cadrage → Productio
 | `oidc` | Requis si `auth_type` = `oidc`, absent sinon. `idp` = `authentik` ; `client_name` non vide ; `redirect_uri` commence par `https://<fqdn>/` ; `scopes` contient `openid`. |
 | `storage` | Requis si `cible` = `swarm`. `server` = serveur NFS de [`environnement-homelab`](../../common/protocols/environnement-homelab.md) ; chaque chemin = `nfs_path` du même fichier. |
 | `traefik_network` | Requis si `cible` = `swarm`. Réseau listé dans [`environnement-homelab`](../../common/protocols/environnement-homelab.md). |
-| `valkey_enabled` | Booléen, requis si `cible` = `swarm`. |
+| `valkey_enabled` | Booléen, requis (`swarm` et `proxmox`). |
 | `database_service` | Optionnel : `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
 | `terraform` | Requis. Clés : `kuma_level` (`FATAL`, `ERROR`, `WARN`, `INFO` ; Docker Swarm **et** Proxmox), puis, Docker Swarm seulement : `icons` (minuscules, chiffres, `.`, `_`, `-`), `main_group` (groupe de [`laya-preselection`](../../common/stages/initialisation/laya-preselection.md) ; requis si `auth_type` = `forwardauth` ou `oidc`, absent sinon), `oauth_additionnal_mapping` (facultatif, `oidc` seulement : groupe de la même liste, différent de `main_group`), `publisher` (liste d'une entrée non vide ; requis si `auth_type` = `oidc`, absent sinon). Les tableaux `kuma_*` n'en font pas partie. Collecte : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) « Détail : Terraform ». |
 | `vault` | Requis : `secrets` et `variables`, listes (éventuellement vides) d'objets `{nom, besoin, categorie?, etat}`. **Aucun champ de valeur.** Règles de champs : voir « Champs de `vault` » ci-dessous. |

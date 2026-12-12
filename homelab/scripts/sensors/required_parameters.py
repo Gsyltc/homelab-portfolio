@@ -155,6 +155,8 @@ def check(params: dict) -> tuple[list[str], list[str]]:
     if cible == "swarm":
         _check_swarm(params, stack, gaps, missing_src)
     if cible in CIBLES:
+        if not isinstance(params.get("valkey_enabled"), bool):
+            gaps.append("valkey_enabled : booléen requis (Docker Swarm et Proxmox)")
         _check_terraform(params, cible, auth, gaps, missing_src)
 
     db = params.get("database_service")
@@ -236,9 +238,6 @@ def _check_swarm(params: dict, stack, gaps: list[str], missing_src: list[str]) -
         missing_src.append(f"liste des réseaux Traefik illisible ({ENV_NAME})")
     elif net not in nets:
         gaps.append(f"traefik_network : réseau inconnu (attendus : {', '.join(sorted(nets))})")
-
-    if not isinstance(params.get("valkey_enabled"), bool):
-        gaps.append("valkey_enabled : booléen requis sur Docker Swarm")
 
 
 def _check_terraform(params: dict, cible: str, auth, gaps: list[str], missing_src: list[str]) -> None:

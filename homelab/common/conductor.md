@@ -131,7 +131,7 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
 6. **Pré-sélections obligatoires** (demande de stack Docker / Proxmox)
    - **Démarrage anticipé de Laya** : skill `laya`, `laya_ensure.py start`, en premier et sans attendre ; l'attente a lieu dans le stage `laya-preselection`, l'arrêt à l'acceptation du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md))
    - **Deployment-target-preselection** : image Docker + recherche Helper-Scripts
-   - **Laya-preselection** : authentification, base de données, criticité Uptime Kuma, groupe Authentik principal et groupe additionnel, en une exécution ([`stages/initialisation/laya-preselection.md`](stages/initialisation/laya-preselection.md) ; contrats dans `homelab/scripts/decisions/`)
+   - **Laya-preselection** : authentification, base de données, criticité Uptime Kuma, groupe Authentik principal, groupe additionnel et activation de Valkey, en une exécution ([`stages/initialisation/laya-preselection.md`](stages/initialisation/laya-preselection.md) ; contrats dans `homelab/scripts/decisions/`)
    - **Network-preselection** : réseau Traefik recommandé
 
 7. **Intent-capture**
@@ -312,7 +312,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 **Règles absolues** :
 
 - **Règle n8n** : dès que « n8n » apparaît explicitement, délégation immédiate à l'Expert n8n (voir [`stages/cadrage/n8n-absolute-rule.md`](stages/cadrage/n8n-absolute-rule.md)). Une demande ambiguë hors stack passe d'abord par le triage de domaine ([`stages/cadrage/domain-triage.md`](stages/cadrage/domain-triage.md))
-- **Pré-sélections Laya** : le stage `laya-preselection` est l'unique voie de pré-sélection de l'authentification, de la base de données, de la criticité Uptime Kuma et des groupes Authentik ; la règle vit dans les contrats Laya, jamais dans le modèle. Doute, abstention, échec ou indisponibilité du service (mode dégradé) ou type non implémenté (SAML, LDAP) → humain.
+- **Pré-sélections Laya** : le stage `laya-preselection` est l'unique voie de pré-sélection de l'authentification, de la base de données, de la criticité Uptime Kuma, des groupes Authentik et de l'activation de Valkey ; la règle vit dans les contrats Laya, jamais dans le modèle. Doute, abstention, échec ou indisponibilité du service (mode dégradé) ou type non implémenté (SAML, LDAP) → humain.
 - **Terraform ne déploie pas** (`terraform init/apply/destroy` interdits)
 - **Aucun secret** (voir ci-dessus)
 - **Pas de `${SNI}`** dans un livrable Terraform
