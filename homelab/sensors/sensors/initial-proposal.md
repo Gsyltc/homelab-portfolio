@@ -32,13 +32,14 @@ Check déterministe exécuté **avant de poster la proposition initiale** ([`int
   "reseau": {"recommande": "traefik_frontend", "deduit": true, "justification": "application commune", "source": "environnement-homelab"},
   "kuma": {"recommande": "WARN", "alternatives": ["ERROR"], "justification": "service d'administration", "source": "<lien doc>"},
   "main_group": {"recommande": "Gestion Gaston", "alternatives": ["Développeurs"], "justification": "application technique", "source": "<lien doc>"},
-  "groupe_additionnel": {"propositions": ["Canada", "Développeurs"], "justification": "groupes dont la réponse Laya est « oui »", "source": "<lien doc>"}
+  "groupe_additionnel": {"propositions": ["Canada", "Développeurs"], "justification": "groupes dont la réponse Laya est « oui »", "source": "<lien doc>"},
+  "valkey": {"recommande": "true", "alternatives": ["false"], "justification": "Redis requis pour les sessions", "source": "<lien doc>"}
 }
 ```
 
 ## Contrat de vérification (`checks`)
 
-**Forme commune** (`auth`, `database`, `reseau`, `kuma`, `main_group`) : `recommande` (une valeur) **ou** `options` (≥ 2 valeurs), avec `justification` et `source` ; ou `{sans_objet: raison}`. Avec `recommande` : `alternatives` ou `deduit: true` (voir « Contrôles transverses »).
+**Forme commune** (`auth`, `database`, `reseau`, `kuma`, `main_group`, `valkey`) : `recommande` (une valeur) **ou** `options` (≥ 2 valeurs), avec `justification` et `source` ; ou `{sans_objet: raison}`. Avec `recommande` : `alternatives` ou `deduit: true` (voir « Contrôles transverses »).
 
 | Section | Écrite par | Valeurs et règle |
 | --- | --- | --- |
@@ -48,10 +49,11 @@ Check déterministe exécuté **avant de poster la proposition initiale** ([`int
 | `reseau` | [`network-preselection`](../../common/stages/initialisation/network-preselection.md) | Forme commune. Valeurs : [`environnement-homelab`](../../common/protocols/environnement-homelab.md) (liste illisible → écart). `sans_objet` : cible non Docker Swarm. |
 | `kuma` | [`laya-preselection`](../../common/stages/initialisation/laya-preselection.md) | Forme commune. Valeurs : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) Step 1. Docker Swarm et Proxmox : jamais `sans_objet` selon la cible. |
 | `main_group` | [`laya-preselection`](../../common/stages/initialisation/laya-preselection.md) | Forme commune. Valeurs : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) Step 1. `sans_objet` : ni `forwardauth` ni `oidc`, ou cible non Docker Swarm. |
+| `valkey` | [`laya-preselection`](../../common/stages/initialisation/laya-preselection.md) | Forme commune. Valeurs : `true`, `false`. Docker Swarm et Proxmox. |
 | `groupe_additionnel` | [`laya-preselection`](../../common/stages/initialisation/laya-preselection.md) | `propositions` (0 à n groupes distincts du stage, sans le `main_group` recommandé), avec `justification` et `source` : Laya propose (mode choix), l'humain retient un groupe ou aucun. `sans_objet` : `oidc` absent. |
 
 Contrôles transverses :
-- **Ligne sans alternative** (`auth`, `database`, `reseau`, `kuma`, `main_group` avec `recommande`) : `alternatives` (liste non vide, valeurs distinctes de `recommande`, parmi les valeurs de la section) **ou** `deduit: true` (valeur imposée, présentée en « Paramètres déduits » : [`output-format`](../../common/protocols/output-format.md) §2). Ni l'un ni l'autre → **avertissement** (information, jamais un écart : une décision peut n'avoir aucune alternative) ; les deux, ou une valeur invalide → écart. Avec `options`, ces deux clés sont sans objet.
+- **Ligne sans alternative** (`auth`, `database`, `reseau`, `kuma`, `main_group`, `valkey` avec `recommande`) : `alternatives` (liste non vide, valeurs distinctes de `recommande`, parmi les valeurs de la section) **ou** `deduit: true` (valeur imposée, présentée en « Paramètres déduits » : [`output-format`](../../common/protocols/output-format.md) §2). Ni l'un ni l'autre → **avertissement** (information, jamais un écart : une décision peut n'avoir aucune alternative) ; les deux, ou une valeur invalide → écart. Avec `options`, ces deux clés sont sans objet.
 - Clé inconnue → écart.
 - Valeur non résolue (« non vérifié », « non recherché », « à vérifier », « inconnu », `<…>`, `TODO`, `TBD`) → écart : le stage doit être exécuté, pas contourné.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests des contrats D6 (base de données), D7 (criticité Uptime Kuma) et D8 (groupe Authentik).
+"""Tests des contrats D6 (base de données), D7 (criticité Uptime Kuma), D8 (groupe Authentik), D9 (Valkey) et D10 (impact de version).
 
 Réponses de Laya simulées, aucun réseau : chaque contrat du dépôt passe par le moteur de la skill `laya`
 (`laya_rules`, `laya_measure`). Les décisions attendues sont celles des anciens scripts par décision.
@@ -39,6 +39,8 @@ def load(directory: str) -> dict:
 
 
 DATABASE, KUMA, GROUP = load("database-preselection"), load("kuma-level-preselection"), load("main-group-preselection")
+VALKEY = load("valkey-need-preselection")
+VERSION = load("version-impact")
 
 
 def answers(contract: dict, **values: float) -> dict:
@@ -57,7 +59,7 @@ def evidence(contract: dict, doc: str) -> dict:
 
 class ContractShapeTests(unittest.TestCase):
     def test_contrats_valides_et_modele_impose(self):
-        for contract in (DATABASE, KUMA, GROUP):
+        for contract in (DATABASE, KUMA, GROUP, VALKEY, VERSION):
             with self.subTest(id=contract["id"]):
                 rules.check_rule(contract)
                 self.assertEqual(contract["model"], "multilingual")
@@ -65,13 +67,15 @@ class ContractShapeTests(unittest.TestCase):
                 self.assertTrue(all(q.get("preuve") for q in contract["questions"].values()))
 
     def test_types_de_regle(self):
-        self.assertEqual([c["regle"]["type"] for c in (DATABASE, KUMA, GROUP)], ["premier_oui", "plus_fort_score", "plus_fort_score"])
+        self.assertEqual([c["regle"]["type"] for c in (DATABASE, KUMA, GROUP, VALKEY, VERSION)],
+                         ["premier_oui", "plus_fort_score", "plus_fort_score", "etapes", "premier_oui"])
         self.assertEqual([c["regle"].get("marge", 0) for c in (KUMA, GROUP)], [0, 0.05])
         self.assertEqual(GROUP["regle"]["secondaires"], "groupe_additionnel")
         self.assertNotIn("secondaires", KUMA["regle"])
 
     def test_schemas_decrivent_l_artefact(self):
-        for directory, contract in (("database-preselection", DATABASE), ("kuma-level-preselection", KUMA), ("main-group-preselection", GROUP)):
+        for directory, contract in (("database-preselection", DATABASE), ("kuma-level-preselection", KUMA), ("main-group-preselection", GROUP),
+                                    ("valkey-need-preselection", VALKEY), ("version-impact", VERSION)):
             with self.subTest(directory=directory):
                 rule = contract["regle"]
                 schema = json.loads((HERE / directory / "laya.schema.json").read_text(encoding="utf-8"))
@@ -80,7 +84,7 @@ class ContractShapeTests(unittest.TestCase):
                 keys = [rule["cle"], "route", "motif"] + ([rule["secondaires"]] if "secondaires" in rule else [])
                 self.assertEqual(decision["required"], keys)
                 self.assertEqual(set(decision["properties"]), set(keys))
-                self.assertEqual(set(decision["properties"][rule["cle"]]["enum"]), set(rule["valeurs"].values()) | {"humain"})
+                self.assertEqual(set(decision["properties"][rule["cle"]]["enum"]), set(rules.value_questions(rules.check_rule(contract))) | {"humain"})
 
 
 class JournalTests(unittest.TestCase):
@@ -90,7 +94,9 @@ class JournalTests(unittest.TestCase):
         cases = {"auth-preselection": ("auth_type", "auth_type_preselectionne_laya", {"oidc", "saml", "ldap", "local", "forwardauth"}),
                  "database-preselection": ("database_type", "database_type_preselectionne_laya", {"postgres", "mysql", "mariadb", "mongodb", "none"}),
                  "kuma-level-preselection": ("kuma_level", "kuma_level_preselectionne_laya", {"FATAL", "ERROR", "WARN", "INFO"}),
-                 "main-group-preselection": ("main_group", "main_group_preselectionne_laya", {"Gestion Gaston", "Développeurs", "Canada"})}
+                 "main-group-preselection": ("main_group", "main_group_preselectionne_laya", {"Gestion Gaston", "Développeurs", "Canada"}),
+                 "valkey-need-preselection": ("valkey_enabled", "valkey_enabled_preselectionne_laya", {"true", "false"}),
+                 "version-impact": ("impact_version", "version_impact_laya", {"rupture", "non_stable", "migration", "variable_env"})}
         for directory, (key, artefact, values) in cases.items():
             with self.subTest(directory=directory):
                 spec = laya_journal.contract_spec(HERE / directory / f"{directory}.questions.json")
@@ -99,6 +105,115 @@ class JournalTests(unittest.TestCase):
     def test_valeurs_de_kuma_regroupent_les_questions_du_niveau(self):
         spec = laya_journal.contract_spec(HERE / "kuma-level-preselection" / "kuma-level-preselection.questions.json")
         self.assertEqual(spec["values"]["FATAL"], ["dependance_multiple", "domotique_critique"])
+
+
+class ValkeyTests(unittest.TestCase):
+    def d(self, doc: str = "", **scores: float) -> dict:
+        return decide(VALKEY, answers(VALKEY, **scores), evidence(VALKEY, doc) if doc else None, VALKEY["min_confidence"])
+
+    def test_redis_ou_valkey_cite_donne_true(self):
+        for doc in ("Requires Redis for sessions", "Set VALKEY_HOST to the server address"):
+            with self.subTest(doc=doc):
+                self.assertEqual(self.d(doc, valkey_requis=0.95)["valkey_enabled"], "true")
+
+    def test_aucune_mention_donne_false_explicite(self):
+        result = self.d("Installation guide")
+        self.assertEqual((result["valkey_enabled"], result["route"], result["motif"]), ("false", "auto", "aucune_mention_valkey_redis"))
+
+    def test_garde_de_preuve(self):
+        self.assertEqual(self.d("Uses a local cache", valkey_requis=0.99)["valkey_enabled"], "false")
+
+    def test_abstention_renvoie_a_l_humain(self):
+        data = answers(VALKEY)
+        data["valkey_requis"]["abstention"] = "abstained"
+        result = decide(VALKEY, data, None, VALKEY["min_confidence"])
+        self.assertEqual((result["valkey_enabled"], result["route"]), ("humain", "review"))
+
+    def test_une_seule_question_et_false_dans_les_valeurs(self):
+        self.assertEqual(list(VALKEY["questions"]), ["valkey_requis"])
+        self.assertEqual(rules.value_questions(rules.check_rule(VALKEY)), {"true": ["valkey_requis"], "false": []})
+
+    def test_stage_et_script_executent_le_contrat(self):
+        script = (HERE.parent / "laya_preselection.py").read_text(encoding="utf-8")
+        self.assertIn("valkey-need-preselection", script)
+        self.assertIn("valkey-need-preselection", STAGE.read_text(encoding="utf-8"))
+
+
+class VersionImpactTests(unittest.TestCase):
+    DOC = "### Breaking Changes. Requires migration. Release candidate."
+
+    def d(self, doc: str = "", **scores: float) -> dict:
+        return decide(VERSION, answers(VERSION, **scores), evidence(VERSION, doc) if doc else None, VERSION["min_confidence"])
+
+    def test_rupture_prime_sur_les_autres_signaux(self):
+        result = self.d(self.DOC, version_non_stable=0.95, rupture_declaree=0.85, migration_requise=0.9)
+        self.assertEqual((result["impact_version"], result["route"]), ("rupture", "auto"))
+
+    def test_preuve_breaking_change_seulement(self):
+        question = VERSION["questions"]["rupture_declaree"]
+        self.assertEqual(question["preuve"], "breaking[\\s_*-]{0,4}changes?")
+        for doc in ("Breaking Changes", "breaking change", "breaking-changes", "BREAKING_CHANGE: api",
+                    "**Breaking** changes", "Breaking  changes", "breaking\nchange", "breaking\u00a0change"):
+            with self.subTest(doc=doc):
+                self.assertTrue(rules.evidence_found(doc, question))
+        for doc in ("**Breaking:** permissions", "Fix: files removed no longer fail", "Parameter deprecated", "Incompatible clients"):
+            with self.subTest(doc=doc):
+                self.assertFalse(rules.evidence_found(doc, question))
+
+    def test_garde_de_preuve_sans_breaking_change(self):
+        result = self.d("Fix: files removed no longer fail", rupture_declaree=0.99)
+        self.assertEqual((result["impact_version"], result["route"]), ("humain", "review"))
+
+    def test_doute_sur_la_rupture_renvoie_a_l_humain(self):
+        data = answers(VERSION, migration_requise=0.9)
+        data["rupture_declaree"].update(noul=0.55, abstention="abstained")
+        result = decide(VERSION, data, None, VERSION["min_confidence"])
+        self.assertEqual((result["impact_version"], result["motif"]), ("humain", "abstention_laya:rupture_declaree"))
+
+    def test_sans_signal_jamais_de_levee_du_blocage(self):
+        result = self.d("Bug fixes")
+        self.assertEqual((result["impact_version"], result["route"], result["motif"]), ("humain", "review", "aucun_signal_lecture_humaine"))
+        self.assertNotIn("aucun", VERSION["regle"]["valeurs"].values())
+
+    def test_sources_changelog_et_release(self):
+        for question in VERSION["questions"].values():
+            self.assertIn("CHANGELOG", question["instructions"])
+            self.assertIn("release", question["instructions"])
+
+    def test_stage_unique_en_initialisation_appelle_la_skill_et_decrit_le_halt(self):
+        stages = REPO / "homelab" / "common" / "stages"
+        stage = (stages / "initialisation" / "version-impact-analysis.md").read_text(encoding="utf-8")
+        for text in ("phase: initialisation", "scopes: [service-version-update]", "version-impact.questions.json", "abstention_laya:rupture_declaree",
+                     "acceptation formelle dédiée", "ne lève jamais un blocage", "skill `laya`"):
+            with self.subTest(stage=text):
+                self.assertIn(text, stage)
+        for value in VERSION["regle"]["valeurs"].values():
+            self.assertIn(f"`{value}`", stage)
+        self.assertIn("version-impact-acceptance", stage)
+        self.assertFalse((stages / "ideation" / "version-impact-analysis.md").exists())  # un seul stage
+        self.assertFalse((stages / "initialisation" / "version-update-conditions.md").exists())
+
+    def test_halt_ferme_independant_de_laya_et_invariant_non_abaissable(self):
+        """Échec fermé (Laya indisponible), acceptation humaine précise, invariant dans la mémoire de règles."""
+        stage = (REPO / "homelab" / "common" / "stages" / "initialisation" / "version-impact-analysis.md").read_text(encoding="utf-8")
+        for text in ("avant et indépendants de Laya", "jamais OK", "auteur de type **humain**", "postérieur", "les deux sources lues intégralement"):
+            with self.subTest(stage=text):
+                self.assertIn(text, stage)
+        for path in ("rules/README.md", "rules/global.md"):
+            with self.subTest(rules=path):
+                self.assertIn("abstention_laya:rupture_declaree", (REPO / "homelab" / path).read_text(encoding="utf-8"))
+
+    def test_le_stage_ne_recopie_pas_les_commandes_de_la_skill(self):
+        stage = (REPO / "homelab" / "common" / "stages" / "initialisation" / "version-impact-analysis.md").read_text(encoding="utf-8")
+        for script in ("laya_ensure.py", "laya_measure.py", "laya_journal.py", "laya_call.py"):
+            self.assertNotIn(script, stage)
+
+    def test_ce_n_est_pas_une_preselection(self):
+        """Aucun script ni stage de pré-sélection ne porte cette décision."""
+        for text in ((HERE.parent / "laya_preselection.py").read_text(encoding="utf-8"), STAGE.read_text(encoding="utf-8")):
+            self.assertNotIn("version-impact", text)
+            self.assertNotIn("service-version-update", text)
+        self.assertFalse((HERE.parent / "version_impact.py").exists())
 
 
 class DatabaseTests(unittest.TestCase):

@@ -25,7 +25,7 @@ bash "$SKILL_DIR/scripts/vault-read.sh" version --stack prometheus --key VERSION
 - `version` est la **seule** commande qui affiche une valeur, car un numéro de version n'est pas un
   secret. Le motif de clé est contrôlé (`VERSION` / `VERSION_<NOM_DU_SERVICE>`) : aucune autre clé
   ne peut être lue par cette commande. C'est la lecture d'Idéation pour l'analyse d'impact
-  ([`version-impact-analysis`](../../../../../homelab/common/stages/ideation/version-impact-analysis.md)) ;
+  ([`version-impact-analysis`](../../../../../homelab/common/stages/initialisation/version-impact-analysis.md)) ;
   la convention des clés est dans
   [`service-version-update`](../../../../../homelab/scopes/service-version-update.md).
 - `has` répond sur la **présence** seule, sans lire la valeur : c'est la lecture attendue par

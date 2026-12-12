@@ -33,6 +33,11 @@ Ces règles reprennent les **invariants non négociables** du workflow Homelab �
 - **RULE-GL-009** — Les réseaux doivent être déclarés `external: true` pour les réseaux partagés (ex. `traefik-public`).
   - _portée_ : global · _origine_ : homelab-workflow.md · _ajoutée le_ : 2026-09-03
 
+## Invariants de blocage
+
+- **RULE-GL-014** — Halt d'impact de version : un signal ou une abstention `abstention_laya:rupture_declaree` bloque l'issue ; seule une acceptation formelle humaine dédiée (auteur humain, version et enjeu nommés) la débloque. Laya, un agent, un script ou une règle apprise ne lèvent jamais un blocage — NON négociable. Source : [ADR-0076](../../decisions/0076-laya-impact-de-version.md).
+  - _portée_ : global · _origine_ : HOM-369 · _ajoutée le_ : 2026-12-12
+
 ## Règles métier Homelab
 
 - **RULE-GL-010** — Règle absolue n8n (§1.1) : toute demande n8n déclenche le scope `n8n` et une délégation immédiate à l'Expert N8n — pas même l'analyse par le Tech Lead.

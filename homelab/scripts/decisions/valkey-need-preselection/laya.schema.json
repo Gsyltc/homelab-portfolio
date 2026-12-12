@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://homelab.local/schemas/laya-valkey.json",
+  "title": "valkey_enabled_preselectionne_laya",
+  "description": "Artefact du canal Laya.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["artefact", "run_id", "horodatage", "source", "contrat", "decision"],
+  "properties": {
+    "artefact": {"const": "valkey_enabled_preselectionne_laya"},
+    "run_id": {"type": "string", "format": "uuid"},
+    "horodatage": {"type": "string"},
+    "base_url": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["sha256", "caracteres", "tronquee"],
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "caracteres": {"type": "integer", "minimum": 1},
+        "tronquee": {"type": "boolean"}
+      }
+    },
+    "contrat": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"type": "string"},
+        "version": {"type": "integer"}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valkey_enabled", "route", "motif"],
+      "properties": {
+        "valkey_enabled": {"enum": ["true", "false", "humain"]},
+        "route": {"enum": ["auto", "review"]},
+        "motif": {"type": "string"}
+      }
+    },
+    "preuve": {"type": "object"},
+    "erreur": {"type": "string"}
+  }
+}

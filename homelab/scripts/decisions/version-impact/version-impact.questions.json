@@ -1,0 +1,41 @@
+{
+  "id": "version-impact",
+  "version": 4,
+  "min_confidence": 0.8,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "premier_oui",
+    "artefact": "version_impact_laya",
+    "cle": "impact_version",
+    "motif_aucun": "aucun_signal_lecture_humaine",
+    "valeurs": {
+      "rupture_declaree": "rupture",
+      "version_non_stable": "non_stable",
+      "migration_requise": "migration",
+      "variable_modifiee": "variable_env"
+    }
+  },
+  "questions": {
+    "rupture_declaree": {
+      "type": "noul",
+      "instructions": "Les notes de la release ou le CHANGELOG de cette version annoncent-ils explicitement un breaking change, c'est-a-dire une rupture de compatibilite ?",
+      "preuve": "breaking[\\s_*-]{0,4}changes?"
+    },
+    "version_non_stable": {
+      "type": "noul",
+      "instructions": "Les notes de la release ou le CHANGELOG de cette version indiquent-ils une pre-version (alpha, beta, release candidate, nightly) ?",
+      "preuve": "alpha|beta|\\brc\\d*\\b|release candidate|pre-?release|nightly|snapshot"
+    },
+    "migration_requise": {
+      "type": "noul",
+      "instructions": "Les notes de la release ou le CHANGELOG de cette version demandent-ils une migration manuelle ou de donnees, ou une etape de mise a niveau particuliere ?",
+      "preuve": "migrat|upgrade (guide|notes|steps)|manual(ly)? (step|action|upgrade)"
+    },
+    "variable_modifiee": {
+      "type": "noul",
+      "instructions": "Les notes de la release ou le CHANGELOG de cette version annoncent-ils l'ajout, le renommage, la suppression ou un changement de valeur d'une variable d'environnement ou d'une option de configuration ?",
+      "preuve": "environment variable|env var|\\.env\\b|config(uration)? (option|key|param|setting)|renamed? (option|setting|variable)"
+    }
+  }
+}

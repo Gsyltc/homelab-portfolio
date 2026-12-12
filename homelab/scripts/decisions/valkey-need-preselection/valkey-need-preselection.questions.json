@@ -1,0 +1,31 @@
+{
+  "id": "valkey-need-preselection",
+  "version": 4,
+  "min_confidence": 0.8,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "etapes",
+    "artefact": "valkey_enabled_preselectionne_laya",
+    "cle": "valkey_enabled",
+    "etapes": [
+      {
+        "questions": [
+          "valkey_requis"
+        ],
+        "valeur": "true"
+      }
+    ],
+    "defaut": {
+      "valeur": "false",
+      "motif": "aucune_mention_valkey_redis"
+    }
+  },
+  "questions": {
+    "valkey_requis": {
+      "type": "noul",
+      "instructions": "La documentation cite-t-elle Redis ou Valkey dans une section (prerequis, architecture, installation, configuration) ou annonce-t-elle des variables d'environnement REDIS ou VALKEY ?",
+      "preuve": "redis|valkey"
+    }
+  }
+}
