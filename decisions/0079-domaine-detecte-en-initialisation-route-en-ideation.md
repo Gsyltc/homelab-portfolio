@@ -70,6 +70,7 @@ Inchangé : les quatre cas d'aiguillage, la recherche sans analyse, l'invariant 
 - **IMP-001** : remplace, dans [ADR-0077](0077-laya-routage-d-intention.md), « `n8n-absolute-rule` et `domain-triage` restent inchangés » pour ce qui touche à leur phase : les règles restent inchangées, leur place passe en Idéation.
 - **IMP-002** : remplace la liste des stages du Cadrage (`n8n-absolute-rule`, `intake-framing`) dans [ADR-0018](0018-adaptation-modele-conductor-stages-protocols-homelab.md), et la mention de `n8n-absolute-rule` parmi les stages transverses dans [ADR-0021](0021-alignement-scopes-homelab-sur-ai-dlc.md). Le reste de ces ADR est inchangé.
 - **IMP-003** : revue de l'Architecte de sécurité Homelab sur l'invariant n8n (ordre des stages d'Idéation).
+- **IMP-004** : la recherche d'existence du triage est classée par le sensor `domain-existence` (quatre cas, aucun appel MCP, indisponible jamais lu comme inexistant). Un cas non tranché produit `domaine_a_arbitrer`, ligne du gate léger.
 
 ## Historique des amendements
 
