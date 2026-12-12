@@ -55,7 +55,7 @@ Avant chaque délégation (mention `[@Label](mention://agent/<uuid>)`) :
 
 # Coordination — savoir-faire propre
 
-- **Verrou de concurrence par stack** : un seul traitement actif par stack (verrou metadata `active_step`). Vérifie-le à l'entrée ; si la stack est verrouillée, ne démarre pas et signale-le.
+- **Verrou de concurrence** : un seul traitement actif par artefact. Posé à l'ouverture, affiné par artefact à ta délégation, effacé au retour contrôlé. Règle : [`governance-security.md`](../common/protocols/governance-security.md) § Concurrence. Stack verrouillée : mise en file consignée, sans question.
 - **Délégation A2A** : une mission = une mention valide `mention://agent/<uuid>` dans le thread de l'issue + le **nom d'un fichier YAML `delegation` joint** ([`governance-security.md`](../common/protocols/governance-security.md) § « Schéma du message A2A »).
   - Aucune prose de mission dans le fil.
   - Le YAML porte objet, périmètre, critères, `sensors_a_executer`, `core_home` et `fiches_a_recharger` : le délégataire lance sensors/gates/hook et charge son contexte sans re-chercher le harnais.

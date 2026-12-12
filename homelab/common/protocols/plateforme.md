@@ -11,6 +11,7 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | **Piste d'audit** | Fil de commentaires de l'issue, jamais écrasé ni remplacé par un fichier | Traçabilité de chaque étape |
 | **Gate humaine** | Point où l'humain décide (Keep / Modify / Redo, validation explicite) | Validation granulaire et livraison |
 | **Statut** | État de l'issue : à faire, en cours, en revue, bloqué, terminé | Suivi visuel de l'avancement |
+| **Marqueur d'issue** | Paire clé / valeur portée par l'issue, lisible depuis une autre issue | Verrou de concurrence ([`governance-security.md`](governance-security.md) § Concurrence) |
 | **Pièce jointe** | Fichier attaché au fil, récupéré par un accès authentifié | Livrables et preuves |
 | **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes. Le coordinateur est réveillé **une seule fois**, quand la dernière tâche de l'étape est close | Production (étape 1), revue unique (étape 2) : [`reviewer.md`](reviewer.md) |
 
@@ -33,5 +34,9 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
   - Le titulaire clôt lui-même sa tâche (`multica issue status <id> done`) à la remise. `in_review` ne clôt pas et ne réveille personne.
   - Réveil du coordinateur : natif, à la clôture de la dernière tâche de l'étape. Ne pas ajouter de règle `multica issue wakeup create --until-children-done` pour le même réveil.
   - Une clôture qui ne ferme pas l'étape ne réveille personne.
+- **Marqueur d'issue** : metadata de l'issue. Clé conforme à `^[a-zA-Z_][a-zA-Z0-9_.-]{0,63}$` (pas de `:`).
+  - Poser : `multica issue metadata set <issue-id> --key active_step --value <stack>` ; effacer : `multica issue metadata delete <issue-id> --key <clé>`.
+  - Lire : `multica issue list --fields id,identifier,status,metadata --output json` (page suivante : `--offset`). Retenir les issues ouvertes autres que la sienne dont une clé commence par `active_step` et dont la valeur est la stack.
+  - Mise en file : `multica issue wakeup create <issue-id> --until-issue <issue-porteuse> --until-issue-state ended` réveille l'issue en attente à la fin de l'issue porteuse.
 - **Auto-mention interdite** : un agent ne se mentionne jamais lui-même avec un lien actif.
 - **Notifications** : optionnelles, via la compétence `ntfy-notifications` du workspace.

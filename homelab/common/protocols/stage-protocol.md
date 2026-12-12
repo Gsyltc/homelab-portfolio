@@ -1,6 +1,6 @@
 # Protocole — exécution générique d'un stage
 
-Cycle standard qu'un stage suit, quelle que soit sa phase. Il ne se substitue jamais aux instructions propres de la fiche de stage ; il en fixe l'ossature commune, adaptée au moteur A2A Multica (mentions UUID, `trigger_outcomes`, statut d'issue, verrou metadata, piste d'audit sur l'issue).
+Cycle standard qu'un stage suit, quelle que soit sa phase. Il ne se substitue jamais aux instructions propres de la fiche de stage ; il en fixe l'ossature commune, adaptée au moteur A2A Multica (mentions UUID, `trigger_outcomes`, statut d'issue, verrou, piste d'audit sur l'issue).
 
 Miroir Homelab de [`core/common/protocols/stage-protocol.md`](../../../core/common/protocols/stage-protocol.md).
 
@@ -19,7 +19,7 @@ flowchart LR
 ### 1. Entrée — pré-requis et contexte
 
 - Vérifier que les `requires_stage` sont satisfaits et que les artefacts `consumes` (marqués `required: true`) existent. Sinon : **halt-and-ask** (ne jamais deviner).
-- Lire le verrou de concurrence `active_step` de la stack visée (un seul traitement par stack, lu **par artefact**) ; si un traitement est actif **sur le même artefact**, mettre en file et attendre la libération (deux artefacts disjoints — compose vs `.tfvars` — peuvent progresser en parallèle).
+- Verrou de concurrence : posé à l'ouverture, affiné par artefact à la délégation, effacé au retour contrôlé. Règle unique : [`governance-security.md`](governance-security.md) § Concurrence. Verrou occupé par un autre traitement sur le même artefact : mise en file et attente de la libération.
 - Charger, **à la demande**, uniquement le contexte nécessaire au stage (chargement optimisé — voir [`conductor.md`](../conductor.md)).
 - **À réception d'une délégation, le délégataire recharge sa fiche de stage (le *quoi* de son étape) et les protocoles qu'elle cite** — ceux listés dans le message A2A `delegation` —, rien d'autre. Chargement ciblé et paresseux ; ne pas relire le workflow en entier. Le champ `core_home` (= `$CORE_HOME`) évite de re-chercher le harnais (convention d'invocation : [`../../sensors/README.md`](../../sensors/README.md)).
 

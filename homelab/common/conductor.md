@@ -102,8 +102,7 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
    - [`stages/initialisation/stack-detection.md`](stages/initialisation/stack-detection.md)
 
 4. **Concurrency-lock-read**
-   - Lire le verrou `active_step` par artefact
-   - Un artefact déjà verrouillé est mis en file
+   - Lire puis poser le verrou de stack ; stack déjà verrouillée : mise en file consignée, sans question
    - [`stages/initialisation/concurrency-lock-read.md`](stages/initialisation/concurrency-lock-read.md)
 
 5. **Official-documentation**
@@ -250,21 +249,13 @@ La piste d'audit vit **sur l'issue Multica**, pas dans un fichier `audit.md`. Ch
 
 ## Concurrence — un seul traitement par artefact
 
-Le verrou « un seul traitement par stack » se lit **par artefact / livrable** : deux traitements **disjoints** (le docker-compose et la configuration Terraform `.tfvars`) peuvent progresser **en parallèle** sur la même stack, car ces livrables ne s'écrasent pas.
-
-Deux agents sur le **même** artefact restent **interdits**.
-
-Le Tech Lead :
-
-- Pose une clé `active_step` **par artefact** (ex. `specialiste-docker:compose`, `specialiste-terraform:tfvars`) à la délégation
-- Efface la clé au retour contrôlé
-- Sérialise toute demande concurrente visant le **même** artefact
+Règle unique : [`protocols/governance-security.md`](protocols/governance-security.md) § Concurrence. Le Tech Lead affine le verrou de stack en verrous par artefact à la délégation et les efface au retour contrôlé.
 
 Chaque livrable est porté par une sous-issue d'étape 1 (`in_progress` → `done`). La revue QA + sécurité est unique, en fin de Production, sur le lot complet : [`protocols/reviewer.md`](protocols/reviewer.md) § Parcours de revue unique.
 
 Le **contrôle qualité central** ([`stages/production/central-quality-control.md`](stages/production/central-quality-control.md)) ne démarre qu'après cette revue et sa synthèse sans point ouvert (barrière de stage).
 
-Détail et séquence `new-stack` : [`protocols/governance-security.md`](protocols/governance-security.md) § concurrence et [`protocols/stage-protocol.md`](protocols/stage-protocol.md) § Cycle de statut des sous-issues & barrière de stage.
+Séquence `new-stack` : [`protocols/governance-security.md`](protocols/governance-security.md) et [`protocols/stage-protocol.md`](protocols/stage-protocol.md) § Cycle de statut des sous-issues & barrière de stage.
 
 ---
 
@@ -365,7 +356,7 @@ sequenceDiagram
 
 ### Amorçage et contexte
 
-- ☑ Amorçage fait (`$CORE_HOME` posé, stack détectée, verrou de concurrence lu)
+- ☑ Amorçage fait (`$CORE_HOME` posé, stack détectée, verrou de stack posé)
 - ☑ Règle préalable documentation officielle appliquée et lien consigné sur l'issue
 
 ### Validation et contrôle
@@ -387,7 +378,7 @@ sequenceDiagram
 - ☑ Issue parente `blocked` tant qu'une sous-issue spécialiste est ouverte (barrière de stage)
 - ☑ Aucune revue pendant la Production ; revue QA + sécurité ouverte une seule fois sur le lot complet ([`protocols/reviewer.md`](protocols/reviewer.md))
 - ☑ Délégations : message A2A `delegation` en fichier YAML joint (une mission par spécialiste, commentaire réduit à la mention active + nom du fichier)
-- ☑ UUID résolu, verrou `active_step` par artefact posé, `$CORE_HOME` + `fiches_a_recharger` portés par le YAML
+- ☑ UUID résolu, verrou par artefact posé, `$CORE_HOME` + `fiches_a_recharger` portés par le YAML
 
 ## Références
 

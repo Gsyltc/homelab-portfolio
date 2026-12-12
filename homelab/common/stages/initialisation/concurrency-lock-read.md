@@ -1,8 +1,8 @@
 ---
 slug: concurrency-lock-read
 phase: initialisation
-execution: ALWAYS
-condition: "Always executes — bootstrap déterministe"
+execution: CONDITIONAL
+condition: "`domaine_detecte` n'est ni n8n ni home-assistant"
 lead_agent: null
 support_agents: []
 mode: inline
@@ -10,30 +10,39 @@ summary_confirmation: none
 reviewer: null
 review_class: none
 human_gate: none
-produces: [etat_verrou_concurrence]
-consumes: [{artifact: detection_stack_existante_vs_nouvelle, required: false}]
+produces: []
+consumes: [{artifact: domaine_detecte, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false}]
 requires_stage: [stack-detection]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
-inputs: "Stack visée"
-outputs: "État du verrou active_step lu (libre / occupé)"
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
+inputs: "Domaine détecté, nom de la stack visée"
+outputs: "Verrou de stack posé, ou demande mise en file, ou verrou non posé (stack non identifiée)"
 ---
 
-# Lecture du verrou de concurrence par stack
+# Verrou de stack
 
 ## Objectif
 
-Garantir de façon déterministe qu'un seul traitement est actif par stack avant tout cadrage.
+Fermer l'intervalle où deux traitements entrent en parallèle sur la même stack : lire le verrou, puis le poser avant tout travail d'Idéation. Règle, cycle de vie et cas : [`governance-security.md`](../../protocols/governance-security.md).
 
 ## Steps
 
-### Step 1 — Lire le verrou
+### Step 1 — Fixer le nom de la stack
 
-Lire la clé de metadata `active_step` de la stack visée (règle « un seul traitement par stack », lue **par artefact** : clés distinctes par livrable, ex. `specialiste-docker:compose`, `specialiste-terraform:tfvars`).
+Retenir le nom de service passé au sensor [`stack-detection`](../../../sensors/sensors/stack-detection.md), seulement si son verdict est `✅`. Ce nom est validé ; jamais un texte libre de la demande.
 
-### Step 2 — Sérialiser si l'artefact est occupé
+Service non nommé ou verdict `⛔` : consigner « verrou non posé : stack non identifiée » et terminer le stage. Le verrou est posé à la délégation.
 
-Si un traitement est **déjà actif sur le même artefact** : ne pas démarrer un second flux sur ce livrable ; mettre la demande en file (commentaire « en attente : traitement `<X>` en cours ») et reprendre à la libération. Deux artefacts **disjoints** (compose vs `.tfvars`) peuvent en revanche progresser en parallèle. Cette lecture est déterministe et **précède** tout cadrage.
+### Step 2 — Lire le verrou
+
+Chercher, sur les autres issues ouvertes, un verrou portant ce nom de stack.
+
+### Step 3 — Poser ou mettre en file
+
+1. Aucun verrou d'une autre issue : poser le verrou de stack, puis relire.
+   - Un autre verrou est apparu entre la lecture et la pose : l'issue créée en premier le garde. L'autre retire le sien et passe au cas 2.
+2. Verrou d'une autre issue : consigner « en attente : traitement `<issue>` en cours sur `<stack>` », ne rien engager d'autre, reprendre à la libération. Aucune sollicitation de l'humain.
+3. Consigner le résultat (posé, en file ou non posé).
 
 ## Sensors
 
