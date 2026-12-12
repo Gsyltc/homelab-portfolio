@@ -216,5 +216,153 @@ class EvidenceTests(unittest.TestCase):
         self.assertTrue(rules.evidence_found("", {"preuve": ""}))
 
 
+STEP_NAMES = ("f1", "f2", "g", "h", "l", "d")
+PAID = {"signal": "premium|payant", "fenetre": 20, "termes": {"m1": "alpha", "m2": "beta"}}
+
+
+def steps_rule(**extra) -> dict:
+    return {"type": "etapes", "artefact": "x", "cle": "valeur", "defaut": {"valeur": "Z", "motif": "defaut_z"},
+            "etapes": [
+                {"questions": ["f1", "f2"], "valeur": "F", "exclusion": "m1"},
+                {"questions": ["g"], "valeur": "G", "renvoi": "g_indisponible", "exclusion": "m2"},
+                {"questions": ["h"], "valeur": "H", "renvoi": "h_indisponible"},
+                {"questions": ["l"], "valeur": "L", "affinage": {"question": "d", "valeur": "D"}},
+            ], **extra}
+
+
+def steps_contract(rule: dict | None = None, **extra) -> dict:
+    return {"id": "t", "version": 1, "min_confidence": 0.8, "max_len": 8192, "exclusion_payante": PAID,
+            "questions": {name: {"type": "noul"} for name in STEP_NAMES}, "regle": rule or steps_rule(), **extra}
+
+
+def step_answers(**values: float) -> dict:
+    base = {name: 0.05 for name in STEP_NAMES}
+    base.update(values)
+    return {n: {"type": "noul", "noul": v, "abstention": "passed", "low_confidence": False} for n, v in base.items()}
+
+
+class EtapesTests(unittest.TestCase):
+    rule = steps_rule()
+
+    def d(self, paid=None, evidence=None, **scores) -> dict:
+        return rules.decide(self.rule, step_answers(**scores), evidence, None, paid)
+
+    def test_premiere_etape_prioritaire_et_deuxieme_question_du_groupe(self):
+        self.assertEqual(self.d(f1=0.9, g=0.99, l=0.99), {"valeur": "F", "route": "auto", "motif": "f1"})
+        self.assertEqual(self.d(f2=0.9)["motif"], "f2")
+
+    def test_renvoi_a_l_humain_avec_motif_de_l_etape(self):
+        self.assertEqual(self.d(g=0.9), {"valeur": "humain", "route": "review", "motif": "g_indisponible"})
+        self.assertEqual(self.d(h=0.9, l=0.9)["motif"], "h_indisponible")
+
+    def test_affinage(self):
+        self.assertEqual(self.d(l=0.9), {"valeur": "L", "route": "auto", "motif": "l"})
+        self.assertEqual(self.d(l=0.9, d=0.9), {"valeur": "D", "route": "auto", "motif": "d"})
+        self.assertEqual(self.d(d=0.9)["motif"], "defaut_z")  # l'affinage seul ne décide pas
+
+    def test_defaut_automatique(self):
+        self.assertEqual(self.d(), {"valeur": "Z", "route": "auto", "motif": "defaut_z"})
+
+    def test_sans_defaut_aucun_oui_va_a_l_humain(self):
+        rule = steps_rule(motif_aucun="rien")
+        del rule["defaut"]
+        self.assertEqual(rules.decide(rule, step_answers()), {"valeur": "humain", "route": "review", "motif": "rien"})
+
+    def test_etape_exclue_ecarte_tout_le_groupe_et_consigne(self):
+        result = self.d(paid={"m1": True}, f1=0.9, f2=0.9, l=0.9)
+        self.assertEqual(result, {"valeur": "L", "route": "auto", "motif": "l", "exclusions": ["m1_edition_payante"]})
+
+    def test_etape_exclue_ne_consulte_pas_la_suite_du_groupe(self):
+        data = step_answers(f1=0.9)
+        data["f2"]["abstention"] = "abstained"
+        result = rules.decide(self.rule, data, None, None, {"m1": True})
+        self.assertEqual((result["valeur"], result["exclusions"]), ("Z", ["m1_edition_payante"]))
+
+    def test_exclusion_puis_renvoi_et_exclusions_cumulees(self):
+        result = self.d(paid={"m1": True, "m2": True}, f1=0.9, g=0.9, h=0.9)
+        self.assertEqual((result["motif"], result["exclusions"]), ("h_indisponible", ["m1_edition_payante", "m2_edition_payante"]))
+
+    def test_signal_sans_oui_n_exclut_rien(self):
+        self.assertNotIn("exclusions", self.d(paid={"m1": True, "m2": True}, l=0.9))
+
+    def test_doute_bloque_et_conserve_les_exclusions(self):
+        data = step_answers(f1=0.9)
+        data["g"]["abstention"] = "abstained"
+        result = rules.decide(self.rule, data, None, None, {"m1": True})
+        self.assertEqual(result, {"valeur": "humain", "route": "review", "motif": "abstention_laya:g",
+                                  "exclusions": ["m1_edition_payante"]})
+
+    def test_doute_en_aval_d_un_oui_ne_bloque_pas(self):
+        data = step_answers(f1=0.9)
+        data["h"]["abstention"] = "abstained"
+        self.assertEqual(rules.decide(self.rule, data)["valeur"], "F")
+
+    def test_doute_sur_l_affinage_bloque(self):
+        data = step_answers(l=0.9)
+        data["d"]["low_confidence"] = True
+        self.assertEqual(rules.decide(self.rule, data)["motif"], "abstention_laya:d")
+
+    def test_question_sans_preuve_est_un_non(self):
+        self.assertEqual(self.d(evidence={"f1": False}, f1=0.99)["motif"], "defaut_z")
+
+    def test_incomplet_ou_invalide_echec_ferme(self):
+        data = step_answers()
+        del data["d"]
+        with self.assertRaises(rules.LayaError):
+            rules.decide(self.rule, data)
+        with self.assertRaises(rules.LayaError):
+            self.d(f1=1.5)
+
+    def test_regle_valide_et_derive(self):
+        rules.check_rule(steps_contract())
+        for mutate in (lambda c: c["regle"]["etapes"].reverse(),
+                       lambda c: c["regle"]["etapes"].pop(),
+                       lambda c: c["regle"]["etapes"][0].update(exclusion="inconnu"),
+                       lambda c: c["regle"]["etapes"][0].update(valeur="humain"),
+                       lambda c: c["regle"]["etapes"][1].update(affinage={"question": "d", "valeur": "D"}),
+                       lambda c: c["regle"].update(valeurs={}),
+                       lambda c: c["regle"].update(defaut={"valeur": "Z"}),
+                       lambda c: c["regle"].pop("defaut"),
+                       lambda c: c["regle"].update(etapes=[])):
+            contract = steps_contract()
+            mutate(contract)
+            with self.subTest(mutate=mutate), self.assertRaises(rules.LayaError):
+                rules.check_rule(contract)
+
+    def test_information_minimale_et_sans_information_vont_ensemble(self):
+        with self.assertRaises(rules.LayaError):
+            rules.check_rule(steps_contract(information_minimale="mot"))
+        ok = steps_contract(information_minimale="mot")
+        ok["regle"]["sans_information"] = {"valeur": "Z", "motif": "sans_information"}
+        self.assertEqual(rules.check_rule(ok)["sans_information"]["motif"], "sans_information")
+        bad = steps_contract(information_minimale="(")
+        bad["regle"]["sans_information"] = {"valeur": "Z", "motif": "m"}
+        with self.assertRaises(rules.LayaError):
+            rules.check_rule(bad)
+
+
+class PaidSignalsTests(unittest.TestCase):
+    contract = {"exclusion_payante": PAID}
+
+    def test_signal_pres_du_terme_du_mode(self):
+        self.assertEqual(rules.paid_signals("Alpha est premium.", self.contract), {"m1": True, "m2": False})
+
+    def test_signal_loin_du_terme_ignore(self):
+        self.assertEqual(rules.paid_signals("alpha" + " x" * 40 + " premium", self.contract), {"m1": False, "m2": False})
+
+    def test_sans_champ_aucun_mode_exclu(self):
+        self.assertEqual(rules.paid_signals("alpha premium", {}), {})
+
+    def test_regle_invalide_echec_ferme(self):
+        with self.assertRaises(rules.LayaError):
+            rules.paid_signals("x", {"exclusion_payante": {"signal": "(", "fenetre": 5, "termes": {"m": "x"}}})
+        with self.assertRaises(rules.LayaError):
+            rules.paid_signals("x", {"exclusion_payante": {"signal": "a"}})
+
+    def test_expression_de_preuve_invalide_echec_ferme(self):
+        with self.assertRaises(rules.LayaError):
+            rules.evidence_found("x", {"preuve": "("})
+
+
 if __name__ == "__main__":
     unittest.main()

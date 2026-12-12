@@ -113,15 +113,15 @@ class ClassificationTest(unittest.TestCase):
         self.assertEqual(ev.effective("database", result), ("postgres", "auto"))
 
     def test_decision_sans_garde_recalculee_depuis_les_reponses(self) -> None:
-        preselection_auth = ev.load_module(DECISIONS["auth"]["source"])
-        contract = preselection_auth.load_contract(preselection_auth.CONTRACT)
+        auth = ev.load_module(DECISIONS["auth"]["source"])
+        contract = auth.load_contract(auth.CONTRACT)
         reponses = {name: {"noul": 0.05, "abstention": "passed", "low_confidence": False, "answer_confidence": 0.95}
-                    for name in preselection_auth.QUESTION_ORDER}
+                    for name in auth.QUESTION_ORDER}
         reponses["oidc_disponible"].update(noul=0.96, answer_confidence=0.96, preuve_trouvee=False)
         result = {"decision": {"auth_type": "forwardauth", "route": "auto", "motif": "x"}, "preuve": {"reponses": reponses}}
-        plain = ev.plain_decision(preselection_auth, contract, result)
+        plain = ev.plain_decision(auth, contract, result)
         self.assertEqual(plain["auth_type"], "oidc")  # sans garde, Laya seule retient `oidc`
-        self.assertEqual(ev.plain_decision(preselection_auth, contract, {"decision": {"auth_type": "humain"}})["auth_type"], "humain")
+        self.assertEqual(ev.plain_decision(auth, contract, {"decision": {"auth_type": "humain"}})["auth_type"], "humain")
 
     def test_decision_portee_par_un_contrat_utilise_le_moteur_de_la_skill(self) -> None:
         database = ev.load_module(DECISIONS["database"]["source"])

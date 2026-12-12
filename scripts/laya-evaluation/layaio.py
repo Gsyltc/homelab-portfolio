@@ -1,10 +1,9 @@
-"""Accès à Laya : chargement des scripts de décision, service, appel avec cache."""
+"""Accès à Laya : chargement des contrats de décision, service, appel avec cache."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 import subprocess
@@ -18,7 +17,7 @@ import laya_rules  # noqa: E402
 
 
 class RuleDecision:
-    """Décision portée par un contrat (bloc `regle`) : même interface qu'un script de décision, moteur de la skill `laya`."""
+    """Décision portée par un contrat (bloc `regle`), évaluée par le moteur de la skill `laya`."""
 
     def __init__(self, path: Path):
         self.CONTRACT = path
@@ -26,7 +25,7 @@ class RuleDecision:
         self._rule = laya_rules.check_rule(self._contract)
         self.MODEL = self._contract.get("model", "")
         self.QUESTION_ORDER = tuple(self._contract["questions"])
-        self.VALUES = dict(self._rule["valeurs"])
+        self.VALUES = dict(self._rule.get("valeurs", {}))  # règles `premier_oui` et `plus_fort_score`
 
     def load_contract(self, path: Path) -> dict[str, Any]:
         return laya_measure.load_contract(path)
@@ -34,19 +33,14 @@ class RuleDecision:
     def build_result(self, doc: str, contract: dict[str, Any], base_url: str) -> dict[str, Any]:
         return laya_measure.build_result(doc, contract, base_url)
 
-    def decide(self, answers: dict[str, Any], evidence: dict[str, bool] | None, min_confidence: float | None) -> dict[str, Any]:
-        return laya_rules.decide(self._rule, answers, evidence, min_confidence)
+    def decide(self, answers: dict[str, Any], evidence: dict[str, bool] | None, min_confidence: float | None,
+               paid: dict[str, bool] | None = None) -> dict[str, Any]:
+        return laya_rules.decide(self._rule, answers, evidence, min_confidence, paid)
 
 
-def load_module(path: Path) -> Any:
-    """Contrat JSON (moteur de la skill) ou script de décision Python."""
-    if path.suffix == ".json":
-        return RuleDecision(path)
-    spec = importlib.util.spec_from_file_location(path.parent.name.replace("-", "_"), path)
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def load_module(path: Path) -> RuleDecision:
+    """Décision portée par un contrat JSON, évaluée par le moteur de la skill `laya`."""
+    return RuleDecision(path)
 
 
 def ensure_laya(base_url: str) -> dict[str, Any]:

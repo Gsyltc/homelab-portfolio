@@ -3,6 +3,56 @@
   "version": 6,
   "min_confidence": 0.8,
   "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "etapes",
+    "artefact": "auth_type_preselectionne_laya",
+    "cle": "auth_type",
+    "defaut": {
+      "valeur": "forwardauth",
+      "motif": "defaut_forwardauth"
+    },
+    "sans_information": {
+      "valeur": "forwardauth",
+      "motif": "defaut_forwardauth_sans_information"
+    },
+    "etapes": [
+      {
+        "questions": [
+          "oidc_disponible",
+          "oauth_disponible"
+        ],
+        "valeur": "oidc",
+        "exclusion": "oidc"
+      },
+      {
+        "questions": [
+          "saml_disponible"
+        ],
+        "valeur": "saml",
+        "renvoi": "saml_non_implemente",
+        "exclusion": "saml"
+      },
+      {
+        "questions": [
+          "ldap_disponible"
+        ],
+        "valeur": "ldap",
+        "renvoi": "ldap_non_implemente",
+        "exclusion": "ldap"
+      },
+      {
+        "questions": [
+          "auth_locale_disponible"
+        ],
+        "valeur": "local",
+        "affinage": {
+          "question": "auth_locale_desactivable",
+          "valeur": "forwardauth"
+        }
+      }
+    ]
+  },
   "extrait_contexte": "password|login|username|mot de passe|sign.?in|authenticat|authentif",
   "information_minimale": "oidc|openid|saml|ldap|password|login|username|mot de passe|sign.?in|authenticat|authentif",
   "questions": {

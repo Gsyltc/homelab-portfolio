@@ -1,6 +1,6 @@
 # Évaluation hors ligne de Laya
 
-Outil de mesure, **hors du workflow** : aucun agent ni stage ne l'exécute. Il s'appuie sur le moteur de la skill `laya` (contrats de D6, D7 et D8) et sur le script de D5 ([`homelab/scripts/decisions/`](../../homelab/scripts/decisions/)) et sert à calibrer un réglage (libellé, seuil, garde, checkpoint) et à détecter une régression avant de le changer. Rien dans le workflow ne l'importe.
+Outil de mesure, **hors du workflow** : aucun agent ni stage ne l'exécute. Il s'appuie sur le moteur de la skill `laya` et sur les contrats de [`homelab/scripts/decisions/`](../../homelab/scripts/decisions/) et sert à calibrer un réglage (libellé, seuil, garde, checkpoint) et à détecter une régression avant de le changer. Rien dans le workflow ne l'importe.
 
 Mesure D5 (authentification) et D6 (base de données) sur les stacks existantes de `${WORK_DIRECTORY}`, sans attendre de workflow réel. Contrats et règles : [`README.md`](../../homelab/scripts/decisions/README.md). Le réseau n'est pas mesuré : aucun contrat Laya (valeur lue dans le compose).
 
@@ -13,7 +13,7 @@ Mesure D5 (authentification) et D6 (base de données) sur les stacks existantes 
 3. **Extrait** ([`laya_extract.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_extract.py), le même code qu'en production) : une fenêtre par groupe de termes de preuve du contrat (`preuve`, `extrait_contexte`), prises à tour de rôle ; plafond 6 000 caractères (`$LAYA_EXCERPT_MAX`, borné à 10 000, réduit à 3 000 si la mémoire disponible est basse : voir la skill `laya`).
    - `cible` (défaut) : comme en production.
    - `large` : mots-clés généraux de la décision, pour comparer.
-4. **Exécution** : `laya_ensure.py ensure`, puis la décision (script `preselection_auth.py` pour D5 ; moteur `laya_measure` de la skill avec le contrat pour D6, D7 et D8), garde de preuve comprise. La décision « Laya seule » est recalculée depuis les mêmes réponses, sans garde.
+4. **Exécution** : `laya_ensure.py ensure`, puis la décision (moteur `laya_measure` de la skill avec le contrat de chaque décision), garde de preuve comprise. La décision « Laya seule » est recalculée depuis les mêmes réponses, sans garde.
 5. **Témoins** : documentation vide et documentation sans rapport, par décision.
 
 ## Classement
@@ -74,7 +74,7 @@ Le groupe additionnel (`oauth_additionnal_mapping`) n'est pas mesuré : choix de
 
 ## Modules
 
-`evaluate_laya.py` (commandes `truth`, `fetch`, `run`), `kuma_eval.py` (`kuma`), `group_eval.py` (`groupe`), `data_commands.py` (`labels`, `calibrate`), `documentation.py`, `layaio.py` (service, appel, cache), `config.py`, `ground_truth.py`, `labelling.py`, `calibration.py`, `reporting.py`. `layaio.py` charge un contrat JSON (adaptateur `RuleDecision`) ou un script Python. Extrait et données privées : [`laya_extract.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_extract.py), [`laya_private.py`](../../homelab/scripts/decisions/laya_private.py).
+`evaluate_laya.py` (commandes `truth`, `fetch`, `run`), `kuma_eval.py` (`kuma`), `group_eval.py` (`groupe`), `data_commands.py` (`labels`, `calibrate`), `documentation.py`, `layaio.py` (service, appel, cache), `config.py`, `ground_truth.py`, `labelling.py`, `calibration.py`, `reporting.py`. `layaio.py` charge un contrat JSON (adaptateur `RuleDecision`). Extrait et données privées : [`laya_extract.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_extract.py), [`laya_private.py`](../../homelab/scripts/decisions/laya_private.py).
 
 ## Tests
 

@@ -118,3 +118,4 @@ Notes pondérées (référence : règle v5 = 0 sur chaque critère ; poids entre
 ## Historique des amendements
 
 - 2026-12-10 : décision acceptée sans la revue de l'Architecte de sécurité Homelab mentionnée en NEG-003, à la demande du responsable de la plateforme. La revue reste à planifier.
+- 2026-12-11 : le script `preselection_auth.py` et ses tests sont supprimés ; le contrat `auth-preselection.questions.json` porte la règle (bloc `regle`, type `etapes`) et le moteur vit dans la skill `laya` ([ADR-0071](0071-moteur-de-mesure-laya-generique-dans-la-skill.md)). L'ordre de priorité, les exclusions d'édition payante, le renvoi de `saml` et `ldap` à l'humain, le défaut `forwardauth` et l'échec fermé décrits ici sont inchangés (240 000 réponses simulées identiques, rejeu des 49 stacks identique). Seul l'emplacement de la règle (IMP-001 : `decide()` et tests) est modifié.

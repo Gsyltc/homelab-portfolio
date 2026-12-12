@@ -3,8 +3,8 @@
 
 Trois variantes sur le même contrat de 5 questions `noul`, checkpoint
 `multilingual` chargé depuis le cache HuggingFace local (aucun appel réseau
-pour les poids). La règle déterministe est celle de `preselection_auth.py` :
-c'est le même `decide()` qui est importé, pas une copie.
+pour les poids). La règle déterministe est celle du contrat (bloc `regle`), appliquée
+par le moteur de la skill `laya` : même évaluateur, pas une copie.
 
   A  doc entière (bruit de navigation inclus) -> max_len=8192
   B  extrait compact (passages décisifs)      -> max_len=8192
@@ -18,11 +18,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
-from preselection_auth import decide
-
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[3] / "plugins" / "general-purpose-assistant" / "skills" / "laya" / "scripts"))
+import laya_measure  # noqa: E402
+import laya_rules  # noqa: E402
 DOC = HERE / "actualbudget-oauth-doc.txt"
 CONTRACT = HERE / "auth-preselection.questions.json"
 MODEL = os.environ.get(
@@ -31,6 +33,11 @@ MODEL = os.environ.get(
     "fd4f9dbcf4fde222fd43174bdd4c3b08b789e4e1/multilingual",
 )
 MAX_LEN = 8192
+RULE = laya_rules.check_rule(laya_measure.load_contract(CONTRACT))
+
+
+def decide(scores: dict) -> dict:
+    return laya_rules.decide(RULE, scores)
 
 EXTRAIT_COMPACT = """Authenticating with an OpenID Provider.
 This feature requires use of Actual Server. If you require a more robust \

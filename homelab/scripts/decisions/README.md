@@ -2,7 +2,7 @@
 
 Pré-sélections du workflow Homelab décidées par Laya : le modèle extrait des *faits* de la documentation officielle, puis la règle déterministe est appliquée en Python. Le modèle ne choisit jamais la valeur.
 
-Service et moteur de mesure (démarrage, appel, extrait, garde de preuve, règles `premier_oui` et `plus_fort_score`, échec fermé, artefact, arrêt) : skill `laya` du plugin `general-purpose-assistant`. Ici ne vivent que les décisions : contrat (questions, seuil, preuves, bloc `regle`), schéma de l'artefact, tests de contrat. D6, D7 et D8 n'ont aucun script ; D5 garde le sien. Arrêt du service : à l'acceptation du gate léger ([`intent-scope-approval`](../../common/stages/ideation/intent-scope-approval.md) Step 4).
+Service et moteur de mesure (démarrage, appel, extrait, garde de preuve, règles `premier_oui`, `plus_fort_score` et `etapes`, échec fermé, artefact, arrêt) : skill `laya` du plugin `general-purpose-assistant`. Ici ne vivent que les décisions : contrat (questions, seuil, preuves, bloc `regle`), schéma de l'artefact, tests de contrat. Aucune décision n'a de script. Arrêt du service : à l'acceptation du gate léger ([`intent-scope-approval`](../../common/stages/ideation/intent-scope-approval.md) Step 4).
 
 ## Décisions
 
@@ -15,13 +15,13 @@ Un répertoire par décision, évolutif sans effet sur les autres.
 | D7 : criticité Uptime Kuma | [`kuma-level-preselection/`](kuma-level-preselection/) | `kuma_level_preselectionne_laya` | [`kuma-level-preselection-laya`](../../common/stages/initialisation/kuma-level-preselection-laya.md) |
 | D8 : groupe Authentik principal | [`main-group-preselection/`](main-group-preselection/) | `main_group_preselectionne_laya` | [`main-group-preselection-laya`](../../common/stages/initialisation/main-group-preselection-laya.md) |
 
-Tests des contrats D6, D7 et D8 : [`test_contracts.py`](test_contracts.py). Outil de calibration, hors du workflow : [`scripts/laya-evaluation/`](../../../scripts/laya-evaluation/).
+Tests des contrats : [`test_contracts.py`](test_contracts.py) (D6, D7, D8) et [`test_contract_auth.py`](test_contract_auth.py) (D5). Outil de calibration, hors du workflow : [`scripts/laya-evaluation/`](../../../scripts/laya-evaluation/).
 
 Cadre : [ADR-0060](../../../decisions/0060-preselection-laya-authentification-obligatoire.md) (règle d'authentification : [ADR-0065](../../../decisions/0065-regle-authentification-laya-v6.md)) [ADR-0061](../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md) et [ADR-0069](../../../decisions/0069-preselection-laya-criticite-uptime-kuma.md) et [ADR-0070](../../../decisions/0070-preselection-laya-groupe-authentik-et-groupe-secondaire.md). Moteur de mesure générique : [ADR-0071](../../../decisions/0071-moteur-de-mesure-laya-generique-dans-la-skill.md). Les stages sont enregistrés dans le [`conductor`](../../common/conductor.md).
 
 ## Requête HTTP et échec fermé
 
-Décrits par la skill `laya` (`SKILL.md`). Service arrêté, lent ou réponse invalide : la décision est `humain` / `review` avec `erreur`. Aucune valeur par défaut implicite, sauf règle explicite du contrat D5.
+Décrits par la skill `laya` (`SKILL.md`). Service arrêté, lent ou réponse invalide : la décision est `humain` / `review` avec `erreur`. Aucune valeur par défaut implicite, sauf `defaut` explicite du contrat D5.
 
 ## Boucle d'amélioration du scoring
 

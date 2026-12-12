@@ -43,7 +43,7 @@ NOT_IMPLEMENTED = ("saml", "ldap")  # renvoyés à l'humain par le stage (ADR-00
 
 DECISIONS: dict[str, dict[str, Any]] = {
     "auth": {
-        "source": DECISIONS_DIR / "auth-preselection" / "preselection_auth.py",
+        "source": DECISIONS_DIR / "auth-preselection" / "auth-preselection.questions.json",
         "key": "auth_type",
         "keywords": r"oidc|openid|oauth|\bsso\b|single sign|saml|ldap|forward.?auth|authenticat|local login",
     },

@@ -7,6 +7,8 @@ ni valeur. Laya ne choisit jamais : la règle du contrat tranche sur les scores.
 
 Sortie (JSON, stdout ou ``--out``) : ``artefact``, ``run_id``, ``horodatage``, ``source``, ``contrat``, ``base_url``,
 ``decision`` (clé nommée par ``regle.cle``, ``route``, ``motif``), ``preuve`` ou ``erreur``.
+Champs facultatifs du contrat : ``information_minimale`` (expression : absente de l'extrait, aucun appel, décision
+``regle.sans_information``) et ``exclusion_payante`` (signal d'exclusion lu par la règle ``etapes``).
 Code 0 même en échec du canal : la décision est alors ``humain`` / ``review`` et ``erreur`` porte la cause.
 Clé facultative : ``LAYA_API_KEY_FILE`` (prioritaire) ou ``LAYA_API_KEY`` ; jamais en argument.
 
@@ -19,6 +21,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -28,7 +31,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import laya_call  # noqa: E402
 from laya_extract import build_extract  # noqa: E402
-from laya_rules import LayaError, check_rule, decide, evidence_found, refuse  # noqa: E402
+from laya_rules import LayaError, outcome, check_rule, decide, evidence_found, paid_signals, refuse  # noqa: E402
 
 FAILURE = (LayaError, laya_call.CallError)
 FALLBACK_ARTEFACT = "laya_mesure"  # contrat ou règle inutilisable : le nom de l'artefact est inconnu
@@ -89,13 +92,24 @@ def build_result(doc: str, contract: dict[str, Any] | None, base_url: str, erreu
         if rule is None or contract is None:
             raise LayaError(failure)
         sent = doc[:laya_call.MAX_STATE_CHARS]  # ce que Laya lit : la preuve se cherche dans le même texte
+        minimal = contract.get("information_minimale")
+        if minimal and re.search(minimal, sent, re.IGNORECASE) is None:
+            # Aucun terme du sujet dans l'extrait : Laya n'est pas appelé, la règle donne la valeur sans information.
+            without = rule["sans_information"]
+            result["decision"] = outcome(rule, without["valeur"], "auto", without["motif"])
+            result["preuve"] = {"min_confidence": contract["min_confidence"], "max_len": contract["max_len"],
+                                "information_minimale": False, "reponses": {}}
+            return result
         payload = laya_call.call(sent, contract, base_url)
         _check_answers(payload["answers"], contract)
         evidence = {name: evidence_found(sent, question) for name, question in contract["questions"].items()}
-        result["decision"] = decide(rule, payload["answers"], evidence, contract["min_confidence"])
+        paid = paid_signals(sent, contract)
+        result["decision"] = decide(rule, payload["answers"], evidence, contract["min_confidence"], paid)
         result["preuve"] = {
             "min_confidence": contract["min_confidence"],
             "max_len": contract["max_len"],
+            **({"information_minimale": True} if minimal else {}),
+            **({"edition_payante": paid} if "exclusion_payante" in contract else {}),
             "reponses": {
                 name: {
                     "noul": answer["noul"],

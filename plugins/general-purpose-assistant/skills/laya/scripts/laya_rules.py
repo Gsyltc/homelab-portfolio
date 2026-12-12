@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Évaluateurs de règle : réponses normalisées de Laya + bloc `regle` du contrat -> décision.
 
-Deux évaluateurs, paramétrés par le contrat de l'appelant (jamais par ce module) :
+Trois évaluateurs, paramétrés par le contrat de l'appelant (jamais par ce module) :
 
 - ``premier_oui`` : chaîne ordonnée (ordre des questions du contrat) ; le premier « oui » donne la valeur.
   Une question en doute (abstention, confiance basse) bloque seulement si elle précède le premier « oui ».
 - ``plus_fort_score`` : le « oui » de plus fort score donne la valeur ; à moins de ``marge`` du meilleur score,
   la question la plus tôt dans le contrat l'emporte. Une question en doute est écartée tant qu'un « oui » existe.
   ``secondaires`` (facultatif) : nom de la clé qui liste les autres « oui », du meilleur score au plus faible.
+- ``etapes`` : étapes ordonnées, chacune sur une ou plusieurs questions. Le premier « oui » d'une étape donne sa valeur,
+  ou un renvoi à l'humain (``renvoi``). Une étape peut être exclue (``exclusion``) quand le signal d'exclusion du contrat
+  est présent près du terme de son mode, ou affinée (``affinage``) par une question de plus. Aucune étape ne tranche :
+  ``defaut`` (valeur automatique) s'il existe, sinon ``humain``.
 
-Aucun « oui » : ``humain`` / ``review`` (échec fermé), jamais de valeur par défaut. Laya ne choisit jamais.
+Sans ``defaut``, aucun « oui » : ``humain`` / ``review`` (échec fermé). Laya ne choisit jamais.
 Le seuil de confiance porte sur ``answer_confidence``, jamais sur ``confidence``.
 
 Python >= 3.9, stdlib uniquement.
@@ -42,8 +46,35 @@ def evidence_found(doc: str, question: dict[str, Any]) -> bool:
     Sans champ ``preuve``, la question n'est pas soumise à la garde. Laya reconnaît un thème, pas la présence
     d'un terme précis : un « oui » sans le terme dans l'extrait lu n'est pas retenu.
     """
-    pattern = question.get("preuve")
-    return True if not pattern else re.search(pattern, doc, re.IGNORECASE) is not None
+    return True if not question.get("preuve") else _search(question["preuve"], doc) is not None
+
+
+def _search(pattern: str, text: str) -> re.Match[str] | None:
+    try:
+        return re.search(pattern, text, re.IGNORECASE)
+    except re.error as exc:
+        raise LayaError(f"contrat invalide: expression régulière ({exc})") from exc
+
+
+def paid_signals(doc: str, contract: dict[str, Any]) -> dict[str, bool]:
+    """Pour chaque mode de ``exclusion_payante.termes`` : le signal figure-t-il près d'un terme du mode ?
+
+    Règle du champ ``exclusion_payante`` du contrat : ``termes`` (une expression par mode), ``signal``, ``fenetre``
+    (caractères de part et d'autre du terme). Laya ne distingue pas une offre gratuite d'une offre payante : la lecture
+    est lexicale. Sans champ : aucun mode n'est exclu.
+    """
+    rule = contract.get("exclusion_payante")
+    if not rule:
+        return {}
+    try:
+        signal, window = re.compile(rule["signal"], re.IGNORECASE), int(rule["fenetre"])
+        return {
+            mode: any(signal.search(doc[max(0, m.start() - window): m.end() + window]) is not None
+                      for m in re.finditer(terms, doc, re.IGNORECASE))
+            for mode, terms in rule["termes"].items()
+        }
+    except (re.error, KeyError, TypeError, ValueError, AttributeError) as exc:
+        raise LayaError(f"contrat invalide: exclusion_payante ({type(exc).__name__})") from exc
 
 
 def _in_doubt(answer: dict[str, Any], min_confidence: float | None) -> bool:
@@ -62,7 +93,7 @@ def _probability(answer: dict[str, Any], name: str) -> float:
     return float(value)
 
 
-def _outcome(rule: dict[str, Any], value: str, route: str, motif: str, others: list[str] | None = None) -> dict[str, Any]:
+def outcome(rule: dict[str, Any], value: str, route: str, motif: str, others: list[str] | None = None) -> dict[str, Any]:
     result: dict[str, Any] = {rule["cle"]: value, "route": route, "motif": motif}
     if rule.get("secondaires"):
         result[rule["secondaires"]] = others or []
@@ -71,7 +102,7 @@ def _outcome(rule: dict[str, Any], value: str, route: str, motif: str, others: l
 
 def refuse(rule: dict[str, Any], motif: str) -> dict[str, Any]:
     """Décision d'échec fermé : renvoi à l'humain."""
-    return _outcome(rule, HUMAIN, "review", motif)
+    return outcome(rule, HUMAIN, "review", motif)
 
 
 def _skipped(evidence: dict[str, bool] | None, name: str) -> bool:
@@ -79,24 +110,30 @@ def _skipped(evidence: dict[str, bool] | None, name: str) -> bool:
     return evidence is not None and evidence.get(name) is False
 
 
+def _is_yes(answers: dict[str, dict[str, Any]], evidence: dict[str, bool] | None, min_confidence: float | None,
+            name: str) -> bool:
+    """« Oui » confiant ; un doute renvoie à l'humain (``_Doubt``). Terme de preuve absent : « non »."""
+    if _skipped(evidence, name):
+        return False
+    answer = answers[name]
+    if _in_doubt(answer, min_confidence):
+        raise _Doubt(name)
+    return _probability(answer, name) >= YES_THRESHOLD
+
+
 def premier_oui(rule: dict[str, Any], answers: dict[str, dict[str, Any]], evidence: dict[str, bool] | None,
-                min_confidence: float | None) -> dict[str, Any]:
+                min_confidence: float | None, paid: dict[str, bool] | None = None) -> dict[str, Any]:
     try:
         for name, value in rule["valeurs"].items():
-            if _skipped(evidence, name):
-                continue
-            answer = answers[name]
-            if _in_doubt(answer, min_confidence):
-                raise _Doubt(name)
-            if _probability(answer, name) >= YES_THRESHOLD:
-                return _outcome(rule, value, "auto", name)
+            if _is_yes(answers, evidence, min_confidence, name):
+                return outcome(rule, value, "auto", name)
         return refuse(rule, rule["motif_aucun"])
     except _Doubt as doubt:
         return refuse(rule, f"abstention_laya:{doubt.name}")
 
 
 def plus_fort_score(rule: dict[str, Any], answers: dict[str, dict[str, Any]], evidence: dict[str, bool] | None,
-                    min_confidence: float | None) -> dict[str, Any]:
+                    min_confidence: float | None, paid: dict[str, bool] | None = None) -> dict[str, Any]:
     order = list(rule["valeurs"])
     yes: list[tuple[float, str]] = []
     doubts: list[str] = []
@@ -113,39 +150,126 @@ def plus_fort_score(rule: dict[str, Any], answers: dict[str, dict[str, Any]], ev
         top = max(score for score, _ in yes)
         best = min((name for score, name in yes if score >= top - rule.get("marge", 0.0)), key=order.index)
         others = sorted((item for item in yes if item[1] != best), key=lambda item: (-item[0], order.index(item[1])))
-        return _outcome(rule, rule["valeurs"][best], "auto", best, [rule["valeurs"][name] for _, name in others])
+        return outcome(rule, rule["valeurs"][best], "auto", best, [rule["valeurs"][name] for _, name in others])
     if doubts:
         return refuse(rule, f"abstention_laya:{doubts[0]}")
     return refuse(rule, rule["motif_aucun"])
 
 
-EVALUATORS: dict[str, Callable[..., dict[str, Any]]] = {"premier_oui": premier_oui, "plus_fort_score": plus_fort_score}
+def etapes(rule: dict[str, Any], answers: dict[str, dict[str, Any]], evidence: dict[str, bool] | None,
+           min_confidence: float | None, paid: dict[str, bool] | None = None) -> dict[str, Any]:
+    paid = paid or {}
+    exclusions: list[str] = []
+
+    def done(decision: dict[str, Any]) -> dict[str, Any]:
+        return {**decision, "exclusions": exclusions} if exclusions else decision
+
+    try:
+        for step in rule["etapes"]:
+            for name in step["questions"]:
+                if not _is_yes(answers, evidence, min_confidence, name):
+                    continue
+                if step.get("exclusion") and paid.get(step["exclusion"]):
+                    exclusions.append(f"{step['exclusion']}_edition_payante")
+                    break  # étape exclue : l'étape suivante décide
+                if step.get("renvoi"):
+                    return done(refuse(rule, step["renvoi"]))
+                refined = step.get("affinage")
+                if refined and _is_yes(answers, evidence, min_confidence, refined["question"]):
+                    return done(outcome(rule, refined["valeur"], "auto", refined["question"]))
+                return done(outcome(rule, step["valeur"], "auto", name))
+        default = rule.get("defaut")
+        return done(outcome(rule, default["valeur"], "auto", default["motif"]) if default else refuse(rule, rule["motif_aucun"]))
+    except _Doubt as doubt:
+        return done(refuse(rule, f"abstention_laya:{doubt.name}"))
+
+
+EVALUATORS: dict[str, Callable[..., dict[str, Any]]] = {
+    "premier_oui": premier_oui, "plus_fort_score": plus_fort_score, "etapes": etapes}
+
+
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value)
+
+
+def _flat_questions(rule: dict[str, Any]) -> list[str]:
+    """Questions dans l'ordre de consultation : valeurs, ou étapes (questions puis affinage)."""
+    if rule["type"] != "etapes":
+        return list(rule["valeurs"])
+    names: list[str] = []
+    for step in rule["etapes"]:
+        names += step["questions"] + ([step["affinage"]["question"]] if step.get("affinage") else [])
+    return names
+
+
+def _check_steps(rule: dict[str, Any], contract: dict[str, Any]) -> None:
+    steps = rule.get("etapes")
+    if not isinstance(steps, list) or not steps:
+        raise LayaError("contrat invalide: regle.etapes")
+    modes = (contract.get("exclusion_payante") or {}).get("termes") or {}
+    for step in steps:
+        if not isinstance(step, dict) or not isinstance(step.get("questions"), list) or not step["questions"] \
+                or not all(_text(name) for name in step["questions"]) or not _text(step.get("valeur")) \
+                or step["valeur"] == HUMAIN:
+            raise LayaError("contrat invalide: regle.etapes")
+        for key in ("renvoi", "exclusion"):
+            if key in step and not _text(step[key]):
+                raise LayaError(f"contrat invalide: regle.etapes.{key}")
+        if step.get("exclusion") and step["exclusion"] not in modes:
+            raise LayaError("contrat invalide: regle.etapes.exclusion absente de exclusion_payante.termes")
+        refined = step.get("affinage")
+        if refined is not None and (step.get("renvoi") or not isinstance(refined, dict) or not _text(refined.get("question"))
+                                    or not _text(refined.get("valeur")) or refined["valeur"] == HUMAIN):
+            raise LayaError("contrat invalide: regle.etapes.affinage")
+    default = rule.get("defaut")
+    if default is not None and (not isinstance(default, dict) or not _text(default.get("valeur"))
+                                or default["valeur"] == HUMAIN or not _text(default.get("motif"))):
+        raise LayaError("contrat invalide: regle.defaut")
+    if default is None and not _text(rule.get("motif_aucun")):
+        raise LayaError("contrat invalide: regle.motif_aucun")
+    if any(key in rule for key in ("valeurs", "marge", "secondaires")):
+        raise LayaError("contrat invalide: regle.valeurs, marge et secondaires sont propres aux autres types")
 
 
 def check_rule(contract: dict[str, Any]) -> dict[str, Any]:
-    """Valide le bloc ``regle`` face aux questions du contrat ; retourne la règle normalisée.
+    """Valide le bloc ``regle`` face au contrat ; retourne la règle normalisée.
 
-    Le contrat est l'unique source : ``valeurs`` doit nommer exactement les questions, dans leur ordre.
-    Toute dérive échoue fermé.
+    Le contrat est l'unique source : les questions de la règle (``valeurs`` ou ``etapes``) doivent être exactement
+    celles du contrat, dans leur ordre. Toute dérive échoue fermé.
     """
     rule = contract.get("regle")
     if not isinstance(rule, dict):
         raise LayaError("contrat invalide: regle absente")
     if rule.get("type") not in EVALUATORS:
         raise LayaError(f"contrat invalide: regle.type parmi {', '.join(EVALUATORS)}")
-    for key in ("artefact", "cle", "motif_aucun"):
-        if not isinstance(rule.get(key), str) or not rule[key]:
+    for key in ("artefact", "cle"):
+        if not _text(rule.get(key)):
             raise LayaError(f"contrat invalide: regle.{key}")
-    values = rule.get("valeurs")
-    if not isinstance(values, dict) or not all(isinstance(value, str) and value for value in values.values()):
-        raise LayaError("contrat invalide: regle.valeurs")
-    if list(values) != list(contract["questions"]):
-        raise LayaError("contrat invalide: regle.valeurs différent des questions (noms ou ordre)")
-    if HUMAIN in values.values():
-        raise LayaError(f"contrat invalide: valeur réservée « {HUMAIN} »")
+    if rule["type"] == "etapes":
+        _check_steps(rule, contract)
+    else:
+        if not _text(rule.get("motif_aucun")):
+            raise LayaError("contrat invalide: regle.motif_aucun")
+        values = rule.get("valeurs")
+        if not isinstance(values, dict) or not all(_text(value) for value in values.values()):
+            raise LayaError("contrat invalide: regle.valeurs")
+        if HUMAIN in values.values():
+            raise LayaError(f"contrat invalide: valeur réservée « {HUMAIN} »")
+        if "defaut" in rule or "etapes" in rule:
+            raise LayaError("contrat invalide: regle.defaut et etapes sont propres au type etapes")
+    if _flat_questions(rule) != list(contract["questions"]):
+        raise LayaError("contrat invalide: la règle diffère des questions (noms ou ordre)")
     secondaires = rule.get("secondaires")
-    if secondaires is not None and (rule["type"] != "plus_fort_score" or not isinstance(secondaires, str) or not secondaires):
+    if secondaires is not None and (rule["type"] != "plus_fort_score" or not _text(secondaires)):
         raise LayaError("contrat invalide: regle.secondaires")
+    if bool(contract.get("information_minimale")) != ("sans_information" in rule):
+        raise LayaError("contrat invalide: information_minimale et regle.sans_information vont ensemble")
+    if "sans_information" in rule:
+        without = rule["sans_information"]
+        if not isinstance(without, dict) or not _text(without.get("valeur")) or without["valeur"] == HUMAIN \
+                or not _text(without.get("motif")) or not _text(contract["information_minimale"]):
+            raise LayaError("contrat invalide: regle.sans_information")
+        _search(contract["information_minimale"], "")
     if rule["type"] != "plus_fort_score":
         if "marge" in rule:
             raise LayaError("contrat invalide: regle.marge")
@@ -157,9 +281,12 @@ def check_rule(contract: dict[str, Any]) -> dict[str, Any]:
 
 
 def decide(rule: dict[str, Any], answers: dict[str, dict[str, Any]], evidence: dict[str, bool] | None = None,
-           min_confidence: float | None = None) -> dict[str, Any]:
-    """Décision pour une règle normalisée (``check_rule``). Réponses incomplètes : échec fermé."""
-    missing = set(rule["valeurs"]) - set(answers)
+           min_confidence: float | None = None, paid: dict[str, bool] | None = None) -> dict[str, Any]:
+    """Décision pour une règle normalisée (``check_rule``). Réponses incomplètes : échec fermé.
+
+    ``paid`` : modes dont le signal d'exclusion est présent dans l'extrait (``paid_signals``), lus par ``etapes``.
+    """
+    missing = set(_flat_questions(rule)) - set(answers)
     if missing:
         raise LayaError(f"réponses Laya incomplètes: {sorted(missing)}")
-    return EVALUATORS[rule["type"]](rule, answers, evidence, min_confidence)
+    return EVALUATORS[rule["type"]](rule, answers, evidence, min_confidence, paid)

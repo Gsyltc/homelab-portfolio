@@ -1,6 +1,6 @@
 ---
 name: laya
-description: "Utilise le service d'inférence `laya-serve` : le démarre s'il est injoignable (jamais deux fois), attend sa disponibilité, appelle `/v1/systemone` avec un contrat de questions fourni, mesure (extrait ciblé, garde de preuve, règle `premier_oui` ou `plus_fort_score` du contrat, échec fermé, artefact), puis l'arrête. Utiliser dès qu'un workflow demande une réponse ou une décision de Laya, ou pour démarrer, vérifier ou arrêter le serveur. Déclencheurs : laya, laya-serve, systemone, mesure laya, premier_oui, plus_fort_score, garde de preuve, démarrer laya, arrêter laya, /health, contrat de questions."
+description: "Utilise le service d'inférence `laya-serve` : le démarre s'il est injoignable (jamais deux fois), attend sa disponibilité, appelle `/v1/systemone` avec un contrat de questions fourni, mesure (extrait ciblé, garde de preuve, règle `premier_oui`, `plus_fort_score` ou `etapes` du contrat, échec fermé, artefact), puis l'arrête. Utiliser dès qu'un workflow demande une réponse ou une décision de Laya, ou pour démarrer, vérifier ou arrêter le serveur. Déclencheurs : laya, laya-serve, systemone, mesure laya, premier_oui, plus_fort_score, etapes, garde de preuve, démarrer laya, arrêter laya, /health, contrat de questions."
 license: MIT
 compatibility: "Python >= 3.9 (stdlib), POSIX. `laya-serve` installé (venv `~/.venv`, paquet `laya`, checkpoint `multilingual` en cache)."
 metadata:
@@ -9,7 +9,7 @@ metadata:
 
 # Laya : démarrer, appeler, mesurer, arrêter
 
-La skill porte des **évaluateurs de règle** génériques (`premier_oui`, `plus_fort_score`), jamais leurs paramètres ni leurs valeurs. Le contrat de l'appelant fournit questions, seuil, termes de preuve, règle et valeurs ; elle ne dépend d'aucun workflow.
+La skill porte des **évaluateurs de règle** génériques (`premier_oui`, `plus_fort_score`, `etapes`), jamais leurs paramètres ni leurs valeurs. Le contrat de l'appelant fournit questions, seuil, termes de preuve, règle et valeurs ; elle ne dépend d'aucun workflow.
 
 Scripts dans `scripts/` (chemins relatifs à cette skill), stdlib uniquement.
 
@@ -70,6 +70,8 @@ JSON ; les questions sont ordonnées (l'ordre compte pour la règle).
 | `min_confidence`, `max_len` | Seuil sur `answer_confidence` ; longueur lue par le serveur (sans elle, troncature silencieuse) |
 | `model` | Facultatif : checkpoint imposé (`multilingual` pour des questions en français) |
 | `extrait_contexte` | Facultatif : expression régulière ajoutée aux termes de l'extrait |
+| `information_minimale` | Facultatif : expression régulière. Absente de l'extrait : aucun appel, la décision est `regle.sans_information` |
+| `exclusion_payante` | Facultatif, pour `etapes` : `signal` (expression), `fenetre` (caractères de part et d'autre), `termes` (une expression par mode). Un mode est « signalé » si le signal figure dans la fenêtre autour d'un de ses termes |
 | `questions` | Objet ordonné. Par question : `type` (`noul`, seul type géré), `instructions`, `preuve` (facultatif : expression régulière, sans casse) |
 | `regle` | Voir ci-dessous |
 
@@ -80,8 +82,11 @@ JSON ; les questions sont ordonnées (l'ordre compte pour la règle).
 | `type` | `premier_oui` ou `plus_fort_score` |
 | `artefact` | Nom de l'artefact produit |
 | `cle` | Nom de la clé de valeur dans `decision` |
-| `valeurs` | Question → valeur émise. Mêmes noms et même ordre que `questions` ; `humain` est réservé |
-| `motif_aucun` | Motif quand aucune question ne donne de « oui » |
+| `valeurs` | `premier_oui` et `plus_fort_score` : question → valeur émise. Mêmes noms et même ordre que `questions` ; `humain` est réservé |
+| `motif_aucun` | Motif quand aucune question ne donne de « oui » (inutile si `etapes` a un `defaut`) |
+| `etapes` | Type `etapes` : liste ordonnée. Par étape : `questions` (une ou plusieurs), `valeur`, `renvoi` (facultatif : motif d'un renvoi à l'humain au lieu de `valeur`), `exclusion` (facultatif : mode de `exclusion_payante.termes`), `affinage` (facultatif : `question` et `valeur`). Les questions, dans l'ordre des étapes (`affinage` après les questions de son étape), sont exactement celles du contrat |
+| `defaut` | `etapes`, facultatif : `valeur` et `motif` émis en `auto` quand aucune étape ne tranche |
+| `sans_information` | `valeur` et `motif` émis en `auto` quand `information_minimale` est absente de l'extrait. Va avec `information_minimale` |
 | `marge` | `plus_fort_score`, facultatif (défaut 0) : écart de score sous lequel la question la plus haute dans le contrat l'emporte |
 | `secondaires` | `plus_fort_score`, facultatif : nom de la clé qui liste les valeurs des autres « oui » |
 
@@ -89,8 +94,9 @@ JSON ; les questions sont ordonnées (l'ordre compte pour la règle).
 | --- | --- |
 | `premier_oui` | Questions dans l'ordre du contrat. Le premier « oui » donne la valeur. Un doute avant lui renvoie à l'humain (`abstention_laya:<question>`) ; après lui, aucun effet. |
 | `plus_fort_score` | Le « oui » de plus fort score donne la valeur ; à moins de `marge` du meilleur score, la question la plus haute dans le contrat l'emporte. Un doute est écarté tant qu'un « oui » existe, sinon renvoi à l'humain. `secondaires` : les autres « oui », du meilleur score au plus faible (vide si renvoi à l'humain). |
+| `etapes` | Étapes dans l'ordre. Le premier « oui » d'une étape donne sa `valeur` (ou le `renvoi` à l'humain) ; avec `affinage`, un « oui » à la question d'affinage donne la valeur d'affinage. Si le mode `exclusion` de l'étape est signalé, l'étape est écartée, l'exclusion consignée (`decision.exclusions`, `<mode>_edition_payante`) et l'étape suivante décide. Un doute avant la décision renvoie à l'humain. Sans décision : `defaut`. |
 
-Sans « oui » : `humain` / `review`, motif `motif_aucun`.
+Sans « oui » (hors `defaut`) : `humain` / `review`, motif `motif_aucun`.
 
 Exemple minimal :
 
@@ -114,8 +120,8 @@ JSON, `stdout` ou `--out`.
 | `source` | `sha256`, `caracteres`, `tronquee` de l'extrait lu |
 | `contrat` | `id`, `version`, `empreinte` (16 caractères, contrat sans `regle` ni `model`) |
 | `base_url` | Service appelé |
-| `decision` | `<cle>` : valeur ou `humain` (`valeur` si le contrat est inutilisable) ; `route` : `auto` ou `review` ; `motif` : question retenue, `abstention_laya:<question>`, `motif_aucun` ou `echec_canal_laya` ; `<secondaires>` si défini |
-| `preuve` | Sans échec : `min_confidence`, `max_len`, `reponses.<question>` (`noul`, `abstention`, `low_confidence`, `answer_confidence`, `preuve_trouvee`), `routing_model`, `usage` |
+| `decision` | `<cle>` : valeur ou `humain` (`valeur` si le contrat est inutilisable) ; `route` : `auto` ou `review` ; `motif` : question retenue, motif d'étape ou de `defaut`, `abstention_laya:<question>`, `motif_aucun` ou `echec_canal_laya` ; `<secondaires>` si défini ; `exclusions` (`etapes`) si une étape est écartée |
+| `preuve` | Sans échec : `min_confidence`, `max_len`, `information_minimale` (si le contrat la définit : `false` sans appel, `reponses` vide), `edition_payante` (modes signalés, si le contrat définit `exclusion_payante`), `reponses.<question>` (`noul`, `abstention`, `low_confidence`, `answer_confidence`, `preuve_trouvee`), `routing_model`, `usage` |
 | `erreur` | En cas d'échec fermé : cause. Jamais de clé ni de secret. |
 
 ## 4. Arrêter

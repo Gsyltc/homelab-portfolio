@@ -127,6 +127,8 @@ class ArtefactTests(unittest.TestCase):
         self.assertEqual(proof["reponses"]["a"]["preuve_trouvee"], False)
         self.assertTrue(proof["reponses"]["c"]["preuve_trouvee"])  # sans champ `preuve` : pas de garde
         self.assertNotIn("erreur", result)
+        self.assertNotIn("information_minimale", proof)  # champs facultatifs du contrat : absents sans eux
+        self.assertNotIn("edition_payante", proof)
 
     def test_empreinte_suit_les_questions_pas_la_regle_ni_le_modele(self):
         base = measure.fingerprint(contract())
@@ -204,11 +206,11 @@ class FailClosedTests(unittest.TestCase):
         drift = contract()
         del drift["questions"]["c"]
         result = FakeServer().run("doc", drift)
-        self.assertRefused(result, erreur="regle.valeurs")
+        self.assertRefused(result, erreur="diffère des questions")
         self.assertEqual((result["artefact"], list(result["decision"])[0]), ("laya_mesure", "valeur"))
         reordered = contract()
         reordered["questions"] = dict(reversed(list(reordered["questions"].items())))
-        self.assertRefused(FakeServer().run("doc", reordered), erreur="regle.valeurs")
+        self.assertRefused(FakeServer().run("doc", reordered), erreur="diffère des questions")
 
     def test_regle_absente(self):
         no_rule = contract()
@@ -219,6 +221,56 @@ class FailClosedTests(unittest.TestCase):
         result = FakeServer().run("doc", None, erreur="contrat illisible: FileNotFoundError")
         self.assertRefused(result, erreur="contrat illisible")
         self.assertEqual(result["contrat"], {"id": None, "version": None, "empreinte": None})
+
+
+STEPS_CONTRACT = {
+    "id": "etapes", "version": 1, "min_confidence": 0.8, "max_len": 8192, "model": "multilingual",
+    "information_minimale": "mot|terme",
+    "exclusion_payante": {"signal": "premium", "fenetre": 30, "termes": {"m": "alpha"}},
+    "regle": {"type": "etapes", "artefact": "etapes_laya", "cle": "choix",
+              "defaut": {"valeur": "Z", "motif": "defaut_z"},
+              "sans_information": {"valeur": "Z", "motif": "defaut_z_sans_information"},
+              "etapes": [{"questions": ["p"], "valeur": "P", "exclusion": "m"}, {"questions": ["q"], "valeur": "Q"}]},
+    "questions": {"p": {"type": "noul", "instructions": "P ?", "preuve": "alpha"}, "q": {"type": "noul", "instructions": "Q ?"}},
+}
+
+
+class InformationMinimaleEtEditionTests(unittest.TestCase):
+    def answers(self, **values: float) -> dict:
+        base = {"p": 0.05, "q": 0.05, **values}
+        return {n: {"type": "noul", "noul": v, "abstention": "passed", "low_confidence": False} for n, v in base.items()}
+
+    def test_extrait_sans_information_aucun_appel(self):
+        server = FakeServer()
+        result = server.run("Un lecteur de musique portable.", json.loads(json.dumps(STEPS_CONTRACT)))
+        self.assertEqual(server.seen, {})
+        self.assertEqual(result["decision"], {"choix": "Z", "route": "auto", "motif": "defaut_z_sans_information"})
+        self.assertEqual(result["preuve"], {"min_confidence": 0.8, "max_len": 8192, "information_minimale": False, "reponses": {}})
+        self.assertEqual(result["artefact"], "etapes_laya")
+
+    def test_extrait_avec_information_suit_la_regle(self):
+        server = FakeServer({"answers": self.answers(q=0.9), "routing": {}, "usage": {}})
+        result = server.run("Le mot est ici.", json.loads(json.dumps(STEPS_CONTRACT)))
+        self.assertEqual(result["decision"], {"choix": "Q", "route": "auto", "motif": "q"})
+        self.assertEqual(result["preuve"]["information_minimale"], True)
+        self.assertEqual(result["preuve"]["edition_payante"], {"m": False})
+
+    def test_edition_payante_excluse_et_consignee(self):
+        server = FakeServer({"answers": self.answers(p=0.95), "routing": {}, "usage": {}})
+        result = server.run("Alpha est premium. Le mot est ici.", json.loads(json.dumps(STEPS_CONTRACT)))
+        self.assertEqual(result["decision"], {"choix": "Z", "route": "auto", "motif": "defaut_z", "exclusions": ["m_edition_payante"]})
+        self.assertEqual(result["preuve"]["edition_payante"], {"m": True})
+
+    def test_echec_ferme_garde_la_cle_de_la_regle(self):
+        result = FakeServer(error=urllib.error.URLError("x")).run("Le mot est ici.", json.loads(json.dumps(STEPS_CONTRACT)))
+        self.assertEqual(result["decision"], {"choix": "humain", "route": "review", "motif": "echec_canal_laya"})
+
+    def test_expression_de_preuve_invalide_echec_ferme(self):
+        broken = json.loads(json.dumps(STEPS_CONTRACT))
+        broken["questions"]["p"]["preuve"] = "("
+        result = FakeServer({"answers": self.answers(), "routing": {}, "usage": {}}).run("Le mot est ici.", broken)
+        self.assertEqual(result["decision"]["motif"], "echec_canal_laya")
+        self.assertIn("expression régulière", result["erreur"])
 
 
 class CliTests(unittest.TestCase):

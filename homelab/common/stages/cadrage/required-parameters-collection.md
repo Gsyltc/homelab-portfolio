@@ -34,7 +34,7 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 **Origine** :
 
 - **Gate léger** : valeur pré-sélectionnée à l'Initialisation, validée au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md)), reprise sans redemander.
-- **Laya** : la règle vit dans le contrat ou le script Laya, jamais dans le modèle. Doute ou échec du service : l'humain tranche au gate léger, jamais de choix implicite.
+- **Laya** : la règle vit dans le contrat Laya, jamais dans le modèle. Doute ou échec du service : l'humain tranche au gate léger, jamais de choix implicite.
 - **Cadrage** : proposée ici, avec sa valeur par défaut et sa source.
 
 | Paramètre | Requis | Origine | Valeurs et règle |
@@ -102,7 +102,7 @@ Une valeur déjà définie ou validée à l'Idéation ([`intent-capture`](../ide
 
 `${auth_type}` est **optionnel** (non bloquant). Source unique de la règle de sélection : [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) (script et contrat Laya). Le Tech Lead reprend la valeur validée au gate léger et ne la recalcule pas.
 
-> **SAML / LDAP non supportés.** Ces deux types ne sont implémentés ni côté middlewares Traefik ni côté template Terraform, et ne sont jamais recommandés, même si le script Laya les renvoie. Si une stack requiert SAML ou LDAP : **demander à l'humain**.
+> **SAML / LDAP non supportés.** Ces deux types ne sont implémentés ni côté middlewares Traefik ni côté template Terraform, et ne sont jamais recommandés, même si la règle Laya les renvoie. Si une stack requiert SAML ou LDAP : **demander à l'humain**.
 
 ### Step 3 — Paramètres OIDC (si `${auth_type}` = `oidc`)
 

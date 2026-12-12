@@ -35,15 +35,21 @@ def contract_decision(directory: str) -> dict[str, Any]:
     """Décision décrite par le bloc `regle` du contrat : clé, artefact, valeur -> questions."""
     rule = json.loads((Path(__file__).resolve().parent / directory / f"{directory}.questions.json").read_text(encoding="utf-8"))["regle"]
     values: dict[str, list[str]] = {}
-    for question, value in rule["valeurs"].items():
-        values.setdefault(value, []).append(question)
+    if rule["type"] == "etapes":
+        for step in rule["etapes"]:
+            values.setdefault(step["valeur"], []).extend(step["questions"])
+            if step.get("affinage"):
+                values.setdefault(step["affinage"]["valeur"], []).append(step["affinage"]["question"])
+        if rule.get("defaut"):
+            values.setdefault(rule["defaut"]["valeur"], [])
+    else:
+        for question, value in rule["valeurs"].items():
+            values.setdefault(value, []).append(question)
     return {"key": rule["cle"], "artefact": rule["artefact"], "values": values}
 
 
 DECISIONS = {
-    "auth": {"key": "auth_type", "artefact": "auth_type_preselectionne_laya", "values": {
-        "oidc": "oidc_disponible", "saml": "saml_disponible", "ldap": "ldap_disponible",
-        "local": "auth_locale_disponible", "forwardauth": "auth_locale_desactivable"}},
+    "auth": contract_decision("auth-preselection"),
     "database": contract_decision("database-preselection"),
     "kuma": contract_decision("kuma-level-preselection"),
     "groupe": contract_decision("main-group-preselection"),
