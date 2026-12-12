@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: light
 produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, fqdn_valide, auth_type_valide, database_service_valide, traefik_network_valide, kuma_level_valide, main_group_valide, valkey_enabled_valide]
-consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: auth_type_preselectionne, required: true}, {artifact: database_service_preselectionne, required: true}, {artifact: traefik_network_preselectionne, required: true}, {artifact: kuma_level_preselectionne, required: true}, {artifact: main_group_preselectionne, required: false}, {artifact: groupe_additionnel_propose, required: false}, {artifact: valkey_enabled_preselectionne, required: false}, {artifact: domaine_a_arbitrer, required: false}]
+consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: auth_type_preselectionne, required: true}, {artifact: database_service_preselectionne, required: true}, {artifact: traefik_network_preselectionne, required: true}, {artifact: kuma_level_preselectionne, required: true}, {artifact: main_group_preselectionne, required: false}, {artifact: groupe_additionnel_propose, required: false}, {artifact: valkey_enabled_preselectionne, required: false}, {artifact: domaine_a_arbitrer, required: false}, {artifact: intention_a_arbitrer, required: false}]
 requires_stage: [intent-capture, scope-detection, domain-triage, deployment-target-preselection, laya-preselection, network-preselection]
 sensors: [initial-proposal]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
@@ -29,13 +29,13 @@ Valider *qu'on part dans la bonne direction* et confirmer le scope, avant d'enga
 
 ### Step 1 — Présenter la proposition initiale
 
-C'est la **première sollicitation de l'humain** : tout ce qui précède s'exécute sans question (sauf intention ambiguë, `intent-capture`). Un seul message, au format [`output-format`](../../protocols/output-format.md) §3. Chaque ligne de décision est validée séparément (Keep / Modify / Redo).
+C'est la **première sollicitation de l'humain** : tout ce qui précède s'exécute sans question. Un seul message, au format [`output-format`](../../protocols/output-format.md) §3. Chaque ligne de décision est validée séparément (Keep / Modify / Redo).
 
 Règles de ligne (une ligne sans alternative est un paramètre déduit), de numérotation (registre, aucun identifiant fixe) et de réponse : [`output-format`](../../protocols/output-format.md) §2.
 
 | Élément | Source | Présenté comme |
 | --- | --- | --- |
-| Intention | reformulation de [`intent-capture`](intent-capture.md) Step 1 | paramètre déduit |
+| Intention | reformulation de [`intent-capture`](intent-capture.md) Step 1 | paramètre déduit ; décision si `intention_a_arbitrer` (lectures possibles de [`intent-capture`](intent-capture.md) Step 2) |
 | Scope et axes | [`scope-detection`](scope-detection.md) : la confirmation peut monter le contrôle, jamais le descendre sans trace | décision |
 | Cible de déploiement | [`deployment-target-preselection`](../initialisation/deployment-target-preselection.md) | décision si Docker et Proxmox sont disponibles, sinon paramètre déduit |
 | FQDN d'exposition | règle `${fqdn}` de [`required-parameters-collection`](../cadrage/required-parameters-collection.md) | paramètre déduit |
@@ -48,7 +48,6 @@ Règles de ligne (une ligne sans alternative est un paramètre déduit), de num�
 | Groupe additionnel OIDC | [`laya-preselection`](../initialisation/laya-preselection.md) | décision en mode choix : propositions Laya (`groupe_additionnel`), défaut `aucun`, l'humain retient un groupe ou aucun (`oidc` seulement) |
 
 - **Selon `preselection.json`** : `options` ou `alternatives` → décision ; `deduit: true` → paramètre déduit ; ni l'un ni l'autre → décision sans alternative, signalée par un avertissement (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)).
-- **Valeurs Vault** : liste issue de [`intent-capture`](intent-capture.md) Step 3 ; catégories et marqueur.
 - **Cible, FQDN, authentification, base de données, réseau, criticité Kuma, groupes Authentik, Valkey et valeurs Vault** : stacks uniquement.
 
 ### Step 1 bis — Gate d'ouverture fusionné (option)

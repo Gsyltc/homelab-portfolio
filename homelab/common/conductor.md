@@ -117,11 +117,11 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
    - **Network-preselection** : réseau Traefik recommandé
 
 7. **Intent-capture**
-   - Reformuler l'intention
+   - Reformuler l'intention ; une intention ambiguë est une ligne du gate
    - [`stages/ideation/intent-capture.md`](stages/ideation/intent-capture.md)
 
 8. **Scope-detection**
-   - Scope + axes proposés
+   - Court-circuit n8n / Home Assistant (label `Home Assistant`) et cas ambigu, puis scope + axes proposés
    - [`stages/ideation/scope-detection.md`](stages/ideation/scope-detection.md)
 
 9. **Intent-scope-approval**
@@ -135,7 +135,7 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
 
 - Chaque étape = lire sa fiche puis l'exécuter
 - Aucune n'est sautée ni remplacée par « non vérifié »
-- Aucune question à l'humain avant l'étape 9, sauf intention ambiguë (étape 7)
+- Aucune question à l'humain avant l'étape 9 : une intention ambiguë devient une ligne du gate (étape 7)
 - Aucune liste de questions improvisée
 
 > **Propagation de `$CORE_HOME`** : le Tech Lead transmet `$CORE_HOME` et `fiches_a_recharger` dans chaque message A2A `delegation` (voir [`protocols/governance-security.md`](protocols/governance-security.md) § « Schéma du message A2A »).
@@ -184,7 +184,7 @@ Les valeurs de secrets / variables Vault ne sont récupérées (skill `homelab-v
 
 Un élément qui dépend d'une valeur absente (ex. un scope `groups` qui exige le nom du mapping de groupes) n'est jamais validé seul. Le Tech Lead le présente **avec** la valeur manquante, dans la même décision, et ne l'applique qu'une fois la valeur fournie.
 
-Une valeur Vault inconnue est demandée dès l'Idéation ([`intent-capture`](stages/ideation/intent-capture.md) Step 3) : jamais inventée ni devinée, elle reste `a_renseigner` et l'élément qui en dépend attend.
+Une valeur Vault inconnue est demandée au Cadrage ([`required-parameters-collection`](stages/cadrage/required-parameters-collection.md)) : jamais inventée ni devinée, elle reste `a_renseigner` et l'élément qui en dépend attend.
 
 Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en attente** : le Tech Lead redemande la valeur, il ne délègue ni ne devine. Une valeur que l'humain décide d'omettre est tracée comme **renoncement** et l'élément dépendant est retiré.
 
