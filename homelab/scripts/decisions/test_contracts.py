@@ -180,22 +180,22 @@ class VersionImpactTests(unittest.TestCase):
             self.assertIn("CHANGELOG", question["instructions"])
             self.assertIn("release", question["instructions"])
 
-    def test_stage_unique_en_initialisation_appelle_la_skill_et_decrit_le_halt(self):
+    def test_stage_unique_en_ideation_appelle_la_skill_et_decrit_le_halt(self):
         stages = REPO / "homelab" / "common" / "stages"
-        stage = (stages / "initialisation" / "version-impact-analysis.md").read_text(encoding="utf-8")
-        for text in ("phase: initialisation", "scopes: [service-version-update]", "version-impact.questions.json", "abstention_laya:rupture_declaree",
+        stage = (stages / "ideation" / "version-impact-analysis.md").read_text(encoding="utf-8")
+        for text in ("phase: ideation", "human_gate: none", "requires_stage: [stack-detection, scope-detection]", "scopes: [service-version-update]", "version-impact.questions.json", "abstention_laya:rupture_declaree",
                      "acceptation formelle dédiée", "ne lève jamais un blocage", "skill `laya`"):
             with self.subTest(stage=text):
                 self.assertIn(text, stage)
         for value in VERSION["regle"]["valeurs"].values():
             self.assertIn(f"`{value}`", stage)
         self.assertIn("version-impact-acceptance", stage)
-        self.assertFalse((stages / "ideation" / "version-impact-analysis.md").exists())  # un seul stage
+        self.assertFalse((stages / "initialisation" / "version-impact-analysis.md").exists())  # un seul stage
         self.assertFalse((stages / "initialisation" / "version-update-conditions.md").exists())
 
     def test_halt_ferme_independant_de_laya_et_invariant_non_abaissable(self):
         """Échec fermé (Laya indisponible), acceptation humaine précise, invariant dans la mémoire de règles."""
-        stage = (REPO / "homelab" / "common" / "stages" / "initialisation" / "version-impact-analysis.md").read_text(encoding="utf-8")
+        stage = (REPO / "homelab" / "common" / "stages" / "ideation" / "version-impact-analysis.md").read_text(encoding="utf-8")
         for text in ("avant et indépendants de Laya", "jamais OK", "auteur de type **humain**", "postérieur", "les deux sources lues intégralement"):
             with self.subTest(stage=text):
                 self.assertIn(text, stage)
@@ -203,8 +203,26 @@ class VersionImpactTests(unittest.TestCase):
             with self.subTest(rules=path):
                 self.assertIn("abstention_laya:rupture_declaree", (REPO / "homelab" / path).read_text(encoding="utf-8"))
 
+    def test_controles_deterministes_portes_par_le_sensor_et_halt_service_introuvable(self):
+        """Les contrôles déterministes sont dans le sensor ; chaque motif devient un enjeu nommé ; le halt de stack introuvable est repris."""
+        stage = (REPO / "homelab" / "common" / "stages" / "ideation" / "version-impact-analysis.md").read_text(encoding="utf-8")
+        for text in ("version-impact-checks", "`halt = oui`", "`source_incomplete`", "`non_stable`", "`rupture`", "service introuvable",
+                     "Ne jamais deviner le type", "un arrêt qui n'est pas un gate", "Aucune acceptation ne couvre un contrôle indisponible"):
+            with self.subTest(stage=text):
+                self.assertIn(text, stage)
+        self.assertNotIn("breaking[", stage)  # la regex vit dans le contrat, source unique
+        self.assertNotIn("human_gate: light", stage)
+
+    def test_garde_fou_absolu_en_tete_de_la_validation_du_parcours(self):
+        application = (REPO / "homelab" / "common" / "stages" / "validation" / "version-update-application.md").read_text(encoding="utf-8")
+        steps = [line for line in application.splitlines() if line.startswith("### Step ")]
+        self.assertTrue(steps[0].startswith("### Step 1 — Garde-fou absolu"), steps)
+        self.assertEqual([line.split(" — ")[0] for line in steps], [f"### Step {n}" for n in range(1, len(steps) + 1)])
+        self.assertIn("ne vaut pas l'acceptation dédiée", application)
+        self.assertIn("ideation/version-impact-analysis.md", application)
+
     def test_le_stage_ne_recopie_pas_les_commandes_de_la_skill(self):
-        stage = (REPO / "homelab" / "common" / "stages" / "initialisation" / "version-impact-analysis.md").read_text(encoding="utf-8")
+        stage = (REPO / "homelab" / "common" / "stages" / "ideation" / "version-impact-analysis.md").read_text(encoding="utf-8")
         for script in ("laya_ensure.py", "laya_measure.py", "laya_journal.py", "laya_call.py"):
             self.assertNotIn(script, stage)
 
