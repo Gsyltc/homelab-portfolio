@@ -66,6 +66,16 @@ Nomme l'artefact dont les instances pilotent une exécution **une-fois-par-insta
 - `advisory` — revue **consultative** préparant le gate humain : le contrôle qualité central du Tech Lead (aiguillage GO / RENVOI, cohérence livrable ↔ demande / paramètres). Ne remplace jamais la validation humaine.
 - `none` — aucune revue indépendante déclarée.
 
+## Rôle de chaque phase
+
+Un stage appartient à la phase dont il remplit le rôle.
+
+| Phase | Rôle | Interdit |
+| --- | --- | --- |
+| Initialisation | Observer, verrouiller, journaliser | Choisir ; modifier (hors journal, label `Homelab`, verrou) ; interroger l'humain ; remonter une règle liée à un gate |
+| Idéation | Décider le QUOI : intention, faisabilité, périmètre | Tout ce qui engage le COMMENT |
+| Cadrage | Décider le COMMENT : arbitrages, paramètres requis, exigences. Produit le contrat consommé par la Production | Consommer un artefact produit plus tard |
+
 ## Règles de cohérence (advisory)
 
 - `execution: CONDITIONAL` ⇒ `condition` non vide et testable.
@@ -73,8 +83,13 @@ Nomme l'artefact dont les instances pilotent une exécution **une-fois-par-insta
 - `requires_stage` ne référence que des slugs existants (pas de dépendance orpheline — recoupe le contrôle `absence-orphelin` des gates).
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.
-- `reviewer: Analyste QA` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (livrable compose / Terraform, hardening, exposition, Traefik) — plancher SG-3.
+- `reviewer: Analyste QA` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (livrable compose / Terraform, hardening, exposition, Traefik).
 - `sensors:` ne référence que des manifestes existants sous [`homelab/sensors/sensors/`](../../sensors/README.md#sensors-définis) (pull-authoring, aucun id orphelin).
+- Tout `consumes` obligatoire est produit par un stage de la même phase placé plus tôt, ou d'une phase précédente. Un `consumes` produit plus tard dans la phase révèle une inversion.
+- Tout artefact consommé a son stage producteur dans `requires_stage`.
+- Une vérification déterministe va dans `## Sensors`, pas dans `## Steps`.
+- Un garde-fou ou un prérequis précède l'action qu'il protège.
+- Phase `initialisation` ⇒ `human_gate: none`, aucune question à l'humain, `## Learn` limité au journal.
 
 ## Corps de la fiche — trois compartiments (ordre fixe)
 
@@ -103,6 +118,6 @@ Upstream targets: <miroir de `consumes:` — présent uniquement si pertinent>.
 
 - **`## Steps`** — prose impérative : le travail métier du stage. Compartiment le plus édité quand on change *ce que fait* le stage sans toucher au graphe.
 - **`## Sensors`** — résumé local compact : où atterrissent les sorties, `Imports:` qui **reflète** le front-matter `sensors:`, et `Upstream targets:` qui **reflète** `consumes:`. Le comportement partagé des sensors vit dans [`../../sensors/README.md`](../../sensors/README.md) ; ne consigner ici que les exceptions propres au stage.
-- **`## Learn`** — pointe vers le **contrat de boucle d'apprentissage** du Homelab : journal des candidats-règles sur l'issue pendant le travail, puis remontée et persistance des apprentissages **confirmés** au gate humain, dans [`homelab/rules/`](../../rules/README.md) (cycle capture → confirmation humaine → contrôle de conflit → écriture). Les stages d'Initialisation tiennent le journal mais **sautent** l'interaction liée au gate (bootstrap déterministe).
+- **`## Learn`** — pointe vers le **contrat de boucle d'apprentissage** du Homelab : journal des candidats-règles sur l'issue pendant le travail, puis remontée et persistance des apprentissages **confirmés** au gate humain, dans [`homelab/rules/`](../../rules/README.md) (cycle capture → confirmation humaine → contrôle de conflit → écriture). Les stages d'Initialisation tiennent le journal et **ne remontent rien** (aucun gate). La capture d'un candidat a lieu à l'arbitrage humain (`gate.py parse`).
 
 Le corps est un **artefact de framework, immuable en forme** : la structure `## Steps` / `## Sensors` / `## Learn` n'est jamais réécrite par un workflow. La seule édition sanctionnée en cours de workflow est l'ajout d'un id de sensor à la liste `sensors:` du front-matter par la boucle d'apprentissage (déclencheur `SENSOR_PROPOSED`).
