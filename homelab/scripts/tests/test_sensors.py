@@ -620,7 +620,7 @@ class TestInitialProposal(unittest.TestCase):
             "database": {"recommande": "mariadb", "deduit": True, "justification": "moteur exigé",
                          "source": "https://sync-in.com/docs/db"},
             "reseau": {"recommande": "traefik_frontend", "deduit": True, "justification": "application commune",
-                       "source": "network.md"},
+                       "source": "environnement-homelab"},
             "kuma": {"recommande": "WARN", "alternatives": ["ERROR"], "justification": "service d'administration",
                      "source": "https://sync-in.com/docs/"},
             "main_group": {"recommande": "Gestion Gaston", "alternatives": ["Développeurs"],

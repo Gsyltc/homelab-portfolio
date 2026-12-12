@@ -14,4 +14,4 @@ Ne pas confondre avec la variable Terraform `domain` (segment fonctionnel de la 
 
 - FQDN par défaut : `<stack_name>.<homelab_domain>` (ex. `grafana.jeedom-gaston.ovh`).
 - Le FQDN est écrit **en clair** dans le Terraform, jamais via `${SNI}`.
-- Toute autre mention du domaine dans le dépôt doit renvoyer à ce fichier plutôt que redéfinir la valeur.
+- Dans cette skill, toute autre mention du domaine renvoie à ce fichier plutôt que de redéfinir la valeur.

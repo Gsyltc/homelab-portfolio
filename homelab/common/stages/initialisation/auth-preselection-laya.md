@@ -29,7 +29,7 @@ Recommander le type d'authentification, pour que l'humain le valide au gate lég
 
 ### Step 1 — Stack existante
 
-Si `stack-detection` a trouvé la stack, consigner le type actuel, déduit de sa configuration (règle de la skill `configuration-applications`, [`authentification.md`](../../../../plugins/homelab-assistant/skills/configuration-applications/references/authentification.md)). Fin du stage : Laya n'est pas exécuté.
+Si `stack-detection` a trouvé la stack, consigner le type actuel, déduit de sa configuration (règle de la skill `configuration-applications`). Fin du stage : Laya n'est pas exécuté.
 
 ### Step 2 — Nouvelle stack : exécution Laya
 
@@ -53,15 +53,15 @@ Dans tous les cas, `justification` cite le motif Laya ; `source` est le lien ver
 
 Skill `laya`, journal : consigner le passage (décision `auth`, contrat du Step 2, artefact du Step 2, tâche, stack). Aucun extrait ni secret n'est écrit ; le journal est privé, hors git.
 
-Le verdict humain est consigné au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 2 bis). Une erreur d'écriture est tracée sur l'issue et n'arrête pas le stage.
+Le verdict humain est consigné après la réponse au gate léger. Une erreur d'écriture est tracée sur l'issue et n'arrête pas le stage.
 
 ## Sensors
 
-Outputs: `auth_type_preselectionne` consigné sur l'issue et dans la section `auth` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Sans objet (ex. `infra-terraform`) : `sans_objet` + raison. Présenté dans [`intent-scope-approval`](../ideation/intent-scope-approval.md).
+Outputs: `auth_type_preselectionne` consigné sur l'issue et dans la section `auth` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Sans objet (ex. `infra-terraform`) : `sans_objet` + raison. Présenté au gate léger.
 Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (patterns d'auth par famille d'applications) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)). La règle de sélection (script et contrat) est un **invariant** (non abaissable par une règle apprise — SEC-1) ; toute modification passe par un ADR et un contrôle sécurité.
+Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (patterns d'auth par famille d'applications) tracés, remontés **en fin de workflow**, dans un message séparé. La règle de sélection (script et contrat) est un **invariant** (non abaissable par une règle apprise — SEC-1) ; toute modification passe par un ADR et un contrôle sécurité.
 
 **Boucle de scoring Laya** : en fin de workflow, si le journal compte au moins 20 verdicts pour cette décision, produire le rapport de la skill `laya`. Seuils et gardes proposés deviennent un candidat-règle **structurant** (contrat, seuil et garde changent par ADR, après confirmation humaine et contrôle sécurité) ; le rapport ne modifie rien.
