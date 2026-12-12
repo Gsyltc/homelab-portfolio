@@ -2,9 +2,12 @@
 """Journal des passages Laya et boucle d'amélioration du scoring.
 
 Sous-commandes :
-    record   consigne un passage (artefact d'un script de décision)
+    record   consigne un passage (artefact de ``laya_measure`` et contrat qui l'a produit)
     verdict  consigne la validation humaine de ce passage
     report   synthèse par décision et propositions de réglage
+
+La décision est un nom libre fourni par l'appelant (``--decision``). Le contrat donne la clé de valeur, le nom
+d'artefact attendu et les questions qui portent chaque valeur (consignées avec le passage : ``valeurs``).
 
 Le journal est un fichier JSONL en ajout seul, par défaut ``journal.jsonl`` du répertoire privé
 de données Laya (``$LAYA_DATA_DIR``, défaut ``~/.local/share/laya``, hors git ; voir ``laya_private``). Il ne contient ni extrait de
@@ -28,38 +31,27 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import laya_call  # noqa: E402
+import laya_measure  # noqa: E402
 from laya_private import PrivateDataError, ensure_outside_git, private_file  # noqa: E402
+from laya_rules import LayaError, check_rule, value_questions  # noqa: E402
 
 
-def contract_decision(directory: str) -> dict[str, Any]:
-    """Décision décrite par le bloc `regle` du contrat : clé, artefact, valeur -> questions."""
-    rule = json.loads((Path(__file__).resolve().parent / directory / f"{directory}.questions.json").read_text(encoding="utf-8"))["regle"]
-    values: dict[str, list[str]] = {}
-    if rule["type"] == "etapes":
-        for step in rule["etapes"]:
-            values.setdefault(step["valeur"], []).extend(step["questions"])
-            if step.get("affinage"):
-                values.setdefault(step["affinage"]["valeur"], []).append(step["affinage"]["question"])
-        if rule.get("defaut"):
-            values.setdefault(rule["defaut"]["valeur"], [])
-    else:
-        for question, value in rule["valeurs"].items():
-            values.setdefault(value, []).append(question)
-    return {"key": rule["cle"], "artefact": rule["artefact"], "values": values}
-
-
-DECISIONS = {
-    "auth": contract_decision("auth-preselection"),
-    "database": contract_decision("database-preselection"),
-    "kuma": contract_decision("kuma-level-preselection"),
-    "groupe": contract_decision("main-group-preselection"),
-}
 VERDICTS = ("keep", "modify", "redo")
 MIN_VERDICTS = 20
 
 
 class JournalError(RuntimeError):
     """Entrée invalide : rien n'est écrit."""
+
+
+def contract_spec(path: Path) -> dict[str, Any]:
+    """Clé, artefact et valeurs -> questions, lus dans le bloc ``regle`` du contrat."""
+    try:
+        rule = check_rule(laya_measure.load_contract(path))
+    except (LayaError, laya_call.CallError) as exc:
+        raise JournalError(str(exc)) from exc
+    return {"key": rule["cle"], "artefact": rule["artefact"], "values": value_questions(rule)}
 
 
 def journal_path(value: str | None) -> Path:
@@ -91,9 +83,8 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
 
-def passage_entry(artefact: dict[str, Any], task: str, stack: str, decision: str) -> dict[str, Any]:
-    """Entrée « passage » tirée de l'artefact ; refuse un artefact d'une autre décision."""
-    spec = DECISIONS[decision]
+def passage_entry(artefact: dict[str, Any], task: str, stack: str, decision: str, spec: dict[str, Any]) -> dict[str, Any]:
+    """Entrée « passage » tirée de l'artefact ; refuse un artefact d'une autre décision que celle du contrat."""
     if artefact.get("artefact") != spec["artefact"]:
         raise JournalError(f"artefact attendu : {spec['artefact']}")
     outcome = artefact.get("decision") or {}
@@ -106,7 +97,7 @@ def passage_entry(artefact: dict[str, Any], task: str, stack: str, decision: str
         "type": "passage", "horodatage": now(), "tache": task, "stack": stack, "decision": decision,
         "contrat": artefact.get("contrat"), "modele": proof.get("routing_model"),
         "min_confidence": proof.get("min_confidence"), "source": artefact.get("source"),
-        "reponses": answers,
+        "reponses": answers, "valeurs": spec["values"],
         "resultat": {"valeur": outcome.get(spec["key"]), "route": outcome.get("route"), "motif": outcome.get("motif")},
     }
     if artefact.get("erreur"):
@@ -114,10 +105,19 @@ def passage_entry(artefact: dict[str, Any], task: str, stack: str, decision: str
     return entry
 
 
-def verdict_entry(task: str, stack: str, decision: str, verdict: str, value: str | None) -> dict[str, Any]:
+def last_passage(entries: list[dict[str, Any]], task: str, stack: str, decision: str) -> dict[str, Any] | None:
+    found = [e for e in entries if e.get("type") == "passage" and (e.get("tache"), e.get("stack"), e.get("decision")) == (task, stack, decision)]
+    return found[-1] if found else None
+
+
+def verdict_entry(task: str, stack: str, decision: str, verdict: str, value: str | None,
+                  passage: dict[str, Any] | None) -> dict[str, Any]:
+    """Entrée « verdict » ; la valeur retenue doit être une valeur du contrat du passage consigné."""
     if verdict not in VERDICTS:
         raise JournalError(f"verdict parmi {', '.join(VERDICTS)}")
-    if value is not None and value not in DECISIONS[decision]["values"]:
+    if passage is None:
+        raise JournalError(f"aucun passage consigné pour {task} / {stack} / {decision}")
+    if value is not None and value not in (passage.get("valeurs") or {}):
         raise JournalError(f"valeur inconnue pour {decision} : {value}")
     if verdict == "modify" and value is None:
         raise JournalError("modify exige --valeur")
@@ -153,7 +153,7 @@ def final_value(item: dict[str, Any]) -> str | None:
 
 
 def proposals(rows: list[dict[str, Any]], min_verdicts: int) -> dict[str, Any]:
-    """Statistiques et propositions pour une décision (D5 à D8)."""
+    """Statistiques et propositions pour une décision."""
     judged = [r for r in rows if r["verdict"] is not None]
     auto = [r for r in judged if r["passage"]["resultat"]["route"] == "auto"]
     review = [r for r in judged if r["passage"]["resultat"]["route"] != "auto"]
@@ -176,12 +176,10 @@ def proposals(rows: list[dict[str, Any]], min_verdicts: int) -> dict[str, Any]:
             kept = sum(1 for c, _ in points if c >= cut)
             thresholds[motif] = {"n": len(points), "proposition": cut, "corrections": len(wrong),
                                  "decisions_conservees": kept, "motif": "zéro correction au-dessus de ce seuil"}
-    values = DECISIONS[rows[0]["passage"]["decision"]]["values"] if rows else {}
     strict = defaultdict(list)  # garde trop stricte : l'humain retient une valeur dont la preuve manquait
     for item in review:
         value = final_value(item)
-        mapped = values.get(value, ())
-        for question in (mapped,) if isinstance(mapped, str) else mapped:
+        for question in (item["passage"].get("valeurs") or {}).get(value, ()):
             answer = item["passage"]["reponses"].get(question) or {}
             if value and answer.get("preuve_trouvee") is False:
                 strict[question].append(item["passage"]["stack"])
@@ -221,7 +219,8 @@ def main(argv: list[str] | None = None) -> int:
         cmd = sub.add_parser(name)
         cmd.add_argument("--task", required=True)
         cmd.add_argument("--stack", required=True)
-        cmd.add_argument("--decision", choices=sorted(DECISIONS), required=True)
+        cmd.add_argument("--decision", required=True, help="nom de la décision (libre, fourni par l'appelant)")
+    sub.choices["record"].add_argument("--contract", type=Path, required=True, help="contrat qui a produit l'artefact")
     sub.choices["record"].add_argument("--artefact", type=Path, required=True)
     sub.choices["verdict"].add_argument("--verdict", choices=VERDICTS, required=True)
     sub.choices["verdict"].add_argument("--valeur")
@@ -234,16 +233,15 @@ def main(argv: list[str] | None = None) -> int:
         path = journal_path(args.journal)
         if args.cmd == "record":
             artefact = json.loads(args.artefact.read_text(encoding="utf-8"))
-            append(path, passage_entry(artefact, args.task, args.stack, args.decision))
+            append(path, passage_entry(artefact, args.task, args.stack, args.decision, contract_spec(args.contract)))
         elif args.cmd == "verdict":
-            append(path, verdict_entry(args.task, args.stack, args.decision, args.verdict, args.valeur))
+            passage = last_passage(read(path), args.task, args.stack, args.decision)
+            append(path, verdict_entry(args.task, args.stack, args.decision, args.verdict, args.valeur, passage))
         else:
             rows = joined(read(path))
             summary = {}
-            for decision in DECISIONS:
+            for decision in dict.fromkeys(r["passage"]["decision"] for r in rows):
                 mine = [r for r in rows if r["passage"]["decision"] == decision]
-                if not mine:
-                    continue
                 if not args.all_contracts:
                     model, fingerprint = current_contract(mine)
                     kept = [r for r in mine if (r["passage"].get("modele"), (r["passage"].get("contrat") or {}).get("empreinte")) == (model, fingerprint)]

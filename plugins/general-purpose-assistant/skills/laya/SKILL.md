@@ -1,13 +1,13 @@
 ---
 name: laya
-description: "Utilise le service d'inférence `laya-serve` : le démarre s'il est injoignable (jamais deux fois), attend sa disponibilité, appelle `/v1/systemone` avec un contrat de questions fourni, mesure (extrait ciblé, garde de preuve, règle `premier_oui`, `plus_fort_score` ou `etapes` du contrat, échec fermé, artefact), puis l'arrête. Utiliser dès qu'un workflow demande une réponse ou une décision de Laya, ou pour démarrer, vérifier ou arrêter le serveur. Déclencheurs : laya, laya-serve, systemone, mesure laya, premier_oui, plus_fort_score, etapes, garde de preuve, démarrer laya, arrêter laya, /health, contrat de questions."
+description: "Utilise le service d'inférence `laya-serve` : le démarre s'il est injoignable (jamais deux fois), attend sa disponibilité, appelle `/v1/systemone` avec un contrat de questions fourni, mesure (extrait ciblé, garde de preuve, règle `premier_oui`, `plus_fort_score` ou `etapes` du contrat, échec fermé, artefact), tient le journal des passages et la boucle d'amélioration du scoring, puis arrête le serveur. Utiliser dès qu'un workflow demande une réponse ou une décision de Laya, ou pour démarrer, vérifier ou arrêter le serveur. Déclencheurs : laya, laya-serve, systemone, mesure laya, journal laya, scoring, données privées, premier_oui, plus_fort_score, etapes, garde de preuve, démarrer laya, arrêter laya, /health, contrat de questions."
 license: MIT
 compatibility: "Python >= 3.9 (stdlib), POSIX. `laya-serve` installé (venv `~/.venv`, paquet `laya`, checkpoint `multilingual` en cache)."
 metadata:
   author: Gsyltc
 ---
 
-# Laya : démarrer, appeler, mesurer, arrêter
+# Laya : démarrer, appeler, mesurer, consigner, arrêter
 
 La skill porte des **évaluateurs de règle** génériques (`premier_oui`, `plus_fort_score`, `etapes`), jamais leurs paramètres ni leurs valeurs. Le contrat de l'appelant fournit questions, seuil, termes de preuve, règle et valeurs ; elle ne dépend d'aucun workflow.
 
@@ -124,7 +124,23 @@ JSON, `stdout` ou `--out`.
 | `preuve` | Sans échec : `min_confidence`, `max_len`, `information_minimale` (si le contrat la définit : `false` sans appel, `reponses` vide), `edition_payante` (modes signalés, si le contrat définit `exclusion_payante`), `reponses.<question>` (`noul`, `abstention`, `low_confidence`, `answer_confidence`, `preuve_trouvee`), `routing_model`, `usage` |
 | `erreur` | En cas d'échec fermé : cause. Jamais de clé ni de secret. |
 
-## 4. Arrêter
+## 4. Consigner et améliorer le scoring
+
+```bash
+python3 scripts/laya_journal.py record  --task <id> --stack <nom> --decision <nom> --contract <contrat.json> --artefact <artefact.json>
+python3 scripts/laya_journal.py verdict --task <id> --stack <nom> --decision <nom> --verdict <keep|modify|redo> [--valeur <v>]
+python3 scripts/laya_journal.py report  [--min-verdicts 20] [--json]
+```
+
+- `record` après chaque mesure, `verdict` après la réponse humaine, `report` quand le journal compte assez de verdicts (20 par décision).
+- Le rapport propose des seuils et des gardes de preuve à revoir ; il ne modifie rien. Détail : [`references/boucle-amelioration.md`](references/boucle-amelioration.md).
+- Une erreur d'écriture n'arrête pas l'appelant : la tracer et poursuivre.
+
+## 5. Données privées
+
+Journal, corpus d'évaluation, étiquettes et rapports décrivent un inventaire (piles, URL) : **jamais dans git**. Ils vivent dans `$LAYA_DATA_DIR` (défaut `~/.local/share/laya`, mode 0700). `scripts/laya_private.py` (`data_dir`, `private_file`, `private_output`) refuse tout chemin situé dans un arbre de travail git ; le dépôt appelant bloque en dernier recours ces noms de fichiers.
+
+## 6. Arrêter
 
 ```bash
 python3 scripts/laya_ensure.py stop
@@ -147,4 +163,4 @@ Seuil sur `answer_confidence`, checkpoint imposé pour du français, texte tronq
 python3 -m unittest discover -s scripts -p "test_*.py"
 ```
 
-Faux serveur local et réponses simulées, aucun réseau externe ni vrai `laya-serve`.
+Faux serveur local, réponses simulées et répertoires temporaires, aucun réseau externe ni vrai `laya-serve`.

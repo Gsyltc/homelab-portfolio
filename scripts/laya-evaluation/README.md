@@ -31,7 +31,7 @@ Un « faux positif » mesuré contre le déploiement n'est pas une erreur de Lay
 
 Étiquette = ce que dit la **documentation** (« oui » si le terme de preuve figure dans les pages). Fichiers `etiquettes-auth.json` et `etiquettes-database.json`, validés par un humain. `calibrate` calcule, par question et par seuil, vrais « oui », faux « oui » et « oui » perdus, avec et sans garde, puis le seuil minimal sans faux « oui ».
 
-Réserve : les étiquettes « oui » reposent sur la présence du terme, donc la garde est favorisée par construction. Les cas « terme présent, fonctionnalité absente » (négation, sommaire, offre payante) ne sont pas dans le corpus : ils viendront du journal des verdicts ([`laya_journal.py`](../../homelab/scripts/decisions/laya_journal.py)).
+Réserve : les étiquettes « oui » reposent sur la présence du terme, donc la garde est favorisée par construction. Les cas « terme présent, fonctionnalité absente » (négation, sommaire, offre payante) ne sont pas dans le corpus : ils viendront du journal des verdicts ([`laya_journal.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_journal.py)).
 
 ## Données privées
 
@@ -74,7 +74,7 @@ Le groupe additionnel (`oauth_additionnal_mapping`) n'est pas mesuré : choix de
 
 ## Modules
 
-`evaluate_laya.py` (commandes `truth`, `fetch`, `run`), `kuma_eval.py` (`kuma`), `group_eval.py` (`groupe`), `data_commands.py` (`labels`, `calibrate`), `documentation.py`, `layaio.py` (service, appel, cache), `config.py`, `ground_truth.py`, `labelling.py`, `calibration.py`, `reporting.py`. `layaio.py` charge un contrat JSON (adaptateur `RuleDecision`). Extrait et données privées : [`laya_extract.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_extract.py), [`laya_private.py`](../../homelab/scripts/decisions/laya_private.py).
+`evaluate_laya.py` (commandes `truth`, `fetch`, `run`), `kuma_eval.py` (`kuma`), `group_eval.py` (`groupe`), `data_commands.py` (`labels`, `calibrate`), `documentation.py`, `layaio.py` (service, appel, cache), `config.py`, `ground_truth.py`, `labelling.py`, `calibration.py`, `reporting.py`. `layaio.py` charge un contrat JSON (adaptateur `RuleDecision`). Extrait et données privées : [`laya_extract.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_extract.py), [`laya_private.py`](../../plugins/general-purpose-assistant/skills/laya/scripts/laya_private.py).
 
 ## Tests
 

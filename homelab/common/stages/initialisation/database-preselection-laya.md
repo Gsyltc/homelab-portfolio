@@ -50,12 +50,7 @@ Dans tous les cas, `justification` cite le motif Laya ; `source` est le lien ver
 
 ### Step 4 — Journal du passage
 
-Consigner le passage (scores, décision, empreinte de l'extrait ; ni extrait ni secret) dans le journal privé (`$LAYA_DATA_DIR/journal.jsonl`, défaut `~/.local/share/laya/`, hors git, jamais versionné) :
-
-```bash
-python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" record \
-  --task <id-tâche> --stack <stack> --decision database --artefact <fichier-temporaire.json>
-```
+Skill `laya`, journal : consigner le passage (décision `database`, contrat du Step 2, artefact du Step 2, tâche, stack). Aucun extrait ni secret n'est écrit ; le journal est privé, hors git.
 
 Le verdict humain est consigné au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 2 bis). Une erreur d'écriture est tracée sur l'issue et n'arrête pas le stage.
 
@@ -68,4 +63,4 @@ Imports: none.
 
 Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (moteurs de base par famille d'applications) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)).
 
-**Boucle de scoring Laya** : en fin de workflow, si le journal compte au moins 20 verdicts pour cette décision, lancer `python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" report`. Seuils et gardes proposés deviennent un candidat-règle **structurant** (contrat, seuil et garde changent par ADR, après confirmation humaine et contrôle sécurité) ; le rapport ne modifie rien.
+**Boucle de scoring Laya** : en fin de workflow, si le journal compte au moins 20 verdicts pour cette décision, produire le rapport de la skill `laya`. Seuils et gardes proposés deviennent un candidat-règle **structurant** (contrat, seuil et garde changent par ADR, après confirmation humaine et contrôle sécurité) ; le rapport ne modifie rien.

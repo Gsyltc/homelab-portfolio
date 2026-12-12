@@ -231,6 +231,22 @@ def _check_steps(rule: dict[str, Any], contract: dict[str, Any]) -> None:
         raise LayaError("contrat invalide: regle.valeurs, marge et secondaires sont propres aux autres types")
 
 
+def value_questions(rule: dict[str, Any]) -> dict[str, list[str]]:
+    """Valeur émise -> questions qui la portent (règle normalisée). Sert au journal : garde de preuve à revoir."""
+    values: dict[str, list[str]] = {}
+    if rule["type"] == "etapes":
+        for step in rule["etapes"]:
+            values.setdefault(step["valeur"], []).extend(step["questions"])
+            if step.get("affinage"):
+                values.setdefault(step["affinage"]["valeur"], []).append(step["affinage"]["question"])
+        if rule.get("defaut"):
+            values.setdefault(rule["defaut"]["valeur"], [])
+    else:
+        for question, value in rule["valeurs"].items():
+            values.setdefault(value, []).append(question)
+    return values
+
+
 def check_rule(contract: dict[str, Any]) -> dict[str, Any]:
     """Valide le bloc ``regle`` face au contrat ; retourne la règle normalisée.
 

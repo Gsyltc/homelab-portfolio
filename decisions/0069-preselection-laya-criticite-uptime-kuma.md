@@ -1,8 +1,8 @@
 ---
 auteurs: Sylvain Goubaud
 parties_prenantes: Responsable de la plateforme Homelab
-accepte_par: ""
-accepte_le: ""
+accepte_par: Sylvain Goubaud
+accepte_le: "2026-12-11"
 supersedes: ""
 superseded_by: ""
 ---
@@ -11,7 +11,7 @@ superseded_by: ""
 
 ## Status
 
-Proposed
+Accepted
 
 ## Date de création
 
@@ -110,7 +110,7 @@ Parcourir les questions de la criticité la plus haute à la plus basse et reten
 
 - **IMP-001** : la pré-sélection s'exécute à l'initialisation, comme celles de l'authentification et de la base de données, et se valide au gate léger. Le Cadrage reprend le niveau sans redemander.
 - **IMP-002** : poursuivre la calibration sur un corpus privé validé par l'humain (le scoring ne départage pas les types voisins). Tout changement de contrat suit la même procédure que D5 et D6 : ADR, confirmation humaine, contrôle sécurité.
-- **IMP-003** : suivi : part de décisions `auto` corrigées par l'humain, issue du journal (`laya_journal.py report`).
+- **IMP-003** : suivi : part de décisions `auto` corrigées par l'humain, issue du journal (rapport du journal de la skill `laya`).
 
 ## Historique des amendements
 

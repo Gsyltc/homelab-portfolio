@@ -73,14 +73,9 @@ L'humain approuve ou ajuste (forme des réponses : [`output-format`](../../proto
 
 ### Step 2 bis — Verdict Laya
 
-Pour chaque ligne pré-sélectionnée par Laya (`auth`, `database`, `kuma`, `groupe`), consigner la réponse de l'humain une fois le gate répondu :
+Pour chaque ligne pré-sélectionnée par Laya (décisions `auth`, `database`, `kuma`, `groupe`), skill `laya`, journal : consigner le verdict de l'humain (`keep`, `modify` ou `redo`) une fois le gate répondu, avec la tâche, la stack, la décision et, pour `modify`, la valeur retenue.
 
-```bash
-python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" verdict \
-  --task <id-tâche> --stack <stack> --decision <auth|database|kuma|groupe> --verdict <keep|modify|redo> [--valeur <valeur retenue>]
-```
-
-`modify` exige `--valeur`. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
+`modify` exige la valeur retenue. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
 
 ### Step 3 — Poser le label de cible
 

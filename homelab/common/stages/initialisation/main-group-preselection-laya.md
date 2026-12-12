@@ -64,10 +64,7 @@ Lire `decision` dans l'artefact :
 
 ### Step 5 — Journal du passage
 
-```bash
-python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" record \
-  --task <id-tâche> --stack <stack> --decision groupe --artefact <fichier-temporaire.json>
-```
+Skill `laya`, journal : consigner le passage (décision `groupe`, contrat et artefact du Step 3, tâche, stack).
 
 Le verdict humain sur `main_group` est consigné (le groupe additionnel n'a pas de verdict : choix libre parmi les propositions) après la réponse au gate léger. Une erreur d'écriture est tracée et n'arrête pas le stage.
 

@@ -11,8 +11,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 DECISIONS_DIR = REPO / "homelab" / "scripts" / "decisions"
 SKILL_SCRIPTS = REPO / "plugins" / "general-purpose-assistant" / "skills" / "laya" / "scripts"
-sys.path.insert(0, str(DECISIONS_DIR))  # laya_private
-sys.path.insert(0, str(SKILL_SCRIPTS))  # laya_extract, laya_measure, laya_rules
+sys.path.insert(0, str(SKILL_SCRIPTS))  # laya_extract, laya_measure, laya_rules, laya_private
 from laya_private import private_file  # noqa: E402
 ENSURE = SKILL_SCRIPTS / "laya_ensure.py"
 

@@ -61,14 +61,6 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(set(decision["properties"][RULE["cle"]]["enum"]),
                          {step["valeur"] for step in RULE["etapes"]} | {RULE["defaut"]["valeur"], "humain"})
 
-    def test_journal_aligne_sur_le_contrat(self):
-        sys.path.insert(0, str(HERE))
-        import laya_journal  # noqa: PLC0415
-
-        spec = laya_journal.DECISIONS["auth"]
-        self.assertEqual((spec["key"], spec["artefact"]), (RULE["cle"], RULE["artefact"]))
-        self.assertEqual(set(spec["values"]), {step["valeur"] for step in RULE["etapes"]} | {RULE["defaut"]["valeur"]})
-
     def test_contrat_derive_echec_ferme(self):
         for mutate in (lambda c: c["questions"].pop("ldap_disponible"),
                        lambda c: c.update(questions=dict(reversed(list(c["questions"].items()))))):

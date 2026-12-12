@@ -20,6 +20,7 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "plugins" / "general-purpose-assistant" / "skills" / "laya" / "scripts"))
 
 import laya_call  # noqa: E402
+import laya_journal  # noqa: E402
 import laya_measure as measure  # noqa: E402
 import laya_rules as rules  # noqa: E402
 
@@ -74,6 +75,24 @@ class ContractShapeTests(unittest.TestCase):
                 self.assertEqual(decision["required"], keys)
                 self.assertEqual(set(decision["properties"]), set(keys))
                 self.assertEqual(set(decision["properties"][rule["cle"]]["enum"]), set(rule["valeurs"].values()) | {"humain"})
+
+
+class JournalTests(unittest.TestCase):
+    """Le journal de la skill lit clé, artefact et valeurs dans chaque contrat (D5 à D8)."""
+
+    def test_clef_artefact_et_valeurs_par_contrat(self):
+        cases = {"auth-preselection": ("auth_type", "auth_type_preselectionne_laya", {"oidc", "saml", "ldap", "local", "forwardauth"}),
+                 "database-preselection": ("database_type", "database_type_preselectionne_laya", {"postgres", "mysql", "mariadb", "mongodb", "none"}),
+                 "kuma-level-preselection": ("kuma_level", "kuma_level_preselectionne_laya", {"FATAL", "ERROR", "WARN", "INFO"}),
+                 "main-group-preselection": ("main_group", "main_group_preselectionne_laya", {"Gestion Gaston", "Développeurs", "Canada"})}
+        for directory, (key, artefact, values) in cases.items():
+            with self.subTest(directory=directory):
+                spec = laya_journal.contract_spec(HERE / directory / f"{directory}.questions.json")
+                self.assertEqual((spec["key"], spec["artefact"], set(spec["values"])), (key, artefact, values))
+
+    def test_valeurs_de_kuma_regroupent_les_questions_du_niveau(self):
+        spec = laya_journal.contract_spec(HERE / "kuma-level-preselection" / "kuma-level-preselection.questions.json")
+        self.assertEqual(spec["values"]["FATAL"], ["dependance_multiple", "domotique_critique"])
 
 
 class DatabaseTests(unittest.TestCase):

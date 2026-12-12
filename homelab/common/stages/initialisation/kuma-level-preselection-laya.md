@@ -63,10 +63,7 @@ Lire `decision` dans l'artefact :
 
 ### Step 4 — Journal du passage
 
-```bash
-python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" record \
-  --task <id-tâche> --stack <stack> --decision kuma --artefact <fichier-temporaire.json>
-```
+Skill `laya`, journal : consigner le passage (décision `kuma`, contrat et artefact du Step 2, tâche, stack).
 
 Le verdict humain (Keep / Modify / Redo) est consigné après la réponse au gate léger. Une erreur d'écriture est tracée sur l'issue et n'arrête pas le stage.
 

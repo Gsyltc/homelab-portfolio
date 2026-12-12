@@ -1,8 +1,8 @@
 ---
 auteurs: Sylvain Goubaud
 parties_prenantes: Responsable de la plateforme Homelab
-accepte_par: ""
-accepte_le: ""
+accepte_par: Sylvain Goubaud
+accepte_le: "2026-12-11"
 supersedes: ""
 superseded_by: ""
 ---
@@ -11,7 +11,7 @@ superseded_by: ""
 
 ## Status
 
-Proposed
+Accepted
 
 ## Date de création
 
@@ -89,7 +89,7 @@ Laisser l'humain choisir à chaque stack.
 
 - **IMP-001** : la pré-sélection s'exécute à l'initialisation, comme celles de l'authentification, de la base de données et de la criticité Kuma, et se valide au gate léger, seulement pour `forwardauth` et `oidc`. Le Cadrage reprend les groupes sans redemander.
 - **IMP-002** : le groupe additionnel est enregistré sous le nom de la variable Terraform `oauth_additionnal_mapping`. Cette variable désigne un mapping de scope Authentik : la correspondance entre un groupe et son mapping reste à établir.
-- **IMP-003** : suivi par le journal (`laya_journal.py report`) : part de propositions corrigées par l'humain.
+- **IMP-003** : suivi par le journal (rapport du journal de la skill `laya`) : part de propositions corrigées par l'humain.
 
 ## Historique des amendements
 
