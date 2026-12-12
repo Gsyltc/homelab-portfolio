@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://homelab.local/schemas/laya-version-impact.json",
+  "title": "version_impact_laya",
+  "description": "Artefact du canal Laya.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["artefact", "run_id", "horodatage", "source", "contrat", "decision"],
+  "properties": {
+    "artefact": {"const": "version_impact_laya"},
+    "run_id": {"type": "string", "format": "uuid"},
+    "horodatage": {"type": "string"},
+    "base_url": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["sha256", "caracteres", "tronquee"],
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "caracteres": {"type": "integer", "minimum": 1},
+        "tronquee": {"type": "boolean"}
+      }
+    },
+    "contrat": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"type": "string"},
+        "version": {"type": "integer"}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["impact_version", "route", "motif"],
+      "properties": {
+        "impact_version": {"enum": ["rupture", "non_stable", "migration", "variable_env", "humain"]},
+        "route": {"enum": ["auto", "review"]},
+        "motif": {"type": "string"}
+      }
+    },
+    "preuve": {"type": "object"},
+    "erreur": {"type": "string"}
+  }
+}

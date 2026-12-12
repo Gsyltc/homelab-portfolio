@@ -1,0 +1,72 @@
+---
+auteurs: Sylvain Goubaud
+parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Architecte de sécurité Homelab (revue obligatoire avant promotion)
+accepte_par: Sylvain Goubaud
+accepte_le: "2026-12-12"
+supersedes: ""
+superseded_by: ""
+---
+
+# Conditions de la mise à jour de version : halt sur rupture annoncée
+
+## Status
+
+Accepted
+
+## Date de création
+
+2026-12-11
+
+## Contexte
+
+- **Problème** : `version-impact-analysis` lit les notes de version pour y trouver rupture, migration, variable d'environnement modifiée ou version non stable. Une rupture non vue passe en production.
+- **Contrat** : `version-impact` v4 (`homelab/scripts/decisions/version-impact/`), règle `premier_oui`. Quatre questions, la rupture d'abord : `rupture_declaree` → `rupture`, `version_non_stable`, `migration_requise`, `variable_modifiee`. Aucun signal : `humain`. Laya **ne conclut jamais « aucun impact »**.
+- **Sources** : toutes les preuves sont dans le `CHANGELOG` et dans les notes de la `Release` de la **version cible**, lus ensemble. Les notes d'une autre version ne comptent pas.
+- **Preuve de rupture** : le terme `breaking change` (ou `breaking changes`, `breaking-change`), à la demande du Responsable de la plateforme. `breaking` seul, `removed`, `no longer`, `deprecat` et `incompatib` (v1, trop larges : environ 9 faux « rupture » sur 13) sont retirés.
+- **Mesure** (66 notes, 3 dernières versions des dépôts du corpus ; 5 dépôts ont un `CHANGELOG.md`, 10 versions y ont une section) : le terme `breaking change` figure dans 2 notes, deux versions d'un outil PDF, toutes deux de vraies ruptures. Laya répond `rupture` pour l'une et s'abstient pour l'autre, renvoyée à l'humain. Aucun faux « rupture ».
+- **Limite connue** : une rupture annoncée par « Breaking: » seul (2 versions d'un outil de sauvegarde dans le corpus) n'est pas retenue par la preuve ; elle reste à la lecture du Tech Lead. Relecture faite par l'agent, sans étiquettes humaines.
+
+## Décision
+
+Accepter `version-impact` v4 et le **déplacer en Initialisation** : un seul stage, [`version-impact-analysis`](../homelab/common/stages/initialisation/version-impact-analysis.md), fait le check avant toute idéation (il quitte la phase Idéation décrite par l'[ADR-0044](0044-parcours-service-version-update-gate-leger-unique-ecriture-vault-version.md), dont le reste est inchangé). Il s'assure que les conditions sont réunies pour mettre à jour un service existant ; il ne s'applique pas à une nouvelle stack. Ce n'est pas une pré-sélection : aucun paramètre n'est choisi, rien n'est écrit dans `preselection.json`.
+
+- **Skill `laya`** : le stage s'appuie sur les sections de la skill (démarrer, mesurer, consigner, arrêter) sans en recopier les commandes ni écrire de script. Résultat : `analyse_impact_version` (artefact `version_impact_laya`).
+- **Halt** : `rupture`, `non_stable`, `migration`, `variable_env`, ou `humain` avec le motif `abstention_laya:rupture_declaree` (le terme figure, Laya doute). L'issue passe en `blocked`, l'analyse est postée, l'humain est alerté (gate `blocage` et notification).
+- **Déblocage** : seul l'humain peut débloquer l'issue, par une **acceptation formelle dédiée** (message nommant la version et l'enjeu accepté), tracée sur l'issue. Un commentaire ordinaire, un Keep d'un autre gate ou le silence ne valent pas acceptation. Aucun agent, script ni règle apprise ne lève le halt.
+- **Pas de halt par Laya** : autre `humain` (aucun signal, doute sur un autre signal, échec, service indisponible). Laya ne lève jamais un blocage : le Tech Lead lit toujours les notes.
+- **Réserve** : l'invariant « Laya ne lève jamais un blocage » est une règle de sécurité du workflow : la revue de l'Architecte de sécurité Homelab reste à obtenir avant la fusion.
+
+## Conséquences
+
+### Positives
+
+- **POS-001** : un breaking change annoncé bloque l'issue sans attendre une lecture humaine ; aucun faux « rupture » mesuré.
+- **POS-002** : un seul stage, vérification avant l'idéation, sans script ni commande dupliquée : la skill `laya` et son journal suffisent.
+- **POS-003** : le contrat n'ajoute que des signaux, jamais de levée de blocage.
+
+### Négatives
+
+- **NEG-001** : une rupture sans le terme `breaking change` (« Breaking: », clé dépréciée) n'est pas détectée par Laya.
+- **NEG-002** : échantillon réduit (2 notes), étiquettes humaines absentes.
+- **NEG-003** : le halt et l'acceptation formelle reposent sur le Tech Lead (texte du stage), sans sensor.
+
+## Notes d'implémentation
+
+- **IMP-001** : stage `version-impact-analysis` déplacé en Initialisation (liens, conductor, scope `service-version-update`, `scopes-and-axes`), contrat `homelab/scripts/decisions/version-impact/`.
+- **IMP-002** : tests `test_contracts.py` (D10).
+
+## Alternatives étudiées
+
+### ALT-001 - Lecture seule par le Tech Lead
+
+**Raison du rejet** : la rupture annoncée n'alerte pas automatiquement l'humain.
+
+### ALT-002 - Décision de `laya-preselection`, script dédié ou second stage
+
+**Raison du rejet** : décisions du Responsable de la plateforme : ce n'est pas une pré-sélection, l'analyse et la vérification sont redondantes, et la skill couvre déjà les scripts.
+
+## Références
+
+- **REF-001** : HOM-369, analyse HOM-348
+- **REF-002** : [ADR-0071](0071-moteur-de-mesure-laya-generique-dans-la-skill.md), [ADR-0072](0072-stage-unique-de-preselection-laya.md)
+- **REF-003** : [`version-impact-analysis`](../homelab/common/stages/initialisation/version-impact-analysis.md), skill `laya`
