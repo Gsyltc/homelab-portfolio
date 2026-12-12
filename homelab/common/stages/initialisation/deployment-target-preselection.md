@@ -23,7 +23,7 @@ outputs: "Cibles de déploiement disponibles : Docker (image) et/ou Proxmox (scr
 
 ## Objectif
 
-Lister les cibles disponibles, Docker et Proxmox, pour que l'humain choisisse au gate léger.
+Constater les cibles disponibles (Docker, Proxmox) et les consigner. Aucun choix : la pré-sélection est faite au Cadrage.
 
 ## Steps
 
@@ -37,19 +37,21 @@ Depuis la documentation officielle : image publiée (registry + nom). Consigner 
 
 ### Step 3 — Proxmox
 
-Rechercher un script Proxmox VE Helper-Scripts. Le site `https://community-scripts.org/` est rendu côté client et répond HTTP 200 pour tout slug : ne pas conclure d'après sa recherche ou son statut HTTP. Source de vérité : le dépôt `community-scripts/ProxmoxVE`, dossier `ct/`.
+Lancer le script (variantes de nom, liste de `ct/` du dépôt `community-scripts/ProxmoxVE`, confirmation du script et de sa ligne `# Source:`) :
 
-1. Lister les variantes de nom : nom de la stack, avec/sans tiret ou underscore (`sync-in`, `syncin`), nom du dépôt upstream, mot-clé principal.
-2. Lister `ct/` (`https://api.github.com/repos/community-scripts/ProxmoxVE/contents/ct`) et filtrer, sans tenir compte de la casse, sur chaque variante.
-3. Confirmer par `https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/<slug>.sh` (200 = existe). Vérifier que la ligne `# Source:` pointe vers le dépôt upstream de la stack (écarte les homonymes).
-4. Compléter par la page `https://community-scripts.org/scripts/<slug>` et une recherche web (scripts « testing » inclus).
-5. Conclure « aucun script trouvé » seulement si les étapes 2 et 3 sont négatives pour toutes les variantes.
+```bash
+python3 "$CORE_HOME/homelab/scripts/proxmox_script_lookup.py" --stack <stack> [--upstream <propriétaire/dépôt>] [--variante <nom>]...
+```
 
-Consigner le lien du script, ou « aucun script trouvé » + variantes testées.
+- `--upstream` : dépôt de la documentation officielle, s'il est connu.
+- `trouve` : consigner `script` et `source`.
+- `absent` : consigner « aucun script trouvé » et `variantes_testees`.
+- `indisponible` (code 3) : consigner l'indisponibilité. Ne jamais conclure « aucun script trouvé ».
+- Un script `testing` ou une page du site ne se déduit pas du script : une recherche web complémentaire est consignée telle quelle, sans valoir confirmation.
 
 ## Sensors
 
-Outputs: `cibles_disponibles` consigné sur l'issue et dans la section `cibles` de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)). Présenté dans [`intent-scope-approval`](../ideation/intent-scope-approval.md). Bloquant si absent sur `new-stack` / `infra-terraform` (voir [`gates.md`](../../../sensors/gates.md)).
+Outputs: `cibles_disponibles` consigné sur l'issue ; le fichier de pré-sélection est créé par le stage de pré-sélection du Cadrage, qui reprend ce fait. Aucun gate humain, aucune question.
 Imports: none.
 
 ## Learn
