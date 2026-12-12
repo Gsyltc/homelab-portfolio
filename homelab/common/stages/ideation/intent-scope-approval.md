@@ -12,7 +12,7 @@ review_class: none
 human_gate: light
 produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, fqdn_valide, auth_type_valide, database_service_valide, traefik_network_valide, kuma_level_valide, main_group_valide]
 consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: auth_type_preselectionne, required: true}, {artifact: database_service_preselectionne, required: true}, {artifact: traefik_network_preselectionne, required: true}, {artifact: kuma_level_preselectionne, required: true}, {artifact: main_group_preselectionne, required: false}, {artifact: groupe_additionnel_propose, required: false}]
-requires_stage: [scope-detection, deployment-target-preselection, auth-preselection-laya, database-preselection-laya, network-preselection, kuma-level-preselection-laya, main-group-preselection-laya]
+requires_stage: [scope-detection, deployment-target-preselection, laya-preselection, network-preselection]
 sensors: [initial-proposal]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Intention capturée, scope + axes proposés"
@@ -39,12 +39,12 @@ Règles de ligne (une ligne sans alternative est un paramètre déduit), de num�
 | Scope et axes | [`scope-detection`](scope-detection.md) : la confirmation peut monter le contrôle, jamais le descendre sans trace | décision |
 | Cible de déploiement | [`deployment-target-preselection`](../initialisation/deployment-target-preselection.md) | décision si Docker et Proxmox sont disponibles, sinon paramètre déduit |
 | FQDN d'exposition | règle `${fqdn}` de [`required-parameters-collection`](../cadrage/required-parameters-collection.md) | paramètre déduit |
-| Authentification | [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) | selon `preselection.json` (ci-dessous) |
-| Base de données | [`database-preselection-laya`](../initialisation/database-preselection-laya.md) | selon `preselection.json` |
+| Authentification | [`laya-preselection`](../initialisation/laya-preselection.md) | selon `preselection.json` (ci-dessous) |
+| Base de données | [`laya-preselection`](../initialisation/laya-preselection.md) | selon `preselection.json` |
 | Réseau Traefik | [`network-preselection`](../initialisation/network-preselection.md) | selon `preselection.json` |
-| Criticité Uptime Kuma | [`kuma-level-preselection-laya`](../initialisation/kuma-level-preselection-laya.md) | selon `preselection.json` |
-| Groupe Authentik principal | [`main-group-preselection-laya`](../initialisation/main-group-preselection-laya.md) | selon `preselection.json` (`forwardauth` ou `oidc` seulement) |
-| Groupe additionnel OIDC | [`main-group-preselection-laya`](../initialisation/main-group-preselection-laya.md) | décision en mode choix : propositions Laya (`groupe_additionnel`), défaut `aucun`, l'humain retient un groupe ou aucun (`oidc` seulement) |
+| Criticité Uptime Kuma | [`laya-preselection`](../initialisation/laya-preselection.md) | selon `preselection.json` |
+| Groupe Authentik principal | [`laya-preselection`](../initialisation/laya-preselection.md) | selon `preselection.json` (`forwardauth` ou `oidc` seulement) |
+| Groupe additionnel OIDC | [`laya-preselection`](../initialisation/laya-preselection.md) | décision en mode choix : propositions Laya (`groupe_additionnel`), défaut `aucun`, l'humain retient un groupe ou aucun (`oidc` seulement) |
 
 - **Selon `preselection.json`** : `options` ou `alternatives` → décision ; `deduit: true` → paramètre déduit ; ni l'un ni l'autre → décision sans alternative, signalée par un avertissement (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)).
 - **Valeurs Vault** : liste issue de [`intent-capture`](intent-capture.md) Step 3 ; catégories et marqueur.

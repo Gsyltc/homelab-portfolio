@@ -2,8 +2,7 @@
 """Sensor `initial-proposal` — applique `homelab/sensors/sensors/initial-proposal.md`.
 
 Vérifie que `preselection.json`, alimenté par les stages de pré-sélection d'Initialisation
-(`deployment-target-preselection`, `auth-preselection-laya`, `database-preselection-laya`,
-`network-preselection`, `kuma-level-preselection-laya`, `main-group-preselection-laya`), est complet avant la proposition initiale (`intent-scope-approval`).
+(`deployment-target-preselection`, `laya-preselection`, `network-preselection`), est complet avant la proposition initiale (`intent-scope-approval`).
 Une section absente ou remplie par « non vérifié » / « à trancher » sans options est un écart.
 
 Parsing **statique** (SG-4). Aucune valeur de secret n'est lue ni affichée.
@@ -147,7 +146,7 @@ def _check_choice(name: str, sec, allowed: set[str], stage: str, gaps: list[str]
 def _check_additional(sec, groups: set[str], main: str | None, gaps: list[str]) -> None:
     """`groupe_additionnel` : propositions Laya (mode choix, 0 à n groupes), l'humain en retient un ou aucun."""
     if not isinstance(sec, dict):
-        gaps.append("groupe_additionnel : requis (main-group-preselection-laya)")
+        gaps.append("groupe_additionnel : requis (laya-preselection)")
         return
     if "sans_objet" in sec:
         _unknown(sec, {"sans_objet"}, "groupe_additionnel.", gaps)
@@ -173,19 +172,19 @@ def check(p: dict, warnings: list[str] | None = None) -> list[str]:
     _unknown(p, SECTIONS, "", gaps)
     _walk(p, "", gaps)
     _check_cibles(p.get("cibles"), gaps)
-    _check_choice("auth", p.get("auth"), AUTH_TYPES, "auth-preselection-laya", gaps, warnings)
-    _check_choice("database", p.get("database"), DATABASES, "database-preselection-laya", gaps, warnings)
+    _check_choice("auth", p.get("auth"), AUTH_TYPES, "laya-preselection", gaps, warnings)
+    _check_choice("database", p.get("database"), DATABASES, "laya-preselection", gaps, warnings)
     nets = traefik_networks()
     if nets is None:
         gaps.append(f"reseau : liste des réseaux Traefik illisible ({ENV_NAME})")
     else:
         _check_choice("reseau", p.get("reseau"), nets, "network-preselection", gaps, warnings)
-    _check_choice("kuma", p.get("kuma"), KUMA_LEVELS, "kuma-level-preselection-laya", gaps, warnings)
+    _check_choice("kuma", p.get("kuma"), KUMA_LEVELS, "laya-preselection", gaps, warnings)
     groups = authentik_groups()
     if groups is None:
         gaps.append(f"main_group : liste des groupes Authentik illisible ({D8_NAME})")
     else:
-        _check_choice("main_group", p.get("main_group"), groups, "main-group-preselection-laya", gaps, warnings)
+        _check_choice("main_group", p.get("main_group"), groups, "laya-preselection", gaps, warnings)
         main = p.get("main_group")
         _check_additional(p.get("groupe_additionnel"), groups,
                           main.get("recommande") if isinstance(main, dict) else None, gaps)
