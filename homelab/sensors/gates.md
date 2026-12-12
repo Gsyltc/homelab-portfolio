@@ -97,7 +97,7 @@ boundaries:
     # l'accès Kestra n'est pas contrôlé ici : prérequis du déploiement (kestra-deployment Step 2)
 
   - id: version-update-validation
-    frontiere: "Initialisation → Phase 4 (scope service-version-update : analyse d'impact → Validation)"
+    frontiere: "Idéation → Phase 4 (scope service-version-update : analyse d'impact → Validation)"
     artefacts_requis:
       - analyse_impact_version             # version-impact-analysis : analyse consignée
     checks: [artefacts-presents]

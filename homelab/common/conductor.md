@@ -66,13 +66,13 @@ flowchart TD
 
 | Phase | N° | Nom | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- | --- |
-| **Phase 0** | Initialisation | Initialisation | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`laya-preselection`](stages/initialisation/laya-preselection.md) · [`version-impact-analysis`](stages/initialisation/version-impact-analysis.md) · [`network-preselection`](stages/initialisation/network-preselection.md) | Non (bootstrap déterministe) |
-| **Phase 1** | Idéation | Idéation | [`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md) · [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (intention + périmètre) ; fusionné avec les paramètres du Cadrage si les pré-sélections sont confiantes |
+| **Phase 0** | Initialisation | Initialisation | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`laya-preselection`](stages/initialisation/laya-preselection.md) · [`network-preselection`](stages/initialisation/network-preselection.md) | Non (bootstrap déterministe) |
+| **Phase 1** | Idéation | Idéation | [`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md) · [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (intention + périmètre) ; fusionné avec les paramètres du Cadrage si les pré-sélections sont confiantes |
 | **Phase 2** | Cadrage | Inception | [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
 | **Phase 3** | Production | Construction | [`autonomy-mode`](stages/production/autonomy-mode.md) · [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
 | **Phase 4** | Validation | Operation | [`deployment-prereqs-check`](stages/validation/deployment-prereqs-check.md) · [`review-and-notification`](stages/validation/review-and-notification.md) · [`human-granular-validation`](stages/validation/human-granular-validation.md) · [`file-deposit`](stages/validation/file-deposit.md) · [`version-update-application`](stages/validation/version-update-application.md) · [`kestra-deployment`](stages/validation/kestra-deployment.md) · [`closure`](stages/validation/closure.md) | Explicite |
 
-> **Parcours `service-version-update`** : La mise à jour d'un service existant sur une nouvelle version suit un parcours ciblé en trois temps (analyse d'impact de version → écriture Vault `VERSION` → déploiement Kestra), gouverné par un **gate léger unique** (`human_gate: light`). Son identité et ses garde-fous vivent dans [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
+> **Parcours `service-version-update`** : La mise à jour d'un service existant sur une nouvelle version suit un parcours ciblé en trois temps (analyse d'impact de version en Idéation → écriture Vault `VERSION` → déploiement Kestra), gouverné par un **gate léger unique** (`human_gate: light`). Son identité et ses garde-fous vivent dans [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
 
 ---
 
@@ -124,18 +124,22 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
    - Court-circuit n8n / Home Assistant (label `Home Assistant`) et cas ambigu, puis scope + axes proposés
    - [`stages/ideation/scope-detection.md`](stages/ideation/scope-detection.md)
 
-9. **Intent-scope-approval**
+9. **Version-impact-analysis** (scope proposé `service-version-update` seulement)
+   - Analyse d'impact de la version visée ; un enjeu est un halt (issue bloquée), jamais un gate
+   - [`stages/ideation/version-impact-analysis.md`](stages/ideation/version-impact-analysis.md)
+
+10. **Intent-scope-approval**
    - PREMIÈRE sollicitation de l'humain, au format de [`output-format`](protocols/output-format.md) §3
-   - Construit à partir des résultats des étapes 5 à 8
+   - Construit à partir des résultats des étapes 5 à 9
    - [`stages/ideation/intent-scope-approval.md`](stages/ideation/intent-scope-approval.md)
 
-10. **Stages suivants** : dans l'ordre du tableau « Les 5 phases et leurs stages »
+11. **Stages suivants** : dans l'ordre du tableau « Les 5 phases et leurs stages »
 
 **Règles** :
 
 - Chaque étape = lire sa fiche puis l'exécuter
 - Aucune n'est sautée ni remplacée par « non vérifié »
-- Aucune question à l'humain avant l'étape 9 : une intention ambiguë devient une ligne du gate (étape 7)
+- Aucune question à l'humain avant l'étape 10 : une intention ambiguë devient une ligne du gate (étape 7)
 - Aucune liste de questions improvisée
 
 > **Propagation de `$CORE_HOME`** : le Tech Lead transmet `$CORE_HOME` et `fiches_a_recharger` dans chaque message A2A `delegation` (voir [`protocols/governance-security.md`](protocols/governance-security.md) § « Schéma du message A2A »).
