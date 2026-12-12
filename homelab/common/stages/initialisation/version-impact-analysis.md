@@ -121,8 +121,8 @@ Aucun autre bloc n'est ajouté au compte-rendu (pas de « Phase 0 / Phase 1 », 
 ## Sensors
 
 Outputs: analyse d'impact de version consignée sur l'issue, dans `analyse-impact-version.json` (sensor `version-impact-acceptance`) et dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/version-impact.json` (artefact `version_impact_laya`, sans extrait ni secret). Aucun gate humain à ce stage (analyse) ;
-un enjeu détecté (breaking change, version non stable, migration de configuration) **bloque** l'issue (`blocked`) jusqu'à arbitrage humain. Le halt-and-ask sur stack introuvable est porté en
-amont par [`stack-detection.md`](stack-detection.md), pas ici. Le seul gate du parcours est le gate léger unique porté par [`../validation/version-update-application.md`](../validation/version-update-application.md).
+un enjeu détecté (breaking change, version non stable, migration de configuration) **bloque** l'issue (`blocked`) jusqu'à arbitrage humain. Le halt sur stack introuvable n'est plus porté par
+[`stack-detection.md`](stack-detection.md) : il passe en Idéation avec ce stage ([ADR-0085](../../../../decisions/0085-analyse-d-impact-de-version-en-ideation.md)). Le seul gate du parcours est le gate léger unique porté par [`../validation/version-update-application.md`](../validation/version-update-application.md).
 Imports: none.
 Upstream targets: `detection_stack_existante_vs_nouvelle`, `type_service_detecte` (type Docker Swarm / Proxmox déterminé en Initialisation par `stack-detection`).
 

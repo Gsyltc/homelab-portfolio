@@ -98,7 +98,7 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
    - [`stages/initialisation/labels-audit-init.md`](stages/initialisation/labels-audit-init.md)
 
 3. **Stack-detection**
-   - Détecter la stack visée et son état existant
+   - Constater le domaine de la demande et, pour une stack, son état existant (sensors `domain-detection` et `stack-detection`)
    - [`stages/initialisation/stack-detection.md`](stages/initialisation/stack-detection.md)
 
 4. **Concurrency-lock-read**

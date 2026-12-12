@@ -1,8 +1,8 @@
 ---
 slug: network-preselection
 phase: initialisation
-execution: ALWAYS
-condition: "Always executes pour une demande de stack"
+execution: CONDITIONAL
+condition: "`domaine_detecte` = stack"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline
@@ -12,7 +12,7 @@ review_class: none
 human_gate: none
 produces: [traefik_network_preselectionne]
 consumes: [{artifact: detection_stack_existante_vs_nouvelle, required: true}, {artifact: lien_documentation_officielle, required: true}]
-requires_stage: [deployment-target-preselection, official-documentation]
+requires_stage: [stack-detection, deployment-target-preselection, official-documentation]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Stack détectée + documentation officielle (stage `official-documentation`)"
