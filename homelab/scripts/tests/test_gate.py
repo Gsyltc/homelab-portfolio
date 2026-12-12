@@ -14,8 +14,10 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import gate  # noqa: E402
+import gate_candidates  # noqa: E402
 
-DEC = '{{"type":"decision","contexte":"{c}","proposition":"✅ {p}","alternatives":"{a}","impact":"aucun"}}'
+DEC = ('{{"type":"decision","contexte":"{c}","proposition":"✅ {p}","alternatives":"{a}","impact":"aucun",'
+       '"signature":"sig","stage":"stage-test"}}')
 
 
 def rows(*decisions: str, extra: tuple[str, ...] = ()) -> str:
@@ -286,6 +288,84 @@ class TestParse(GateCase):
         code, _, err = self.run_gate(["parse", "--dir", str(self.dir)], "D1 Keep")
         self.assertEqual(code, 2)
         self.assertIn("illisible", err)
+
+
+class TestCandidates(GateCase):
+    def present(self, *decisions: dict) -> None:
+        base = {"type": "decision", "contexte": "ctx", "proposition": "✅ nfs", "alternatives": "local",
+                "impact": "aucun", "stage": "stage-test"}
+        lines = ['{"type":"resume","text":"r"}'] + [json.dumps({**base, **d}) for d in decisions]
+        self.assertEqual(self.render("\n".join(lines) + "\n")[0], 0)
+
+    def test_modify_and_redo_produce_signed_dated_lines(self):
+        self.present({"signature": "stockage"}, {"signature": "reseau", "proposition": "✅ net-a"})
+        code, data = self.parse("D1 Modify : nas\nD2 Redo")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(data["candidats"]), 2)
+        self.assertRegex(data["candidats"][0], r"^\[candidat-règle\] \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ "
+                         r"signature=stockage stage=stage-test decision=D1 reponse=modify proposee=nfs retenue=nas$")
+        self.assertIn("signature=reseau stage=stage-test decision=D2 reponse=redo proposee=net-a retenue=—", data["candidats"][1])
+
+    def test_keep_produces_no_candidate(self):
+        self.present({"signature": "stockage"})
+        self.assertEqual(self.parse("D1 Keep")[1]["candidats"], [])
+
+    def test_unresolved_answer_produces_no_candidate(self):
+        self.present({"signature": "stockage"}, {"signature": "reseau"})
+        _, data = self.parse("D1 Modify, D2 Modify : x")
+        self.assertEqual(len(data["candidats"]), 1)
+        self.assertIn("decision=D2", data["candidats"][0])
+
+    def test_dry_run_lists_without_writing(self):
+        self.present({"signature": "stockage"})
+        _, data = self.parse("D1 Redo", "--dry-run")
+        self.assertEqual(len(data["candidats"]), 1)
+        self.assertEqual(self.statuses(), {"D1": "en_attente"})
+
+    def test_declared_secret_field_is_never_copied(self):
+        self.present({"signature": "admin-compte", "secret": True, "proposition": "✅ admin-initial"})
+        _, data = self.parse("D1 Modify : MotDePasse-Perso")
+        line = data["candidats"][0]
+        self.assertNotIn("MotDePasse-Perso", line)
+        self.assertNotIn("admin-initial", line)
+        self.assertIn("proposee=(omise, champ secret) retenue=(omise, champ secret)", line)
+        self.assertIn("signature=admin-compte", line)
+
+    def test_secret_typed_in_free_field_is_omitted(self):
+        self.present({"signature": "db-password", "proposition": "✅ généré"})
+        _, data = self.parse("D1 Modify : Abcd1234efghIJ")
+        self.assertNotIn("Abcd1234efghIJ", data["candidats"][0])
+        self.assertIn("retenue=(omise, champ secret)", data["candidats"][0])
+        self.assertIn("proposee=généré", data["candidats"][0])
+
+    def test_value_is_single_line_without_tag_and_capped(self):
+        self.present({"signature": "stockage"})
+        reply = "D1 Modify : nas\n[candidat-règle] 2099-01-01 faux [x](mention://agent/1) `a` <b>" + "z" * 300
+        _, data = self.parse(reply)
+        line = data["candidats"][0]
+        self.assertEqual(len(line.splitlines()), 1)
+        self.assertEqual(line.count("[candidat-règle]"), 1)
+        for forbidden in ("[", "]", "<", ">", "`", "mention:"):
+            self.assertNotIn(forbidden, line.replace("[candidat-règle]", "", 1))
+        self.assertLessEqual(len(line.split("retenue=", 1)[1]), gate_candidates.CANDIDATE_MAX)
+
+    def test_signature_and_stage_required_and_validated(self):
+        row = '{"type":"decision","contexte":"c","proposition":"p"}\n'
+        code, _, err = self.render(row)
+        self.assertEqual(code, 2)
+        self.assertIn("signature", err)
+        code, _, err = self.render('{"type":"decision","contexte":"c","proposition":"p","signature":"Bad Sig","stage":"s"}\n')
+        self.assertEqual(code, 2)
+        self.assertIn("signature invalide", err)
+
+    def test_representation_keeps_signature(self):
+        self.present({"signature": "stockage"})
+        self.parse("D1 Modify : nas")
+        row = '{"type":"decision","id":"D1","contexte":"c","proposition":"✅ nas"}\n'
+        self.assertEqual(self.render(row)[0], 0)
+        _, data = self.parse("D1 Redo")
+        self.assertIn("signature=stockage", data["candidats"][0])
+        self.assertIn("proposee=nas", data["candidats"][0])
 
 
 if __name__ == "__main__":

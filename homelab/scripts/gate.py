@@ -9,6 +9,7 @@
   parse --dir D [--input F] [--dry-run]
       Réponse humaine (stdin ou --input) -> JSON structuré. Ambiguïté : question de
       clarification, jamais de devinette. Les réponses résolues sont écrites au registre.
+      Chaque Modify ou Redo résolu produit une ligne `[candidat-règle]` (clé `candidats`).
 
 Registre : `<D>/decisions.json`, `D` = `.a-valider/<id-tâche>/<stack>`. Numérotation globale :
 aucun identifiant n'est réutilisé. Python >= 3.9, bibliothèque standard uniquement.
@@ -27,6 +28,8 @@ import sys
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
+
+from gate_candidates import SLUG, candidate_line
 
 REGISTRY = "decisions.json"
 VERSION = 1
@@ -166,6 +169,12 @@ def register_decision(reg: dict, row: dict, n: int, gate: str) -> dict:
         "impact": str(row.get("impact", "")).strip(),
     }
     ident = row.get("id")
+    if not ident:
+        signature, stage = need(row, n, "signature", "stage")
+        for label, value in (("signature", signature), ("stage", stage)):
+            if not SLUG.match(value):
+                raise GateError(f"ligne {n} : {label} invalide (minuscules, chiffres et tirets, 64 caractères au plus)")
+        fields.update(signature=signature, stage=stage, secret=row.get("secret") is True)
     if ident:
         dec = find(reg, str(ident))
         if dec is None:
@@ -420,6 +429,11 @@ def apply_answers(reg: dict, answers: list[dict]) -> None:
         dec["statut"] = VALIDATED if a["reponse"] == "keep" else TO_REPRESENT
 
 
+def candidates(reg: dict, answers: list[dict]) -> list[str]:
+    stamp = now()
+    return [candidate_line(find(reg, a["id"]), a, stamp, looks_secret) for a in answers if a["reponse"] != "keep"]
+
+
 def cmd_parse(args) -> int:
     directory = Path(args.dir)
     reg = load_registry(directory)
@@ -427,6 +441,7 @@ def cmd_parse(args) -> int:
     refuse_secret(text, "la réponse")
     result = interpret(text, reg)
     # Seules les réponses sans ambiguïté figurent dans `reponses` : elles sont enregistrées.
+    result["candidats"] = candidates(reg, result["reponses"])
     if result["reponses"] and not args.dry_run:
         apply_answers(reg, result["reponses"])
         save_registry(directory, reg)
