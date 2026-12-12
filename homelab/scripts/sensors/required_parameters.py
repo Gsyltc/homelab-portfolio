@@ -23,15 +23,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sensorlib.common import UNAVAILABLE, Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
+from sensorlib.environnement import ENV_NAME, homelab_domain, nfs_server, traefik_networks  # noqa: E402
 from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
 
 ID = "required-parameters"
 
-REPO = Path(__file__).resolve().parents[3]
-SKILLS = REPO / "plugins" / "homelab-assistant" / "skills"
-DOMAIN_SRC = SKILLS / "configuration-applications" / "references" / "domaine-homelab.md"
-NETWORK_SRC = SKILLS / "docker-composer" / "references" / "network.md"
-NFS_SRC = SKILLS / "docker-composer" / "references" / "template.yml"
 
 KEYS = {"stack_name", "cible", "auth_type", "fqdn", "oidc", "storage", "traefik_network",
         "valkey_enabled", "database_service", "terraform", "vault", "mode_execution"}
@@ -64,31 +60,6 @@ PLACEHOLDER_RE = re.compile(r"<[^>]*>|\$\{(?!ENVIRONMENT\})[^}]*\}|\bTODO\b|\bxx
 # --------------------------------------------------------------------------- #
 # Sources uniques (None = source illisible => ⛔, jamais un vert)
 # --------------------------------------------------------------------------- #
-
-
-def homelab_domain() -> str | None:
-    try:
-        m = re.search(r"\|\s*`homelab_domain`\s*\|\s*`([^`]+)`", DOMAIN_SRC.read_text(encoding="utf-8"))
-    except OSError:
-        return None
-    return m.group(1).strip().lower() if m else None
-
-
-def traefik_networks() -> set[str] | None:
-    try:
-        text = NETWORK_SRC.read_text(encoding="utf-8")
-    except OSError:
-        return None
-    nets = set(re.findall(r"^-\s+([a-z0-9_]+)\s*:", text, re.M))
-    return nets or None
-
-
-def nfs_server() -> str | None:
-    try:
-        m = re.search(r"addr=([A-Za-z0-9_.-]+)", NFS_SRC.read_text(encoding="utf-8"))
-    except OSError:
-        return None
-    return m.group(1) if m else None
 
 
 # --------------------------------------------------------------------------- #
@@ -154,7 +125,7 @@ def check(params: dict) -> tuple[list[str], list[str]]:
     else:
         domain = homelab_domain()
         if domain is None:
-            missing_src.append(f"domaine du homelab illisible ({DOMAIN_SRC.name})")
+            missing_src.append(f"domaine du homelab illisible ({ENV_NAME})")
         elif not fqdn.endswith("." + domain):
             gaps.append(f"fqdn : hors du domaine du homelab ({domain})")
 
@@ -244,7 +215,7 @@ def _check_swarm(params: dict, stack, gaps: list[str], missing_src: list[str]) -
         _unknown(storage, STORAGE_KEYS, "storage.", gaps)
         server = nfs_server()
         if server is None:
-            missing_src.append(f"serveur NFS illisible ({NFS_SRC.name})")
+            missing_src.append(f"serveur NFS illisible ({ENV_NAME})")
         elif storage.get("server") != server:
             gaps.append(f"storage.server : doit valoir « {server} » (NFS du Homelab)")
         paths = storage.get("paths")
@@ -262,7 +233,7 @@ def _check_swarm(params: dict, stack, gaps: list[str], missing_src: list[str]) -
     if not _nonempty_str(net):
         gaps.append("traefik_network : requis sur Docker Swarm")
     elif nets is None:
-        missing_src.append(f"liste des réseaux Traefik illisible ({NETWORK_SRC.name})")
+        missing_src.append(f"liste des réseaux Traefik illisible ({ENV_NAME})")
     elif net not in nets:
         gaps.append(f"traefik_network : réseau inconnu (attendus : {', '.join(sorted(nets))})")
 

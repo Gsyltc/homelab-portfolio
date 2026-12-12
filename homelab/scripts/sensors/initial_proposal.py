@@ -23,22 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sensorlib.common import OK, UNAVAILABLE, Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
+from sensorlib.environnement import ENV_NAME, traefik_networks  # noqa: E402
 from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
 
 ID = "initial-proposal"
-
-NETWORK_SRC = (Path(__file__).resolve().parents[3] / "plugins" / "homelab-assistant" / "skills"
-               / "docker-composer" / "references" / "network.md")
-
-
-def traefik_networks() -> set[str] | None:
-    """Réseaux Traefik de la skill docker-composer (source unique) ; None si illisible."""
-    try:
-        text = NETWORK_SRC.read_text(encoding="utf-8")
-    except OSError:
-        return None
-    nets = set(re.findall(r"^-\s+([a-z0-9_]+)\s*:", text, re.M))
-    return nets or None
 
 SECTIONS = {"cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel"}
 AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
@@ -189,7 +177,7 @@ def check(p: dict, warnings: list[str] | None = None) -> list[str]:
     _check_choice("database", p.get("database"), DATABASES, "database-preselection-laya", gaps, warnings)
     nets = traefik_networks()
     if nets is None:
-        gaps.append(f"reseau : liste des réseaux Traefik illisible ({NETWORK_SRC.name})")
+        gaps.append(f"reseau : liste des réseaux Traefik illisible ({ENV_NAME})")
     else:
         _check_choice("reseau", p.get("reseau"), nets, "network-preselection", gaps, warnings)
     _check_choice("kuma", p.get("kuma"), KUMA_LEVELS, "kuma-level-preselection-laya", gaps, warnings)

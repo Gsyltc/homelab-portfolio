@@ -33,7 +33,7 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 
 **Origine** :
 
-- **Gate léger** : valeur pré-sélectionnée à l'Initialisation, validée au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md)), reprise sans redemander.
+- **Gate léger** : valeur pré-sélectionnée à l'Initialisation, validée au gate léger, reprise sans redemander.
 - **Laya** : la règle vit dans le contrat Laya, jamais dans le modèle. Doute ou échec du service : l'humain tranche au gate léger, jamais de choix implicite.
 - **Cadrage** : proposée ici, avec sa valeur par défaut et sa source.
 
@@ -43,25 +43,25 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 | Type d'authentification `${auth_type}` | Optionnel | Gate léger (Laya) | `none`, `local`, `forwardauth`, `oidc`. Voir Step 2. |
 | FQDN d'exposition `${fqdn}` | Déductible | Gate léger | Nom de domaine complet. Voir « Détail : FQDN ». |
 | Service base de données `${database_service}` | Optionnel | Gate léger (Laya) | `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
-| Réseau Traefik `${traefik_network}` | Déductible | Gate léger | **Source unique** : liste et réseau par défaut de la skill `docker-composer` ([`network.md`](../../../../plugins/homelab-assistant/skills/docker-composer/references/network.md)). |
+| Réseau Traefik `${traefik_network}` | Déductible | Gate léger | Liste et réseau par défaut : [`environnement-homelab`](../../protocols/environnement-homelab.md) (source unique). |
 | Criticité Uptime Kuma `kuma_level` | Swarm, Proxmox | Gate léger (Laya) | `FATAL`, `ERROR`, `WARN`, `INFO`. |
 | Groupe Authentik principal `main_group` | `forwardauth`, `oidc` | Gate léger (Laya) | Un groupe défini par le stage. |
 | Groupe additionnel `oauth_additionnal_mapping` | `oidc`, facultatif | Gate léger (Laya, mode choix) | Un groupe proposé par Laya parmi les groupes du stage autres que `main_group`, ou aucun. Sans choix : clé absente de `parametres.json`. |
 | Paramètres OIDC `${oidc_params}` | Déductible (`oidc`) | Cadrage | IdP, nom du client, redirect URI, scopes. Voir Step 3. |
-| Stockage `${storage}` | Déductible | Cadrage | NFS du Homelab : serveur `truenas`, chemin `/mnt/datas/${ENVIRONMENT}/<services\|databases>/<stack_name>`. **Source unique** : [`template.yml`](../../../../plugins/homelab-assistant/skills/docker-composer/references/template.yml) (section `VOLUMES`). Ne jamais demander le serveur ni le chemin. |
+| Stockage `${storage}` | Déductible | Cadrage | NFS du Homelab : serveur et chemin dans [`environnement-homelab`](../../protocols/environnement-homelab.md) (source unique). Ne jamais demander le serveur ni le chemin. |
 | Activer Valkey `${valkey_enabled}` | Déductible | Cadrage | `true`, `false`. Le Homelab possède **déjà** un Valkey/Redis mutualisé : ne pas le recréer, s'y connecter (règle de la skill `docker-composer`). |
 | Secrets et variables Vault `${vault}` | Déductible | Cadrage | **Noms, catégorie et état uniquement, jamais de valeur.** Voir « Détail : Vault ». |
 | Icône `icons` | Swarm | Cadrage | Nom de la stack par défaut. Voir « Détail : Terraform ». |
 | Éditeur `publisher` | `oidc` | Cadrage | Documentation officielle de l'application. Voir « Détail : Terraform ». |
 
-**Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les paramètres d'origine **Cadrage** (`${oidc_params}` si `oidc`, `${storage}`, `${valkey_enabled}`, `${vault}`, `icons`, `publisher`) ainsi que le **mode d'exécution** de la Production (options et défaut : [`autonomy-mode`](../production/autonomy-mode.md)), et attend la confirmation ou correction de l'humain.
+**Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les paramètres d'origine **Cadrage** (`${oidc_params}` si `oidc`, `${storage}`, `${valkey_enabled}`, `${vault}`, `icons`, `publisher`) ainsi que le **mode d'exécution** de la Production (`gated` par défaut, ou `autonome`), et attend la confirmation ou correction de l'humain.
 
-**Gate d'ouverture fusionné** : si ces valeurs ont été validées avec la proposition initiale ([`intent-scope-approval`](../ideation/intent-scope-approval.md), « Gate d'ouverture fusionné »), les reprendre sans redemander et passer au Step 4. Aucun message de confirmation du Cadrage.
+**Gate d'ouverture fusionné** : si ces valeurs ont été validées avec la proposition initiale (gate d'ouverture fusionné), les reprendre sans redemander et passer au Step 4. Aucun message de confirmation du Cadrage.
 
 ### Détail : FQDN `${fqdn}`
 
 - **Défaut** : `<stack_name>.<domaine du homelab>`.
-  - Domaine : source unique [`domaine-homelab.md`](../../../../plugins/homelab-assistant/skills/configuration-applications/references/domaine-homelab.md).
+  - Domaine : [`environnement-homelab`](../../protocols/environnement-homelab.md) (source unique).
   - Préfixe déduit des FQDN des stacks existantes si une convention diffère.
 - Si l'humain n'a modifié que le sous-domaine : recomposer `<sous-domaine>.<domaine du homelab>`.
 - Écrit **en clair** dans le Terraform, jamais `${SNI}`.
@@ -96,11 +96,11 @@ Avant de poser le message, le Tech Lead identifie les paramètres qui **dépende
 - Il **n'est pas validé sans elle** (règle : [`conductor.md`](../../conductor.md), « Élément dépendant d'une valeur manquante »).
 - Valeur non fournie : l'élément et ses dérivés (scope, variable Vault, action humaine) sont retirés ensemble plutôt que livrés incomplets.
 
-Une valeur déjà définie ou validée à l'Idéation ([`intent-capture`](../ideation/intent-capture.md) Step 3) est reprise sans redemander. L'écriture des clés Vault est proposée au gate final, sur un « oui » explicite.
+Une valeur déjà définie ou validée à l'Idéation est reprise sans redemander. L'écriture des clés Vault est proposée au gate final, sur un « oui » explicite.
 
 ### Step 2 — Type d'authentification
 
-`${auth_type}` est **optionnel** (non bloquant). Source unique de la règle de sélection : [`auth-preselection-laya`](../initialisation/auth-preselection-laya.md) (script et contrat Laya). Le Tech Lead reprend la valeur validée au gate léger et ne la recalcule pas.
+`${auth_type}` est **optionnel** (non bloquant). Source unique de la règle de sélection : le contrat Laya [`auth-preselection`](../../../scripts/decisions/auth-preselection/). Le Tech Lead reprend la valeur validée au gate léger et ne la recalcule pas.
 
 > **SAML / LDAP non supportés.** Ces deux types ne sont implémentés ni côté middlewares Traefik ni côté template Terraform, et ne sont jamais recommandés, même si la règle Laya les renvoie. Si une stack requiert SAML ou LDAP : **demander à l'humain**.
 
@@ -119,8 +119,8 @@ Règles :
 
 - Si la documentation officielle ne permet pas de déterminer le chemin de callback ou les scopes → **demander à l'humain** pour cette valeur uniquement ; jamais d'invention.
 - **Aucun secret** ([`governance-security.md`](../../protocols/governance-security.md) § « Aucun secret ») ; il relève de Vault (proposé dans `${vault}`, voir Step 1).
-- La règle d'auto-sélection (Step 2, `auth-preselection-laya`) est un invariant (SEC-1) : ce Step ne fait que renseigner les paramètres une fois `oidc` retenu.
-- Mapping vers le Terraform : `oauth[]` et `allowed_redirect_uris[][]` (voir la skill `configuration-applications`, [`authentification.md`](../../../../plugins/homelab-assistant/skills/configuration-applications/references/authentification.md)).
+- La règle d'auto-sélection (Step 2) est un invariant (SEC-1) : ce Step ne fait que renseigner les paramètres une fois `oidc` retenu.
+- Mapping vers le Terraform : `oauth[]` et `allowed_redirect_uris[][]` (voir la skill `configuration-applications`).
 
 ### Step 4 — Écrire `parametres.json`
 
@@ -133,4 +133,4 @@ Imports: `required-parameters` (gate — **bloquant sur `new-stack` / `infra-ter
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (paramètres par défaut par stack, réseau Traefik conventionnel) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)). La règle d'auto-sélection d'authentification est un **invariant** (non abaissable — SEC-1).
+Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (paramètres par défaut par stack, réseau Traefik conventionnel) tracés, remontés **en fin de workflow**, dans un message séparé. La règle d'auto-sélection d'authentification est un **invariant** (non abaissable — SEC-1).
