@@ -47,9 +47,9 @@ class TestTerraformDefaults(unittest.TestCase):
         self.assertIsNone(self.defaults()["icons"]["valeur"])
 
     def test_other_parameters_left_to_their_source(self):
-        self.add("a", "a", extra='kuma_level = "WARN"\n')
+        self.add("a", "a", extra='kuma_level = "WARN"\nmain_group = "Canada"\n')
         d = self.defaults()
-        for key in ("kuma_level", "publisher"):
+        for key in ("kuma_level", "main_group", "publisher"):
             self.assertIsNone(d[key]["valeur"])
             self.assertTrue(d[key]["source"].startswith("aucune"))
 

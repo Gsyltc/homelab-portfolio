@@ -23,7 +23,7 @@ outputs: "Criticité Uptime Kuma recommandée + justification"
 
 ## Objectif
 
-Recommander `kuma_level` (`FATAL`, `ERROR`, `WARN`, `INFO`), pour que l'humain le valide au gate léger. La règle (« oui » de plus fort score, à égalité la criticité la plus haute) vit dans le script Laya. Types de service et niveaux (source unique), du plus au moins critique :
+Recommander `kuma_level` (`FATAL`, `ERROR`, `WARN`, `INFO`), pour que l'humain le valide au gate léger. La règle (« oui » de plus fort score, à égalité la criticité la plus haute) vit dans le contrat Laya (bloc `regle`). Types de service et niveaux (source unique), du plus au moins critique :
 
 | Ordre | Question | Type de service | Niveau |
 | --- | --- | --- | --- |
@@ -46,17 +46,11 @@ Si `stack-detection` a trouvé la stack, consigner le `kuma_level` actuel, lu da
 
 ### Step 2 — Nouvelle stack : exécution Laya
 
-`kuma_level` s'applique à Docker Swarm **et** à Proxmox : pas de `sans_objet` selon la cible. Charger la skill `laya` et garantir le service : `laya_ensure.py ensure` (démarre s'il est injoignable, jamais deux fois). Code 3 : tracer l'échec et poursuivre ; le script ci-dessous échoue alors fermé (`humain` / `review`). Le service n'est pas arrêté ici : l'arrêt suit l'acceptation du gate léger.
+`kuma_level` s'applique à Docker Swarm **et** à Proxmox : pas de `sans_objet` selon la cible.
 
-Fournir le texte des pages de **présentation du service** (artefact `lien_documentation_officielle` : README, accueil de la documentation). Une page d'authentification ou de base de données parle d'un thème, pas de la fonction du service. Le script construit lui-même l'extrait (une fenêtre par terme de preuve du contrat, 6 000 caractères au plus, `$LAYA_EXCERPT_MAX` pour l'ajuster dans la limite de 10 000 ; réduit si la mémoire disponible est basse). Le serveur ne doit rien tronquer (sinon échec fermé, `erreur`). Depuis `$CORE_HOME` :
+Charger la skill `laya`, puis lancer la mesure avec le contrat `$CORE_HOME/homelab/scripts/decisions/kuma-level-preselection/kuma-level-preselection.questions.json` et le texte des pages de **présentation du service** (artefact `lien_documentation_officielle` : README, accueil de la documentation). Une page d'authentification ou de base de données parle d'un thème, pas de la fonction du service. Résultat : un artefact JSON, dans un fichier temporaire.
 
-```bash
-python3 "$CORE_HOME/homelab/scripts/decisions/kuma-level-preselection/preselection_kuma_level.py" \
-  --page <page.txt> [--page <autre-page.txt>] \
-  --out <fichier-temporaire.json>
-```
-
-Contrat, script et tests : [`homelab/scripts/decisions/kuma-level-preselection/`](../../../../homelab/scripts/decisions/kuma-level-preselection/). Clé éventuelle du serveur : `LAYA_API_KEY_FILE` ou `LAYA_API_KEY`, jamais de valeur dans la commande, le commentaire ou l'artefact.
+Service indisponible (code 3) : tracer l'échec et poursuivre ; la mesure échoue alors fermé (`humain` / `review`, `erreur`). Le service n'est pas arrêté ici : l'arrêt suit l'acceptation du gate léger.
 
 ### Step 3 — Consignation
 

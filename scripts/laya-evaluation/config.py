@@ -10,9 +10,11 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 DECISIONS_DIR = REPO / "homelab" / "scripts" / "decisions"
-sys.path.insert(0, str(DECISIONS_DIR))  # laya_private, laya_extract
+SKILL_SCRIPTS = REPO / "plugins" / "general-purpose-assistant" / "skills" / "laya" / "scripts"
+sys.path.insert(0, str(DECISIONS_DIR))  # laya_private
+sys.path.insert(0, str(SKILL_SCRIPTS))  # laya_extract, laya_measure, laya_rules
 from laya_private import private_file  # noqa: E402
-ENSURE = REPO / "plugins" / "architecture-assistant" / "skills" / "laya" / "scripts" / "laya_ensure.py"
+ENSURE = SKILL_SCRIPTS / "laya_ensure.py"
 
 
 def corpus_path() -> Path:
@@ -41,12 +43,12 @@ NOT_IMPLEMENTED = ("saml", "ldap")  # renvoyés à l'humain par le stage (ADR-00
 
 DECISIONS: dict[str, dict[str, Any]] = {
     "auth": {
-        "script": DECISIONS_DIR / "auth-preselection" / "preselection_auth.py",
+        "source": DECISIONS_DIR / "auth-preselection" / "preselection_auth.py",
         "key": "auth_type",
         "keywords": r"oidc|openid|oauth|\bsso\b|single sign|saml|ldap|forward.?auth|authenticat|local login",
     },
     "database": {
-        "script": DECISIONS_DIR / "database-preselection" / "preselection_database.py",
+        "source": DECISIONS_DIR / "database-preselection" / "database-preselection.questions.json",
         "key": "database_type",
         "keywords": r"postgres|mysql|mariadb|mongo|sqlite|database|\bdb_|embedded|local storage",
     },

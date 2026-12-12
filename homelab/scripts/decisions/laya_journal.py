@@ -30,18 +30,23 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from laya_private import PrivateDataError, ensure_outside_git, private_file  # noqa: E402
 
+
+def contract_decision(directory: str) -> dict[str, Any]:
+    """Décision décrite par le bloc `regle` du contrat : clé, artefact, valeur -> questions."""
+    rule = json.loads((Path(__file__).resolve().parent / directory / f"{directory}.questions.json").read_text(encoding="utf-8"))["regle"]
+    values: dict[str, list[str]] = {}
+    for question, value in rule["valeurs"].items():
+        values.setdefault(value, []).append(question)
+    return {"key": rule["cle"], "artefact": rule["artefact"], "values": values}
+
+
 DECISIONS = {
     "auth": {"key": "auth_type", "artefact": "auth_type_preselectionne_laya", "values": {
         "oidc": "oidc_disponible", "saml": "saml_disponible", "ldap": "ldap_disponible",
         "local": "auth_locale_disponible", "forwardauth": "auth_locale_desactivable"}},
-    "database": {"key": "database_type", "artefact": "database_type_preselectionne_laya", "values": {
-        "postgres": "postgres_disponible", "mysql": "mysql_disponible", "mariadb": "mariadb_disponible",
-        "mongodb": "mongodb_disponible", "none": "stockage_embarque"}},
-    "kuma": {"key": "kuma_level", "artefact": "kuma_level_preselectionne_laya", "values": {
-        "FATAL": ("dependance_multiple", "domotique_critique"),
-        "ERROR": ("securite_reseau_alertes", "automatisation"),
-        "WARN": ("sauvegarde", "administration"),
-        "INFO": ("developpement", "application")}},
+    "database": contract_decision("database-preselection"),
+    "kuma": contract_decision("kuma-level-preselection"),
+    "groupe": contract_decision("main-group-preselection"),
 }
 VERDICTS = ("keep", "modify", "redo")
 MIN_VERDICTS = 20
@@ -142,7 +147,7 @@ def final_value(item: dict[str, Any]) -> str | None:
 
 
 def proposals(rows: list[dict[str, Any]], min_verdicts: int) -> dict[str, Any]:
-    """Statistiques et propositions pour une décision (D5, D6 ou D7)."""
+    """Statistiques et propositions pour une décision (D5 à D8)."""
     judged = [r for r in rows if r["verdict"] is not None]
     auto = [r for r in judged if r["passage"]["resultat"]["route"] == "auto"]
     review = [r for r in judged if r["passage"]["resultat"]["route"] != "auto"]

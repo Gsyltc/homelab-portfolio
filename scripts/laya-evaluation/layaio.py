@@ -13,9 +13,35 @@ from pathlib import Path
 from typing import Any
 
 from config import ENSURE
+import laya_measure  # noqa: E402  (skill `laya`, chemin ajouté par config)
+import laya_rules  # noqa: E402
+
+
+class RuleDecision:
+    """Décision portée par un contrat (bloc `regle`) : même interface qu'un script de décision, moteur de la skill `laya`."""
+
+    def __init__(self, path: Path):
+        self.CONTRACT = path
+        self._contract = laya_measure.load_contract(path)
+        self._rule = laya_rules.check_rule(self._contract)
+        self.MODEL = self._contract.get("model", "")
+        self.QUESTION_ORDER = tuple(self._contract["questions"])
+        self.VALUES = dict(self._rule["valeurs"])
+
+    def load_contract(self, path: Path) -> dict[str, Any]:
+        return laya_measure.load_contract(path)
+
+    def build_result(self, doc: str, contract: dict[str, Any], base_url: str) -> dict[str, Any]:
+        return laya_measure.build_result(doc, contract, base_url)
+
+    def decide(self, answers: dict[str, Any], evidence: dict[str, bool] | None, min_confidence: float | None) -> dict[str, Any]:
+        return laya_rules.decide(self._rule, answers, evidence, min_confidence)
 
 
 def load_module(path: Path) -> Any:
+    """Contrat JSON (moteur de la skill) ou script de décision Python."""
+    if path.suffix == ".json":
+        return RuleDecision(path)
     spec = importlib.util.spec_from_file_location(path.parent.name.replace("-", "_"), path)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)

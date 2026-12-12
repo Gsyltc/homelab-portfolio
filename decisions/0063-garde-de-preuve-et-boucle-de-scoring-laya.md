@@ -104,3 +104,4 @@ Premier terme trouvé dans l'ordre de priorité du contrat.
 ## Historique des amendements
 
 - 2026-12-10 : décision acceptée sans la revue de l'Architecte de sécurité Homelab mentionnée en NEG-005, à la demande du responsable de la plateforme. La revue reste à planifier ; la décision ne relâche aucune règle de sélection.
+- 2026-12-11 : la skill `laya` passe du plugin `architecture-assistant` au plugin `general-purpose-assistant` ([ADR-0071](0071-moteur-de-mesure-laya-generique-dans-la-skill.md)). Le lien `pieges.md` de REF-003 devient [`plugins/general-purpose-assistant/skills/laya/references/pieges.md`](../plugins/general-purpose-assistant/skills/laya/references/pieges.md). La garde de preuve est portée par le moteur de la skill (champ `preuve` du contrat).

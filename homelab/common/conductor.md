@@ -66,7 +66,7 @@ flowchart TD
 
 | Phase | N° | Nom | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- | --- |
-| **Phase 0** | Initialisation | Initialisation | [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`auth-preselection-laya`](stages/initialisation/auth-preselection-laya.md) · [`database-preselection-laya`](stages/initialisation/database-preselection-laya.md) · [`network-preselection`](stages/initialisation/network-preselection.md) · [`kuma-level-preselection-laya`](stages/initialisation/kuma-level-preselection-laya.md) | Non (bootstrap déterministe) |
+| **Phase 0** | Initialisation | Initialisation | [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`auth-preselection-laya`](stages/initialisation/auth-preselection-laya.md) · [`database-preselection-laya`](stages/initialisation/database-preselection-laya.md) · [`network-preselection`](stages/initialisation/network-preselection.md) · [`kuma-level-preselection-laya`](stages/initialisation/kuma-level-preselection-laya.md) · [`main-group-preselection-laya`](stages/initialisation/main-group-preselection-laya.md) | Non (bootstrap déterministe) |
 | **Phase 1** | Idéation | Idéation | [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (intention + périmètre) ; fusionné avec les paramètres du Cadrage si les pré-sélections sont confiantes |
 | **Phase 2** | Cadrage | Inception | [`n8n-absolute-rule`](stages/cadrage/n8n-absolute-rule.md) · [`domain-triage`](stages/cadrage/domain-triage.md) · [`intake-framing`](stages/cadrage/intake-framing.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
 | **Phase 3** | Production | Construction | [`autonomy-mode`](stages/production/autonomy-mode.md) · [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
@@ -132,9 +132,10 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
    - **Démarrage anticipé de Laya** : skill `laya`, `laya_ensure.py start`, en premier et sans attendre ; l'attente a lieu dans les stages Laya, l'arrêt à l'acceptation du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md))
    - **Deployment-target-preselection** : image Docker + recherche Helper-Scripts
    - **Auth-preselection-laya** : type d'authentification recommandé (script Laya, contrat dans `homelab/scripts/decisions/auth-preselection/`)
-   - **Database-preselection-laya** : base de données recommandée (script Laya, contrat dans `homelab/scripts/decisions/database-preselection/`)
+   - **Database-preselection-laya** : base de données recommandée (skill `laya`, contrat dans `homelab/scripts/decisions/database-preselection/`)
    - **Network-preselection** : réseau Traefik recommandé
-   - **Kuma-level-preselection-laya** : criticité Uptime Kuma recommandée (script Laya, contrat dans `homelab/scripts/decisions/kuma-level-preselection/`)
+   - **Kuma-level-preselection-laya** : criticité Uptime Kuma recommandée (skill `laya`, contrat dans `homelab/scripts/decisions/kuma-level-preselection/`)
+   - **Main-group-preselection-laya** : groupe Authentik principal recommandé et groupe additionnel possible (skill `laya`, contrat dans `homelab/scripts/decisions/main-group-preselection/`)
 
 7. **Intent-capture**
    - Reformuler l'intention
@@ -314,7 +315,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 **Règles absolues** :
 
 - **Règle n8n** : dès que « n8n » apparaît explicitement, délégation immédiate à l'Expert n8n (voir [`stages/cadrage/n8n-absolute-rule.md`](stages/cadrage/n8n-absolute-rule.md)). Une demande ambiguë hors stack passe d'abord par le triage de domaine ([`stages/cadrage/domain-triage.md`](stages/cadrage/domain-triage.md))
-- **Pré-sélections Laya** : `auth-preselection-laya`, `database-preselection-laya` et `kuma-level-preselection-laya` sont l'unique voie de pré-sélection ; la règle vit dans les scripts et contrats Laya, jamais dans le modèle. Doute, échec du service ou type non implémenté (SAML, LDAP) → humain.
+- **Pré-sélections Laya** : `auth-preselection-laya`, `database-preselection-laya`, `kuma-level-preselection-laya` et `main-group-preselection-laya` sont l'unique voie de pré-sélection ; la règle vit dans les scripts et contrats Laya, jamais dans le modèle. Doute, échec du service ou type non implémenté (SAML, LDAP) → humain.
 - **Terraform ne déploie pas** (`terraform init/apply/destroy` interdits)
 - **Aucun secret** (voir ci-dessus)
 - **Pas de `${SNI}`** dans un livrable Terraform

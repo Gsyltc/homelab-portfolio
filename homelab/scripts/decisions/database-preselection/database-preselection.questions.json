@@ -3,6 +3,20 @@
   "version": 1,
   "min_confidence": 0.8,
   "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "premier_oui",
+    "artefact": "database_type_preselectionne_laya",
+    "cle": "database_type",
+    "motif_aucun": "aucun_mode_determine",
+    "valeurs": {
+      "postgres_disponible": "postgres",
+      "mysql_disponible": "mysql",
+      "mariadb_disponible": "mariadb",
+      "mongodb_disponible": "mongodb",
+      "stockage_embarque": "none"
+    }
+  },
   "questions": {
     "postgres_disponible": {
       "type": "noul",

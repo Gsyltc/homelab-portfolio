@@ -30,13 +30,15 @@ Check déterministe exécuté **avant de poster la proposition initiale** ([`int
   "auth": {"recommande": "oidc", "alternatives": ["forwardauth"], "justification": "SSO OIDC supporté", "source": "<lien doc>"},
   "database": {"recommande": "mariadb", "deduit": true, "justification": "moteur exigé par la doc", "source": "<lien doc>"},
   "reseau": {"recommande": "traefik_frontend", "deduit": true, "justification": "application commune", "source": "docker-composer/references/network.md"},
-  "kuma": {"recommande": "WARN", "alternatives": ["ERROR"], "justification": "service d'administration", "source": "<lien doc>"}
+  "kuma": {"recommande": "WARN", "alternatives": ["ERROR"], "justification": "service d'administration", "source": "<lien doc>"},
+  "main_group": {"recommande": "Gestion Gaston", "alternatives": ["Développeurs"], "justification": "application technique", "source": "<lien doc>"},
+  "groupe_additionnel": {"propositions": ["Canada", "Développeurs"], "justification": "groupes dont la réponse Laya est « oui »", "source": "<lien doc>"}
 }
 ```
 
 ## Contrat de vérification (`checks`)
 
-**Forme commune** (`auth`, `database`, `reseau`, `kuma`) : `recommande` (une valeur) **ou** `options` (≥ 2 valeurs), avec `justification` et `source` ; ou `{sans_objet: raison}`. Avec `recommande` : `alternatives` ou `deduit: true` (voir « Contrôles transverses »).
+**Forme commune** (`auth`, `database`, `reseau`, `kuma`, `main_group`) : `recommande` (une valeur) **ou** `options` (≥ 2 valeurs), avec `justification` et `source` ; ou `{sans_objet: raison}`. Avec `recommande` : `alternatives` ou `deduit: true` (voir « Contrôles transverses »).
 
 | Section | Écrite par | Valeurs et règle |
 | --- | --- | --- |
@@ -45,9 +47,11 @@ Check déterministe exécuté **avant de poster la proposition initiale** ([`int
 | `database` | [`database-preselection-laya`](../../common/stages/initialisation/database-preselection-laya.md) | Forme commune. Valeurs : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) Step 1. |
 | `reseau` | [`network-preselection`](../../common/stages/initialisation/network-preselection.md) | Forme commune. Valeurs : [`network.md`](../../../plugins/homelab-assistant/skills/docker-composer/references/network.md) (liste illisible → écart). `sans_objet` : cible non Docker Swarm. |
 | `kuma` | [`kuma-level-preselection-laya`](../../common/stages/initialisation/kuma-level-preselection-laya.md) | Forme commune. Valeurs : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) Step 1. Docker Swarm et Proxmox : jamais `sans_objet` selon la cible. |
+| `main_group` | [`main-group-preselection-laya`](../../common/stages/initialisation/main-group-preselection-laya.md) | Forme commune. Valeurs : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) Step 1. `sans_objet` : ni `forwardauth` ni `oidc`, ou cible non Docker Swarm. |
+| `groupe_additionnel` | [`main-group-preselection-laya`](../../common/stages/initialisation/main-group-preselection-laya.md) | `propositions` (0 à n groupes distincts du stage, sans le `main_group` recommandé), avec `justification` et `source` : Laya propose (mode choix), l'humain retient un groupe ou aucun. `sans_objet` : `oidc` absent. |
 
 Contrôles transverses :
-- **Ligne sans alternative** (`auth`, `database`, `reseau`, `kuma` avec `recommande`) : `alternatives` (liste non vide, valeurs distinctes de `recommande`, parmi les valeurs de la section) **ou** `deduit: true` (valeur imposée, présentée en « Paramètres déduits » : [`output-format`](../../common/protocols/output-format.md) §2). Ni l'un ni l'autre → **avertissement** (information, jamais un écart : une décision peut n'avoir aucune alternative) ; les deux, ou une valeur invalide → écart. Avec `options`, ces deux clés sont sans objet.
+- **Ligne sans alternative** (`auth`, `database`, `reseau`, `kuma`, `main_group` avec `recommande`) : `alternatives` (liste non vide, valeurs distinctes de `recommande`, parmi les valeurs de la section) **ou** `deduit: true` (valeur imposée, présentée en « Paramètres déduits » : [`output-format`](../../common/protocols/output-format.md) §2). Ni l'un ni l'autre → **avertissement** (information, jamais un écart : une décision peut n'avoir aucune alternative) ; les deux, ou une valeur invalide → écart. Avec `options`, ces deux clés sont sans objet.
 - Clé inconnue → écart.
 - Valeur non résolue (« non vérifié », « non recherché », « à vérifier », « inconnu », `<…>`, `TODO`, `TBD`) → écart : le stage doit être exécuté, pas contourné.
 

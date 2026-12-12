@@ -1,0 +1,37 @@
+{
+  "id": "main-group-preselection",
+  "version": 1,
+  "min_confidence": 0.8,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "plus_fort_score",
+    "artefact": "main_group_preselectionne_laya",
+    "cle": "main_group",
+    "motif_aucun": "aucun_groupe_determine",
+    "marge": 0.05,
+    "secondaires": "groupe_additionnel",
+    "valeurs": {
+      "administratif_technique": "Gestion Gaston",
+      "developpement": "Développeurs",
+      "usage_courant": "Canada"
+    }
+  },
+  "questions": {
+    "administratif_technique": {
+      "type": "noul",
+      "instructions": "Ce logiciel est-il une application administrative ou technique, par exemple pour l'administration, la supervision, la sauvegarde, l'infrastructure ou le reseau ?",
+      "preuve": "admin(istration)? (ui|panel|console|tool)|management (ui|console|platform)|server management|container management|docker management|monitoring|backup|sauvegarde|infrastructure|network (monitoring|scanner|tool)|reverse proxy|orchestrat"
+    },
+    "developpement": {
+      "type": "noul",
+      "instructions": "Ce logiciel est-il une application de developpement, par exemple pour le code, les diagrammes, les API ou les tests ?",
+      "preuve": "developer tool|for developers|devops|source code|diagram|sdk|api (client|testing)"
+    },
+    "usage_courant": {
+      "type": "noul",
+      "instructions": "Ce logiciel est-il une application destinee aux utilisateurs standard, par exemple documents, finances, recherche, photos ou notes ?",
+      "preuve": "documents?|photos?|notes?|finance|budget|recipes?|search engine|media|personal|household"
+    }
+  }
+}

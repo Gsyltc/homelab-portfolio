@@ -28,7 +28,7 @@ Proposed
 
 | ID | Critère | Importance |
 | --- | --- | --- |
-| CRI-001 | Le modèle ne choisit jamais le niveau : la règle vit dans le script | must |
+| CRI-001 | Le modèle ne choisit jamais le niveau : la règle vit dans le contrat | must |
 | CRI-002 | Doute ou échec du service : renvoi à l'humain, aucune valeur par défaut | must |
 | CRI-003 | Niveau fondé sur le type de service, pas sur l'historique des stacks | should |
 | CRI-004 | Mécanisme existant réutilisé (contrat, garde de preuve, journal) | should |
@@ -53,7 +53,7 @@ Ajouter la décision Laya D7 : la criticité d'une nouvelle stack est proposée 
 - Aucun « oui » (une question en doute est écartée tant qu'un « oui » existe), contrat dérivé ou service indisponible : `humain`, sans niveau par défaut.
 - Le niveau est une proposition. L'humain la valide ou l'ajuste.
 - Les types de service et leurs niveaux sont décrits dans le contrat de la décision. La skill de configuration des applications porte son propre guide de choix, indépendant de ce mécanisme : aucun lien entre les deux.
-- Contrat, script, schéma et tests dans `homelab/scripts/decisions/kuma-level-preselection/`, journal des passages commun avec D5 et D6.
+- Contrat (questions et règle), schéma et tests de contrat dans `homelab/scripts/decisions/kuma-level-preselection/` ; moteur de mesure dans la skill `laya` ([ADR-0071](0071-moteur-de-mesure-laya-generique-dans-la-skill.md)) ; journal des passages commun avec D5 et D6.
 
 ## Conséquences
 

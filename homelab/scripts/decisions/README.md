@@ -1,39 +1,35 @@
 # Décisions Laya
 
-Pré-sélections du workflow Homelab décidées par Laya : le modèle extrait des *faits* de la documentation officielle, puis la règle déterministe du contrat est appliquée en Python. Le modèle ne choisit jamais la valeur.
+Pré-sélections du workflow Homelab décidées par Laya : le modèle extrait des *faits* de la documentation officielle, puis la règle déterministe est appliquée en Python. Le modèle ne choisit jamais la valeur.
 
-Service (démarrage, appel générique, arrêt de `laya-serve`) : skill `laya` du plugin `architecture-assistant`. Ici ne vivent que les décisions : contrat, règle, schéma, tests. Arrêt du service : à l'acceptation du gate léger ([`intent-scope-approval`](../../common/stages/ideation/intent-scope-approval.md) Step 4).
+Service et moteur de mesure (démarrage, appel, extrait, garde de preuve, règles `premier_oui` et `plus_fort_score`, échec fermé, artefact, arrêt) : skill `laya` du plugin `general-purpose-assistant`. Ici ne vivent que les décisions : contrat (questions, seuil, preuves, bloc `regle`), schéma de l'artefact, tests de contrat. D6, D7 et D8 n'ont aucun script ; D5 garde le sien. Arrêt du service : à l'acceptation du gate léger ([`intent-scope-approval`](../../common/stages/ideation/intent-scope-approval.md) Step 4).
 
 ## Décisions
 
 Un répertoire par décision, évolutif sans effet sur les autres.
 
-| Décision | Répertoire | Artefact du script | Stage |
+| Décision | Répertoire | Artefact | Stage |
 | --- | --- | --- | --- |
 | D5 : authentification | [`auth-preselection/`](auth-preselection/) | `auth_type_preselectionne_laya` | [`auth-preselection-laya`](../../common/stages/initialisation/auth-preselection-laya.md) |
 | D6 : base de données | [`database-preselection/`](database-preselection/) | `database_type_preselectionne_laya` | [`database-preselection-laya`](../../common/stages/initialisation/database-preselection-laya.md) |
 | D7 : criticité Uptime Kuma | [`kuma-level-preselection/`](kuma-level-preselection/) | `kuma_level_preselectionne_laya` | [`kuma-level-preselection-laya`](../../common/stages/initialisation/kuma-level-preselection-laya.md) |
+| D8 : groupe Authentik principal | [`main-group-preselection/`](main-group-preselection/) | `main_group_preselectionne_laya` | [`main-group-preselection-laya`](../../common/stages/initialisation/main-group-preselection-laya.md) |
 
-Outil de calibration, hors du workflow : [`scripts/laya-evaluation/`](../../../scripts/laya-evaluation/).
+Tests des contrats D6, D7 et D8 : [`test_contracts.py`](test_contracts.py). Outil de calibration, hors du workflow : [`scripts/laya-evaluation/`](../../../scripts/laya-evaluation/).
 
-Cadre : [ADR-0060](../../../decisions/0060-preselection-laya-authentification-obligatoire.md) (règle d'authentification : [ADR-0065](../../../decisions/0065-regle-authentification-laya-v6.md)) [ADR-0061](../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md) et [ADR-0069](../../../decisions/0069-preselection-laya-criticite-uptime-kuma.md). Les stages sont enregistrés dans le [`conductor`](../../common/conductor.md).
+Cadre : [ADR-0060](../../../decisions/0060-preselection-laya-authentification-obligatoire.md) (règle d'authentification : [ADR-0065](../../../decisions/0065-regle-authentification-laya-v6.md)) [ADR-0061](../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md) et [ADR-0069](../../../decisions/0069-preselection-laya-criticite-uptime-kuma.md) et [ADR-0070](../../../decisions/0070-preselection-laya-groupe-authentik-et-groupe-secondaire.md). Moteur de mesure générique : [ADR-0071](../../../decisions/0071-moteur-de-mesure-laya-generique-dans-la-skill.md). Les stages sont enregistrés dans le [`conductor`](../../common/conductor.md).
 
-## Requête HTTP des scripts
+## Requête HTTP et échec fermé
 
-- Cible : `POST {LAYA_BASE_URL}/v1/systemone` (défaut `http://127.0.0.1:8000`, boucle locale). Aucun service externe.
-- Corps : `state.documentation` (extrait officiel, 50 000 caractères max), `questions` (contrat `noul`), `min_confidence`, `max_len`. `model` = `multilingual` (questions en français ; sans lui, le serveur route selon la langue du document, anglaise, vers un checkpoint inadapté).
-- En-tête `authorization: Bearer <clé>` seulement si le serveur l'exige (`LAYA_API_KEY_FILE` prioritaire, sinon `LAYA_API_KEY`). Aucune clé en dur.
-- Réponse : `answers.<question>.noul`, abstention, `usage`, `routing`, consignés comme preuve dans l'artefact.
-
-Service arrêté, lent ou réponse invalide : le script échoue fermé (`humain`, `route: review`, `erreur`). Aucune valeur par défaut implicite, sauf règle explicite du contrat D5.
+Décrits par la skill `laya` (`SKILL.md`). Service arrêté, lent ou réponse invalide : la décision est `humain` / `review` avec `erreur`. Aucune valeur par défaut implicite, sauf règle explicite du contrat D5.
 
 ## Boucle d'amélioration du scoring
 
 À chaque passage par Laya, [`laya_journal.py`](laya_journal.py) consigne le passage puis le verdict humain dans `journal.jsonl` du répertoire privé de données (JSONL en ajout seul ; empreinte de l'extrait, scores, décision, verdict ; ni extrait ni secret).
 
 ```bash
-python3 laya_journal.py record  --task <id> --stack <stack> --decision <auth|database|kuma> --artefact <artefact.json>
-python3 laya_journal.py verdict --task <id> --stack <stack> --decision <auth|database|kuma> --verdict <keep|modify|redo> [--valeur <v>]
+python3 laya_journal.py record  --task <id> --stack <stack> --decision <auth|database|kuma|groupe> --artefact <artefact.json>
+python3 laya_journal.py verdict --task <id> --stack <stack> --decision <auth|database|kuma|groupe> --verdict <keep|modify|redo> [--valeur <v>]
 python3 laya_journal.py report  [--min-verdicts 20] [--json]
 ```
 
@@ -41,7 +37,7 @@ python3 laya_journal.py report  [--min-verdicts 20] [--json]
 - Toute modification (seuil, garde, libellé) change le contrat : ADR, confirmation humaine, contrôle sécurité. Un seuil ne vaut que pour un checkpoint et un libellé donnés : recalibrer à chaque changement.
 - Tests : `python3 -m unittest -v homelab/scripts/decisions/test_laya_journal.py`.
 
-Pièges de Laya et règles d'usage (checkpoint, troncature, `answer_confidence`, ordre des options) : [`pieges.md`](../../../plugins/architecture-assistant/skills/laya/references/pieges.md).
+Pièges de Laya et règles d'usage (checkpoint, troncature, `answer_confidence`, ordre des options) : [`pieges.md`](../../../plugins/general-purpose-assistant/skills/laya/references/pieges.md).
 
 ## Données privées
 
@@ -49,4 +45,4 @@ Journal, corpus d'évaluation (stacks, URL), étiquettes et rapports décrivent 
 
 ## Extrait de documentation
 
-[`laya_extract.py`](laya_extract.py) construit l'extrait, identique pour D5, D6 et le harnais : une fenêtre par groupe de termes de preuve du contrat (`preuve`, `extrait_contexte`), prises à tour de rôle. Option `--page` des scripts de décision. Plafond : `$LAYA_EXCERPT_MAX` (défaut 6 000, borné à 10 000 caractères), réduit à 3 000 si la mémoire disponible tombe sous 2 000 Mo (hôte de 8 Go : pointe mémoire de `laya-serve` de 2,3 Go à 3 000 caractères, 2,6 Go à 6 000, 3,4 Go à 20 000).
+Construit par la skill `laya` (`laya_extract.py`), identique pour D5, D6, D7, D8 et l'outil d'évaluation : une fenêtre par groupe de termes de preuve du contrat (`preuve`, `extrait_contexte`). Plafond et mémoire : voir la skill.

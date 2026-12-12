@@ -3,6 +3,24 @@
   "version": 2,
   "min_confidence": 0.8,
   "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "plus_fort_score",
+    "artefact": "kuma_level_preselectionne_laya",
+    "cle": "kuma_level",
+    "motif_aucun": "aucun_niveau_determine",
+    "marge": 0,
+    "valeurs": {
+      "dependance_multiple": "FATAL",
+      "domotique_critique": "FATAL",
+      "securite_reseau_alertes": "ERROR",
+      "automatisation": "ERROR",
+      "sauvegarde": "WARN",
+      "administration": "WARN",
+      "developpement": "INFO",
+      "application": "INFO"
+    }
+  },
   "questions": {
     "dependance_multiple": {
       "type": "noul",

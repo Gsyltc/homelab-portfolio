@@ -85,6 +85,7 @@ Cas limites :
 | [references/authentification.md](references/authentification.md) | Type d'authentification : table de décision (aucune / ForwardAuth / OAuth) depuis les middlewares Traefik, avec la colonne de correspondance des middlewares nommés du Homelab, exemples, cas limites, correspondance avec les sections du template. |
 | [references/domaines-stack.md](references/domaines-stack.md) | Domaines de stack autorisés pour `domain`. |
 | [references/criticites-kuma.md](references/criticites-kuma.md) | Criticités Uptime Kuma (`FATAL`/`ERROR`/`WARN`/`INFO`) et paramètres `kuma_*` exacts associés. |
+| [references/groupes-authentik.md](references/groupes-authentik.md) | Groupes de sécurité Authentik autorisés pour `main_group` et le groupe additionnel OAuth, avec leur usage. |
 
 ## Règles transverses
 

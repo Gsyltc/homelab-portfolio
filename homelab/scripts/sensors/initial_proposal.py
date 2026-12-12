@@ -3,7 +3,7 @@
 
 Vérifie que `preselection.json`, alimenté par les stages de pré-sélection d'Initialisation
 (`deployment-target-preselection`, `auth-preselection-laya`, `database-preselection-laya`,
-`network-preselection`, `kuma-level-preselection-laya`), est complet avant la proposition initiale (`intent-scope-approval`).
+`network-preselection`, `kuma-level-preselection-laya`, `main-group-preselection-laya`), est complet avant la proposition initiale (`intent-scope-approval`).
 Une section absente ou remplie par « non vérifié » / « à trancher » sans options est un écart.
 
 Parsing **statique** (SG-4). Aucune valeur de secret n'est lue ni affichée.
@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sensorlib.common import OK, UNAVAILABLE, Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
+from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
 
 ID = "initial-proposal"
 
@@ -39,7 +40,7 @@ def traefik_networks() -> set[str] | None:
     nets = set(re.findall(r"^-\s+([a-z0-9_]+)\s*:", text, re.M))
     return nets or None
 
-SECTIONS = {"cibles", "auth", "database", "reseau", "kuma"}
+SECTIONS = {"cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel"}
 AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
 DATABASES = {"postgres", "mysql", "mariadb", "mongodb", "none"}
 KUMA_LEVELS = {"FATAL", "ERROR", "WARN", "INFO"}
@@ -155,6 +156,28 @@ def _check_choice(name: str, sec, allowed: set[str], stage: str, gaps: list[str]
         gaps.append(f"{name}.source : requise (lien vers la doc, ou configuration actuelle)")
 
 
+def _check_additional(sec, groups: set[str], main: str | None, gaps: list[str]) -> None:
+    """`groupe_additionnel` : propositions Laya (mode choix, 0 à n groupes), l'humain en retient un ou aucun."""
+    if not isinstance(sec, dict):
+        gaps.append("groupe_additionnel : requis (main-group-preselection-laya)")
+        return
+    if "sans_objet" in sec:
+        _unknown(sec, {"sans_objet"}, "groupe_additionnel.", gaps)
+        if not _str(sec["sans_objet"]):
+            gaps.append("groupe_additionnel.sans_objet : raison requise")
+        return
+    _unknown(sec, {"propositions", "justification", "source"}, "groupe_additionnel.", gaps)
+    props = sec.get("propositions")
+    if not (isinstance(props, list) and all(isinstance(g, str) and g in groups for g in props) and len(set(props)) == len(props)):
+        gaps.append(f"groupe_additionnel.propositions : liste (éventuellement vide) de groupes distincts parmi {sorted(groups)}")
+    elif main is not None and main in props:
+        gaps.append("groupe_additionnel.propositions : ne doit pas contenir le groupe principal recommandé")
+    if not _str(sec.get("justification")):
+        gaps.append("groupe_additionnel.justification : requise")
+    if not _str(sec.get("source")):
+        gaps.append("groupe_additionnel.source : requise (lien vers la doc)")
+
+
 def check(p: dict, warnings: list[str] | None = None) -> list[str]:
     """Écarts de `p` ; les avertissements (informatifs) sont ajoutés à `warnings` s'il est fourni."""
     gaps: list[str] = []
@@ -170,6 +193,14 @@ def check(p: dict, warnings: list[str] | None = None) -> list[str]:
     else:
         _check_choice("reseau", p.get("reseau"), nets, "network-preselection", gaps, warnings)
     _check_choice("kuma", p.get("kuma"), KUMA_LEVELS, "kuma-level-preselection-laya", gaps, warnings)
+    groups = authentik_groups()
+    if groups is None:
+        gaps.append(f"main_group : liste des groupes Authentik illisible ({D8_NAME})")
+    else:
+        _check_choice("main_group", p.get("main_group"), groups, "main-group-preselection-laya", gaps, warnings)
+        main = p.get("main_group")
+        _check_additional(p.get("groupe_additionnel"), groups,
+                          main.get("recommande") if isinstance(main, dict) else None, gaps)
     return gaps
 
 

@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Added
+- **Skill `laya`** (HOM-378), déplacée depuis `architecture-assistant` : démarrage et arrêt de `laya-serve`, appel de `/v1/systemone` et **moteur de mesure générique** (`laya_measure.py` : extrait ciblé déplacé de `homelab`, garde de preuve, échec fermé, artefact ; `laya_rules.py` : évaluateurs `premier_oui` et `plus_fort_score` paramétrés par le bloc `regle` du contrat de l'appelant). Tests sur réponses simulées, sans réseau.
 - **`README.md`** documentant le plugin : structure Agent Plugins v1.0.0, mapping
   des skills transverses par **fonction** (notifications, génération de guides,
   création de skills), statut MCP et règles de sécurité (HOM-278).

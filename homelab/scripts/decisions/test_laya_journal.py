@@ -59,6 +59,15 @@ class JournalTests(unittest.TestCase):
         self.assertNotIn("documentation", line)
         self.assertEqual(entry["source"]["sha256"], "a" * 64)
 
+    def test_decisions_derivees_des_contrats(self):
+        self.assertEqual(lj.DECISIONS["database"], {"key": "database_type", "artefact": "database_type_preselectionne_laya", "values": {
+            "postgres": ["postgres_disponible"], "mysql": ["mysql_disponible"], "mariadb": ["mariadb_disponible"],
+            "mongodb": ["mongodb_disponible"], "none": ["stockage_embarque"]}})
+        self.assertEqual(lj.DECISIONS["kuma"]["values"]["FATAL"], ["dependance_multiple", "domotique_critique"])
+        self.assertEqual(lj.DECISIONS["kuma"]["key"], "kuma_level")
+        self.assertEqual(lj.DECISIONS["groupe"]["values"], {
+            "Gestion Gaston": ["administratif_technique"], "Développeurs": ["developpement"], "Canada": ["usage_courant"]})
+
     def test_artefact_d_une_autre_decision_refuse(self):
         code, _, err = self.record("T1", "stack-a", artefact(), decision="database")
         self.assertEqual(code, 2)
@@ -154,6 +163,15 @@ class JournalTests(unittest.TestCase):
         self.verdict("T", "stackx", "modify", "FATAL", decision="kuma")
         _, out, _ = run("--journal", self.journal, "report", "--json")
         self.assertEqual(json.loads(out)["kuma"]["gardes_a_revoir"], {"dependance_multiple": ["stackx"]})
+
+    def test_groupe(self):
+        art = artefact(value="Canada", motif="usage_courant", name="main_group_preselectionne_laya", key="main_group")
+        art["preuve"]["reponses"] = {"usage_courant": {"noul": 0.97, "answer_confidence": 0.97, "abstention": "passed", "low_confidence": False, "preuve_trouvee": True}}
+        self.assertEqual(self.record("T", "stack-a", art, "groupe")[0], 0)
+        self.assertEqual(self.verdict("T", "stack-a", "modify", "Développeurs", decision="groupe")[0], 0)
+        self.assertEqual(self.verdict("T", "stack-a", "modify", "Admins", decision="groupe")[0], 2)
+        _, out, _ = run("--journal", self.journal, "report", "--json")
+        self.assertEqual(json.loads(out)["groupe"]["auto_corriges"], 1)
 
     def test_rapport_ignore_les_passages_d_un_autre_contrat(self):
         self.record("T", "ancien", artefact(fingerprint="f0"))

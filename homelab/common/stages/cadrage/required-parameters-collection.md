@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: granular
 produces: [parametres_requis_complets, auth_type_fige, mode_execution_choisi]
-consumes: [{artifact: cadrage_confirme, required: true}, {artifact: fqdn_valide, required: false}, {artifact: auth_type_valide, required: false}, {artifact: database_service_valide, required: false}, {artifact: traefik_network_valide, required: false}, {artifact: kuma_level_valide, required: false}]
+consumes: [{artifact: cadrage_confirme, required: true}, {artifact: fqdn_valide, required: false}, {artifact: auth_type_valide, required: false}, {artifact: database_service_valide, required: false}, {artifact: traefik_network_valide, required: false}, {artifact: kuma_level_valide, required: false}, {artifact: main_group_valide, required: false}]
 requires_stage: [intake-framing]
 sensors: [required-parameters]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
@@ -34,7 +34,7 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 **Origine** :
 
 - **Gate léger** : valeur pré-sélectionnée à l'Initialisation, validée au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md)), reprise sans redemander.
-- **Laya** : la règle vit dans un script Laya, jamais dans le modèle. Doute ou échec du service : l'humain tranche au gate léger, jamais de choix implicite.
+- **Laya** : la règle vit dans le contrat ou le script Laya, jamais dans le modèle. Doute ou échec du service : l'humain tranche au gate léger, jamais de choix implicite.
 - **Cadrage** : proposée ici, avec sa valeur par défaut et sa source.
 
 | Paramètre | Requis | Origine | Valeurs et règle |
@@ -45,6 +45,8 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 | Service base de données `${database_service}` | Optionnel | Gate léger (Laya) | `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
 | Réseau Traefik `${traefik_network}` | Déductible | Gate léger | **Source unique** : liste et réseau par défaut de la skill `docker-composer` ([`network.md`](../../../../plugins/homelab-assistant/skills/docker-composer/references/network.md)). |
 | Criticité Uptime Kuma `kuma_level` | Swarm, Proxmox | Gate léger (Laya) | `FATAL`, `ERROR`, `WARN`, `INFO`. |
+| Groupe Authentik principal `main_group` | `forwardauth`, `oidc` | Gate léger (Laya) | Un groupe défini par le stage. |
+| Groupe additionnel `oauth_additionnal_mapping` | `oidc`, facultatif | Gate léger (Laya, mode choix) | Un groupe proposé par Laya parmi les groupes du stage autres que `main_group`, ou aucun. Sans choix : clé absente de `parametres.json`. |
 | Paramètres OIDC `${oidc_params}` | Déductible (`oidc`) | Cadrage | IdP, nom du client, redirect URI, scopes. Voir Step 3. |
 | Stockage `${storage}` | Déductible | Cadrage | NFS du Homelab : serveur `truenas`, chemin `/mnt/datas/${ENVIRONMENT}/<services\|databases>/<stack_name>`. **Source unique** : [`template.yml`](../../../../plugins/homelab-assistant/skills/docker-composer/references/template.yml) (section `VOLUMES`). Ne jamais demander le serveur ni le chemin. |
 | Activer Valkey `${valkey_enabled}` | Déductible | Cadrage | `true`, `false`. Le Homelab possède **déjà** un Valkey/Redis mutualisé : ne pas le recréer, s'y connecter (règle de la skill `docker-composer`). |

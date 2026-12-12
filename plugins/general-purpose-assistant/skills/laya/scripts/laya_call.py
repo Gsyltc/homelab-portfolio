@@ -3,6 +3,7 @@
 
 Le contrat (JSON) vient du workflow appelant ; ce script ne porte aucune décision.
 Contrat attendu : ``questions`` (objet), ``min_confidence``, ``max_len``, ``model`` (facultatif).
+Le champ ``preuve`` d'une question est propre au contrat (garde de preuve de ``laya_measure``) : jamais envoyé au serveur.
 Sortie : la réponse JSON du serveur, inchangée (stdout ou ``--out``).
 Codes : 0 réponse valide ; 4 échec (serveur, réponse ou contrat invalide).
 Clé facultative : ``LAYA_API_KEY_FILE`` (prioritaire) ou ``LAYA_API_KEY`` ; jamais en argument.
@@ -25,6 +26,7 @@ DEFAULT_URL = "http://127.0.0.1:8000"
 MAX_STATE_CHARS = 50_000  # limite serveur sur `state`
 TIMEOUT_SECONDS = 120  # chargement à froid d'un checkpoint possible
 EXIT_FAILURE = 4
+CONTRACT_ONLY_FIELDS = ("preuve",)  # champs d'une question lus par l'appelant, inconnus du serveur
 
 
 class CallError(RuntimeError):
@@ -59,7 +61,11 @@ def call(doc: str, contract: dict[str, Any], base_url: str) -> dict[str, Any]:
     """Envoie le document (tronqué à la limite serveur) et retourne la réponse validée."""
     body = {
         "state": {"documentation": doc[:MAX_STATE_CHARS]},
-        "questions": contract["questions"],
+        "questions": {
+            name: {key: value for key, value in question.items() if key not in CONTRACT_ONLY_FIELDS}
+            if isinstance(question, dict) else question
+            for name, question in contract["questions"].items()
+        },
         "min_confidence": contract["min_confidence"],
         # Sans max_len, le serveur tronque silencieusement le document.
         "max_len": contract["max_len"],

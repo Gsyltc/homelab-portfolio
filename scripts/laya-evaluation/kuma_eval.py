@@ -23,7 +23,7 @@ from documentation import decision_excerpt, fingerprint, get_page  # noqa: F401
 from laya_private import private_output
 from layaio import call, ensure_laya, load_module, stop_laya
 
-SCRIPT = DECISIONS_DIR / "kuma-level-preselection" / "preselection_kuma_level.py"
+SCRIPT = DECISIONS_DIR / "kuma-level-preselection" / "kuma-level-preselection.questions.json"  # contrat (moteur : skill `laya`)
 DECISION = "kuma"
 STEPS = (0.50, 0.80, 0.90, 0.95)
 _KUMA = re.compile(r'^\s*kuma_level\s*=\s*"([A-Za-z]+)"', re.MULTILINE)

@@ -76,3 +76,7 @@ Recommander une valeur par défaut quand Laya échoue.
 ## Références
 
 - **REF-001** : [ADR-0056 - Canal ombre Laya D6](0056-canal-ombre-laya-preselection-base-de-donnees.md)
+
+## Historique des amendements
+
+- 2026-12-11 : le script et les tests de D6 sont supprimés ; le contrat `database-preselection.questions.json` porte la règle (`premier_oui`) et le moteur vit dans la skill `laya` ([ADR-0071](0071-moteur-de-mesure-laya-generique-dans-la-skill.md)). Le mécanisme, la règle, les contrats et l'échec fermé décrits ici sont inchangés ; seul l'emplacement des scripts (section Décision, IMP-001) est modifié.

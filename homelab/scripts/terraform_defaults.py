@@ -4,8 +4,8 @@
   terraform_defaults.py --work-dir D --stack S
 
 Lit `<D>/terraform/swarm/*/config.tfvars` : si, pour la majorité des stacks, `icons` porte le nom de
-la stack, la convention est reprise pour la nouvelle stack. `kuma_level` relève de Laya
-(décision D7), `publisher` de la documentation officielle : aucun défaut ici.
+la stack, la convention est reprise pour la nouvelle stack. `kuma_level` et `main_group` relèvent de
+Laya (décisions D7 et D8), `publisher` de la documentation officielle : aucun défaut ici.
 
 Sortie JSON : `{"stack", "base", "defauts": {"icons": {"valeur", "source"}, ...}}`. `valeur` vaut null
 quand aucune proposition n'est possible ; `source` en donne alors le motif. Code retour : 0 ;
@@ -27,6 +27,7 @@ KEYS = ("name", "icons")
 LINE_RE = re.compile(r'^\s*(' + "|".join(KEYS) + r')\s*=\s*"([^"\n]*)"', re.M)
 OTHER_SOURCES = {
     "kuma_level": "Laya (décision D7)",
+    "main_group": "Laya (décision D8)",
     "publisher": "documentation officielle de l'application",
 }
 

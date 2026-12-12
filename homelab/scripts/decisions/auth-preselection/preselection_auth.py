@@ -37,7 +37,8 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))  # laya_extract (module partagé D5 / D6)
+SKILL_SCRIPTS = HERE.parents[3] / "plugins" / "general-purpose-assistant" / "skills" / "laya" / "scripts"
+sys.path.insert(0, str(SKILL_SCRIPTS))  # laya_extract (skill `laya`)
 from laya_extract import build_extract  # noqa: E402
 CONTRACT = HERE / "auth-preselection.questions.json"
 MAX_STATE_CHARS = 50_000  # limite serveur Laya (state)

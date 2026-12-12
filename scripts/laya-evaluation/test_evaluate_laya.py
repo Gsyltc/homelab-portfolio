@@ -113,7 +113,7 @@ class ClassificationTest(unittest.TestCase):
         self.assertEqual(ev.effective("database", result), ("postgres", "auto"))
 
     def test_decision_sans_garde_recalculee_depuis_les_reponses(self) -> None:
-        preselection_auth = ev.load_module(DECISIONS["auth"]["script"])
+        preselection_auth = ev.load_module(DECISIONS["auth"]["source"])
         contract = preselection_auth.load_contract(preselection_auth.CONTRACT)
         reponses = {name: {"noul": 0.05, "abstention": "passed", "low_confidence": False, "answer_confidence": 0.95}
                     for name in preselection_auth.QUESTION_ORDER}
@@ -122,6 +122,18 @@ class ClassificationTest(unittest.TestCase):
         plain = ev.plain_decision(preselection_auth, contract, result)
         self.assertEqual(plain["auth_type"], "oidc")  # sans garde, Laya seule retient `oidc`
         self.assertEqual(ev.plain_decision(preselection_auth, contract, {"decision": {"auth_type": "humain"}})["auth_type"], "humain")
+
+    def test_decision_portee_par_un_contrat_utilise_le_moteur_de_la_skill(self) -> None:
+        database = ev.load_module(DECISIONS["database"]["source"])
+        contract = database.load_contract(database.CONTRACT)
+        self.assertEqual((database.MODEL, database.QUESTION_ORDER[0], database.VALUES["stockage_embarque"]), ("multilingual", "postgres_disponible", "none"))
+        reponses = {name: {"noul": 0.05, "abstention": "passed", "low_confidence": False, "answer_confidence": 0.95}
+                    for name in database.QUESTION_ORDER}
+        reponses["postgres_disponible"].update(noul=0.96, preuve_trouvee=False)
+        result = {"decision": {"database_type": "humain", "route": "review", "motif": "aucun_mode_determine"},
+                  "preuve": {"reponses": reponses}}
+        self.assertEqual(ev.plain_decision(database, contract, result)["database_type"], "postgres")  # sans garde
+        self.assertEqual(ev.effective("database", {"decision": ev.plain_decision(database, contract, result)}), ("postgres", "auto"))
 
 
 class ReportTest(unittest.TestCase):

@@ -15,6 +15,7 @@ plugins/general-purpose-assistant/
 ├── README.md
 └── skills/
     ├── guide-utilisation-workflow-generation/   # SKILL.md + assets/
+    ├── laya/                                     # SKILL.md + scripts/ + references/
     ├── ntfy-notifications/                       # SKILL.md + scripts/ + references/
     └── skill-authoring/                          # SKILL.md
 ```
@@ -32,6 +33,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 |---|---|---|
 | `ntfy-notifications` | Agent de notifications (partagé `core/`) — envoi de notifications push via ntfy pour tout évènement à partager avec l'humain, en un seul appel de script | `scripts/send.py`, `references/configuration.md` |
 | `guide-utilisation-workflow-generation` | Rédaction documentaire — production et mise à jour des guides d'utilisation des workflows (`core`, `homelab`, `matching-cv-ao`) au format PDF (trame éditoriale, conventions de diagrammes, charte graphique, gabarit HTML, régénération WeasyPrint) | `assets/` (gabarit HTML du guide) |
+| `laya` | Capacité technique — démarrer `laya-serve` si injoignable (jamais deux fois), l'appeler avec un contrat fourni, mesurer (extrait ciblé, garde de preuve, règle `premier_oui` ou `plus_fort_score` du contrat, échec fermé), l'arrêter ; aucune règle ni valeur de workflow | `scripts/`, `references/pieges.md` |
 | `skill-authoring` | Auteur de skills — création, modification et validation d'une Agent Skill conforme à agentskills.io (frontmatter autorisé, contraintes de nom/description, organisation `scripts/`/`references/`/`assets/`, validation via le validateur officiel `skills-ref` ; mise à jour obligatoire du README et du CHANGELOG à chaque ajout/modification/retrait de skill) | — |
 
 La skill de notifications `ntfy-notifications` est **mutualisée** : son porteur

@@ -10,9 +10,9 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: light
-produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, fqdn_valide, auth_type_valide, database_service_valide, traefik_network_valide, kuma_level_valide]
-consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: auth_type_preselectionne, required: true}, {artifact: database_service_preselectionne, required: true}, {artifact: traefik_network_preselectionne, required: true}, {artifact: kuma_level_preselectionne, required: true}]
-requires_stage: [scope-detection, deployment-target-preselection, auth-preselection-laya, database-preselection-laya, network-preselection, kuma-level-preselection-laya]
+produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, fqdn_valide, auth_type_valide, database_service_valide, traefik_network_valide, kuma_level_valide, main_group_valide]
+consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: auth_type_preselectionne, required: true}, {artifact: database_service_preselectionne, required: true}, {artifact: traefik_network_preselectionne, required: true}, {artifact: kuma_level_preselectionne, required: true}, {artifact: main_group_preselectionne, required: false}, {artifact: groupe_additionnel_propose, required: false}]
+requires_stage: [scope-detection, deployment-target-preselection, auth-preselection-laya, database-preselection-laya, network-preselection, kuma-level-preselection-laya, main-group-preselection-laya]
 sensors: [initial-proposal]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Intention capturée, scope + axes proposés"
@@ -43,10 +43,12 @@ Règles de ligne (une ligne sans alternative est un paramètre déduit), de num�
 | Base de données | [`database-preselection-laya`](../initialisation/database-preselection-laya.md) | selon `preselection.json` |
 | Réseau Traefik | [`network-preselection`](../initialisation/network-preselection.md) | selon `preselection.json` |
 | Criticité Uptime Kuma | [`kuma-level-preselection-laya`](../initialisation/kuma-level-preselection-laya.md) | selon `preselection.json` |
+| Groupe Authentik principal | [`main-group-preselection-laya`](../initialisation/main-group-preselection-laya.md) | selon `preselection.json` (`forwardauth` ou `oidc` seulement) |
+| Groupe additionnel OIDC | [`main-group-preselection-laya`](../initialisation/main-group-preselection-laya.md) | décision en mode choix : propositions Laya (`groupe_additionnel`), défaut `aucun`, l'humain retient un groupe ou aucun (`oidc` seulement) |
 
 - **Selon `preselection.json`** : `options` ou `alternatives` → décision ; `deduit: true` → paramètre déduit ; ni l'un ni l'autre → décision sans alternative, signalée par un avertissement (format : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)).
 - **Valeurs Vault** : liste issue de [`intent-capture`](intent-capture.md) Step 3 ; catégories et marqueur.
-- **Cible, FQDN, authentification, base de données, réseau, criticité Kuma et valeurs Vault** : stacks uniquement.
+- **Cible, FQDN, authentification, base de données, réseau, criticité Kuma, groupes Authentik et valeurs Vault** : stacks uniquement.
 
 ### Step 1 bis — Gate d'ouverture fusionné (option)
 
@@ -71,11 +73,11 @@ L'humain approuve ou ajuste (forme des réponses : [`output-format`](../../proto
 
 ### Step 2 bis — Verdict Laya
 
-Pour chaque ligne pré-sélectionnée par Laya (`auth`, `database`, `kuma`), consigner la réponse de l'humain une fois le gate répondu :
+Pour chaque ligne pré-sélectionnée par Laya (`auth`, `database`, `kuma`, `groupe`), consigner la réponse de l'humain une fois le gate répondu :
 
 ```bash
 python3 "$CORE_HOME/homelab/scripts/decisions/laya_journal.py" verdict \
-  --task <id-tâche> --stack <stack> --decision <auth|database|kuma> --verdict <keep|modify|redo> [--valeur <valeur retenue>]
+  --task <id-tâche> --stack <stack> --decision <auth|database|kuma|groupe> --verdict <keep|modify|redo> [--valeur <valeur retenue>]
 ```
 
 `modify` exige `--valeur`. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
@@ -90,7 +92,7 @@ Une fois le gate léger accepté, arrêter le service Laya (skill `laya`, `laya_
 
 ## Sensors
 
-Outputs: intention + périmètre approuvés, scope confirmé, cible (`arbitrage_swarm_proxmox`), `${fqdn}`, `${auth_type}`, `${database_service}`, `${traefik_network}` et `kuma_level` validés (repris en Cadrage sans redemander). Imports: `initial-proposal` (gate — ✅ requis avant de poster la proposition ; bloquant sur `new-stack` / `infra-terraform`). Frontière **Idéation → Cadrage** : gate `artefacts-presents` (intention, scope confirmé) + approbation périmètre tracée — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+Outputs: intention + périmètre approuvés, scope confirmé, cible (`arbitrage_swarm_proxmox`), `${fqdn}`, `${auth_type}`, `${database_service}`, `${traefik_network}`, `kuma_level`, `main_group` et le groupe additionnel validés (repris en Cadrage sans redemander). Imports: `initial-proposal` (gate — ✅ requis avant de poster la proposition ; bloquant sur `new-stack` / `infra-terraform`). Frontière **Idéation → Cadrage** : gate `artefacts-presents` (intention, scope confirmé) + approbation périmètre tracée — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 Imports: none.
 
 ## Learn
