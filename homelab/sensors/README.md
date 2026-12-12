@@ -135,6 +135,7 @@ description: <une ligne>     # description humaine (obligatoire)
 category: <label libre>      # (optionnel) — compose-shape | security | traefik
 fire_on: gate                # (optionnel) write | gate — défaut : write
 matches: <glob>              # (optionnel) filtre de chemin ; au gate, glob absent ⇒ tout livrable
+input: environment           # (optionnel) check d'une variable d'environnement : aucun fichier cible, `matches` ignoré
 origine: ALI-<n>             # (SG-1) provenance traçable — obligatoire côté gouvernance
 ```
 

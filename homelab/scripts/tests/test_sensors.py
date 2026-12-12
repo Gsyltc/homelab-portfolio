@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("SENSORS_SOURCE_COMMIT", "test")
@@ -686,6 +687,67 @@ class TestVersionImpactAcceptance(unittest.TestCase):
         self.assertEqual(verdict(fire(self.p.root, "version-impact-acceptance", [self.REL])), UNAVAILABLE)
 
 
+class TestWorkspaceResolved(unittest.TestCase):
+    def setUp(self):
+        self.p = Project()
+
+    def tearDown(self):
+        self.p.cleanup()
+
+    def run_with(self, value: str | None) -> dict:
+        env = {k: v for k, v in os.environ.items() if k != "WORK_DIRECTORY"}
+        if value is not None:
+            env["WORK_DIRECTORY"] = value
+        with mock.patch.dict(os.environ, env, clear=True):
+            return fire(self.p.root, "workspace-resolved", [])
+
+    def findings(self, rep: dict) -> str:
+        return " ".join(f for r in rep["results"] for f in r["findings"])
+
+    def test_repertoire_existant(self):
+        rep = self.run_with(str(self.p.root))
+        self.assertEqual(verdict(rep), OK)
+        self.assertEqual([r["target"] for r in rep["results"]], ["WORK_DIRECTORY"])
+
+    def test_variable_non_definie(self):
+        rep = self.run_with(None)
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("non définie", self.findings(rep))
+
+    def test_variable_vide_ou_espaces(self):
+        for value in ("", "   "):
+            with self.subTest(value=value):
+                rep = self.run_with(value)
+                self.assertEqual(verdict(rep), GAP)
+                self.assertIn("vide", self.findings(rep))
+
+    def test_repertoire_introuvable(self):
+        rep = self.run_with(str(self.p.root / "absent"))
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("introuvable", self.findings(rep))
+
+    def test_fichier_au_lieu_d_un_repertoire(self):
+        self.p.write("fichier.txt", "x")
+        rep = self.run_with(str(self.p.root / "fichier.txt"))
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("pas un répertoire", self.findings(rep))
+
+    def test_aucun_repli_sur_le_repertoire_courant(self):
+        self.p.write("docker/stacks/app/app.yml", "services: {}\n")
+        rep = self.run_with(None)
+        self.assertEqual(verdict(rep), GAP)
+        self.assertEqual(len(rep["results"]), 1)
+
+    def test_severite_bloquante(self):
+        self.assertEqual(sensor.resolve_severity(sensor.load_manifests()["workspace-resolved"], None), "blocking")
+
+    def test_aucune_autre_variable_exposee(self):
+        sentinel = "VALEUR_SYNTHETIQUE_NE_DOIT_PAS_SORTIR"
+        with mock.patch.dict(os.environ, {"AUTRE_VARIABLE": sentinel}):
+            rep = self.run_with(str(self.p.root))
+        self.assertNotIn(sentinel, json.dumps(rep, ensure_ascii=False))
+
+
 class TestInitialProposal(unittest.TestCase):
     REL = ".a-valider/HOM-1/sync-in/preselection.json"
 
@@ -912,7 +974,7 @@ class TestDispatcher(unittest.TestCase):
 
     def test_all_manifests_valid(self):
         manifests = sensor.load_manifests()
-        self.assertEqual(len(manifests), 11)
+        self.assertEqual(len(manifests), 12)
         for sid, m in manifests.items():
             self.assertTrue(m.valid, f"{sid} invalide : {m.missing}")
             self.assertIsNotNone(sensor.load_check(sid), f"{sid} : script absent/invalide")
