@@ -1,6 +1,6 @@
 # D6 : pré-sélection du type de base de données
 
-Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`database-preselection-laya`](../../../common/stages/initialisation/database-preselection-laya.md). Sortie : `database_type_preselectionne_laya`, traduit en `database_service_preselectionne` par le stage. Cadre : [ADR-0061](../../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md).
+Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`laya-preselection`](../../../common/stages/initialisation/laya-preselection.md). Sortie : `database_type_preselectionne_laya`, traduit en `database_service_preselectionne` par le stage. Cadre : [ADR-0061](../../../../decisions/0061-preselection-laya-base-de-donnees-obligatoire.md).
 
 ## Contrat v1
 

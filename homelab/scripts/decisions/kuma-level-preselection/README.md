@@ -1,12 +1,13 @@
 # D7 : pré-sélection de la criticité Uptime Kuma
 
-Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`kuma-level-preselection-laya`](../../../common/stages/initialisation/kuma-level-preselection-laya.md) (Initialisation). Repris au Cadrage par [`required-parameters-collection`](../../../common/stages/cadrage/required-parameters-collection.md). Sortie : `kuma_level_preselectionne_laya`. Cadre : [ADR-0069](../../../../decisions/0069-preselection-laya-criticite-uptime-kuma.md).
+Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`laya-preselection`](../../../common/stages/initialisation/laya-preselection.md) (Initialisation). Repris au Cadrage par [`required-parameters-collection`](../../../common/stages/cadrage/required-parameters-collection.md). Sortie : `kuma_level_preselectionne_laya`. Cadre : [ADR-0069](../../../../decisions/0069-preselection-laya-criticite-uptime-kuma.md).
 
 ## Contrat v2
 
 `kuma-level-preselection.questions.json` : questions et règle `plus_fort_score` (bloc `regle`, marge 0). Huit questions `noul` sur la fonction du service, de la criticité la plus haute à la plus basse. Le « oui » de plus fort score donne le niveau ; à égalité, la criticité la plus haute.
 
-Questions, types de service et niveaux : stage [`kuma-level-preselection-laya`](../../../common/stages/initialisation/kuma-level-preselection-laya.md) (source unique). Le contrat en porte la correspondance (`regle.valeurs`), vérifiée par les tests. Sans « oui » : `humain` / `review`, motif `aucun_niveau_determine`.
+Questions, types de service et niveaux : stage [`laya-preselection`](../../../common/stages/initialisation/laya-preselection.md), section « Référentiel » (source unique, lue par les agents). Le contrat en porte la correspondance (`regle.valeurs`), vérifiée par les tests.
+ Sans « oui » : `humain` / `review`, motif `aucun_niveau_determine`.
 
 - Le niveau est une proposition : l'humain l'ajuste au gate (Keep / Modify / Redo). Les valeurs `kuma_*` en découlent.
 - Une question en doute (abstention, confiance basse) est écartée tant qu'un « oui » existe.

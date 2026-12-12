@@ -24,7 +24,13 @@ import laya_journal  # noqa: E402
 import laya_measure as measure  # noqa: E402
 import laya_rules as rules  # noqa: E402
 
-STAGES = REPO / "homelab" / "common" / "stages" / "initialisation"
+STAGE = REPO / "homelab" / "common" / "stages" / "initialisation" / "laya-preselection.md"
+
+
+def reference(title: str) -> str:
+    """Bloc du référentiel du stage (de `**<title>**` au bloc suivant)."""
+    text = STAGE.read_text(encoding="utf-8").split("## Référentiel", 1)[1].split("## Sensors", 1)[0]
+    return text.split(f"**{title}", 1)[1].split("\n**", 1)[0]
 URL = "http://127.0.0.1:8000"
 
 
@@ -177,7 +183,7 @@ class KumaTests(unittest.TestCase):
         self.assertEqual(list(KUMA["regle"]["valeurs"].values()), ["FATAL", "FATAL", "ERROR", "ERROR", "WARN", "WARN", "INFO", "INFO"])
 
     def test_types_et_niveaux_du_stage_correspondent_au_contrat(self):
-        text = (STAGES / "kuma-level-preselection-laya.md").read_text(encoding="utf-8")
+        text = reference("Criticité Uptime Kuma")
         rows = re.findall(r"^\| \d \| `([a-z_]+)` \| [^|]+ \| `([A-Z]+)` \|", text, re.M)
         self.assertEqual(dict(rows), KUMA["regle"]["valeurs"])
         self.assertEqual([q for q, _ in rows], list(KUMA["questions"]))
@@ -229,7 +235,7 @@ class GroupTests(unittest.TestCase):
         self.assertEqual(list(GROUP["regle"]["valeurs"].values()), ["Gestion Gaston", "Développeurs", "Canada"])
 
     def test_groupes_du_stage_correspondent_au_contrat(self):
-        text = (STAGES / "main-group-preselection-laya.md").read_text(encoding="utf-8")
+        text = reference("Groupes Authentik")
         rows = re.findall(r"^\| \d \| `([a-z_]+)` \| [^|]+ \| `([^`]+)` \|", text, re.M)
         self.assertEqual(dict(rows), GROUP["regle"]["valeurs"])
         self.assertEqual([q for q, _ in rows], list(GROUP["questions"]))
