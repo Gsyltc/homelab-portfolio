@@ -38,7 +38,7 @@ boundaries:
       - label_homelab_pose                 # label Homelab (le label de cible est posé au gate léger)
       - detection_stack                    # stack existante vs nouvelle consignée (§0.1)
       - verrou_concurrence_lu              # active_step lu (§0.2)
-      - lien_documentation_officielle      # règle préalable (amorçage, étape 3) — lue une seule fois ; artefact requis PROPRE au Homelab
+      - lien_documentation_officielle      # official-documentation — lue une seule fois ; artefact requis PROPRE au Homelab
     checks: [artefacts-presents]
 
   - id: phase0-phase1

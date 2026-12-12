@@ -66,7 +66,7 @@ flowchart TD
 
 | Phase | N° | Nom | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- | --- |
-| **Phase 0** | Initialisation | Initialisation | [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`laya-preselection`](stages/initialisation/laya-preselection.md) · [`version-impact-analysis`](stages/initialisation/version-impact-analysis.md) · [`network-preselection`](stages/initialisation/network-preselection.md) | Non (bootstrap déterministe) |
+| **Phase 0** | Initialisation | Initialisation | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`laya-preselection`](stages/initialisation/laya-preselection.md) · [`version-impact-analysis`](stages/initialisation/version-impact-analysis.md) · [`network-preselection`](stages/initialisation/network-preselection.md) | Non (bootstrap déterministe) |
 | **Phase 1** | Idéation | Idéation | [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (intention + périmètre) ; fusionné avec les paramètres du Cadrage si les pré-sélections sont confiantes |
 | **Phase 2** | Cadrage | Inception | [`n8n-absolute-rule`](stages/cadrage/n8n-absolute-rule.md) · [`domain-triage`](stages/cadrage/domain-triage.md) · [`intake-framing`](stages/cadrage/intake-framing.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
 | **Phase 3** | Production | Construction | [`autonomy-mode`](stages/production/autonomy-mode.md) · [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
@@ -78,29 +78,13 @@ flowchart TD
 
 ## Règle préalable universelle — documentation officielle
 
-**Avant toute tâche** (sauf n8n **explicite** → délégation immédiate à l'Expert n8n, voir [`stages/cadrage/n8n-absolute-rule.md`](stages/cadrage/n8n-absolute-rule.md)), la première action du Tech Lead est de vérifier si la stack dispose d'une documentation officielle (site officiel, dépôt GitHub / GitLab, autre source officielle).
+Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expert n8n, voir [`stages/cadrage/n8n-absolute-rule.md`](stages/cadrage/n8n-absolute-rule.md)), la documentation officielle de la stack est recherchée et son lien consigné : [`stages/initialisation/official-documentation.md`](stages/initialisation/official-documentation.md). Elle précède l'analyse, la délégation et la génération ; elle ne les remplace pas.
 
-**Si de l'information existe** :
-
-- S'en servir pour cadrer la demande (déployabilité : image/registry, port principal, type d'auth, dépendances majeures)
-- Documenter le lien officiel sur l'issue avant de poursuivre
-
-**Si rien n'est trouvé** :
-
-- Le signaler explicitement sur l'issue et à l'humain
-- Poursuivre en le précisant
-
-**Cible, authentification, base de données et réseau Traefik** : pré-sélectionnés en fin de Phase 0 à partir de cette documentation.
-
-**Limite de responsabilité** : à ce stade, le Tech Lead reste au niveau du cadrage. Le relevé fin des éléments de configuration (variables d'environnement, conventions `_FILE`, volumes, healthcheck, versions, hardening) est réalisé par le Spécialiste Docker au moment de la production (voir [`stages/production/docker-compose-creation.md`](stages/production/docker-compose-creation.md)).
-
-Cette recherche est toujours faite **en premier**. Elle précède l'analyse, la délégation et la génération ; elle ne les remplace pas.
+**Limite de responsabilité** : le relevé fin de configuration est réalisé par le Spécialiste Docker en Production (voir [`stages/production/docker-compose-creation.md`](stages/production/docker-compose-creation.md)).
 
 ---
 
 ## Séquence d'amorçage au démarrage
-
-La règle préalable universelle (ci-dessus) reste la première action de cadrage une fois l'amorçage posé (étape 3).
 
 **Étapes obligatoires** :
 
@@ -109,24 +93,23 @@ La règle préalable universelle (ci-dessus) reste la première action de cadrag
    - Retenir la racine du checkout dans `$CORE_HOME`
    - Deux dépôts distincts : workflow + harnais (`$CORE_HOME`) / livrables du projet
 
-2. **Stack-detection**
+2. **Labels-audit-init**
+   - Journal d'audit (entrée brute consignée) en premier, règles `global` et `stack`, label `Homelab`
+   - [`stages/initialisation/labels-audit-init.md`](stages/initialisation/labels-audit-init.md)
+
+3. **Stack-detection**
    - Détecter la stack visée et son état existant
    - [`stages/initialisation/stack-detection.md`](stages/initialisation/stack-detection.md)
 
-3. **Concurrency-lock-read**
+4. **Concurrency-lock-read**
    - Lire le verrou `active_step` par artefact
    - Un artefact déjà verrouillé est mis en file
    - [`stages/initialisation/concurrency-lock-read.md`](stages/initialisation/concurrency-lock-read.md)
 
-4. **Règle préalable documentation officielle + chargement du contexte**
-   - Lecture unique pour tout le workflow
+5. **Official-documentation**
+   - Rechercher et consigner le lien de la documentation officielle (lecture unique pour tout le workflow)
    - Produit l'artefact `lien_documentation_officielle`
-   - Chargement du contexte existant en léger (lazy loading)
-   - Métadonnées de cadrage et de routage, pas les corps
-
-5. **Labels-audit-init**
-   - Label `Homelab`, entrée brute consignée, règles `global`
-   - [`stages/initialisation/labels-audit-init.md`](stages/initialisation/labels-audit-init.md)
+   - [`stages/initialisation/official-documentation.md`](stages/initialisation/official-documentation.md)
 
 6. **Pré-sélections obligatoires** (demande de stack Docker / Proxmox)
    - **Démarrage anticipé de Laya** : skill `laya`, `laya_ensure.py start`, en premier et sans attendre ; l'attente a lieu dans le stage `laya-preselection`, l'arrêt à l'acceptation du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md))
