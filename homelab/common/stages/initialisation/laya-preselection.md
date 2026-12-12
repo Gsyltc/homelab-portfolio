@@ -123,4 +123,4 @@ Imports: none.
 
 Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles tracés, remontés **en fin de workflow**, dans un message séparé. La règle de sélection de l'authentification (contrat et script) est un **invariant** (non abaissable par une règle apprise, SEC-1). Pour chaque décision, contrat, seuil, garde de preuve et libellé changent par ADR, après confirmation humaine et contrôle sécurité.
 
-**Boucle de scoring Laya** : en fin de workflow, si le journal compte au moins 20 verdicts pour une décision, produire le rapport de la skill `laya`. Seuils et gardes proposés deviennent un candidat-règle **structurant** ; le rapport ne modifie rien.
+Le rapport de scoring Laya est produit à la clôture ([`closure`](../validation/closure.md) Step 2 bis).

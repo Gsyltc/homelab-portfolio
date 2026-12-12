@@ -122,6 +122,10 @@ Règles :
 - La règle d'auto-sélection (Step 2) est un invariant (SEC-1) : ce Step ne fait que renseigner les paramètres une fois `oidc` retenu.
 - Mapping vers le Terraform : `oauth[]` et `allowed_redirect_uris[][]` (voir la skill `configuration-applications`).
 
+### Step 3 bis — Capter les candidats
+
+Lire la réponse par `gate.py parse` et consigner chaque ligne `candidats` sur l'issue. Signature de chaque ligne `decision` : nom du paramètre en minuscules et tirets (`fqdn`, `storage`, `icons`, `mode-execution`…) ; `stage: required-parameters-collection`. Les lignes qui portent une clé Vault sont `secret: true`. Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
+
 ### Step 4 — Écrire `parametres.json`
 
 Après la confirmation de l'humain (gate fusionné : fichier déjà écrit avant le gate, à mettre à jour après chaque `Modify`), écrire les paramètres retenus — noms, catégories et états des clés Vault, jamais une valeur — dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json`. Format et règles : sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md).
@@ -133,4 +137,4 @@ Imports: `required-parameters` (gate — **bloquant sur `new-stack` / `infra-ter
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (paramètres par défaut par stack, réseau Traefik conventionnel) tracés, remontés **en fin de workflow**, dans un message séparé. La règle d'auto-sélection d'authentification est un **invariant** (non abaissable — SEC-1).
+Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (paramètres par défaut par stack, réseau Traefik conventionnel) captés à l'arbitrage (Step 3 bis), remontés **en fin de workflow**, dans un message séparé. La règle d'auto-sélection d'authentification est un **invariant** (non abaissable — SEC-1).

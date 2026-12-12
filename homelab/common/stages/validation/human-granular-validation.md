@@ -60,6 +60,10 @@ Ce gate revalide l'ensemble des livrables, y compris les valeurs déjà validée
 
 Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault ni au déploiement : les décisions 3 et 4 sont répondues à part. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et les deux accords de [`kestra-deployment`](kestra-deployment.md) s'appliquent. **L'issue reste en `in_review`** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
 
+### Step 1 bis — Lire les réponses et capter les candidats
+
+Lire la réponse par `gate.py parse`, puis consigner chaque ligne `candidats` (Modify ou Redo) sur l'issue. Signatures déclarées à l'émission : une par décision (`livrable-<fichier>`, `depot-chemins`, `vault-ecriture`, `kestra-deploiement` ; `secret: true` pour toute valeur de clé). Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
+
 ### Step 2 — Modifications demandées → retour en Production
 
 Si l'humain **demande des modifications** (rejet total ou partiel), le Tech Lead :
@@ -79,4 +83,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : ce stage **porte le gate explicite** — le Tech Lead **n'y remonte aucun** candidat-règle : ceux capturés en Production sont consignés et remontés **en fin de workflow**, dans un message séparé ([`closure`](closure.md)), sans mélange avec la validation des livrables ; persistance des apprentissages **confirmés** dans `homelab/rules/` (jamais dans le run courant).
+Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : ce stage **porte le gate explicite** — le Tech Lead **n'y remonte aucun** candidat-règle : ceux captés à l'arbitrage (Step 1 bis) sont remontés **en fin de workflow**, dans un message séparé ([`closure`](closure.md)), sans mélange avec la validation des livrables ; persistance des apprentissages **confirmés** dans `homelab/rules/` (jamais dans le run courant).

@@ -55,6 +55,8 @@ Au réveil unique, le Tech Lead rend la **synthèse unique** ([`reviewer.md`](..
   - **Modify** → un seul lot de correctifs par livrable (Docker / Terraform), puis nouvelle étape de revue sur les éléments corrigés (étape 6 du parcours).
   - **Redo** → retour en Production sur le livrable concerné, même boucle.
 
+  Lecture de la réponse : `gate.py parse`, chaque ligne `candidats` consignée sur l'issue ; signature `securite-<domaine_correction>`, `stage: security-delegation` ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »).
+
   La revue sécurité n'est **close** (`controle_securite_posture`) que lorsqu'il ne reste aucun constat critique / majeur. La [validation humaine granulaire](../validation/human-granular-validation.md) ne reçoit que des livrables dont la revue sécurité est close.
 
 - **Constats non critiques seulement, sans décision humaine.** Le Tech Lead délègue un seul lot de correctifs par livrable, puis nouvelle étape de revue sur les éléments corrigés. Les constats mineurs restants sont listés dans la validation humaine granulaire.
@@ -70,4 +72,4 @@ Review artifact: `controle-securite.md` porte la section `## Review` (revue adve
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (motifs de posture récurrents, branchements de gravité) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)); toute règle touchant la sécurité repasse au contrôle sécurité (Architecte de sécurité Homelab, SEC-2 / SEC-4).
+Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (motifs de posture récurrents, branchements de gravité) : arbitrages captés par `gate.py parse` (Step 3), remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)); toute règle touchant la sécurité repasse au contrôle sécurité (Architecte de sécurité Homelab, SEC-2 / SEC-4).

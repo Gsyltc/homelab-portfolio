@@ -40,9 +40,13 @@ Avant `Done`, rejouer `vault-placeholder-absent` sur l'ensemble des clés attend
 
 Passer l'issue à **Done** **uniquement** après la validation humaine et un Step 1 conforme, avec le récapitulatif des livrables et leur emplacement. `Done` reste une décision humaine.
 
+### Step 2 bis — Rapport de scoring Laya
+
+En fin de workflow, si le journal de la skill `laya` compte au moins 20 verdicts pour une décision, produire son rapport. Seuils et gardes proposés deviennent un candidat-règle **structurant**, qualifié au Step 3. Le rapport ne modifie rien. Moins de 20 verdicts : rien à produire.
+
 ### Step 3 — Capitalisation des règles (fin de workflow, message séparé)
 
-Qualification, récapitulatif et signature : [`homelab/rules/README.md`](../../../rules/README.md#qualification-des-candidats). Les candidats-règles ne sont **jamais** présentés pendant un gate de validation de livrable. Ils sont consignés sur l'issue au fil du workflow (balise `[candidat-règle]`) puis traités **une seule fois, ici**.
+Qualification, récapitulatif et signature : [`homelab/rules/README.md`](../../../rules/README.md#qualification-des-candidats). Les candidats-règles ne sont **jamais** présentés pendant un gate de validation de livrable. Ils sont captés à l'arbitrage par `gate.py parse` ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »), consignés sur l'issue (balise `[candidat-règle]`), puis qualifiés et remontés **une seule fois, ici**.
 
 - **Quand** : après la décision finale de l'humain sur les livrables (validation, dépôt, déploiement ou refus), jamais avant.
 - **Qualifier** : chaque candidat est structurant, récurrent ou ordinaire. Un candidat ordinaire est ajouté à [`recapitulatif.md`](../../../rules/recapitulatif.md), sans message ni notification.
@@ -64,4 +68,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : bilan des candidats-règles du workflow ; persistance des apprentissages **confirmés** dans `homelab/rules/` (application au prochain workflow, jamais au run courant).
+Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : bilan des candidats-règles du workflow (captés à l'arbitrage) ; persistance des apprentissages **confirmés** dans `homelab/rules/` (application au prochain workflow, jamais au run courant).

@@ -77,6 +77,10 @@ Pour chaque ligne pré-sélectionnée par Laya (décisions `auth`, `database`, `
 
 `modify` exige la valeur retenue. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
 
+### Step 2 ter — Capter les candidats
+
+Lire la réponse par `gate.py parse` et consigner chaque ligne `candidats` sur l'issue. Signature de chaque ligne `decision` : nom du paramètre en minuscules et tirets (`auth-type`, `fqdn`, `kuma-level`…), sinon `intention`, `scope-axes`, `cible-deploiement` ; `stage: intent-scope-approval`. Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
+
 ### Step 3 — Poser le label de cible
 
 Une fois la cible validée (décision ou paramètre déduit accepté), poser sur l'issue (et sur ses sous-issues de livrable) le label correspondant : **Docker Swarm** → `Docker Swarm` ; **Proxmox** → `Proxmox`. Jamais avant cette validation.

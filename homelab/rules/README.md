@@ -18,7 +18,7 @@ Les règles capitalisent les **corrections humaines validées** afin qu'un agent
 
 ### Cycle de vie d'une règle
 
-1. **Capture** : pendant une étape, chaque correction / rejet / reformulation humaine sur un choix est un *candidat-règle* potentiel (tracé sur l'issue, avec une *signature* : identifiant court en minuscules et tirets, stable d'un workflow à l'autre, ex. `healthcheck-placement`). L'Analyste QA (via ses `RENVOI`), les spécialistes et le Tech Lead Homelab génèrent des candidats quand un défaut de convention récurrent est signalé ou corrigé (ex. `_FILE` pour secrets, placement d'un healthcheck, réseau Traefik par défaut, `.tfvars` oublié).
+1. **Capture** : à l'arbitrage, chaque Modify ou Redo humain est un *candidat-règle* : `gate.py parse` écrit la ligne, tracée sur l'issue avec sa *signature* (identifiant court en minuscules et tirets, stable d'un workflow à l'autre, ex. `healthcheck-placement`) et le contexte de la correction ([`output-format`](../common/protocols/output-format.md) § « Capture des candidats-règles »). L'Analyste QA (via ses `RENVOI`), les spécialistes et le Tech Lead Homelab génèrent des candidats quand un défaut de convention récurrent est signalé ou corrigé (ex. `_FILE` pour secrets, placement d'un healthcheck, réseau Traefik par défaut, `.tfvars` oublié).
 2. **Qualification et remontée** : en fin de workflow ([`closure`](../common/stages/validation/closure.md) Step 3), le Tech Lead Homelab qualifie chaque candidat ([qualification](#qualification-des-candidats)). Seuls les candidats structurants ou récurrents sont proposés, dans un message séparé de la validation des livrables, formulés en règles courtes, avec couche et portée proposées. Les autres vont au [récapitulatif](#récapitulatif).
 3. **Confirmation humaine** : l'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément. Rien n'est écrit sans validation explicite.
 4. **Contrôle de conflit à l'admission** : précédence des couches + invariants non contournables + (pour toute règle `global`) contrôle sécurité systématique par l'**Architecte de sécurité Homelab**.
@@ -27,13 +27,13 @@ Les règles capitalisent les **corrections humaines validées** afin qu'un agent
 
 ### Déclencheurs de capture
 
-La capture est **systématique** pendant tout le workflow ; la **remontée** a lieu une seule fois, en fin de workflow : le Tech Lead Homelab propose alors les candidats-règles structurants ou récurrents détectés dans la piste d'audit. L'écriture reste subordonnée à une validation humaine explicite (garde-fou).
+La capture a lieu **à l'arbitrage** (script) ; les autres déclencheurs sont consignés par le Tech Lead. La **qualification et la remontée** ont lieu une seule fois, en fin de workflow : le Tech Lead Homelab propose alors les candidats-règles structurants ou récurrents détectés dans la piste d'audit. L'écriture reste subordonnée à une validation humaine explicite (garde-fou).
 
 Déclencheurs principaux :
 
 - **Renvoi Analyste QA** : l'Analyste QA signale un défaut de convention via un `RENVOI` → candidat (`_FILE` pour secrets, section `deploy` manquante, healthcheck mal placé, réseau Traefik par défaut). La correction est portée par le Spécialiste Docker, pas par le QA.
 - **Revue de l'Architecte de sécurité Homelab** : un durcissement ou une correction de sécurité récurrente (exposition, permissions, secrets, TLS Traefik) → candidat de portée sécurité.
-- **Arbitrage humain** : l'humain tranche un point récurrent → candidat (ex. choix Swarm vs Proxmox pour un type de service, convention `.tfvars` pour un type de variable).
+- **Arbitrage humain** : un Modify ou un Redo sur un point récurrent → candidat capté par `gate.py parse` (ex. choix Swarm vs Proxmox pour un type de service, convention `.tfvars` pour un type de variable).
 - **Correction Spécialiste** : un spécialiste (Docker, Terraform) corrige un pattern récurrent → candidat.
 - **Échec de sensor** (Stage 4) : un check déterministe échoue de manière récurrente sur le même type d'erreur → candidat de liaison sensor (`SENSOR_PROPOSED`, articulé au Stage 4).
 
@@ -110,7 +110,7 @@ Ces clauses sont **contraignantes** et ferment les vecteurs de dérive de gouver
 
 ## Articulation avec la piste d'audit
 
-- **Capture** → commentaire sur l'issue, balise `[candidat-règle]`, avec couche et portée proposées.
+- **Capture** → commentaire sur l'issue, ligne `[candidat-règle]` de `gate.py parse` ; couche et portée sont proposées à la qualification.
 - **Décision humaine** → commentaire réponse : ✅ garde / ❌ rejette / 💬 reformule.
 - **Écriture** → commit dans `homelab/rules/`, lien vers l'issue d'origine, revue en PR. Le récapitulatif suit la même traçabilité.
 - **Application** → au prochain workflow, le Tech Lead Homelab charge les couches pertinentes et trace le chargement sur l'issue (piste d'audit).

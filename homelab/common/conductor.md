@@ -210,7 +210,7 @@ Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en at
 
 ### Tenue du journal d'observations (candidats-règles)
 
-Pendant un stage, chaque correction / rejet ❌ / reformulation 💬 humaine (ou correction récurrente de l'Analyste QA) sur un choix est consignée en commentaire sur l'issue comme **candidat-règle** potentiel (balise `[candidat-règle]`, avec sa signature).
+À l'arbitrage, `gate.py parse` capte chaque 💬 Modify ou ❌ Redo humain : le Tech Lead consigne la ligne `[candidat-règle]` renvoyée, avec sa signature ([`protocols/output-format.md`](protocols/output-format.md) § « Capture des candidats-règles »). Une correction récurrente de l'Analyste QA est consignée de même, par le Tech Lead.
 
 **En fin de workflow** ([`stages/validation/closure.md`](stages/validation/closure.md) Step 3), le Tech Lead qualifie les candidats ([`homelab/rules/README.md`](../rules/README.md#qualification-des-candidats)) : seuls les structurants ou récurrents sont remontés, dans un message séparé de la validation des livrables. Les autres vont au récapitulatif, sans message.
 
