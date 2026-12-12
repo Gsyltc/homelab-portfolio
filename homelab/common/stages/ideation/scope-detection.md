@@ -11,11 +11,11 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [scope_propose, axes_proposes]
-consumes: [{artifact: intention_capturee, required: true}]
-requires_stage: [intent-capture, n8n-absolute-rule, domain-triage]
+consumes: [{artifact: intention_capturee, required: true}, {artifact: domaine_detecte, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false}, {artifact: type_service_detecte, required: false}, {artifact: routage_domaine_decide, required: false}, {artifact: domaine_a_arbitrer, required: false}]
+requires_stage: [intent-capture, stack-detection, n8n-absolute-rule, domain-triage]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
-inputs: "Intention capturée"
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, home-assistant]
+inputs: "Intention capturée, domaine et stack détectés, routage de domaine"
 outputs: "Scope auto-détecté + axes Depth / vérification proposés (confirmés au gate léger)"
 ---
 
@@ -27,19 +27,19 @@ Router la demande vers un scope nommé et proposer ses axes d'exécution.
 
 ## Steps
 
-### Step 1 — Auto-détecter le scope
+### Step 1 — Court-circuit des branches autonomes et cas ambigu
 
-Auto-détecter le scope par mots-clés (FR / EN, champ `keywords:` des fichiers [`homelab/scopes/`](../../../scopes/README.md)). En cas de correspondances multiples, **le niveau le plus élevé l'emporte** (voir [`../../protocols/scopes-and-axes.md`](../../protocols/scopes-and-axes.md)). **Le doute ne bascule jamais vers `config-change`.**
+Avant toute détection par mots-clés, reprendre le routage de domaine ([`n8n-absolute-rule`](n8n-absolute-rule.md), [`domain-triage`](domain-triage.md)) :
 
-### Step 2 — Court-circuit des branches autonomes et cas ambigu
+- **n8n** : déjà délégué ([`n8n-absolute-rule`](n8n-absolute-rule.md)) ; aucun scope à détecter.
+- **Home Assistant** (explicite, ou tranché par le triage) : poser sur l'issue le label `Home Assistant` ; le scope `home-assistant` est le domaine routé, aucune détection par mots-clés ; le flux continue vers [`home-assistant-branch`](../production/home-assistant-branch.md).
+- **Domaine à arbitrer** (`domaine_a_arbitrer`, demande ambiguë hors stack) : ne pas trancher par mots-clés, ne pas forcer un scope stack. La ligne de domaine est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)).
 
-Rappel : `n8n` / `home-assistant` court-circuitent immédiatement vers leur branche autonome dès que le domaine est **explicite** (la règle absolue n8n s'applique dès qu'un déclencheur n8n **explicite** est présent — voir [`n8n-absolute-rule.md`](n8n-absolute-rule.md)).
+Sinon : poursuivre au Step 2.
 
-**Cas ambigu hors stack.** La demande est ambiguë (mot « automatisation », nommage pouvant viser un flux n8n comme une automatisation Home Assistant) **et** ne concerne pas une stack Docker/Swarm ou Proxmox.
+### Step 2 — Auto-détecter le scope
 
-- Le domaine (`n8n` vs `home-assistant`) n'est **pas** tranché par mots-clés à l'auto-détection.
-- Il est déterminé par le **triage de domaine** ([`domain-triage.md`](domain-triage.md)), qui précède ce stage : recherche d'existence MCP, aucune analyse. Un cas non tranché est une ligne du gate léger.
-- Ne pas forcer un scope stack sur une telle demande.
+Auto-détecter le scope par mots-clés (FR / EN, champ `keywords:` des fichiers [`homelab/scopes/`](../../../scopes/README.md)), en s'appuyant sur `detection_stack_existante_vs_nouvelle` et `type_service_detecte`. En cas de correspondances multiples, **le niveau le plus élevé l'emporte** (voir [`../../protocols/scopes-and-axes.md`](../../protocols/scopes-and-axes.md)). **Le doute ne bascule jamais vers `config-change`.**
 
 ### Step 3 — Proposer les axes
 
@@ -47,7 +47,7 @@ Proposer les axes **Depth** et **vérification** par défaut du scope (projectio
 
 ## Sensors
 
-Outputs: scope + axes proposés consignés. Confirmation au gate léger.
+Outputs: scope + axes proposés consignés, label `Home Assistant` posé si le domaine l'est. Confirmation au gate léger.
 Imports: none.
 
 ## Learn
