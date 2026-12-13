@@ -25,7 +25,7 @@ summary_confirmation: <required|optional|none>   # résumé confirmé avant d'av
 reviewer: <fonction|null>              # fonction de revue (Analyste QA pour la technique/sécurité, Architecte de sécurité Homelab pour le jugement sécurité)
 review_class: <adversarial|advisory|none>        # nature de la revue indépendante (voir ci-dessous)
 review_artifact: <nom-du-livrable>     # (si reviewer != null) livrable portant la section ## Review ajoutée
-human_gate: <none|light|granular|explicit>       # gate humain applicable au stage (force du gate)
+human_gate: <none|light|granular|explicit>       # sollicitation humaine émise par le stage (force du gate)
 produces: [<artefact>, ...]            # artefacts produits en sortie (arêtes avant)
 consumes: [{artifact: <nom>, required: <true|false>}, ...]   # artefacts consommés en entrée (arêtes arrière)
 requires_stage: [<slug>, ...]          # stages pré-requis (peut être vide)
@@ -45,7 +45,7 @@ outputs: "<description libre des sorties>"
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
 | `lead_agent`, `support_agents`, `reviewer` | **fonctions** de l'équipe, validées contre la liste de [`homelab/agents/README.md`](../../agents/README.md) (source unique des fonctions) |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
-| `human_gate` | matérialise les gates du workflow : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation) |
+| `human_gate` | sollicitation que le stage émet lui-même vers l'humain, et elle seule : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation). Plafond de phase : un stage peut valoir moins, jamais plus. Une action déjà autorisée en amont vaut `none`, avec l'artefact d'autorisation en `consumes` requis ([ADR-0087](../../../decisions/0087-human-gate-sollicitation-emise.md)) |
 
 ### `mode` — topologie de communication (qui parle à qui pendant le corps)
 
@@ -80,6 +80,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 
 - `execution: CONDITIONAL` ⇒ `condition` non vide et testable.
 - `human_gate` cohérent avec la phase (voir table ci-dessus) ; un stage ne peut pas relever un gate au-dessus de sa phase sans décision structurante validée.
+- `human_gate: none` sur un stage qui exécute une action à impact ⇒ l'artefact d'autorisation est dans `consumes` avec `required: true`.
 - `requires_stage` ne référence que des slugs existants (pas de dépendance orpheline — recoupe le contrôle `absence-orphelin` des gates).
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.

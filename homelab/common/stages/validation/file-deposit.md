@@ -9,7 +9,7 @@ mode: inline
 summary_confirmation: required
 reviewer: null
 review_class: none
-human_gate: explicit
+human_gate: none
 produces: [depot_fichiers_confirme]
 consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: prerequis_deploiement_verifies, required: true}]
 requires_stage: [human-granular-validation, deployment-prereqs-check]
@@ -78,7 +78,7 @@ Exclusion git et règles du répertoire : [`review-directory.md`](../../protocol
 
 ## Sensors
 
-Outputs: dépôt confirmé + fichiers vérifiés. Action à impact → validation humaine explicite requise (invariant).
+Outputs: dépôt confirmé + fichiers vérifiés. Action à impact → validation humaine explicite requise en amont (`validation_humaine_explicite`, invariant) ; aucune sollicitation émise par le stage.
 Imports: `version-livrables` (gate — lancé **avant le déplacement**, Step 1 : fichiers identiques à la version validée), `vault-secret-exists` (gate — existence seule, **jamais** la valeur).
 
 ## Learn
