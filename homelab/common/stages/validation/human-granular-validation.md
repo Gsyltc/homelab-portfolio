@@ -61,7 +61,7 @@ Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terrafo
 4. **Déploiement Kestra** ([`kestra-deployment`](../deploiement/kestra-deployment.md) Step 1) : **intention** de déployer, distincte de l'autorisation et du lancement.
    - Réponses possibles : **oui** ou **non** (déploiement manuel).
    - **Proposition par défaut : non**, confirmée par l'humain : une action à impact ne se déclenche jamais par défaut.
-   - **Le « oui » ne vaut ni confirmation des valeurs, ni autorisation, ni lancement** : le contrôle bloquant ([`kestra-deployment`](../deploiement/kestra-deployment.md) Step 2), la confirmation des valeurs ajustées (Step 3) et l'approbation explicite du lancement (Step 4) se font après le dépôt, sur contrôle conforme.
+   - **Le « oui » ne vaut ni confirmation des valeurs, ni autorisation, ni lancement** : le contrôle bloquant ([`kestra-deployment`](../deploiement/kestra-deployment.md) Step 2) puis l'accord unique (valeurs ajustées et lancement, Step 4) se font après le dépôt, sur contrôle conforme.
    - Le message liste les clés (nom, catégorie, état) et rappelle les autres prérequis humains (secrets Swarm, dossiers NFS).
    - Clés absentes : l'intention peut être « oui » ; le contrôle bloque jusqu'à correction et aucun lancement n'a lieu.
    - Le message demande aussi l'environnement (production ou développement).
@@ -86,7 +86,7 @@ Si l'humain **demande des modifications** (rejet total ou partiel), le Tech Lead
 
 ### Step 5 — Validation → Déploiement
 
-Si l'humain **valide** → poursuivre en Déploiement : [`file-deposit.md`](../deploiement/file-deposit.md), puis, si la décision 3 est un « oui », en [`vault-keys-write.md`](../deploiement/vault-keys-write.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](../deploiement/kestra-deployment.md) : contrôle bloquant des valeurs, puis confirmation des valeurs ajustées et approbation explicite du lancement — deux actes humains distincts.
+Si l'humain **valide** → poursuivre en Déploiement : [`file-deposit.md`](../deploiement/file-deposit.md), puis, si la décision 3 est un « oui », en [`vault-keys-write.md`](../deploiement/vault-keys-write.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](../deploiement/kestra-deployment.md) : contrôle bloquant des valeurs, puis accord unique (valeurs ajustées et lancement).
 
 ## Sensors
 

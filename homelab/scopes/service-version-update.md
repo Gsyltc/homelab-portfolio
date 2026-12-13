@@ -28,7 +28,7 @@ en **trois temps** :
    `env_variables/data/<service>` via la skill `homelab-vault-access` (exception d'écriture
    étroite, voir ci-dessous).
 
-3. **Déploiement Kestra** — après contrôle des valeurs et accord de lancement distinct, lancement du flux `configure_service` à partir du fichier Terraform du
+3. **Déploiement Kestra** — après contrôle des valeurs, vérification de l'accès Kestra et accord unique de lancement, lancement du flux `configure_service` à partir du fichier Terraform du
    service (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour
    Proxmox).
 
@@ -40,7 +40,7 @@ flowchart TD
     VA -->|gate leger unique - une seule acceptation| GATE{Humain accepte ?}
     GATE -->|non| NO[Aucune ecriture - aucun deploiement]
     GATE -->|oui| VW[version-update-application - DEPLOIEMENT - ecriture Vault VERSION]
-    VW --> KD[kestra-deployment - controle des valeurs puis accord de lancement distinct - configure_service sur Terraform existant]
+    VW --> KD[kestra-deployment - controle des valeurs, acces Kestra puis accord unique de lancement - configure_service sur Terraform existant]
     KD --> DONE[Service deploye en nouvelle version]
 ```
 

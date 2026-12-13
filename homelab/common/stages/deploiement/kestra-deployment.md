@@ -16,14 +16,14 @@ requires_stage: [human-granular-validation, version-update-approval, file-deposi
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
 inputs: "Fichiers déposés et vérifiés (parcours standard) ou autorisation du gate léger unique + Terraform existant (service-version-update)"
-outputs: "Déploiement Kestra autorisé puis lancé, sous deux actes humains distincts"
+outputs: "Déploiement Kestra lancé après un accord humain unique, postérieur au contrôle des valeurs"
 ---
 
 # Déploiement Kestra (autorisation puis lancement)
 
 ## Objectif
 
-Contrôler les valeurs Vault, faire autoriser le déploiement, puis faire approuver le lancement : deux actes humains distincts, jamais un consentement unique.
+Contrôler les valeurs Vault, vérifier l'accès Kestra, puis recueillir un accord humain unique (valeurs ajustées et lancement), jamais antérieur au contrôle. Décision : [ADR-0095](../../../../decisions/0095-blocage-deploiement-valeurs-provisoires-accord-unique.md).
 
 ## Steps
 
@@ -36,7 +36,7 @@ Contrôler les valeurs Vault, faire autoriser le déploiement, puis faire approu
 Le pré-requis amont de ce stage dépend du scope et les deux voies sont **mutuellement exclusives** :
 
 - **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite, puis, si l'écriture des clés Vault est autorisée, [`vault-keys-write`](vault-keys-write.md), qui produit `cles_vault_ecrites`. Sans `depot_fichiers_confirme` sur cette voie, ne rien lancer.
-- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui écrit `VERSION` (artefact `version_ecrite_vault`) après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun dépôt de fichiers, donc aucun `depot_fichiers_confirme` : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 5 : aucun consentement antérieur au contrôle ne peut le déclencher.
+- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui écrit `VERSION` (artefact `version_ecrite_vault`) après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun dépôt de fichiers, donc aucun `depot_fichiers_confirme` : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 6 : aucun consentement antérieur au contrôle ne peut le déclencher.
 
 Dans tous les cas d'arrêt, les fichiers déposés restent en place.
 
@@ -64,33 +64,36 @@ Le contrôle lit les valeurs pour les comparer sur place et n'émet que le **nom
 - aucune valeur, aucune longueur, aucun hash, aucun extrait, aucune empreinte ;
 - correction par l'humain dans Vault, puis retour à ce Step.
 
-**Conforme** : relever la `metadata.version` KV v2 des deux chemins. Cette empreinte sert uniquement au rejeu du Step 4 ; elle ne vaut jamais contrôle.
+**Conforme** : relever la `metadata.version` KV v2 des deux chemins. Cette empreinte sert uniquement au rejeu du Step 5 ; elle ne vaut jamais contrôle.
 
-### Step 3 — Autoriser le déploiement (confirmation des valeurs ajustées)
+### Step 3 — Vérifier l'accès Kestra (avant toute sollicitation)
 
-Uniquement après un Step 2 conforme. Le Tech Lead demande à l'humain de **confirmer que les valeurs sont ajustées**, en montrant les clés par **nom, catégorie et état** (jamais une valeur) et l'environnement visé.
+Uniquement après un Step 2 conforme. Le **Spécialiste Déploiement Kestra** (seul agent ayant l'accès Kestra) vérifie l'accès au flux `configure_service`, en lecture seule.
 
-- **« Oui »** : déploiement **autorisé**, pas lancé.
+- Injoignable : ne rien lancer, ne pas solliciter l'humain pour un accord, le signaler (dépôt manuel possible).
+
+### Step 4 — Accord unique (valeurs ajustées et lancement)
+
+Uniquement après un Step 2 conforme et un Step 3 réussi. Le Tech Lead demande **un seul accord** qui couvre la confirmation que les valeurs sont ajustées et l'approbation du lancement. Le message nomme ces deux engagements, montre les clés par **nom, catégorie et état** (jamais une valeur) et l'environnement visé.
+
+- **« Oui »** : accord donné, lancement pas encore effectué.
 - **« Non » ou absence de réponse** : ne rien lancer ; les fichiers restent en place.
-- La parole d'un agent n'autorise jamais ; le « oui » du Step 1 ne compte pas.
+- La parole d'un agent n'autorise jamais ; le « oui » du Step 1 (intention) ne compte pas.
 
-### Step 4 — Approuver le lancement (contrôle rejoué)
+### Step 5 — Rejouer le contrôle
 
-L'approbation de lancement est un acte humain **distinct**, recueilli **après un contrôle conforme**. Aucun contrôle antérieur n'est réutilisé.
+Aucun contrôle antérieur n'est réutilisé.
 
-1. **Rejouer** le Step 2. Tout écart → `blocked`, retour au Step 2.
-2. Relire la `metadata.version` des deux chemins : une version différente de celle relevée au dernier contrôle conforme **annule l'accord** ; retour au Step 2, puis au Step 3.
-3. Contrôle conforme et versions inchangées : demander l'**approbation explicite du lancement**. « Non » ou absence → aucun lancement.
-4. Vérifier l'accès au flux `configure_service` par le **Spécialiste Déploiement Kestra** (seul agent ayant l'accès Kestra). Injoignable : ne rien lancer et le signaler à l'humain (dépôt manuel possible).
-5. Juste avant l'appel, relire les versions : une différence annule l'approbation ; retour au Step 2.
+1. **Rejouer** le Step 2. Tout écart → `blocked`, accord annulé, retour au Step 2.
+2. Relire la `metadata.version` des deux chemins : une version différente de celle relevée au dernier contrôle conforme **annule l'accord** ; retour au Step 2, puis nouvel accord (Step 4).
 
-### Step 5 — Lancer le flux
+### Step 6 — Lancer le flux
 
-Le lancement n'a lieu qu'avec le Step 2 conforme, la confirmation du Step 3, le rejeu du Step 4 conforme et son approbation explicite. Lancer alors `configure_service`.
+Juste avant l'appel, relire les versions : une différence annule l'accord ; retour au Step 2. Le lancement n'a lieu qu'avec le Step 2 conforme, l'accès du Step 3, l'accord du Step 4 et le rejeu du Step 5 conforme. Lancer alors `configure_service`.
 
 ## Sensors
 
-Outputs: `vault-placeholder-absent` (Steps 2 et 4 — bloquant : nom de clé et motif seuls, jamais une valeur). Gate humain **explicite** (autorisation puis lancement, action à impact).
+Outputs: `vault-placeholder-absent` (Steps 2 et 5 — bloquant : nom de clé et motif seuls, jamais une valeur). Gate humain **explicite** (accord unique de lancement, action à impact).
 Imports: none.
 
 ## Learn

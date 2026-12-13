@@ -110,5 +110,5 @@ Catégories, marqueur `to_change` et écriture : [ADR-0057](../../../decisions/0
 - `etat` : requis, `a_renseigner` ou `renseigne`.
   - `a_renseigner` : valeur inconnue, absente, provisoire (`to_change`) ou non validée.
   - `renseigne` : valeur réelle disponible.
-  - L'état déclaré ne prouve pas la valeur : le contrôle des valeurs réelles vit dans le blocage de déploiement ([ADR-0058](../../../decisions/0058-blocage-deploiement-valeurs-provisoires.md)).
+  - L'état déclaré ne prouve pas la valeur : le contrôle des valeurs réelles vit dans le blocage de déploiement ([ADR-0095](../../../decisions/0095-blocage-deploiement-valeurs-provisoires-accord-unique.md)).
 - Aucun champ de valeur : ni `valeur`, ni contenu de clé dans `parametres.json`. La valeur vit dans Vault, jamais dans l'artefact.

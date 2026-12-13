@@ -47,7 +47,7 @@ C'est le **seul** cas d'écriture autorisé de la skill (voir son `SKILL.md` § 
 
 ### Step 3 — Fin du stage
 
-Consigner `version_ecrite_vault` (statut seul). Le lancement relève de [`kestra-deployment`](kestra-deployment.md), qui réutilise le **fichier Terraform existant** du service et reste soumis à ses propres contrôles et à son propre accord (Steps 2 à 5).
+Consigner `version_ecrite_vault` (statut seul). Le lancement relève de [`kestra-deployment`](kestra-deployment.md), qui réutilise le **fichier Terraform existant** du service et reste soumis à ses propres contrôles et à son propre accord (Steps 2 à 6).
 
 ## Sensors
 
