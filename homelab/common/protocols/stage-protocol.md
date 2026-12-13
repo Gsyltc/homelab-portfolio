@@ -32,7 +32,7 @@ flowchart LR
   - `pipeline` : supports chaînés dans l'ordre déclaré, chacun voyant tout le travail amont ;
   - `mob` : supports en parallèle contre le brouillon du lead ;
   - `pipeline` / `mob` exigent `support_agents` non vide.
-  - ⚠️ Ne pas confondre avec les **stages de Production** : Docker et Terraform s'y exécutent **en parallèle** (deux sous-issues `--stage 1`, voir [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage)), ce n'est pas un `pipeline` séquentiel.
+  - ⚠️ Ne pas confondre avec les **stages de Production** : Docker et Terraform s'y exécutent **en parallèle** (deux sous-issues `--stage 1`, voir [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage)), ce n'est pas un `pipeline` séquentiel. Seuls les parallèles déclarés sont autorisés : `RULE-PH-001`.
 - **Statut de la sous-issue déléguée** : `in_progress` au démarrage (primitive « Statut » : [`plateforme.md`](plateforme.md)). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
 - Si `mode: inline`, le Tech Lead exécute directement (supports = voix adoptées).
 - Le spécialiste appelé **rend toujours compte** au Tech Lead en fin de tâche, par une **mention valide** de retour :
