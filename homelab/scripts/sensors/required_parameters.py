@@ -23,8 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sensorlib.common import UNAVAILABLE, Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
-from sensorlib.environnement import ENV_NAME, homelab_domain, nfs_server, traefik_networks  # noqa: E402
+from sensorlib.environnement import ENV_NAME, traefik_networks  # noqa: E402
 from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
+from sensorlib.parametres import (
+    STORAGE_KEYS, VAULT_ENTRY_KEYS, VAULT_KEYS, check_fqdn, check_storage, check_vault)  # noqa: E402
 
 ID = "required-parameters"
 
@@ -32,16 +34,10 @@ ID = "required-parameters"
 KEYS = {"stack_name", "cible", "auth_type", "fqdn", "oidc", "storage", "traefik_network",
         "valkey_enabled", "database_service", "terraform", "vault", "mode_execution"}
 OIDC_KEYS = {"idp", "client_name", "redirect_uri", "scopes"}
-STORAGE_KEYS = {"server", "paths"}
 TERRAFORM_KEYS = {"kuma_level", "main_group", "oauth_additionnal_mapping", "icons", "publisher"}
 KUMA_LEVELS = {"FATAL", "ERROR", "WARN", "INFO"}
 AUTHENTIK_AUTH = {"forwardauth", "oidc"}  # types qui passent par Authentik : main_group requis
 ICON_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
-VAULT_KEYS = {"secrets", "variables"}
-VAULT_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{0,127}$")
-VAULT_ENTRY_KEYS = {"nom", "besoin", "categorie", "etat"}
-VAULT_CATEGORIES = {"generable", "variable", "humain"}  # défaut implicite : humain
-ETATS = {"a_renseigner", "renseigne"}
 RESERVED_RE = re.compile(r"to_change", re.I)
 CIBLES = {"swarm", "proxmox"}
 AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
@@ -51,7 +47,6 @@ MODES = {"gated", "autonome"}
 KNOWN_KEYS = KEYS | OIDC_KEYS | STORAGE_KEYS | TERRAFORM_KEYS | VAULT_KEYS | VAULT_ENTRY_KEYS
 
 STACK_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-HOST_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 SECRET_KEY_RE = re.compile(r"(?:password|passwd|secret|token|api[_-]?key|private[_-]?key)", re.I)
 CRED_IN_VALUE_RE = re.compile(r"://[^/\s:@]+:[^/\s@]+@|\b[A-Za-z0-9+/=_-]{32,}\b")  # URL avec identifiants, ou chaîne type clé/jeton
 PLACEHOLDER_RE = re.compile(r"<[^>]*>|\$\{(?!ENVIRONMENT\})[^}]*\}|\bTODO\b|\bxxx+\b|\bTBD\b", re.I)
@@ -118,16 +113,7 @@ def check(params: dict) -> tuple[list[str], list[str]]:
         gaps.append(f"auth_type : valeurs {sorted(AUTH_TYPES)}")
 
     fqdn = params.get("fqdn")
-    if not _nonempty_str(fqdn):
-        gaps.append("fqdn : requis (déduit : <stack_name>.<domaine du homelab>)")
-    elif not HOST_RE.match(fqdn):
-        gaps.append("fqdn : nom de domaine complet invalide")
-    else:
-        domain = homelab_domain()
-        if domain is None:
-            missing_src.append(f"domaine du homelab illisible ({ENV_NAME})")
-        elif not fqdn.endswith("." + domain):
-            gaps.append(f"fqdn : hors du domaine du homelab ({domain})")
+    check_fqdn(fqdn, gaps, missing_src)
 
     oidc = params.get("oidc")
     if auth == "oidc":
@@ -167,68 +153,12 @@ def check(params: dict) -> tuple[list[str], list[str]]:
     if mode not in MODES:
         gaps.append(f"mode_execution : requis, valeurs {sorted(MODES)} (défaut gated)")
 
-    vault = params.get("vault")
-    if not isinstance(vault, dict):
-        gaps.append("vault : requis (objet { secrets: [...], variables: [...] }, listes d'objets {nom, besoin}, éventuellement vides)")
-    else:
-        _unknown(vault, VAULT_KEYS, "vault.", gaps)
-        for k in sorted(VAULT_KEYS):
-            names = vault.get(k)
-            if not isinstance(names, list):
-                gaps.append(f"vault.{k} : liste requise (vide si aucun)")
-                continue
-            seen: set[str] = set()
-            for i, e in enumerate(names):
-                where = f"vault.{k}[{i}]"
-                if not isinstance(e, dict):
-                    gaps.append(f"{where} : objet {{nom, besoin}} attendu")
-                    continue
-                _unknown(e, VAULT_ENTRY_KEYS, f"{where}.", gaps)
-                nom = e.get("nom")
-                if not (isinstance(nom, str) and VAULT_NAME_RE.match(nom)):
-                    gaps.append(f"{where}.nom : nom de clé attendu (lettre ou _ en tête, puis lettres, chiffres, _ . -), jamais une valeur")
-                elif nom in seen:
-                    gaps.append(f"{where}.nom : doublon dans vault.{k}")
-                else:
-                    seen.add(nom)
-                if not _nonempty_str(e.get("besoin")):
-                    gaps.append(f"{where}.besoin : requis (pourquoi ce secret / cette variable existe)")
-                cat = e.get("categorie", "humain")
-                if cat not in VAULT_CATEGORIES:
-                    gaps.append(f"{where}.categorie : valeurs {sorted(VAULT_CATEGORIES)} (défaut humain)")
-                elif cat == "generable" and k != "secrets":
-                    gaps.append(f"{where}.categorie : « generable » réservé à vault.secrets")
-                elif cat == "variable" and k != "variables":
-                    gaps.append(f"{where}.categorie : « variable » réservé à vault.variables")
-                etat = e.get("etat")
-                if etat not in ETATS:
-                    gaps.append(f"{where}.etat : requis, valeurs {sorted(ETATS)}")
-                for forbidden in ("valeur", "value", "contenu"):
-                    if forbidden in e:
-                        gaps.append(f"{where}.{forbidden} : champ interdit (parametres.json ne porte que nom, catégorie et état)")
+    check_vault(params.get("vault"), gaps)
     return gaps, missing_src
 
 
 def _check_swarm(params: dict, stack, gaps: list[str], missing_src: list[str]) -> None:
-    storage = params.get("storage")
-    if not isinstance(storage, dict):
-        gaps.append("storage : requis sur Docker Swarm (NFS du Homelab)")
-    else:
-        _unknown(storage, STORAGE_KEYS, "storage.", gaps)
-        server = nfs_server()
-        if server is None:
-            missing_src.append(f"serveur NFS illisible ({ENV_NAME})")
-        elif storage.get("server") != server:
-            gaps.append(f"storage.server : doit valoir « {server} » (NFS du Homelab)")
-        paths = storage.get("paths")
-        if not (isinstance(paths, list) and paths):
-            gaps.append("storage.paths : liste non vide requise")
-        else:
-            name = re.escape(stack) if _nonempty_str(stack) else r"[^/]+"
-            path_re = re.compile(rf"^/mnt/datas/(?:\$\{{ENVIRONMENT\}}|[a-z]+)/(?:services|databases)/{name}$")
-            for i, p in enumerate(paths):
-                if not (isinstance(p, str) and path_re.match(p)):
-                    gaps.append(f"storage.paths[{i}] : attendu /mnt/datas/${{ENVIRONMENT}}/<services|databases>/<stack_name>")
+    check_storage(params.get("storage"), stack, gaps, missing_src)
 
     net = params.get("traefik_network")
     nets = traefik_networks()

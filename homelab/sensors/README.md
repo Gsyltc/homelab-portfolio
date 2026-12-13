@@ -36,9 +36,11 @@ Le code retour est **0** même en écart (advisory). `--strict` renvoie 1 en cas
 - `plaintext-secret` et `terraform-no-sni` (bloc `severity_overrides`) : **bloquants sur `security-patch` / `new-stack`**, advisory ailleurs.
 - **Bloquants sur `new-stack` / `infra-terraform`** :
   - `version-livrables` : versions des livrables au gate `phase3-phase4` et avant le dépôt ; `versions.json` est généré par `homelab/scripts/versions.py` ;
-  - `required-parameters` : contrôle de `parametres.json` au gate `phase2-phase3` ;
-  - `initial-proposal` : contrôle de `preselection.json` avant la proposition initiale, gate `phase0-phase1` ;
-  - `version-impact-acceptance` (bloquant sur tous les scopes) : acceptation formelle dédiée de l'humain après un halt d'impact de version, gate `version-update-validation`.
+  - `required-parameters` : contrôle de `parametres.json` au gate `phase2-sortie` ;
+  - `preselection-complete` : contrôle de `preselection.json` du Cadrage, avant `required-parameters`, gate `phase2-sortie` ;
+  - `version-impact-acceptance` (bloquant sur tous les scopes) : acceptation formelle dédiée de l'humain après un halt d'impact de version, gate `phase1-sortie-version-update`.
+
+Sensors de faits branchés à la sortie de l'Initialisation (`phase0-sortie`) : `workspace-resolved` (bloquant), `stack-detection`, `domain-detection`. `version-impact-checks` est branché à `phase1-sortie-version-update`.
 
 **Résolution** :
 
@@ -60,10 +62,17 @@ Kiro CLI (agent, `hooks.postToolUse`) — chemin **ancré** sur le checkout (`$C
 
 Le hook est **branché par défaut** sur les **agents producteurs de livrables** homelab (champ `hooks.postToolUse`, matcher `fs_write`) comme **filet déterministe** : **Spécialiste Docker** (compose) et **Spécialiste Terraform** (`.tf`/`.tfvars`). Il déclenche les sensors `fire_on: write` à chaque écriture, sans dépendre de la discipline manuelle. Il **ne remplace pas** le lancement explicite des sensors au temps 4 du [`stage-protocol`](../common/protocols/stage-protocol.md) ni le compte rendu `## Sensors` — il reste **advisory** (code 0, jamais bloquant).
 
+## Contrôle des fiches de stage
+
+Le contrôle de cohérence des fiches (`consumes` produits en amont, `requires_stage`, Initialisation sans gate ni question ni remontée, garde-fou avant l'action, renvois) est assuré par le linter générique `scripts/stage_lint.py`, commun à tous les workflows. Règles, options et hook : [`CONTRIBUTING.md`](../../CONTRIBUTING.md#fiches-de-stage).
+
+- Phase d'observation de ce workflow : [`../common/stage-lint.json`](../common/stage-lint.json) (`initialisation`).
+- Mode bloquant : la clé `strict` de ce fichier est à `true` (hook et CI).
+
 ## Garde-fou : advisory par défaut, bloquant conditionnel (sécurité)
 
 - La grande majorité des gates et sensors **ne bloquent jamais** : ils laissent une trace d'audit factuelle sans arrêter le flux.
-- **Exception sécurité confirmée ** : `plaintext-secret` et `terraform-no-sni` sont **bloquants sur les scopes `security-patch` / `new-stack`** (`severity_overrides`) — une détection **arrête l'avancée du workflow** jusqu'à correction ou levée humaine explicite tracée. Partout ailleurs, ils restent advisory. Même logique pour `required-parameters` et `initial-proposal`, bloquants sur `new-stack` / `infra-terraform`.
+- **Exception sécurité confirmée ** : `plaintext-secret` et `terraform-no-sni` sont **bloquants sur les scopes `security-patch` / `new-stack`** (`severity_overrides`) — une détection **arrête l'avancée du workflow** jusqu'à correction ou levée humaine explicite tracée. Partout ailleurs, ils restent advisory. Même logique pour `required-parameters` et `preselection-complete`, bloquants sur `new-stack` / `infra-terraform`.
 - Même bloquant, un sensor **ne remplace jamais** la **validation humaine granulaire** (unique gate décisionnel de fond), ni le **contrôle QA systématique** (§2.2), ni le contrôle qualité central du Tech Lead (§2.6) : bloquer, c'est forcer la correction ou une levée humaine tracée, pas décider à la place de l'humain.
 - Un signal **au vert ne vaut pas validation** ; un signal **en échec n'autorise aucun raccourci**.
 - Toute évolution de la sévérité d'un sensor (bascule bloquant/advisory, périmètre de scopes) est une décision structurante explicite (ADR + contrôle sécurité Analyste QA, SG-1).
@@ -128,6 +137,7 @@ description: <une ligne>     # description humaine (obligatoire)
 category: <label libre>      # (optionnel) — compose-shape | security | traefik
 fire_on: gate                # (optionnel) write | gate — défaut : write
 matches: <glob>              # (optionnel) filtre de chemin ; au gate, glob absent ⇒ tout livrable
+input: environment           # (optionnel) check d'une variable d'environnement : aucun fichier cible, `matches` ignoré
 origine: ALI-<n>             # (SG-1) provenance traçable — obligatoire côté gouvernance
 ```
 

@@ -1,4 +1,4 @@
-"""Groupes Authentik du workflow : décrits dans le stage `laya-preselection` (section « Référentiel »).
+"""Groupes Authentik du workflow : décrits dans le stage `preselection` (section « Référentiel »).
 
 Lus depuis le bloc `regle.valeurs` du contrat de la décision D8 (aligné sur le stage par un test), sans dépendance à une skill.
 """

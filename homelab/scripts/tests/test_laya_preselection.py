@@ -1,7 +1,7 @@
 """Tests de `laya_preselection.py` : `python3 -m unittest discover -s homelab/scripts/tests`.
 
 La skill `laya` est remplacée par de faux scripts (même ligne de commande) : aucun réseau, aucun vrai service.
-Le fichier produit est contrôlé par le sensor `initial-proposal`.
+Le fichier produit est contrôlé par le sensor `preselection-complete`.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "sensors"))
 
 import laya_preselection as lp  # noqa: E402
-from initial_proposal import check  # noqa: E402
+from preselection_complete import check as sensor_check  # noqa: E402
 
 STUB_ENSURE = '''import json, sys
 from pathlib import Path
@@ -75,6 +75,16 @@ NOMINAL = {"auth-preselection": OIDC, "database-preselection": POSTGRES, "kuma-l
 SWARM = {"docker": {"image": "syncin/server"}, "proxmox": None, "variantes_testees": ["sync-in"]}
 NETWORK = {"recommande": "traefik_frontend", "deduit": True, "justification": "application commune", "source": "environnement-homelab"}
 LINK = "https://example.org/docs"
+# Sections écrites par l'agent (étapes FQDN, stockage et Vault du stage), hors du script : complétées pour le contrôle du sensor.
+AGENT_SECTIONS = {
+    "fqdn": {"recommande": "sync-in.jeedom-gaston.ovh", "deduit": True, "justification": "convention du Homelab", "source": "environnement-homelab"},
+    "storage": {"server": "truenas", "paths": ["/mnt/datas/${ENVIRONMENT}/services/sync-in"]},
+    "vault": {"secrets": [], "variables": []},
+}
+
+
+def check(data: dict, warnings: list[str] | None = None) -> list[str]:
+    return sensor_check({**AGENT_SECTIONS, **data}, warnings, "sync-in")
 
 
 class Base(unittest.TestCase):
@@ -305,6 +315,29 @@ class ApplicabilityTests(Base):
         self.assertNotIn("main-group-preselection", [c.get("contract") for c in self.calls()])
         self.assertEqual(check(data), [])
 
+    BOTH = {"docker": {"image": "syncin/server"},
+            "proxmox": {"script": "https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/x.sh", "source": "https://github.com/x/x"},
+            "variantes_testees": ["x"]}
+
+    def test_deux_cibles_disponibles_sans_choix_renvoi_a_l_humain(self):
+        self.write_preselection({"cibles": self.BOTH, "reseau": NETWORK})
+        before = self.preselection.read_text(encoding="utf-8")
+        code, _, err = self.run_script()
+        self.assertEqual(code, 2)
+        self.assertIn("choisir la cible", err)
+        self.assertEqual(self.preselection.read_text(encoding="utf-8"), before)
+        self.assertEqual(self.calls(), [])  # service jamais démarré
+
+    def test_deux_cibles_disponibles_cible_choisie(self):
+        self.write_preselection({"cibles": self.BOTH, "reseau": NETWORK})
+        code, trace, _ = self.run_script("--cible", "proxmox")
+        self.assertEqual((code, trace["cible"]), (0, "proxmox"))
+        self.assertEqual(self.result()["main_group"], {"sans_objet": "cible non Docker Swarm"})
+        self.write_preselection({"cibles": self.BOTH, "reseau": NETWORK})
+        code, trace, _ = self.run_script("--cible", "docker-swarm")
+        self.assertEqual((code, trace["cible"]), (0, "docker-swarm"))
+        self.assertIn("recommande", self.result()["main_group"])
+
     def test_stack_existante_cible_actuelle(self):
         self.write_preselection({"cibles": {"actuelle": "proxmox"}, "reseau": {"sans_objet": "cible non Docker Swarm"}})
         self.run_script()
@@ -347,6 +380,11 @@ class InputTests(Base):
         self.assertEqual(code, 2)
         self.assertIn("laya_preselection", err)
         self.assertEqual(self.preselection.read_text(encoding="utf-8"), before)  # rien d'écrit
+
+    def test_cible_choisie_indisponible_ou_differente_de_la_stack_existante(self):
+        self.assert_rejected("--cible", "proxmox")  # SWARM : Docker seul
+        self.write_preselection({"cibles": {"actuelle": "proxmox"}, "reseau": NETWORK})
+        self.assert_rejected("--cible", "docker-swarm")
 
     def test_cibles_absentes(self):
         self.write_preselection({"reseau": NETWORK})
@@ -449,7 +487,7 @@ class ContractTests(unittest.TestCase):
         self.assertNotIn("ldap_disponible", mapping)
 
     def test_sections_connues_du_sensor(self):
-        from initial_proposal import SECTIONS
+        from preselection_complete import SECTIONS
         self.assertTrue(set(lp.SECTIONS) <= SECTIONS)
 
 

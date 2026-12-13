@@ -81,6 +81,35 @@ Toute évolution d'un workflow doit :
 - ne **jamais créer de passerelle** entre les deux workflows ;
 - pour une fiche de stage, porter un **front-matter conforme** à [`core/common/protocols/stage-definition.md`](core/common/protocols/stage-definition.md).
 
+### Fiches de stage
+
+Le linter `scripts/stage_lint.py` contrôle les fiches `<workflow>/common/stages/<phase>/*.md` de **tous** les workflows (un contrôle isolé par workflow, sans agent). Il est exécuté par le hook `pre-commit` (`git config core.hooksPath .githooks`) quand un commit touche une fiche, un `stage-definition.md`, un `stage-lint.json` ou le linter, et par la CI GitHub Actions (`validate-stages`).
+
+```bash
+python3 scripts/stage_lint.py [--workflow <w> ...] [--phase <phase>] [--format text|json] [--strict]
+python3 -m unittest discover -s scripts/tests
+```
+
+- **Phases** : l'ordre est lu dans la ligne `phase: <a|b|c>` de `<workflow>/common/protocols/stage-definition.md`.
+- **Phase d'observation** (facultatif) : `<workflow>/common/stage-lint.json` (`{"observer_phase": "<phase>"}`) active les règles `observer-*`. Sans ce fichier, elles ne s'appliquent pas.
+- **Modes** : advisory par défaut (code 0, écarts listés). Bloquant (code 1 en cas d'écart ou de `⛔`) : option `--strict`, hook `STAGE_LINT_STRICT=1`, ou clé `"strict": true` de `stage-lint.json` (limitée à son workflow, lue par le hook et la CI sans option). Le workflow `homelab` est en mode bloquant (`"strict": true`).
+
+| Règle | Écart signalé |
+| --- | --- |
+| `frontmatter` | fiche illisible, champ obligatoire absent, slug ou phase différents du chemin |
+| `consumes-producteur` | `consumes` sans producteur, ou obligatoire produit plus tard (phase suivante, ou stage qui dépend du consommateur) |
+| `consumes-requires` | `consumes` dont aucun producteur n'est dans `requires_stage` |
+| `consumes-incomplet` | stage de `requires_stage` qui produit des artefacts dont aucun n'est dans `consumes` : ajouter un artefact ou retirer le stage |
+| `consumes-en-trop` | `consumes` en double, ou artefact que seul le stage produit : supprimer |
+| `artefact-orphelin` | artefact produit qu'aucun stage du workflow ne consomme : l'ajouter au `consumes` d'un stage dépendant ou le retirer de `produces` |
+| `observer-gate` | phase d'observation : `human_gate` autre que `none` |
+| `observer-question` | phase d'observation : interrogation de l'humain (`halt-and-ask`, « demander à l'humain », …) |
+| `observer-learn` | phase d'observation : `## Learn` avec remontée (hors phrase niée) |
+| `garde-fou-ordre` | titre `###` « garde-fou » ou « pré-requis » placé après un titre d'action (lancer, déployer, écrire, …) |
+| `renvoi-invalide` | `requires_stage` inconnu, sensor sans manifeste, lien Markdown ou ancre introuvable |
+
+Les listes de mots des règles textuelles (`QUESTION_RE`, `GUARD_RE`, `ACTION_RE`) sont en tête du script ; les modifier relève de SG-1 et SG-6.
+
 ### Décisions structurantes
 
 Toute décision d'architecture significative est tracée dans [`decisions/`](decisions/) sous forme d'un enregistrement court et numéroté (`NNNN-titre-court.md`), en cohérence avec les enregistrements existants (`0001`…`0012`). Ne modifiez pas rétroactivement un enregistrement accepté : ajoutez-en un nouveau qui le supersède si besoin.

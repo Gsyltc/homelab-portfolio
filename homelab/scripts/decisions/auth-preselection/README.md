@@ -1,6 +1,6 @@
 # D5 : pré-sélection de l'authentification
 
-Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`laya-preselection`](../../../common/stages/initialisation/laya-preselection.md). Sortie : `auth_type_preselectionne_laya`, traduit en `auth_type_preselectionne` par le stage.
+Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`preselection`](../../../common/stages/cadrage/preselection.md). Sortie : `auth_type_preselectionne_laya`, écrite par le stage dans la section `auth` de `preselection.json`.
 
 ## Contrat v6
 

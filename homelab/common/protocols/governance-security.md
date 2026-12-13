@@ -1,6 +1,6 @@
 # Protocole — gouvernance A2A & sécurité (Homelab)
 
-Protocole transverse du workflow Homelab : gouvernance multi-agents, contrôle sécurité systématique, concurrence par stack (lecture par artefact), invariants non contournables et garde-fous. Il est adapté au moteur A2A Multica (mentions UUID, `trigger_outcomes`, statut d'issue, verrou metadata, piste d'audit sur l'issue).
+Protocole transverse du workflow Homelab : gouvernance multi-agents, contrôle sécurité systématique, concurrence (un seul traitement par artefact), invariants non contournables et garde-fous. Il est adapté au moteur A2A Multica (mentions UUID, `trigger_outcomes`, statut d'issue, verrou, piste d'audit sur l'issue).
 
 Miroir Homelab de [`core/common/protocols/governance-security.md`](../../../core/common/protocols/governance-security.md). **Le Homelab n'a aucune notion de Loi 25, PCI DSS, GDPR/RGPD, LPRPDE** — ces normes ne s'appliquent pas ici ; le périmètre sécurité est la **sécurité de base d'un homelab** (secrets, exposition réseau, permissions, durcissement Docker/Swarm, Traefik).
 
@@ -11,7 +11,7 @@ Les acteurs sont désignés par leur **fonction**. Liste des fonctions et fichie
 | Fonction | Rôle |
 | --- | --- |
 | **Humain (demandeur / valideur)** | Exprime le besoin, arbitre (Docker Swarm vs Proxmox, réseau Traefik, Vault), valide **chaque** décision (granulaire), autorise les actions à impact (dépôt de fichiers, flux Kestra, application n8n / Home Assistant). |
-| **Tech Lead Homelab (coordinateur)** | Lance, supervise, applique le verrou par stack, collecte les paramètres, délègue, **sollicite le contrôle sécurité**, demande les validations, orchestre la livraison et la notification. **Ne produit pas les livrables** ; contrôle qualité central (aiguillage GO / RENVOI). Aucune issue ne va en revue humaine sans son contrôle. |
+| **Tech Lead Homelab (coordinateur)** | Lance, supervise, applique le verrou de concurrence, collecte les paramètres, délègue, **sollicite le contrôle sécurité**, demande les validations, orchestre la livraison et la notification. **Ne produit pas les livrables** ; contrôle qualité central (aiguillage GO / RENVOI). Aucune issue ne va en revue humaine sans son contrôle. |
 | **Spécialiste Docker** | Produit les docker-compose (skill `docker-composer`). Rend compte au Tech Lead ([« Retour A2A »](#retour-a2a-clôture-de-la-boucle)). Après un `RENVOI`, il corrige sur mission du Tech Lead ; il ne contacte jamais un reviewer. |
 | **Analyste QA** | Vérifie et durcit (par le contrôle) le docker-compose (syntaxe YAML, compatibilité Swarm, hardening, cohérence Traefik via `traefik-manager-read`) ; **contrôle sans corriger** — tout défaut est rapporté **au Tech Lead**, qui synthétise avec la revue sécurité avant de le renvoyer à l'agent créateur (parcours : [`reviewer.md`](reviewer.md)). **Porte le contrôle sécurité technique** (revue adversariale, plancher SG-3) et le contrôle sécurité des manifestes de sensors. |
 | **Architecte de sécurité Homelab** | **Jugement sécurité** de posture (périmètre : sécurité de base d'un homelab). Contrôleur sécurité de la couche `global` de la mémoire de règles (SEC-4). |
@@ -140,17 +140,36 @@ Chaque sensor tourne **une fois par version** (`sha256`), chez son **propriétai
 - Le gate de phase `phase3-phase4` **ne relance pas** les sensors : il lance seulement le sensor [`version-livrables`](../../sensors/sensors/version-livrables.md), qui vérifie que les fichiers ont le `sha256` validé et que chaque verdict requis existe pour ce `sha256`.
 - Aucun contrôle n'est supprimé : SG-1..6 et le plancher SG-3 de la revue sécurité restent inchangés.
 
-## Concurrence — un seul traitement par stack (lecture **par artefact**)
+## Concurrence — un seul traitement par artefact
 
-Le verrou « un seul traitement par stack » se lit **par artefact / livrable** : un même artefact n'a **qu'un seul traitement actif**.
+Source unique de la règle. Un même artefact n'a **qu'un seul traitement actif**. Mécanisme de la plateforme : [`plateforme.md`](plateforme.md).
 
-- **Matérialisation** : clé de metadata d'issue `active_step` par artefact (rôle + périmètre, ex. `specialiste-docker:compose`, `specialiste-terraform:tfvars`).
-  - lue dès la Phase 0 ([`stages/initialisation/concurrency-lock-read.md`](../stages/initialisation/concurrency-lock-read.md)) ;
-  - posée à la délégation ;
-  - **effacée** au retour contrôlé.
-- **Artefacts disjoints** (compose **vs** `.tfvars`) : traitement **en parallèle** sur la même stack, typiquement via **deux sous-issues `--stage 1`**. Cycle de statut et barrière de stage : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
-- **Même artefact** : demandes **sérialisées** ; la seconde attend un point stable (livrable remis et tâche close, ou clôture).
-- Aucun livrable concurrent divergent sur le même artefact.
+### Verrou
+
+- **Verrou de stack** : marqueur d'issue `active_step`, valeur = nom de la stack. Posé à l'ouverture par [`concurrency-lock-read`](../stages/initialisation/concurrency-lock-read.md).
+- **Verrou d'artefact** : marqueur `active_step.<artefact>` (`compose`, `tfvars`), valeur = nom de la stack. Pose par le Tech Lead à la délégation.
+- **Nom de stack** : validé par le sensor `stack-detection` (verdict `✅`), jamais issu d'un texte libre. Stack non identifiée : aucun verrou à l'ouverture, pose à la délégation.
+- **Domaine** : une demande n8n ou Home Assistant explicite ne pose aucun verrou de stack.
+
+### Cycle de vie
+
+1. **Ouverture** : lecture puis pose du verrou de stack, avant tout cadrage.
+2. **Délégation** : le verrou de stack est remplacé par un verrou par artefact délégué.
+3. **Retour contrôlé** : le verrou de l'artefact est effacé.
+4. **Fin du workflow, annulation ou abandon** : tous les verrous de l'issue sont effacés.
+5. **Libération manuelle** : l'humain peut effacer un verrou ; la libération est consignée sur l'issue.
+
+### Cas
+
+| Cas | Comportement |
+| --- | --- |
+| Verrou libre | Pose, puis relecture ; en cas de pose simultanée, l'issue créée en premier garde le verrou |
+| Stack verrouillée par une autre issue | Mise en file consignée (« en attente : traitement `<issue>` en cours »), aucune question, reprise à la libération |
+| Même artefact | Demandes sérialisées ; la seconde attend la libération (livrable remis et tâche close, ou clôture) |
+| Artefacts disjoints (compose et `.tfvars`) | Traitement en parallèle au sein d'une issue, via deux sous-issues `--stage 1` ([`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage)) |
+| Abandon ou annulation | Libération du verrou, consignée |
+
+Aucun livrable concurrent divergent sur le même artefact.
 
 ## Contrôle sécurité systématique
 
@@ -178,7 +197,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 2. **Sélection automatique du type d'authentification** (RULE-GL-011) ; en cas de doute → humain.
 3. **Validation humaine granulaire** — chaque choix validé / rejeté séparément.
 4. **Aucune action à impact** (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) sans validation humaine explicite.
-5. **Aucun secret** (règle unique, ci-dessous) ; **Terraform ne déploie JAMAIS** ; **jamais `${SNI}`** en Terraform livré ; **un seul traitement par stack** (verrou lu **par artefact** : compose et `.tfvars`, livrables disjoints, peuvent être produits en parallèle ; jamais deux agents sur le même artefact).
+5. **Aucun secret** (règle unique, ci-dessous) ; **Terraform ne déploie JAMAIS** ; **jamais `${SNI}`** en Terraform livré ; **un seul traitement par artefact** (jamais deux agents sur le même artefact ; règle : [§ Concurrence](#concurrence--un-seul-traitement-par-artefact)).
 6. **Piste d'audit** sur l'issue ; **décision structurante tracée** ; contrôle sécurité minimal systématique.
 
 ### Aucun secret (source unique)

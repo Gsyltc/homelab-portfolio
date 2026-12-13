@@ -23,7 +23,9 @@ from sensorlib.common import OK, UNAVAILABLE, Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
 
 ID = "version-impact-acceptance"
-KEYS = {"version_cible", "enjeux", "halt", "blocage", "acceptation"}
+KEYS = {"version_cible", "controles", "enjeux", "halt", "blocage", "acceptation"}
+# Motifs du sensor `version-impact-checks` (source : homelab/sensors/sensors/version-impact-checks.md)
+MOTIFS = {"rupture_declaree", "pre_version", "source_introuvable", "source_vide", "source_tronquee"}
 BLOCAGE_KEYS = {"commentaire", "date"}
 ACCEPTATION_KEYS = {"par", "commentaire", "date", "version", "enjeux"}
 
@@ -75,6 +77,11 @@ def check(p: dict) -> list[str]:
     _unknown(p, KEYS, "", gaps)
     if not _str(p.get("version_cible")):
         gaps.append("version_cible : requise")
+    motifs = p.get("controles")
+    if not (isinstance(motifs, list) and all(isinstance(m, str) for m in motifs) and len(set(motifs)) == len(motifs)
+            and set(motifs) <= MOTIFS):
+        gaps.append(f"controles : liste (éventuellement vide) de motifs distincts du sensor version-impact-checks ({', '.join(sorted(MOTIFS))})")
+        motifs = []
     issues = p.get("enjeux")
     if not (isinstance(issues, list) and all(_str(i) for i in issues) and len(set(issues)) == len(issues)):
         gaps.append("enjeux : liste (éventuellement vide) de signaux distincts")
@@ -85,6 +92,8 @@ def check(p: dict) -> list[str]:
         return gaps
     if issues and not halt:
         gaps.append("halt : un enjeu relevé impose le halt")
+    if motifs and not halt:
+        gaps.append(f"halt : un motif relevé par le sensor version-impact-checks impose le halt ({', '.join(motifs)})")
     if halt and not issues:
         gaps.append("enjeux : un halt nomme au moins un enjeu")
     if not halt:

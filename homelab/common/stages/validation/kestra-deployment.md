@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [deploiement_kestra_si_demande]
-consumes: [{artifact: depot_fichiers_confirme, required: true}]
+consumes: [{artifact: depot_fichiers_confirme, required: true}, {artifact: version_ecrite_vault, required: false}]
 requires_stage: [file-deposit, version-update-application]
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
@@ -26,6 +26,19 @@ outputs: "Déploiement Kestra autorisé puis lancé, sous deux actes humains dis
 Contrôler les valeurs Vault, faire autoriser le déploiement, puis faire approuver le lancement : deux actes humains distincts, jamais un consentement unique.
 
 ## Steps
+
+### Step 0 — Garde-fou absolu
+
+**Aucun lancement du flux `configure_service` sans approbation humaine explicite postérieure à un contrôle conforme.** Action à impact → jamais autonome (invariant). Un « oui » antérieur au contrôle ne peut jamais déclencher un lancement.
+
+### Step 0 bis — Pré-requis selon le scope (exclusifs)
+
+Le pré-requis amont de ce stage dépend du scope et les deux voies sont **mutuellement exclusives** :
+
+- **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite.
+- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), dont le **gate léger unique** produit `depot_fichiers_confirme`, autorise l'écriture Vault `VERSION` et consigne l'intention de déploiement. Aucun nouveau dépôt de fichiers : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 5 : aucun consentement antérieur au contrôle ne peut le déclencher.
+
+Dans tous les cas d'arrêt, les fichiers déposés restent en place.
 
 ### Step 1 — Lire l'intention de déploiement du gate final
 
@@ -75,19 +88,6 @@ L'approbation de lancement est un acte humain **distinct**, recueilli **après u
 
 Le lancement n'a lieu qu'avec le Step 2 conforme, la confirmation du Step 3, le rejeu du Step 4 conforme et son approbation explicite. Lancer alors `configure_service`.
 
-### Step 6 — Garde-fou absolu
-
-**Aucun lancement du flux `configure_service` sans approbation humaine explicite postérieure à un contrôle conforme.** Action à impact → jamais autonome (invariant). Un « oui » antérieur au contrôle ne peut jamais déclencher un lancement.
-
-### Pré-requis selon le scope (exclusifs)
-
-Le pré-requis amont de ce stage dépend du scope et les deux voies sont **mutuellement exclusives** :
-
-- **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite.
-- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), dont le **gate léger unique** produit `depot_fichiers_confirme`, autorise l'écriture Vault `VERSION` et consigne l'intention de déploiement. Aucun nouveau dépôt de fichiers : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 5 : aucun consentement antérieur au contrôle ne peut le déclencher.
-
-Dans tous les cas d'arrêt, les fichiers déposés restent en place.
-
 ## Sensors
 
 Outputs: `vault-placeholder-absent` (Steps 2 et 4 — bloquant : nom de clé et motif seuls, jamais une valeur). Gate humain **explicite** (autorisation puis lancement, action à impact).
@@ -95,4 +95,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (patterns de déploiement Kestra) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](closure.md)).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : patterns de déploiement Kestra.

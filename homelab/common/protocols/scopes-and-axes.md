@@ -32,11 +32,11 @@ Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** a
 **Ambiguïté `n8n` vs `home-assistant` (hors stack).** Si la demande est **ambiguë** (mot « automatisation », nommage pouvant viser un flux n8n comme une automatisation Home Assistant) **et** ne concerne pas une stack Docker/Swarm ou Proxmox :
 
 - le domaine n'est **pas** tranché par mots-clés ;
-- le stage Cadrage [`domain-triage`](../stages/cadrage/domain-triage.md) le détermine par **recherche de correspondance** via les deux MCP (existence seulement, **aucune analyse**), puis aiguille :
+- le stage d'Idéation [`domain-triage`](../stages/ideation/domain-triage.md) le détermine par **recherche d'existence** via les deux MCP (**aucune analyse**), puis aiguille :
   - n8n seul → Expert n8n ;
   - Home Assistant seul → Expert Home Assistant ;
-  - les deux → remontée humaine explicite ;
-  - nulle part → création vers le spécialiste du type demandé, ou remontée humaine si vérification / modification d'un élément inexistant ;
+  - les deux → ligne du gate léger ;
+  - nulle part → création vers le spécialiste du type demandé, ou ligne du gate léger si vérification / modification d'un élément inexistant ;
 - un déclencheur n8n **explicite** conserve la règle absolue n8n ; une demande de stack conserve son routage stack.
 
 ## Axes
@@ -72,10 +72,8 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 | Idéation (1.x)                   | ✅              | ✅           | ➖               | ✅                | ✅                 | ➖                        | ⏭           | ⏭                |
 | `n8n-absolute-rule`              | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | 🔒 déclenche | ✅                |
 | `domain-triage`                  | ❌              | ❌           | ❌               | ❌                | ❌                 | ❌                        | ✅ ambigu    | ✅ ambigu         |
-| `intake-framing`                 | ✅              | ✅           | ➖               | ✅                | ✅                 | ➖                        | ⏭           | ⏭                |
 | `version-impact-analysis`        | ❌              | ❌           | ❌               | ❌                | ❌                 | ✅                        | ❌           | ❌                |
 | `required-parameters-collection` | ✅              | ✅           | ➖               | ✅                | ➖                 | ➖                        | ⏭           | ⏭                |
-| `autonomy-mode`                  | ✅              | ✅           | ➖               | ✅                | ✅                 | ❌                        | ⏭           | ⏭                |
 | `terraform-configuration`        | ➖              | ✅           | ❌               | ➖                | ✅                 | ❌                        | ⏭           | ⏭                |
 | `docker-compose-creation`        | ✅              | ✅           | ➖               | ✅                | ❌                 | ❌                        | ⏭           | ⏭                |
 | `quality-assurance`              | ✅              | ✅ 🔒         | ➖               | ✅ 🔒              | ✅                 | ❌                        | ⏭           | ⏭                |
@@ -89,10 +87,10 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 > **Lecture du parcours `service-version-update`.**
 >
 > - Idéation et Cadrage sont **resserrés** (pas de création d'artefact de stack).
-> - L'essentiel se joue dans [`version-impact-analysis`](../stages/initialisation/version-impact-analysis.md) (analyse de la release, breaking change → `blocked` si enjeu), puis en Validation dans [`version-update-application`](../stages/validation/version-update-application.md).
+> - L'essentiel se joue dans [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) (analyse de la release, breaking change → `blocked` si enjeu), puis en Validation dans [`version-update-application`](../stages/validation/version-update-application.md).
 >   - Ce stage **porte le gate léger unique**.
 >   - Sur une **seule** acceptation humaine, il enchaîne l'écriture Vault de `VERSION` **et** le déploiement `kestra-deployment`.
-> - Les stages de production d'artefacts (`terraform-configuration`, `docker-compose-creation`, `quality-assurance`, `autonomy-mode`) sont **ignorés** : la mise à jour réutilise le fichier Terraform **existant** du service.
+> - Les stages de production d'artefacts (`terraform-configuration`, `docker-compose-creation`, `quality-assurance`) sont **ignorés** : la mise à jour réutilise le fichier Terraform **existant** du service.
 > - Enjeu sécurité sur la montée de version : le scope bascule sur `security-patch` (report de priorité).
 
 **Ce que change chaque scope.** Un scope allégé (`config-change`) réduit le **nombre d'étapes** (Idéation resserrée, cadrage resserré, moins de contrôles intermédiaires) ; les scopes complets appliquent l'intégralité des phases 0 à 4. Dans tous les cas, la validation humaine avant toute action à impact et la répartition des rôles restent inchangées. **Un scope joue sur le nombre d'étapes, jamais sur qui les exécute** : alléger ne transfère jamais la responsabilité d'un spécialiste vers le Tech Lead.

@@ -11,11 +11,11 @@ reviewer: null
 review_class: none
 human_gate: granular
 produces: [livrable_compose]
-consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: mode_execution_applique, required: true}]
-requires_stage: [autonomy-mode]
+consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: mode_execution_choisi, required: true}]
+requires_stage: [required-parameters-collection]
 sensors: [yaml-validity, plaintext-secret]
 scopes: [stack-update, new-stack, config-change, security-patch]
-inputs: "Paramètres requis (collectés en Cadrage §2.4 — domaine / FQDN, auth) + documentation officielle + mode d'exécution appliqué"
+inputs: "Paramètres requis (collectés en Cadrage §2.4 — domaine / FQDN, auth) + documentation officielle + mode d'exécution choisi en Cadrage"
 outputs: "Fichier docker-compose optimisé Swarm, déposé dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
 ---
 
@@ -57,10 +57,10 @@ Produire le fichier (skill `docker-composer`) :
 
 ## Sensors
 
-Outputs: livrable compose lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue). Gate humain granulaire **selon le mode d'exécution** ([`autonomy-mode`](autonomy-mode.md)) : gated → validation à ce stage ; autonome → regroupée au point de synchronisation.
+Outputs: livrable compose lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue). Gate humain granulaire **selon le mode d'exécution** ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 6) : gated → validation à ce stage ; autonome → regroupée au point de synchronisation.
 Imports: `yaml-validity` (write), `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**). L'auteur en est **propriétaire** : ses verdicts, avec le `sha256` du compose, voyagent dans le YAML `retour` et sont repris par la QA ([`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire »).
-Upstream targets: `parametres_requis_complets` (required), `mode_execution_applique` (required). Le compose est produit en parallèle du `.tfvars` : aucune dépendance à `livrable_tfvars`.
+Upstream targets: `parametres_requis_complets` (required), `mode_execution_choisi` (required). Le compose est produit en parallèle du `.tfvars` : aucune dépendance à `livrable_tfvars`.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (conventions compose Swarm, `_FILE`, placement healthcheck, réseau Traefik par défaut) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)); portée par défaut `stack` ; persistance des apprentissages **confirmés** via capture → confirmation humaine → contrôle de conflit.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : conventions compose Swarm, `_FILE`, placement healthcheck, réseau Traefik par défaut.

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Versioned pre-commit hook: block commits that break Agent Skills conformance
-# or agent definition conventions (scripts/validate_agents.py).
+# or agent definition conventions (scripts/validate_agents.py), and report stage card
+# inconsistencies (scripts/stage_lint.py).
 #
 # Enable once per clone:
 #   git config core.hooksPath .githooks
@@ -42,6 +43,32 @@ if [[ ${#agents[@]} -gt 0 ]]; then
   if ! python3 scripts/validate_agents.py "${agents[@]}"; then
     echo >&2
     echo "pre-commit: commit blocked — fix the agent definition(s) above or run 'scripts/validate_agents.py'." >&2
+    exit 1
+  fi
+fi
+
+# Fiches de stage (<workflow>/common/stages/<phase>/*.md), contrat de phases et config du linter.
+# Mode advisory : les écarts sont listés sans bloquer. Mode bloquant : STAGE_LINT_STRICT=1, ou
+# "strict": true dans <workflow>/common/stage-lint.json (activé pour `homelab`).
+mapfile -t stage_files < <(
+  git diff --cached --name-only --diff-filter=ACMR \
+    | grep -E '^([^/]+/common/(stages/[^/]+/[^/]+\.md|stage-lint\.json|protocols/stage-definition\.md)|scripts/stage_lint\.py)$' \
+    | sort -u
+)
+
+if [[ ${#stage_files[@]} -gt 0 ]]; then
+  lint_args=()
+  if printf '%s\n' "${stage_files[@]}" | grep -qx 'scripts/stage_lint\.py'; then
+    :  # le linter lui-même a changé : tous les workflows
+  else
+    while IFS= read -r wf; do lint_args+=(--workflow "$wf"); done \
+      < <(printf '%s\n' "${stage_files[@]}" | cut -d/ -f1 | sort -u)
+  fi
+  [[ "${STAGE_LINT_STRICT:-0}" == "1" ]] && lint_args+=(--strict)
+  echo "pre-commit: checking stage cards consistency (scripts/stage_lint.py)…"
+  if ! python3 scripts/stage_lint.py ${lint_args[@]+"${lint_args[@]}"}; then
+    echo >&2
+    echo "pre-commit: commit blocked — fix the stage card(s) above or run 'python3 scripts/stage_lint.py'." >&2
     exit 1
   fi
 fi

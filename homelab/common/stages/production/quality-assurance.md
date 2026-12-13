@@ -94,10 +94,10 @@ Vérifier via **`traefik-manager-read`** que services, middlewares et entrypoint
 
 ## Sensors
 
-Outputs: rapport(s) QA (compose et / ou Terraform) + cohérence Traefik + verdict Terraform. Gate humain granulaire **selon le mode d'exécution** ([`autonomy-mode`](autonomy-mode.md)) : gated → validation à ce stage ; autonome → regroupée au point de synchronisation.
+Outputs: rapport(s) QA (compose et / ou Terraform) + cohérence Traefik + verdict Terraform. Gate humain granulaire **selon le mode d'exécution** ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 6) : gated → validation à ce stage ; autonome → regroupée au point de synchronisation.
 Imports: `swarm-deploy-section` (gate) et `traefik-coherence` (gate), **lancés par la QA** (propriétaire). `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**) et `terraform-no-sni` (write — **bloquant sur `security-patch` / `new-stack`**) sont **repris** du retour de l'auteur (`origine: repris`) si le `sha256` du livrable est identique, relancés sinon. Règle : [`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire ».
 Review artifact: `rapport-qa.md` porte la section `## Review` (revue adversariale de l'Analyste QA, plancher SG-3).
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (motifs de non-conformité récurrents compose ou Terraform, patterns de hardening, corrections QA répétées) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)); toute règle touchant la sécurité repasse au contrôle sécurité (Architecte de sécurité Homelab, SEC-2/SEC-4).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : motifs de non-conformité récurrents compose ou Terraform, patterns de hardening, corrections QA répétées. Toute règle touchant la sécurité repasse au contrôle sécurité (Architecte de sécurité Homelab, SEC-2 / SEC-4).

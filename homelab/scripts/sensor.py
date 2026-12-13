@@ -133,7 +133,9 @@ def run_sensor(sid: str, root: Path, paths: list[str] | None, manifests: dict[st
         return [Result(sid, "-", UNAVAILABLE,
                        f"indisponible : script absent ou invalide ({script_path(sid).name})")]
     results: list[Result] = []
-    if paths is None:
+    if m.meta.get("input") == "environment":  # contrôle d'une variable d'environnement : aucun fichier cible
+        targets, explicit = [], False
+    elif paths is None:
         targets, explicit = [t for t in list_files(root, m.matches) if in_scope(t, scope_dir)], False
         if scope_dir is not None and not targets:
             return [Result(sid, scope_dir, UNAVAILABLE, f"indisponible : aucun fichier concerné dans {scope_dir}")]
@@ -252,7 +254,7 @@ def artefact_status(name: str, root: Path, attested: set[str], scope_dir: str | 
         "livrable_compose_present": lambda: found(compose_glob),
         "livrable_tfvars_present": lambda: found("{**/*.tfvars,**/*.tf}"),
         "parametres_requis_complets": lambda: found("**/.a-valider/*/*/parametres.json"),
-        "cibles_disponibles": lambda: found("**/.a-valider/*/*/preselection.json"),
+        "preselections": lambda: found("**/.a-valider/*/*/preselection.json"),
     }
     if name in probes:
         return (OK, "présent") if probes[name]() else (GAP, "absent du projet")

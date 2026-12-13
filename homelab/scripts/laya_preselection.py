@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Stage `laya-preselection` : exécute les contrats Laya de la Phase 0 et écrit les sections de `preselection.json`.
+"""Stage `preselection` (Cadrage) : exécute les contrats Laya et écrit les sections de `preselection.json`.
 
-  laya_preselection.py --preselection P --pages M --task T --stack S --laya-dir D [--delai 180] [--sans-objet décision=raison]
+  laya_preselection.py --preselection P --pages M --task T --stack S --laya-dir D [--cible C] [--delai 180] [--sans-objet décision=raison]
 
 Une seule exécution pour D5 (`auth`), D6 (`database`), D7 (`kuma`), D8 (`main_group`, `groupe_additionnel`) et `valkey` :
 service démarré une fois (délai d'attente `--delai`), pages lues une fois (manifeste `M`), un contrat par décision,
 journal des passages. Le moteur reste dans la skill `laya` : ses scripts sont appelés en ligne de commande depuis
 `--laya-dir` (répertoire `scripts/` de la skill). Les règles vivent dans les contrats (`decisions/<décision>/`).
 
+Cible `C` (`docker-swarm` ou `proxmox`) : la cible choisie par l'humain. Obligatoire quand `cibles` offre Docker et Proxmox
+(le script ne choisit jamais : code 2, à relancer avec la réponse de l'humain) ; sinon la seule cible disponible (ou `actuelle`).
+
 Manifeste `M` (JSON) : `source` (lien de la documentation officielle, repli) et `pages`, liste de
 `{"fichier": texte de la page, "url": lien, "decisions": ["auth", ...]}`. Chemins relatifs au manifeste.
 
 Écrit dans `P` (qui contient déjà `cibles`) les sections `auth`, `database`, `kuma`, `main_group`, `groupe_additionnel`, `valkey`.
-Format : sensor `initial-proposal`. Cas particuliers, jamais de valeur implicite :
+Format : sensor `preselection-complete`. Cas particuliers, jamais de valeur implicite :
 - abstention, renvoi à l'humain, échec du canal ou page absente : `options`, sans `recommande` ;
 - service indisponible après le délai : mode dégradé, `options` pour toutes les décisions applicables ;
 - `auth` : sans objet uniquement pour `--sans-objet auth=infra-terraform` (toute autre raison : code 2) ;
@@ -65,6 +68,7 @@ MAIN_GROUP = Decision("main_group", "main-group-preselection", "main_group", "gr
 VALKEY = Decision("valkey", "valkey-need-preselection", "valkey", "valkey", others=True)
 DECISIONS = (AUTH, DATABASE, KUMA, MAIN_GROUP, VALKEY)
 SECTIONS = ("auth", "database", "kuma", "main_group", "groupe_additionnel", "valkey")
+TARGET_DOCKER, TARGET_PROXMOX = "docker-swarm", "proxmox"
 AUTH_EXEMPT = "infra-terraform"  # seul scope pour lequel l'authentification est sans objet
 GROUP_AUTH = {"forwardauth", "oidc"}  # types d'authentification qui exigent un groupe Authentik
 
@@ -158,14 +162,26 @@ def _possible(section: dict[str, Any]) -> set[str]:
     return {section["recommande"]} if "recommande" in section else set(section.get("options", []))
 
 
-def not_applicable(name: str, existing: dict[str, Any], sections: dict[str, Any], excluded: dict[str, str]) -> str | None:
+def retained_target(cibles: dict[str, Any], choice: str | None) -> str:
+    """Cible de la stack : `docker-swarm` ou `proxmox`. Jamais choisie ici quand l'humain a le choix."""
+    if "actuelle" in cibles:
+        available = [cibles["actuelle"]]
+    else:
+        available = [name for name, key in ((TARGET_DOCKER, "docker"), (TARGET_PROXMOX, "proxmox")) if cibles.get(key) is not None]
+    if choice is not None and choice not in available:
+        raise InputError(f"--cible {choice} : cible indisponible (disponibles : {', '.join(available) or 'aucune'})")
+    if choice is None and len(available) != 1:
+        raise InputError("Docker et Proxmox sont tous deux disponibles : demander à l'humain de choisir la cible, puis relancer avec --cible"
+                         if available else "aucune cible disponible : le signaler à l'humain")
+    return choice or available[0]
+
+
+def not_applicable(name: str, target: str, sections: dict[str, Any], excluded: dict[str, str]) -> str | None:
     """Raison pour laquelle une décision est sans objet ; None si elle s'applique."""
     if name in excluded:
         return excluded[name]
     if name == "main_group":
-        cibles = existing.get("cibles") or {}
-        swarm = cibles["actuelle"] == "docker-swarm" if "actuelle" in cibles else cibles.get("docker") is not None
-        if not swarm:
+        if target != TARGET_DOCKER:
             return "cible non Docker Swarm"
         auth = sections["auth"]
         if "sans_objet" in auth:
@@ -262,23 +278,24 @@ def parse_excluded(items: list[str]) -> dict[str, str]:
 def preselect(args: argparse.Namespace) -> dict[str, Any]:
     existing = load_json(args.preselection, "preselection.json")
     if not isinstance(existing, dict) or not isinstance(existing.get("cibles"), dict):
-        raise InputError("preselection.json : section `cibles` requise (stage deployment-target-preselection)")
+        raise InputError("preselection.json : section `cibles` requise (stage preselection, Step 1)")
     source, pages = read_pages(args.pages)
     excluded = parse_excluded(args.sans_objet)
+    target = retained_target(existing["cibles"], args.cible)
     for script in ("laya_ensure.py", "laya_measure.py", "laya_journal.py"):
         if not (args.laya_dir / script).is_file():
             raise InputError(f"--laya-dir : {script} absent ({args.laya_dir})")
     contracts = {d.name: load_json(d.contract, f"contrat {d.directory}") for d in DECISIONS}
 
     available, state = ensure_service(args.laya_dir, args.delai)
-    trace: dict[str, Any] = {"mode": "nominal" if available else "degrade", "service": state, "decisions": {}}
+    trace: dict[str, Any] = {"mode": "nominal" if available else "degrade", "service": state, "cible": target, "decisions": {}}
     sections: dict[str, Any] = {}
     artefacts: dict[str, dict[str, Any] | None] = {}
 
     with tempfile.TemporaryDirectory(prefix="laya-preselection-") as tmp:
         for decision in DECISIONS:
             name = decision.name
-            reason = not_applicable(name, existing, sections, excluded)
+            reason = not_applicable(name, target, sections, excluded)
             if reason:
                 sections[decision.section] = {"sans_objet": reason}
                 trace["decisions"][name] = {"sans_objet": reason}
@@ -309,7 +326,7 @@ def preselect(args: argparse.Namespace) -> dict[str, Any]:
             artefacts[name] = artefact
             trace["decisions"][name] = item
             if name == "main_group":
-                extra = not_applicable("groupe_additionnel", existing, sections, excluded)
+                extra = not_applicable("groupe_additionnel", target, sections, excluded)
                 sections["groupe_additionnel"] = ({"sans_objet": extra} if extra else
                                                   additional_section(artefact, sections["main_group"], link))
     if "main_group" not in artefacts:  # `main_group` sans objet : sa section et celle du groupe additionnel sont déjà posées
@@ -333,6 +350,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--task", required=True, help="identifiant de la tâche (journal)")
     parser.add_argument("--stack", required=True, help="nom de la stack (journal)")
     parser.add_argument("--laya-dir", type=Path, default=os.environ.get("LAYA_SCRIPTS_DIR"), help="répertoire `scripts/` de la skill `laya` ($LAYA_SCRIPTS_DIR)")
+    parser.add_argument("--cible", choices=(TARGET_DOCKER, TARGET_PROXMOX), help="cible choisie par l'humain (obligatoire si Docker et Proxmox sont disponibles)")
     parser.add_argument("--delai", type=int, default=DEFAULT_DELAY, help="attente du service en secondes avant le mode dégradé")
     parser.add_argument("--sans-objet", action="append", default=[], metavar="DÉCISION=RAISON", help="décision sans objet (répétable)")
     args = parser.parse_args(argv)
