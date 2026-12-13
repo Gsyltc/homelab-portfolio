@@ -97,7 +97,7 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 > **Lecture du parcours `service-version-update`.**
 >
 > - Idéation resserrée et Cadrage ignoré (pas de création d'artefact de stack).
-> - L'essentiel se joue dans [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) (analyse de la release, breaking change → `blocked` si enjeu), puis en Validation dans [`version-update-approval`](../stages/validation/version-update-approval.md) et en Déploiement dans [`version-update-application`](../stages/deploiement/version-update-application.md).
+> - L'essentiel se joue dans [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) (analyse de la release, breaking change → issue bloquée si enjeu), puis en Validation dans [`version-update-approval`](../stages/validation/version-update-approval.md) et en Déploiement dans [`version-update-application`](../stages/deploiement/version-update-application.md).
 >   - `version-update-approval` **porte le gate léger unique**.
 >   - Sur une **seule** acceptation humaine, `version-update-application` écrit `VERSION` dans Vault, puis `kestra-deployment` déploie.
 > - Les stages de production d'artefacts (`terraform-configuration`, `docker-compose-creation`, `quality-assurance`) sont **ignorés** : la mise à jour réutilise le fichier Terraform **existant** du service.

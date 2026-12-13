@@ -17,7 +17,7 @@ requires_stage_any_of: {standard: [required-parameters-collection, human-granula
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
 inputs: "Autorisation humaine de la voie (validation explicite ou gate léger version) + dépôt / écriture Vault / déploiement / appels MCP"
-outputs: "Issue passée à Done (`cloture_effectuee`), récapitulatif des livrables et emplacements ; répertoire de relecture supprimé"
+outputs: "Issue terminée (`cloture_effectuee`), récapitulatif des livrables et emplacements ; répertoire de relecture supprimé"
 ---
 
 # Clôture
@@ -30,7 +30,7 @@ Clore l'issue après l'autorisation humaine de la voie suivie et un contrôle fi
 
 ### Step 1 — Contrôle final (bloquant)
 
-Avant `Done`, trois contrôles. Au moindre écart : pas de `Done`, issue `blocked`, motif factuel.
+Avant de terminer l'issue, trois contrôles. Au moindre écart : issue non terminée, statut bloqué, motif factuel.
 
 #### 1.1 Valeurs
 
@@ -58,7 +58,7 @@ Avec dépôt : `depot_fichiers_confirme` atteste que les fichiers déposés ont 
 
 1. Publier sur l'issue le récapitulatif des livrables, leur emplacement et les actions exécutées.
 2. Supprimer `.a-valider/<id-tâche>/` (`parametres.json` ou `cles-version.json` compris), sans effet sur les livrables déposés. Consigner la suppression sur l'issue ; elle fait partie de la clôture autorisée par l'autorisation de la voie. Sans `.a-valider/<id-tâche>/` (`n8n`, `home-assistant`) : rien à supprimer.
-3. Passer l'issue à **Done**, sans question à l'humain, si le Step 1 est conforme. L'humain peut rouvrir l'issue.
+3. Passer l'issue au statut **terminé**, sans question à l'humain, si le Step 1 est conforme. L'humain peut rouvrir l'issue.
 
 ## Sensors
 

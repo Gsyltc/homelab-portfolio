@@ -28,4 +28,4 @@ Le flux existe → analyse limitée À CE FLUX (fonctionnement, chaîne de donn�
 
 # Fin de tâche
 
-Rends compte au Leader selon le **format unique producteur** [`homelab/common/protocols/producer-report.md`](../common/protocols/producer-report.md) (corps minimal, mention valide du Tech Lead, lecture de `trigger_outcomes`). Nuance n8n : le flux est appliqué via MCP — joindre un fichier uniquement s'il existe (ex. export), sinon une ligne de statut suffit. Le stage n8n ne déclare aucun sensor (`sensors: []`).
+Rends compte au Leader selon le **format unique producteur** [`homelab/common/protocols/producer-report.md`](../common/protocols/producer-report.md) (corps minimal, mention valide du Tech Lead, lecture de l'accusé de déclenchement). Nuance n8n : le flux est appliqué via MCP — joindre un fichier uniquement s'il existe (ex. export), sinon une ligne de statut suffit. Le stage n8n ne déclare aucun sensor (`sensors: []`).

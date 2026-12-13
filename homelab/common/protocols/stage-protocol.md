@@ -1,6 +1,6 @@
 # Protocole — exécution générique d'un stage
 
-Cycle standard qu'un stage suit, quelle que soit sa phase. Il ne se substitue jamais aux instructions propres de la fiche de stage ; il en fixe l'ossature commune, adaptée à un moteur A2A (mentions actives, `trigger_outcomes`, statut d'issue, verrou, piste d'audit sur l'issue ; mécanismes concrets : [`plateforme.md`](plateforme.md)).
+Cycle standard qu'un stage suit, quelle que soit sa phase. Il ne se substitue jamais aux instructions propres de la fiche de stage ; il en fixe l'ossature commune, adaptée à un moteur A2A (mentions actives, accusé de déclenchement, statut d'issue, verrou, piste d'audit sur l'issue ; mécanismes concrets : [`plateforme.md`](plateforme.md)).
 
 Miroir Homelab de [`core/common/protocols/stage-protocol.md`](../../../core/common/protocols/stage-protocol.md).
 
@@ -25,23 +25,23 @@ flowchart LR
 
 ### 2. Délégation A2A (si `mode: subagent | pipeline | mob`)
 
-- Le Tech Lead poste un commentaire sur l'issue avec une **mention valide** `[@Label](mention://agent/<uuid>)` et le **nom d'un fichier YAML `delegation` joint** (message A2A — [`governance-security.md`](governance-security.md) § « Schéma du message A2A ») : **aucune prose de mission dans le fil**. Le YAML `delegation` (champs : même § « Schéma du message A2A ») permet au délégataire de lancer sensors/gates/hook et de charger son contexte **de façon ciblée**, sans re-chercher le harnais ni relire le workflow entier.
-- **UUID et `trigger_outcomes`** : résolution de l'UUID, lecture de `trigger_outcomes` après chaque mention et statuts bloquants : [`governance-security.md`](governance-security.md) § « Règle A2A ». Procédure de résolution : [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md).
+- Le Tech Lead poste un commentaire sur l'issue avec une **mention active valide** et le **nom d'un fichier YAML `delegation` joint** (message A2A — [`governance-security.md`](governance-security.md) § « Schéma du message A2A ») : **aucune prose de mission dans le fil**. Le YAML `delegation` (champs : même § « Schéma du message A2A ») permet au délégataire de lancer sensors/gates/hook et de charger son contexte **de façon ciblée**, sans re-chercher le harnais ni relire le workflow entier.
+- **Identifiant et accusé de déclenchement** : résolution de l'identifiant, lecture de l'accusé de déclenchement après chaque mention et déclenchements refusés : [`governance-security.md`](governance-security.md) § « Règle A2A ». Procédure de résolution : [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md).
 - La **topologie** dépend du `mode` :
   - `subagent` : hub-and-spoke ;
   - `pipeline` : supports chaînés dans l'ordre déclaré, chacun voyant tout le travail amont ;
   - `mob` : supports en parallèle contre le brouillon du lead ;
   - `pipeline` / `mob` exigent `support_agents` non vide.
-  - ⚠️ Ne pas confondre avec les **stages de Production** : Docker et Terraform s'y exécutent **en parallèle** (deux sous-issues `--stage 1`, voir [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage)), ce n'est pas un `pipeline` séquentiel. Seuls les parallèles déclarés sont autorisés : `RULE-PH-001`.
-- **Statut de la sous-issue déléguée** : `in_progress` au démarrage (primitive « Statut » : [`plateforme.md`](plateforme.md)). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
+  - ⚠️ Ne pas confondre avec les **stages de Production** : Docker et Terraform s'y exécutent **en parallèle** (deux sous-issues de l'étape 1, voir [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage)), ce n'est pas un `pipeline` séquentiel. Seuls les parallèles déclarés sont autorisés : `RULE-PH-001`.
+- **Statut de la sous-issue déléguée** : **en cours** au démarrage (primitive « Statut » : [`plateforme.md`](plateforme.md)). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
 - Si `mode: inline`, le Tech Lead exécute directement (supports = voix adoptées).
-- Le spécialiste appelé **rend toujours compte** au Tech Lead en fin de tâche, par une **mention valide** de retour :
+- Le spécialiste appelé **rend toujours compte** au Tech Lead en fin de tâche, par une **mention active valide** de retour :
   - un compte-rendu sans mention valide est réputé non rendu et arrête le flux ;
-  - le lien de retour actif est construit **par l'agent délégataire** (identifiant résolu dans l'annuaire, [`plateforme.md`](plateforme.md)), jamais recopié depuis la mission ;
-  - l'assigneur ne pose jamais de lien actif vers lui-même (anti-wake parasite) : il nomme l'agent de retour **en texte clair** ;
+  - la mention de retour active est construite **par l'agent délégataire** (identifiant résolu dans l'annuaire, [`plateforme.md`](plateforme.md)), jamais recopié depuis la mission ;
+  - l'assigneur ne pose jamais de mention active vers lui-même (anti-wake parasite) : il nomme l'agent de retour **en texte clair** ;
   - voir [`governance-security.md`](governance-security.md) § « Règle A2A ».
 - **Pas d'accusé de réception (tous agents).** À la réception d'un retour sans décision ni action, le Tech Lead ne commente pas la sous-issue ; un spécialiste ou reviewer réveillé sans nouvelle mission ne poste rien ([`governance-security.md`](governance-security.md) § « Règle A2A », « Pas d'accusé de réception »).
-- **Reprise bornée puis escalade** : une seule reprise de mention, puis `blocked` + escalade humaine ([`governance-security.md`](governance-security.md) § « Règle A2A »).
+- **Reprise bornée puis escalade** : une seule reprise de mention, puis statut **bloqué** + escalade humaine ([`governance-security.md`](governance-security.md) § « Règle A2A »).
 - Si `for_each` est déclaré, le cycle 3→6 s'exécute **une fois par instance** de l'artefact nommé.
 
 ### 3. Production
@@ -50,7 +50,7 @@ flowchart LR
 - Chaque décision structurante est tracée dans le registre de décisions (`decisions/`).
 - L'agent trace son avancement sur l'issue (piste d'audit au fil de l'eau) et dépose les livrables **téléchargeables** (primitive « Pièce jointe » : [`plateforme.md`](plateforme.md)).
 - `summary_confirmation: required` : le Tech Lead confirme le résumé du stage avant d'avancer ([`stage-definition.md`](stage-definition.md#summary_confirmation--confirmation-du-résumé)). Aucune sollicitation de l'humain.
-- **Statut de la sous-issue déléguée** : `done` à la remise (livrable produit et compte-rendu rendu). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
+- **Statut de la sous-issue déléguée** : **terminé** à la remise (livrable produit et compte-rendu rendu). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 ### 4. Sensors à l'écriture
 
@@ -113,10 +113,10 @@ Un stage qui délègue via des **sous-issues** les ordonne en **étapes** (joint
 
 Chaque sous-issue suit deux statuts :
 
-1. **`in_progress`** : début du travail, à l'ouverture de la sous-issue (temps 2). Le Tech Lead y remet aussi une tâche rouverte, par délégation A2A du lot de correctifs.
-2. **`done`** : remise faite (livrable produit, ou rapport de revue joint) et compte-rendu rendu (temps 3). Le titulaire clôt lui-même sa tâche.
+1. **En cours** : début du travail, à l'ouverture de la sous-issue (temps 2). Le Tech Lead y remet aussi une tâche rouverte, par délégation A2A du lot de correctifs.
+2. **Terminé** : remise faite (livrable produit, ou rapport de revue joint) et compte-rendu rendu (temps 3). Le titulaire clôt lui-même sa tâche.
 
-> `done` signifie « remise faite », jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/deploiement/closure.md`](../stages/deploiement/closure.md).
+> **Terminé** signifie « remise faite », jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/deploiement/closure.md`](../stages/deploiement/closure.md).
 
 **Barrière de stage.** Une étape ne démarre que lorsque les précédentes sont closes. Le Tech Lead est réveillé une seule fois, à la clôture de la dernière tâche d'une étape. Un retour partiel ne réveille personne et ne reçoit aucun commentaire.
 

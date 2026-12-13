@@ -27,7 +27,7 @@ Qualifier les candidats-règles captés pendant le workflow, proposer à l'humai
 
 ## Steps
 
-Les candidats-règles ne sont **jamais** présentés pendant un gate de validation de livrable. Ils sont captés à l'arbitrage par `gate.py parse` ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »), consignés sur l'issue, puis qualifiés et remontés **une seule fois, ici**, après la décision finale de l'humain sur les livrables et après [`closure`](closure.md). Ce stage ne bloque pas la clôture : l'issue est déjà à `Done`.
+Les candidats-règles ne sont **jamais** présentés pendant un gate de validation de livrable. Ils sont captés à l'arbitrage par `gate.py parse` ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »), consignés sur l'issue, puis qualifiés et remontés **une seule fois, ici**, après la décision finale de l'humain sur les livrables et après [`closure`](closure.md). Ce stage ne bloque pas la clôture : l'issue est déjà terminée.
 
 ### Step 1 — Rapport de scoring Laya
 

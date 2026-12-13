@@ -100,7 +100,7 @@ def check(p: dict) -> list[str]:
         return gaps
     blocage = p.get("blocage")
     if not (isinstance(blocage, dict) and _str(blocage.get("commentaire")) and _date(blocage.get("date")) is not None):
-        gaps.append("blocage : {commentaire, date ISO} requis (issue passée en blocked, humain alerté)")
+        gaps.append("blocage : {commentaire, date ISO} requis (issue bloquée, humain alerté)")
         blocage = blocage if isinstance(blocage, dict) else {}
     else:
         _unknown(blocage, BLOCAGE_KEYS, "blocage.", gaps)

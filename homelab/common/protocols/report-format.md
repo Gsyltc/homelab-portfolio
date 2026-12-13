@@ -9,7 +9,7 @@ Source unique du **compte-rendu de revue** remonté par un reviewer au Tech Lead
 
 ## Geste de fin de mission (obligatoire)
 
-Règles communes (mention, `trigger_outcomes`, reprise unique) : [`governance-security.md`](governance-security.md) § « Règle A2A », « Retour A2A ». Spécifique au reviewer, en toute dernière action (succès, échec ou blocage) :
+Règles communes (mention, accusé de déclenchement, reprise unique) : [`governance-security.md`](governance-security.md) § « Règle A2A », « Retour A2A ». Spécifique au reviewer, en toute dernière action (succès, échec ou blocage) :
 
 1. Écrire le rapport conforme au schéma dans `review-<agent>-<stack>.yaml` (tokens en `kebab-case`, `<agent>` = valeur de l'enum `agent`).
 2. Le joindre à la **tâche de revue** (commentaire d'une ligne : `verdict` + nom du fichier, **sans mention**), puis la clore. La jointure réveille le Tech Lead une seule fois ([`reviewer.md`](reviewer.md) § Fin de revue).

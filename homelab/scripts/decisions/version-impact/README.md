@@ -15,7 +15,7 @@ Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage d'I
 | - | Aucun signal | `humain` / `review`, motif `aucun_signal_lecture_humaine` |
 
 - Sources : la section de la version cible du `CHANGELOG` et les notes de la `Release` de la même version, rien d'autre.
-- **Halt** : `rupture`, `non_stable`, `migration`, `variable_env`, ou `humain` avec le motif `abstention_laya:rupture_declaree`. Issue `blocked`, humain alerté, déblocage par acceptation formelle dédiée de l'humain seulement.
+- **Halt** : `rupture`, `non_stable`, `migration`, `variable_env`, ou `humain` avec le motif `abstention_laya:rupture_declaree`. Issue bloquée, humain alerté, déblocage par acceptation formelle dédiée de l'humain seulement.
 - Laya ne conclut jamais « aucun impact » : sans signal, le Tech Lead lit les notes.
 - Limite mesurée : « Breaking: » sans le mot « change » n'est pas retenu comme preuve ; il reste à la lecture du Tech Lead, qui lit toujours les deux sources.
 

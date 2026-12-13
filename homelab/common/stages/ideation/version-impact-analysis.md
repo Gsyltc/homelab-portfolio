@@ -16,7 +16,7 @@ requires_stage: [stack-detection, scope-detection]
 sensors: [version-impact-checks, version-impact-acceptance]
 scopes: [service-version-update]
 inputs: "Demande brute (service, version cible, lien de la release) + stack existante détectée + scope proposé"
-outputs: "Analyse d'impact de version consignée (type de service, version actuelle Vault, breaking changes / enjeux de config) ; issue blocked si enjeu détecté ou service introuvable"
+outputs: "Analyse d'impact de version consignée (type de service, version actuelle Vault, breaking changes / enjeux de config) ; issue bloquée si enjeu détecté ou service introuvable"
 ---
 
 # Analyse d'impact de version
@@ -32,7 +32,7 @@ enjeu (breaking change, version non stable, migration de configuration) qui doit
 
 - Le **type** du service (**stack Docker Swarm** ou **service Proxmox**) a **déjà** été déterminé par [`stack-detection`](../initialisation/stack-detection.md) : le réutiliser tel quel, sans le redétecter.
 - **Service introuvable** (détection « nouvelle », service non nommé, ou sensor `stack-detection` en `⛔`) : **halt**.
-  - Passer l'issue en **`blocked`** et alerter l'humain par une mention explicite : service introuvable sous les emplacements balayés, confirmer l'emplacement.
+  - Passer l'issue au statut **bloqué** et alerter l'humain par une mention explicite : service introuvable sous les emplacements balayés, confirmer l'emplacement.
   - Ne jamais deviner le type ni poursuivre sans réponse. La réponse de l'humain relance l'analyse au Step 1. Ce halt n'a pas d'acceptation d'enjeu (Step 4).
 - Relever dans la demande le service, la version visée et le lien de la release. Un élément manquant : halt-and-ask ([`stage-protocol`](../../protocols/stage-protocol.md)).
 
@@ -81,7 +81,7 @@ Les preuves sont dans le `CHANGELOG` et dans les notes de la `Release` **de la v
 Produire l'artefact `analyse_impact_version` consignant : scope proposé et intention déduite (mise à jour du service vers la version visée, confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2), type de service, écart de version,
 breaking changes détectés, enjeux de configuration, recommandation.
 
-- **Enjeu détecté** (halt du sensor ou de Laya, ou breaking change, version non stable, migration de configuration relevés à la lecture) → **halt**, un arrêt qui n'est pas un gate : passer l'issue en **`blocked`**, poster l'analyse et la recommandation, alerter l'humain (gate `blocage` et notification : [`output-format`](../../protocols/output-format.md)), et **ne rien engager d'autre**.
+- **Enjeu détecté** (halt du sensor ou de Laya, ou breaking change, version non stable, migration de configuration relevés à la lecture) → **halt**, un arrêt qui n'est pas un gate : passer l'issue au statut **bloqué**, poster l'analyse et la recommandation, alerter l'humain (gate `blocage` et notification : [`output-format`](../../protocols/output-format.md)), et **ne rien engager d'autre**.
 - **Déblocage** : seul l'humain débloque, par une **acceptation formelle dédiée** : un message qui nomme la version et l'enjeu accepté (ex. « J'accepte la version X malgré <enjeu> »). Un commentaire ordinaire, un Keep d'un autre gate ou le silence ne valent pas acceptation. Aucun agent ne rouvre l'issue de lui-même. Conditions, toutes vérifiées sur la ligne de l'issue :
   1. auteur de type **humain** (jamais un agent) ;
   2. message **postérieur** au commentaire de blocage ;
@@ -129,7 +129,7 @@ Aucun autre bloc n'est ajouté au compte-rendu (pas de « Phase 0 / Phase 1 », 
 
 ## Sensors
 
-Outputs: analyse d'impact de version consignée sur l'issue, dans `analyse-impact-version.json` (sensor `version-impact-acceptance`) et dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/version-impact.json` (artefact `version_impact_laya`, sans extrait ni secret). Aucun gate humain à ce stage : un halt (enjeu détecté, service introuvable) passe l'issue en `blocked` jusqu'à la réponse ou l'acceptation de l'humain. Le gate léger unique du parcours est celui de [`version-update-approval`](../validation/version-update-approval.md) ; le lancement exige en plus l'accord distinct de [`kestra-deployment`](../deploiement/kestra-deployment.md).
+Outputs: analyse d'impact de version consignée sur l'issue, dans `analyse-impact-version.json` (sensor `version-impact-acceptance`) et dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/version-impact.json` (artefact `version_impact_laya`, sans extrait ni secret). Aucun gate humain à ce stage : un halt (enjeu détecté, service introuvable) bloque l'issue jusqu'à la réponse ou l'acceptation de l'humain. Le gate léger unique du parcours est celui de [`version-update-approval`](../validation/version-update-approval.md) ; le lancement exige en plus l'accord distinct de [`kestra-deployment`](../deploiement/kestra-deployment.md).
 Imports: `version-impact-checks` (contrôles déterministes, Step 3), `version-impact-acceptance` (acceptation, Step 4).
 Upstream targets: `detection_stack_existante_vs_nouvelle`, `type_service_detecte` (type Docker Swarm / Proxmox constaté en Initialisation par `stack-detection`), `scope_propose`.
 

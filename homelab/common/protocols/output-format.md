@@ -39,7 +39,7 @@ Aucun sensor déclaré n'est omis (SG-2). `⛔ indisponible` n'est jamais lu com
 
 Présente seulement s'il en existe. Une puce par point, avec son renvoi vers la décision correspondante. Sinon, la section est omise (ne pas écrire « aucun »).
 
-- **Blocage des valeurs Vault** : une puce par clé non conforme, forme `⛔ <nom de clé> — <motif>`. Motifs énumérés : `absente`, `vide`, `tiret` (`-`), `to_change`, `indisponible`. **Jamais de valeur**, ni longueur, ni hash, ni extrait. L'issue passe en `blocked` et le déploiement n'est pas lancé.
+- **Blocage des valeurs Vault** : une puce par clé non conforme, forme `⛔ <nom de clé> — <motif>`. Motifs énumérés : `absente`, `vide`, `tiret` (`-`), `to_change`, `indisponible`. **Jamais de valeur**, ni longueur, ni hash, ni extrait. L'issue passe au statut bloqué et le déploiement n'est pas lancé.
 
 ### `## Décisions à prendre`
 
@@ -64,7 +64,7 @@ Règles :
 - **Clés Vault dans une décision** : nom, catégorie et état seulement ; jamais une valeur.
 - **Livrables à relire** : si le gate porte sur des fichiers, ajouter avant les décisions `### Livrables à relire`, une puce par fichier (chemin en code inline, sous `.a-valider/<id-tâche>/<stack>/` avant dépôt).
 - **Mention humaine** : le message se clôt par une mention active de l'humain suivi de l'action attendue (syntaxe : [`plateforme.md`](plateforme.md)). L'identifiant est résolu, jamais deviné. Aucune mention humaine hors d'une action réellement attendue.
-- Gate `light`, `granular` ou `explicit` : indiquer laquelle et ce qui avance après la réponse. `light` : gate de QUOI seulement (§3). Sur blocage : mention humaine et issue `blocked`.
+- Gate `light`, `granular` ou `explicit` : indiquer laquelle et ce qui avance après la réponse. `light` : gate de QUOI seulement (§3). Sur blocage : mention humaine et issue bloquée.
 
 ### Production par script
 
@@ -134,7 +134,7 @@ Règle de pré-sélection : la proposition par défaut est le résultat de la pr
 
 **Source unique** de la notification qui accompagne toute sollicitation de l'humain dans le workflow `homelab`. Elle complète la mention humaine (elle ne la remplace pas) et précise, pour le Homelab, le message générique de l'invariant 7 de [`governance-security.md`](governance-security.md).
 
-- **Quand** : à chaque message du Tech Lead qui attend une réponse de l'humain (gate `light`, `granular` ou `explicit`, arbitrage, blocage `blocked`). **Une notification par message de gate**, pas une par décision, aucune sur un simple compte rendu. **Aucune notification pour un gate non posté** (§2, script).
+- **Quand** : à chaque message du Tech Lead qui attend une réponse de l'humain (gate `light`, `granular` ou `explicit`, arbitrage, blocage). **Une notification par message de gate**, pas une par décision, aucune sur un simple compte rendu. **Aucune notification pour un gate non posté** (§2, script).
 - **Qui** : le Tech Lead uniquement. Il délègue l'envoi à l'**Agent de notifications** par une **consigne autosuffisante** (voir ci-dessous), sans fichier YAML ni retour A2A. Les autres agents n'appellent jamais l'Agent de notifications.
 - **Quand exactement** : après la publication du commentaire de gate, pour que la notification renvoie vers un message déjà lisible.
 - **Message** : une phrase, produite par `gate.py render --part notification` et transmise telle quelle dans la consigne. Forme : `<Prénom>, merci de <action> de la phase de <phase> pour la stack <stack>`.
@@ -149,7 +149,7 @@ Règle de pré-sélection : la proposition par défaut est le résultat de la pr
 | Synthèse QA + sécurité (`central-quality-control`) | production | arbitrer les écarts relevés |
 | Validation finale (`human-granular-validation` : livrables, dépôt, déploiement Kestra) | validation | valider les livrables, le dépôt et le déploiement |
 | Règles proposées (`rules-capitalization`) | clôture | statuer sur les règles proposées |
-| Blocage (`blocked`) | phase courante | débloquer la situation |
+| Blocage | phase courante | débloquer la situation |
 
 Exemple : `Sylvain, merci de valider les informations de la phase de cadrage pour la stack sync-in`.
 

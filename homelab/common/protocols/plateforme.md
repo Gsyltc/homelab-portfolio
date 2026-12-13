@@ -7,10 +7,12 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | Primitive | Définition | Usage dans le workflow |
 | --- | --- | --- |
 | **Agent** | Fonction nommée, dotée d'un identifiant stable | Un agent = un rôle |
-| **Déclenchement** | Un agent est réveillé par une **mention active** vers son identifiant — jamais par un simple texte | Délégation et retour A2A |
+| **Déclenchement** | Un agent est réveillé par une **mention active** vers son identifiant — jamais par un simple texte. La mention de l'humain suit le même principe | Délégation et retour A2A, gate humaine |
+| **Accusé de déclenchement** | Retour de la plateforme après une mention : déclenchement **accepté**, **refusé**, **regroupé** ou **différé**. Seul « accepté » démarre l'agent | Contrôle après chaque mention ([`governance-security.md`](governance-security.md) § Règle A2A) |
 | **Piste d'audit** | Fil de commentaires de l'issue, jamais écrasé ni remplacé par un fichier | Traçabilité de chaque étape |
 | **Gate humaine** | Point où l'humain décide (Keep / Modify / Redo, validation explicite) | Validation granulaire et livraison |
-| **Statut** | État de l'issue : à faire, en cours, en revue, bloqué, terminé | Suivi visuel de l'avancement |
+| **Statut** | État de l'issue, en cinq termes neutres : **à faire**, **en cours**, **en revue** (prêt pour la revue humaine), **bloqué**, **terminé**. Seuls ces termes sont employés dans le workflow | Suivi visuel de l'avancement |
+| **Notification** | Message court à l'humain, hors fil de l'issue | Alerte à chaque gate humaine ([`output-format.md`](output-format.md) § 5) |
 | **Marqueur d'issue** | Paire clé / valeur portée par l'issue, lisible depuis une autre issue | Verrou de concurrence ([`governance-security.md`](governance-security.md) § Concurrence) |
 | **Étiquette** | Marque nommée posée sur l'issue et ses sous-issues. Facultative : sans cette primitive, ne rien poser | Domaine, cible déployée |
 | **Pièce jointe** | Fichier attaché au fil, récupéré par un accès authentifié | Livrables et preuves |
@@ -25,9 +27,10 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
 - **Mention d'agent** : `[@Label](mention://agent/<uuid>)` — lien actif qui déclenche le run. Ne jamais deviner un UUID : le résoudre via `multica agent list --output json` (champ `id`).
 - **Mention d'humain** : `[@Nom](mention://member/<uuid>)`. Ne jamais deviner un UUID : le résoudre via `multica workspace member list --output json`.
 - **Commentaires** : `multica issue comment add` (contenu via fichier, jamais inline pour un corps rédigé par l'agent).
-- **Statut** : `multica issue status <id> <statut>`.
+- **Statut** : `multica issue status <id> <statut>`. Correspondance : à faire = `todo`, en cours = `in_progress`, en revue = `in_review`, bloqué = `blocked`, terminé = `done`.
+- **Accusé de déclenchement** : champ `trigger_outcomes` de la réponse de `multica issue comment add`. Correspondance : accepté = déclenchement effectif, refusé = `blocked`, regroupé = `coalesced`, différé = `deferred`.
 - **Pièces jointes** : déposer via `multica attachment upload`, récupérer via `multica attachment download` (ou `multica attachment --help`) ; ne jamais ouvrir directement une URL de ressource Multica.
-- **Jointure d'étape** : sous-issues d'une même issue, option `--stage <N>` de `multica issue create`.
+- **Jointure d'étape** : sous-issues d'une même issue, option `--stage <N>` de `multica issue create` (ex. `--stage 1` pour les tâches de Production).
   - Production = étape 1, revue = étape 2, chaque re-vérification = étape suivante. Créer la tâche d'une étape suivante en `todo` : elle démarre quand les étapes précédentes sont closes.
   - Une tâche assignée et créée en `todo` démarre son titulaire sans mention : joindre le YAML `delegation` dès la création (`multica issue create --attachment`).
   - Tâche close à rouvrir (lot de correctifs) : commentaire avec mention active + YAML `delegation`, puis statut `in_progress`. Le changement de statut seul ne démarre aucun run.
@@ -57,4 +60,4 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
   - `Home Assistant` : en Idéation, quand le scope `home-assistant` est retenu.
   - `Docker Swarm` ou `Proxmox` : une fois la cible validée, au gate léger ou, s'il n'est pas posté, au premier message du Cadrage. Jamais avant.
 - **Auto-mention interdite** : un agent ne se mentionne jamais lui-même avec un lien actif.
-- **Notifications** : optionnelles, via la compétence `ntfy-notifications` du workspace.
+- **Notification** : optionnelle, via la compétence `ntfy-notifications` du workspace.

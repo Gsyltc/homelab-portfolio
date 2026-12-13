@@ -77,7 +77,7 @@ boundaries:
         domaine: [stack, ambigu]
       - artifact: cibles_disponibles
         domaine: [stack]
-    sensors: [workspace-resolved, stack-detection, domain-detection]  # faits d'environnement ; workspace-resolved bloquant (prérequis absent = issue blocked)
+    sensors: [workspace-resolved, stack-detection, domain-detection]  # faits d'environnement ; workspace-resolved bloquant (prérequis absent = issue bloquée)
     # le scope n'est pas connu à cette frontière : l'exigence bloquante de la cible est portée par phase1-sortie (cible_retenue)
 
   - id: phase1-sortie
@@ -206,7 +206,7 @@ boundaries:
         scopes: [service-version-update]
 
   - id: phase5-cloture
-    frontiere: "Phase 5 → Clôture (Déploiement → Done)"
+    frontiere: "Phase 5 → Clôture (Déploiement → issue terminée)"
     artefacts_requis:                      # produits de la voie suivie (standard, version, n8n, home-assistant)
       - depot_fichiers_confirme            # chemins confirmés + fichiers vérifiés (voie standard)
       - cles_vault_ecrites                 # écriture des clés Vault tracée (voie standard)

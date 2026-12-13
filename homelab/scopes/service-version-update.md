@@ -20,7 +20,7 @@ en **trois temps** :
    version actuelle dans Vault (clé `VERSION` ou `VERSION_<NOM_DU_SERVICE>`, lecture seule), analyse de la page Release GitHub,
    détection des breaking changes et des enjeux de configuration (skill `laya`, contrat `version-impact`). Un enjeu détecté (breaking
    change, version non stable, migration de configuration) **bloque** le parcours (seul l'humain débloque, par une acceptation formelle dédiée) : l'issue passe
-   `blocked`, aucune suite n'est engagée sans arbitrage humain.
+   bloquée, aucune suite n'est engagée sans arbitrage humain.
 
 2. **Écriture de la version dans Vault** — mise à jour de la/des seule(s) clé(s) de version (`VERSION` ou `VERSION_<NOM_DU_SERVICE>`) du montage
    `env_variables/data/<service>` via la skill `homelab-vault-access` (exception d'écriture
@@ -32,7 +32,7 @@ en **trois temps** :
 
 ```mermaid
 flowchart TD
-    IA[version-impact-analysis - IDEATION] -->|enjeu : breaking change / version non stable / migration| BL[Issue blocked - arbitrage humain]
+    IA[version-impact-analysis - IDEATION] -->|enjeu : breaking change / version non stable / migration| BL[Issue bloquee - arbitrage humain]
     IA -->|impact securite| SP[Report de priorite - scope security-patch]
     IA -->|analyse OK| VA[version-update-approval - VALIDATION]
     VA -->|gate leger unique - une seule acceptation| GATE{Humain accepte ?}

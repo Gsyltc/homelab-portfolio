@@ -1,12 +1,12 @@
 # Protocole — gouvernance A2A & sécurité (Homelab)
 
-Protocole transverse du workflow Homelab : gouvernance multi-agents, contrôle sécurité systématique, concurrence (un seul traitement par artefact), invariants non contournables et garde-fous. Il est adapté à un moteur A2A (mentions actives, `trigger_outcomes`, statut d'issue, verrou, piste d'audit sur l'issue) ; mécanismes concrets : [`plateforme.md`](plateforme.md).
+Protocole transverse du workflow Homelab : gouvernance multi-agents, contrôle sécurité systématique, concurrence (un seul traitement par artefact), invariants non contournables et garde-fous. Il est adapté à un moteur A2A (mentions actives, accusé de déclenchement, statut d'issue, verrou, piste d'audit sur l'issue) ; mécanismes concrets : [`plateforme.md`](plateforme.md).
 
 Miroir Homelab de [`core/common/protocols/governance-security.md`](../../../core/common/protocols/governance-security.md). **Le Homelab n'a aucune notion de Loi 25, PCI DSS, GDPR/RGPD, LPRPDE** — ces normes ne s'appliquent pas ici ; le périmètre sécurité est la **sécurité de base d'un homelab** (secrets, exposition réseau, permissions, durcissement Docker/Swarm, Traefik).
 
 ## Acteurs et responsabilités
 
-Les acteurs sont désignés par leur **fonction**. Liste des fonctions et fichiers : [`agents/README.md`](../../agents/README.md) ; UUID : résolus au moment de la mention, procédure dans [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md) (aucun UUID figé). Le tableau ci-dessous ne reprend que les **responsabilités de gouvernance**.
+Les acteurs sont désignés par leur **fonction**. Liste des fonctions et fichiers : [`agents/README.md`](../../agents/README.md) ; identifiants : résolus au moment de la mention, procédure dans [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md) (aucun identifiant figé). Le tableau ci-dessous ne reprend que les **responsabilités de gouvernance**.
 
 | Fonction | Rôle |
 | --- | --- |
@@ -18,13 +18,13 @@ Les acteurs sont désignés par leur **fonction**. Liste des fonctions et fichie
 | **Spécialiste Terraform** | Produit les `.tf` / `.tfvars` (skill `configuration-applications`). **N'exécute JAMAIS** `terraform init/apply/destroy` ; **jamais `${SNI}`**. Rend compte au Tech Lead ([« Retour A2A »](#retour-a2a-clôture-de-la-boucle)). Après un `RENVOI`, il corrige sur mission du Tech Lead ; il ne contacte jamais un reviewer. |
 | **Expert n8n** | **Toute** tâche n8n via MCP. **Règle absolue** : dès que « n8n » apparaît, délégation immédiate, pas même l'analyse par le Tech Lead. Applique après feu vert Tech Lead + validation humaine explicite. |
 | **Expert Home Assistant** | **Toute** tâche Home Assistant via MCP officiel. Séquence obligatoire : proposition → vérification Tech Lead → validation humaine explicite → modification réelle. |
-| **Agent de notifications** | Notification ntfy, déclenchée **uniquement par le Tech Lead** ; les spécialistes ne l'appellent jamais directement. Agent partagé (source unique [`core/agents/notification-agent.md`](../../../core/agents/notification-agent.md)). **Une notification courte à chaque gate humain**, consigne et format de [`output-format.md`](output-format.md) § 5 (prénom, phase, stack). |
+| **Agent de notifications** | Notification (primitive « Notification » : [`plateforme.md`](plateforme.md)), déclenchée **uniquement par le Tech Lead** ; les spécialistes ne l'appellent jamais directement. Agent partagé (source unique [`core/agents/notification-agent.md`](../../../core/agents/notification-agent.md)). **Une notification courte à chaque gate humain**, consigne et format de [`output-format.md`](output-format.md) § 5 (prénom, phase, stack). |
 
 ## Règle A2A
 
 Un agent est déclenché par un **commentaire sur l'issue** qui porte deux choses, et rien de plus :
 
-1. un **lien de mention ACTIF** `[@Label](mention://agent/<uuid>)` — **seul vecteur de déclenchement** d'un run ;
+1. une **mention ACTIVE** vers l'agent (primitive « Déclenchement » : [`plateforme.md`](plateforme.md)) — **seul vecteur de déclenchement** ;
 2. le **nom du fichier YAML joint à l'issue** qui porte la mission (délégation) ou le retour de livrable.
 
 **La mission et le livrable voyagent dans le YAML joint (message A2A), jamais en prose dans le fil.**
@@ -33,28 +33,28 @@ Un agent est déclenché par un **commentaire sur l'issue** qui porte deux chose
 - Contenu du YAML : voir § « Schéma du message A2A ». Il est la **source unique** lue par l'agent suivant.
 - Aucune prose de mission, de livrable ni de rapport de sensors dans le fil.
 
-- **Ne jamais deviner l'identifiant d'un agent** : le résoudre dans l'annuaire avant chaque mention (procédure : [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md) § « Résolution des agents »). **Écrire le nom d'un agent en texte brut ne déclenche RIEN** — seul le lien de mention actif enfile un run.
-- La **réduction de prose ne touche qu'au texte AUTOUR du lien, pas au lien de mention lui-même** : le lien reste **actif**, l'UUID est résolu à chaque fois, sans auto-mention. Détail opératoire (résolution d'UUID, `trigger_outcomes`) : [`stage-protocol.md`](stage-protocol.md) (temps 2 et 3).
+- **Ne jamais deviner l'identifiant d'un agent** : le résoudre dans l'annuaire avant chaque mention (procédure : [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md) § « Résolution des agents »). **Écrire le nom d'un agent en texte brut ne déclenche RIEN** — seule la mention active déclenche l'agent.
+- La **réduction de prose ne touche qu'au texte AUTOUR de la mention, pas à la mention elle-même** : elle reste **active**, l'identifiant est résolu à chaque fois, sans auto-mention. Détail opératoire (résolution d'identifiant, accusé de déclenchement) : [`stage-protocol.md`](stage-protocol.md) (temps 2 et 3).
 - Le Tech Lead contrôle chaque livrable (le YAML joint + le fichier produit) avant la validation humaine.
 
-Après tout commentaire censé déclencher un agent, l'auteur **lit `trigger_outcomes`** dans la réponse de la CLI ; sur un statut `blocked` / `coalesced` / `deferred`, il **corrige la mention et retente une seule fois** ; si cette reprise échoue, il **passe l'issue en `blocked`**, **escalade à l'humain** et n'effectue aucune nouvelle reprise automatique.
+Après tout commentaire censé déclencher un agent, l'auteur **lit l'accusé de déclenchement** ; sur un déclenchement refusé, regroupé ou différé, il **corrige la mention et retente une seule fois** ; si cette reprise échoue, il **bloque l'issue** (statut bloqué), **escalade à l'humain** et n'effectue aucune nouvelle reprise automatique.
 
 ### Deux formes de commentaire — jamais confondues
 
 | Cas | Mention | Texte du commentaire |
 | --- | --- | --- |
-| **Délégation / retour SANS gate humaine** (handoff A2A pur ; hors tâche d'étape à jointure, § « Retour A2A ») | `[@Agent](mention://agent/<uuid>)` **actif** | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. `[@Analyste QA](mention://agent/<uuid>) — compose à contrôler → delegation-qa-<stack>.yaml` |
-| **Gate humaine REQUISE** | mention de **l'humain** `[@Nom](mention://member/<user_id>)` | **Présentation Markdown DÉTAILLÉE** du contenu à décider **reprise en clair**, au format de [`output-format.md`](output-format.md) (une fiche par décision, proposition par défaut), close par l'action à effectuer. Elle **DOIT inclure les verdicts de sensors du stage** (section `## Sensors`, un sensor par puce — ou la ligne « Sensors de gate » du **Rapport de vérification**, [`../../sensors/gates.md`](../../sensors/gates.md)) — information de décision **obligatoire**, ni réduite ni masquée. Le YAML joint est la source/audit, **jamais un substitut** à la présentation. |
+| **Délégation / retour SANS gate humaine** (handoff A2A pur ; hors tâche d'étape à jointure, § « Retour A2A ») | Mention **active** de l'agent | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. mention de l'Analyste QA + `compose à contrôler → delegation-qa-<stack>.yaml` |
+| **Gate humaine REQUISE** | mention de **l'humain** | **Présentation Markdown DÉTAILLÉE** du contenu à décider **reprise en clair**, au format de [`output-format.md`](output-format.md) (une fiche par décision, proposition par défaut), close par l'action à effectuer. Elle **DOIT inclure les verdicts de sensors du stage** (section `## Sensors`, un sensor par puce — ou la ligne « Sensors de gate » du **Rapport de vérification**, [`../../sensors/gates.md`](../../sensors/gates.md)) — information de décision **obligatoire**, ni réduite ni masquée. Le YAML joint est la source/audit, **jamais un substitut** à la présentation. |
 
 ### Retour A2A (clôture de la boucle)
 
 - En fin de tâche, l'agent délégataire joint le **YAML de retour** à sa sous-issue. Deux formes de clôture, selon la tâche :
   - **Tâche d'étape à jointure** (production Docker / Terraform, revue QA / sécurité) : il **clôt sa tâche** ([`stage-protocol.md`](stage-protocol.md) § Cycle de statut) et **ne mentionne personne**. La jointure réveille le Tech Lead une seule fois ([`plateforme.md`](plateforme.md)).
-  - **Autre tâche** (n8n, Home Assistant, Kestra, hors étape) : il passe sa sous-issue en `in_review` et **pose lui-même** le lien de mention actif de retour `[@<Nom assigneur>](mention://agent/<uuid>)` + le nom du YAML joint : ce lien enqueue le run de reprise.
+  - **Autre tâche** (n8n, Home Assistant, Kestra, hors étape) : il passe sa sous-issue **en revue** et **pose lui-même** la mention active de retour vers son assigneur + le nom du YAML joint : cette mention déclenche la reprise.
 - **Blocage** : tâche d'étape qui ne peut pas être remise (échec, information manquante) : mention du Tech Lead + une ligne de statut + YAML joint, tâche non close. Sans cela la jointure ne se ferme jamais.
 - Cible du retour : le **Tech Lead**. Les reviewers lui remettent leur rapport (il synthétise puis renvoie, [`reviewer.md`](reviewer.md)).
 - Commentaire de retour (cas avec mention) publié **en réponse dans le thread** de la mission : mention valide + **une** ligne de statut + nom du YAML joint. Aucune liste de points ni bloc technique. Toujours adressé au Tech Lead, jamais à l'agent de notifications.
-- Une mention en texte clair, ou une simple réponse, n'enqueue aucun run : la chaîne A2A est alors rompue (compte-rendu réputé non rendu, le flux s'arrête).
+- Une mention en texte clair, ou une simple réponse, ne déclenche aucun agent : la chaîne A2A est alors rompue (compte-rendu réputé non rendu, le flux s'arrête).
 - Ni secret ni `${SNI}` dans le YAML (voir § « Aucun secret »).
 
 ### Pas d'accusé de réception (tous agents)
@@ -66,22 +66,22 @@ Règle posée pour le Tech Lead, étendue aux spécialistes et reviewers (Docker
 - Décisions ou actions : délégation ou renvoi (mention + YAML), changement de statut qui engage la suite, demande à l'humain, synthèse.
 - Retour partiel d'une jointure d'étape (une tâche close, l'autre ouverte) : aucune action, aucun commentaire. Le Tech Lead agit au réveil unique.
 - Pas des raisons de commenter : « Reçu », « Pris en compte », reformulation du retour, annonce d'attente, confirmation d'un état déjà visible (statut, pièce jointe).
-- Le silence vaut réception : le statut de la sous-issue et `trigger_outcomes` suffisent.
+- Le silence vaut réception : le statut de la sous-issue et l'accusé de déclenchement suffisent.
 - Trace exigée par la piste d'audit (vérification d'un livrable, lien entre deux retours) : un seul commentaire sur l'issue parente, jamais en réponse sur la sous-issue.
-- Mentionner un agent pour le remercier ou confirmer la réception est interdit (run inutile).
+- Mentionner un agent pour le remercier ou confirmer la réception est interdit (déclenchement inutile).
 
 **Côté spécialiste / reviewer** : un agent réveillé par un message sans nouvelle mission (accusé du Tech Lead, rappel, mission déjà traitée) ne poste rien.
 
 - Ni « mission déjà traitée », ni nouveau compte rendu, ni mention de retour.
-- Republication du compte rendu uniquement si le Tech Lead le redemande, ou si `trigger_outcomes` du retour n'a pas enfilé de run (reprise unique, cf. [`stage-protocol.md`](stage-protocol.md)).
+- Republication du compte rendu uniquement si le Tech Lead le redemande, ou si l'accusé de déclenchement du retour n'indique aucun déclenchement (reprise unique, cf. [`stage-protocol.md`](stage-protocol.md)).
 - Jamais de relivraison d'un livrable déjà produit pour une raison de mention ([`producer-report.md`](producer-report.md)).
 
 ### Anti-wake parasite (tous agents)
 
-- Aucun agent ne se mentionne lui-même avec un lien actif `mention://agent/<uuid>` dans une consigne de délégation : ce lien, posté dans son propre commentaire, enfile un run parasite.
-- L'assigneur désigne l'agent de retour par sa fonction, en **texte clair** (« rends compte au Tech Lead »), sans lien actif vers lui-même.
-- Le lien de mention actif de retour est construit **toujours par l'agent délégataire** en fin de tâche : identifiant résolu dans l'annuaire, jamais copié depuis la consigne ni codé en dur.
-- Ce lien, posé par l'agent qui termine, enfile le run de reprise de l'assigneur.
+- Aucun agent ne se mentionne lui-même avec une mention active dans une consigne de délégation : cette mention, postée dans son propre commentaire, déclenche un agent parasite.
+- L'assigneur désigne l'agent de retour par sa fonction, en **texte clair** (« rends compte au Tech Lead »), sans mention active vers lui-même.
+- La mention active de retour est construite **toujours par l'agent délégataire** en fin de tâche : identifiant résolu dans l'annuaire, jamais copié depuis la consigne ni codé en dur.
+- Cette mention, posée par l'agent qui termine, déclenche la reprise de l'assigneur.
 
 ### Schéma du message A2A (source unique)
 
@@ -166,7 +166,7 @@ Source unique de la règle. Un même artefact n'a **qu'un seul traitement actif*
 | Verrou libre | Pose, puis relecture ; en cas de pose simultanée, l'issue créée en premier garde le verrou |
 | Stack verrouillée par une autre issue | Mise en file consignée (« en attente : traitement `<issue>` en cours »), aucune question, reprise à la libération |
 | Même artefact | Demandes sérialisées ; la seconde attend la libération (livrable remis et tâche close, ou clôture) |
-| Artefacts disjoints (compose et `.tfvars`) | Traitement en parallèle au sein d'une issue, via deux sous-issues `--stage 1` ([`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage)) |
+| Artefacts disjoints (compose et `.tfvars`) | Traitement en parallèle au sein d'une issue, via deux sous-issues de l'étape 1 ([`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage)) |
 | Abandon ou annulation | Libération du verrou, consignée |
 
 Aucun livrable concurrent divergent sur le même artefact.
@@ -185,7 +185,7 @@ Ce contrôle est **hors du périmètre automatisable** (SG-3) : aucun gate / sen
 Dès qu'une surface de sécurité est touchée (cas de `new-stack`), le flux est :
 
 1. **Production** : Terraform ∥ Docker, deux livrables disjoints, deux sous-issues d'étape 1. Cohérence `.tfvars` ↔ compose réconciliée par l'Analyste QA. Statuts : [`stage-protocol.md` § Cycle de statut](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
-2. **Revue unique** QA + sécurité sur le lot complet, une seule fois, rapports remis au Tech Lead uniquement, réveil unique, synthèse unique, un seul lot de correctifs par livrable : parcours dans [`reviewer.md`](reviewer.md) § Parcours de revue unique. **QA et Architecte de sécurité ne sollicitent jamais l'humain** : sur un rapport bloquant, le Tech Lead passe l'issue `blocked` et communique seul avec l'humain.
+2. **Revue unique** QA + sécurité sur le lot complet, une seule fois, rapports remis au Tech Lead uniquement, réveil unique, synthèse unique, un seul lot de correctifs par livrable : parcours dans [`reviewer.md`](reviewer.md) § Parcours de revue unique. **QA et Architecte de sécurité ne sollicitent jamais l'humain** : sur un rapport bloquant, le Tech Lead bloque l'issue (statut bloqué) et communique seul avec l'humain.
 3. **Contrôle qualité central** (Tech Lead) sur le **travail finalisé** : démarre après la dernière revue et la synthèse sans point ouvert ; advisory, GO / RENVOI macro, sans rejouer QA ni sécurité.
 4. **Validation humaine granulaire** : unique gate contraignant (invariant).
 
