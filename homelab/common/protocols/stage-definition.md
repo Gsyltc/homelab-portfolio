@@ -27,8 +27,9 @@ review_class: <adversarial|advisory|none>        # nature de la revue indépenda
 review_artifact: <nom-du-livrable>     # (si reviewer != null) livrable portant la section ## Review ajoutée
 human_gate: <none|light|granular|explicit>       # sollicitation humaine émise par le stage (force du gate)
 produces: [<artefact>, ...]            # artefacts produits en sortie (arêtes avant)
-consumes: [{artifact: <nom>, required: <true|false>}, ...]   # artefacts consommés en entrée (arêtes arrière)
-requires_stage: [<slug>, ...]          # stages pré-requis (peut être vide)
+consumes: [{artifact: <nom>, required: <true|false>, required_on: [<voie>, ...]}, ...]   # artefacts consommés en entrée (arêtes arrière) ; `required_on` optionnel
+requires_stage: [<slug>, ...]          # stages pré-requis communs à toutes les voies (peut être vide)
+requires_stage_any_of: {<voie>: [<slug>, ...], ...}   # (optionnel) voies exclusives : une seule est suivie
 sensors: [<id-de-sensor>, ...]         # sensors importés par id nu (voir homelab/sensors/) ; champ obligatoire, `[]` si vide
 scopes: [<scope>, ...]                 # scopes où le stage est actif (voir scopes-and-axes.md)
 inputs: "<description libre des entrées>"
@@ -42,6 +43,7 @@ outputs: "<description libre des sorties>"
 | `slug`, `phase`, `execution`, `condition` | identité et condition d'exécution du stage |
 | `mode`, `for_each`, `summary_confirmation` | topologie de communication, itération éventuelle, confirmation de résumé |
 | `produces`, `consumes`, `requires_stage` | flux d'artefacts et dépendances (le graphe émerge de ces déclarations) |
+| `requires_stage_any_of`, `required_on` | voies exclusives selon le scope ([ADR-0098](../../../decisions/0098-voies-exclusives-requires-stage-any-of.md)) : une voie nomme les stages requis si elle est suivie ; `required_on` rend un artefact obligatoire sur les voies listées seulement |
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
 | `lead_agent`, `support_agents`, `reviewer` | **fonctions** de l'équipe, validées contre la liste de [`homelab/agents/README.md`](../../agents/README.md) (source unique des fonctions) |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
@@ -86,6 +88,11 @@ Un stage appartient à la phase dont il remplit le rôle.
 - Phase `deploiement` ⇒ chaque stage consomme au moins une autorisation (`required: true`) ; `human_gate: none` par défaut, `explicit` seulement si l'accord dépend d'un état produit dans la phase (contrôle `deploiement-autorisation` de `stage_lint.py`).
 - `human_gate: none` sur un stage qui exécute une action à impact ⇒ l'artefact d'autorisation est dans `consumes` avec `required: true`.
 - `requires_stage` ne référence que des slugs existants (pas de dépendance orpheline — recoupe le contrôle `absence-orphelin` des gates).
+- Voies exclusives (`requires_stage_any_of`, contrôle `voie-invalide`) :
+  - au moins deux voies, aucune vide ni identique à une autre ;
+  - un slug figure dans `requires_stage` ou dans une voie, pas dans les deux ;
+  - un artefact obligatoire a son producteur dans `requires_stage` ou dans chaque voie ; un artefact facultatif, dans au moins une voie ;
+  - `required_on` nomme des voies déclarées, exige `required: false` et un producteur dans chaque voie listée.
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.
 - `reviewer: Analyste QA` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (livrable compose / Terraform, hardening, exposition, Traefik).

@@ -11,8 +11,9 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [deploiement_kestra_si_demande]
-consumes: [{artifact: intention_deploiement, required: true}, {artifact: depot_fichiers_confirme, required: false}, {artifact: cles_vault_ecrites, required: false}, {artifact: version_ecrite_vault, required: false}]
-requires_stage: [human-granular-validation, version-update-approval, file-deposit, vault-keys-write, version-update-application]
+consumes: [{artifact: intention_deploiement, required: true}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: version_ecrite_vault, required: false}]
+requires_stage: [human-granular-validation]
+requires_stage_any_of: {standard: [file-deposit, vault-keys-write], version: [version-update-approval, version-update-application]}
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
 inputs: "Fichiers déposés et vérifiés (parcours standard) ou autorisation du gate léger unique + Terraform existant (service-version-update)"
@@ -33,7 +34,7 @@ Contrôler les valeurs Vault, vérifier l'accès Kestra, puis recueillir un acco
 
 ### Step 0 bis — Pré-requis selon le scope (exclusifs)
 
-Le pré-requis amont de ce stage dépend du scope et les deux voies sont **mutuellement exclusives** :
+Le pré-requis amont de ce stage dépend du scope. Les deux voies, `standard` et `version`, sont **mutuellement exclusives** et déclarées dans `requires_stage_any_of` ([ADR-0098](../../../../decisions/0098-voies-exclusives-requires-stage-any-of.md)) :
 
 - **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite, puis, si l'écriture des clés Vault est autorisée, [`vault-keys-write`](vault-keys-write.md), qui produit `cles_vault_ecrites`. Sans `depot_fichiers_confirme` sur cette voie, ne rien lancer.
 - **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui écrit `VERSION` (artefact `version_ecrite_vault`) après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun dépôt de fichiers, donc aucun `depot_fichiers_confirme` : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 6 : aucun consentement antérieur au contrôle ne peut le déclencher.

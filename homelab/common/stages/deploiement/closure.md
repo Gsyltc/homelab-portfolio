@@ -11,8 +11,9 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: []
-consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: depot_fichiers_confirme, required: false}, {artifact: cles_vault_ecrites, required: false}, {artifact: deploiement_kestra_si_demande, required: false}, {artifact: flux_n8n_propose_ou_applique, required: false}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false}]
-requires_stage: [human-granular-validation, file-deposit, vault-keys-write, kestra-deployment, n8n-branch, home-assistant-branch]
+consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: depot_fichiers_confirme, required: false}, {artifact: cles_vault_ecrites, required: false}, {artifact: deploiement_kestra_si_demande, required: false}, {artifact: version_ecrite_vault, required: false}, {artifact: flux_n8n_propose_ou_applique, required: false}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false}]
+requires_stage: [human-granular-validation]
+requires_stage_any_of: {standard: [file-deposit, vault-keys-write, kestra-deployment], version: [version-update-application, kestra-deployment], n8n: [n8n-branch], home-assistant: [home-assistant-branch]}
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
 inputs: "Validation humaine explicite + dépôt / déploiement / appels MCP"
