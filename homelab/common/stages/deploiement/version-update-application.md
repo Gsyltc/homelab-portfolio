@@ -4,7 +4,7 @@ phase: deploiement
 execution: CONDITIONAL
 condition: "Scope service-version-update, après l'acceptation légère unique de version-update-approval"
 lead_agent: Tech Lead Homelab
-support_agents: [Spécialiste Déploiement Kestra]
+support_agents: []
 mode: inline
 summary_confirmation: required
 reviewer: null
@@ -13,7 +13,7 @@ human_gate: none
 produces: [version_ecrite_vault]
 consumes: [{artifact: autorisation_ecriture_version, required: true}]
 requires_stage: [version-update-approval]
-sensors: [vault-secret-exists]
+sensors: []
 scopes: [service-version-update]
 inputs: "Autorisation d'écrire la clé de version dans Vault (acceptation légère unique) + fichier Terraform existant du service"
 outputs: "Clé de version écrite dans Vault (env_variables/data/<service>), noms des clés consignés dans cles-version.json ; le lancement Kestra relève de kestra-deployment"
@@ -52,7 +52,7 @@ Consigner `version_ecrite_vault` (statut seul) et écrire `${WORK_DIRECTORY}/.a-
 ## Sensors
 
 Outputs: `VERSION` écrite (statut consigné, valeur jamais révélée).
-Imports: `vault-secret-exists` (confirme l'existence du chemin `env_variables/data/<service>` avant écriture — voir [`homelab/sensors/README.md`](../../../sensors/README.md)).
+Imports: none.
 Upstream targets: `autorisation_ecriture_version` (acceptation légère unique).
 
 ## Learn

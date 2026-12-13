@@ -83,7 +83,8 @@ La revue sécurité ([`security-delegation.md`](security-delegation.md)) est **d
 ## Sensors
 
 Outputs: synthèse, branchement par gravité et aiguillage GO / RENVOI consignés. Gate humain `granular` **conditionnel** (Step 0 bis, impact significatif seulement) ; la validation du travail final se fait en [`human-granular-validation`](../validation/human-granular-validation.md). Frontière **Production → Validation** : gate `artefacts-presents` + `liaison-tracabilite` + `absence-orphelin` (voir [`homelab/sensors/gates.md`](../../../sensors/gates.md)).
-Aucun sensor déclaré : `traefik-coherence` est lancé par la QA (propriétaire) et le Tech Lead lit son verdict. Règle : [`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire ».
+Imports: none.
+`traefik-coherence` est lancé par la QA (propriétaire) et le Tech Lead lit son verdict. Règle : [`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire ».
 Review artifact: `controle-qualite-central.md` porte la section `## Review` (advisory — revue portée par le **Tech Lead** lui-même ; le contrôle qualité central ne remplace jamais le contrôle sécurité ni la validation humaine, plancher SG-3).
 
 ## Learn

@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [livrable_compose]
-consumes: [{artifact: parametres_requis_complets, required: true}]
+consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: scope_confirme, required: true}]
 requires_stage: [required-parameters-collection]
 sensors: [yaml-validity, plaintext-secret]
 scopes: [stack-update, new-stack, config-change, security-patch]
@@ -41,7 +41,7 @@ Le Tech Lead délègue au **Spécialiste Docker** par mention valide (mission + 
 Produire le fichier (skill `docker-composer`) :
 
 1. Conserver les commentaires `#` des gabarits.
-2. Vérifier la syntaxe YAML.
+2. À chaque écriture, lancer `yaml-validity` et `plaintext-secret` (`--scope` = `scope_confirme`) ; les verdicts vont dans `sensors_resultats` du message `retour`.
 3. Déposer les fichiers dans le **répertoire de relecture** (voir ci-dessous).
 4. Appliquer le **geste de fin de mission** [`producer-report.md`](../../protocols/producer-report.md) : joindre `docker-compose.yml` **et** le message A2A `retour` (`retour-docker-<stack>.yaml`).
 5. Livrable produit et compte-rendu rendu : la sous-issue Docker est close (`done`) ; la revue unique suit ([`reviewer.md`](../../protocols/reviewer.md)). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
@@ -59,7 +59,7 @@ Produire le fichier (skill `docker-composer`) :
 
 Outputs: livrable compose lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue). Aucun gate humain propre : le travail final est validé en [`human-granular-validation`](../validation/human-granular-validation.md).
 Imports: `yaml-validity` (write), `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**). L'auteur en est **propriétaire** : ses verdicts, avec le `sha256` du compose, voyagent dans le YAML `retour` et sont repris par la QA ([`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire »).
-Upstream targets: `parametres_requis_complets` (required). Le compose est produit en parallèle du `.tfvars` : aucune dépendance à `livrable_tfvars`.
+Upstream targets: `parametres_requis_complets` (required), `scope_confirme` (required, sévérité des sensors). Le compose est produit en parallèle du `.tfvars` : aucune dépendance à `livrable_tfvars`.
 
 ## Learn
 

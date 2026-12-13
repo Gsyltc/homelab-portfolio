@@ -48,8 +48,8 @@ Sur les scopes produisant du Terraform, analyser le livrable `.tfvars` (skill `t
 - Structure HCL.
 - Conformité au template de configuration de stack.
 - Cohérence des variables (dont `cloudflare_dns_nb`).
-- **Absence de `${SNI}`** (domaines / URLs en clair) : critique.
-- **Absence de secret en clair** : critique.
+- **Absence de `${SNI}`** (domaines / URLs en clair) : sensor `terraform-no-sni`, écart = critique.
+- **Absence de secret en clair** : sensor `plaintext-secret`, écart = critique.
 - Absence de toute exécution Terraform.
 
 Classement et rapport :
@@ -64,7 +64,8 @@ Classement et rapport :
 Sur les scopes produisant un compose, analyser :
 
 - Syntaxe.
-- Compatibilité Swarm.
+- Compatibilité Swarm : sensor `swarm-deploy-section`.
+- Absence de secret en clair : sensor `plaintext-secret`.
 - Réseaux, volumes, secrets.
 - Hardening (skill `docker-composer`).
 
@@ -84,7 +85,7 @@ Règles propres au volet Docker :
 
 ### Step 4 — Cohérence Traefik
 
-Vérifier via **`traefik-manager-read`** que services, middlewares et entrypoints sont cohérents (aucune `configErrors`). Présenter la conformité et, le cas échéant, le verdict `RENVOI` avec les `id` des points à corriger.
+Lancer le sensor `traefik-coherence`, puis vérifier via **`traefik-manager-read`** que services, middlewares et entrypoints sont cohérents (aucune `configErrors`). Présenter la conformité et, le cas échéant, le verdict `RENVOI` avec les `id` des points à corriger.
 
 ### Step 5 — Rapport au Tech Lead (aucune correction directe)
 

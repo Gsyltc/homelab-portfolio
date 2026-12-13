@@ -56,7 +56,7 @@ autonome (invariant du conductor). Ce gate ne vaut pas l'acceptation dédiée d'
 
 Outputs: `autorisation_ecriture_version` et `intention_deploiement` consignées sous la **seule** acceptation légère unique. Gate humain **léger unique** : c'est le point de validation du parcours `service-version-update`.
 Imports: `version-impact-acceptance` (précondition d'un enjeu accepté).
-Upstream targets: `analyse_impact_version` (analyse d'impact OK).
+Upstream targets: `analyse_impact_version` (analyse d'impact OK), `scope_propose` (présenté au Step 2).
 
 ## Learn
 

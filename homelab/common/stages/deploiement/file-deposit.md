@@ -11,8 +11,9 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [depot_fichiers_confirme]
-consumes: [{artifact: autorisation_depot, required: true}, {artifact: autorisation_ecriture_vault, required: false}]
+consumes: [{artifact: autorisation_depot, required: true}, {artifact: autorisation_ecriture_vault, required: false}, {artifact: livrable_tfvars, required: false, required_on: [compose-terraform, terraform]}, {artifact: livrable_compose, required: false, required_on: [compose-terraform, compose]}]
 requires_stage: [human-granular-validation]
+requires_stage_any_of: {compose-terraform: [terraform-configuration, docker-compose-creation], compose: [docker-compose-creation], terraform: [terraform-configuration]}
 sensors: [workspace-resolved, version-livrables]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Configuration validée + prérequis §répertoire vérifiés + fichiers du répertoire de relecture `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
