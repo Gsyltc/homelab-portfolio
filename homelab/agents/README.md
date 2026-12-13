@@ -17,7 +17,7 @@ Définitions conformes (front-matter YAML + corps Markdown, même format que [`c
 
 ## Agent partagé (non dupliqué ici)
 
-- **Agent de notifications** — utilitaire de workspace partagé entre les deux workflows. Sa définition conforme unique vit dans [`core/agents/notification-agent.md`](../../core/agents/notification-agent.md) (source unique de vérité) ; le Tech Lead Homelab le mentionne après résolution de son UUID. Pas de duplication sous `homelab/agents/` pour éviter deux sources divergentes.
+- **Agent de notifications** — utilitaire de workspace partagé entre les deux workflows. Sa définition conforme unique vit dans [`core/agents/notification-agent.md`](../../core/agents/notification-agent.md) (source unique de vérité) ; le Tech Lead Homelab le mentionne après résolution de son identifiant. Pas de duplication sous `homelab/agents/` pour éviter deux sources divergentes.
 
 ## Résolution des identifiants d'agents
 

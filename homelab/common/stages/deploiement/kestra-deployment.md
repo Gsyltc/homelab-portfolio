@@ -63,7 +63,7 @@ Le contrôle lit les valeurs pour les comparer sur place et n'émet que le **nom
 
 **Non conforme** — clé absente, `null`, non-chaîne, vide ou espaces seuls, `-`, `to_change` (casse ignorée) ; ensemble attendu vide ou illisible ; 403, timeout ou lecture partielle ; 404 sur un montage portant au moins une clé attendue (un montage sans clé attendue n'a pas d'objet et ne bloque pas) :
 
-- **aucun appel au flux** ; l'issue passe en `blocked` ;
+- **aucun appel au flux** ; l'issue passe au statut bloqué ;
 - message limité à `⛔ <nom de clé> — <motif>`, motifs énumérés (`absente`, `vide`, `tiret`, `to_change`, `indisponible`) ;
 - aucune valeur, aucune longueur, aucun hash, aucun extrait, aucune empreinte ;
 - correction par l'humain dans Vault, puis retour à ce Step.
@@ -88,7 +88,7 @@ Uniquement après un Step 2 conforme et un Step 3 réussi. Le Tech Lead demande 
 
 Aucun contrôle antérieur n'est réutilisé.
 
-1. **Rejouer** le Step 2. Tout écart → `blocked`, accord annulé, retour au Step 2.
+1. **Rejouer** le Step 2. Tout écart → issue bloquée, accord annulé, retour au Step 2.
 2. Relire la `metadata.version` des deux chemins : une version différente de celle relevée au dernier contrôle conforme **annule l'accord** ; retour au Step 2, puis nouvel accord (Step 4).
 
 ### Step 6 — Lancer le flux

@@ -24,7 +24,7 @@ Check déterministe d'environnement : aucun fichier cible (`input: environment`)
 | Chemin qui n'est pas un répertoire | ⚠️ écart |
 | Répertoire existant | ✅ |
 
-- Écart (**bloquant**) : l'issue passe `blocked`, le motif est consigné sur l'issue. Aucune question à l'humain, aucun repli sur `$CORE_HOME`, le répertoire courant ou le dépôt distant.
+- Écart (**bloquant**) : l'issue est bloquée (statut bloqué), le motif est consigné sur l'issue. Aucune question à l'humain, aucun repli sur `$CORE_HOME`, le répertoire courant ou le dépôt distant.
 - Sortie : nom de la variable et chemin. Aucune autre valeur d'environnement.
 
 ## Sortie (piste d'audit)

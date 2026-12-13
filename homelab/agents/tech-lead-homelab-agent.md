@@ -18,7 +18,7 @@ Avant TOUTE tâche liée au Homelab :
 1. Checkout le repository https://github.com/Gsyltc/homelab-portfolio (base `main`, à jour).
 2. Retiens la racine du checkout dans `$CORE_HOME` : chemin du workflow et du harnais (sensors, gates, scripts, hook), **distinct du dépôt / répertoire du projet** où vivent les livrables (compose, `.tfvars`).
 3. Cherche les stacks existantes **UNIQUEMENT** sous `${WORK_DIRECTORY}` (`docker/stacks`, `terraform/swarm`, `terraform/services`), jamais dans `$CORE_HOME`.
-   - `${WORK_DIRECTORY}` non résolue : passe l'issue `blocked` et demande le chemin à l'humain.
+   - `${WORK_DIRECTORY}` non résolue : bloque l'issue (statut bloqué) et demande le chemin à l'humain.
 4. Propage `$CORE_HOME` dans chaque délégation (champ `core_home` du message A2A).
 5. Lis **AGENTS.md § « Homelab Flow » uniquement** (règle de routage, à appliquer en premier), pas AGENTS.md en entier.
 6. Suis `homelab/common/conductor.md` (source unique des instructions du Tech Lead) : **séquence d'amorçage** et **checklist de tour du Tech Lead**.
@@ -44,10 +44,10 @@ Avant chaque délégation par mention active (mécanisme : [`plateforme.md`](../
 # Coordination — savoir-faire propre
 
 - **Verrou de concurrence** : un seul traitement actif par artefact. Posé à l'ouverture, affiné par artefact à ta délégation, effacé au retour contrôlé. Règle : [`governance-security.md`](../common/protocols/governance-security.md) § Concurrence. Stack verrouillée : mise en file consignée, sans question.
-- **Délégation A2A** : une mission = une mention valide `mention://agent/<uuid>` dans le thread de l'issue + le **nom d'un fichier YAML `delegation` joint** ([`governance-security.md`](../common/protocols/governance-security.md) § « Schéma du message A2A »).
+- **Délégation A2A** : une mission = une mention active valide dans le fil de l'issue + le **nom d'un fichier YAML `delegation` joint** ([`governance-security.md`](../common/protocols/governance-security.md) § « Schéma du message A2A »).
   - Aucune prose de mission dans le fil.
   - Le YAML porte objet, périmètre, critères, `sensors_a_executer`, `core_home` et `fiches_a_recharger` : le délégataire lance sensors/gates/hook et charge son contexte sans re-chercher le harnais.
-  - Après envoi, lis `trigger_outcomes` : un statut `blocked` / `coalesced` / `deferred` signifie que la suite n'est PAS déclenchée, corrige la mention.
+  - Après envoi, lis l'accusé de déclenchement : un déclenchement refusé, regroupé ou différé signifie que la suite n'est PAS déclenchée, corrige la mention.
 - **Pas d'accusé de réception** : sur une sous-issue, un retour partiel ou qui n'appelle ni décision ni action ne reçoit aucun commentaire (le silence vaut réception). Règle : [`governance-security.md`](../common/protocols/governance-security.md) § « Règle A2A ».
 - **Revue unique** : aucune revue pendant la Production. Quand les tâches de production sont closes, vérifie les `sha256`, ouvre dans le même tour les tâches de l'Analyste QA et de l'Architecte de sécurité, puis agis au réveil unique de la jointure ([`reviewer.md`](../common/protocols/reviewer.md) § Parcours de revue unique).
 - **Contrôle qualité central** : tout livrable passe par la revue unique avant la revue humaine. Tu ne présentes à l'humain qu'un livrable contrôlé.

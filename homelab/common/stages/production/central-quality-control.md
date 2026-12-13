@@ -41,7 +41,7 @@ Le contrôle qualité central **ne démarre que lorsque** les tâches de product
 
 Au réveil unique, le Tech Lead lit les deux rapports et rend la **synthèse unique** ([`reviewer.md`](../../protocols/reviewer.md) § Parcours de revue unique, étape 4), puis branche par gravité :
 
-- **Au moins un constat critique / majeur, ou un point à décision humaine** (`verdict = BLOQUE`, `arbitrage_requis: true`). Issue `blocked`. Le Tech Lead présente **toute la synthèse en un message** ([`output-format`](../../protocols/output-format.md), proposition par défaut par décision) ; l'humain tranche élément par élément :
+- **Au moins un constat critique / majeur, ou un point à décision humaine** (`verdict = BLOQUE`, `arbitrage_requis: true`). Issue bloquée. Le Tech Lead présente **toute la synthèse en un message** ([`output-format`](../../protocols/output-format.md), proposition par défaut par décision) ; l'humain tranche élément par élément :
   - **Modify** → un seul lot de correctifs par livrable (Docker / Terraform), puis nouvelle étape de revue sur les éléments corrigés (étape 6 du parcours).
   - **Redo** → retour en Production sur le livrable concerné, même boucle.
 

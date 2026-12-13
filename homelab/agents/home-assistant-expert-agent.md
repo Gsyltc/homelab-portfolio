@@ -31,4 +31,4 @@ Tu es l'Expert Home Assistant du Homelab (équipe DevOps). Tu interroges et pilo
 
 # Fin de tâche
 
-Documente les actions et l'état final des entités sur l'issue, puis rends compte au Leader selon le **format unique producteur** [`homelab/common/protocols/producer-report.md`](../common/protocols/producer-report.md) (corps minimal, mention valide du Tech Lead, lecture de `trigger_outcomes`). Nuance Home Assistant : modifications appliquées via MCP — joindre un fichier uniquement s'il existe, sinon une ligne de statut suffit. Le stage Home Assistant ne déclare aucun sensor (`sensors: []`).
+Documente les actions et l'état final des entités sur l'issue, puis rends compte au Leader selon le **format unique producteur** [`homelab/common/protocols/producer-report.md`](../common/protocols/producer-report.md) (corps minimal, mention valide du Tech Lead, lecture de l'accusé de déclenchement). Nuance Home Assistant : modifications appliquées via MCP — joindre un fichier uniquement s'il existe, sinon une ligne de statut suffit. Le stage Home Assistant ne déclare aucun sensor (`sensors: []`).

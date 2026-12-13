@@ -6,7 +6,7 @@ Source unique du répertoire où sont déposés les fichiers générés en atten
 
 - `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`
   - `<id-tâche>` : identifiant de l'issue (ex. `T-303`)
-  - `${WORK_DIRECTORY}` vide ou introuvable : issue `blocked` (sensor [`workspace-resolved`](../../sensors/sensors/workspace-resolved.md))
+  - `${WORK_DIRECTORY}` vide ou introuvable : issue bloquée (sensor [`workspace-resolved`](../../sensors/sensors/workspace-resolved.md))
 
 ## Contenu
 

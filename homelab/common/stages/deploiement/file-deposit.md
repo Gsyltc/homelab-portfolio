@@ -34,7 +34,7 @@ Déposer les livrables validés aux emplacements conventionnels, sur confirmatio
 
 Avant tout déplacement, le Tech Lead lance :
 
-- `workspace-resolved` : sur écart, il ne dépose rien et passe l'issue en `blocked`.
+- `workspace-resolved` : sur écart, il ne dépose rien et bloque l'issue (statut bloqué).
 - `version-livrables` sur `.a-valider/<id-tâche>/<stack>/versions.json` ; sur écart, il ne propose pas le dépôt (retour en Production).
 
 Les chemins de destination sont **proposés dans le message de validation finale** ([`human-granular-validation`](../validation/human-granular-validation.md) Step 3, décision 2) ; **la confirmation explicite de cette décision** autorise le déplacement, sans second message. Chemins proposés :

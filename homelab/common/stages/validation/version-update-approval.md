@@ -31,7 +31,7 @@ Après l'analyse d'impact (OK, ou enjeux acceptés par l'humain), obtenir **une 
 
 Aucune écriture Vault ni aucun lancement de `configure_service` **sans** l'acceptation humaine légère unique du Step 2.
 Un refus (ou une demande d'ajustement) n'écrit rien et ne déploie rien ; l'issue reste en
-`in_review` jusqu'à décision.
+En revue jusqu'à décision.
 
 ### Step 2 — Présenter l'analyse et demander le gate léger unique
 

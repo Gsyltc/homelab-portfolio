@@ -218,7 +218,7 @@ Règle unique : [`protocols/governance-security.md`](protocols/governance-securi
 
 ## Délégation et revue
 
-- Chaque livrable est porté par une sous-issue d'étape 1 (`in_progress` → `done`).
+- Chaque livrable est porté par une sous-issue d'étape 1 (en cours → terminé).
 - Revue QA + sécurité **unique**, en fin de Production, sur le lot complet : [`protocols/reviewer.md`](protocols/reviewer.md) § Parcours de revue unique.
 - [`central-quality-control`](stages/production/central-quality-control.md) ne démarre qu'après cette revue (barrière de stage) ; il rend la synthèse unique et le branchement par gravité, puis l'aiguillage GO / RENVOI sans point ouvert.
 - Séquence `new-stack` : [`governance-security`](protocols/governance-security.md) et [`stage-protocol`](protocols/stage-protocol.md) § Cycle de statut des sous-issues & barrière de stage.
@@ -294,14 +294,14 @@ sequenceDiagram
     opt Decision de QUOI restante
         S->>H: Gate leger - intention, scope, cible, domaine
         S->>AL: Demande notification
-        AL-->>H: Notification ntfy
+        AL-->>H: Notification
         H-->>S: Keep / Modify / Redo
     end
     alt Stack Docker Swarm ou Proxmox
         S->>S: Pre-selections (PHASE 2)
         S->>H: Gate Cadrage granulaire - elements deduits, parametres, Vault
         S->>AL: Demande notification
-        AL-->>H: Notification ntfy
+        AL-->>H: Notification
         H-->>S: Keep / Modify / Redo
         S->>An: Delegue variables Terraform
         An-->>S: Config Terraform
@@ -322,15 +322,15 @@ sequenceDiagram
         S->>Hu: Delegation de la branche Home Assistant
         Hu-->>S: Proposition / modif
     end
-    S->>S: in_review
+    S->>S: Issue en revue
     S->>H: Validation granulaire
     S->>AL: Demande notification
-    AL-->>H: Notification ntfy
+    AL-->>H: Notification
     H-->>S: Validation / rejet
     S->>H: Validation finale (PHASE 4)
     H-->>S: Confirmation, autorisations par action
     S->>S: Depot, ecriture Vault, flux Kestra (PHASE 5)
-    S->>S: Issue Done
+    S->>S: Issue terminee
 ```
 
 ## Checklist de tour du Tech Lead
@@ -356,10 +356,10 @@ sequenceDiagram
 
 ### Délégations et workflow
 
-- ☑ Issue parente `blocked` tant qu'une sous-issue spécialiste est ouverte (barrière de stage)
+- ☑ Issue parente bloquée tant qu'une sous-issue spécialiste est ouverte (barrière de stage)
 - ☑ Aucune revue pendant la Production ; revue QA + sécurité unique sur le lot complet
 - ☑ Délégations : message A2A `delegation` en fichier YAML joint (une mission par spécialiste, commentaire réduit à la mention active + nom du fichier)
-- ☑ UUID résolu, verrou par artefact posé, `$CORE_HOME` + `fiches_a_recharger` portés par le YAML
+- ☑ Identifiant d'agent résolu, verrou par artefact posé, `$CORE_HOME` + `fiches_a_recharger` portés par le YAML
 
 ## Références
 
@@ -374,4 +374,4 @@ sequenceDiagram
 - [`homelab/rules/`](../rules/README.md) — mémoire de règles multi-couches
 - [`homelab/sensors/`](../sensors/README.md) — manifestes des verification gates & sensors
 - [`homelab/scopes/`](../scopes/README.md) — source d'identité des 8 scopes Homelab
-- [`homelab/agents/`](../agents/README.md) — équipe DevOps Homelab et résolution des UUID
+- [`homelab/agents/`](../agents/README.md) — équipe DevOps Homelab et résolution des identifiants

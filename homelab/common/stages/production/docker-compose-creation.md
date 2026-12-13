@@ -31,8 +31,8 @@ Produire le docker-compose optimisé Swarm, cohérent avec les **paramètres col
 
 Le Tech Lead délègue au **Spécialiste Docker** par mention valide (mission + périmètre + critères).
 
-- La délégation se fait **en parallèle** de celle au Spécialiste Terraform (deux sous-issues `--stage 1`). Verrou de concurrence par artefact : [`governance-security.md`](../../protocols/governance-security.md) § concurrence.
-- La sous-issue Docker passe en `in_progress` dès que son travail démarre. Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+- La délégation se fait **en parallèle** de celle au Spécialiste Terraform (deux sous-issues de l'étape 1). Verrou de concurrence par artefact : [`governance-security.md`](../../protocols/governance-security.md) § concurrence.
+- La sous-issue Docker passe en cours dès que son travail démarre. Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 - Le compose s'appuie sur les **paramètres collectés en Cadrage**, pas sur un `.tfvars` en amont.
 - Le **relevé fin** (variables d'environnement supportées, convention de secrets `_FILE` ou non, volumes, port, healthcheck, versions) est établi par le Spécialiste Docker, **pas le Tech Lead**, à partir de la documentation officielle.
 
@@ -44,7 +44,7 @@ Produire le fichier (skill `docker-composer`) :
 2. À chaque écriture, lancer `yaml-validity` et `plaintext-secret` (`--scope` = `scope_confirme`) ; les verdicts vont dans `sensors_resultats` du message `retour`.
 3. Déposer les fichiers dans le **répertoire de relecture** (voir ci-dessous).
 4. Appliquer le **geste de fin de mission** [`producer-report.md`](../../protocols/producer-report.md) : joindre `docker-compose.yml` **et** le message A2A `retour` (`retour-docker-<stack>.yaml`).
-5. Livrable produit et compte-rendu rendu : la sous-issue Docker est close (`done`) ; la revue unique suit ([`reviewer.md`](../../protocols/reviewer.md)). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+5. Livrable produit et compte-rendu rendu : la sous-issue Docker est close (statut terminé) ; la revue unique suit ([`reviewer.md`](../../protocols/reviewer.md)). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 > **Autorité des règles techniques (A5/A6).**
 >

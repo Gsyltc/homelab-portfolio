@@ -2,7 +2,7 @@
 slug: human-granular-validation
 phase: validation
 execution: ALWAYS
-condition: "Always executes — passage in_review, notification, validation humaine granulaire"
+condition: "Always executes — passage en revue, notification, validation humaine granulaire"
 lead_agent: Tech Lead Homelab
 support_agents: [Agent de notifications]
 mode: inline
@@ -16,7 +16,7 @@ requires_stage: [central-quality-control, security-delegation]
 sensors: [workspace-resolved]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
 inputs: "Livrables contrôlés et conformes, fichiers téléchargeables"
-outputs: "Issue en in_review, notification « revue prête », validation humaine explicite et autorisations par action (ou demande de modifications → retour en Production)"
+outputs: "Issue en revue, notification « revue prête », validation humaine explicite et autorisations par action (ou demande de modifications → retour en Production)"
 ---
 
 # Validation humaine granulaire
@@ -36,9 +36,9 @@ Signaler que la configuration contrôlée est prête, puis obtenir la validation
 
 ### Step 1 — Passer l'issue en revue
 
-Avant, le Tech Lead lance `workspace-resolved` : sur écart, l'humain n'est pas sollicité et l'issue passe en `blocked`.
+Avant, le Tech Lead lance `workspace-resolved` : sur écart, l'humain n'est pas sollicité et l'issue est bloquée (statut bloqué).
 
-Quand Docker et Terraform sont contrôlés et conformes **et** que la revue sécurité ([`security-delegation`](../production/security-delegation.md)) est close, le Tech Lead passe l'issue en `in_review` (primitive « Statut » : [`plateforme.md`](../../protocols/plateforme.md)). **`in_review` signifie « prêt à être revu par l'humain »** et l'issue y demeure jusqu'à ce que l'humain statue.
+Quand Docker et Terraform sont contrôlés et conformes **et** que la revue sécurité ([`security-delegation`](../production/security-delegation.md)) est close, le Tech Lead passe l'issue **en revue** (primitive « Statut » : [`plateforme.md`](../../protocols/plateforme.md)). **« En revue » signifie « prêt à être revu par l'humain »** et l'issue y demeure jusqu'à ce que l'humain statue.
 
 ### Step 2 — Demander la notification (Tech Lead uniquement)
 
@@ -70,7 +70,7 @@ Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terrafo
 
 Ce gate revalide l'ensemble des livrables, y compris les valeurs déjà validées au gate léger ou d'ouverture.
 
-Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault ni au déploiement : les décisions 3 et 4 sont répondues à part. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et les deux accords de [`kestra-deployment`](../deploiement/kestra-deployment.md) s'appliquent. **L'issue reste en `in_review`** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
+Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault ni au déploiement : les décisions 3 et 4 sont répondues à part. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et les deux accords de [`kestra-deployment`](../deploiement/kestra-deployment.md) s'appliquent. **L'issue reste en revue** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
 
 ### Step 3 bis — Lire les réponses et capter les candidats
 
@@ -80,9 +80,9 @@ Lire la réponse par `gate.py parse`, puis consigner chaque ligne `candidats` (M
 
 Si l'humain **demande des modifications** (rejet total ou partiel), le Tech Lead :
 
-1. repasse l'issue en `in_progress` ;
+1. repasse l'issue en cours ;
 2. intègre les modifications (nouvelle itération des stages de Production concernés + re-contrôle central) ;
-3. reprend aux Steps 1 et 2 (`in_review`, puis nouvelle notification) une fois la nouvelle version prête, avant de la soumettre à nouveau.
+3. reprend aux Steps 1 et 2 (en revue, puis nouvelle notification) une fois la nouvelle version prête, avant de la soumettre à nouveau.
 
 ### Step 5 — Validation → Déploiement
 
@@ -90,7 +90,7 @@ Si l'humain **valide** → poursuivre en Déploiement : [`file-deposit.md`](../d
 
 ## Sensors
 
-Outputs: issue `in_review`, notification envoyée, validation humaine explicite et autorisations par action consignées. C'est le gate décisionnel **explicite** du workflow — l'unique gate contraignant (invariant).
+Outputs: issue en revue, notification envoyée, validation humaine explicite et autorisations par action consignées. C'est le gate décisionnel **explicite** du workflow — l'unique gate contraignant (invariant).
 Imports: `workspace-resolved` (gate — Step 1 : répertoire de travail défini et existant ; bloquant).
 
 ## Learn
