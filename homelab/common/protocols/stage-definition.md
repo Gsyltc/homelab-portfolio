@@ -93,6 +93,8 @@ Un stage appartient à la phase dont il remplit le rôle.
   - un slug figure dans `requires_stage` ou dans une voie, pas dans les deux ;
   - un artefact obligatoire a son producteur dans `requires_stage` ou dans chaque voie ; un artefact facultatif, dans au moins une voie ;
   - `required_on` nomme des voies déclarées, exige `required: false` et un producteur dans chaque voie listée.
+- Stage exécuté avant `scope-detection` (Initialisation, `n8n-absolute-rule`, `domain-triage`, `intent-capture`) : `scopes` liste les 8 scopes, la `condition` porte le filtre de domaine ([ADR-0102](../../../decisions/0102-scopes-des-stages-avant-la-detection-du-scope.md)).
+- Condition de gate sur un artefact de ces stages : clé `conditional_on` de [`gates.md`](../../sensors/gates.md) ([ADR-0103](../../../decisions/0103-conditions-de-domaine-d-autorisation-et-de-cible-des-gates.md)).
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.
 - `reviewer: Analyste QA` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (livrable compose / Terraform, hardening, exposition, Traefik).

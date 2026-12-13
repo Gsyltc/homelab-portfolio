@@ -2,7 +2,7 @@
 slug: required-parameters-collection
 phase: cadrage
 execution: ALWAYS
-condition: "Always executes pour une stack — via le workflow Homelab (triptyque homelab/common/)"
+condition: "Always executes pour une stack (`domaine_detecte` = stack), hors scope `service-version-update`"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline
@@ -136,9 +136,12 @@ python3 "$CORE_HOME/homelab/scripts/sensor.py" --root "${WORK_DIRECTORY}" fire r
 
 Les valeurs déjà validées au gate léger sont reprises sans redemander. Le message ne livre aucune valeur Vault et porte le verdict du sensor (Step 8).
 
-### Step 10 — Lire les réponses et capter les candidats
+### Step 10 — Lire les réponses, capter les candidats et consigner les verdicts Laya
 
-Lire la réponse par `gate.py parse` et consigner chaque ligne `candidats` sur l'issue. Signature de chaque ligne `decision` : nom du paramètre en minuscules et tirets (`fqdn`, `storage`, `icons`…) ; `stage: required-parameters-collection`, ou `stage: preselection` pour une ligne de `preselection.json` (verdict Laya : [`preselection`](preselection.md) Step 8). Les lignes qui portent une clé Vault sont `secret: true`. Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
+1. Lire la réponse par `gate.py parse` et consigner chaque ligne `candidats` sur l'issue. Signature de chaque ligne `decision` : nom du paramètre en minuscules et tirets (`fqdn`, `storage`, `icons`…) ; `stage: required-parameters-collection`, ou `stage: preselection` pour une ligne de `preselection.json`. Les lignes qui portent une clé Vault sont `secret: true`. Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
+2. Pour chaque ligne de `preselection.json` pré-sélectionnée par Laya (`auth`, `database`, `kuma`, `groupe`, `valkey`), skill `laya`, journal : consigner le verdict de l'humain (`keep`, `modify` ou `redo`) avec la tâche, la stack, la décision et, pour `modify`, la valeur retenue. Le service est déjà arrêté ([`preselection`](preselection.md) Step 2) : le journal n'en a pas besoin.
+   - `modify` exige la valeur retenue. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
+   - Rapport de scoring à 20 verdicts : [`closure`](../deploiement/closure.md) § Learn.
 
 ### Step 11 — Mettre à jour et passer le gate
 

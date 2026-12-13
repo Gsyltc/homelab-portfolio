@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [routage_n8n_decide]
-consumes: [{artifact: domaine_detecte, required: true}]
-requires_stage: [stack-detection]
+consumes: [{artifact: domaine_detecte, required: true}, {artifact: verrou_stack_pose, required: false}]
+requires_stage: [stack-detection, concurrency-lock-read]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
 inputs: "Domaine détecté (fait consigné en Initialisation), demande, titre d'issue, références de flux"
@@ -26,6 +26,8 @@ outputs: "Décision de routage : délégation immédiate à l'Expert n8n (n8n ex
 Router immédiatement toute demande **explicitement n8n** vers l'Expert n8n, sans aucune exception, avant tout autre stage d'Idéation et avant tout gate. Laisser les demandes **ambiguës hors stack** au triage de domaine.
 
 ## Steps
+
+Verrou de stack (`verrou_stack_pose`, absent si le domaine est `n8n` ou `home-assistant`) : « en attente » ⇒ aucune suite du flux stack (triage, stages suivants), reprise à la libération ([`concurrency-lock-read`](../initialisation/concurrency-lock-read.md) Step 3). Il ne retarde jamais la délégation n8n explicite du Step 2.
 
 ### Step 1 — Constater le déclencheur n8n explicite
 
@@ -60,7 +62,7 @@ Une demande de stack (Docker/Swarm, Proxmox), même avec le mot « automatisatio
 
 Outputs: décision de routage consignée. Aucun gate humain (règle déterministe).
 Imports: none.
-Upstream targets: `domaine_detecte` (`stack-detection`).
+Upstream targets: `domaine_detecte` (`stack-detection`), `verrou_stack_pose` (`concurrency-lock-read`).
 Le triage de domaine ne peut jamais lever la règle absolue n8n lorsque n8n est explicite.
 
 ## Learn

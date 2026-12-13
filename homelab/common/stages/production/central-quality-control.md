@@ -2,7 +2,7 @@
 slug: central-quality-control
 phase: production
 execution: ALWAYS
-condition: "Démarre uniquement après la dernière étape de revue (production et revue QA + sécurité closes) ; synthèse unique et branchement par gravité (Step 0 bis), puis aiguillage GO / RENVOI du Tech Lead sur chaque livrable une fois aucun point ouvert"
+condition: "Démarre uniquement après la dernière étape de revue (production et revue QA + sécurité closes) ; synthèse unique et branchement par gravité (Step 0 bis), puis aiguillage GO / RENVOI du Tech Lead sur chaque livrable une fois aucun point ouvert. Ignoré sous `service-version-update` et branches autonomes"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline

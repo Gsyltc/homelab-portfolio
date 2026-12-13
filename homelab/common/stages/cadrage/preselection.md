@@ -2,7 +2,7 @@
 slug: preselection
 phase: cadrage
 execution: CONDITIONAL
-condition: "`domaine_detecte` = stack"
+condition: "`domaine_detecte` = stack ET scope ≠ `service-version-update`"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline
@@ -139,13 +139,6 @@ Tracer sur l'issue la sortie du script : mode (`nominal` ou `degrade`), état du
 
 Lancer le sensor [`preselection-complete`](../../../sensors/sensors/preselection-complete.md) sur `preselection.json` avant le message du Cadrage. Un écart renvoie au Step concerné.
 
-### Step 8 — Verdict Laya (à la lecture des réponses du Cadrage)
-
-Le service est arrêté (Step 2) : le journal n'en a pas besoin. Pour chaque ligne pré-sélectionnée par Laya (`auth`, `database`, `kuma`, `groupe`, `valkey`), skill `laya`, journal : consigner le verdict de l'humain (`keep`, `modify` ou `redo`) avec la tâche, la stack, la décision et, pour `modify`, la valeur retenue.
-
-- `modify` exige la valeur retenue. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
-- Rapport de scoring à 20 verdicts : [`closure`](../deploiement/closure.md) § Learn.
-
 ## Référentiel
 
 Source unique des correspondances question → valeur de D7 et D8 ; le contrat en porte la copie (`regle.valeurs`), vérifiée par les tests.
@@ -178,4 +171,4 @@ Imports: `preselection-complete` (Step 7 ; **bloquant sur `new-stack` / `infra-t
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Modify et Redo captées à la lecture des réponses (`stage: preselection`). La règle de sélection de l'authentification (contrat et script) est un **invariant** (non abaissable, SEC-1). Pour chaque décision, contrat, seuil, garde de preuve et libellé changent par ADR, après confirmation humaine et contrôle sécurité.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Modify et Redo captées à la lecture des réponses, par [`required-parameters-collection`](required-parameters-collection.md) Step 10 (`stage: preselection`). La règle de sélection de l'authentification (contrat et script) est un **invariant** (non abaissable, SEC-1). Pour chaque décision, contrat, seuil, garde de preuve et libellé changent par ADR, après confirmation humaine et contrôle sécurité.

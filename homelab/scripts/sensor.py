@@ -6,12 +6,14 @@ Sous-commandes (Python ≥ 3.9, bibliothèque standard uniquement) :
   list                                          sensors disponibles (manifestes valides)
   describe <id>                                 champs du manifeste
   fire <id> [--path P ...] [--scope S]          exécute un sensor (balayage de gate sans --path)
-  gate <frontière> [--scope S] [--dir D] [--attest a,b]   rapport de vérification d'une frontière de phase (D = périmètre .a-valider/<id-tâche>/<stack> ; livrables déposés de la stack inclus si la frontière porte `livrables_deposes: true`)
+  gate <frontière> [--scope S] [--condition dim=val ...] [--dir D] [--attest a,b]   rapport de vérification d'une frontière de phase (D = périmètre .a-valider/<id-tâche>/<stack> ; livrables déposés de la stack inclus si la frontière porte `livrables_deposes: true`)
   hook [--sensors a,b] [--scope S]              hook d'écriture (stdin JSON harnais) : sensors `fire_on: write`
 
 `--scope` (ou SENSORS_SCOPE) résout la **sévérité conditionnelle** : `severity_overrides`
 d'un manifeste et `blocking_on_scope` / `conditional_on_scope` d'une frontière de `gates.md`
 (décision humaine ALI-204 + contrôle sécurité Analyste QA, SG-1).
+`--condition dim=val` (domaine, cible, autorisation) résout `conditional_on` : un artefact dont la
+condition est fausse est sans objet ; une dimension non fournie ne masque jamais l'artefact.
 
 Contrat (README.md) : **advisory**, code retour 0 même en écart (⚠️) ou ⛔, sauf erreur
 d'usage (2). `--strict` renvoie 1 s'il y a un écart ou un ⛔ (usage CI uniquement).
@@ -218,6 +220,9 @@ def emit(results: list[Result], commit: str | None, fmt: str, severities: dict[s
 # --------------------------------------------------------------------------- #
 
 
+CONDITION_DIMS = ("domaine", "cible", "autorisation")  # dimensions de `conditional_on` (gates.md)
+
+
 def parse_boundaries() -> dict[str, dict]:
     """Extrait les frontières du bloc YAML de gates.md (format Homelab enrichi, sans dépendance YAML)."""
     text = GATES_FILE.read_text(encoding="utf-8")
@@ -229,7 +234,8 @@ def parse_boundaries() -> dict[str, dict]:
         line = raw.rstrip()
         if m := re.match(r"^\s*-\s+id:\s*(\S+)", line):
             cur = {"id": m.group(1), "artefacts": [], "sensors": [], "checks": [],
-                   "blocking_on_scope": [], "conditional_on_scope": [], "source_stages": {}}
+                   "blocking_on_scope": [], "conditional_on_scope": [], "conditional_on": [],
+                   "source_stages": {}}
             out[cur["id"]] = cur
             section = pending = None
         elif cur is None:
@@ -247,6 +253,9 @@ def parse_boundaries() -> dict[str, dict]:
             section = "blocking"
         elif re.match(r"^\s*conditional_on_scope:", line):
             section = "conditional"
+        elif re.match(r"^\s*conditional_on:", line):
+            section = "conditions"
+            pending = None
         elif m := re.match(r"^\s*(checks|sensors):\s*\[(.*?)\]", line):
             section = None
             cur[m.group(1)] = [x.strip() for x in m.group(2).split(",") if x.strip()]
@@ -254,6 +263,15 @@ def parse_boundaries() -> dict[str, dict]:
             cur[section].append(m.group(1))
         elif section == "sources" and (m := re.match(r"^\s+(\w+):\s*([\w-]+)\s*(#.*)?$", line)):
             cur["source_stages"][m.group(1)] = m.group(2)
+        elif section == "conditions":
+            if m := re.match(r"^\s*-\s+artifact:\s*(\S+)", line):
+                pending = {"artifact": m.group(1), "conditions": {}}
+                cur["conditional_on"].append(pending)
+            elif pending is not None and (m := re.match(r"^\s+(\w+):\s*\[(.*?)\]", line)):
+                if m.group(1) not in CONDITION_DIMS:
+                    raise SystemExit(f"{cur['id']} : dimension de condition inconnue « {m.group(1)} » "
+                                     f"(attendues : {', '.join(CONDITION_DIMS)})")
+                pending["conditions"][m.group(1)] = [x.strip() for x in m.group(2).split(",") if x.strip()]
         elif section in ("blocking", "conditional"):
             key = "blocking_on_scope" if section == "blocking" else "conditional_on_scope"
             if m := re.match(r"^\s*-\s+artifact:\s*(\S+)", line):
@@ -302,8 +320,30 @@ def _is_out_of_scope(boundary: dict, artifact: str, scope: str | None) -> bool:
     return bool(scope and entries and not any(scope in e["scopes"] for e in entries))
 
 
+def _out_of_condition(boundary: dict, artifact: str, conditions: dict[str, str] | None) -> str | None:
+    """Motif (`dimension = valeur`) si une condition fournie exclut l'artefact, sinon None.
+    Une dimension non fournie ne masque jamais l'artefact : il reste requis."""
+    entries = [e for e in boundary["conditional_on"] if e["artifact"] == artifact]
+    if not entries or not conditions:
+        return None
+    reasons = []
+    for e in entries:
+        why = next((f"{d} = {conditions[d]}" for d, vals in e["conditions"].items()
+                    if d in conditions and conditions[d] not in vals), None)
+        if why is None:
+            return None
+        reasons.append(why)
+    return reasons[0]
+
+
+def _condition_tag(boundary: dict, artifact: str) -> str:
+    entries = [e for e in boundary["conditional_on"] if e["artifact"] == artifact]
+    return " (conditionnel : " + " ; ".join(f"{d} ∈ {', '.join(v)}" for e in entries
+                                           for d, v in e["conditions"].items()) + ")" if entries else ""
+
+
 def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit: str | None,
-             scope_dir: str | None = None) -> tuple[str, str]:
+             scope_dir: str | None = None, conditions: dict[str, str] | None = None) -> tuple[str, str]:
     boundaries = parse_boundaries()
     b = boundaries.get(bid)
     if b is None:
@@ -311,6 +351,7 @@ def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit
     manifests = load_manifests()
     lines = [f"Rapport de vérification — {bid}   (source : {GATES_REL} @ {commit or 'indéterminé'})",
              f"Frontière : {b.get('frontiere', bid)}" + (f"   (scope : {scope})" if scope else "")
+             + (f"   (condition : {', '.join(f'{d}={v}' for d, v in conditions.items())})" if conditions else "")
              + (f"   (périmètre : {scope_dir})" if scope_dir else "")]
     verdicts: list[str] = []
     # Frontière postérieure au dépôt : les livrables de la stack ont quitté `.a-valider/`.
@@ -321,12 +362,16 @@ def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit
             v, d = artefact_status(a, root, attested, scope_dir, extra)
             blocking = _is_blocking_artifact(b, a, scope)
             tag = ""
-            if blocking and v != OK:
+            if (why := _out_of_condition(b, a, conditions)):
+                d, v = f"(sans objet : {why})", OK
+            elif blocking and v != OK:
                 tag, v = " (écart BLOQUANT)", GAP
             elif _is_out_of_scope(b, a, scope):
                 d, v = "(sans objet hors scope)", OK
             elif v != OK and any(e["artifact"] == a for e in b["conditional_on_scope"]):
                 tag = " (conditionnel sur ce scope)"
+            elif v != OK:
+                tag = _condition_tag(b, a)
             verdicts.append(v)
             if v != OK and a in b["source_stages"]:
                 d += f" — stage source : {b['source_stages'][a]}"
@@ -422,6 +467,8 @@ def main(argv: list[str] | None = None) -> int:
     g = sub.add_parser("gate")
     g.add_argument("boundary", nargs="?")
     g.add_argument("--scope", help="scope actif (résout blocking_on_scope / conditional_on_scope)")
+    g.add_argument("--condition", action="append", default=[], metavar="DIM=VAL",
+                   help="condition active (résout conditional_on) : " + ", ".join(CONDITION_DIMS) + " ; répétable (ex. domaine=stack)")
     g.add_argument("--dir", help="répertoire de périmètre relatif à --root (ex. .a-valider/HOM-317/sync-in) : seuls ses fichiers sont examinés (défaut : tout le projet)")
     g.add_argument("--attest", default="", help="artefacts abstraits attestés par le coordinateur (a,b)")
     h = sub.add_parser("hook")
@@ -474,7 +521,15 @@ def main(argv: list[str] | None = None) -> int:
             if Path(args.dir).is_absolute() or ".." in Path(args.dir).parts or not (root / scope_dir).is_dir():
                 print(f"--dir « {args.dir} » : répertoire relatif introuvable sous --root", file=sys.stderr)
                 return 2
-        verdict, report = run_gate(args.boundary, root, args.scope, {a for a in args.attest.split(",") if a}, commit, scope_dir)
+        conditions: dict[str, str] = {}
+        for item in args.condition:
+            dim, sep, val = item.partition("=")
+            if not sep or dim not in CONDITION_DIMS or not val:
+                print(f"--condition « {item} » : forme attendue DIM=VAL, DIM parmi {', '.join(CONDITION_DIMS)}", file=sys.stderr)
+                return 2
+            conditions[dim] = val
+        verdict, report = run_gate(args.boundary, root, args.scope, {a for a in args.attest.split(",") if a}, commit,
+                                   scope_dir, conditions)
         print(report)
         return 1 if args.strict and verdict != OK else 0
     return 2
