@@ -127,15 +127,6 @@ class TestRender(GateCase):
             "Lien: https://x/HOM-1",
         ])
 
-    def test_gate_ouverture(self):
-        code, out, _ = self.render(rows("a"), "ouverture")
-        self.assertEqual(code, 0)
-        self.assertIn("phase idéation · gate", out)
-        self.assertTrue(out.rstrip().endswith("valider l'intention, le périmètre et les paramètres."))
-        _, note, _ = self.render(rows("a"), "ouverture", "--part", "notification")
-        self.assertIn("Message: Sylvain, merci de valider l'intention, le périmètre et les paramètres "
-                      "de la phase de idéation pour la stack sync-in", note)
-
     def test_notification_without_name_or_link(self):
         _, out, _ = self.run_gate(["render", "--dir", str(self.dir), "--gate", "blocage", "--phase", "production",
                                    "--stack", "s", "--part", "notification"], rows("a"))
@@ -145,6 +136,127 @@ class TestRender(GateCase):
     def test_notification_does_not_write_registry(self):
         self.render(rows("a"), "parametres", "--part", "notification")
         self.assertFalse((self.dir / gate.REGISTRY).exists())
+
+
+def quoi(signature: str = "scope-axes", ident: str = "scope") -> str:
+    return DEC.format(c=ident, p=ident, a="autre").replace('"signature":"sig"', f'"signature":"{signature}"')
+
+
+def lines(*rows_: str) -> str:
+    return "\n".join(['{"type":"resume","text":"Résumé court"}', *rows_]) + "\n"
+
+
+DEDUIT = '{"type":"deduit","parametre":"%s","valeur":"v","source":"s"}'
+VAULT = '{"type":"vault","montage":"services/sync-in","cle":"DB_PASSWORD","categorie":"genere","etat":"a_renseigner"}'
+ACTION = '{"type":"action","text":"Créer la clé DB_PASSWORD"}'
+
+
+class TestPhaseGates(GateCase):
+    """Gate léger de QUOI (Idéation) et message de Cadrage (COMMENT) : `output-format` § 3 et § 4."""
+
+    def light(self, stdin: str, *more: str, gate_name: str = gate.LIGHT_GATE) -> tuple[int, str, str]:
+        return self.render(stdin, gate_name, *more)
+
+    def test_light_gate_is_default_type_of_quoi_gate(self):
+        code, out, _ = self.light(lines(quoi(), DEDUIT % "intention"))
+        self.assertEqual(code, 0)
+        self.assertIn("phase idéation · gate `light`", out)
+        self.assertIn("## Paramètres déduits", out)
+        self.assertNotIn("## Valeurs Vault", out)
+        self.assertTrue(out.rstrip().endswith("valider l'intention et le périmètre."))
+
+    def test_light_only_for_quoi_gate(self):
+        for argv, gate_name in [(("--gate-type", "granular"), gate.LIGHT_GATE), (("--gate-type", "light"), "parametres"),
+                                (("--gate-type", "light"), "validation-finale")]:
+            code, _, err = self.render(lines(quoi()), gate_name, *argv)
+            self.assertEqual(code, 2, argv)
+            self.assertIn("réservé au gate", err)
+        code, out, _ = self.render(lines(quoi()), "validation-finale", "--gate-type", "explicit")
+        self.assertEqual(code, 0)
+        self.assertIn("gate `explicit`", out)
+
+    def test_light_gate_refuses_comment_lines(self):
+        for row, fragment in [
+            (quoi("fqdn", "fqdn"), "hors QUOI"),
+            (DEDUIT % "fqdn", "hors QUOI"),
+            (VAULT, "non admis au gate"),
+            (ACTION, "non admis au gate"),
+        ]:
+            code, out, err = self.light(lines(quoi(), row))
+            self.assertEqual(code, 2, row)
+            self.assertIn(fragment, err)
+            self.assertEqual(out, "")
+        self.assertFalse((self.dir / gate.REGISTRY).exists())
+
+    def test_light_gate_refuses_comment_representation(self):
+        self.render(lines(quoi("fqdn", "fqdn")))
+        self.parse("D1 Modify : autre")
+        row = quoi("fqdn", "fqdn").replace('{"type":"decision"', '{"type":"decision","id":"D1"')
+        code, _, err = self.light(lines(row))
+        self.assertEqual(code, 2)
+        self.assertIn("hors QUOI", err)
+
+    def test_no_decision_no_message_no_notification(self):
+        for part in ("message", "notification"):
+            code, out, err = self.light(lines(DEDUIT % "scope", DEDUIT % "cible"), "--part", part)
+            self.assertEqual(code, 2, part)
+            self.assertEqual(out, "")
+            self.assertIn("gate non posté", err)
+        self.assertFalse((self.dir / gate.REGISTRY).exists())
+
+    def test_notification_for_posted_gate(self):
+        code, out, _ = self.light(lines(quoi()), "--part", "notification")
+        self.assertEqual(code, 0)
+        self.assertIn("Titre: sync-in : phase de idéation", out)
+        self.assertIn("valider l'intention et le périmètre de la phase de idéation", out)
+
+    def test_blocage_alone_posts_a_gate(self):
+        code, out, _ = self.render(lines('{"type":"blocage","text":"Verrou pris"}'), "blocage", "--phase", "idéation",
+                                   "--part", "notification")
+        self.assertEqual(code, 0)
+        self.assertIn("Priorité: high", out)
+
+    def test_cadrage_message_with_three_blocks(self):
+        stdin = lines(quoi(), quoi("intention", "intention"), DEC.format(c="fqdn", p="x", a="y").replace('"sig"', '"fqdn"'),
+                      DEDUIT % "reseau", VAULT, ACTION)
+        code, out, _ = self.render(stdin, "parametres")
+        self.assertEqual(code, 0)
+        positions = [out.index(h) for h in ("## Décisions à prendre", "## Paramètres déduits", "## Valeurs Vault",
+                                            "## Actions humaines à réaliser")]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("| Paramètre | Valeur | Source |", out)
+        self.assertIn("| `services/sync-in` | `DB_PASSWORD` | genere | — | a_renseigner | — |", out)
+        self.assertIn("- Créer la clé DB_PASSWORD", out)
+        self.assertIn("gate `granular`", out)
+        self.assertTrue(out.index("| D1 | scope") < out.index("| D3 | fqdn"))
+
+    def test_cadrage_quoi_decisions_come_first(self):
+        stdin = lines(DEC.format(c="fqdn", p="x", a="y").replace('"sig"', '"fqdn"'), quoi())
+        code, _, err = self.render(stdin, "parametres")
+        self.assertEqual(code, 2)
+        self.assertIn("ouvrent le message", err)
+        self.assertFalse((self.dir / gate.REGISTRY).exists())
+
+    def test_blocks_refused_outside_cadrage(self):
+        for gate_name in ("validation-finale", "synthese-qa-securite", "regles"):
+            for row in (DEDUIT % "scope", VAULT, ACTION):
+                code, _, err = self.render(lines(quoi(), row), gate_name)
+                self.assertEqual(code, 2, (gate_name, row))
+                self.assertIn("non admis au gate", err)
+
+    def test_block_rows_need_their_fields(self):
+        for row, fragment in [('{"type":"deduit","parametre":"scope","valeur":"v"}', "source"),
+                              ('{"type":"vault","montage":"m","cle":"K","categorie":"c"}', "etat"),
+                              ('{"type":"action"}', "text")]:
+            code, _, err = self.render(lines(quoi(), row), "parametres")
+            self.assertEqual(code, 2, row)
+            self.assertIn(fragment, err)
+
+    def test_vault_block_refuses_secret_value(self):
+        row = VAULT.replace('"etat":"a_renseigner"', '"etat":"a_renseigner","proposition":"password=Sup3rSecret99"')
+        code, out, err = self.render(lines(quoi(), row), "parametres")
+        self.assertEqual(code, 2)
+        self.assertNotIn("Sup3rSecret99", out + err)
 
 
 class TestSecrets(GateCase):

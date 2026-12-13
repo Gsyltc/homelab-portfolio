@@ -3,8 +3,10 @@
 
   render --dir D --gate G --stack S [--phase P] [--prenom N] [--mention M] [--link U]
          [--gate-type light|granular|explicit] [--part message|notification] [--input F]
-      Lignes JSON (stdin ou --input) -> message au format `output-format` (§ 2)
+      Lignes JSON (stdin ou --input) -> message au format `output-format` (§ 2 à § 4)
       ou consigne de notification (§ 5). Les identifiants D<n> viennent du registre.
+      Gate léger (`proposition-initiale`, type `light`) : le QUOI seulement. Sans décision,
+      ni message ni notification (code 2). Blocs de COMMENT (Vault, actions) : gate `parametres`.
 
   parse --dir D [--input F] [--dry-run]
       Réponse humaine (stdin ou --input) -> JSON structuré. Ambiguïté : question de
@@ -35,10 +37,17 @@ REGISTRY = "decisions.json"
 VERSION = 1
 PENDING, TO_REPRESENT, VALIDATED = "en_attente", "a_representer", "validee"
 
+# Gate léger : le QUOI seulement (`output-format` § 3). Seul gate de type `light`.
+LIGHT_GATE = "proposition-initiale"
+# Signatures de décision (`intent-scope-approval` Step 3) et noms de paramètre déduit du QUOI.
+QUOI_SIGNATURES = {"intention", "scope-axes", "cible-deploiement", "domaine"}
+QUOI_PARAMS = {"intention", "scope", "axes", "cible", "domaine"}
+# Blocs de lignes -> gates où ils sont admis (`vault` et `action` : COMMENT, donc Cadrage).
+BLOCK_GATES = {"deduit": {LIGHT_GATE, "parametres"}, "vault": {"parametres"}, "action": {"parametres"}}
+
 # Gate -> (phase, action). `blocage` : phase fournie par --phase.
 GATES = {
-    "proposition-initiale": ("idéation", "valider l'intention et le périmètre"),
-    "ouverture": ("idéation", "valider l'intention, le périmètre et les paramètres"),
+    LIGHT_GATE: ("idéation", "valider l'intention et le périmètre"),
     "parametres": ("cadrage", "valider les informations"),
     "synthese-qa-securite": ("production", "arbitrer les écarts relevés"),
     "validation-finale": ("validation", "valider les livrables, le dépôt et le déploiement"),
@@ -160,6 +169,12 @@ def need(row: dict, n: int, *keys: str) -> list[str]:
     return [str(row[k]) for k in keys]
 
 
+def check_light_signature(signature: str, n: int, gate: str) -> None:
+    if gate == LIGHT_GATE and signature not in QUOI_SIGNATURES:
+        raise GateError(f"ligne {n} : décision `{signature}` hors QUOI, non admise au gate léger "
+                        f"(admis : {', '.join(sorted(QUOI_SIGNATURES))})")
+
+
 def register_decision(reg: dict, row: dict, n: int, gate: str) -> dict:
     contexte, proposition = need(row, n, "contexte", "proposition")
     fields = {
@@ -174,6 +189,7 @@ def register_decision(reg: dict, row: dict, n: int, gate: str) -> dict:
         for label, value in (("signature", signature), ("stage", stage)):
             if not SLUG.match(value):
                 raise GateError(f"ligne {n} : {label} invalide (minuscules, chiffres et tirets, 64 caractères au plus)")
+        check_light_signature(signature, n, gate)
         fields.update(signature=signature, stage=stage, secret=row.get("secret") is True)
     if ident:
         dec = find(reg, str(ident))
@@ -181,6 +197,7 @@ def register_decision(reg: dict, row: dict, n: int, gate: str) -> dict:
             raise GateError(f"ligne {n} : identifiant inconnu {ident}")
         if dec["statut"] != TO_REPRESENT:
             raise GateError(f"ligne {n} : {ident} n'est pas à re-présenter (statut {dec['statut']})")
+        check_light_signature(dec["signature"], n, gate)
         dec.update(fields, statut=PENDING, represente_le=now())
         return dec
     dec = {"id": f"D{reg['suivant']}", "gate": gate, **fields, "statut": PENDING,
@@ -188,6 +205,11 @@ def register_decision(reg: dict, row: dict, n: int, gate: str) -> dict:
     reg["suivant"] += 1
     reg["decisions"].append(dec)
     return dec
+
+
+def has_gate(rows: list[dict]) -> bool:
+    """Un gate est posté s'il porte au moins une décision ou un point bloquant."""
+    return any(row["type"] in ("decision", "blocage") for row in rows)
 
 
 def notification(gate: str, stack: str, phase: str, prenom: str, link: str) -> str:
@@ -205,8 +227,12 @@ def notification(gate: str, stack: str, phase: str, prenom: str, link: str) -> s
 
 def message(args, rows: list[dict], reg: dict, phase: str) -> str:
     summary, sensors, blockers, livrables, decisions, suite = [], [], [], [], [], []
+    deduits, vaults, actions = [], [], []
     for n, row in enumerate(rows, 1):
         kind = row["type"]
+        if kind in BLOCK_GATES and args.gate not in BLOCK_GATES[kind]:
+            raise GateError(f"ligne {n} : `{kind}` non admis au gate `{args.gate}` "
+                            f"(admis : {', '.join(sorted(BLOCK_GATES[kind]))})")
         if kind == "resume":
             summary.append(need(row, n, "text")[0])
         elif kind == "sensor":
@@ -226,12 +252,32 @@ def message(args, rows: list[dict], reg: dict, phase: str) -> str:
             livrables.append(f"`{need(row, n, 'path')[0]}`")
         elif kind == "decision":
             decisions.append(register_decision(reg, row, n, args.gate))
+        elif kind == "deduit":
+            nom, valeur, source = need(row, n, "parametre", "valeur", "source")
+            if args.gate == LIGHT_GATE and fold(nom).strip() not in QUOI_PARAMS:
+                raise GateError(f"ligne {n} : paramètre `{nom}` hors QUOI, non admis au gate léger "
+                                f"(admis : {', '.join(sorted(QUOI_PARAMS))})")
+            deduits.append(f"| {cell(nom)} | {cell(valeur)} | {cell(source)} |")
+        elif kind == "vault":
+            montage, cle, categorie, etat = need(row, n, "montage", "cle", "categorie", "etat")
+            vaults.append(f"| `{cell(montage)}` | `{cell(cle)}` | {cell(categorie)} | {cell(row.get('proposition') or '—')} | "
+                          f"{cell(etat)} | {cell(row.get('besoin') or '—')} |")
+        elif kind == "action":
+            actions.append(need(row, n, "text")[0])
         elif kind == "suite":
             suite.append(need(row, n, "text")[0])
         else:
             raise GateError(f"ligne {n} : type inconnu `{kind}`")
     if not decisions and not blockers:
-        raise GateError("aucune décision ni point bloquant : pas de gate à présenter")
+        raise GateError("aucune décision ni point bloquant : pas de gate à présenter (gate non posté : ni message ni notification)")
+    if args.gate == "parametres":
+        late = False
+        for d in decisions:
+            if d["signature"] not in QUOI_SIGNATURES:
+                late = True
+            elif late:
+                raise GateError(f"décision de QUOI `{d['signature']}` après une décision de COMMENT : "
+                                "les éléments déduits de l'Idéation ouvrent le message")
 
     out = ["## Résumé", ""]
     out += [f"- {s}" for s in summary]
@@ -248,6 +294,13 @@ def message(args, rows: list[dict], reg: dict, phase: str) -> str:
         for d in decisions:
             out.append(f"| {d['id']} | {cell(d['contexte'])} | {cell(d['proposition'])} | {cell(d['alternatives'] or '—')} | "
                        f"{cell(d['impact'] or '—')} | Keep / Modify (<valeur>) / Redo |")
+    if deduits:
+        out += ["", "## Paramètres déduits", "", "| Paramètre | Valeur | Source |", "| --- | --- | --- |", *deduits]
+    if vaults:
+        out += ["", "## Valeurs Vault", "", "| Montage | Clé | Catégorie | Proposition | État | Besoin |",
+                "| --- | --- | --- | --- | --- | --- |", *vaults]
+    if actions:
+        out += ["", "## Actions humaines à réaliser", ""] + [f"- {a}" for a in actions]
     if suite:
         out += ["", *[f"Après la réponse : {s}" for s in suite]]
     action = GATES[args.gate][1]
@@ -262,10 +315,16 @@ def cmd_render(args) -> int:
         raise GateError("--phase requis pour le gate `blocage`")
     if args.part == "message" and not args.mention:
         raise GateError("--mention requise (mention de l'humain, résolue selon la plateforme)")
+    gate_type = args.gate_type or ("light" if args.gate == LIGHT_GATE else "granular")
+    if (gate_type == "light") != (args.gate == LIGHT_GATE):
+        raise GateError(f"type `light` réservé au gate `{LIGHT_GATE}` (QUOI), et ce gate est toujours `light`")
+    args.gate_type = gate_type
     directory = Path(args.dir)
     reg = load_registry(directory)
     rows = read_rows(read_input(args.input))
     if args.part == "notification":
+        if not has_gate(rows):
+            raise GateError("aucune décision ni point bloquant : gate non posté, aucune notification")
         sys.stdout.write(notification(args.gate, args.stack, phase, args.prenom, args.link))
         return 0
     text = message(args, rows, reg, phase)
@@ -466,7 +525,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--gate", required=True, choices=sorted(GATES))
     r.add_argument("--stack", required=True)
     r.add_argument("--phase", default="", help="requis pour `blocage`")
-    r.add_argument("--gate-type", default="granular", choices=["light", "granular", "explicit"])
+    r.add_argument("--gate-type", default="", choices=["", "light", "granular", "explicit"],
+                   help="`light` : gate `proposition-initiale` seulement (défaut selon le gate)")
     r.add_argument("--prenom", default="")
     r.add_argument("--mention", default="", help="mention de l'humain, résolue selon la plateforme")
     r.add_argument("--link", default="")
