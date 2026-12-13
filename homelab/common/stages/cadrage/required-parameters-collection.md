@@ -146,7 +146,7 @@ python3 "$CORE_HOME/homelab/scripts/sensor.py" --root "${WORK_DIRECTORY}" fire r
 1. **Éléments déduits de l'Idéation** (première ligne) : si le gate léger n'a pas été posté, reprendre `elements_deduits_ideation` (intention, scope, axes, cible) avec leur source. Chaque ligne est validée séparément, aucun Keep implicite. Gate léger posté : rien à reprendre.
 2. Lignes de `preselection.json`, puis paramètres d'origine **Cadrage** (`${oidc_params}` si `oidc`, `icons`, `publisher`).
 3. Mode d'exécution (Step 6).
-4. Blocs « Sources et intégrations » et valeurs Vault (Step 4).
+4. Blocs « Sources et intégrations » (Step 4), puis « Paramètres déduits », « Valeurs Vault » et « Actions humaines à réaliser » ([`output-format`](../../protocols/output-format.md) §4).
 5. Dépendances (Step 7) dans la décision de la valeur dont elles dépendent.
 
 Les valeurs déjà validées au gate léger sont reprises sans redemander. Le message ne livre aucune valeur Vault et porte le verdict du sensor (Step 9).

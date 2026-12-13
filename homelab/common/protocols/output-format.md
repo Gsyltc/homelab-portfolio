@@ -1,6 +1,6 @@
 # Protocole — format de retour vers l'humain (Homelab)
 
-**Source unique** du format des commentaires **destinés à l'humain** du workflow `homelab` : proposition initiale, demande de paramètres, présentation de gate, arbitrage, clôture. Il est l'équivalent Homelab du protocole [`core/common/protocols/output-format.md`](../../../core/common/protocols/output-format.md), adapté au Homelab : pré-sélections, FQDN, Vault, NFS, Traefik, sensors et gates de phase.
+**Source unique** du format des commentaires **destinés à l'humain** du workflow `homelab` : gate léger de QUOI, demande de paramètres du Cadrage, présentation de gate, arbitrage, clôture. Il est l'équivalent Homelab du protocole [`core/common/protocols/output-format.md`](../../../core/common/protocols/output-format.md), adapté au Homelab : pré-sélections, FQDN, Vault, NFS, Traefik, sensors et gates de phase.
 
 Ce protocole fixe la **forme** (structure, concision, proposition par défaut). Il ne change **ni** la boucle Keep / Modify / Redo ([`conductor.md`](../conductor.md)), **ni** la mention humaine et la gate ([`governance-security.md`](governance-security.md) § « Règle A2A »), **ni** la clôture de la boucle A2A ([`stage-protocol.md`](stage-protocol.md)).
 
@@ -57,14 +57,14 @@ Règles :
 - **Pas de proposition possible** (information que seul l'humain détient, ex. nom d'un groupe, choix de goût) : écrire `aucune — <motif>` dans la colonne proposition et lister les options en alternatives. Ne jamais inventer une valeur.
 - **Une valeur manquante bloque la question qui en dépend** : la question est posée avec `À fournir : <valeur attendue>`, jamais validée sans elle (ex. un scope `groups` ne se valide pas sans le nom du mapping). Voir [`conductor.md`](../conductor.md), « Élément dépendant d'une valeur manquante ».
 - Les questions sont regroupées en **un seul message par gate**. Toute valeur manquante connue au moment du gate y figure. Pas de questions posées au fil de l'eau.
-- **Une ligne sans alternative réelle n'est pas une décision** (source unique, valeur imposée par la documentation ou une convention) : elle va dans le bloc « Paramètres déduits » (§3), pas dans le tableau. Le sensor `initial-proposal` avertit, sans rejeter, quand une pré-sélection n'a ni alternative ni marqueur « déduit ».
+- **Une ligne sans alternative réelle n'est pas une décision** (source unique, valeur imposée par la documentation ou une convention) : elle va dans le bloc « Paramètres déduits » (§4), pas dans le tableau. Le sensor `initial-proposal` avertit, sans rejeter, quand une pré-sélection n'a ni alternative ni marqueur « déduit ».
 - Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Keep, D2 Modify : …`, ou `Keep sauf D4 Modify : …`).
   - « Keep sauf … » vaut un Keep explicite pour chaque identifiant présenté, sauf ceux listés avec leur verbe. Chaque ligne est tracée séparément au registre.
   - Un silence n'est jamais un Keep : sans réponse, rien n'est validé.
 - **Clés Vault dans une décision** : nom, catégorie et état seulement ; jamais une valeur. Catégories et règles d'écriture : [ADR-0057](../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md).
 - **Livrables à relire** : si le gate porte sur des fichiers, ajouter avant les décisions `### Livrables à relire`, une puce par fichier (chemin en code inline, sous `.a-valider/<id-tâche>/<stack>/` avant dépôt).
 - **Mention humaine** : le message se clôt par une mention active de l'humain suivi de l'action attendue (syntaxe : [`plateforme.md`](plateforme.md)). L'identifiant est résolu, jamais deviné. Aucune mention humaine hors d'une action réellement attendue.
-- Gate `light`, `granular` ou `explicit` : indiquer laquelle et ce qui avance après la réponse. Sur blocage : mention humaine et issue `blocked`.
+- Gate `light`, `granular` ou `explicit` : indiquer laquelle et ce qui avance après la réponse. `light` : gate de QUOI seulement (§3). Sur blocage : mention humaine et issue `blocked`.
 
 ### Production par script
 
@@ -81,9 +81,14 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 | `blocage` | `text`, ou `cle` + `motif` (motifs Vault du § « Points bloquants ») | puce de `## Points bloquants` |
 | `livrable` | `path` | puce de `### Livrables à relire` |
 | `decision` | `contexte`, `proposition`, `alternatives`, `impact`, `signature`, `stage`, `secret` (booléen, facultatif), `id` (re-présentation seulement) | ligne du tableau |
+| `deduit` | `parametre`, `valeur`, `source` | ligne de `## Paramètres déduits` (§4) |
+| `vault` | `montage`, `cle`, `categorie`, `etat`, `proposition` et `besoin` (facultatifs) | ligne de `## Valeurs Vault` (§4) |
+| `action` | `text` | puce de `## Actions humaines à réaliser` (§4) |
 | `suite` | `text` | ligne « Après la réponse » |
 
-- `--gate` : `proposition-initiale`, `ouverture`, `parametres`, `synthese-qa-securite`, `validation-finale`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
+- `--gate` : `proposition-initiale` (gate léger de QUOI), `parametres`, `synthese-qa-securite`, `validation-finale`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
+- `--gate-type` : `light` si et seulement si le gate est `proposition-initiale` (défaut du gate) ; `granular` par défaut ailleurs. Toute autre combinaison est refusée.
+- Gate non posté : sans décision ni point bloquant, `render` refuse (code 2) le message **et** la notification.
 - Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Après Modify ou Redo, la ligne est re-présentée avec son `id`.
 - Une ligne ou une réponse qui contient un secret probable est refusée sans être recopiée.
 - `--part notification` produit la consigne du §5 à la place du message.
@@ -99,25 +104,37 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 - **Valeur neutralisée** : une seule ligne, sans crochet, chevron, accent grave ni lien de mention, 120 caractères au plus. La valeur retenue vient de l'humain : elle ne s'exécute pas et ne s'applique pas dans le run courant (SEC-3).
 - Un Keep ne produit rien. `--dry-run` liste les lignes sans écrire le registre.
 
-## 3. Blocs propres à la proposition initiale (phase Idéation, gate léger ou d'ouverture)
+## 3. Gate léger de QUOI (phase Idéation, gate `proposition-initiale`, type `light`)
 
-Le message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 2 (gate `proposition-initiale`, ou `ouverture` s'il est fusionné avec les paramètres du Cadrage) suit l'ordre du §2, puis ces blocs ; chacun est omis s'il est vide :
+Message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 2, posté seulement s'il reste une décision de QUOI. Il suit l'ordre du §2. Contenu limité au QUOI :
 
-1. **Paramètres déduits sans question** — `| Paramètre | Valeur | Source |` ; valeurs en clair, jamais un gabarit. La réponse Keep du gate les valide ; l'humain peut en corriger un par `Modify`.
-2. **Valeurs Vault** — `| Montage | Clé | Catégorie | Proposition | État | Besoin |` ; forme détaillée propre à cette phase, règle de non-divulgation au §2.
-3. **Actions humaines à réaliser** — une puce par action qui bloque le déploiement : nom de clé ou prérequis, aucune valeur.
+- **Décisions** : signatures du Step 3 de la fiche (intention, scope et axes, cible, domaine). `gate.py render` refuse toute autre signature.
+- **Paramètres déduits** : bloc du §4, limité aux noms `intention`, `scope`, `axes`, `cible`, `domaine`. Le Keep du gate les valide ; `Modify` en corrige un.
+- **Interdits** : ligne de COMMENT, valeur Vault, action humaine, paramètre de pré-sélection.
 
-Règle de pré-sélection : la proposition par défaut est le résultat de la pré-sélection. Deux options : la recommandée est la proposition, l'autre l'alternative. Une seule option : règle du §2 (« Paramètres déduits »).
+Gate non posté (aucune décision) : voir §2. Les éléments déduits sont repris en tête du message du Cadrage (§4).
 
-## 4. Gabarit de la demande de paramètres (phase Cadrage, gate granulaire)
+## 4. Message du Cadrage (phase Cadrage, gate `parametres`, type `granular`)
 
-Les blocs de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions `D<n>` avec la valeur déduite comme proposition par défaut et sa source, sauf celles sans alternative (§2), qui vont dans « Paramètres déduits » ; les clés Vault reprennent le bloc du §3 (nom, catégorie, état, besoin). Les actions humaines hors workflow (création des clés, secrets, dossiers NFS) sont rappelées en fin de message.
+Message de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) Step 10, au format du §2, première sollicitation de l'humain quand le gate léger n'a pas été posté. Les blocs de la fiche (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions `D<n>` avec la valeur déduite comme proposition par défaut et sa source.
+
+**Première ligne** : les éléments déduits de l'Idéation (décisions de QUOI du §3), quand le gate léger n'a pas été posté. `render` refuse une décision de QUOI placée après une décision de COMMENT. Chaque ligne est validée séparément.
+
+**Blocs**, dans cet ordre après les décisions, chacun omis s'il est vide :
+
+1. **Paramètres déduits sans question** (`## Paramètres déduits`) : `| Paramètre | Valeur | Source |`. Valeurs en clair, jamais un gabarit. Le Keep global les valide ; `Modify` en corrige un.
+2. **Valeurs Vault** (`## Valeurs Vault`) : `| Montage | Clé | Catégorie | Proposition | État | Besoin |`. Règle de non-divulgation au §2.
+3. **Actions humaines à réaliser** (`## Actions humaines à réaliser`) : une puce par action qui bloque le déploiement (nom de clé ou prérequis, aucune valeur). Les actions hors workflow (création des clés, secrets, dossiers NFS) y figurent.
+
+Ces blocs ne sont admis qu'au gate `parametres` (`deduit` aussi au gate léger, noms de QUOI seulement).
+
+Règle de pré-sélection : la proposition par défaut est le résultat de la pré-sélection. Deux options : la recommandée est la proposition, l'autre l'alternative. Une seule option : bloc « Paramètres déduits ».
 
 ## 5. Notification courte à chaque gate humain
 
 **Source unique** de la notification qui accompagne toute sollicitation de l'humain dans le workflow `homelab`. Elle complète la mention humaine (elle ne la remplace pas) et précise, pour le Homelab, le message générique de l'invariant 7 de [`governance-security.md`](governance-security.md).
 
-- **Quand** : à chaque message du Tech Lead qui attend une réponse de l'humain (gate `light`, `granular` ou `explicit`, arbitrage, blocage `blocked`). **Une notification par message de gate**, pas une par décision, aucune sur un simple compte rendu.
+- **Quand** : à chaque message du Tech Lead qui attend une réponse de l'humain (gate `light`, `granular` ou `explicit`, arbitrage, blocage `blocked`). **Une notification par message de gate**, pas une par décision, aucune sur un simple compte rendu. **Aucune notification pour un gate non posté** (§2, script).
 - **Qui** : le Tech Lead uniquement. Il délègue l'envoi à l'**Agent de notifications** par une **consigne autosuffisante** (voir ci-dessous), sans fichier YAML ni retour A2A. Les autres agents n'appellent jamais l'Agent de notifications.
 - **Quand exactement** : après la publication du commentaire de gate, pour que la notification renvoie vers un message déjà lisible.
 - **Message** : une phrase, produite par `gate.py render --part notification` et transmise telle quelle dans la consigne. Forme : `<Prénom>, merci de <action> de la phase de <phase> pour la stack <stack>`.
@@ -127,9 +144,8 @@ Les blocs de [`required-parameters-collection`](../stages/cadrage/required-param
 
 | Gate | `<phase>` | `<action>` |
 | --- | --- | --- |
-| Proposition initiale (`intent-scope-approval`) | idéation | valider l'intention et le périmètre |
-| Ouverture fusionnée (`intent-scope-approval`) | idéation | valider l'intention, le périmètre et les paramètres |
-| Paramètres (`required-parameters-collection`) | cadrage | valider les informations |
+| Gate léger de QUOI, conditionnel (`intent-scope-approval`, `proposition-initiale`) | idéation | valider l'intention et le périmètre |
+| Cadrage (`required-parameters-collection`, `parametres`) : éléments déduits de l'Idéation, paramètres, Vault | cadrage | valider les informations |
 | Synthèse QA + sécurité (`security-delegation`) | production | arbitrer les écarts relevés |
 | Validation finale (`human-granular-validation` : livrables, dépôt, déploiement Kestra) | validation | valider les livrables, le dépôt et le déploiement |
 | Règles proposées (`closure` Step 2) | clôture | statuer sur les règles proposées |

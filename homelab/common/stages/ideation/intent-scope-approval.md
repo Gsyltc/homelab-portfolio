@@ -47,8 +47,8 @@ Le gate est posté si **au moins une** ligne ci-dessous est une décision. **Dé
 Première sollicitation de l'humain : tout ce qui précède s'exécute sans question. Un seul message, au format [`output-format`](../../protocols/output-format.md) §2 et §3, gate `proposition-initiale`, type `light`. Chaque ligne est validée séparément (Keep / Modify / Redo).
 
 - Lignes décision (Step 1) : décisions du tableau. Lectures possibles de l'intention : [`intent-capture`](intent-capture.md) Step 2 ; cas de domaine : [`domain-triage`](domain-triage.md).
-- Lignes non décision : bloc « Paramètres déduits », validées par le Keep global.
-- Aucune ligne de COMMENT, aucune valeur Vault.
+- Lignes non décision : bloc « Paramètres déduits » ([`output-format`](../../protocols/output-format.md) §3), validées par le Keep global.
+- Aucune ligne de COMMENT, aucune valeur Vault : `gate.py render` les refuse. Gate sans décision : `render` refuse aussi la notification.
 - Le scope n'est jamais engagé en silence. La confirmation peut monter le contrôle, jamais le descendre sans trace ([`scopes-and-axes`](../../protocols/scopes-and-axes.md)). Sur `config-change`, le gate reste resserré.
 - Rien n'engage le Cadrage tant que les lignes ne sont pas validées.
 
