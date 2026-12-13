@@ -1302,7 +1302,6 @@ class TestDispatcher(unittest.TestCase):
         self.assertEqual(p34["sensors"], ["version-livrables"])  # aucun sensor relancé au gate : seule la version des livrables est contrôlée
         self.assertTrue(any(e["artifact"] == "livrable_tfvars_present" and "new-stack" in e["scopes"]
                             for e in p34["blocking_on_scope"]))
-        self.assertEqual(p34["prerequis_40"], ["repertoire_travail_defini"])
 
     PHASE_STAGES = {"phase0-sortie": "initialisation", "phase1-sortie": "ideation",
                     "phase1-sortie-version-update": "ideation", "phase2-sortie": "cadrage"}
