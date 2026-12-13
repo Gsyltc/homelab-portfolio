@@ -15,7 +15,7 @@ consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: sc
 requires_stage: [required-parameters-collection]
 sensors: [yaml-validity, plaintext-secret]
 scopes: [stack-update, new-stack, config-change, security-patch]
-inputs: "Paramètres requis (collectés en Cadrage §2.4 — domaine / FQDN, auth) + documentation officielle"
+inputs: "Paramètres requis (collectés en Cadrage — domaine / FQDN, auth) + documentation officielle"
 outputs: "Fichier docker-compose optimisé Swarm, déposé dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
 ---
 
@@ -23,7 +23,7 @@ outputs: "Fichier docker-compose optimisé Swarm, déposé dans `${WORK_DIRECTOR
 
 ## Objectif
 
-Produire le docker-compose optimisé Swarm, cohérent avec les **paramètres collectés en Cadrage (§2.4)** (domaine / FQDN, auth) et la documentation officielle. Ce stage s'exécute **en parallèle** de la configuration Terraform ([`terraform-configuration.md`](terraform-configuration.md)) : il ne dépend pas du `.tfvars`, et la cohérence `.tfvars` ↔ compose est réconciliée par l'Analyste QA en aval.
+Produire le docker-compose optimisé Swarm, cohérent avec les **paramètres collectés en Cadrage** (domaine / FQDN, auth) et la documentation officielle. Ce stage s'exécute **en parallèle** de la configuration Terraform ([`terraform-configuration.md`](terraform-configuration.md)) : il ne dépend pas du `.tfvars`, et la cohérence `.tfvars` ↔ compose est réconciliée par l'Analyste QA en aval.
 
 ## Steps
 
@@ -33,7 +33,7 @@ Le Tech Lead délègue au **Spécialiste Docker** par mention valide (mission + 
 
 - La délégation se fait **en parallèle** de celle au Spécialiste Terraform (deux sous-issues `--stage 1`). Verrou de concurrence par artefact : [`governance-security.md`](../../protocols/governance-security.md) § concurrence.
 - La sous-issue Docker passe en `in_progress` dès que son travail démarre. Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
-- Le compose s'appuie sur les **paramètres collectés en Cadrage (§2.4)**, pas sur un `.tfvars` en amont.
+- Le compose s'appuie sur les **paramètres collectés en Cadrage**, pas sur un `.tfvars` en amont.
 - Le **relevé fin** (variables d'environnement supportées, convention de secrets `_FILE` ou non, volumes, port, healthcheck, versions) est établi par le Spécialiste Docker, **pas le Tech Lead**, à partir de la documentation officielle.
 
 ### Step 2 — Produire le livrable

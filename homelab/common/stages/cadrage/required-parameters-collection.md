@@ -107,7 +107,7 @@ Identifier les paramètres qui **dépendent d'une valeur que seul l'humain déti
 - Il **n'est pas validé sans elle** (règle : [`conductor.md`](../../conductor.md), « Élément dépendant d'une valeur manquante »).
 - Valeur non fournie : l'élément et ses dérivés (scope, variable Vault, action humaine) sont retirés ensemble plutôt que livrés incomplets.
 
-L'écriture des clés Vault est proposée au gate final, sur un « oui » explicite.
+L'écriture des clés Vault est proposée à la validation humaine, sur un « oui » explicite.
 
 ### Step 7 — Écrire `parametres.json`
 

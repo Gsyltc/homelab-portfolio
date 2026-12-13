@@ -26,6 +26,4 @@ comme sécuritaire exige une **validation humaine explicite tracée** sur l'issu
 sur `new-stack`, `infra-terraform`, `stack-update` et `config-change` (seules les branches
 autonomes `n8n` / `home-assistant` court-circuitent en amont).
 
-Appartenance : voir la matrice scope × phase de
-[`../common/protocols/scopes-and-axes.md`](../common/protocols/scopes-and-axes.md) et le champ `scopes:`
-des fiches de stage ([`../common/stages/`](../common/stages/), livrées au Stage 7).
+Appartenance : matrice stage × scope de [`scopes-and-axes.md`](../common/protocols/scopes-and-axes.md).

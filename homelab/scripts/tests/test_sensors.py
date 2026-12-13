@@ -1548,7 +1548,7 @@ class TestVersionsRecord(unittest.TestCase):
 
 
 class TestGateConditions(unittest.TestCase):
-    """`conditional_on` de gates.md : domaine, cible, autorisation (ADR-0103)."""
+    """`conditional_on` de gates.md : domaine, cible, autorisation."""
 
     ALL_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
                   "service-version-update", "n8n", "home-assistant"}
@@ -1580,7 +1580,7 @@ class TestGateConditions(unittest.TestCase):
             self.assertIn(e["artifact"], b["artefacts"])
 
     def test_producteurs_de_phase0_actifs_sous_tous_les_scopes(self):
-        """Stages exécutés avant `scope-detection` : `scopes` liste les 8 scopes (ADR-0102)."""
+        """Stages exécutés avant `scope-detection` : `scopes` liste les 8 scopes."""
         stages = TestDispatcher.stage_front_matter()
         b = sensor.parse_boundaries()["phase0-sortie"]
         for art, slug in b["source_stages"].items():
@@ -1654,7 +1654,7 @@ class TestGateConditions(unittest.TestCase):
 
 
 class TestGateConditionsCibleAutorisation(unittest.TestCase):
-    """Conditions de cible et d'autorisation de `phase3-phase4`, `phase4-phase5`, `phase5-cloture` (ADR-0103)."""
+    """Conditions de cible et d'autorisation de `phase3-phase4`, `phase4-phase5`, `phase5-cloture`."""
 
     def setUp(self):
         self.p = Project()
@@ -2130,3 +2130,35 @@ class TestVaultPlaceholderAbsent(unittest.TestCase):
         self.p.write("docker/stacks/apps/autre.yml", "x: vault:kv/services/autre/KEY\n")
         texts = self.mod._compose_texts(self.mod.Ctx(self.p.root, [self.REL], True), self.REL, "sync-in")
         self.assertEqual(texts, [])
+
+
+class TestMatriceStagesScopes(unittest.TestCase):
+    """La matrice stage × scope de `scopes-and-axes.md` reflète le champ `scopes:` des 28 fiches."""
+
+    SCOPES = ["stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
+              "service-version-update", "n8n", "home-assistant"]
+
+    @staticmethod
+    def matrix() -> dict[str, list[str]]:
+        doc = Path(sensor.__file__).resolve().parents[1] / "common" / "protocols" / "scopes-and-axes.md"
+        rows: dict[str, list[str]] = {}
+        for line in doc.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^\|[^|]*\| \[`([a-z0-9-]+)`\]\([^)]*\) \|(.*)\|\s*$", line)
+            if m:
+                cells = [c.strip() for c in m.group(2).split("|")]
+                rows[m.group(1)] = cells
+        return rows
+
+    def test_une_ligne_par_stage(self):
+        stages = TestDispatcher.stage_front_matter()
+        self.assertEqual(set(self.matrix()), set(stages))
+
+    def test_cellules_alignees_sur_les_scopes_des_fiches(self):
+        stages = TestDispatcher.stage_front_matter()
+        for slug, cells in self.matrix().items():
+            self.assertEqual(len(cells), len(self.SCOPES), slug)
+            actifs = {s for s, c in zip(self.SCOPES, cells) if c.startswith("✅")}
+            self.assertEqual(actifs, set(stages[slug]["scopes"]), slug)
+            for s, c in zip(self.SCOPES, cells):
+                self.assertIn(c.split(" ")[0], ("✅", "❌"), f"{slug} / {s}")
+

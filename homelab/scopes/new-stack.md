@@ -9,9 +9,9 @@ description: "Création complète d'une nouvelle stack — parcours complet, Dep
 # Scope `new-stack`
 
 Création complète d'une **nouvelle stack** (docker-compose et configuration Terraform d'une
-stack qui n'existe pas encore). C'est le cas le plus exigeant : toutes les étapes des phases 1 à 3
-s'exécutent, y compris l'arbitrage Docker Swarm vs Proxmox (§1.3), la collecte exhaustive des
-paramètres (§1.4) et la sélection automatique du type d'authentification.
+stack qui n'existe pas encore). C'est le cas le plus exigeant : toutes les étapes du parcours
+s'exécutent, y compris l'arbitrage Docker Swarm vs Proxmox, la collecte exhaustive des
+paramètres et la sélection automatique du type d'authentification.
 
 Axes par défaut : Depth **`comprehensive`** (compose et Terraform détaillés, documentation
 complète) et vérification **`renforcé`** (vérification QA complète + audit de sécurité approfondi :
@@ -29,5 +29,4 @@ bloquant** à la frontière Production → Validation (voir `gates.md`, frontiè
 cohérent avec le sensor `terraform-no-sni` déjà bloquant sur `new-stack`. Le domaine / FQDN
 d'exposition y est écrit **en clair**, jamais via `${SNI}`.
 
-Appartenance : voir la matrice scope × phase de `scopes-and-axes.md` et le champ `scopes:`
-des fiches de stage (`homelab/common/stages/`, livrées au Stage 7).
+Appartenance : matrice stage × scope de [`scopes-and-axes.md`](../common/protocols/scopes-and-axes.md).

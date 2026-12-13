@@ -22,6 +22,4 @@ secrets, hardening, Traefik → `security-patch` ; création → `new-stack`), l
 vers ce scope. **Le doute ne bascule jamais vers `config-change`.** L'auto-détection est un
 plancher : la confirmation humaine peut monter le contrôle, jamais le descendre sans trace.
 
-Appartenance : voir la matrice scope × phase de
-[`../common/protocols/scopes-and-axes.md`](../common/protocols/scopes-and-axes.md) et le champ `scopes:`
-des fiches de stage ([`../common/stages/`](../common/stages/), livrées au Stage 7).
+Appartenance : matrice stage × scope de [`scopes-and-axes.md`](../common/protocols/scopes-and-axes.md).

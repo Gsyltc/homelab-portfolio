@@ -1,6 +1,6 @@
 # Valkey : pré-sélection de `valkey_enabled`
 
-Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`preselection`](../../../common/stages/cadrage/preselection.md). Sortie : `valkey_enabled_preselectionne_laya`, section `valkey` de `preselection.json` (Docker Swarm et Proxmox). Cadre : [ADR-0073](../../../../decisions/0073-laya-activation-valkey.md).
+Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`preselection`](../../../common/stages/cadrage/preselection.md). Sortie : `valkey_enabled_preselectionne_laya`, section `valkey` de `preselection.json` (Docker Swarm et Proxmox).
 
 ## Contrat v4
 
