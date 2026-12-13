@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [livrable_tfvars]
-consumes: [{artifact: parametres_requis_complets, required: true}]
+consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: scope_confirme, required: true}]
 requires_stage: [required-parameters-collection]
 sensors: [terraform-no-sni, plaintext-secret]
 scopes: [stack-update, new-stack, security-patch, infra-terraform]
@@ -43,6 +43,7 @@ Préparer uniquement les fichiers `.tf` / `.tfvars` :
 
 - **JAMAIS** `terraform init/apply/destroy` (invariant absolu).
 - **Jamais `${SNI}`** : écrire les domaines / URLs en clair.
+- À chaque écriture, lancer `terraform-no-sni` et `plaintext-secret` (`--scope` = `scope_confirme`) ; les verdicts vont dans `sensors_resultats` du message `retour`.
 
 Livraison :
 
@@ -60,7 +61,7 @@ Le livrable `.tfvars` passe **obligatoirement** par l'**Analyste QA** ([`quality
 
 Outputs: livrable `.tfvars` lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue), puis vérifié par l'Analyste QA. Aucun gate humain propre : le travail final est validé en [`human-granular-validation`](../validation/human-granular-validation.md).
 Imports: `terraform-no-sni` (write — **bloquant sur `security-patch` / `new-stack`**), `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**). L'auteur en est **propriétaire** : ses verdicts, avec le `sha256` du `.tfvars`, voyagent dans le YAML `retour` et sont repris par la QA ([`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire »).
-Upstream targets: `parametres_requis_complets` (required).
+Upstream targets: `parametres_requis_complets` (required), `scope_confirme` (required, sévérité des sensors).
 
 ## Learn
 

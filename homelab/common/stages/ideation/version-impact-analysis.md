@@ -4,7 +4,7 @@ phase: ideation
 execution: CONDITIONAL
 condition: "Scope proposé service-version-update — mise à jour d'un service existant sur une nouvelle version disponible"
 lead_agent: Tech Lead Homelab
-support_agents: [Spécialiste Docker, Spécialiste Terraform]
+support_agents: []
 mode: inline
 summary_confirmation: required
 reviewer: null

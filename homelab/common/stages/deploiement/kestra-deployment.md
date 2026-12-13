@@ -5,15 +5,15 @@ execution: CONDITIONAL
 condition: "Uniquement sur approbation humaine explicite du lancement, postérieure à un contrôle des valeurs conforme"
 lead_agent: Tech Lead Homelab
 support_agents: [Spécialiste Déploiement Kestra]
-mode: inline
+mode: subagent
 summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: explicit
 produces: [deploiement_kestra_si_demande]
-consumes: [{artifact: intention_deploiement, required: true}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}]
+consumes: [{artifact: intention_deploiement, required: true}, {artifact: parametres_requis_complets, required: false, required_on: [standard]}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}]
 requires_stage: []
-requires_stage_any_of: {standard: [human-granular-validation, file-deposit, vault-keys-write], version: [version-update-approval, version-update-application]}
+requires_stage_any_of: {standard: [required-parameters-collection, human-granular-validation, file-deposit, vault-keys-write], version: [version-update-approval, version-update-application]}
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
 inputs: "Fichiers déposés et vérifiés (parcours standard) ou autorisation du gate léger unique + Terraform existant (service-version-update)"
@@ -72,7 +72,7 @@ Le contrôle lit les valeurs pour les comparer sur place et n'émet que le **nom
 
 ### Step 3 — Vérifier l'accès Kestra (avant toute sollicitation)
 
-Uniquement après un Step 2 conforme. Le **Spécialiste Déploiement Kestra** (seul agent ayant l'accès Kestra) vérifie l'accès au flux `configure_service`, en lecture seule.
+Uniquement après un Step 2 conforme. Le Tech Lead délègue au **Spécialiste Déploiement Kestra** (seul agent ayant l'accès Kestra) la vérification de l'accès au flux `configure_service`, en lecture seule. Le Spécialiste rend compte au Tech Lead.
 
 - Injoignable : ne rien lancer, ne pas solliciter l'humain pour un accord, le signaler (dépôt manuel possible).
 
@@ -93,12 +93,12 @@ Aucun contrôle antérieur n'est réutilisé.
 
 ### Step 6 — Lancer le flux
 
-Juste avant l'appel, relire les versions : une différence annule l'accord ; retour au Step 2. Le lancement n'a lieu qu'avec le Step 2 conforme, l'accès du Step 3, l'accord du Step 4 et le rejeu du Step 5 conforme. Lancer alors `configure_service`.
+Juste avant l'appel, relire les versions : une différence annule l'accord ; retour au Step 2. Le lancement n'a lieu qu'avec le Step 2 conforme, l'accès du Step 3, l'accord du Step 4 et le rejeu du Step 5 conforme. Le Tech Lead ordonne alors au **Spécialiste Déploiement Kestra** de lancer `configure_service` ; sans cet ordre, le Spécialiste ne lance rien.
 
 ## Sensors
 
-Outputs: `vault-placeholder-absent` (Steps 2 et 5 — bloquant : nom de clé et motif seuls, jamais une valeur). Gate humain **explicite** (accord unique de lancement, action à impact).
-Imports: none.
+Outputs: contrôle bloquant des Steps 2 et 5 : nom de clé et motif seuls, jamais une valeur. Gate humain **explicite** (accord unique de lancement, action à impact).
+Imports: `vault-placeholder-absent` (Steps 2 et 5, lancé par le Tech Lead).
 
 ## Learn
 

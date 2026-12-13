@@ -51,7 +51,7 @@ Consigner sur l'issue (piste d'audit) : domaine, motif, nature, chemins trouvés
 ## Sensors
 
 Outputs: constat consigné sur l'issue. Aucun gate humain, aucune question. Un verdict `⛔` du sensor est consigné, jamais interprété.
-Imports: none.
+Imports: `domain-detection` (Step 1), `stack-detection` (Step 2).
 Upstream targets: `demande_brute_consignee`.
 
 ## Learn

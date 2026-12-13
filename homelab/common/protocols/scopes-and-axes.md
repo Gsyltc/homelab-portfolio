@@ -90,7 +90,7 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 
 > **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 8 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes `domain-triage` et Initialisation de la matrice se lisent ainsi.
 
-> **Voies de Production.** `quality-assurance`, `security-delegation` et `central-quality-control` suivent une seule voie (`requires_stage_any_of`), selon les livrables produits :
+> **Voies de Production.** `quality-assurance`, `security-delegation`, `central-quality-control` et, au Déploiement, `file-deposit` suivent une seule voie (`requires_stage_any_of`), selon les livrables produits :
 >
 > | Voie | Scopes | Stages producteurs requis |
 > | --- | --- | --- |

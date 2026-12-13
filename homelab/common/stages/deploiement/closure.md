@@ -11,9 +11,9 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [cloture_effectuee]
-consumes: [{artifact: validation_humaine_explicite, required: false, required_on: [standard, n8n, home-assistant]}, {artifact: autorisation_ecriture_version, required: false, required_on: [version]}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: deploiement_kestra_si_demande, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}, {artifact: flux_n8n_propose_ou_applique, required: false, required_on: [n8n]}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false, required_on: [home-assistant]}]
+consumes: [{artifact: parametres_requis_complets, required: false, required_on: [standard]}, {artifact: validation_humaine_explicite, required: false, required_on: [standard, n8n, home-assistant]}, {artifact: autorisation_ecriture_version, required: false, required_on: [version]}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: deploiement_kestra_si_demande, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}, {artifact: flux_n8n_propose_ou_applique, required: false, required_on: [n8n]}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false, required_on: [home-assistant]}]
 requires_stage: []
-requires_stage_any_of: {standard: [human-granular-validation, file-deposit, vault-keys-write, kestra-deployment], version: [version-update-approval, version-update-application, kestra-deployment], n8n: [human-granular-validation, n8n-branch], home-assistant: [human-granular-validation, home-assistant-branch]}
+requires_stage_any_of: {standard: [required-parameters-collection, human-granular-validation, file-deposit, vault-keys-write, kestra-deployment], version: [version-update-approval, version-update-application, kestra-deployment], n8n: [human-granular-validation, n8n-branch], home-assistant: [human-granular-validation, home-assistant-branch]}
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
 inputs: "Autorisation humaine de la voie (validation explicite ou gate léger version) + dépôt / écriture Vault / déploiement / appels MCP"
@@ -44,7 +44,7 @@ Rejouer `vault-placeholder-absent` sur l'ensemble des clés attendues, avec la m
 
 #### 1.2 Autorisations
 
-L'autorisation de la voie existe :
+L'autorisation de la voie existe. Présence des artefacts : rapports des gates `phase4-phase5` (autorisations) et `phase5-cloture` (artefacts de la voie) ; le Tech Lead juge ici la correspondance voie ↔ autorisation :
 
 - `standard` : `validation_humaine_explicite` ; pour chaque stage d'action exécuté (dépôt, écriture Vault, lancement Kestra), ses autorisations `required: true` existent.
 - `version` : `autorisation_ecriture_version` (gate léger de `version-update-approval`) ; le lancement Kestra a son accord propre (`kestra-deployment` Step 4).
@@ -63,7 +63,7 @@ Avec dépôt : `depot_fichiers_confirme` atteste que les fichiers déposés ont 
 ## Sensors
 
 Outputs: issue close + récapitulatif. `vault-placeholder-absent` est exécuté par le stage (Step 1.1, bloquant) ; le gate `phase5-cloture` n'en garde qu'une trace. Frontière **Déploiement → Clôture** : gate `artefacts-presents` (dépôt confirmé, déploiement si demandé) + sensor `vault-secret-exists` — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
-Imports: none.
+Imports: `vault-placeholder-absent` (Step 1.1, bloquant).
 
 ## Learn
 

@@ -57,7 +57,8 @@ Les **invariants non contournables** restent pleins (liste autoritaire : [`gover
 ## Sensors
 
 Outputs: jugement de posture sécurité + branchement par gravité consigné (piste d'audit sur l'issue).
-Aucun sensor déclaré : l'Architecte de sécurité **ne relance rien** et **consomme** les verdicts de l'auteur et de la QA (`sensors_resultats`, même `sha256`) pour porter son jugement de posture. Règle : [`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire ». Les sensors bloquants (`plaintext-secret`, `terraform-no-sni`) restent bloquants chez leur propriétaire.
+Imports: none.
+L'Architecte de sécurité **ne relance rien** et **consomme** les verdicts de l'auteur et de la QA (`sensors_resultats`, même `sha256`) pour porter son jugement de posture. Règle : [`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire ». Les sensors bloquants (`plaintext-secret`, `terraform-no-sni`) restent bloquants chez leur propriétaire.
 Review artifact: `controle-securite.md` porte la section `## Review` (revue adversariale de l'Architecte de sécurité Homelab, plancher SG-3 — jamais portée / remplacée / conditionnée par un gate / sensor advisory).
 
 ## Learn

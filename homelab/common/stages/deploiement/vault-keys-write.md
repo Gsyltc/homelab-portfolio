@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [cles_vault_ecrites]
-consumes: [{artifact: autorisation_ecriture_vault, required: true}, {artifact: depot_fichiers_confirme, required: true}]
-requires_stage: [human-granular-validation, file-deposit]
+consumes: [{artifact: autorisation_ecriture_vault, required: true}, {artifact: depot_fichiers_confirme, required: true}, {artifact: parametres_requis_complets, required: true}]
+requires_stage: [required-parameters-collection, human-granular-validation, file-deposit]
 sensors: [required-parameters, vault-secret-exists]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Autorisation d'écriture des clés Vault + dépôt confirmé + `parametres.json` (liste `vault`) conservé dans `.a-valider/<id-tâche>/<stack>/`"
