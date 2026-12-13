@@ -2,7 +2,7 @@ name: Validate Stage Cards
 
 # Contrôle la cohérence des fiches de stage (<workflow>/common/stages/<phase>/*.md) :
 # artefacts consommés produits en amont, requires_stage, gardes, renvois (scripts/stage_lint.py).
-# Mode advisory : le job affiche les écarts sans échouer. Mode bloquant : ajouter --strict.
+# Mode advisory par défaut : le job affiche les écarts sans échouer. Mode bloquant : --strict, ou "strict": true dans <workflow>/common/stage-lint.json (actif pour homelab).
 
 on:
   push:

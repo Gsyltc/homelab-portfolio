@@ -67,7 +67,7 @@ Le hook est **branché par défaut** sur les **agents producteurs de livrables**
 Le contrôle de cohérence des fiches (`consumes` produits en amont, `requires_stage`, Initialisation sans gate ni question ni remontée, garde-fou avant l'action, renvois) est assuré par le linter générique `scripts/stage_lint.py`, commun à tous les workflows. Règles, options et hook : [`CONTRIBUTING.md`](../../CONTRIBUTING.md#fiches-de-stage).
 
 - Phase d'observation de ce workflow : [`../common/stage-lint.json`](../common/stage-lint.json) (`initialisation`).
-- Mode advisory ; le mode bloquant est branché sur la clé `strict` de ce fichier (hook et CI), activée à la recette de HOM-380.
+- Mode bloquant : la clé `strict` de ce fichier est à `true` (hook et CI).
 
 ## Garde-fou : advisory par défaut, bloquant conditionnel (sécurité)
 

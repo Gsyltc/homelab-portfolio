@@ -92,7 +92,7 @@ python3 -m unittest discover -s scripts/tests
 
 - **Phases** : l'ordre est lu dans la ligne `phase: <a|b|c>` de `<workflow>/common/protocols/stage-definition.md`.
 - **Phase d'observation** (facultatif) : `<workflow>/common/stage-lint.json` (`{"observer_phase": "<phase>"}`) active les règles `observer-*`. Sans ce fichier, elles ne s'appliquent pas.
-- **Modes** : advisory par défaut (code 0, écarts listés). Bloquant (code 1 en cas d'écart ou de `⛔`) : option `--strict`, hook `STAGE_LINT_STRICT=1`, ou clé `"strict": true` de `stage-lint.json` (limitée à son workflow, lue par le hook et la CI sans option). Le mode bloquant du workflow `homelab` est activé à la recette de HOM-380 : passer sa clé `strict` à `true`.
+- **Modes** : advisory par défaut (code 0, écarts listés). Bloquant (code 1 en cas d'écart ou de `⛔`) : option `--strict`, hook `STAGE_LINT_STRICT=1`, ou clé `"strict": true` de `stage-lint.json` (limitée à son workflow, lue par le hook et la CI sans option). Le workflow `homelab` est en mode bloquant (`"strict": true`).
 
 | Règle | Écart signalé |
 | --- | --- |
