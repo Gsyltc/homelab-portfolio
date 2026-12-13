@@ -92,6 +92,7 @@ python3 -m unittest discover -s scripts/tests
 
 - **Phases** : l'ordre est lu dans la ligne `phase: <a|b|c>` de `<workflow>/common/protocols/stage-definition.md`.
 - **Phase d'observation** (facultatif) : `<workflow>/common/stage-lint.json` (`{"observer_phase": "<phase>"}`) active les règles `observer-*`. Sans ce fichier, elles ne s'appliquent pas.
+- **Règles de scopes et de gates** (facultatif) : `stage-lint.json` porte `route_scopes` ({voie: [scope]}), `gate_ceilings` ({phase: gate}), `gate_exceptions` ({stage: gate}) et `tolerated` ([{rule, stage, reason}], écart connu non bloquant). Sans clé, la règle associée est inactive. `scope-prerequis`, `imports-miroir` et `tolerance` s'appliquent à tout workflow dont les fiches déclarent `scopes` ou `sensors`.
 - **Modes** : advisory par défaut (code 0, écarts listés). Bloquant (code 1 en cas d'écart ou de `⛔`) : option `--strict`, hook `STAGE_LINT_STRICT=1`, ou clé `"strict": true` de `stage-lint.json` (limitée à son workflow, lue par le hook et la CI sans option). Le workflow `homelab` est en mode bloquant (`"strict": true`).
 
 | Règle | Écart signalé |
@@ -107,6 +108,12 @@ python3 -m unittest discover -s scripts/tests
 | `observer-learn` | phase d'observation : `## Learn` avec remontée (hors phrase niée) |
 | `garde-fou-ordre` | titre `###` « garde-fou » ou « pré-requis » placé après un titre d'action (lancer, déployer, écrire, …) |
 | `renvoi-invalide` | `requires_stage` inconnu, sensor sans manifeste, lien Markdown ou ancre introuvable |
+| `scope-prerequis` | prérequis ou artefact obligatoire sans producteur actif sous un scope du stage ou de sa voie : étendre les `scopes` du producteur, ou retirer le scope |
+| `voie-scope` | scope d'une voie (`route_scopes`) absent des `scopes` du stage : l'ajouter ou supprimer la voie |
+| `voie-artefact` | voie sans artefact obligatoire produit par ses stages : ajouter `required_on` ou supprimer la voie |
+| `gate-plafond` | `human_gate` au-dessus du plafond de la phase (`gate_ceilings`, `gate_exceptions`) : abaisser ou déclarer l'exception |
+| `imports-miroir` | `Imports:` différent de `sensors:` : ajouter ou supprimer l'id |
+| `tolerance` | entrée de `tolerated` mal formée ou sans écart : compléter ou supprimer |
 
 Les listes de mots des règles textuelles (`QUESTION_RE`, `GUARD_RE`, `ACTION_RE`) sont en tête du script ; les modifier relève de SG-1 et SG-6.
 

@@ -24,6 +24,17 @@ font alors échouer le contrôle sans passer `--strict` (hook, CI).
   garde-fou-ordre        garde-fou ou prérequis placé après l'action qu'il protège
   voie-invalide          `requires_stage_any_of` ou `required_on` mal formé ou incohérent
   renvoi-invalide        slug, sensor, fichier ou ancre introuvable
+  scope-prerequis        prérequis ou artefact obligatoire sans producteur actif sous un scope du stage ou de sa voie
+  voie-scope             scope d'une voie absent des `scopes` du stage
+  voie-artefact          voie sans artefact obligatoire (ni `required: true`, ni `required_on` de la voie)
+  gate-plafond           `human_gate` au-dessus du plafond de sa phase
+  imports-miroir         `Imports:` différent de `sensors:`
+  tolerance              écart toléré périmé ou entrée de `tolerated` mal formée
+
+Configuration facultative de `<workflow>/common/stage-lint.json` pour les règles de scopes et de gates :
+`route_scopes` ({voie: [scope, ...]}, active `voie-scope` et le contrôle des voies de `scope-prerequis`),
+`gate_ceilings` ({phase: gate}, active `gate-plafond`), `gate_exceptions` ({slug: gate}, plafond propre à un
+stage) et `tolerated` ([{rule, stage, reason}], écart connu non bloquant ; une entrée sans écart est signalée).
 
 Voies exclusives : `requires_stage_any_of: {<voie>: [<slug>, ...], ...}` déclare des voies dont une
 seule est suivie ; `requires_stage` ne garde que les prérequis communs. Une entrée de `consumes`
@@ -59,7 +70,9 @@ RULES = (
     "artefact-orphelin",
     "observer-gate", "observer-question", "observer-learn",
     "garde-fou-ordre", "voie-invalide", "renvoi-invalide",
+    "scope-prerequis", "voie-scope", "voie-artefact", "gate-plafond", "imports-miroir", "tolerance",
 )
+GATES = ("none", "light", "granular", "explicit")
 
 # Heuristiques de texte (listes fermées, à enrichir par PR revue : SG-1, SG-6).
 QUESTION_RE = re.compile(
@@ -74,6 +87,8 @@ ACTION_RE = re.compile(
 
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
+IMPORTS_RE = re.compile(r"^Imports:\s*(.*)$")
+SENSOR_TOKEN_RE = re.compile(r"`([a-z0-9][a-z0-9-]*)`")
 
 
 @dataclass
@@ -137,6 +152,15 @@ class Stage:
             if isinstance(item, dict) and item.get("artifact") and "required_on" in item:
                 out[str(item["artifact"])] = [v for v in _as_list(item["required_on"]) if isinstance(v, str)]
         return out
+
+    def scopes(self) -> list | None:
+        """Scopes déclarés ; None si le champ est absent (stage actif sous tout scope)."""
+        raw = self.meta.get("scopes")
+        return [x for x in raw if isinstance(x, str)] if isinstance(raw, list) else None
+
+    def active_under(self, scope: str) -> bool:
+        scopes = self.scopes()
+        return scopes is None or scope in scopes
 
     def all_requires(self) -> list:
         """Slugs de `requires_stage` et de toutes les voies, sans doublon."""
@@ -325,6 +349,20 @@ def deployment_phase(root: Path, wf: str) -> str | None:
     return _phase_config(root, wf, "deployment_phase")
 
 
+def _config(root: Path, wf: str, key: str):
+    """Valeur brute de `key` dans `<wf>/common/stage-lint.json` (None si absente ou illisible)."""
+    cfg = root / wf / "common" / "stage-lint.json"
+    try:
+        return json.loads(cfg.read_text(encoding="utf-8")).get(key)
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def _config_map(root: Path, wf: str, key: str) -> dict:
+    value = _config(root, wf, key)
+    return value if isinstance(value, dict) else {}
+
+
 def strict_workflow(root: Path, wf: str) -> bool:
     """Vrai si `<wf>/common/stage-lint.json` porte `"strict": true` (mode bloquant du workflow)."""
     cfg = root / wf / "common" / "stage-lint.json"
@@ -406,6 +444,9 @@ def lint_workflow(root: Path, wf: str) -> tuple:
             dependents.setdefault(ref, []).append(s.slug)
     known_sensors = sensor_ids(root, wf)
     anchor_cache: dict = {}
+    route_scopes = _config_map(root, wf, "route_scopes")
+    ceilings = _config_map(root, wf, "gate_ceilings")
+    exceptions = _config_map(root, wf, "gate_exceptions")
 
     def add(rule, st, line, msg):
         devs.append(Deviation(rule, st.rel, line, msg, st.workflow, st.folder))
@@ -467,6 +508,8 @@ def lint_workflow(root: Path, wf: str) -> tuple:
                 add("artefact-orphelin", st, st.meta_lines.get("produces", 1), f"`{art}` produit, jamais consommé : {todo}")
 
         _check_routes(st, add)
+        _check_scopes(st, by_slug, producers, route_scopes, add)
+        _check_gate_ceiling(st, ceilings, exceptions, add)
         for ref in st.all_requires():
             if ref not in by_slug:
                 add("renvoi-invalide", st, st.meta_lines.get("requires_stage", 1), f"requires_stage : « {ref} » inconnu")
@@ -475,6 +518,7 @@ def lint_workflow(root: Path, wf: str) -> tuple:
                 add("renvoi-invalide", st, st.meta_lines.get("sensors", 1), f"sensor « {sid} » sans manifeste")
 
         secs = sections(st)
+        _check_imports(st, secs, known_sensors, add)
         if observer and st.folder == observer:
             _check_observer(st, secs, add)
         if deployment and st.folder == deployment and not (
@@ -484,6 +528,7 @@ def lint_workflow(root: Path, wf: str) -> tuple:
         _check_guards(st, secs.get("Steps", []), add)
         _check_links(st, anchor_cache, root, add)
 
+    devs = _apply_tolerated(root, wf, devs)
     return stages, devs, unavailable
 
 
@@ -554,6 +599,111 @@ def _check_routes(st: Stage, add) -> None:
         for n in names:
             if n not in routes:
                 add("voie-invalide", st, at, f"`{art}` : `required_on` nomme la voie inconnue « {n} »")
+
+
+def _check_scopes(st: Stage, by_slug: dict, producers: dict, route_scopes: dict, add) -> None:
+    """Prérequis, artefacts obligatoires et voies actifs sous chaque scope du stage (`scopes` déclaré)."""
+    scopes = st.scopes()
+    if scopes is None:
+        return
+    line_req = st.meta_lines.get("requires_stage", 1)
+    line_consumes = st.meta_lines.get("consumes", 1)
+    line_routes = st.meta_lines.get("requires_stage_any_of", line_req)
+    for ref in st.requires():
+        prod = by_slug.get(ref)
+        lost = [x for x in scopes if prod and not prod.active_under(x)]
+        if lost:
+            add("scope-prerequis", st, line_req,
+                f"« {ref} » requis mais inactif sous {_names(lost)} : ajouter ces scopes aux `scopes` de « {ref} », "
+                f"déplacer « {ref} » dans une voie, ou les retirer des `scopes` du stage")
+    for art, required in st.consumed():
+        prods = [p for p in producers.get(art, []) if p is not st]
+        lost = [x for x in scopes if prods and not any(p.active_under(x) for p in prods)]
+        if required and lost:
+            add("scope-prerequis", st, line_consumes,
+                f"`{art}` obligatoire sans producteur actif sous {_names(lost)} ({', '.join(p.slug for p in prods)}) : "
+                "ajouter ces scopes aux `scopes` du producteur, ou les retirer des `scopes` du stage")
+    required_on = st.required_on()
+    for route, slugs in st.routes().items():
+        mapped = [x for x in _as_list(route_scopes.get(route)) if isinstance(x, str)]
+        absent = [x for x in mapped if x not in scopes]
+        if absent:
+            add("voie-scope", st, line_routes,
+                f"voie « {route} » : {_names(absent)} absent de `scopes` : ajouter ces scopes aux `scopes` "
+                f"ou supprimer la voie « {route} »")
+        for slug in slugs:
+            prod = by_slug.get(slug)
+            lost = [x for x in mapped if prod and not prod.active_under(x)]
+            if lost:
+                add("scope-prerequis", st, line_routes,
+                    f"voie « {route} » : « {slug} » inactif sous {_names(lost)} : ajouter ces scopes aux `scopes` "
+                    f"de « {slug} » ou supprimer « {slug} » de la voie")
+        carried = [a for a, required in st.consumed() if required or route in required_on.get(a, [])]
+        if not any(p.slug in slugs for a in carried for p in producers.get(a, [])):
+            add("voie-artefact", st, line_consumes,
+                f"voie « {route} » sans artefact obligatoire produit par ses stages : ajouter « {route} » au "
+                "`required_on` d'un artefact de `consumes` ou supprimer la voie")
+
+
+def _names(items: list) -> str:
+    return ", ".join(f"« {x} »" for x in items)
+
+
+def _check_gate_ceiling(st: Stage, ceilings: dict, exceptions: dict, add) -> None:
+    """`human_gate` au plus égal au plafond de la phase (ou à l'exception déclarée pour le stage)."""
+    gate = st.meta.get("human_gate")
+    ceiling = exceptions.get(st.slug, ceilings.get(st.folder))
+    if gate not in GATES or ceiling not in GATES or GATES.index(gate) <= GATES.index(ceiling):
+        return
+    add("gate-plafond", st, st.meta_lines.get("human_gate", 1),
+        f"human_gate « {gate} » au-dessus du plafond « {ceiling} » ({st.folder}) : abaisser à « {ceiling} » ou moins, "
+        "ou déclarer l'exception dans `gate_exceptions`")
+
+
+def _check_imports(st: Stage, secs: dict, known: set, add) -> None:
+    """`Imports:` de `## Sensors` = `sensors:` du front-matter (`none` si vide)."""
+    declared = [s for s in _as_list(st.meta.get("sensors")) if isinstance(s, str)]
+    line, text = next(((n, m.group(1)) for n, t in secs.get("Sensors", []) if (m := IMPORTS_RE.match(t))), (None, None))
+    if text is None:
+        if declared:
+            add("imports-miroir", st, st.meta_lines.get("sensors", 1),
+                f"ligne `Imports:` absente de `## Sensors` : ajouter {', '.join(f'`{d}`' for d in declared)}")
+        return
+    listed = [t for t in SENSOR_TOKEN_RE.findall(re.sub(r"\([^)]*\)", "", text)) if t in known or t in declared]
+    for sid in declared:
+        if sid not in listed:
+            add("imports-miroir", st, line, f"`{sid}` dans `sensors:` absent de `Imports:` : ajouter à `Imports:`")
+    for sid in dict.fromkeys(listed):
+        if sid not in declared:
+            add("imports-miroir", st, line,
+                f"`{sid}` dans `Imports:` absent de `sensors:` : supprimer de `Imports:` ou ajouter à `sensors:`")
+
+
+def _apply_tolerated(root: Path, wf: str, devs: list) -> list:
+    """Retire les écarts listés dans `tolerated` ; signale les entrées mal formées ou sans écart."""
+    entries = _config(root, wf, "tolerated")
+    if entries is None:
+        return devs
+    cfg = (root / wf / "common" / "stage-lint.json").relative_to(root).as_posix()
+    extra, kept, matched = [], list(devs), set()
+
+    def flag(msg: str) -> None:
+        extra.append(Deviation("tolerance", cfg, 1, msg, wf))
+
+    if not isinstance(entries, list):
+        flag("`tolerated` attend une liste de {rule, stage, reason} : corriger ou supprimer la clé")
+        return devs + extra
+    for i, entry in enumerate(entries):
+        ok = isinstance(entry, dict) and all(isinstance(entry.get(k), str) and entry[k].strip()
+                                             for k in ("rule", "stage", "reason"))
+        if not ok:
+            flag(f"`tolerated`[{i}] : `rule`, `stage` et `reason` (non vides) attendus : compléter ou supprimer l'entrée")
+            continue
+        hits = [d for d in devs if d.rule == entry["rule"] and Path(d.file).stem == entry["stage"]]
+        if not hits:
+            flag(f"`tolerated`[{i}] : aucun écart « {entry['rule']} » sur « {entry['stage']} » : supprimer l'entrée")
+        matched.update(id(d) for d in hits)
+    return [d for d in kept if id(d) not in matched] + extra
 
 
 def _ancestors(st: Stage, by_slug: dict) -> set:

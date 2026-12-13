@@ -116,6 +116,14 @@ Un stage appartient à la phase dont il remplit le rôle.
 - Une vérification déterministe va dans `## Sensors`, pas dans `## Steps`.
 - Un garde-fou ou un prérequis précède l'action qu'il protège.
 - Phase `initialisation` ⇒ `human_gate: none`, aucune question à l'humain, `## Learn` limité au journal.
+- Scopes (contrôles `scope-prerequis`, `voie-scope`, `voie-artefact`) :
+  1. un stage de `requires_stage` est actif sous chaque scope du stage ; sinon l'étendre, le placer dans une voie ou retirer le scope ;
+  2. un artefact obligatoire a un producteur actif sous chaque scope du stage ;
+  3. le scope d'une voie figure dans `scopes` ; ses stages sont actifs sous ce scope ;
+  4. chaque voie compte un artefact obligatoire (`required: true` ou `required_on` de la voie) produit par ses stages.
+- `human_gate` au plus égal au plafond de sa phase (contrôle `gate-plafond`) ; une exception se déclare dans `gate_exceptions`.
+- `Imports:` de `## Sensors` liste exactement les ids de `sensors:` (contrôle `imports-miroir`).
+- Configuration de `common/stage-lint.json` : `route_scopes` (voie → scopes), `gate_ceilings` (phase → gate), `gate_exceptions` (stage → gate), `tolerated` (liste `{rule, stage, reason}` d'un écart connu non bloquant ; l'entrée sans écart est signalée par `tolerance`).
 
 ## Corps de la fiche — trois compartiments (ordre fixe)
 

@@ -1,1 +1,68 @@
-{"observer_phase": "initialisation", "deployment_phase": "deploiement", "strict": true}
+{
+  "observer_phase": "initialisation",
+  "deployment_phase": "deploiement",
+  "strict": true,
+  "route_scopes": {
+    "standard": [
+      "stack-update",
+      "new-stack",
+      "config-change",
+      "security-patch",
+      "infra-terraform"
+    ],
+    "version": [
+      "service-version-update"
+    ],
+    "n8n": [
+      "n8n"
+    ],
+    "home-assistant": [
+      "home-assistant"
+    ],
+    "compose-terraform": [
+      "stack-update",
+      "new-stack",
+      "security-patch"
+    ],
+    "compose": [
+      "config-change"
+    ],
+    "terraform": [
+      "infra-terraform"
+    ]
+  },
+  "gate_ceilings": {
+    "initialisation": "none",
+    "ideation": "light",
+    "cadrage": "granular",
+    "production": "granular",
+    "validation": "explicit",
+    "deploiement": "none"
+  },
+  "gate_exceptions": {
+    "kestra-deployment": "explicit",
+    "rules-capitalization": "granular"
+  },
+  "tolerated": [
+    {
+      "rule": "gate-plafond",
+      "stage": "n8n-branch",
+      "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
+    },
+    {
+      "rule": "gate-plafond",
+      "stage": "home-assistant-branch",
+      "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
+    },
+    {
+      "rule": "scope-prerequis",
+      "stage": "home-assistant-branch",
+      "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
+    },
+    {
+      "rule": "scope-prerequis",
+      "stage": "human-granular-validation",
+      "reason": "prérequis de Production inactifs sous n8n et home-assistant : branche n8n / Home Assistant : séparation proposition, validation et application non faite"
+    }
+  ]
+}
