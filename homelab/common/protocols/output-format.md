@@ -101,7 +101,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 
 ## 3. Blocs propres à la proposition initiale (phase Idéation, gate léger ou d'ouverture)
 
-Le message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 1 (gate `proposition-initiale`, ou `ouverture` s'il est fusionné avec les paramètres du Cadrage) suit l'ordre du §2, puis ces blocs ; chacun est omis s'il est vide :
+Le message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 2 (gate `proposition-initiale`, ou `ouverture` s'il est fusionné avec les paramètres du Cadrage) suit l'ordre du §2, puis ces blocs ; chacun est omis s'il est vide :
 
 1. **Paramètres déduits sans question** — `| Paramètre | Valeur | Source |` ; valeurs en clair, jamais un gabarit. La réponse Keep du gate les valide ; l'humain peut en corriger un par `Modify`.
 2. **Valeurs Vault** — `| Montage | Clé | Catégorie | Proposition | État | Besoin |` ; forme détaillée propre à cette phase, règle de non-divulgation au §2.

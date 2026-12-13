@@ -58,7 +58,7 @@ flowchart TD
     P2 --> P3[PHASE 3 - PRODUCTION]
     P3 --> P4[PHASE 4 - VALIDATION]
     P0 -.->|bootstrap deterministe - detection stack + verrou + labels - sans gate humain| P0
-    P1 -.->|gate humain leger - intention + perimetre + scope confirme| P1
+    P1 -.->|gate leger de QUOI, poste seulement s'il reste une decision| P1
     P2 -.->|gate advisory - doc officielle + parametres requis| P2
     P3 -.->|mode gated ou autonome - halt-and-ask sur echec| P3
     P4 -.->|validation humaine explicite + prerequis 4.0 + rollback si destructif| P4
@@ -67,7 +67,7 @@ flowchart TD
 | Phase | N° | Nom | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- | --- |
 | **Phase 0** | Initialisation | Initialisation | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`laya-preselection`](stages/initialisation/laya-preselection.md) · [`network-preselection`](stages/initialisation/network-preselection.md) | Non (bootstrap déterministe) |
-| **Phase 1** | Idéation | Idéation | [`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md) · [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (intention + périmètre) ; fusionné avec les paramètres du Cadrage si les pré-sélections sont confiantes |
+| **Phase 1** | Idéation | Idéation | [`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md) · [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (QUOI : intention, scope, cible, domaine), posté seulement s'il reste une décision |
 | **Phase 2** | Cadrage | Inception | [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
 | **Phase 3** | Production | Construction | [`autonomy-mode`](stages/production/autonomy-mode.md) · [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
 | **Phase 4** | Validation | Operation | [`deployment-prereqs-check`](stages/validation/deployment-prereqs-check.md) · [`review-and-notification`](stages/validation/review-and-notification.md) · [`human-granular-validation`](stages/validation/human-granular-validation.md) · [`file-deposit`](stages/validation/file-deposit.md) · [`version-update-application`](stages/validation/version-update-application.md) · [`kestra-deployment`](stages/validation/kestra-deployment.md) · [`closure`](stages/validation/closure.md) | Explicite |
@@ -94,7 +94,7 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
    - Deux dépôts distincts : workflow + harnais (`$CORE_HOME`) / livrables du projet
 
 2. **Labels-audit-init**
-   - Journal d'audit (entrée brute consignée) en premier, règles `global` et `stack`, label `Homelab`
+   - Journal d'audit (entrée brute consignée) en premier, règles `global` et `stack`, étiquettes ([`plateforme.md`](protocols/plateforme.md))
    - [`stages/initialisation/labels-audit-init.md`](stages/initialisation/labels-audit-init.md)
 
 3. **Stack-detection**
@@ -111,7 +111,7 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
    - [`stages/initialisation/official-documentation.md`](stages/initialisation/official-documentation.md)
 
 6. **Pré-sélections obligatoires** (demande de stack Docker / Proxmox)
-   - **Démarrage anticipé de Laya** : skill `laya`, `laya_ensure.py start`, en premier et sans attendre ; l'attente a lieu dans le stage `laya-preselection`, l'arrêt à l'acceptation du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md))
+   - **Démarrage anticipé de Laya** : skill `laya`, `laya_ensure.py start`, en premier et sans attendre ; l'attente a lieu dans le stage `laya-preselection`
    - **Deployment-target-preselection** : image Docker + recherche Helper-Scripts
    - **Laya-preselection** : authentification, base de données, criticité Uptime Kuma, groupe Authentik principal, groupe additionnel et activation de Valkey, en une exécution ([`stages/initialisation/laya-preselection.md`](stages/initialisation/laya-preselection.md) ; contrats dans `homelab/scripts/decisions/`)
    - **Network-preselection** : réseau Traefik recommandé
@@ -121,7 +121,7 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
    - [`stages/ideation/intent-capture.md`](stages/ideation/intent-capture.md)
 
 8. **Scope-detection**
-   - Court-circuit n8n / Home Assistant (label `Home Assistant`) et cas ambigu, puis scope + axes proposés
+   - Court-circuit n8n / Home Assistant (étiquette de domaine) et cas ambigu, puis scope + axes proposés
    - [`stages/ideation/scope-detection.md`](stages/ideation/scope-detection.md)
 
 9. **Version-impact-analysis** (scope proposé `service-version-update` seulement)
@@ -129,7 +129,8 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
    - [`stages/ideation/version-impact-analysis.md`](stages/ideation/version-impact-analysis.md)
 
 10. **Intent-scope-approval**
-   - PREMIÈRE sollicitation de l'humain, au format de [`output-format`](protocols/output-format.md) §3
+   - Gate de QUOI posté seulement s'il reste une décision (intention, scope, cible, domaine) ; sinon éléments déduits consignés, repris en tête du message du Cadrage, première sollicitation de l'humain
+   - Gate posté : au format de [`output-format`](protocols/output-format.md) §3
    - Construit à partir des résultats des étapes 5 à 9
    - [`stages/ideation/intent-scope-approval.md`](stages/ideation/intent-scope-approval.md)
 
@@ -152,7 +153,7 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
 
 Le Tech Lead ne charge que les métadonnées nécessaires au cadrage et au routage :
 
-- Liste des agents disponibles et leurs descriptions (via `multica agent list --output json`, champ `description`, pas les `instructions`)
+- Liste des agents disponibles et leurs descriptions (annuaire de la plateforme, [`plateforme.md`](protocols/plateforme.md) : `description`, pas les `instructions`)
 - Liste des skills et leurs descriptions
 - Contexte existant utile de la stack visée
 - Règles toujours actives (couche `global` de [`homelab/rules/`](../rules/README.md))
@@ -240,13 +241,12 @@ Ces gates (et les sensors déclenchés à l'écriture d'un artefact) sont **advi
 
 ## Piste d'audit sur l'issue
 
-La piste d'audit vit **sur l'issue Multica**, pas dans un fichier `audit.md`. Chaque agent :
+La piste d'audit vit **sur l'issue**, pas dans un fichier `audit.md`. Chaque agent :
 
 - Documente chaque étape en commentaire (documentation officielle, analyse, paramètres collectés, décision, délégation, résultat, sollicitation sécurité, validation)
 - Capture l'entrée brute des demandes / arbitrages humains sans la résumer
 - N'écrase pas l'historique
-- Ajoute le label **`Homelab`** à toutes les issues et sous-issues
-- Ajoute le label de cible **`Docker Swarm`** ou **`Proxmox`** une fois la cible validée au gate léger
+- Pose les étiquettes de domaine et de cible sur toutes les issues et sous-issues, si la plateforme en fournit ([`plateforme.md`](protocols/plateforme.md) ; cible : une fois validée, gate léger ou premier message du Cadrage)
 - Trace chaque décision structurante dans le registre de décisions (`decisions/`)
 
 ---
@@ -374,7 +374,7 @@ sequenceDiagram
 
 ### Traçabilité
 
-- ☑ Piste d'audit à jour sur l'issue (entrées brutes conservées, historique non écrasé, label `Homelab` posé)
+- ☑ Piste d'audit à jour sur l'issue (entrées brutes conservées, historique non écrasé, étiquettes posées)
 - ☑ Aucun accusé de réception sur les sous-issues : un retour sans décision ni action, ou partiel, ne reçoit pas de commentaire
 
 ### Délégations et workflow

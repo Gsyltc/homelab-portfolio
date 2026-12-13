@@ -12,6 +12,7 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | **Gate humaine** | Point où l'humain décide (Keep / Modify / Redo, validation explicite) | Validation granulaire et livraison |
 | **Statut** | État de l'issue : à faire, en cours, en revue, bloqué, terminé | Suivi visuel de l'avancement |
 | **Marqueur d'issue** | Paire clé / valeur portée par l'issue, lisible depuis une autre issue | Verrou de concurrence ([`governance-security.md`](governance-security.md) § Concurrence) |
+| **Étiquette** | Marque nommée posée sur l'issue et ses sous-issues. Facultative : sans cette primitive, ne rien poser | Domaine, cible déployée |
 | **Pièce jointe** | Fichier attaché au fil, récupéré par un accès authentifié | Livrables et preuves |
 | **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes. Le coordinateur est réveillé **une seule fois**, quand la dernière tâche de l'étape est close | Production (étape 1), revue unique (étape 2) : [`reviewer.md`](reviewer.md) |
 
@@ -38,5 +39,10 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
   - Poser : `multica issue metadata set <issue-id> --key active_step --value <stack>` ; effacer : `multica issue metadata delete <issue-id> --key <clé>`.
   - Lire : `multica issue list --fields id,identifier,status,metadata --output json` (page suivante : `--offset`). Retenir les issues ouvertes autres que la sienne dont une clé commence par `active_step` et dont la valeur est la stack.
   - Mise en file : `multica issue wakeup create <issue-id> --until-issue <issue-porteuse> --until-issue-state ended` réveille l'issue en attente à la fin de l'issue porteuse.
+- **Annuaire des agents** : `multica agent list --output json`. Lire `description` pour le routage (jamais `instructions`), `id` pour les mentions.
+- **Étiquettes** : `multica issue label add <issue-id> <label-id>` (identifiant de l'étiquette du workspace, jamais deviné). Sur l'issue et ses sous-issues de livrable.
+  - `Homelab` : en Initialisation, sans condition.
+  - `Home Assistant` : en Idéation, quand le scope `home-assistant` est retenu.
+  - `Docker Swarm` ou `Proxmox` : une fois la cible validée, au gate léger ou, s'il n'est pas posté, au premier message du Cadrage. Jamais avant.
 - **Auto-mention interdite** : un agent ne se mentionne jamais lui-même avec un lien actif.
 - **Notifications** : optionnelles, via la compétence `ntfy-notifications` du workspace.

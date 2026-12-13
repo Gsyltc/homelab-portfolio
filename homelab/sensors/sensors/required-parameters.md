@@ -64,7 +64,7 @@ Check déterministe exécuté **au gate `phase2-phase3`** (Cadrage → Productio
 | Clé | Statut | Règle |
 | --- | --- | --- |
 | `stack_name` | Requis | Minuscules, chiffres, tirets. |
-| `cible` | Requis | `swarm` ou `proxmox` (cible choisie au gate léger `intent-scope-approval`). |
+| `cible` | Requis | `swarm` ou `proxmox` (cible validée au gate léger `intent-scope-approval` ou au premier message du Cadrage). |
 | `auth_type` | Optionnel | `none`, `local`, `forwardauth`, `oidc`. |
 | `fqdn` | Requis | Nom de domaine complet, sous le domaine de [`environnement-homelab`](../../common/protocols/environnement-homelab.md). |
 | `oidc` | Requis | Si `auth_type` = `oidc`, absent sinon. `idp` = `authentik` ; `client_name` non vide ; `redirect_uri` commence par `https://<fqdn>/` ; `scopes` contient `openid`. |

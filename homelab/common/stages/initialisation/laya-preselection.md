@@ -81,13 +81,13 @@ Le script démarre le service (skill `laya`, une fois), mesure chaque décision,
 | `groupe_additionnel` | `propositions` (mode choix, jamais le groupe principal), `sans_objet` si `oidc` n'est pas possible |
 | `valkey` | Redis ou Valkey cité dans une section ou par des variables `REDIS_*` ou `VALKEY_*` : `true`. Aucune mention : `false` (règle du contrat, motif `aucune_mention_valkey_redis`, alternative `true`). Doute : `options` |
 
-Le service n'est pas arrêté ici : l'arrêt suit l'acceptation du gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 4).
+Le service n'est pas arrêté ici. `intent-scope-approval` ne l'arrête plus : le cycle de vie passe au stage de pré-sélection du Cadrage.
 
 ### Step 4 — Consignation
 
 Tracer sur l'issue la sortie du script : mode (`nominal` ou `degrade`), état du service, route et motif par décision, erreur éventuelle. Mode dégradé : le dire explicitement, l'humain tranche toutes les lignes au gate léger. Code 2 : corriger l'entrée (manifeste, `preselection.json`, `--laya-dir`) et relancer ; rien n'est écrit.
 
-Le verdict humain est consigné après la réponse au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md) Step 2 bis).
+Le verdict humain est consigné à la lecture des réponses du Cadrage, plus à celle du gate léger.
 
 ## Référentiel
 
