@@ -15,7 +15,7 @@ origine: HOM-338
 
 # Sensor `vault-placeholder-absent` — aucune valeur provisoire
 
-Check déterministe exécuté par le stage [`kestra-deployment`](../../common/stages/deploiement/kestra-deployment.md) (Step 2, avant l'appel au flux, rejoué avant le lancement) et en trace finale par [`closure`](../../common/stages/deploiement/closure.md) Step 1. Il n'est porté par aucun gate de phase (`gates.md`). **Bloquant** sur les scopes de déploiement. Contrôle sans émission ([ADR-0059](../../../decisions/0059-controle-valeurs-vault-sans-emission.md)), blocage ([ADR-0095](../../../decisions/0095-blocage-deploiement-valeurs-provisoires-accord-unique.md)).
+Check déterministe exécuté par le stage [`kestra-deployment`](../../common/stages/deploiement/kestra-deployment.md) (Step 2, avant l'appel au flux, rejoué avant le lancement) et en trace finale par [`closure`](../../common/stages/deploiement/closure.md) Step 1.1. Il n'est porté par aucun gate de phase (`gates.md`). **Bloquant** sur les scopes de déploiement. Contrôle sans émission, blocage.
 
 ## Contrat
 

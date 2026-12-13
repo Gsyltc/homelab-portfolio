@@ -110,12 +110,12 @@ boundaries:
       - depot_fichiers_confirme            # §4.3 — chemins confirmés + fichiers vérifiés
       - deploiement_kestra_si_demande      # §4.4 — conditionnel, sur « oui » explicite
     checks: [artefacts-presents]
-    sensors: [vault-secret-exists]         # actif, existence seule, jamais la valeur — trace seule : le blocage des valeurs vit dans kestra-deployment Step 2 et closure Step 1
+    sensors: [vault-secret-exists]         # actif, existence seule, jamais la valeur — trace seule : le blocage des valeurs vit dans kestra-deployment Step 2 et closure Step 1.1
 ```
 
 ## Contrôle des valeurs provisoires
 
-Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n'est porté par aucun gate de phase : il vit dans le stage [`kestra-deployment`](../common/stages/deploiement/kestra-deployment.md) Step 2 (bloquant, avant l'appel au flux, rejoué avant le lancement) et, en trace finale, dans [`closure`](../common/stages/deploiement/closure.md) Step 1. Le gate `phase5-cloture` ne conserve que la trace d'existence (`vault-secret-exists`).
+Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n'est porté par aucun gate de phase : il vit dans le stage [`kestra-deployment`](../common/stages/deploiement/kestra-deployment.md) Step 2 (bloquant, avant l'appel au flux, rejoué avant le lancement) et, en trace finale, dans [`closure`](../common/stages/deploiement/closure.md) Step 1.1. Le gate `phase5-cloture` ne conserve que la trace d'existence (`vault-secret-exists`).
 
 ## En cas d'écart
 
