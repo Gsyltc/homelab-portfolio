@@ -10,7 +10,7 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: light
-produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, elements_deduits_ideation]
+produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, elements_deduits_ideation, decision_quoi_tracee, cible_retenue]
 consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: true}, {artifact: cibles_disponibles, required: false}, {artifact: intention_a_arbitrer, required: false}, {artifact: scope_a_arbitrer, required: false}, {artifact: domaine_a_arbitrer, required: false}]
 requires_stage: [stack-detection, intent-capture, scope-detection, domain-triage, deployment-target-preselection]
 sensors: []

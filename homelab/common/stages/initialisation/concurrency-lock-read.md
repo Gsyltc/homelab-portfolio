@@ -10,7 +10,7 @@ summary_confirmation: none
 reviewer: null
 review_class: none
 human_gate: none
-produces: []
+produces: [verrou_stack_pose]
 consumes: [{artifact: domaine_detecte, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false}]
 requires_stage: [stack-detection]
 sensors: []

@@ -95,7 +95,7 @@ Ce rapport par sensor est **repris en synthèse** dans `sensors_resultats` du me
 > ⛔ **Le rapport de gate ne se contourne pas.** Le Tech Lead **poste le « Rapport de vérification »** ([`homelab/sensors/gates.md`](../../sensors/gates.md)) *avant* la validation humaine. Commande : `python3 "$CORE_HOME/homelab/scripts/sensor.py" --root <projet> gate <frontière>`, lancée depuis le checkout `homelab-portfolio` (convention d'invocation du temps 4). L'absence de rapport est un écart de piste d'audit.
 
 - À la sortie de la phase, le Tech Lead exécute le gate de traçabilité et poste le **« Rapport de vérification »** structuré pour la frontière franchie. Contenu : checks `artefacts-presents` / `liaison-tracabilite` / `absence-orphelin` **et** une ligne **par sensor de gate** déclaré à cette frontière (verdict `✅` / `⚠️` / `⛔` + fait ou motif). Format : [`homelab/sensors/gates.md`](../../sensors/gates.md) § « Rapport de gate ».
-- Un écart est signalé, jamais bloquant (advisory) — **sauf** l'exception bloquante par scope (`livrable_tfvars_present` sur `new-stack` / `infra-terraform`, cf. `gates.md`) ; `⛔ indisponible ≠ conforme` (SG-2). **Chaque sensor de gate déclaré figure dans le rapport** — aucune omission.
+- Un écart est signalé, jamais bloquant (advisory) — **sauf** l'exception bloquante par scope (`livrable_tfvars` sur `new-stack` / `infra-terraform`, cf. `gates.md`) ; `⛔ indisponible ≠ conforme` (SG-2). **Chaque sensor de gate déclaré figure dans le rapport** — aucune omission.
 
 ### 6. Validation humaine granulaire
 

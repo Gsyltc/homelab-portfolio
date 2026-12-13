@@ -10,7 +10,7 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: granular
-produces: [parametres_requis_complets, scope_confirme]
+produces: [parametres_requis_complets, scope_confirme, auth_type_fige_ou_reporte]
 consumes: [{artifact: domaine_detecte, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: preselections, required: true}, {artifact: scope_confirme, required: false}, {artifact: arbitrage_swarm_proxmox, required: false}, {artifact: elements_deduits_ideation, required: false}, {artifact: label_cible_pose, required: false}]
 requires_stage: [stack-detection, scope-detection, intent-scope-approval, preselection]
 sensors: [required-parameters]
