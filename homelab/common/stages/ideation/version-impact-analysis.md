@@ -31,7 +31,7 @@ enjeu (breaking change, version non stable, migration de configuration) qui doit
 ### Step 1 — Service existant et demande
 
 - Le **type** du service (**stack Docker Swarm** ou **service Proxmox**) a **déjà** été déterminé par [`stack-detection`](../initialisation/stack-detection.md) : le réutiliser tel quel, sans le redétecter.
-- **Service introuvable** (détection « nouvelle », service non nommé, ou sensor `stack-detection` en `⛔`) : **halt** ([ADR-0085](../../../../decisions/0085-analyse-d-impact-de-version-en-ideation.md)).
+- **Service introuvable** (détection « nouvelle », service non nommé, ou sensor `stack-detection` en `⛔`) : **halt**.
   - Passer l'issue en **`blocked`** et alerter l'humain par une mention explicite : service introuvable sous les emplacements balayés, confirmer l'emplacement.
   - Ne jamais deviner le type ni poursuivre sans réponse. La réponse de l'humain relance l'analyse au Step 1. Ce halt n'a pas d'acceptation d'enjeu (Step 4).
 - Relever dans la demande le service, la version visée et le lien de la release. Un élément manquant : halt-and-ask ([`stage-protocol`](../../protocols/stage-protocol.md)).
@@ -81,7 +81,7 @@ Les preuves sont dans le `CHANGELOG` et dans les notes de la `Release` **de la v
 Produire l'artefact `analyse_impact_version` consignant : scope proposé et intention déduite (mise à jour du service vers la version visée, confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2), type de service, écart de version,
 breaking changes détectés, enjeux de configuration, recommandation.
 
-- **Enjeu détecté** (halt du sensor ou de Laya, ou breaking change, version non stable, migration de configuration relevés à la lecture) → **halt**, un arrêt qui n'est pas un gate ([ADR-0085](../../../../decisions/0085-analyse-d-impact-de-version-en-ideation.md)) : passer l'issue en **`blocked`**, poster l'analyse et la recommandation, alerter l'humain (gate `blocage` et notification : [`output-format`](../../protocols/output-format.md)), et **ne rien engager d'autre**.
+- **Enjeu détecté** (halt du sensor ou de Laya, ou breaking change, version non stable, migration de configuration relevés à la lecture) → **halt**, un arrêt qui n'est pas un gate : passer l'issue en **`blocked`**, poster l'analyse et la recommandation, alerter l'humain (gate `blocage` et notification : [`output-format`](../../protocols/output-format.md)), et **ne rien engager d'autre**.
 - **Déblocage** : seul l'humain débloque, par une **acceptation formelle dédiée** : un message qui nomme la version et l'enjeu accepté (ex. « J'accepte la version X malgré <enjeu> »). Un commentaire ordinaire, un Keep d'un autre gate ou le silence ne valent pas acceptation. Aucun agent ne rouvre l'issue de lui-même. Conditions, toutes vérifiées sur la ligne de l'issue :
   1. auteur de type **humain** (jamais un agent) ;
   2. message **postérieur** au commentaire de blocage ;
@@ -135,4 +135,4 @@ Upstream targets: `detection_stack_existante_vs_nouvelle`, `type_service_detecte
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Le halt d'impact de version est un invariant non abaissable ([`rules/README.md`](../../../rules/README.md), SEC-1) : aucune règle apprise ne le lève. Le contrat `version-impact`, sa preuve et la règle de halt changent par ADR ([ADR-0076](../../../../decisions/0076-laya-impact-de-version.md)), après confirmation humaine et contrôle sécurité. Aucune remontée propre à ce stage.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Le halt d'impact de version est un invariant non abaissable ([`rules/README.md`](../../../rules/README.md), SEC-1) : aucune règle apprise ne le lève. Le contrat `version-impact`, sa preuve et la règle de halt changent par ADR, après confirmation humaine et contrôle sécurité. Aucune remontée propre à ce stage.

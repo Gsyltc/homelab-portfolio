@@ -14,6 +14,7 @@ d'un manifeste et `blocking_on_scope` / `conditional_on_scope` d'une frontière 
 (décision humaine ALI-204 + contrôle sécurité Analyste QA, SG-1).
 `--condition dim=val` (domaine, cible, autorisation) résout `conditional_on` : un artefact dont la
 condition est fausse est sans objet ; une dimension non fournie ne masque jamais l'artefact.
+`--condition` se répète, y compris pour une même dimension (ex. `autorisation=vault`, `autorisation=kestra`).
 
 Contrat (README.md) : **advisory**, code retour 0 même en écart (⚠️) ou ⛔, sauf erreur
 d'usage (2). `--strict` renvoie 1 s'il y a un écart ou un ⛔ (usage CI uniquement).
@@ -320,16 +321,23 @@ def _is_out_of_scope(boundary: dict, artifact: str, scope: str | None) -> bool:
     return bool(scope and entries and not any(scope in e["scopes"] for e in entries))
 
 
-def _out_of_condition(boundary: dict, artifact: str, conditions: dict[str, str] | None) -> str | None:
+def _given(conditions: dict[str, str | list[str]], dim: str) -> list[str]:
+    """Valeurs fournies pour une dimension (`--condition` répété : une dimension porte plusieurs valeurs)."""
+    v = conditions[dim]
+    return [v] if isinstance(v, str) else list(v)
+
+
+def _out_of_condition(boundary: dict, artifact: str, conditions: dict[str, str | list[str]] | None) -> str | None:
     """Motif (`dimension = valeur`) si une condition fournie exclut l'artefact, sinon None.
+    Une dimension porte une ou plusieurs valeurs : l'artefact reste requis dès qu'une valeur est dans la liste.
     Une dimension non fournie ne masque jamais l'artefact : il reste requis."""
     entries = [e for e in boundary["conditional_on"] if e["artifact"] == artifact]
     if not entries or not conditions:
         return None
     reasons = []
     for e in entries:
-        why = next((f"{d} = {conditions[d]}" for d, vals in e["conditions"].items()
-                    if d in conditions and conditions[d] not in vals), None)
+        why = next((f"{d} = {', '.join(_given(conditions, d))}" for d, vals in e["conditions"].items()
+                    if d in conditions and not set(_given(conditions, d)) & set(vals)), None)
         if why is None:
             return None
         reasons.append(why)
@@ -343,7 +351,7 @@ def _condition_tag(boundary: dict, artifact: str) -> str:
 
 
 def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit: str | None,
-             scope_dir: str | None = None, conditions: dict[str, str] | None = None) -> tuple[str, str]:
+             scope_dir: str | None = None, conditions: dict[str, str | list[str]] | None = None) -> tuple[str, str]:
     boundaries = parse_boundaries()
     b = boundaries.get(bid)
     if b is None:
@@ -351,7 +359,7 @@ def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit
     manifests = load_manifests()
     lines = [f"Rapport de vérification — {bid}   (source : {GATES_REL} @ {commit or 'indéterminé'})",
              f"Frontière : {b.get('frontiere', bid)}" + (f"   (scope : {scope})" if scope else "")
-             + (f"   (condition : {', '.join(f'{d}={v}' for d, v in conditions.items())})" if conditions else "")
+             + (f"   (condition : {', '.join(f'{d}={v}' for d in conditions for v in _given(conditions, d))})" if conditions else "")
              + (f"   (périmètre : {scope_dir})" if scope_dir else "")]
     verdicts: list[str] = []
     # Frontière postérieure au dépôt : les livrables de la stack ont quitté `.a-valider/`.
@@ -369,7 +377,7 @@ def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit
             elif _is_out_of_scope(b, a, scope):
                 d, v = "(sans objet hors scope)", OK
             elif v != OK and any(e["artifact"] == a for e in b["conditional_on_scope"]):
-                tag = " (conditionnel sur ce scope)"
+                tag = " (conditionnel sur ce scope)" + _condition_tag(b, a)
             elif v != OK:
                 tag = _condition_tag(b, a)
             verdicts.append(v)
@@ -468,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("boundary", nargs="?")
     g.add_argument("--scope", help="scope actif (résout blocking_on_scope / conditional_on_scope)")
     g.add_argument("--condition", action="append", default=[], metavar="DIM=VAL",
-                   help="condition active (résout conditional_on) : " + ", ".join(CONDITION_DIMS) + " ; répétable (ex. domaine=stack)")
+                   help="condition active (résout conditional_on) : " + ", ".join(CONDITION_DIMS) + " ; répétable, y compris pour une même dimension (ex. domaine=stack)")
     g.add_argument("--dir", help="répertoire de périmètre relatif à --root (ex. .a-valider/HOM-317/sync-in) : seuls ses fichiers sont examinés (défaut : tout le projet)")
     g.add_argument("--attest", default="", help="artefacts abstraits attestés par le coordinateur (a,b)")
     h = sub.add_parser("hook")
@@ -521,13 +529,13 @@ def main(argv: list[str] | None = None) -> int:
             if Path(args.dir).is_absolute() or ".." in Path(args.dir).parts or not (root / scope_dir).is_dir():
                 print(f"--dir « {args.dir} » : répertoire relatif introuvable sous --root", file=sys.stderr)
                 return 2
-        conditions: dict[str, str] = {}
+        conditions: dict[str, list[str]] = {}
         for item in args.condition:
             dim, sep, val = item.partition("=")
             if not sep or dim not in CONDITION_DIMS or not val:
                 print(f"--condition « {item} » : forme attendue DIM=VAL, DIM parmi {', '.join(CONDITION_DIMS)}", file=sys.stderr)
                 return 2
-            conditions[dim] = val
+            conditions.setdefault(dim, []).append(val)
         verdict, report = run_gate(args.boundary, root, args.scope, {a for a in args.attest.split(",") if a}, commit,
                                    scope_dir, conditions)
         print(report)

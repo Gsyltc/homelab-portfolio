@@ -24,7 +24,7 @@ outputs: "Déploiement Kestra lancé après un accord humain unique, postérieur
 
 ## Objectif
 
-Contrôler les valeurs Vault, vérifier l'accès Kestra, puis recueillir un accord humain unique (valeurs ajustées et lancement), jamais antérieur au contrôle. Décision : [ADR-0095](../../../../decisions/0095-blocage-deploiement-valeurs-provisoires-accord-unique.md).
+Contrôler les valeurs Vault, vérifier l'accès Kestra, puis recueillir un accord humain unique (valeurs ajustées et lancement), jamais antérieur au contrôle.
 
 ## Steps
 
@@ -34,7 +34,7 @@ Contrôler les valeurs Vault, vérifier l'accès Kestra, puis recueillir un acco
 
 ### Step 0 bis — Pré-requis selon le scope (exclusifs)
 
-Le pré-requis amont de ce stage dépend du scope. Les deux voies, `standard` et `version`, sont **mutuellement exclusives** et déclarées dans `requires_stage_any_of`, avec leur autorisation ([ADR-0098](../../../../decisions/0098-voies-exclusives-requires-stage-any-of.md), [ADR-0101](../../../../decisions/0101-voies-completes-closure-et-kestra-deployment.md)) :
+Le pré-requis amont de ce stage dépend du scope. Les deux voies, `standard` et `version`, sont **mutuellement exclusives** et déclarées dans `requires_stage_any_of`, avec leur autorisation :
 
 - **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → autorisation de [`human-granular-validation`](../validation/human-granular-validation.md), puis pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite, puis, si l'écriture des clés Vault est autorisée, [`vault-keys-write`](vault-keys-write.md), qui produit `cles_vault_ecrites`. Sans `depot_fichiers_confirme` sur cette voie, ne rien lancer.
 - **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui écrit `VERSION` (artefact `version_ecrite_vault`) après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun dépôt de fichiers, donc aucun `depot_fichiers_confirme` ; `human-granular-validation` n'est pas exécuté sur cette voie. Le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 6 : aucun consentement antérieur au contrôle ne peut le déclencher.

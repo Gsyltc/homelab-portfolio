@@ -9,9 +9,7 @@ description: "Mise à jour d'un service existant sur une nouvelle version dispon
 # Scope `service-version-update`
 
 Mise à jour d'un **service existant** (stack Docker Swarm ou service Proxmox) vers une **nouvelle
-version disponible** — montée de version d'image, bump déclenché par une release amont. Le point
-d'entrée et le standard d'analyse d'impact de ce parcours sont tracés en
-[`decisions/0044`](../../decisions/0044-parcours-service-version-update-gate-leger-unique-ecriture-vault-version.md).
+version disponible** — montée de version d'image, bump déclenché par une release amont.
 
 C'est une **spécialisation ciblée** de `stack-update` : là où `stack-update` couvre toute
 modification structurante d'une stack existante, `service-version-update` couvre le cas précis
@@ -65,7 +63,7 @@ flowchart TD
 
 Après une analyse d'impact **OK** (aucun breaking change, aucun enjeu de configuration), un **seul**
 point de validation **léger** gouverne les temps 2 et 3. Sur acceptation, l'écriture Vault de
-`VERSION` est autorisée et l'intention de déployer est consignée, en une seule étape. Le lancement Kestra n'est pas couvert : il exige un accord distinct, recueilli après contrôle des valeurs ([ADR-0094](../../decisions/0094-gate-leger-version-et-accord-de-lancement-distinct.md)). Ce gate `light` est porté par le stage
+`VERSION` est autorisée et l'intention de déployer est consignée, en une seule étape. Le lancement Kestra n'est pas couvert : il exige un accord distinct, recueilli après contrôle des valeurs. Ce gate `light` est porté par le stage
 [`version-update-approval`](../common/stages/validation/version-update-approval.md) ; l'écriture puis le lancement sont exécutés ensuite en phase Déploiement ([`version-update-application`](../common/stages/deploiement/version-update-application.md)) ; il reste
 **non supprimable** (aucune action à impact n'est autonome — invariant du conductor).
 

@@ -15,8 +15,12 @@ Pendant Homelab de `core/sensors/gates.md` : même forme déclarative, **fronti�
 Un artefact peut être requis seulement sous une condition, quand le scope n'est pas connu ou ne suffit pas.
 
 - Bloc `conditional_on` de la frontière : une entrée par artefact, une clé par dimension, la liste des valeurs qui le rendent requis.
-- Dimensions : `domaine` (`domaine_detecte` : `stack`, `n8n`, `home-assistant`, `ambigu`), `cible` et `autorisation`. Toute autre clé est refusée par `sensor.py`.
-- Le gate se lance avec `--condition <dimension>=<valeur>`, répétable. Valeur hors liste : artefact sans objet, jamais un écart.
+- Dimensions : `domaine`, `cible` et `autorisation`. Toute autre clé est refusée par `sensor.py`.
+  - `domaine` : `domaine_detecte` (`stack`, `n8n`, `home-assistant`, `ambigu`).
+  - `cible` : `cible_retenue` (`docker-swarm`, `proxmox`).
+  - `autorisation` : réponse « oui » de l'humain à une décision de `human-granular-validation`. `vault` : écriture des clés Vault (décision 3). `kestra` : intention de déployer (décision 4 ; parcours version : `intention_deploiement` de `version-update-approval`). Aucun « oui » : `aucune`.
+- Le gate se lance avec `--condition <dimension>=<valeur>`, répétable, y compris pour une même dimension (`autorisation=vault` et `autorisation=kestra`).
+- Artefact requis dès qu'une valeur fournie figure dans sa liste. Aucune valeur dans la liste : artefact sans objet, jamais un écart.
 - Dimension non fournie : l'artefact reste requis, jamais masqué (même règle que le scope).
 - La condition d'un artefact reprend la condition d'exécution de son stage producteur.
 
@@ -154,6 +158,9 @@ boundaries:
       controle_qualite_central_go: central-quality-control
       controle_securite_posture: security-delegation
     checks: [artefacts-presents, liaison-tracabilite, absence-orphelin]
+    conditional_on:                        # cible = `cible_retenue` ; lancer le gate avec `--condition cible=<valeur>`
+      - artifact: livrable_compose         # stack Docker (Swarm) seulement : sans objet sur une cible Proxmox
+        cible: [docker-swarm]
     blocking_on_scope:                     # écart bloquant (non advisory) pour ces couples artefact × scope
       - artifact: livrable_tfvars
         scopes: [new-stack, infra-terraform]
@@ -185,6 +192,9 @@ boundaries:
       autorisation_ecriture_vault: human-granular-validation
       autorisation_ecriture_version: version-update-approval
     checks: [artefacts-presents]
+    conditional_on:                        # `--condition autorisation=<valeur>` pour chaque « oui » ; `aucune` si aucun « oui »
+      - artifact: autorisation_ecriture_vault
+        autorisation: [vault]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: validation_humaine_explicite
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
@@ -213,6 +223,11 @@ boundaries:
       modification_home_assistant_proposee_ou_appliquee: home-assistant-branch
     livrables_deposes: true                # postérieure au dépôt : `--dir` inclut le compose et les `.tfvars` déposés de la stack
     checks: [artefacts-presents]
+    conditional_on:                        # mêmes valeurs `autorisation` qu'à phase4-phase5
+      - artifact: cles_vault_ecrites
+        autorisation: [vault]
+      - artifact: deploiement_kestra_si_demande
+        autorisation: [kestra]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: depot_fichiers_confirme
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]

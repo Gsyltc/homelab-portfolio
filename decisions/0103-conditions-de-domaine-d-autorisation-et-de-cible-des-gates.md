@@ -43,6 +43,8 @@ Chaque frontière de `gates.md` peut déclarer un bloc `conditional_on`. Une ent
 2. **Refus** : une dimension inconnue dans `gates.md` ou dans `--condition` est une erreur d'usage.
 3. **`phase0-sortie`** : `detection_stack_existante_vs_nouvelle` et `cibles_disponibles` pour `domaine` = `stack` ; `verrou_stack_pose` et `lien_documentation_officielle` pour `stack` et `ambigu`. Ces valeurs reprennent la condition de chaque stage producteur.
 4. **Réutilisation** : les conditions d'autorisation et de cible de `phase3-phase4` et `phase5-cloture` ajoutent des entrées, sans nouveau mécanisme.
+5. **Dimension répétée** (HOM-441) : `--condition` se répète pour une même dimension ; l'artefact reste requis dès qu'une valeur fournie figure dans sa liste. Valeurs : `cible` = `docker-swarm` ou `proxmox` ; `autorisation` = `vault` (décision 3) et `kestra` (décision 4) pour chaque « oui » de `human-granular-validation`, `aucune` sinon.
+6. **Application** : `livrable_compose` (`phase3-phase4`, `cible` = `docker-swarm`), `autorisation_ecriture_vault` (`phase4-phase5`, `vault`), `cles_vault_ecrites` (`phase5-cloture`, `vault`) et `deploiement_kestra_si_demande` (`phase5-cloture`, `kestra`).
 
 Justification : une clé unique de condition couvre les trois dimensions et garde le format lisible par le parseur ligne à ligne. Le rapport garde la trace de chaque artefact écarté.
 

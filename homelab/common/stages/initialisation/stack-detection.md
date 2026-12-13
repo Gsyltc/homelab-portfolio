@@ -31,7 +31,7 @@ Constater le domaine de la demande et, pour une stack, son existence sur le syst
 
 Lancer le sensor [`domain-detection`](../../../sensors/sensors/domain-detection.md) avec `REQUEST_TEXT` = entrée brute consignée par [`labels-audit-init`](labels-audit-init.md). Retenir `domaine_detecte` : `stack`, `n8n`, `home-assistant` ou `ambigu`.
 
-- `n8n` explicite : consigner le fait seulement. Aucune lecture ni analyse de contenu n8n ([ADR-0079](../../../../decisions/0079-domaine-detecte-en-initialisation-route-en-ideation.md)).
+- `n8n` explicite : consigner le fait seulement. Aucune lecture ni analyse de contenu n8n.
 - Une demande `n8n` ou `home-assistant` n'engage ni [`official-documentation`](official-documentation.md) ni la découverte des cibles.
 
 ### Step 2 — Constater la stack (domaine `stack` seulement)
