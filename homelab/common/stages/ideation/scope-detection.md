@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [scope_propose, axes_proposes, scope_a_arbitrer]
-consumes: [{artifact: intention_capturee, required: true}, {artifact: domaine_detecte, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false}, {artifact: type_service_detecte, required: false}, {artifact: routage_domaine_decide, required: false}, {artifact: domaine_a_arbitrer, required: false}]
+consumes: [{artifact: intention_capturee, required: true}, {artifact: domaine_detecte, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false}, {artifact: type_service_detecte, required: false}, {artifact: routage_n8n_decide, required: false}, {artifact: routage_domaine_decide, required: false}, {artifact: domaine_a_arbitrer, required: false}]
 requires_stage: [intent-capture, stack-detection, n8n-absolute-rule, domain-triage]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, home-assistant]

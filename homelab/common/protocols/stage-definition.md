@@ -76,7 +76,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 | Idéation | Décider le QUOI : intention, faisabilité, périmètre | Tout ce qui engage le COMMENT |
 | Cadrage | Décider le COMMENT : arbitrages, paramètres requis, exigences. Produit le contrat consommé par la Production | Consommer un artefact produit plus tard |
 
-## Règles de cohérence (advisory)
+## Règles de cohérence (bloquantes)
 
 - `execution: CONDITIONAL` ⇒ `condition` non vide et testable.
 - `human_gate` cohérent avec la phase (voir table ci-dessus) ; un stage ne peut pas relever un gate au-dessus de sa phase sans décision structurante validée.

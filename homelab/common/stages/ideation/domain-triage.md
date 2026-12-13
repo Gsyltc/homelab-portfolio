@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [routage_domaine_decide, domaine_a_arbitrer]
-consumes: [{artifact: domaine_detecte, required: true}]
+consumes: [{artifact: domaine_detecte, required: true}, {artifact: routage_n8n_decide, required: false}]
 requires_stage: [stack-detection, n8n-absolute-rule]
 sensors: [domain-existence]
 scopes: [n8n, home-assistant]
@@ -70,7 +70,7 @@ Consigner la recherche, le cas et l'aiguillage sur l'issue (piste d'audit).
 
 Outputs: cas de triage et aiguillage consignés sur l'issue. Aucun gate propre au triage ; la décision humaine des cas non tranchés est une ligne du gate léger, jamais une décision prise à la place de l'humain.
 Imports: `domain-existence`.
-Upstream targets: `domaine_detecte` (`stack-detection`).
+Upstream targets: `domaine_detecte` (`stack-detection`), `routage_n8n_decide` (`n8n-absolute-rule`).
 
 ## Learn
 

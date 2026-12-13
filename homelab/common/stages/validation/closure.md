@@ -10,7 +10,7 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: explicit
-produces: [issue_close]
+produces: []
 consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: depot_fichiers_confirme, required: false}, {artifact: deploiement_kestra_si_demande, required: false}]
 requires_stage: [human-granular-validation, file-deposit, kestra-deployment]
 sensors: [vault-placeholder-absent]

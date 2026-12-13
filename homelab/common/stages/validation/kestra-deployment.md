@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [deploiement_kestra_si_demande]
-consumes: [{artifact: depot_fichiers_confirme, required: true}]
+consumes: [{artifact: depot_fichiers_confirme, required: true}, {artifact: version_ecrite_vault, required: false}]
 requires_stage: [file-deposit, version-update-application]
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]

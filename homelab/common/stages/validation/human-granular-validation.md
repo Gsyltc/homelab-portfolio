@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [validation_humaine_explicite]
-consumes: [{artifact: issue_in_review, required: true}]
+consumes: [{artifact: issue_in_review, required: true}, {artifact: notification_revue_prete, required: false}]
 requires_stage: [review-and-notification]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]

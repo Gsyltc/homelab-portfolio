@@ -12,7 +12,7 @@ review_class: advisory
 review_artifact: controle-qualite-central.md
 human_gate: granular
 produces: [controle_qualite_central_go]
-consumes: [{artifact: rapport_qa, required: false}, {artifact: coherence_traefik_verifiee, required: false}, {artifact: verdict_terraform, required: false}, {artifact: controle_securite_posture, required: false}, {artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}, {artifact: flux_n8n_propose_ou_applique, required: false}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false}]
+consumes: [{artifact: rapport_qa, required: false}, {artifact: coherence_traefik_verifiee, required: false}, {artifact: verdict_terraform, required: false}, {artifact: controle_securite_posture, required: false}, {artifact: branchement_gravite_securite, required: false}, {artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}, {artifact: flux_n8n_propose_ou_applique, required: false}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false}]
 requires_stage: [quality-assurance, security-delegation, terraform-configuration, docker-compose-creation, n8n-branch, home-assistant-branch]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
