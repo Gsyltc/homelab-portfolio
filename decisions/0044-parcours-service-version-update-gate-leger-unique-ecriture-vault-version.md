@@ -90,6 +90,10 @@ Autoriser l'écriture de n'importe quelle clé du montage `env_variables/` pour 
 - **IMP-006** : [`conductor.md`](../homelab/common/conductor.md) : table des phases + note concise de renvoi vers le fichier de scope et l'ADR (pas de narration ni de diagramme dans le conductor), compteurs de scopes (7 → 8) propagés ; le diagramme Mermaid du parcours vit dans [`service-version-update.md`](../homelab/scopes/service-version-update.md).
 - **IMP-007** : validation humaine granulaire explicite obtenue (sylvain.rodgers, 2026-10-30) ; PR #294 mergée dans `main` ; skill workspace `homelab-vault-access` rafraîchie depuis `main`. Reste à confirmer par le propriétaire du workspace : provisionnement de la policy AppRole d'écriture sur `env_variables/data/<service>` (NEG-002).
 
+## Historique des amendements
+
+- 2026-12-13 : gate léger porté par `version-update-approval` (Validation) ; écriture de `VERSION` par `version-update-application` (Déploiement, `none`), qui ne produit plus `depot_fichiers_confirme` ([ADR-0093](0093-parcours-version-approbation-et-application-scindees.md)). Les chemins `stages/validation/` de la fiche d'application et de `kestra-deployment` sont périmés.
+
 ## Références
 
 - **REF-001** : autopilot **`Service Update Webhook - DevOps`** (id `e207439d-ca28-4bd9-8379-1cceb10ee409`) — point d'entrée d'analyse du parcours.

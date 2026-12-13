@@ -10,20 +10,20 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: none
-produces: [version_ecrite_vault, depot_fichiers_confirme]
+produces: [version_ecrite_vault]
 consumes: [{artifact: autorisation_ecriture_version, required: true}]
 requires_stage: [version-update-approval]
 sensors: [vault-secret-exists]
 scopes: [service-version-update]
 inputs: "Autorisation d'écrire la clé de version dans Vault (acceptation légère unique) + fichier Terraform existant du service"
-outputs: "Clé VERSION écrite dans Vault (env_variables/data/<service>), déploiement Kestra poursuivi par kestra-deployment"
+outputs: "Clé de version écrite dans Vault (env_variables/data/<service>) ; le lancement Kestra relève de kestra-deployment"
 ---
 
 # Application de la mise à jour de version
 
 ## Objectif
 
-Écrire la clé de version autorisée par l'acceptation légère unique, puis poursuivre vers le déploiement Kestra. Aucune sollicitation de l'humain ici : l'autorisation est consommée.
+Écrire la clé de version autorisée par l'acceptation légère unique. Aucune sollicitation de l'humain ici : l'autorisation est consommée. Ce stage n'écrit que la clé de version : aucun fichier n'est déposé, aucun flux n'est lancé.
 
 ## Steps
 
@@ -45,13 +45,9 @@ en **read-modify-write** (les autres clés sont relues puis réécrites à l'ide
 
 C'est le **seul** cas d'écriture autorisé de la skill (voir son `SKILL.md` § écriture encadrée).
 
-### Step 3 — Poursuivre vers le déploiement Kestra
+### Step 3 — Fin du stage
 
-L'acceptation légère consigne l'intention de déployer : poursuivre en
-[`kestra-deployment.md`](kestra-deployment.md) (flux `configure_service` à partir du fichier
-Terraform existant), dont le lancement reste soumis à ses Steps 2 à 5. L'artefact `depot_fichiers_confirme` produit ici matérialise l'autorisation attendue par
-`kestra-deployment` (le parcours `service-version-update` ne dépose pas de nouveaux fichiers : il
-réutilise le Terraform existant).
+Consigner `version_ecrite_vault` (statut seul). Le lancement relève de [`kestra-deployment`](kestra-deployment.md), qui réutilise le **fichier Terraform existant** du service et reste soumis à ses propres contrôles et à son propre accord (Steps 2 à 5).
 
 ## Sensors
 
