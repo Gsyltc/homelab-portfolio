@@ -6,7 +6,7 @@ Sous-commandes (Python ≥ 3.9, bibliothèque standard uniquement) :
   list                                          sensors disponibles (manifestes valides)
   describe <id>                                 champs du manifeste
   fire <id> [--path P ...] [--scope S]          exécute un sensor (balayage de gate sans --path)
-  gate <frontière> [--scope S] [--dir D] [--attest a,b]   rapport de vérification d'une frontière de phase (D = périmètre .a-valider/<id-tâche>/<stack>)
+  gate <frontière> [--scope S] [--dir D] [--attest a,b]   rapport de vérification d'une frontière de phase (D = périmètre .a-valider/<id-tâche>/<stack> ; livrables déposés de la stack inclus si la frontière porte `livrables_deposes: true`)
   hook [--sensors a,b] [--scope S]              hook d'écriture (stdin JSON harnais) : sensors `fire_on: write`
 
 `--scope` (ou SENSORS_SCOPE) résout la **sévérité conditionnelle** : `severity_overrides`
@@ -114,13 +114,32 @@ def resolve_commit() -> str | None:
     return os.environ.get("SENSORS_SOURCE_COMMIT") or source_commit(REPO_ANCHOR)
 
 
-def in_scope(rel: str, scope_dir: str | None) -> bool:
-    """Vrai si `rel` est dans le répertoire de périmètre (None = tout le projet)."""
-    return scope_dir is None or rel == scope_dir or rel.startswith(scope_dir.rstrip("/") + "/")
+def in_scope(rel: str, scope_dir: str | None, extra: frozenset[str] = frozenset()) -> bool:
+    """Vrai si `rel` est dans le répertoire de périmètre (None = tout le projet) ou dans `extra`."""
+    return (scope_dir is None or rel == scope_dir or rel.startswith(scope_dir.rstrip("/") + "/")
+            or rel in extra)
+
+
+def deposited_files(root: Path, scope_dir: str | None) -> frozenset[str]:
+    """Livrables déposés de la stack du périmètre `.a-valider/<id-tâche>/<stack>` (après `file-deposit`).
+
+    Convention de dépôt : `docker/stacks/<domaine>/<stack>.yml`, `terraform/{swarm,service}/<stack>/**`.
+    Seule la stack du périmètre est retenue ; aucun autre fichier du projet.
+    """
+    if not scope_dir:
+        return frozenset()
+    stack = scope_dir.rstrip("/").rsplit("/", 1)[-1]
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", stack):
+        return frozenset()
+    found = set(list_files(root, f"docker/stacks/*/{stack}.{{yml,yaml}}"))
+    for kind in ("swarm", "service", "services"):
+        found.update(list_files(root, f"terraform/{kind}/{stack}/**"))
+    return frozenset(found)
 
 
 def run_sensor(sid: str, root: Path, paths: list[str] | None, manifests: dict[str, Manifest],
-               commit: str | None, scope_dir: str | None = None) -> list[Result]:
+               commit: str | None, scope_dir: str | None = None,
+               extra: frozenset[str] = frozenset()) -> list[Result]:
     """Exécute un sensor. Manifeste/implémentation/provenance défaillants => ⛔ (SG-1, SG-2, SG-5)."""
     m = manifests.get(sid)
     if m is None:
@@ -136,7 +155,7 @@ def run_sensor(sid: str, root: Path, paths: list[str] | None, manifests: dict[st
     if m.meta.get("input") == "environment":  # contrôle d'une variable d'environnement : aucun fichier cible
         targets, explicit = [], False
     elif paths is None:
-        targets, explicit = [t for t in list_files(root, m.matches) if in_scope(t, scope_dir)], False
+        targets, explicit = [t for t in list_files(root, m.matches) if in_scope(t, scope_dir, extra)], False
         if scope_dir is not None and not targets:
             return [Result(sid, scope_dir, UNAVAILABLE, f"indisponible : aucun fichier concerné dans {scope_dir}")]
     else:
@@ -217,6 +236,8 @@ def parse_boundaries() -> dict[str, dict]:
             continue
         elif m := re.match(r"^\s*frontiere:\s*\"?(.*?)\"?\s*$", line):
             cur["frontiere"] = m.group(1)
+        elif m := re.match(r"^\s*livrables_deposes:\s*(true|false)\b", line):
+            cur["livrables_deposes"] = m.group(1) == "true"
         elif re.match(r"^\s*source_stages:", line):
             section = "sources"
             pending = None
@@ -244,9 +265,10 @@ def parse_boundaries() -> dict[str, dict]:
 
 
 # Probes d'artefacts spécifiques au Homelab (présence de fichier uniquement, SG-4).
-def artefact_status(name: str, root: Path, attested: set[str], scope_dir: str | None = None) -> tuple[str, str]:
+def artefact_status(name: str, root: Path, attested: set[str], scope_dir: str | None = None,
+                    extra: frozenset[str] = frozenset()) -> tuple[str, str]:
     def found(pattern: str) -> bool:
-        return any(in_scope(t, scope_dir) for t in list_files(root, pattern))
+        return any(in_scope(t, scope_dir, extra) for t in list_files(root, pattern))
 
     # Avec un répertoire de périmètre (.a-valider/<id-tâche>/<stack>), un compose est tout .yml/.yaml du répertoire
     # (le nom `<stack>.yml` n'est pas reconnaissable par motif) ; sans périmètre, motifs historiques sur tout le projet.
@@ -291,10 +313,12 @@ def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit
              f"Frontière : {b.get('frontiere', bid)}" + (f"   (scope : {scope})" if scope else "")
              + (f"   (périmètre : {scope_dir})" if scope_dir else "")]
     verdicts: list[str] = []
+    # Frontière postérieure au dépôt : les livrables de la stack ont quitté `.a-valider/`.
+    extra = deposited_files(root, scope_dir) if b.get("livrables_deposes") else frozenset()
     if "artefacts-presents" in b["checks"]:
         lines.append("- artefacts-presents :")
         for a in b["artefacts"]:
-            v, d = artefact_status(a, root, attested, scope_dir)
+            v, d = artefact_status(a, root, attested, scope_dir, extra)
             blocking = _is_blocking_artifact(b, a, scope)
             tag = ""
             if blocking and v != OK:
@@ -312,7 +336,7 @@ def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit
     if b["sensors"]:
         lines.append("Sensors de gate :")
         for s in b["sensors"]:
-            rs = run_sensor(s, root, None, manifests, commit, scope_dir)
+            rs = run_sensor(s, root, None, manifests, commit, scope_dir, extra)
             m = manifests.get(s)
             sev = resolve_severity(m, scope) if m else "advisory"
             severities[s] = sev

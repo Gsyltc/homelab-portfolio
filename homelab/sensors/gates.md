@@ -192,6 +192,7 @@ boundaries:
       deploiement_kestra_si_demande: kestra-deployment
       flux_n8n_propose_ou_applique: n8n-branch
       modification_home_assistant_proposee_ou_appliquee: home-assistant-branch
+    livrables_deposes: true                # postérieure au dépôt : `--dir` inclut le compose et les `.tfvars` déposés de la stack
     checks: [artefacts-presents]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: depot_fichiers_confirme

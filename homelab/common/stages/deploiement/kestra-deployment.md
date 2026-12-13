@@ -54,7 +54,7 @@ L'intention (artefact `intention_deploiement`) est recueillie **dans le message 
 
 ### Step 2 — Contrôle bloquant des valeurs (avant tout appel au flux)
 
-Le Tech Lead lance le sensor `vault-placeholder-absent` sur l'ensemble des clés **attendues** de la stack : `vault.secrets` et `vault.variables` de `parametres.json`, plus les références Vault du compose. Jamais l'inventaire des clés trouvées dans Vault.
+Le Tech Lead lance le sensor `vault-placeholder-absent` sur l'ensemble des clés **attendues** de la stack : `vault.secrets` et `vault.variables` de `.a-valider/<id-tâche>/<stack>/parametres.json` (conservé par `file-deposit` jusqu'à `closure`), plus les références Vault du compose déposé (`${WORK_DIRECTORY}/docker/stacks/<domaine>/<stack>.yml`). Jamais l'inventaire des clés trouvées dans Vault.
 
 Le contrôle lit les valeurs pour les comparer sur place et n'émet que le **nom** de la clé et un **motif**. Les deux montages sont lus (`services/<stack>` et `env_variables/<stack>`), sans repli de l'un vers l'autre.
 

@@ -99,6 +99,10 @@ La référence est la décision retenue.
 - **IMP-003** : l'ADR-0058 passe en `Superseded`. Les renvois du sensor `vault-placeholder-absent`, de `required-parameters` et de RULE-PH-003 pointent vers cette ADR. Consigner la livraison au `CHANGELOG.md`.
 - **IMP-004** : `stage_lint.py --workflow homelab --strict` et tests sans écart ; rechercher « deux actes humains distincts » et « faire autoriser le déploiement ».
 
+## Historique des amendements
+
+- 2026-12-13 : le contrôle des valeurs lit `parametres.json`, conservé jusqu'à `closure`, et les références Vault du compose déposé (`docker/stacks/<domaine>/<stack>.yml`), le répertoire de relecture ne contenant plus le compose ([ADR-0100](0100-cycle-de-vie-repertoire-de-relecture-parametres-conserve.md)).
+
 ## Références
 
 - **REF-001** : [ADR-0058 - Blocage du déploiement tant que des valeurs provisoires subsistent](0058-blocage-deploiement-valeurs-provisoires.md)

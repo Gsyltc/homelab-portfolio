@@ -104,6 +104,10 @@ La référence est la décision retenue.
 - **IMP-004** : `conductor` (tableau des phases et diagramme), référence `ecrire-cles-nouvelle-stack.md` de la skill `homelab-vault-access`, `CHANGELOG.md`.
 - **IMP-005** : `stage_lint.py --workflow homelab --strict` et tests sans écart ; rechercher les renvois à `Step 3 bis` de `file-deposit`.
 
+## Historique des amendements
+
+- 2026-12-13 : NEG-003 amendée. `file-deposit` supprime tout sauf `parametres.json` avec ou sans écriture Vault ; `vault-keys-write` ne supprime plus le répertoire, que `closure` supprime après le contrôle final ([ADR-0100](0100-cycle-de-vie-repertoire-de-relecture-parametres-conserve.md)).
+
 ## Références
 
 - **REF-001** : [ADR-0091 - Phase Déploiement distincte de la Validation](0091-phase-deploiement-distincte-de-la-validation.md)

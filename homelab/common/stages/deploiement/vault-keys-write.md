@@ -16,7 +16,7 @@ requires_stage: [human-granular-validation, file-deposit]
 sensors: [required-parameters, vault-secret-exists]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Autorisation d'écriture des clés Vault + dépôt confirmé + `parametres.json` (liste `vault`) conservé dans `.a-valider/<id-tâche>/<stack>/`"
-outputs: "Clés Vault de la stack créées (création seule), statut par clé consigné sur l'issue ; répertoire de relecture supprimé"
+outputs: "Clés Vault de la stack créées (création seule), statut par clé consigné sur l'issue ; `parametres.json` conservé jusqu'à `closure`"
 ---
 
 # Écriture des clés Vault (sur autorisation)
@@ -53,9 +53,9 @@ Règle d'écriture par catégorie :
 - Un `échec` arrête le stage : aucun rattrapage automatique, fichiers déposés conservés. Le contrôle bloquant de [`kestra-deployment`](kestra-deployment.md) Step 2 empêche tout lancement tant que des clés manquent.
 - `vault-secret-exists` contrôle ensuite l'**existence** des clés (existence seule). Le contrôle des valeurs provisoires vit au déploiement ([`kestra-deployment`](kestra-deployment.md) Step 2) et à la clôture ([`closure`](closure.md)).
 
-### Step 5 — Nettoyer le répertoire de relecture
+### Step 5 — Conserver le répertoire de relecture
 
-Écriture terminée sans `échec` : supprimer `.a-valider/<id-tâche>/<stack>/` (puis `.a-valider/<id-tâche>/` s'il est vide). Sur `échec`, **conserver** le répertoire et le signaler à l'humain. Règles du répertoire : [`review-directory.md`](../../protocols/review-directory.md).
+Ne rien supprimer : `parametres.json` reste dans `.a-valider/<id-tâche>/<stack>/` jusqu'à [`closure`](closure.md), qui lit les clés attendues au contrôle des valeurs. Sur `échec`, le signaler à l'humain. Règles du répertoire : [`review-directory.md`](../../protocols/review-directory.md).
 
 ## Sensors
 

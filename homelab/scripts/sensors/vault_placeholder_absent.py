@@ -112,15 +112,19 @@ def _extract_compose_keys(text: str, stack: str) -> dict[str, set[str]]:
     return found
 
 
-def _compose_texts(ctx: Ctx, param_rel: str) -> list[str]:
-    """Textes des compose yml/yaml du même répertoire que le parametres.json."""
-    parent = str(Path(param_rel).parent)
-    texts: list[str] = []
-    for name in sorted(ctx.root.joinpath(parent).glob("*")) if ctx.root.joinpath(parent).is_dir() else []:
-        if name.suffix.lower() in {".yml", ".yaml"}:
-            rel = name.relative_to(ctx.root).as_posix()
-            texts.append(ctx.text(rel))
-    return texts
+def _compose_texts(ctx: Ctx, param_rel: str, stack: str) -> list[str]:
+    """Textes des compose de la stack : répertoire de relecture (avant dépôt) puis compose déposé.
+
+    Après `file-deposit`, le compose n'est plus à côté de `parametres.json` : il vit sous
+    `docker/stacks/<domaine>/<stack>.yml`.
+    """
+    parent = ctx.root.joinpath(Path(param_rel).parent)
+    paths: list[Path] = []
+    if parent.is_dir():
+        paths += sorted(p for p in parent.glob("*") if p.suffix.lower() in {".yml", ".yaml"})
+    for suffix in (".yml", ".yaml"):
+        paths += sorted(ctx.root.glob(f"docker/stacks/*/{stack}{suffix}"))
+    return [ctx.text(p.relative_to(ctx.root).as_posix()) for p in paths]
 
 
 class VaultUnavailable(Exception):
@@ -253,8 +257,8 @@ def run(ctx: Ctx) -> list[Result]:
             results.append(Result(ID, rel, UNAVAILABLE, "indisponible : stack_name absent ou invalide"))
             continue
         expected, struct_errors = _expected_keys(params)
-        # Ajouter les références du compose du même répertoire.
-        for text in _compose_texts(ctx, rel):
+        # Ajouter les références du compose (répertoire de relecture ou compose déposé).
+        for text in _compose_texts(ctx, rel, stack):
             for mount, names in _extract_compose_keys(text, stack).items():
                 expected[mount].update(names)
         total = sum(len(v) for v in expected.values())

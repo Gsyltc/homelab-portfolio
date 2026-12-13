@@ -186,7 +186,7 @@ Le gate se lance **limité à la stack et à la tâche en cours** :
 python3 "$CORE_HOME/homelab/scripts/sensor.py" --root ${WORK_DIRECTORY} gate <frontière> --scope <scope> --dir .a-valider/<id-tâche>/<stack>
 ```
 
-Sans `--dir`, il balaierait tout `${WORK_DIRECTORY}` et remonterait des écarts sans lien avec la stack (autres stacks, archives, fichiers non Homelab).
+Sans `--dir`, il balaierait tout `${WORK_DIRECTORY}` et remonterait des écarts sans lien avec la stack (autres stacks, archives, fichiers non Homelab). Une frontière postérieure au dépôt (`livrables_deposes: true` dans `gates.md`, soit `phase5-cloture`) inclut aussi les livrables déposés de cette stack : `docker/stacks/<domaine>/<stack>.yml` et `terraform/<type>/<stack>/`.
 
 Ces gates (et les sensors déclenchés à l'écriture d'un artefact) sont **advisory par défaut** : ils factualisent la traçabilité mais ne remplacent pas la validation humaine, le contrôle QA systématique ni le contrôle sécurité (garde-fous SG-1..6 — voir [`protocols/governance-security.md`](protocols/governance-security.md)).
 
