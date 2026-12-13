@@ -128,4 +128,13 @@ Dès qu'un stage **produit ou modifie une surface de sécurité** (compose, Terr
 
 ## Halt-and-ask
 
-Le cycle s'arrête et interroge l'humain dès : échec / impossibilité d'un livrable ; écart ou contrôle de sécurité requis ; gate / sensor en écart, bloquant, ou `⛔ indisponible` ; décision structurante nouvelle non cadrée ; action à impact / destructive (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) — **jamais autonome**, elle relève de la Validation sous validation explicite.
+Le cycle s'arrête et interroge l'humain, **dans les deux modes d'exécution** (`gated` et autonome), dès :
+
+- échec ou impossibilité d'un livrable ;
+- écart ou contrôle de sécurité requis, dont l'arrêt sécurité de `security-delegation` ;
+- gate ou sensor en écart, bloquant, ou `⛔ indisponible` ;
+- décision structurante nouvelle non cadrée ;
+- action à impact ou destructive (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) : **jamais autonome**, elle relève de la Validation sous validation explicite ;
+- scopes `security-patch` et `new-stack` : plancher `renforcé` et halt-and-ask sécurité **pleins**.
+
+En autonome, le retour en `gated` reste possible à tout point de synchronisation. Mode d'exécution : [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) Step 6.

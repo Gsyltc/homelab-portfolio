@@ -101,7 +101,17 @@ Une décision par paramètre d'origine **Cadrage** : la valeur est une propositi
 
 ### Step 6 — Mode d'exécution
 
-Proposer `gated` (défaut) ou `autonome`. Choisi ici, avec l'humain, pour la Production : `mode_execution_choisi`.
+Source unique du mode d'exécution de la Production : `mode_execution_choisi`. Options proposées dans le message unique :
+
+- **gated** *(défaut)* : validation granulaire à chaque étape de production.
+- **autonome jusqu'au prochain point de synchronisation** : validation granulaire regroupée en un point de synchronisation, l'humain validant en bloc, **toujours choix par choix**.
+
+Règles :
+
+1. Réponse consignée sur l'issue, **jamais présumée** : pas de réponse ⇒ `gated`.
+2. Un nouveau lot **re-pose** la question.
+3. Stages concernés : `terraform-configuration`, `docker-compose-creation`, `quality-assurance`, `central-quality-control`.
+4. Non concernés, identiques dans les deux modes : halt-and-ask ([`stage-protocol`](../../protocols/stage-protocol.md) § Halt-and-ask), arrêt sécurité de `security-delegation`, validation humaine granulaire finale (`human-granular-validation`).
 
 ### Step 7 — Dépendances entre paramètres
 

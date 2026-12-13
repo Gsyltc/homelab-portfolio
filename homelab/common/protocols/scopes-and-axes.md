@@ -74,7 +74,6 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 | `domain-triage`                  | ❌              | ❌           | ❌               | ❌                | ❌                 | ❌                        | ✅ ambigu    | ✅ ambigu         |
 | `version-impact-analysis`        | ❌              | ❌           | ❌               | ❌                | ❌                 | ✅                        | ❌           | ❌                |
 | `required-parameters-collection` | ✅              | ✅           | ➖               | ✅                | ➖                 | ➖                        | ⏭           | ⏭                |
-| `autonomy-mode`                  | ✅              | ✅           | ➖               | ✅                | ✅                 | ❌                        | ⏭           | ⏭                |
 | `terraform-configuration`        | ➖              | ✅           | ❌               | ➖                | ✅                 | ❌                        | ⏭           | ⏭                |
 | `docker-compose-creation`        | ✅              | ✅           | ➖               | ✅                | ❌                 | ❌                        | ⏭           | ⏭                |
 | `quality-assurance`              | ✅              | ✅ 🔒         | ➖               | ✅ 🔒              | ✅                 | ❌                        | ⏭           | ⏭                |
@@ -91,7 +90,7 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 > - L'essentiel se joue dans [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) (analyse de la release, breaking change → `blocked` si enjeu), puis en Validation dans [`version-update-application`](../stages/validation/version-update-application.md).
 >   - Ce stage **porte le gate léger unique**.
 >   - Sur une **seule** acceptation humaine, il enchaîne l'écriture Vault de `VERSION` **et** le déploiement `kestra-deployment`.
-> - Les stages de production d'artefacts (`terraform-configuration`, `docker-compose-creation`, `quality-assurance`, `autonomy-mode`) sont **ignorés** : la mise à jour réutilise le fichier Terraform **existant** du service.
+> - Les stages de production d'artefacts (`terraform-configuration`, `docker-compose-creation`, `quality-assurance`) sont **ignorés** : la mise à jour réutilise le fichier Terraform **existant** du service.
 > - Enjeu sécurité sur la montée de version : le scope bascule sur `security-patch` (report de priorité).
 
 **Ce que change chaque scope.** Un scope allégé (`config-change`) réduit le **nombre d'étapes** (Idéation resserrée, cadrage resserré, moins de contrôles intermédiaires) ; les scopes complets appliquent l'intégralité des phases 0 à 4. Dans tous les cas, la validation humaine avant toute action à impact et la répartition des rôles restent inchangées. **Un scope joue sur le nombre d'étapes, jamais sur qui les exécute** : alléger ne transfère jamais la responsabilité d'un spécialiste vers le Tech Lead.
