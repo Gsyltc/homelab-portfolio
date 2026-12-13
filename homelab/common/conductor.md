@@ -58,7 +58,7 @@ flowchart TD
     P2 --> P3[PHASE 3 - PRODUCTION]
     P3 --> P4[PHASE 4 - VALIDATION]
     P0 -.->|bootstrap deterministe - detection stack + verrou + labels - sans gate humain| P0
-    P1 -.->|gate leger de QUOI, poste seulement s'il reste une decision| P1
+    P1 -.->|gate leger d'intention, poste seulement s'il reste une decision| P1
     P2 -.->|gate advisory - doc officielle + parametres requis| P2
     P3 -.->|mode gated ou autonome - halt-and-ask sur echec| P3
     P4 -.->|validation humaine explicite + prerequis 4.0 + rollback si destructif| P4
@@ -66,9 +66,9 @@ flowchart TD
 
 | Phase | N° | Nom | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- | --- |
-| **Phase 0** | Initialisation | Initialisation | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) · [`laya-preselection`](stages/initialisation/laya-preselection.md) · [`network-preselection`](stages/initialisation/network-preselection.md) | Non (bootstrap déterministe) |
+| **Phase 0** | Initialisation | Initialisation | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) | Non (bootstrap déterministe) |
 | **Phase 1** | Idéation | Idéation | [`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md) · [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (QUOI : intention, scope, cible, domaine), posté seulement s'il reste une décision |
-| **Phase 2** | Cadrage | Inception | [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
+| **Phase 2** | Cadrage | Inception | [`preselection`](stages/cadrage/preselection.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
 | **Phase 3** | Production | Construction | [`autonomy-mode`](stages/production/autonomy-mode.md) · [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
 | **Phase 4** | Validation | Operation | [`deployment-prereqs-check`](stages/validation/deployment-prereqs-check.md) · [`review-and-notification`](stages/validation/review-and-notification.md) · [`human-granular-validation`](stages/validation/human-granular-validation.md) · [`file-deposit`](stages/validation/file-deposit.md) · [`version-update-application`](stages/validation/version-update-application.md) · [`kestra-deployment`](stages/validation/kestra-deployment.md) · [`closure`](stages/validation/closure.md) | Explicite |
 
@@ -110,11 +110,9 @@ Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expe
    - Produit l'artefact `lien_documentation_officielle`
    - [`stages/initialisation/official-documentation.md`](stages/initialisation/official-documentation.md)
 
-6. **Pré-sélections obligatoires** (demande de stack Docker / Proxmox)
-   - **Démarrage anticipé de Laya** : skill `laya`, `laya_ensure.py start`, en premier et sans attendre ; l'attente a lieu dans le stage `laya-preselection`
-   - **Deployment-target-preselection** : image Docker + recherche Helper-Scripts
-   - **Laya-preselection** : authentification, base de données, criticité Uptime Kuma, groupe Authentik principal, groupe additionnel et activation de Valkey, en une exécution ([`stages/initialisation/laya-preselection.md`](stages/initialisation/laya-preselection.md) ; contrats dans `homelab/scripts/decisions/`)
-   - **Network-preselection** : réseau Traefik recommandé
+6. **Deployment-target-preselection** (demande de stack Docker / Proxmox)
+   - Constater les cibles disponibles : image Docker + recherche Helper-Scripts. Aucun choix : les pré-sélections sont au Cadrage ([`stages/cadrage/preselection.md`](stages/cadrage/preselection.md))
+   - [`stages/initialisation/deployment-target-preselection.md`](stages/initialisation/deployment-target-preselection.md)
 
 7. **Intent-capture**
    - Reformuler l'intention ; une intention ambiguë est une ligne du gate
@@ -290,7 +288,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 **Règles absolues** :
 
 - **Règle n8n** : dès que « n8n » apparaît explicitement, délégation immédiate à l'Expert n8n (voir [`stages/ideation/n8n-absolute-rule.md`](stages/ideation/n8n-absolute-rule.md)), avant tout autre stage d'Idéation et tout gate. Une demande ambiguë hors stack passe d'abord par le triage de domaine ([`stages/ideation/domain-triage.md`](stages/ideation/domain-triage.md))
-- **Pré-sélections Laya** : le stage `laya-preselection` est l'unique voie de pré-sélection de l'authentification, de la base de données, de la criticité Uptime Kuma, des groupes Authentik et de l'activation de Valkey ; la règle vit dans les contrats Laya, jamais dans le modèle. Doute, abstention, échec ou indisponibilité du service (mode dégradé) ou type non implémenté (SAML, LDAP) → humain.
+- **Pré-sélections Laya** : le stage `preselection` (Cadrage) est l'unique voie de pré-sélection de l'authentification, de la base de données, de la criticité Uptime Kuma, des groupes Authentik et de l'activation de Valkey ; la règle vit dans les contrats Laya, jamais dans le modèle. Doute, abstention, échec ou indisponibilité du service (mode dégradé) ou type non implémenté (SAML, LDAP) → humain.
 - **Terraform ne déploie pas** (`terraform init/apply/destroy` interdits)
 - **Aucun secret** (voir ci-dessus)
 - **Pas de `${SNI}`** dans un livrable Terraform

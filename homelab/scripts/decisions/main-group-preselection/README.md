@@ -1,12 +1,12 @@
 # D8 : pré-sélection du groupe Authentik principal (`main_group`)
 
-Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`laya-preselection`](../../../common/stages/initialisation/laya-preselection.md) (Initialisation). Repris au Cadrage par [`required-parameters-collection`](../../../common/stages/cadrage/required-parameters-collection.md). Sortie : `main_group_preselectionne_laya`. Cadre : [ADR-0070](../../../../decisions/0070-preselection-laya-groupe-authentik-et-groupe-secondaire.md).
+Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`preselection`](../../../common/stages/cadrage/preselection.md). Présenté par [`required-parameters-collection`](../../../common/stages/cadrage/required-parameters-collection.md). Sortie : `main_group_preselectionne_laya`. Cadre : [ADR-0070](../../../../decisions/0070-preselection-laya-groupe-authentik-et-groupe-secondaire.md).
 
 ## Contrat v1
 
 `main-group-preselection.questions.json` : questions et règle `plus_fort_score` (bloc `regle`, marge 0,05, `secondaires` : `groupe_additionnel`). Trois questions `noul` sur la fonction du service, du groupe le plus restreint au plus large.
 
-Questions, usages et groupes : stage [`laya-preselection`](../../../common/stages/initialisation/laya-preselection.md), section « Référentiel » (source unique, lue par les agents). Le contrat en porte la correspondance (`regle.valeurs`), vérifiée par les tests ; le sensor de contrôle des groupes la lit aussi.
+Questions, usages et groupes : stage [`preselection`](../../../common/stages/cadrage/preselection.md), section « Référentiel » (source unique, lue par les agents). Le contrat en porte la correspondance (`regle.valeurs`), vérifiée par les tests ; le sensor de contrôle des groupes la lit aussi.
  Sans « oui » : `humain` / `review`, motif `aucun_groupe_determine`.
 
 - Le « oui » de plus fort score donne le groupe. Moindre privilège : le groupe le plus restreint dont le score est à moins de 0,05 du meilleur l'emporte (les scores de Laya sont presque tous proches de 1).

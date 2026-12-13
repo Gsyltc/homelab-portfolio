@@ -24,7 +24,7 @@ import laya_journal  # noqa: E402
 import laya_measure as measure  # noqa: E402
 import laya_rules as rules  # noqa: E402
 
-STAGE = REPO / "homelab" / "common" / "stages" / "initialisation" / "laya-preselection.md"
+STAGE = REPO / "homelab" / "common" / "stages" / "cadrage" / "preselection.md"
 
 
 def reference(title: str) -> str:
