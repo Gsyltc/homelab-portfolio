@@ -86,6 +86,10 @@ Accepted
 - **IMP-003** : appliquer la convention fiche par fiche en suivant la décision propre à chaque stage. `file-deposit` est le premier cas direct : confirmation donnée en amont, `consumes` requis déjà présent.
 - **IMP-004** : vérifier `stage_lint.py` en mode strict après chaque fiche modifiée ; consigner la livraison au CHANGELOG.
 
+## Historique des amendements
+
+- 2026-12-13 : plafond de phase complété par l'[ADR-0091](0091-phase-deploiement-distincte-de-la-validation.md) : la phase Déploiement vaut `none` par défaut, plafond `explicit` pour `kestra-deployment`.
+
 ## Références
 
 - **REF-001** : [Convention `stage-definition`](../homelab/common/protocols/stage-definition.md)
