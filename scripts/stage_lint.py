@@ -27,7 +27,8 @@ Complétude de `consumes` / `produces` : `requires_stage` est la dépendance dé
 stage requis qui produit des artefacts doit en fournir au moins un au `consumes` du stage
 (`consumes-incomplet`) ; chaque artefact consommé vient d'un stage requis (`consumes-requires`)
 et n'est ni dupliqué ni produit par ce seul stage (`consumes-en-trop`). Chaque artefact produit est consommé
-(`artefact-orphelin`, avec les stages dépendants à compléter). Chaque écart nomme l'action :
+(`artefact-orphelin`, avec les stages dépendants à compléter) par un stage ou par une frontière de
+`<workflow>/sensors/gates.md` (`artefacts_requis`). Chaque écart nomme l'action :
 ajouter ou supprimer.
 
 Parsing statique (aucune exécution, aucun réseau). Python >= 3.9, bibliothèque standard seule.
@@ -310,6 +311,23 @@ def sensor_ids(root: Path, wf: str) -> set:
     return ids
 
 
+def gate_artifacts(root: Path, wf: str) -> set:
+    """Artefacts exigés par les frontières de `<wf>/sensors/gates.md` (listes `artefacts_requis`)."""
+    path = root / wf / "sensors" / "gates.md"
+    found: set = set()
+    active = False
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        if line.strip().startswith("artefacts_requis:"):
+            active = True
+            continue
+        item = re.match(r"^\s+-\s+([A-Za-z0-9_-]+)\s*(#.*)?$", line)
+        if active and item:
+            found.add(item.group(1))
+        elif active and line.strip() and not line.strip().startswith("#"):
+            active = False
+    return found
+
+
 def lint(root: Path, workflows: list | None = None) -> tuple:
     """Retourne (stages, écarts, indisponibles) pour les workflows demandés (défaut : tous)."""
     names = workflows_of(root) if workflows is None else workflows
@@ -342,7 +360,7 @@ def lint_workflow(root: Path, wf: str) -> tuple:
     for s in stages:
         for art in s.produced():
             producers.setdefault(art, []).append(s)
-    consumed_all = {a for s in stages for a, _ in s.consumed()}
+    consumed_all = {a for s in stages for a, _ in s.consumed()} | gate_artifacts(root, wf)
     dependents: dict = {}
     for s in stages:
         for ref in s.requires():

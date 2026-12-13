@@ -10,7 +10,7 @@ summary_confirmation: none
 reviewer: null
 review_class: none
 human_gate: none
-produces: [demande_brute_consignee, piste_audit_initialisee, regles_global_chargees, labels_poses]
+produces: [demande_brute_consignee, labels_poses]
 consumes: []
 requires_stage: []
 sensors: []

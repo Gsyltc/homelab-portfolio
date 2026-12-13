@@ -165,6 +165,16 @@ class RegleCase(LintCase):
         self.assertEqual(self.rules(devs), {"artefact-orphelin"})
         self.assertIn("`fin`", devs[0].message)
 
+    def test_artefact_exige_par_une_frontiere_de_gate_n_est_pas_orphelin(self) -> None:
+        files = {**BASE, "validation/archive.md": None, "validation/close.md": card(
+            "close", "validation", gate="explicit", produces=["fin"], consumes=[("livrable", True)],
+            requires=["build"])}
+        self.write({k: v for k, v in files.items() if v is not None})
+        self.put(WF, "sensors/gates.md", "```yaml\nboundaries:\n  - id: sortie\n"
+                 "    artefacts_requis:\n      - fin   # close\n    checks: [artefacts-presents]\n```\n")
+        _, devs, unavailable = stage_lint.lint(self.root)
+        self.assertEqual((devs, unavailable), ([], []))
+
     def test_initialisation_gate(self) -> None:
         devs = self.lint(**{"initialisation/observe.md": card(
             "observe", "initialisation", gate="light", produces=["fait"])})
