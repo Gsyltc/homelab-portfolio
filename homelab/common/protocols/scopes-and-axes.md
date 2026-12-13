@@ -79,7 +79,7 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 | `quality-assurance`              | ✅              | ✅ 🔒         | ➖               | ✅ 🔒              | ✅                 | ❌                        | ⏭           | ⏭                |
 | `n8n-branch`                     | ❌              | ❌           | ❌               | ❌                | ❌                 | ❌                        | ✅           | ❌                |
 | `home-assistant-branch`          | ❌              | ❌           | ❌               | ❌                | ❌                 | ❌                        | ❌           | ✅                |
-| `central-quality-control`        | ✅              | ✅ 🔒         | ➖               | ✅ 🔒              | ✅                 | ➖                        | ✅           | ✅                |
+| `central-quality-control`        | ✅              | ✅ 🔒         | ➖               | ✅ 🔒              | ✅                 | ➖                        | ❌           | ❌                |
 | Validation (4.x)                 | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ✅           | ✅                |
 | `version-update-application`     | ❌              | ❌           | ❌               | ❌                | ❌                 | ✅ (gate léger unique)        | ❌           | ❌                |
 | `kestra-deployment`              | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ❌           | ❌                |

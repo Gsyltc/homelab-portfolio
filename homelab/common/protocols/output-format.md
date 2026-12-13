@@ -146,7 +146,7 @@ Règle de pré-sélection : la proposition par défaut est le résultat de la pr
 | --- | --- | --- |
 | Gate léger de QUOI, conditionnel (`intent-scope-approval`, `proposition-initiale`) | idéation | valider l'intention et le périmètre |
 | Cadrage (`required-parameters-collection`, `parametres`) : éléments déduits de l'Idéation, paramètres, Vault | cadrage | valider les informations |
-| Synthèse QA + sécurité (`security-delegation`) | production | arbitrer les écarts relevés |
+| Synthèse QA + sécurité (`central-quality-control`) | production | arbitrer les écarts relevés |
 | Validation finale (`human-granular-validation` : livrables, dépôt, déploiement Kestra) | validation | valider les livrables, le dépôt et le déploiement |
 | Règles proposées (`closure` Step 2) | clôture | statuer sur les règles proposées |
 | Blocage (`blocked`) | phase courante | débloquer la situation |

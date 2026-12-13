@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [prerequis_deploiement_verifies]
-consumes: [{artifact: controle_qualite_central_go, required: true}, {artifact: controle_securite_posture, required: false}]
-requires_stage: [central-quality-control, security-delegation]
+consumes: [{artifact: controle_qualite_central_go, required: true}, {artifact: controle_securite_posture, required: false}, {artifact: flux_n8n_propose_ou_applique, required: false}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false}]
+requires_stage: [central-quality-control, security-delegation, n8n-branch, home-assistant-branch]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
 inputs: "Livrables contrôlés (QA, contrôle central) + revue sécurité close"

@@ -2,7 +2,7 @@
 slug: central-quality-control
 phase: production
 execution: ALWAYS
-condition: "Démarre uniquement après la dernière étape de revue (production et revue closes) et la synthèse unique sans point ouvert (barrière de stage) ; aiguillage GO / RENVOI du Tech Lead sur chaque livrable"
+condition: "Démarre uniquement après la dernière étape de revue (production et revue QA + sécurité closes) ; synthèse unique et branchement par gravité (Step 0 bis), puis aiguillage GO / RENVOI du Tech Lead sur chaque livrable une fois aucun point ouvert"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline
@@ -10,27 +10,43 @@ summary_confirmation: required
 reviewer: Tech Lead Homelab
 review_class: advisory
 review_artifact: controle-qualite-central.md
-human_gate: none
-produces: [controle_qualite_central_go]
-consumes: [{artifact: rapport_qa, required: false}, {artifact: coherence_traefik_verifiee, required: false}, {artifact: verdict_terraform, required: false}, {artifact: controle_securite_posture, required: false}, {artifact: branchement_gravite_securite, required: false}, {artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}, {artifact: flux_n8n_propose_ou_applique, required: false}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false}]
-requires_stage: [quality-assurance, security-delegation, terraform-configuration, docker-compose-creation, n8n-branch, home-assistant-branch]
+human_gate: granular
+produces: [controle_qualite_central_go, branchement_gravite_securite]
+consumes: [{artifact: rapport_qa, required: true}, {artifact: controle_securite_posture, required: true}, {artifact: coherence_traefik_verifiee, required: false}, {artifact: verdict_terraform, required: false}, {artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}]
+requires_stage: [quality-assurance, security-delegation, terraform-configuration, docker-compose-creation]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
-inputs: "Livrables des spécialistes vérifiés par l'Analyste QA (.tfvars, compose, flux n8n, modif HA)"
-outputs: "Aiguillage GO / RENVOI + décision de passage en Validation"
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
+inputs: "Rapports QA et sécurité du lot complet ; livrables vérifiés (.tfvars, compose)"
+outputs: "Synthèse unique + branchement par gravité (arbitrage humain sur impact significatif) ; aiguillage GO / RENVOI + décision de passage en Validation"
 ---
 
 # Contrôle qualité central (Tech Lead — aiguillage GO / RENVOI)
 
 ## Objectif
 
-Router chaque livrable (GO / RENVOI) au niveau macro, sans analyse technique de fond.
+Rendre la synthèse unique QA + sécurité et le branchement par gravité, puis router chaque livrable (GO / RENVOI) au niveau macro, sans analyse technique de fond.
 
 ## Steps
 
 ### Step 0 — Barrière de stage : ne démarrer qu'après la revue unique
 
-Le contrôle qualité central **ne démarre que lorsque** les tâches de production (Docker **et** Terraform) et de revue (QA **et** sécurité) sont closes **et** que la synthèse unique ne laisse aucun point ouvert. Tâche rouverte pour correctifs : barrière non franchie. Cycle de statut et jointure : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+Le contrôle qualité central **ne démarre que lorsque** les tâches de production (Docker **et** Terraform) et de revue (QA **et** sécurité) sont closes. Tâche rouverte pour correctifs : barrière non franchie. Cycle de statut et jointure : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+
+### Step 0 bis — Synthèse unique et branchement par gravité
+
+**Seul le Tech Lead parle à l'humain.** L'Analyste QA et l'Architecte de sécurité ne sollicitent jamais l'humain, même sur un constat critique, bloquant ou à décision. Aucun correctif n'est délégué avant la synthèse.
+
+Au réveil unique, le Tech Lead lit les deux rapports et rend la **synthèse unique** ([`reviewer.md`](../../protocols/reviewer.md) § Parcours de revue unique, étape 4), puis branche par gravité :
+
+- **Au moins un constat critique / majeur, ou un point à décision humaine** (`verdict = BLOQUE`, `arbitrage_requis: true`). Issue `blocked`. Le Tech Lead présente **toute la synthèse en un message** ([`output-format`](../../protocols/output-format.md), proposition par défaut par décision) ; l'humain tranche élément par élément :
+  - **Modify** → un seul lot de correctifs par livrable (Docker / Terraform), puis nouvelle étape de revue sur les éléments corrigés (étape 6 du parcours).
+  - **Redo** → retour en Production sur le livrable concerné, même boucle.
+
+  Lecture de la réponse : `gate.py parse`, chaque ligne `candidats` consignée sur l'issue ; signature `securite-<domaine_correction>`, `stage: central-quality-control` ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »). Le gate ne s'ouvre que dans ce cas.
+- **Constats non critiques seulement, sans décision humaine.** Aucune question : un seul lot de correctifs par livrable, puis nouvelle étape de revue sur les éléments corrigés. Les constats mineurs restants sont listés dans la [validation humaine granulaire](../validation/human-granular-validation.md).
+- **Aucun point ouvert.** Passage au Step 1.
+
+La revue sécurité n'est acquise que lorsqu'il ne reste aucun constat critique / majeur : la validation humaine granulaire ne reçoit que des livrables dans ce cas. Le branchement est consigné (`branchement_gravite_securite`). Quel que soit le branchement, les **invariants non contournables** restent pleins ([`governance-security.md` § Invariants non contournables](../../protocols/governance-security.md#invariants-non-contournables)).
 
 ### Step 1 — Contrôle macro unique (jamais technique)
 
@@ -52,21 +68,21 @@ Le Tech Lead ne réalise **jamais** lui-même :
 
 Cadre du contrôle :
 
-- Les `RENVOI` de la QA et de la revue sécurité lui parviennent d'abord (réveil unique) et sont synthétisés avant tout renvoi au spécialiste.
-- Ce contrôle porte sur le **travail finalisé** (QA et sécurité `OK`).
+- Les `RENVOI` de la QA et de la revue sécurité sont déjà synthétisés (Step 0 bis) avant tout renvoi au spécialiste.
+- Ce contrôle porte sur le **travail finalisé** (QA et sécurité `OK`, aucun point ouvert).
 - Doute macro : renvoyer au spécialiste en décrivant le **symptôme** (« l'authentification risque d'échouer »), **sans** diagnostic ni solution.
 - Livrable incomplet ou hors-sujet : renvoyer avec la liste des manques.
 
 ### Step 3 — Enchaînement vers la validation humaine
 
-La revue sécurité ([`security-delegation.md`](security-delegation.md)) est **déjà close** : elle a eu lieu dans la même étape que la QA et sa synthèse a précédé ce contrôle. Sur `GO`, le Tech Lead enchaîne sur la validation humaine granulaire. Ce contrôle est un **contrôle macro de cohérence** sur le lot final ; il ne rejoue ni la QA ni la revue sécurité.
+La revue sécurité ([`security-delegation.md`](security-delegation.md)) est **déjà close** : elle a eu lieu dans la même étape que la QA et sa synthèse (Step 0 bis) a précédé ce contrôle. Sur `GO`, le Tech Lead enchaîne sur la validation humaine granulaire. Ce contrôle est un **contrôle macro de cohérence** sur le lot final ; il ne rejoue ni la QA ni la revue sécurité.
 
 ## Sensors
 
-Outputs: aiguillage GO / RENVOI consigné. Aucun gate humain propre : la validation du travail final se fait en [`human-granular-validation`](../validation/human-granular-validation.md). Frontière **Production → Validation** : gate `artefacts-presents` + `liaison-tracabilite` + `absence-orphelin` (voir [`homelab/sensors/gates.md`](../../../sensors/gates.md)).
+Outputs: synthèse, branchement par gravité et aiguillage GO / RENVOI consignés. Gate humain `granular` **conditionnel** (Step 0 bis, impact significatif seulement) ; la validation du travail final se fait en [`human-granular-validation`](../validation/human-granular-validation.md). Frontière **Production → Validation** : gate `artefacts-presents` + `liaison-tracabilite` + `absence-orphelin` (voir [`homelab/sensors/gates.md`](../../../sensors/gates.md)).
 Aucun sensor déclaré : `traefik-coherence` est lancé par la QA (propriétaire) et le Tech Lead lit son verdict. Règle : [`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire ».
 Review artifact: `controle-qualite-central.md` porte la section `## Review` (advisory — revue portée par le **Tech Lead** lui-même ; le contrôle qualité central ne remplace jamais le contrôle sécurité ni la validation humaine, plancher SG-3).
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : motifs de renvoi récurrents.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : motifs de renvoi récurrents, branchements de gravité ; arbitrages captés par `gate.py parse` (Step 0 bis). Toute règle touchant la sécurité repasse au contrôle sécurité (Architecte de sécurité Homelab, SEC-2 / SEC-4).

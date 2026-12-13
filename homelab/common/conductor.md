@@ -211,7 +211,7 @@ Règle unique : [`protocols/governance-security.md`](protocols/governance-securi
 
 - Chaque livrable est porté par une sous-issue d'étape 1 (`in_progress` → `done`).
 - Revue QA + sécurité **unique**, en fin de Production, sur le lot complet : [`protocols/reviewer.md`](protocols/reviewer.md) § Parcours de revue unique.
-- [`central-quality-control`](stages/production/central-quality-control.md) ne démarre qu'après cette revue et sa synthèse sans point ouvert (barrière de stage).
+- [`central-quality-control`](stages/production/central-quality-control.md) ne démarre qu'après cette revue (barrière de stage) ; il rend la synthèse unique et le branchement par gravité, puis l'aiguillage GO / RENVOI sans point ouvert.
 - Séquence `new-stack` : [`governance-security`](protocols/governance-security.md) et [`stage-protocol`](protocols/stage-protocol.md) § Cycle de statut des sous-issues & barrière de stage.
 
 ---

@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [validation_humaine_explicite]
-consumes: [{artifact: issue_in_review, required: true}, {artifact: notification_revue_prete, required: false}]
-requires_stage: [review-and-notification]
+consumes: [{artifact: issue_in_review, required: true}, {artifact: notification_revue_prete, required: false}, {artifact: branchement_gravite_securite, required: false}]
+requires_stage: [review-and-notification, central-quality-control]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
 inputs: "Configuration complète (Docker + Terraform), fichiers téléchargeables"
@@ -26,7 +26,7 @@ outputs: "Validation humaine explicite (ou demande de modifications → retour e
 Obtenir la validation explicite, choix par choix, avant toute action à impact.
 
 > **Validation humaine granulaire.** L'escalade sécurité critique/majeure
-> est levée par la **délégation sécurité** ([`../production/security-delegation.md`](../production/security-delegation.md)).
+> est levée par le **contrôle qualité central** ([`../production/central-quality-control.md`](../production/central-quality-control.md) Step 0 bis).
 > Sur un constat critique/majeur, le Tech Lead présente l'élément à l'humain, qui tranche choix par choix :
 >
 > - **Modify** → le Tech Lead mentionne les spécialistes concernés ;

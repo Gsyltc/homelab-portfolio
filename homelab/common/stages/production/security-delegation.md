@@ -10,14 +10,14 @@ summary_confirmation: required
 reviewer: Architecte de sécurité Homelab
 review_class: adversarial
 review_artifact: controle-securite.md
-human_gate: granular
-produces: [controle_securite_posture, branchement_gravite_securite]
+human_gate: none
+produces: [controle_securite_posture]
 consumes: [{artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}]
 requires_stage: [terraform-configuration, docker-compose-creation]
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Livrables compose et / ou Terraform livrés (même version que celle soumise à la QA)"
-outputs: "Jugement de posture sécurité (Architecte de sécurité Homelab) + branchement par gravité : critique/majeur → rapport remis au Tech Lead, qui seul interroge l'humain après synthèse avec la QA ; non critique → rapport remis au Tech Lead, un seul lot de correctifs"
+outputs: "Jugement de posture sécurité (Architecte de sécurité Homelab), constats classés par gravité, rapport remis au Tech Lead"
 ---
 
 # Délégation sécurité (Tech Lead → Architecte de sécurité Homelab)
@@ -45,24 +45,11 @@ Quand tous les livrables sont remis, le Tech Lead ouvre la tâche de l'**Archite
 
 L'Architecte de sécurité Homelab juge la posture et **classe** les constats par gravité (**critique / majeur** vs **non critique / mineur**). Chaque point est rédigé de façon autosuffisante (`constat` / `cause` / `correction` / `domaine_correction`). Il **remet son rapport au Tech Lead** : YAML joint à sa tâche, tâche close, sans commentaire ni mention ([`reviewer.md`](../../protocols/reviewer.md) § Fin de revue).
 
-### Step 3 — Synthèse avec la QA, puis branchement par gravité
+### Step 3 — Remise au Tech Lead
 
-**Seul le Tech Lead parle à l'humain.** L'Architecte de sécurité et l'Analyste QA ne sollicitent jamais l'humain, même sur un constat critique, bloquant ou à décision. Sur un rapport bloquant (`verdict = BLOQUE`, constat critique / majeur, `arbitrage_requis: true`), le Tech Lead passe l'issue `blocked` et s'adresse à l'humain, après avoir lu les deux rapports.
+Le rapport remis (`controle_securite_posture`) clôt la tâche de revue. Le Tech Lead rend la synthèse unique avec la QA et branche par gravité dans [`central-quality-control.md`](central-quality-control.md) Step 0 bis. Aucun reviewer ne s'adresse à l'humain.
 
-Au réveil unique, le Tech Lead rend la **synthèse unique** ([`reviewer.md`](../../protocols/reviewer.md) § Parcours de revue unique, étape 4). Aucun correctif n'est délégué avant elle.
-
-- **Au moins un constat critique / majeur, ou un point à décision humaine.** Issue `blocked`. Le Tech Lead présente **toute la synthèse en un message** ([`output-format`](../../protocols/output-format.md), proposition par défaut par décision) ; l'humain tranche élément par élément :
-  - **Modify** → un seul lot de correctifs par livrable (Docker / Terraform), puis nouvelle étape de revue sur les éléments corrigés (étape 6 du parcours).
-  - **Redo** → retour en Production sur le livrable concerné, même boucle.
-
-  Lecture de la réponse : `gate.py parse`, chaque ligne `candidats` consignée sur l'issue ; signature `securite-<domaine_correction>`, `stage: security-delegation` ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »).
-
-  La revue sécurité n'est **close** (`controle_securite_posture`) que lorsqu'il ne reste aucun constat critique / majeur. La [validation humaine granulaire](../validation/human-granular-validation.md) ne reçoit que des livrables dont la revue sécurité est close.
-
-- **Constats non critiques seulement, sans décision humaine.** Le Tech Lead délègue un seul lot de correctifs par livrable, puis nouvelle étape de revue sur les éléments corrigés. Les constats mineurs restants sont listés dans la validation humaine granulaire.
-
-Quel que soit le branchement, les **invariants non contournables** restent pleins (liste
-autoritaire : [`governance-security.md` § Invariants non contournables](../../protocols/governance-security.md#invariants-non-contournables)).
+Les **invariants non contournables** restent pleins (liste autoritaire : [`governance-security.md` § Invariants non contournables](../../protocols/governance-security.md#invariants-non-contournables)).
 
 ## Sensors
 
