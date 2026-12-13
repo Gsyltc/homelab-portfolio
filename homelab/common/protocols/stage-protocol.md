@@ -118,6 +118,15 @@ Chaque sous-issue suit deux statuts :
 - L'aiguillage central ([`stages/production/central-quality-control.md`](../stages/production/central-quality-control.md)) ne démarre qu'après la dernière étape de revue **et** la synthèse sans point ouvert.
 - Une tâche rouverte pour correctifs rouvre la barrière.
 
+## Learn
+
+Contrat commun de la boucle d'apprentissage ([`homelab/rules/`](../../rules/README.md)). Le `## Learn` d'une fiche ne porte que l'exception ou l'invariant du stage.
+
+- Capture à l'arbitrage (`gate.py parse`), consignée au journal de l'issue.
+- Qualification et remontée une seule fois, en fin de workflow, message séparé ([`closure`](../stages/validation/closure.md)). Jamais à un gate de livrable.
+- Persistance : apprentissage **confirmé** par l'humain, après contrôle de conflit ; portée par défaut `stack` ; appliqué au workflow suivant.
+- Un invariant (SEC-1) n'est jamais abaissé. Initialisation : journal d'audit seul.
+
 ## Contrôle sécurité — non contournable
 
 Dès qu'un stage **produit ou modifie une surface de sécurité** (compose, Terraform, hardening, exposition, Traefik, secrets), le contrôle sécurité s'applique.
