@@ -178,7 +178,7 @@ Détail : [`homelab/rules/`](../rules/README.md) et [`protocols/governance-secur
 
 ## Verification gates aux frontières de phases
 
-À **la sortie de chaque phase** (`phase0-sortie`, `phase1-sortie`, `phase2-sortie`, `phase3-phase4`, `phase4-phase5`, `phase5-cloture`), avant tout point de validation humaine de la phase suivante, le Tech Lead exécute le **contrôle automatique de traçabilité** décrit dans [`homelab/sensors/gates.md`](../sensors/gates.md) et poste un **« Rapport de vérification »** sur l'issue. Chaque frontière n'exige que les produits de sa phase.
+À **la sortie de chaque phase** (`phase0-sortie`, `phase1-sortie`, `phase2-sortie`, `phase3-phase4`, `phase4-phase5`, `phase5-cloture`, plus `phase1-sortie-version-update` sous `service-version-update`), avant tout point de validation humaine de la phase suivante, le Tech Lead exécute le **contrôle automatique de traçabilité** décrit dans [`homelab/sensors/gates.md`](../sensors/gates.md) et poste un **« Rapport de vérification »** sur l'issue. Chaque frontière n'exige que les produits de sa phase.
 
 Le gate se lance **limité à la stack et à la tâche en cours** :
 
@@ -186,7 +186,11 @@ Le gate se lance **limité à la stack et à la tâche en cours** :
 python3 "$CORE_HOME/homelab/scripts/sensor.py" --root ${WORK_DIRECTORY} gate <frontière> --scope <scope> --dir .a-valider/<id-tâche>/<stack>
 ```
 
-À `phase0-sortie`, le scope est inconnu : omettre `--scope` et passer `--condition domaine=<domaine_detecte>` (condition d'un artefact : [`gates.md`](../sensors/gates.md) § Conditions d'un artefact).
+Conditions à passer (`--condition`, détail : [`gates.md`](../sensors/gates.md) § Conditions d'un artefact) :
+
+- `phase0-sortie` : le scope est inconnu, omettre `--scope` et passer `domaine=<domaine_detecte>`.
+- `phase3-phase4` : `cible=<cible_retenue>` (`docker-swarm` ou `proxmox`).
+- `phase4-phase5` et `phase5-cloture` : `autorisation=vault` et `autorisation=kestra` pour chaque « oui » de l'humain, `autorisation=aucune` sinon.
 
 Sans `--dir`, il balaierait tout `${WORK_DIRECTORY}` et remonterait des écarts sans lien avec la stack (autres stacks, archives, fichiers non Homelab). Une frontière postérieure au dépôt (`livrables_deposes: true` dans `gates.md`, soit `phase5-cloture`) inclut aussi les livrables déposés de cette stack : `docker/stacks/<domaine>/<stack>.yml` et `terraform/<type>/<stack>/`.
 

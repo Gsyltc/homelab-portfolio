@@ -1644,6 +1644,92 @@ class TestGateConditions(unittest.TestCase):
             sensor.parse_boundaries()
 
 
+class TestGateConditionsCibleAutorisation(unittest.TestCase):
+    """Conditions de cible et d'autorisation de `phase3-phase4`, `phase4-phase5`, `phase5-cloture` (ADR-0103)."""
+
+    def setUp(self):
+        self.p = Project()
+        self.addCleanup(self.p.cleanup)
+
+    def gate(self, boundary: str, *args: str) -> str:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = sensor.main(["--root", str(self.p.root), "gate", boundary, *args])
+        self.assertEqual(rc, 0)
+        return buf.getvalue()
+
+    @staticmethod
+    def line(out: str, artifact: str) -> str:
+        return next(x for x in out.splitlines() if x.strip().startswith(f"- {artifact} :"))
+
+    def test_conditions_declarees(self):
+        bs = sensor.parse_boundaries()
+        declared = {bid: {e["artifact"]: e["conditions"] for e in bs[bid]["conditional_on"]}
+                    for bid in ("phase3-phase4", "phase4-phase5", "phase5-cloture")}
+        self.assertEqual(declared["phase3-phase4"], {"livrable_compose": {"cible": ["docker-swarm"]}})
+        self.assertEqual(declared["phase4-phase5"], {"autorisation_ecriture_vault": {"autorisation": ["vault"]}})
+        self.assertEqual(declared["phase5-cloture"], {"cles_vault_ecrites": {"autorisation": ["vault"]},
+                                                      "deploiement_kestra_si_demande": {"autorisation": ["kestra"]}})
+        for bid, entries in declared.items():
+            for art in entries:
+                self.assertIn(art, bs[bid]["artefacts"])
+
+    def test_cible_proxmox_sans_livrable_compose(self):
+        out = self.gate("phase3-phase4", "--scope", "stack-update", "--condition", "cible=proxmox")
+        self.assertIn("(sans objet : cible = proxmox)", self.line(out, "livrable_compose"))
+        self.assertIn("✅", self.line(out, "livrable_compose"))
+
+    def test_cible_docker_ou_inconnue_exige_le_livrable_compose(self):
+        for args in (("--condition", "cible=docker-swarm"), ()):
+            out = self.gate("phase3-phase4", "--scope", "stack-update", *args)
+            line = self.line(out, "livrable_compose")
+            self.assertNotIn("sans objet", line)
+            self.assertIn("⚠️", line)
+
+    def test_sans_autorisation_aucun_ecart_a_phase5_cloture(self):
+        out = self.gate("phase5-cloture", "--scope", "stack-update", "--condition", "autorisation=aucune",
+                        "--attest", "depot_fichiers_confirme")
+        self.assertIn("(sans objet : autorisation = aucune)", self.line(out, "cles_vault_ecrites"))
+        self.assertIn("(sans objet : autorisation = aucune)", self.line(out, "deploiement_kestra_si_demande"))
+        for art in ("cles_vault_ecrites", "deploiement_kestra_si_demande", "depot_fichiers_confirme"):
+            self.assertIn("✅", self.line(out, art))
+
+    def test_autorisations_cumulees_par_dimension_repetee(self):
+        out = self.gate("phase5-cloture", "--scope", "stack-update", "--condition", "autorisation=vault",
+                        "--condition", "autorisation=kestra")
+        self.assertIn("condition : autorisation=vault, autorisation=kestra", out)
+        for art in ("cles_vault_ecrites", "deploiement_kestra_si_demande"):
+            self.assertNotIn("sans objet", self.line(out, art))
+            self.assertIn("⛔", self.line(out, art))
+
+    def test_une_seule_autorisation_masque_l_autre(self):
+        out = self.gate("phase5-cloture", "--scope", "stack-update", "--condition", "autorisation=kestra")
+        self.assertIn("(sans objet : autorisation = kestra)", self.line(out, "cles_vault_ecrites"))
+        self.assertNotIn("sans objet", self.line(out, "deploiement_kestra_si_demande"))
+
+    def test_phase4_phase5_ecriture_vault_selon_la_decision(self):
+        sans = self.gate("phase4-phase5", "--scope", "stack-update", "--condition", "autorisation=aucune",
+                         "--attest", "validation_humaine_explicite,autorisation_depot")
+        self.assertIn("(sans objet : autorisation = aucune)", self.line(sans, "autorisation_ecriture_vault"))
+        avec = self.gate("phase4-phase5", "--scope", "stack-update", "--condition", "autorisation=vault")
+        self.assertNotIn("sans objet", self.line(avec, "autorisation_ecriture_vault"))
+        self.assertIn("⛔", self.line(avec, "autorisation_ecriture_vault"))
+
+    def test_autorisation_non_fournie_ne_masque_jamais_l_artefact(self):
+        out = self.gate("phase5-cloture", "--scope", "stack-update")
+        line = self.line(out, "cles_vault_ecrites")
+        self.assertNotIn("sans objet", line)
+        self.assertIn("(conditionnel : autorisation ∈ vault)", line)
+
+    def test_dimension_repetee_dans_out_of_condition(self):
+        b = sensor.parse_boundaries()["phase5-cloture"]
+        self.assertIsNone(sensor._out_of_condition(b, "cles_vault_ecrites", {"autorisation": ["kestra", "vault"]}))
+        self.assertEqual(sensor._out_of_condition(b, "cles_vault_ecrites", {"autorisation": ["kestra", "aucune"]}),
+                         "autorisation = kestra, aucune")
+        self.assertEqual(sensor._out_of_condition(b, "cles_vault_ecrites", {"autorisation": "kestra"}),
+                         "autorisation = kestra")
+
+
 class TestGateScopeDir(unittest.TestCase):
     DIR = ".a-valider/HOM-1/sync-in"
 
