@@ -1575,6 +1575,41 @@ class TestGateScopeDir(unittest.TestCase):
         self.assertNotIn("HOM-2", out)
         self.assertIn("version-livrables", out)
 
+    def gate_cloture(self, *extra: str) -> str:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            sensor.main(["--root", str(self.p.root), "gate", "phase5-cloture", "--scope", "new-stack", *extra])
+        return buf.getvalue()
+
+    COMPOSE = "services:\n  a:\n    environment:\n      K: vault:kv/services/sync-in/KEY\n"
+
+    def test_cloture_inclut_les_livrables_deposes_de_la_stack(self):
+        # État après file-deposit : seul parametres.json reste dans .a-valider/.
+        self.p.write(self.DIR + "/parametres.json", "{}")
+        self.p.write("docker/stacks/apps/sync-in.yml", self.COMPOSE)
+        self.p.write("terraform/swarm/sync-in/config.tfvars", 'a = "b"\n')
+        out = self.gate_cloture("--dir", self.DIR)
+        self.assertNotIn("aucun fichier concerné", out)
+        self.assertIn("vault-secret-exists : ✅ 1 cible(s)", out)
+
+    def test_cloture_ignore_les_autres_stacks_deposees(self):
+        self.p.write(self.DIR + "/parametres.json", "{}")
+        self.p.write("docker/stacks/apps/autre.yml", self.COMPOSE)
+        self.p.write("terraform/swarm/autre/config.tfvars", 'a = "b"\n')
+        out = self.gate_cloture("--dir", self.DIR)
+        self.assertIn("aucun fichier concerné", out)
+        self.assertNotIn("autre", out.replace("aucun fichier concerné", ""))
+
+    def test_frontiere_sans_livrables_deposes_ne_les_inclut_pas(self):
+        # Avant le dépôt, un compose existant de la stack (stack-update) n'entre pas dans le périmètre.
+        self.p.write(self.DIR + "/parametres.json", "{}")
+        self.p.write("docker/stacks/apps/sync-in.yml", self.COMPOSE)
+        out = self.gate("--dir", self.DIR)
+        self.assertNotIn("docker/stacks", out)
+
+    def test_nom_de_stack_invalide_sans_extension_de_perimetre(self):
+        self.assertEqual(sensor.deposited_files(self.p.root, ".a-valider/HOM-1/*"), frozenset())
+
     def test_bad_dir_rejected(self):
         buf = io.StringIO()
         with redirect_stdout(buf):
@@ -1826,3 +1861,39 @@ class TestVaultPlaceholderAbsent(unittest.TestCase):
         ctx = self.mod.Ctx(self.p.root, [], False)
         res = self.mod.run(ctx)
         self.assertEqual(res[0].verdict, UNAVAILABLE)
+
+    def test_chaine_depot_ecriture_vault_controle_lit_les_cles_attendues(self):
+        """file-deposit (compose déplacé, répertoire réduit à parametres.json) → vault-keys-write
+        (rien supprimé) → contrôle des valeurs : parametres.json et le compose déposé sont lus."""
+        base = ".a-valider/HOM-1/sync-in"
+        compose = (
+            "services:\n  app:\n    environment:\n"
+            "      TOKEN: vault:kv/services/sync-in/API_TOKEN\n"
+            "      REGION: vault:kv/env_variables/sync-in/REGION\n"
+        )
+        # État de Production : parametres.json et compose dans le répertoire de relecture.
+        self.p.write(f"{base}/parametres.json", json.dumps(self.params()))
+        self.p.write(f"{base}/sync-in.yml", compose)
+        self.p.write(f"{base}/versions.json", "{}")
+        # file-deposit : compose déplacé, tout supprimé sauf parametres.json.
+        root = self.p.root
+        (root / "docker/stacks/apps").mkdir(parents=True)
+        (root / base / "sync-in.yml").rename(root / "docker/stacks/apps/sync-in.yml")
+        (root / base / "versions.json").unlink()
+        self.assertEqual([p.name for p in (root / base).iterdir()], ["parametres.json"])
+        # vault-keys-write : aucune suppression. Le contrôle lit `API_TOKEN` (compose seul) et
+        # `DB_PASSWORD` (parametres.json seul) : tous deux provisoires ici.
+        self.patch_vault(mounts={
+            ("services", "sync-in"): (200, {"DB_PASSWORD": "to_change-a", "API_TOKEN": "to_change-b"}),
+            ("env_variables", "sync-in"): (200, {"PUBLIC_URL": "https://app.example.test", "REGION": "eu"}),
+        })
+        res = self.mod.run(self.mod.Ctx(root, [f"{base}/parametres.json"], True))
+        self.assertEqual(res[0].verdict, GAP)
+        f = self.findings(res)
+        self.assertIn("DB_PASSWORD : to_change", f)
+        self.assertIn("API_TOKEN : to_change", f)
+
+    def test_compose_deposé_d_une_autre_stack_ignoré(self):
+        self.p.write("docker/stacks/apps/autre.yml", "x: vault:kv/services/autre/KEY\n")
+        texts = self.mod._compose_texts(self.mod.Ctx(self.p.root, [self.REL], True), self.REL, "sync-in")
+        self.assertEqual(texts, [])

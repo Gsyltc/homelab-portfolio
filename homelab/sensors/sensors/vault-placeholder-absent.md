@@ -19,7 +19,7 @@ Check déterministe exécuté par le stage [`kestra-deployment`](../../common/st
 
 ## Contrat
 
-- Ensemble contrôlé : clés attendues issues de `parametres.json` (`vault.secrets` → montage `services`, `vault.variables` → montage `env_variables`) et des références Vault du compose du même répertoire. **Jamais** les clés trouvées dans Vault. Ensemble vide ou illisible = `⛔`.
+- Ensemble contrôlé : clés attendues issues de `parametres.json` (`vault.secrets` → montage `services`, `vault.variables` → montage `env_variables`) et des références Vault du compose de la stack : celui du répertoire de relecture s'il s'y trouve, puis le compose déposé `docker/stacks/<domaine>/<stack>.yml` (`parametres.json` est conservé jusqu'à `closure`, [`review-directory`](../../common/protocols/review-directory.md)). **Jamais** les clés trouvées dans Vault. Ensemble vide ou illisible = `⛔`.
 - Les deux montages sont lus en lecture stricte (identité de lecture), **sans repli** vers `secret/`.
 - Non conforme : clé absente, `null`, non-chaîne, vide ou espaces seuls, `-`, `to_change` (casse ignorée).
 - Indisponible (`⛔`, jamais conforme) : Vault injoignable, 403, timeout, lecture partielle, ensemble vide/illisible, 404 sur un montage portant au moins une clé attendue. Un montage sans clé attendue (stack sans secret) n'est pas lu ; son 404 n'est pas bloquant.

@@ -11,14 +11,16 @@ Source unique du répertoire où sont déposés les fichiers générés en atten
 ## Contenu
 
 - Livrables générés : fichiers Docker Compose, `.tf`, `.tfvars`. Aucun fichier hors de ce répertoire avant la validation humaine explicite
-- Fichiers de travail : `parametres.json`, `preselection.json`, `decisions.json` (jamais déposés), `versions.json`
+- Fichiers de travail : `parametres.json`, `preselection.json`, `decisions.json`, `versions.json` (jamais déposés)
 - `decisions.json` : registre des décisions de gate, écrit par [`gate.py`](../../scripts/gate.py) seulement ([`output-format.md`](output-format.md) § 2). Champs de chaque décision : `id` (`D<n>`, global, jamais réutilisé), `gate`, `contexte`, `proposition`, `alternatives`, `impact`, `statut` (`en_attente`, `a_representer`, `validee`), `propose_le`, `historique` (`reponse`, `valeur`, `le`). Aucun secret ni valeur Vault
 - Le commentaire de livraison consigne le chemin résolu
 
 ## Cycle de vie
 
 - **Alimentation** : spécialistes, Production ([`docker-compose-creation.md`](../stages/production/docker-compose-creation.md), [`terraform-configuration.md`](../stages/production/terraform-configuration.md))
-- **Déplacement** (non copie) vers les emplacements définitifs, puis suppression : [`file-deposit.md`](../stages/deploiement/file-deposit.md)
+- **Déplacement** (non copie) des livrables vers les emplacements définitifs, puis suppression de tout fichier sauf `parametres.json` : [`file-deposit.md`](../stages/deploiement/file-deposit.md). Cette suppression fait partie du dépôt autorisé (`autorisation_depot`) et est consignée sur l'issue
+- **Conservation** : `parametres.json` reste jusqu'à la clôture. [`vault-keys-write.md`](../stages/deploiement/vault-keys-write.md) et [`kestra-deployment.md`](../stages/deploiement/kestra-deployment.md) le lisent ; le sensor [`vault-placeholder-absent`](../../sensors/sensors/vault-placeholder-absent.md) lit les références Vault du compose sur le fichier déposé
+- **Suppression finale** : [`closure.md`](../stages/deploiement/closure.md) supprime `.a-valider/<id-tâche>/` après le contrôle final, sur l'autorisation de `validation_humaine_explicite`, et la consigne sur l'issue
 - **Échec de vérification** : conserver le répertoire et le signaler à l'humain
 
 ## Règles

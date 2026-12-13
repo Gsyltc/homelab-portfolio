@@ -17,7 +17,7 @@ requires_stage_any_of: {standard: [file-deposit, vault-keys-write, kestra-deploy
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
 inputs: "Validation humaine explicite + dépôt / déploiement / appels MCP"
-outputs: "Issue passée à Done, récapitulatif des livrables et emplacements"
+outputs: "Issue passée à Done, récapitulatif des livrables et emplacements ; répertoire de relecture supprimé"
 ---
 
 # Clôture
@@ -34,7 +34,7 @@ Avant `Done`, trois contrôles. Au moindre écart : pas de `Done`, issue `blocke
 
 #### 1.1 Valeurs
 
-Rejouer `vault-placeholder-absent` sur l'ensemble des clés attendues (`parametres.json` + références du compose), avec la même règle qu'au déploiement ([`kestra-deployment`](kestra-deployment.md) Step 2) : valeur présente, non vide, différente de `-`, sans `to_change` (casse ignorée).
+Rejouer `vault-placeholder-absent` sur l'ensemble des clés attendues (`parametres.json` conservé dans `.a-valider/<id-tâche>/<stack>/` + références du compose déposé), avec la même règle qu'au déploiement ([`kestra-deployment`](kestra-deployment.md) Step 2) : valeur présente, non vide, différente de `-`, sans `to_change` (casse ignorée).
 
 - Écart ou contrôle indisponible (403, timeout, lecture partielle) → message `⛔ <nom de clé> — <motif>`.
 - **Noms de clés et motif seuls** : aucune valeur, aucune longueur, aucun hash, aucun extrait.
@@ -52,7 +52,8 @@ Avec dépôt : `depot_fichiers_confirme` atteste que les fichiers déposés ont 
 ### Step 2 — Récapitulatif puis clôture
 
 1. Publier sur l'issue le récapitulatif des livrables, leur emplacement et les actions exécutées.
-2. Passer l'issue à **Done**, sans question à l'humain, si le Step 1 est conforme. L'humain peut rouvrir l'issue.
+2. Supprimer `.a-valider/<id-tâche>/` (`parametres.json` compris), sans effet sur les livrables déposés. Consigner la suppression sur l'issue ; elle fait partie de la clôture autorisée par `validation_humaine_explicite`. Sans `.a-valider/<id-tâche>/` (`n8n`, `home-assistant`) : rien à supprimer.
+3. Passer l'issue à **Done**, sans question à l'humain, si le Step 1 est conforme. L'humain peut rouvrir l'issue.
 
 ### Step 3 — Capitalisation des règles (fin de workflow, message séparé)
 
