@@ -96,7 +96,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 
 ### Capture des candidats-règles (source unique)
 
-À chaque lecture de réponse, `gate.py parse` renvoie dans `candidats` une ligne par Modify ou Redo résolu. Le Tech Lead la consigne telle quelle sur l'issue, au tour de la lecture. Qualification, remontée et écriture : [`closure`](../stages/deploiement/closure.md) Step 3.
+À chaque lecture de réponse, `gate.py parse` renvoie dans `candidats` une ligne par Modify ou Redo résolu. Le Tech Lead la consigne telle quelle sur l'issue, au tour de la lecture. Qualification, remontée et écriture : [`rules-capitalization`](../stages/deploiement/rules-capitalization.md).
 
 - **Déclaration par le stage** : chaque ligne `decision` neuve porte `signature` (identifiant stable en minuscules et tirets, ex. `stockage`) et `stage` (slug du stage qui propose). Sans l'un des deux, `render` refuse la ligne.
 - **Forme** : `[candidat-règle] <date UTC> signature=… stage=… decision=D<n> reponse=modify|redo proposee=… retenue=…`. Un Redo n'a pas de valeur retenue (`—`).
@@ -148,7 +148,7 @@ Règle de pré-sélection : la proposition par défaut est le résultat de la pr
 | Cadrage (`required-parameters-collection`, `parametres`) : éléments déduits de l'Idéation, paramètres, Vault | cadrage | valider les informations |
 | Synthèse QA + sécurité (`central-quality-control`) | production | arbitrer les écarts relevés |
 | Validation finale (`human-granular-validation` : livrables, dépôt, déploiement Kestra) | validation | valider les livrables, le dépôt et le déploiement |
-| Règles proposées (`closure` Step 3) | clôture | statuer sur les règles proposées |
+| Règles proposées (`rules-capitalization`) | clôture | statuer sur les règles proposées |
 | Blocage (`blocked`) | phase courante | débloquer la situation |
 
 Exemple : `Sylvain, merci de valider les informations de la phase de cadrage pour la stack sync-in`.

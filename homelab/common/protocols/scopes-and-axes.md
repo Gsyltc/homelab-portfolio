@@ -86,6 +86,7 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 | `version-update-application`     | ❌              | ❌           | ❌               | ❌                | ❌                 | ✅                        | ❌           | ❌                |
 | `kestra-deployment`              | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ❌           | ❌                |
 | `closure`                        | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ✅           | ✅                |
+| `rules-capitalization`           | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ✅           | ✅                |
 
 > **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 8 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes `domain-triage` et Initialisation de la matrice se lisent ainsi.
 

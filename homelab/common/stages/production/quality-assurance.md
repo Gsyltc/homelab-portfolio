@@ -1,8 +1,8 @@
 ---
 slug: quality-assurance
 phase: production
-execution: CONDITIONAL
-condition: "Vérification systématique de chaque livrable produit — compose ET Terraform (jamais sautée) ; ignoré sous branches autonomes. Sous infra-terraform : vérification du seul livrable Terraform (pas de compose)."
+execution: ALWAYS
+condition: "Always executes — vérification de chaque livrable produit, compose et / ou Terraform selon la voie suivie ; sous infra-terraform, livrable Terraform seul"
 lead_agent: Analyste QA
 support_agents: []
 mode: subagent

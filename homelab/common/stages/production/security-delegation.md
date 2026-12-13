@@ -1,8 +1,8 @@
 ---
 slug: security-delegation
 phase: production
-execution: CONDITIONAL
-condition: "Dans la même étape de revue que la vérification QA, sur la même version des livrables, dès qu'un livrable touche une surface de sécurité (compose, Terraform, hardening, exposition, Traefik, secrets) — ignoré sous branches autonomes. Délégation Tech Lead → Architecte de sécurité Homelab."
+execution: ALWAYS
+condition: "Always executes — dans la même étape de revue que la vérification QA, sur la même version des livrables ; tout livrable compose ou Terraform est une surface de sécurité. Délégation Tech Lead → Architecte de sécurité Homelab"
 lead_agent: Tech Lead Homelab
 support_agents: [Architecte de sécurité Homelab]
 mode: subagent

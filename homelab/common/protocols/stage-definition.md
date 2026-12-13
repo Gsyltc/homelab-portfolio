@@ -21,7 +21,7 @@ lead_agent: <fonction|null>            # fonction responsable ou null (Tech Lead
 support_agents: [<fonction>, ...]      # fonctions en appui (champ obligatoire, `[]` si vide)
 mode: <inline|subagent|pipeline|mob>   # topologie de communication (voir ci-dessous)
 for_each: <artefact>                   # (optionnel) itération une-fois-par-instance ; omis ⇒ exécution unique
-summary_confirmation: <required|optional|none>   # résumé confirmé avant d'avancer
+summary_confirmation: <required|optional|none>   # résumé du stage confirmé par le Tech Lead avant d'avancer (voir ci-dessous)
 reviewer: <fonction|null>              # fonction de revue (Analyste QA pour la technique/sécurité, Architecte de sécurité Homelab pour le jugement sécurité)
 review_class: <adversarial|advisory|none>        # nature de la revue indépendante (voir ci-dessous)
 review_artifact: <nom-du-livrable>     # (si reviewer != null) livrable portant la section ## Review ajoutée
@@ -41,13 +41,13 @@ outputs: "<description libre des sorties>"
 | Champ | Rôle |
 | --- | --- |
 | `slug`, `phase`, `execution`, `condition` | identité et condition d'exécution du stage |
-| `mode`, `for_each`, `summary_confirmation` | topologie de communication, itération éventuelle, confirmation de résumé |
+| `mode`, `for_each`, `summary_confirmation` | topologie de communication, itération éventuelle, confirmation du résumé par le Tech Lead |
 | `produces`, `consumes`, `requires_stage` | flux d'artefacts et dépendances (le graphe émerge de ces déclarations) |
 | `requires_stage_any_of`, `required_on` | voies exclusives selon le scope : une voie nomme les stages requis si elle est suivie ; `required_on` rend un artefact obligatoire sur les voies listées seulement |
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
 | `lead_agent`, `support_agents`, `reviewer` | **fonctions** de l'équipe, validées contre la liste de [`homelab/agents/README.md`](../../agents/README.md) (source unique des fonctions) |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
-| `human_gate` | sollicitation que le stage émet lui-même vers l'humain, et elle seule : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation). Plafond de phase : un stage peut valoir moins, jamais plus. Une action déjà autorisée en amont vaut `none`, avec l'artefact d'autorisation en `consumes` requis |
+| `human_gate` | sollicitation que le stage émet lui-même vers l'humain, et elle seule : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation), `none` (Déploiement, sauf `kestra-deployment` : `explicit`, et `rules-capitalization` : `granular`). Plafond de phase : un stage peut valoir moins, jamais plus. Une action déjà autorisée en amont vaut `none`, avec l'artefact d'autorisation en `consumes` requis |
 
 ### `mode` — topologie de communication (qui parle à qui pendant le corps)
 
@@ -61,6 +61,14 @@ outputs: "<description libre des sorties>"
 ### `for_each` — itération
 
 Nomme l'artefact dont les instances pilotent une exécution **une-fois-par-instance** (ex. `for_each: livrable-stack` : une exécution par livrable). **Omettre le champ** ⇒ exécution unique.
+
+### `summary_confirmation` — confirmation du résumé
+
+Le **Tech Lead** confirme le résumé du stage avant d'avancer, jamais l'humain : la sollicitation humaine relève de `human_gate`. Le résumé liste les artefacts produits, les verdicts de sensors et les écarts ; il est consigné sur l'issue. En `inline`, le Tech Lead contrôle son propre résumé ; en délégation, il confirme celui du retour du délégataire.
+
+- `required` : confirmation obligatoire avant le stage suivant.
+- `optional` : confirmation laissée à l'appréciation du Tech Lead.
+- `none` : stage sans résumé.
 
 ### `review_class` — nature de la revue indépendante
 
@@ -85,7 +93,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 
 - `execution: CONDITIONAL` ⇒ `condition` non vide et testable.
 - `human_gate` cohérent avec la phase (voir table ci-dessus) ; un stage ne peut pas relever un gate au-dessus de sa phase sans décision structurante validée.
-- Phase `deploiement` ⇒ chaque stage consomme au moins une autorisation (`required: true`, ou `required_on` sur une voie) ; `human_gate: none` par défaut, `explicit` seulement si l'accord dépend d'un état produit dans la phase (contrôle `deploiement-autorisation` de `stage_lint.py`).
+- Phase `deploiement` ⇒ chaque stage consomme au moins une autorisation (`required: true`, ou `required_on` sur une voie) ; `human_gate: none` par défaut, `explicit` seulement si l'accord dépend d'un état produit dans la phase (contrôle `deploiement-autorisation` de `stage_lint.py`). Exception : `rules-capitalization` consomme la clôture (`cloture_effectuee`) et vaut `granular`, un choix par règle proposée.
 - `human_gate: none` sur un stage qui exécute une action à impact ⇒ l'artefact d'autorisation est dans `consumes` avec `required: true`.
 - `requires_stage` ne référence que des slugs existants (pas de dépendance orpheline — recoupe le contrôle `absence-orphelin` des gates).
 - Voies exclusives (`requires_stage_any_of`, contrôle `voie-invalide`) :
@@ -98,7 +106,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 - Condition de gate sur un artefact de ces stages : clé `conditional_on` de [`gates.md`](../../sensors/gates.md).
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.
-- `reviewer: Analyste QA` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (livrable compose / Terraform, hardening, exposition, Traefik).
+- `reviewer: Analyste QA` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (livrable compose / Terraform, hardening, exposition, Traefik), sauf quand un stage de revue dédié couvre ce livrable : les stages producteurs de la Production valent alors `reviewer: null`, et `quality-assurance` (Analyste QA) et `security-delegation` (Architecte de sécurité Homelab) portent la revue. Ces deux stages valent `ALWAYS` : leurs `scopes` seuls les rendent actifs.
 - `sensors:` ne référence que des manifestes existants sous [`homelab/sensors/sensors/`](../../sensors/README.md#sensors-définis) (pull-authoring, aucun id orphelin).
 - Tout `consumes` obligatoire est produit par un stage de la même phase placé plus tôt, ou d'une phase précédente. Un `consumes` produit plus tard dans la phase révèle une inversion.
 - Tout artefact consommé a son stage producteur dans `requires_stage`.

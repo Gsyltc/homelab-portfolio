@@ -1412,6 +1412,15 @@ class TestDispatcher(unittest.TestCase):
         self.assertIn("controle_securite_posture : ⚠️", buf.getvalue())
         self.assertIn("(écart BLOQUANT)", buf.getvalue().split("controle_securite_posture")[1].splitlines()[0])
 
+    def test_security_posture_blocking_on_config_change(self):
+        p34 = sensor.parse_boundaries()["phase3-phase4"]
+        self.assertTrue(any(e["artifact"] == "controle_securite_posture" and "config-change" in e["scopes"]
+                            for e in p34["blocking_on_scope"]))
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            sensor.main(["--root", str(self.p.root), "gate", "phase3-phase4", "--scope", "config-change"])
+        self.assertIn("(écart BLOQUANT)", buf.getvalue().split("controle_securite_posture")[1].splitlines()[0])
+
     def test_gate_runs(self):
         self.p.write("docker-compose.yml", "services:\n  web:\n    image: nginx\n    deploy:\n      replicas: 1\n")
         buf = io.StringIO()

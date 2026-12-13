@@ -104,6 +104,7 @@ La référence est la décision retenue.
 
 ## Historique des amendements
 
+- `2026-12-13` : point 5 amendé par l'[ADR-0106](0106-capitalisation-des-regles-stage-dedie.md) : la capitalisation des règles (Step 3) est portée par le stage `rules-capitalization`.
 - `2026-12-13` : `versions.json` est supprimé au dépôt des fichiers. Le contrôle « livrables identiques à la version validée » lit la confirmation `depot_fichiers_confirme`, qui atteste le `sha256` contrôlé par `version-livrables` avant et après le déplacement. Aucune relance du sensor.
 
 ## Références
