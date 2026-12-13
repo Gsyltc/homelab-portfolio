@@ -8,7 +8,8 @@ qui porte ce dossier, et applique les règles de `<workflow>/common/protocols/st
 (§ Règles de cohérence). Chaque workflow est contrôlé isolément ; l'ordre des phases est lu dans
 la ligne `phase: <a|b|c>` de son `stage-definition.md`. Les règles `observer-*` ne s'appliquent
 qu'au workflow qui déclare sa phase d'observation dans `<workflow>/common/stage-lint.json`
-(`{"observer_phase": "<phase>"}`).
+(`{"observer_phase": "<phase>"}`). La même config porte `"strict": true` : les écarts du workflow
+font alors échouer le contrôle sans passer `--strict` (hook, CI).
 
   frontmatter            fiche illisible, slug ou phase incohérents avec le chemin
   consumes-producteur    `consumes` sans producteur, ou obligatoire produit plus tard
@@ -30,7 +31,8 @@ et n'est ni dupliqué ni produit par ce seul stage (`consumes-en-trop`). Chaque 
 ajouter ou supprimer.
 
 Parsing statique (aucune exécution, aucun réseau). Python >= 3.9, bibliothèque standard seule.
-Code retour : 0 (advisory, même en écart). `--strict` : 1 en cas d'écart ou de ⛔ (usage CI).
+Code retour : 0 (advisory, même en écart). `--strict`, ou `"strict": true` dans `stage-lint.json` du
+workflow : 1 en cas d'écart ou de ⛔ (usage CI).
 """
 
 from __future__ import annotations
@@ -284,6 +286,15 @@ def observer_phase(root: Path, wf: str) -> str | None:
     return value if isinstance(value, str) else None
 
 
+def strict_workflow(root: Path, wf: str) -> bool:
+    """Vrai si `<wf>/common/stage-lint.json` porte `"strict": true` (mode bloquant du workflow)."""
+    cfg = root / wf / "common" / "stage-lint.json"
+    try:
+        return json.loads(cfg.read_text(encoding="utf-8")).get("strict") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def sensor_ids(root: Path, wf: str) -> set:
     """Ids des manifestes : `<wf>/sensors/sensors/*.md`, sinon `<wf>/sensors/*.md` (hors README, gates)."""
     base = root / wf / "sensors"
@@ -515,12 +526,17 @@ def main(argv: list | None = None) -> int:
     ap.add_argument("--strict", action="store_true", help="code 1 en cas d'écart ou de ⛔ (CI, hook)")
     args = ap.parse_args(argv)
 
-    stages, devs, unavailable = lint(args.root.resolve(), args.workflow)
+    root = args.root.resolve()
+    stages, devs, unavailable = lint(root, args.workflow)
     if args.phase:
         stages = [s for s in stages if s.folder == args.phase]
         devs = [d for d in devs if d.phase == args.phase]
     print(report(stages, devs, unavailable, args.format))
-    return 1 if args.strict and (devs or unavailable) else 0
+    if args.strict:
+        return 1 if devs or unavailable else 0
+    strict = {wf for wf in (args.workflow or workflows_of(root)) if strict_workflow(root, wf)}
+    blocked = any(d.workflow in strict for d in devs) or any(u.split(" :", 1)[0] in strict for u in unavailable)
+    return 1 if blocked else 0
 
 
 if __name__ == "__main__":

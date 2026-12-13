@@ -48,8 +48,8 @@ if [[ ${#agents[@]} -gt 0 ]]; then
 fi
 
 # Fiches de stage (<workflow>/common/stages/<phase>/*.md), contrat de phases et config du linter.
-# Mode advisory : les écarts sont listés sans bloquer. Mode bloquant : STAGE_LINT_STRICT=1
-# (valeur par défaut à passer à 1 à la recette de HOM-380).
+# Mode advisory : les écarts sont listés sans bloquer. Mode bloquant : STAGE_LINT_STRICT=1, ou
+# "strict": true dans <workflow>/common/stage-lint.json (activé à la recette de HOM-380).
 mapfile -t stage_files < <(
   git diff --cached --name-only --diff-filter=ACMR \
     | grep -E '^([^/]+/common/(stages/[^/]+/[^/]+\.md|stage-lint\.json|protocols/stage-definition\.md)|scripts/stage_lint\.py)$' \

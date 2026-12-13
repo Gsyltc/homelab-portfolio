@@ -306,6 +306,20 @@ class CliCase(LintCase):
         self.assertEqual(self.run_cli()[0], 0)
         self.assertEqual(self.run_cli("--strict")[0], 1)
 
+    def test_strict_de_la_config_du_workflow(self) -> None:
+        self.write({**BASE, "initialisation/observe.md": card("observe", "initialisation", gate="light",
+                                                              produces=["fait"])})
+        self.assertEqual(self.run_cli()[0], 0)
+        self.put(WF, "common/stage-lint.json", json.dumps({"observer_phase": "initialisation", "strict": True}))
+        self.assertEqual(self.run_cli()[0], 1)
+
+    def test_strict_de_la_config_limite_au_workflow(self) -> None:
+        self.write(BASE)
+        self.put(WF, "common/stage-lint.json", json.dumps({"observer_phase": "initialisation", "strict": True}))
+        self.put("autre", "common/protocols/stage-definition.md", "phase: <a>\n")
+        self.put("autre", "common/stages/a/un.md", card("un", "a", consumes=[("fait", True)]))
+        self.assertEqual(self.run_cli()[0], 0)
+
     def test_strict_conforme_code_zero(self) -> None:
         self.write(BASE)
         code, out = self.run_cli("--strict")
