@@ -12,8 +12,9 @@ review_class: adversarial
 review_artifact: controle-securite.md
 human_gate: none
 produces: [controle_securite_posture]
-consumes: [{artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}]
-requires_stage: [terraform-configuration, docker-compose-creation]
+consumes: [{artifact: livrable_tfvars, required: false, required_on: [compose-terraform, terraform]}, {artifact: livrable_compose, required: false, required_on: [compose-terraform, compose]}]
+requires_stage: []
+requires_stage_any_of: {compose-terraform: [terraform-configuration, docker-compose-creation], compose: [docker-compose-creation], terraform: [terraform-configuration]}
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Livrables compose et / ou Terraform livrés (même version que celle soumise à la QA)"
@@ -25,6 +26,8 @@ outputs: "Jugement de posture sécurité (Architecte de sécurité Homelab), con
 > Étape de revue sécurité **dédiée**, ouverte avec la vérification QA ([`quality-assurance.md`](quality-assurance.md)), sur la **même version** des livrables. Elle **ne remplace jamais** le contrôle sécurité technique de l'Analyste QA (plancher SG-3) : elle ajoute le jugement de posture et formalise le **branchement par gravité**. Parcours et jointure : [`reviewer.md` § Parcours de revue unique](../../protocols/reviewer.md#parcours-de-revue-unique-source-unique).
 
 ## Objectif
+
+Voie suivie selon le scope : [`scopes-and-axes.md` § Voies de Production](../../protocols/scopes-and-axes.md).
 
 Faire porter à l'Architecte de sécurité Homelab le **jugement de posture** sur les livrables
 (hardening, secrets, exposition réseau, permissions, cohérence Traefik, absence de

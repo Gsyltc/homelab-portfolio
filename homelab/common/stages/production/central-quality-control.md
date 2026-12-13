@@ -12,8 +12,9 @@ review_class: advisory
 review_artifact: controle-qualite-central.md
 human_gate: granular
 produces: [controle_qualite_central_go, branchement_gravite_securite]
-consumes: [{artifact: rapport_qa, required: true}, {artifact: controle_securite_posture, required: true}, {artifact: coherence_traefik_verifiee, required: false}, {artifact: verdict_terraform, required: false}, {artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}]
-requires_stage: [quality-assurance, security-delegation, terraform-configuration, docker-compose-creation]
+consumes: [{artifact: rapport_qa, required: true}, {artifact: controle_securite_posture, required: true}, {artifact: coherence_traefik_verifiee, required: false}, {artifact: verdict_terraform, required: false}, {artifact: livrable_tfvars, required: false, required_on: [compose-terraform, terraform]}, {artifact: livrable_compose, required: false, required_on: [compose-terraform, compose]}]
+requires_stage: [quality-assurance, security-delegation]
+requires_stage_any_of: {compose-terraform: [terraform-configuration, docker-compose-creation], compose: [docker-compose-creation], terraform: [terraform-configuration]}
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Rapports QA et sécurité du lot complet ; livrables vérifiés (.tfvars, compose)"
@@ -23,6 +24,8 @@ outputs: "Synthèse unique + branchement par gravité (arbitrage humain sur impa
 # Contrôle qualité central (Tech Lead — aiguillage GO / RENVOI)
 
 ## Objectif
+
+Voie suivie selon le scope : [`scopes-and-axes.md` § Voies de Production](../../protocols/scopes-and-axes.md).
 
 Rendre la synthèse unique QA + sécurité et le branchement par gravité, puis router chaque livrable (GO / RENVOI) au niveau macro, sans analyse technique de fond.
 
