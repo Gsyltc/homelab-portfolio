@@ -37,7 +37,7 @@ Avant tout déplacement, le Tech Lead lance :
 - `required-parameters` sur `.a-valider/<id-tâche>/<stack>/parametres.json` : forme de la liste `vault` revérifiée avant l'écriture des clés Vault (Step 3 bis) ; sur écart, il ne dépose rien (retour au Cadrage).
 - `version-livrables` sur `.a-valider/<id-tâche>/<stack>/versions.json` ; sur écart, il ne propose pas le dépôt (retour en Production).
 
-Les chemins de destination sont **proposés dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 1, décision 2) ; **la confirmation explicite de cette décision** autorise le déplacement, sans second message. Chemins proposés :
+Les chemins de destination sont **proposés dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 3, décision 2) ; **la confirmation explicite de cette décision** autorise le déplacement, sans second message. Chemins proposés :
 
 - docker-compose : `${WORK_DIRECTORY}/docker/stacks/[domaine]/[nom-stack].yml` (domaine = valeur `domain` du `config.tfvars` ; convention `<stack>.yml`).
 - Terraform : `${WORK_DIRECTORY}/terraform/[type]/[nom-de-la-stack]/config.tfvars` (type = `swarm` si Docker Swarm, `service` si Proxmox ; créer le répertoire s'il n'existe pas).
