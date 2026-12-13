@@ -16,7 +16,7 @@ requires_stage: [human-granular-validation]
 requires_stage_any_of: {compose-terraform: [terraform-configuration, docker-compose-creation], compose: [docker-compose-creation], terraform: [terraform-configuration]}
 sensors: [workspace-resolved, version-livrables]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
-inputs: "Configuration validée + prérequis §répertoire vérifiés + fichiers du répertoire de relecture `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
+inputs: "Configuration validée + prérequis du répertoire vérifiés + fichiers du répertoire de relecture `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
 outputs: "Fichiers déplacés vers les répertoires de travail, vérifiés ; répertoire de relecture réduit à `parametres.json`"
 ---
 

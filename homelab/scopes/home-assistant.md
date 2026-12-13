@@ -27,6 +27,4 @@ le vérification QA « compose » ne s'applique pas à cette branche).
 **Validation humaine granulaire préservée** : aucune modification réelle sans feu vert humain
 explicite.
 
-Appartenance : voir la matrice scope × phase de
-[`../common/protocols/scopes-and-axes.md`](../common/protocols/scopes-and-axes.md) et le champ `scopes:`
-des fiches de stage ([`../common/stages/`](../common/stages/), livrées au Stage 7).
+Appartenance : matrice stage × scope de [`scopes-and-axes.md`](../common/protocols/scopes-and-axes.md).

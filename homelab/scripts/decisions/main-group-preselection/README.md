@@ -1,6 +1,6 @@
 # D8 : pré-sélection du groupe Authentik principal (`main_group`)
 
-Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`preselection`](../../../common/stages/cadrage/preselection.md). Présenté par [`required-parameters-collection`](../../../common/stages/cadrage/required-parameters-collection.md). Sortie : `main_group_preselectionne_laya`. Cadre : [ADR-0070](../../../../decisions/0070-preselection-laya-groupe-authentik-et-groupe-secondaire.md).
+Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`preselection`](../../../common/stages/cadrage/preselection.md). Présenté par [`required-parameters-collection`](../../../common/stages/cadrage/required-parameters-collection.md). Sortie : `main_group_preselectionne_laya`.
 
 ## Contrat v1
 

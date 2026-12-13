@@ -1,6 +1,6 @@
 # D7 : pré-sélection de la criticité Uptime Kuma
 
-Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`preselection`](../../../common/stages/cadrage/preselection.md). Présenté par [`required-parameters-collection`](../../../common/stages/cadrage/required-parameters-collection.md). Sortie : `kuma_level_preselectionne_laya`. Cadre : [ADR-0069](../../../../decisions/0069-preselection-laya-criticite-uptime-kuma.md).
+Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [`preselection`](../../../common/stages/cadrage/preselection.md). Présenté par [`required-parameters-collection`](../../../common/stages/cadrage/required-parameters-collection.md). Sortie : `kuma_level_preselectionne_laya`.
 
 ## Contrat v2
 

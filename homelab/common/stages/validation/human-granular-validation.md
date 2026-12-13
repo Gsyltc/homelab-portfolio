@@ -90,7 +90,7 @@ Si l'humain **valide** → poursuivre en Déploiement : [`file-deposit.md`](../d
 
 ## Sensors
 
-Outputs: issue `in_review`, notification envoyée, validation humaine explicite et autorisations par action consignées. C'est le gate décisionnel **explicite** d'Operation — l'unique gate contraignant (invariant).
+Outputs: issue `in_review`, notification envoyée, validation humaine explicite et autorisations par action consignées. C'est le gate décisionnel **explicite** du workflow — l'unique gate contraignant (invariant).
 Imports: `workspace-resolved` (gate — Step 1 : répertoire de travail défini et existant ; bloquant).
 
 ## Learn

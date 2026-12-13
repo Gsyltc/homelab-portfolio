@@ -19,7 +19,7 @@ inputs: "Stack détectée + documentation officielle (stage `official-documentat
 outputs: "Cibles de déploiement disponibles : Docker (image) et/ou Proxmox (script Helper-Scripts)"
 ---
 
-# Pré-sélection de la cible de déploiement (Docker / Proxmox)
+# Constat des cibles de déploiement (Docker / Proxmox)
 
 ## Objectif
 

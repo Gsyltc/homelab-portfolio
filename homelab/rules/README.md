@@ -35,7 +35,7 @@ Déclencheurs principaux :
 - **Revue de l'Architecte de sécurité Homelab** : un durcissement ou une correction de sécurité récurrente (exposition, permissions, secrets, TLS Traefik) → candidat de portée sécurité.
 - **Arbitrage humain** : un Modify ou un Redo sur un point récurrent → candidat capté par `gate.py parse` (ex. choix Swarm vs Proxmox pour un type de service, convention `.tfvars` pour un type de variable).
 - **Correction Spécialiste** : un spécialiste (Docker, Terraform) corrige un pattern récurrent → candidat.
-- **Échec de sensor** (Stage 4) : un check déterministe échoue de manière récurrente sur le même type d'erreur → candidat de liaison sensor (`SENSOR_PROPOSED`, articulé au Stage 4).
+- **Échec de sensor** : un check déterministe échoue de manière récurrente sur le même type d'erreur → candidat de liaison sensor (`SENSOR_PROPOSED`).
 
 ### Qualification des candidats
 
@@ -88,8 +88,8 @@ Aucune règle apprise, à aucune couche, ne peut affaiblir :
 - la **validation humaine granulaire** (avant toute action à impact : dépôt fichiers, flux Kestra) ;
 - l'**ADR** sur chaque décision structurante ;
 - la **piste d'audit** sur l'issue ;
-- la **règle absolue n8n** (§1.1 — délégation immédiate, pas même l'analyse) ;
-- la **sélection automatique du type d'authentification** (§1.4, RULE-GL-011) ;
+- la **règle absolue n8n** (délégation immédiate, pas même l'analyse) ;
+- la **sélection automatique du type d'authentification** (RULE-GL-011) ;
 - les **garde-fous absolus** : Terraform ne déploie jamais, aucun secret en clair, jamais `${SNI}` en Terraform livré, un seul traitement par artefact (verrou `active_step`) ;
 - le **halt d'impact de version** : un signal ou une abstention `abstention_laya:rupture_declaree` bloque l'issue ; seule une acceptation formelle humaine dédiée la débloque ; Laya ne lève jamais un blocage (stage `version-impact-analysis`) ;
 - les **garde-fous sécurité des scopes** (plancher de vérification, Depth non abaissable sur `security-patch` / `new-stack`, auto-détection = plancher, re-scoping abaissant tracé — voir `homelab/scopes/README.md`).

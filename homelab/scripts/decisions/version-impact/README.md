@@ -1,6 +1,6 @@
 # D10 : impact de la version cible
 
-Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage d'Idéation : [`version-impact-analysis`](../../../common/stages/ideation/version-impact-analysis.md) (scope `service-version-update`, appel direct de la skill, pas une pré-sélection). Sortie : `version_impact_laya`. Cadre : [ADR-0076](../../../../decisions/0076-laya-impact-de-version.md).
+Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage d'Idéation : [`version-impact-analysis`](../../../common/stages/ideation/version-impact-analysis.md) (scope `service-version-update`, appel direct de la skill, pas une pré-sélection). Sortie : `version_impact_laya`.
 
 ## Contrat v4
 

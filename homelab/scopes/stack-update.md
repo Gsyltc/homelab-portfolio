@@ -14,14 +14,11 @@ complète ni d'une simple variable. C'est le **scope par défaut** en l'absence 
 aucune régression par rapport au parcours Homelab historique « traitement complet allégé au juste
 nécessaire ».
 
-Les phases de cadrage (Phase 1), de production et contrôle (Phase 2) et de validation/déploiement
-(Phase 3) s'exécutent ; les étapes sans valeur pour une modification ciblée peuvent être allégées
+Les phases Cadrage, Production, Validation et Déploiement s'exécutent ; les étapes sans valeur pour une modification ciblée peuvent être allégées
 par le Tech Lead, sans jamais transférer une responsabilité de spécialiste vers le Tech Lead.
 
 Axes par défaut : Depth `standard`, vérification `standard` (vérification QA complète : Swarm `deploy`,
 réseaux/volumes/secrets, hardening standard, cohérence Traefik). Overridable à la hausse à la
 confirmation de scope.
 
-Appartenance : voir la matrice scope × phase de
-[`../common/protocols/scopes-and-axes.md`](../common/protocols/scopes-and-axes.md) et le champ `scopes:`
-des fiches de stage ([`../common/stages/`](../common/stages/), livrées au Stage 7).
+Appartenance : matrice stage × scope de [`scopes-and-axes.md`](../common/protocols/scopes-and-axes.md).

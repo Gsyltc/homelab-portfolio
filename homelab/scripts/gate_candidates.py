@@ -1,4 +1,4 @@
-"""Lignes `[candidat-règle]` produites par `gate.py parse` à chaque Modify ou Redo (ADR-0081).
+"""Lignes `[candidat-règle]` produites par `gate.py parse` à chaque Modify ou Redo.
 
 Bibliothèque standard uniquement. `looks_secret` est fourni par l'appelant (détection de secret de `gate.py`).
 """

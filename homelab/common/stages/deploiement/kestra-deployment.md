@@ -41,7 +41,7 @@ Le pré-requis amont de ce stage dépend du scope. Les deux voies, `standard` et
 
 Dans tous les cas d'arrêt, les fichiers déposés restent en place.
 
-### Step 1 — Lire l'intention de déploiement du gate final
+### Step 1 — Lire l'intention de déploiement
 
 L'intention (artefact `intention_deploiement`) est recueillie **dans le message de validation finale** ([`human-granular-validation`](../validation/human-granular-validation.md) Step 3, décision 4), avec l'environnement à préciser. Aucune question séparée après le dépôt.
 

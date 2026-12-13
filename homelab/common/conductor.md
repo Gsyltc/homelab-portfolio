@@ -297,27 +297,31 @@ sequenceDiagram
         AL-->>H: Notification ntfy
         H-->>S: Keep / Modify / Redo
     end
-    S->>S: Pre-selections (PHASE 2)
-    S->>H: Gate Cadrage granulaire - elements deduits, parametres, Vault
-    S->>AL: Demande notification
-    AL-->>H: Notification ntfy
-    H-->>S: Keep / Modify / Redo
-    S->>An: Delegue variables Terraform
-    An-->>S: Config Terraform
-    S->>B: Delegue creation docker-compose
-    B-->>S: Compose + recapitulatif
-    Note over S,SA: Revue unique en fin de Production (etape 2)
-    S->>K: Tache de revue QA
-    S->>SA: Tache de revue securite
-    K-->>S: Rapport QA (tache close, sans mention)
-    SA-->>S: Jugement de posture (tache close, sans mention)
-    Note over S: Reveil unique a la jointure, synthese unique
-    S->>M: Branche n8n si demande n8n
-    M-->>S: Proposition / flux
-    S->>Hu: Branche Home Assistant si demande HA
-    Hu-->>S: Proposition / modif
-    Note over S: Barriere de stage : central-quality-control
-    S->>S: Controle qualite central (PHASE 3)
+    alt Stack Docker Swarm ou Proxmox
+        S->>S: Pre-selections (PHASE 2)
+        S->>H: Gate Cadrage granulaire - elements deduits, parametres, Vault
+        S->>AL: Demande notification
+        AL-->>H: Notification ntfy
+        H-->>S: Keep / Modify / Redo
+        S->>An: Delegue variables Terraform
+        An-->>S: Config Terraform
+        S->>B: Delegue creation docker-compose
+        B-->>S: Compose + recapitulatif
+        Note over S,SA: Revue unique en fin de Production (etape 2)
+        S->>K: Tache de revue QA
+        S->>SA: Tache de revue securite
+        K-->>S: Rapport QA (tache close, sans mention)
+        SA-->>S: Jugement de posture (tache close, sans mention)
+        Note over S: Reveil unique a la jointure, synthese unique
+        Note over S: Barriere de stage : central-quality-control
+        S->>S: Controle qualite central (PHASE 3)
+    else Branche n8n (PHASE 3)
+        S->>M: Delegation de la branche n8n
+        M-->>S: Proposition / flux
+    else Branche Home Assistant (PHASE 3)
+        S->>Hu: Delegation de la branche Home Assistant
+        Hu-->>S: Proposition / modif
+    end
     S->>S: in_review
     S->>H: Validation granulaire
     S->>AL: Demande notification
@@ -342,7 +346,7 @@ sequenceDiagram
 - ☑ Gate léger posté seulement s'il reste une décision de QUOI ; sinon éléments déduits consignés et repris en tête du message du Cadrage
 - ☑ Gate rendu par `gate.py render`, réponse lue par `gate.py parse` (état dans `decisions.json`, candidats-règles consignés)
 - ☑ Notification courte à chaque gate posté, après son commentaire, aucune pour un gate non posté ([`protocols/output-format.md`](protocols/output-format.md) § 5)
-- ☑ Contrôle qualité central (Analyste QA) passé avant toute revue humaine
+- ☑ Contrôle qualité central (Tech Lead) passé avant toute revue humaine
 - ☑ Contrôle sécurité systématique sur toute surface de sécurité
 
 ### Traçabilité

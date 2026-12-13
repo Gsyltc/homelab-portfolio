@@ -1,13 +1,13 @@
 # Verification gates Homelab — contrôle de traçabilité aux frontières de phases
 
-Manifeste déclaratif des **verification gates** du workflow Homelab, référencés par le triptyque `homelab/common/` (source unique — voir `conductor.md`, « Verification gates aux frontières de phases ») et exécutés aux **frontières de phases** par le **Tech Lead Homelab**. **Advisory** : produit un « Rapport de vérification » sur l'issue, **ne bloque jamais** la validation humaine granulaire (sauf exception ci-dessous). Vue narrative historique (stub) : `docs/homelab-workflow.md`.
+Manifeste déclaratif des **verification gates** du workflow Homelab, référencés par le triptyque `homelab/common/` (source unique — voir `conductor.md`, « Verification gates aux frontières de phases ») et exécutés aux **frontières de phases** par le **Tech Lead Homelab**. **Advisory** : produit un « Rapport de vérification » sur l'issue, **ne bloque jamais** la validation humaine granulaire (sauf exception ci-dessous).
 
-Pendant Homelab de `core/sensors/gates.md` : même forme déclarative, **frontières et artefacts spécifiques au Homelab** (documentation officielle, paramètres requis §2.4, livrables `.tfvars` + compose, vérification QA (Analyste QA)).
+Pendant Homelab de `core/sensors/gates.md` : même forme déclarative, **frontières et artefacts spécifiques au Homelab** (documentation officielle, paramètres requis, livrables `.tfvars` + compose, vérification QA (Analyste QA)).
 
 À chaque **frontière de phase**, en amont de la validation humaine, trois contrôles déterministes :
 
 1. **`artefacts-presents`** — les artefacts requis en sortie de phase existent.
-2. **`liaison-tracabilite`** — chaque paramètre / décision retenu est relié à la demande, aux paramètres collectés (§2.4) ou à un ADR ; chaque décision structurante est tracée en ADR.
+2. **`liaison-tracabilite`** — chaque paramètre / décision retenu est relié à la demande, aux paramètres collectés ou à un ADR ; chaque décision structurante est tracée en ADR.
 3. **`absence-orphelin`** — aucun livrable (compose, `.tfvars`) ni décision n'est déconnecté (sans paramètre amont ni référence).
 
 ## Conditions d'un artefact
@@ -126,8 +126,8 @@ boundaries:
     frontiere: "Sortie de la Phase 2 (Cadrage) : le COMMENT, contrat de la Production"
     artefacts_requis:                      # produits du Cadrage uniquement
       - preselections                      # preselection.json
-      - parametres_requis_complets         # tous les paramètres §2.4 renseignés (${stack_name}, ${traefik_network}, …)
-      - auth_type_fige_ou_reporte          # §2.4 : choisi automatiquement ou arbitré par l'humain
+      - parametres_requis_complets         # tous les paramètres requis renseignés (${stack_name}, ${traefik_network}, …)
+      - auth_type_fige_ou_reporte          # choisi automatiquement ou arbitré par l'humain
     source_stages:
       preselections: preselection
       parametres_requis_complets: required-parameters-collection
@@ -146,10 +146,10 @@ boundaries:
   - id: phase3-phase4
     frontiere: "Phase 3 → Phase 4 (Production → Validation)"
     artefacts_requis:
-      - livrable_tfvars                    # config Terraform .tfvars (§3.2) — produit en parallèle du compose — bloquant sur new-stack / infra-terraform (voir blocking_on_scope)
-      - livrable_compose                   # docker-compose téléchargeable (§3.3, produit en parallèle du Terraform)
-      - rapport_qa                         # vérification QA (Analyste QA) rendue et contrôlée — Terraform ET compose (§3.4)
-      - controle_qualite_central_go        # aiguillage GO du Tech Lead (§3.6)
+      - livrable_tfvars                    # config Terraform .tfvars — produit en parallèle du compose — bloquant sur new-stack / infra-terraform (voir blocking_on_scope)
+      - livrable_compose                   # docker-compose téléchargeable (produit en parallèle du Terraform)
+      - rapport_qa                         # vérification QA (Analyste QA) rendue et contrôlée — Terraform ET compose
+      - controle_qualite_central_go        # aiguillage GO du Tech Lead
       - controle_securite_posture          # jugement de posture de l'Architecte de sécurité Homelab, produit AVANT la Validation
     source_stages:
       livrable_tfvars: terraform-configuration
@@ -182,7 +182,7 @@ boundaries:
   - id: phase4-phase5
     frontiere: "Phase 4 → Phase 5 (Validation → Déploiement)"
     artefacts_requis:
-      - validation_humaine_explicite       # §4.2 — chaque élément validé séparément
+      - validation_humaine_explicite       # chaque élément validé séparément
       - autorisation_depot                 # autorisation du dépôt
       - autorisation_ecriture_vault        # autorisation de l'écriture des clés Vault
       - autorisation_ecriture_version      # autorisation de l'écriture de la clé de version (parcours version)
@@ -208,10 +208,10 @@ boundaries:
   - id: phase5-cloture
     frontiere: "Phase 5 → Clôture (Déploiement → Done)"
     artefacts_requis:                      # produits de la voie suivie (standard, version, n8n, home-assistant)
-      - depot_fichiers_confirme            # §4.3 — chemins confirmés + fichiers vérifiés (voie standard)
+      - depot_fichiers_confirme            # chemins confirmés + fichiers vérifiés (voie standard)
       - cles_vault_ecrites                 # écriture des clés Vault tracée (voie standard)
       - version_ecrite_vault               # écriture de la clé de version tracée (voie version)
-      - deploiement_kestra_si_demande      # §4.4 — conditionnel, sur « oui » explicite (voies standard et version)
+      - deploiement_kestra_si_demande      # conditionnel, sur « oui » explicite (voies standard et version)
       - flux_n8n_propose_ou_applique       # voie n8n
       - modification_home_assistant_proposee_ou_appliquee  # voie home-assistant
     source_stages:
