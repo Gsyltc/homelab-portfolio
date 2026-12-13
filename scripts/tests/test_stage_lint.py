@@ -294,13 +294,15 @@ class RegleCase(LintCase):
         self.put(WF, "sensors/disponibilite.md", "# Sensor `disponibilite-complete` — objet\n")
         self.put(WF, "sensors/README.md", "# Index\n")
         devs = self.lint(**{"initialisation/observe.md": card(
-            "observe", "initialisation", produces=["fait"], sensors=["disponibilite-complete"])})
+            "observe", "initialisation", produces=["fait"], sensors=["disponibilite-complete"],
+            sensors_body="Imports: `disponibilite-complete`.")})
         self.assertEqual(devs, [])
 
     def test_renvoi_sensor_sans_manifeste(self) -> None:
         self.put(WF, "sensors/sensors/connu.md", "---\nid: connu\n---\n")
         devs = self.lint(**{"initialisation/observe.md": card(
-            "observe", "initialisation", produces=["fait"], sensors=["connu", "inconnu"])})
+            "observe", "initialisation", produces=["fait"], sensors=["connu", "inconnu"],
+            sensors_body="Imports: `connu`, `inconnu`.")})
         self.assertEqual(self.rules(devs), {"renvoi-invalide"})
         self.assertIn("inconnu", devs[0].message)
 
