@@ -195,7 +195,7 @@ def emit(results: list[Result], commit: str | None, fmt: str, severities: dict[s
 
 
 # --------------------------------------------------------------------------- #
-# Verification gates (format Homelab enrichi : blocking_on_scope / conditional_on_scope / prerequis_40)
+# Verification gates (format Homelab enrichi : blocking_on_scope / conditional_on_scope)
 # --------------------------------------------------------------------------- #
 
 
@@ -204,13 +204,13 @@ def parse_boundaries() -> dict[str, dict]:
     text = GATES_FILE.read_text(encoding="utf-8")
     out: dict[str, dict] = {}
     cur: dict | None = None
-    section: str | None = None  # liste en cours : artefacts / prerequis_40 / blocking / conditional
+    section: str | None = None  # liste en cours : artefacts / blocking / conditional
     pending: dict | None = None  # entrée en cours de blocking_on_scope / conditional_on_scope
     for raw in text.splitlines():
         line = raw.rstrip()
         if m := re.match(r"^\s*-\s+id:\s*(\S+)", line):
             cur = {"id": m.group(1), "artefacts": [], "sensors": [], "checks": [],
-                   "prerequis_40": [], "blocking_on_scope": [], "conditional_on_scope": []}
+                   "blocking_on_scope": [], "conditional_on_scope": []}
             out[cur["id"]] = cur
             section = pending = None
         elif cur is None:
@@ -219,8 +219,6 @@ def parse_boundaries() -> dict[str, dict]:
             cur["frontiere"] = m.group(1)
         elif re.match(r"^\s*artefacts_requis:", line):
             section = "artefacts"
-        elif re.match(r"^\s*prerequis_40:", line):
-            section = "prerequis_40"
         elif re.match(r"^\s*blocking_on_scope:", line):
             section = "blocking"
         elif re.match(r"^\s*conditional_on_scope:", line):
@@ -228,7 +226,7 @@ def parse_boundaries() -> dict[str, dict]:
         elif m := re.match(r"^\s*(checks|sensors):\s*\[(.*?)\]", line):
             section = None
             cur[m.group(1)] = [x.strip() for x in m.group(2).split(",") if x.strip()]
-        elif section in ("artefacts", "prerequis_40") and (m := re.match(r"^\s*-\s+(\w+)", line)):
+        elif section == "artefacts" and (m := re.match(r"^\s*-\s+(\w+)", line)):
             cur[section].append(m.group(1))
         elif section in ("blocking", "conditional"):
             key = "blocking_on_scope" if section == "blocking" else "conditional_on_scope"
@@ -305,13 +303,6 @@ def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit
                     v = OK  # artefact conditionnel hors scope : sans objet
             verdicts.append(v)
             lines.append(f"    - {a} : {ICONS[v]} {d}{tag}")
-    # prérequis §4.0 (présence de fichier non vérifiable : attestation coordinateur)
-    if b["prerequis_40"]:
-        lines.append("- prérequis §4.0 :")
-        for p in b["prerequis_40"]:
-            v, d = artefact_status(p, root, attested, scope_dir)
-            verdicts.append(v)
-            lines.append(f"    - {p} : {ICONS[v]} {d}")
     # sensors de gate — chaque id du champ sensors:, aucune omission (SG-2)
     severities: dict[str, str] = {}
     if b["sensors"]:

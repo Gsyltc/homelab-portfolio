@@ -99,7 +99,7 @@ Ce rapport par sensor est **repris en synthèse** dans `sensors_resultats` du me
 
 ### 6. Validation humaine granulaire
 
-- Selon `human_gate` (sollicitation émise par le stage ; une action autorisée en amont vaut `none`) : `none` (aucune — Initialisation, stages de Production à livrable), `light` (approbation intention/périmètre — Idéation), `granular` (choix par choix — Cadrage, arbitrage des impacts significatifs en fin de Production), `explicit` (validation explicite + prérequis §4.0 + rollback si destructif — Validation).
+- Selon `human_gate` (sollicitation émise par le stage ; une action autorisée en amont vaut `none`) : `none` (aucune — Initialisation, stages de Production à livrable), `light` (approbation intention/périmètre — Idéation), `granular` (choix par choix — Cadrage, arbitrage des impacts significatifs en fin de Production), `explicit` (validation explicite + rollback si destructif — Validation).
 - Boucle **Keep / Modify / Redo** par élément (voir [`../conductor.md`](../conductor.md)). Sur `Modify` / `Redo`, retour au temps 3 pour l'élément concerné uniquement.
 
 ## Cycle de statut des sous-issues & barrière de stage

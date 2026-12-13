@@ -42,7 +42,7 @@ Dans tous les cas d'arrêt, les fichiers déposés restent en place.
 
 ### Step 1 — Lire l'intention de déploiement du gate final
 
-La question du déploiement est posée **dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 1, décision 4), avec l'environnement à préciser. Aucune question séparée après le dépôt.
+La question du déploiement est posée **dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 3, décision 4), avec l'environnement à préciser. Aucune question séparée après le dépôt.
 
 - **« Oui »** : consigne une **intention** de déployer, rien de plus. Ce « oui » ne vaut ni confirmation des valeurs, ni autorisation, ni lancement.
 - **« Non » ou absence de réponse** : ne rien lancer ; les fichiers déposés restent en place.

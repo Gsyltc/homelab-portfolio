@@ -2,7 +2,7 @@
 
 Manifeste déclaratif des **verification gates** du workflow Homelab, référencés par le triptyque `homelab/common/` (source unique — voir `conductor.md`, « Verification gates aux frontières de phases ») et exécutés aux **frontières de phases** par le **Tech Lead Homelab**. **Advisory** : produit un « Rapport de vérification » sur l'issue, **ne bloque jamais** la validation humaine granulaire (sauf exception ci-dessous). Vue narrative historique (stub) : `docs/homelab-workflow.md`.
 
-Pendant Homelab de `core/sensors/gates.md` : même forme déclarative, **frontières et artefacts spécifiques au Homelab** (documentation officielle, paramètres requis §2.4, livrables `.tfvars` + compose, vérification QA (Analyste QA), prérequis de déploiement §4.0).
+Pendant Homelab de `core/sensors/gates.md` : même forme déclarative, **frontières et artefacts spécifiques au Homelab** (documentation officielle, paramètres requis §2.4, livrables `.tfvars` + compose, vérification QA (Analyste QA)).
 
 À chaque **frontière de phase**, en amont de la validation humaine, trois contrôles déterministes :
 
@@ -96,9 +96,6 @@ boundaries:
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
         source_stage: security-delegation  # produit par homelab/common/stages/production/security-delegation.md
     sensors: [version-livrables]           # aucun sensor relancé au gate : versions.json (sha256 des livrables + verdicts par sha256) — propriétaires : governance-security.md « Un contrôle, un propriétaire » — bloquant sur new-stack / infra-terraform
-    prerequis_40:                          # prérequis de déploiement anticipés (§4.0)
-      - repertoire_travail_defini          # variable [répertoire de travail] définie et non vide
-    # l'accès Kestra n'est pas contrôlé ici : prérequis du déploiement (kestra-deployment Step 2)
 
   - id: phase4-cloture
     frontiere: "Phase 4 → Clôture (Validation → Done)"
@@ -110,9 +107,7 @@ boundaries:
     sensors: [vault-secret-exists]         # actif, existence seule, jamais la valeur — trace seule : le blocage des valeurs vit dans kestra-deployment Step 2 et closure Step 1
 ```
 
-## Articulation avec les prérequis §4.0
-
-Le contrôle `phase3-phase4` **anticipe** le prérequis de dépôt du §4.0 (`[répertoire de travail]` défini) : il le vérifie **avant** d'entrer en Phase 4, pour éviter qu'il ne fasse échouer silencieusement le dépôt (§4.3). L'accès Kestra n'est pas anticipé : c'est un prérequis du déploiement, vérifié par le Spécialiste Kestra dans `kestra-deployment`. C'est le pendant automatisé et anticipé du garde-fou §4.0, qui reste par ailleurs le contrôle bloquant de référence exécuté par le Tech Lead en entrée de Phase 4.
+## Contrôle des valeurs provisoires
 
 Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n'est porté par aucun gate de phase : il vit dans le stage [`kestra-deployment`](../common/stages/validation/kestra-deployment.md) Step 2 (bloquant, avant l'appel au flux, rejoué avant le lancement) et, en trace finale, dans [`closure`](../common/stages/validation/closure.md) Step 1. Le gate `phase4-cloture` ne conserve que la trace d'existence (`vault-secret-exists`).
 
@@ -138,7 +133,6 @@ Rapport de vérification — <frontière>   (source : homelab/sensors/gates.md @
 - cible_retenue (new-stack / infra-terraform) : ✅ présent | ⛔ MANQUANT (écart bloquant)
 - livrable_tfvars (new-stack / infra-terraform) : ✅ présent | ⛔ MANQUANT (écart bloquant) | ⚠️ conditionnel hors scope
 - controle_securite_posture (surface de sécurité) : ✅ présent (délégation sécurité réalisée) | ⛔ MANQUANT (écart bloquant sur stack-update / new-stack / security-patch / infra-terraform) | ⚠️ MANQUANT (config-change, advisory) | ⚠️ sans objet (aucune surface de sécurité)
-- prérequis §4.0 (frontière Phase 3 → Phase 4) : ✅ | ⚠️ <[répertoire de travail]> | ⛔ <indisponible>
 Sensors de gate :   # une ligne par sensor du champ sensors: de la frontière — aucune omission (SG-2)
 - `<sensor-id>` : ✅ conforme | ⚠️ écart | ⛔ indisponible — <fait vérifié ou motif>
 ```

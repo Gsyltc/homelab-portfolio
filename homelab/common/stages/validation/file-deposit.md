@@ -11,9 +11,9 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [depot_fichiers_confirme]
-consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: prerequis_deploiement_verifies, required: true}]
-requires_stage: [human-granular-validation, deployment-prereqs-check]
-sensors: [version-livrables, vault-secret-exists]
+consumes: [{artifact: validation_humaine_explicite, required: true}]
+requires_stage: [human-granular-validation]
+sensors: [workspace-resolved, required-parameters, version-livrables, vault-secret-exists]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Configuration validée + prérequis §répertoire vérifiés + fichiers du répertoire de relecture `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
 outputs: "Fichiers déplacés vers les répertoires de travail, vérifiés ; répertoire de relecture nettoyé"
@@ -29,13 +29,15 @@ Déposer les livrables validés aux emplacements conventionnels, sur confirmatio
 
 ### Step 1 — Proposer les chemins et attendre confirmation
 
-> Prérequis : la variable `[répertoire de travail]` a été vérifiée ([`deployment-prereqs-check.md`](deployment-prereqs-check.md)).
-
 **Source** : répertoire de relecture `.a-valider/<id-tâche>/<stack>/` ([`review-directory.md`](../../protocols/review-directory.md)).
 
-Avant de proposer le dépôt, le Tech Lead lance `version-livrables` sur `.a-valider/<id-tâche>/<stack>/versions.json` ; sur écart, il ne propose pas le dépôt (retour en Production).
+Avant tout déplacement, le Tech Lead lance :
 
-Les chemins de destination sont **proposés dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 1, décision 2) ; **la confirmation explicite de cette décision** autorise le déplacement, sans second message. Chemins proposés :
+- `workspace-resolved` : sur écart, il ne dépose rien et passe l'issue en `blocked`.
+- `required-parameters` sur `.a-valider/<id-tâche>/<stack>/parametres.json` : forme de la liste `vault` revérifiée avant l'écriture des clés Vault (Step 3 bis) ; sur écart, il ne dépose rien (retour au Cadrage).
+- `version-livrables` sur `.a-valider/<id-tâche>/<stack>/versions.json` ; sur écart, il ne propose pas le dépôt (retour en Production).
+
+Les chemins de destination sont **proposés dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 3, décision 2) ; **la confirmation explicite de cette décision** autorise le déplacement, sans second message. Chemins proposés :
 
 - docker-compose : `${WORK_DIRECTORY}/docker/stacks/[domaine]/[nom-stack].yml` (domaine = valeur `domain` du `config.tfvars` ; convention `<stack>.yml`).
 - Terraform : `${WORK_DIRECTORY}/terraform/[type]/[nom-de-la-stack]/config.tfvars` (type = `swarm` si Docker Swarm, `service` si Proxmox ; créer le répertoire s'il n'existe pas).
@@ -79,7 +81,7 @@ Exclusion git et règles du répertoire : [`review-directory.md`](../../protocol
 ## Sensors
 
 Outputs: dépôt confirmé + fichiers vérifiés. Action à impact → validation humaine explicite requise en amont (`validation_humaine_explicite`, invariant) ; aucune sollicitation émise par le stage.
-Imports: `version-livrables` (gate — lancé **avant le déplacement**, Step 1 : fichiers identiques à la version validée), `vault-secret-exists` (gate — existence seule, **jamais** la valeur).
+Imports: `workspace-resolved` (gate — Step 1 : répertoire de travail défini et existant), `required-parameters` (gate — Step 1 : forme de la liste `vault`, avant l'écriture des clés), `version-livrables` (gate — lancé **avant le déplacement**, Step 1 : fichiers identiques à la version validée), `vault-secret-exists` (gate — existence seule, **jamais** la valeur).
 
 ## Learn
 
