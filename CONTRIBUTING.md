@@ -99,7 +99,9 @@ python3 -m unittest discover -s scripts/tests
 | `frontmatter` | fiche illisible, champ obligatoire absent, slug ou phase différents du chemin |
 | `consumes-producteur` | `consumes` sans producteur, ou obligatoire produit plus tard (phase suivante, ou stage qui dépend du consommateur) |
 | `consumes-requires` | `consumes` dont aucun producteur n'est dans `requires_stage` |
-| `artefact-orphelin` | artefact produit qu'aucun stage du workflow ne consomme |
+| `consumes-incomplet` | stage de `requires_stage` qui produit des artefacts dont aucun n'est dans `consumes` : ajouter un artefact ou retirer le stage |
+| `consumes-en-trop` | `consumes` en double, ou artefact que seul le stage produit : supprimer |
+| `artefact-orphelin` | artefact produit qu'aucun stage du workflow ne consomme : l'ajouter au `consumes` d'un stage dépendant ou le retirer de `produces` |
 | `observer-gate` | phase d'observation : `human_gate` autre que `none` |
 | `observer-question` | phase d'observation : interrogation de l'humain (`halt-and-ask`, « demander à l'humain », …) |
 | `observer-learn` | phase d'observation : `## Learn` avec remontée (hors phrase niée) |

@@ -13,12 +13,21 @@ qu'au workflow qui déclare sa phase d'observation dans `<workflow>/common/stage
   frontmatter            fiche illisible, slug ou phase incohérents avec le chemin
   consumes-producteur    `consumes` sans producteur, ou obligatoire produit plus tard
   consumes-requires      `consumes` dont aucun producteur n'est dans `requires_stage`
+  consumes-incomplet     stage de `requires_stage` dont le stage ne consomme aucun artefact
+  consumes-en-trop       `consumes` en double, ou artefact que seul le stage produit
   artefact-orphelin      artefact produit que personne ne consomme
   observer-gate          phase d'observation : `human_gate` autre que `none`
   observer-question      phase d'observation : interrogation de l'humain
   observer-learn         phase d'observation : `## Learn` avec remontée
   garde-fou-ordre        garde-fou ou prérequis placé après l'action qu'il protège
   renvoi-invalide        slug, sensor, fichier ou ancre introuvable
+
+Complétude de `consumes` / `produces` : `requires_stage` est la dépendance déclarée. Chaque
+stage requis qui produit des artefacts doit en fournir au moins un au `consumes` du stage
+(`consumes-incomplet`) ; chaque artefact consommé vient d'un stage requis (`consumes-requires`)
+et n'est ni dupliqué ni produit par ce seul stage (`consumes-en-trop`). Chaque artefact produit est consommé
+(`artefact-orphelin`, avec les stages dépendants à compléter). Chaque écart nomme l'action :
+ajouter ou supprimer.
 
 Parsing statique (aucune exécution, aucun réseau). Python >= 3.9, bibliothèque standard seule.
 Code retour : 0 (advisory, même en écart). `--strict` : 1 en cas d'écart ou de ⛔ (usage CI).
@@ -36,7 +45,8 @@ from pathlib import Path
 
 REQUIRED_KEYS = ("slug", "phase", "human_gate", "produces", "consumes", "requires_stage", "sensors")
 RULES = (
-    "frontmatter", "consumes-producteur", "consumes-requires", "artefact-orphelin",
+    "frontmatter", "consumes-producteur", "consumes-requires", "consumes-incomplet", "consumes-en-trop",
+    "artefact-orphelin",
     "observer-gate", "observer-question", "observer-learn",
     "garde-fou-ordre", "renvoi-invalide",
 )
@@ -322,6 +332,10 @@ def lint_workflow(root: Path, wf: str) -> tuple:
         for art in s.produced():
             producers.setdefault(art, []).append(s)
     consumed_all = {a for s in stages for a, _ in s.consumed()}
+    dependents: dict = {}
+    for s in stages:
+        for ref in s.requires():
+            dependents.setdefault(ref, []).append(s.slug)
     known_sensors = sensor_ids(root, wf)
     anchor_cache: dict = {}
 
@@ -344,11 +358,20 @@ def lint_workflow(root: Path, wf: str) -> tuple:
             add("frontmatter", st, 1, f"dossier de phase inconnu : {st.folder}")
 
         line_consumes = st.meta_lines.get("consumes", 1)
+        seen_consumed: set = set()
+        for art, _ in st.consumed():
+            if art in seen_consumed:
+                add("consumes-en-trop", st, line_consumes, f"`{art}` déclaré deux fois : supprimer le doublon de `consumes`")
+            elif art in st.produced() and all(p is st for p in producers.get(art, [])):
+                add("consumes-en-trop", st, line_consumes,
+                    f"`{art}` produit par ce stage seul : supprimer de `consumes`")
+            seen_consumed.add(art)
         for art, required in st.consumed():
             prods = [p for p in producers.get(art, []) if p is not st]
             if not prods:
                 kind = "obligatoire" if required else "facultatif"
-                add("consumes-producteur", st, line_consumes, f"`{art}` ({kind}) n'a aucun producteur")
+                add("consumes-producteur", st, line_consumes,
+                    f"`{art}` ({kind}) n'a aucun producteur : ajouter le producteur ou supprimer de `consumes`")
                 continue
             if required and phases and not any(_is_before(p, st, by_slug, phases) for p in prods):
                 names = ", ".join(p.slug for p in prods)
@@ -357,10 +380,22 @@ def lint_workflow(root: Path, wf: str) -> tuple:
             if not any(p.slug in st.requires() for p in prods):
                 names = ", ".join(p.slug for p in prods)
                 add("consumes-requires", st, st.meta_lines.get("requires_stage", line_consumes),
-                    f"`{art}` consommé sans `requires_stage` sur son producteur ({names})")
+                    f"`{art}` consommé sans `requires_stage` sur son producteur ({names}) : "
+                    "ajouter le producteur à `requires_stage` ou supprimer l'artefact de `consumes`")
+        mine = {a for a, _ in st.consumed()}
+        for ref in st.requires():
+            prod = by_slug.get(ref)
+            if prod and prod.produced() and not mine & set(prod.produced()):
+                arts = ", ".join(f"`{a}`" for a in prod.produced())
+                add("consumes-incomplet", st, st.meta_lines.get("requires_stage", line_consumes),
+                    f"« {ref} » requis sans artefact consommé : ajouter à `consumes` l'un de {arts}, "
+                    "ou retirer le stage de `requires_stage`")
         for art in st.produced():
             if art not in consumed_all:
-                add("artefact-orphelin", st, st.meta_lines.get("produces", 1), f"`{art}` produit, jamais consommé")
+                deps = dependents.get(st.slug, [])
+                todo = (f"ajouter à `consumes` d'un stage dépendant ({', '.join(deps)}) ou supprimer de `produces`"
+                        if deps else "aucun stage ne requiert ce stage : ajouter un consommateur ou supprimer de `produces`")
+                add("artefact-orphelin", st, st.meta_lines.get("produces", 1), f"`{art}` produit, jamais consommé : {todo}")
 
         for ref in st.requires():
             if ref not in by_slug:

@@ -123,6 +123,41 @@ class RegleCase(LintCase):
             "params", "cadrage", gate="granular", produces=["contrat"], consumes=[("perimetre", True)])})
         self.assertEqual(self.rules(devs), {"consumes-requires"})
 
+    def test_requires_sans_artefact_consomme(self) -> None:
+        devs = self.lint(**{"ideation/decide.md": card(
+            "decide", "ideation", gate="light", produces=["perimetre"], requires=["observe"])})
+        found = [d for d in devs if d.rule == "consumes-incomplet"]
+        self.assertEqual(len(found), 1)
+        self.assertIn("`fait`", found[0].message)
+        self.assertIn("ajouter", found[0].message)
+
+    def test_consumes_en_double(self) -> None:
+        devs = self.lint(**{"ideation/decide.md": card(
+            "decide", "ideation", gate="light", produces=["perimetre"],
+            consumes=[("fait", True), ("fait", False)], requires=["observe"])})
+        self.assertEqual(self.rules(devs), {"consumes-en-trop"})
+        self.assertIn("doublon", devs[0].message)
+
+    def test_consumes_de_son_propre_artefact(self) -> None:
+        devs = self.lint(**{"ideation/decide.md": card(
+            "decide", "ideation", gate="light", produces=["perimetre"],
+            consumes=[("fait", True), ("perimetre", False)], requires=["observe"])})
+        self.assertIn("consumes-en-trop", self.rules(devs))
+
+    def test_consumes_d_un_artefact_aussi_produit_en_amont_est_accepte(self) -> None:
+        devs = self.lint(**{"ideation/decide.md": card(
+            "decide", "ideation", gate="light", produces=["fait", "perimetre"],
+            consumes=[("fait", False)], requires=["observe"])})
+        self.assertEqual(devs, [])
+
+    def test_orphelin_nomme_les_stages_dependants(self) -> None:
+        devs = self.lint(**{"ideation/decide.md": card(
+            "decide", "ideation", gate="light", produces=["perimetre", "extra"],
+            consumes=[("fait", True)], requires=["observe"])})
+        orphan = [d for d in devs if d.rule == "artefact-orphelin" and "`extra`" in d.message]
+        self.assertEqual(len(orphan), 1)
+        self.assertIn("params", orphan[0].message)
+
     def test_artefact_orphelin(self) -> None:
         devs = self.lint(**{"validation/archive.md": None, "validation/close.md": card(
             "close", "validation", gate="explicit", produces=["fin"], consumes=[("livrable", True)],

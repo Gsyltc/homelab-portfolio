@@ -87,6 +87,9 @@ Un stage appartient à la phase dont il remplit le rôle.
 - `sensors:` ne référence que des manifestes existants sous [`homelab/sensors/sensors/`](../../sensors/README.md#sensors-définis) (pull-authoring, aucun id orphelin).
 - Tout `consumes` obligatoire est produit par un stage de la même phase placé plus tôt, ou d'une phase précédente. Un `consumes` produit plus tard dans la phase révèle une inversion.
 - Tout artefact consommé a son stage producteur dans `requires_stage`.
+- Tout stage de `requires_stage` qui produit des artefacts en fournit au moins un au `consumes` du stage ; sinon ajouter l'artefact ou retirer le stage.
+- `consumes` sans doublon ni artefact produit par ce seul stage.
+- Tout artefact produit est consommé ; sinon l'ajouter au `consumes` d'un stage dépendant ou le retirer de `produces`.
 - Une vérification déterministe va dans `## Sensors`, pas dans `## Steps`.
 - Un garde-fou ou un prérequis précède l'action qu'il protège.
 - Phase `initialisation` ⇒ `human_gate: none`, aucune question à l'humain, `## Learn` limité au journal.
