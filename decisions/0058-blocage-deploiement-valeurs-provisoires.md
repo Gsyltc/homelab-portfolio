@@ -4,16 +4,14 @@ parties_prenantes: ""
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-06"
 supersedes: ""
-superseded_by: ""
+superseded_by: "0095-blocage-deploiement-valeurs-provisoires-accord-unique.md"
 ---
 
 # Blocage du déploiement tant que des valeurs provisoires subsistent
 
 ## Status
 
-Accepted
-
-> Statut **Accepted** : acceptation du 2026-12-06 (`accepte_par`).
+Superseded par [ADR-0095](0095-blocage-deploiement-valeurs-provisoires-accord-unique.md)
 
 ## Date de création
 
