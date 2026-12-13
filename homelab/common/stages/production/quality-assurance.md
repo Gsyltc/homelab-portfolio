@@ -12,8 +12,9 @@ review_class: adversarial
 review_artifact: rapport-qa.md
 human_gate: none
 produces: [rapport_qa, coherence_traefik_verifiee, verdict_terraform]
-consumes: [{artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}]
-requires_stage: [terraform-configuration, docker-compose-creation]
+consumes: [{artifact: livrable_tfvars, required: false, required_on: [compose-terraform, terraform]}, {artifact: livrable_compose, required: false, required_on: [compose-terraform, compose]}]
+requires_stage: []
+requires_stage_any_of: {compose-terraform: [terraform-configuration, docker-compose-creation], compose: [docker-compose-creation], terraform: [terraform-configuration]}
 sensors: [swarm-deploy-section, plaintext-secret, traefik-coherence, terraform-no-sni]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Livrables produits : docker-compose et / ou configuration Terraform (.tfvars)"
@@ -27,6 +28,8 @@ outputs: "Rapport QA YAML par livrable (compose : syntaxe, Swarm, hardening, Tra
 Vérifier et durcir (par le contrôle) chaque livrable de la stack avant toute suite — **docker-compose ET configuration Terraform** — vérification obligatoire. **L'Analyste QA ne modifie jamais le livrable** : sur défaut, il émet un RENVOI dans son rapport YAML, adressé au Tech Lead (Step 5).
 
 > **Périmètre par scope.** Sur `new-stack` / `stack-update` / `security-patch` : l'Analyste QA vérifie le Terraform **et** le compose, et — ces deux livrables étant produits **en parallèle** — porte explicitement la **réconciliation de leur cohérence croisée** (domaine / FQDN, auth, réseau Traefik) ; tout désaccord est rapporté au Tech Lead (synthèse unique, cf. Step 5). Sous `infra-terraform` : il vérifie **uniquement le Terraform** (aucun compose n'est produit). Sous `config-change` : au juste nécessaire selon les livrables présents.
+
+> Voie suivie selon le scope : [`scopes-and-axes.md` § Voies de Production](../../protocols/scopes-and-axes.md).
 
 ## Steps
 

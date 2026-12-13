@@ -89,6 +89,14 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 
 > **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 8 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes `domain-triage` et Initialisation de la matrice se lisent ainsi.
 
+> **Voies de Production.** `quality-assurance`, `security-delegation` et `central-quality-control` suivent une seule voie (`requires_stage_any_of`), selon les livrables produits :
+>
+> | Voie | Scopes | Stages producteurs requis |
+> | --- | --- | --- |
+> | `compose-terraform` | `stack-update`, `new-stack`, `security-patch` | `terraform-configuration`, `docker-compose-creation` |
+> | `compose` | `config-change` | `docker-compose-creation` |
+> | `terraform` | `infra-terraform` | `terraform-configuration` |
+
 > **Lecture du parcours `service-version-update`.**
 >
 > - Idéation est **resserrée** et le Cadrage ignoré (pas de création d'artefact de stack).
