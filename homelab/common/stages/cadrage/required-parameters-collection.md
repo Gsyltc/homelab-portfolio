@@ -56,6 +56,8 @@ Le Tech Lead vérifie que tous les paramètres sont renseignés ; **il ne génè
 
 **Un seul message de confirmation**, au format [`output-format`](../../protocols/output-format.md) §4 : le Tech Lead propose en bloc les paramètres d'origine **Cadrage** (`${oidc_params}` si `oidc`, `icons`, `publisher`) avec les lignes de `preselection.json`, ainsi que le **mode d'exécution** de la Production (`gated` par défaut, ou `autonome`), et attend la confirmation ou correction de l'humain.
 
+**Sources et intégrations retenues** : le même message porte un bloc par source, avec tous les champs requis et le risque connu du jeton ou de l'accès réseau : [`sources-integrations`](../../protocols/sources-integrations.md) (source unique). Aucune question à part.
+
 **Gate d'ouverture fusionné** : si ces valeurs ont été validées avec la proposition initiale (gate d'ouverture fusionné), les reprendre sans redemander et passer au Step 4. Aucun message de confirmation du Cadrage.
 
 ### Détail : Terraform
