@@ -178,4 +178,4 @@ Imports: `preselection-complete` (Step 7 ; **bloquant sur `new-stack` / `infra-t
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : les corrections de l'humain (Modify, Redo) sur ces lignes sont captées à la lecture des réponses (`stage: preselection`), remontées **en fin de workflow**, dans un message séparé. La règle de sélection de l'authentification (contrat et script) est un **invariant** (non abaissable par une règle apprise, SEC-1). Pour chaque décision, contrat, seuil, garde de preuve et libellé changent par ADR, après confirmation humaine et contrôle sécurité.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Modify et Redo captées à la lecture des réponses (`stage: preselection`). La règle de sélection de l'authentification (contrat et script) est un **invariant** (non abaissable, SEC-1). Pour chaque décision, contrat, seuil, garde de preuve et libellé changent par ADR, après confirmation humaine et contrôle sécurité.

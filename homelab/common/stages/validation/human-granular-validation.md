@@ -83,4 +83,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : ce stage **porte le gate explicite** — le Tech Lead **n'y remonte aucun** candidat-règle : ceux captés à l'arbitrage (Step 1 bis) sont remontés **en fin de workflow**, dans un message séparé ([`closure`](closure.md)), sans mélange avec la validation des livrables ; persistance des apprentissages **confirmés** dans `homelab/rules/` (jamais dans le run courant).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Ce stage porte le gate explicite : le Tech Lead n'y remonte aucun candidat-règle. Ceux captés à l'arbitrage (Step 1 bis) vont à la clôture, sans mélange avec la validation des livrables.

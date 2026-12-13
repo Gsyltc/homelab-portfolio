@@ -47,4 +47,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (prérequis d'environnement récurrents) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](closure.md)).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : prérequis d'environnement récurrents.

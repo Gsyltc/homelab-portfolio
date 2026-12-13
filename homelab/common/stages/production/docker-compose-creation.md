@@ -63,4 +63,4 @@ Upstream targets: `parametres_requis_complets` (required), `mode_execution_chois
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (conventions compose Swarm, `_FILE`, placement healthcheck, réseau Traefik par défaut) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)); portée par défaut `stack` ; persistance des apprentissages **confirmés** via capture → confirmation humaine → contrôle de conflit.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : conventions compose Swarm, `_FILE`, placement healthcheck, réseau Traefik par défaut.

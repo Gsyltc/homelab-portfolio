@@ -65,4 +65,4 @@ Le triage de domaine ne peut jamais lever la règle absolue n8n lorsque n8n est 
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : la règle absolue n8n (déclencheur **explicite**) est un **invariant** : aucune règle apprise ne peut la lever (SEC-1). Les candidats-règles de désambiguïsation (n8n vs Home Assistant) sont tracés côté triage de domaine ([`domain-triage.md`](domain-triage.md)).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). La règle absolue n8n (déclencheur **explicite**) est un **invariant** : aucune règle apprise ne peut la lever (SEC-1). Candidats de désambiguïsation : [`domain-triage`](domain-triage.md).

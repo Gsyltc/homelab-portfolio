@@ -68,4 +68,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : bilan des candidats-règles du workflow (captés à l'arbitrage) ; persistance des apprentissages **confirmés** dans `homelab/rules/` (application au prochain workflow, jamais au run courant).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Ce stage porte le bilan des candidats-règles captés à l'arbitrage et la persistance des apprentissages **confirmés** dans `homelab/rules/`.

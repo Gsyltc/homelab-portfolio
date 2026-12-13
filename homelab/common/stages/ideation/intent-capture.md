@@ -47,4 +47,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : ouvrir le journal des candidats-règles d'Idéation ; remontée en fin de workflow ([`closure`](../validation/closure.md)), jamais dans le run courant.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Ouvre le journal des candidats-règles d'Idéation.

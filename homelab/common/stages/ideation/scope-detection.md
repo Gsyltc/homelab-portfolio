@@ -54,4 +54,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (motifs de routage de scope) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : motifs de routage de scope.

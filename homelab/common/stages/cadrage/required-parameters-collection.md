@@ -169,4 +169,4 @@ Imports: `required-parameters` (rendu au Step 9, avant le message ; **bloquant s
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (paramètres par défaut par stack, réseau Traefik conventionnel) captés à l'arbitrage (Step 11), remontés **en fin de workflow**, dans un message séparé. La règle d'auto-sélection d'authentification est un **invariant** (non abaissable — SEC-1).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : paramètres par défaut par stack, réseau Traefik conventionnel, captés à l'arbitrage (Step 11). La règle d'auto-sélection d'authentification est un **invariant** (non abaissable, SEC-1).

@@ -90,4 +90,4 @@ Upstream targets: `analyse_impact_version` (analyse d'impact OK).
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : ce stage porte le gate léger unique. Les corrections humaines sont capturées à la lecture de la réponse ([ADR-0081](../../../../decisions/0081-capture-des-candidats-regles-a-l-arbitrage.md)) ; qualification et remontée à la clôture ([`closure`](closure.md)). Persistance des apprentissages **confirmés** dans `homelab/rules/` (jamais dans le run courant).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Ce stage porte le gate léger unique ; corrections captées à la lecture de la réponse ([ADR-0081](../../../../decisions/0081-capture-des-candidats-regles-a-l-arbitrage.md)).

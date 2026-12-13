@@ -50,4 +50,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (patterns de flux n8n récurrents) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)) ; la règle absolue n8n est un **invariant**.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : patterns de flux n8n récurrents. La règle absolue n8n est un **invariant**.

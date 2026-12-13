@@ -74,4 +74,4 @@ Upstream targets: `domaine_detecte` (`stack-detection`), `routage_n8n_decide` (`
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : candidats-règles (motifs de désambiguïsation n8n vs Home Assistant, nommages récurrents) tracés, remontés **en fin de workflow**, dans un message séparé ([`closure`](../validation/closure.md)). Le triage ne fait **aucune analyse** ni modification ; la règle absolue n8n reste un **invariant** non levé par ce stage.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : motifs de désambiguïsation n8n vs Home Assistant, nommages récurrents. Le triage ne fait **aucune analyse** ni modification ; la règle absolue n8n reste un **invariant** non levé par ce stage.

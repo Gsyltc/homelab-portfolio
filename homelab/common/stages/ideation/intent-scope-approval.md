@@ -81,4 +81,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`homelab/rules/`](../../../rules/README.md)) : les corrections de l'humain (Modify, Redo) sont captées au Step 3, à la lecture des réponses. Qualification et remontée : en fin de workflow, dans un message séparé ([`closure`](../validation/closure.md)). Gate non posté : rien à capter. Persistance des apprentissages **confirmés** dans `homelab/rules/` (jamais dans le run courant).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Modify et Redo captées au Step 3. Gate non posté : rien à capter.
