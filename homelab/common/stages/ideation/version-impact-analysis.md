@@ -91,7 +91,7 @@ breaking changes détectés, enjeux de configuration, recommandation.
 
 Consigner le résultat dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/analyse-impact-version.json` (format et contrôles : sensor [`version-impact-acceptance`](../../../sensors/sensors/version-impact-acceptance.md) ; `controles` reprend les motifs du sensor `version-impact-checks`, `enjeux` les enjeux nommés du Step 3) : version visée, motifs, enjeux, halt, commentaire de blocage puis, après l'acceptation, auteur (type lu sur l'issue), commentaire, date, version et enjeux acceptés. Sans acceptation conforme, le sensor est en écart bloquant et la Validation ne démarre pas.
 - **Impact sécurité détecté** (CVE, auth, exposition, secrets) → **report de priorité** : la demande relève de `security-patch` ; le signaler et re-router (plancher renforcé, sensors sécurité bloquants).
-- **Analyse OK** (aucun breaking change, aucun enjeu de configuration, **les deux sources lues intégralement** par le Tech Lead, une ligne le consigne dans l'analyse) → aucun gate à ce stage : le parcours se poursuit vers la Validation, où le gate léger unique autorisera écriture Vault + Kestra ([`version-update-approval`](../validation/version-update-approval.md)), exécutées ensuite au Déploiement.
+- **Analyse OK** (aucun breaking change, aucun enjeu de configuration, **les deux sources lues intégralement** par le Tech Lead, une ligne le consigne dans l'analyse) → aucun gate à ce stage : le parcours se poursuit vers la Validation, où le gate léger unique autorisera l'écriture Vault et consignera l'intention de déployer ([`version-update-approval`](../validation/version-update-approval.md)), exécutées ensuite au Déploiement.
 
 ## Format de compte-rendu (obligatoire, concis)
 
@@ -129,7 +129,7 @@ Aucun autre bloc n'est ajouté au compte-rendu (pas de « Phase 0 / Phase 1 », 
 
 ## Sensors
 
-Outputs: analyse d'impact de version consignée sur l'issue, dans `analyse-impact-version.json` (sensor `version-impact-acceptance`) et dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/version-impact.json` (artefact `version_impact_laya`, sans extrait ni secret). Aucun gate humain à ce stage : un halt (enjeu détecté, service introuvable) passe l'issue en `blocked` jusqu'à la réponse ou l'acceptation de l'humain. Le seul gate du parcours est le gate léger unique de [`version-update-application`](../deploiement/version-update-application.md).
+Outputs: analyse d'impact de version consignée sur l'issue, dans `analyse-impact-version.json` (sensor `version-impact-acceptance`) et dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/version-impact.json` (artefact `version_impact_laya`, sans extrait ni secret). Aucun gate humain à ce stage : un halt (enjeu détecté, service introuvable) passe l'issue en `blocked` jusqu'à la réponse ou l'acceptation de l'humain. Le gate léger unique du parcours est celui de [`version-update-approval`](../validation/version-update-approval.md) ; le lancement exige en plus l'accord distinct de [`kestra-deployment`](../deploiement/kestra-deployment.md).
 Imports: `version-impact-checks` (contrôles déterministes, Step 3), `version-impact-acceptance` (acceptation, Step 4).
 Upstream targets: `detection_stack_existante_vs_nouvelle`, `type_service_detecte` (type Docker Swarm / Proxmox constaté en Initialisation par `stack-detection`), `scope_propose`.
 

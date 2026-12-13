@@ -3,7 +3,7 @@ name: service-version-update
 depth: standard
 verification: standard
 keywords: [nouvelle version, mise à jour version, montée de version, bump, bump de version, release, nouvelle release, update version, version update, upgrade, mise à niveau, nouvelle version disponible, passage en version]
-description: "Mise à jour d'un service existant sur une nouvelle version disponible (stack Docker Swarm ou service Proxmox) — analyse d'impact de version, écriture VERSION dans Vault, déploiement Kestra sous gate léger unique"
+description: "Mise à jour d'un service existant sur une nouvelle version disponible (stack Docker Swarm ou service Proxmox) — analyse d'impact de version, écriture VERSION dans Vault sous gate léger unique, déploiement Kestra sous accord de lancement distinct"
 ---
 
 # Scope `service-version-update`
@@ -28,7 +28,7 @@ en **trois temps** :
    `env_variables/data/<service>` via la skill `homelab-vault-access` (exception d'écriture
    étroite, voir ci-dessous).
 
-3. **Déploiement Kestra** — lancement du flux `configure_service` à partir du fichier Terraform du
+3. **Déploiement Kestra** — après contrôle des valeurs et accord de lancement distinct, lancement du flux `configure_service` à partir du fichier Terraform du
    service (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour
    Proxmox).
 
@@ -40,7 +40,7 @@ flowchart TD
     VA -->|gate leger unique - une seule acceptation| GATE{Humain accepte ?}
     GATE -->|non| NO[Aucune ecriture - aucun deploiement]
     GATE -->|oui| VW[version-update-application - DEPLOIEMENT - ecriture Vault VERSION]
-    VW --> KD[kestra-deployment - configure_service sur Terraform existant]
+    VW --> KD[kestra-deployment - controle des valeurs puis accord de lancement distinct - configure_service sur Terraform existant]
     KD --> DONE[Service deploye en nouvelle version]
 ```
 
@@ -65,9 +65,8 @@ flowchart TD
 
 Après une analyse d'impact **OK** (aucun breaking change, aucun enjeu de configuration), un **seul**
 point de validation **léger** gouverne les temps 2 et 3. Sur acceptation, l'écriture Vault de
-`VERSION` **et** le déploiement Kestra sont **tous deux autorisés en une seule étape** — pas
-d'aller-retour, pas de double validation. Ce gate `light` est porté par le stage
-[`version-update-approval`](../common/stages/validation/version-update-approval.md) ; l'écriture et le déploiement sont exécutés ensuite en phase Déploiement ([`version-update-application`](../common/stages/deploiement/version-update-application.md)) ; il reste
+`VERSION` est autorisée et l'intention de déployer est consignée, en une seule étape. Le lancement Kestra n'est pas couvert : il exige un accord distinct, recueilli après contrôle des valeurs ([ADR-0094](../../decisions/0094-gate-leger-version-et-accord-de-lancement-distinct.md)). Ce gate `light` est porté par le stage
+[`version-update-approval`](../common/stages/validation/version-update-approval.md) ; l'écriture puis le lancement sont exécutés ensuite en phase Déploiement ([`version-update-application`](../common/stages/deploiement/version-update-application.md)) ; il reste
 **non supprimable** (aucune action à impact n'est autonome — invariant du conductor).
 
 ## Exception d'écriture Vault étroite
