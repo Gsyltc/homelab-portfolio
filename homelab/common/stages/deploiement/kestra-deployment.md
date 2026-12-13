@@ -1,6 +1,6 @@
 ---
 slug: kestra-deployment
-phase: validation
+phase: deploiement
 execution: CONDITIONAL
 condition: "Uniquement sur approbation humaine explicite du lancement, postérieure à un contrôle des valeurs conforme"
 lead_agent: Tech Lead Homelab
@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [deploiement_kestra_si_demande]
-consumes: [{artifact: depot_fichiers_confirme, required: true}, {artifact: version_ecrite_vault, required: false}]
-requires_stage: [file-deposit, version-update-application]
+consumes: [{artifact: intention_deploiement, required: true}, {artifact: depot_fichiers_confirme, required: true}, {artifact: version_ecrite_vault, required: false}]
+requires_stage: [human-granular-validation, version-update-approval, file-deposit, version-update-application]
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
 inputs: "Fichiers déposés et vérifiés (parcours standard) ou autorisation du gate léger unique + Terraform existant (service-version-update)"
@@ -36,13 +36,13 @@ Contrôler les valeurs Vault, faire autoriser le déploiement, puis faire approu
 Le pré-requis amont de ce stage dépend du scope et les deux voies sont **mutuellement exclusives** :
 
 - **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite.
-- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), dont le **gate léger unique** produit `depot_fichiers_confirme`, autorise l'écriture Vault `VERSION` et consigne l'intention de déploiement. Aucun nouveau dépôt de fichiers : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 5 : aucun consentement antérieur au contrôle ne peut le déclencher.
+- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui produit `depot_fichiers_confirme` et écrit `VERSION` après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun nouveau dépôt de fichiers : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 5 : aucun consentement antérieur au contrôle ne peut le déclencher.
 
 Dans tous les cas d'arrêt, les fichiers déposés restent en place.
 
 ### Step 1 — Lire l'intention de déploiement du gate final
 
-La question du déploiement est posée **dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 3, décision 4), avec l'environnement à préciser. Aucune question séparée après le dépôt.
+L'intention (artefact `intention_deploiement`) est recueillie **dans le message de validation finale** ([`human-granular-validation`](../validation/human-granular-validation.md) Step 3, décision 4), avec l'environnement à préciser. Aucune question séparée après le dépôt.
 
 - **« Oui »** : consigne une **intention** de déployer, rien de plus. Ce « oui » ne vaut ni confirmation des valeurs, ni autorisation, ni lancement.
 - **« Non » ou absence de réponse** : ne rien lancer ; les fichiers déposés restent en place.

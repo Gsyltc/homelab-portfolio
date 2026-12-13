@@ -6,7 +6,7 @@ d'écriture dédiée ; voir [`layout-et-identifiants.md`](layout-et-identifiants
 ## Quand
 
 Uniquement sur le « oui » explicite à la décision « écriture des clés Vault » du gate final
-([`file-deposit`](../../../../../homelab/common/stages/validation/file-deposit.md) Step 3 bis),
+([`file-deposit`](../../../../../homelab/common/stages/deploiement/file-deposit.md) Step 3 bis),
 pour la **liste `vault` montrée** avec la décision. Une liste modifiée après le « oui »
 **annule** l'accord. **Création seule** : une clé existante n'est jamais modifiée ni supprimée.
 

@@ -16,7 +16,7 @@ import stage_lint  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 WF = "demo"
-PHASES_LINE = "phase: <initialisation|ideation|cadrage|production|validation>"
+PHASES_LINE = "phase: <initialisation|ideation|cadrage|production|validation|deploiement>"
 
 LEARN = "Journal des candidats-règles sur l'issue. Aucune remontée."
 
@@ -59,12 +59,14 @@ class LintCase(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def write(self, files: dict, wf: str = WF, observer: str | None = "initialisation") -> None:
+    def write(self, files: dict, wf: str = WF, observer: str | None = "initialisation",
+              deployment: str | None = "deploiement") -> None:
         for rel, text in files.items():
             self.put(wf, f"common/stages/{rel}", text)
         self.put(wf, "common/protocols/stage-definition.md", f"```yaml\n{PHASES_LINE}\n```\n")
-        if observer:
-            self.put(wf, "common/stage-lint.json", json.dumps({"observer_phase": observer}))
+        cfg = {k: v for k, v in (("observer_phase", observer), ("deployment_phase", deployment)) if v}
+        if cfg:
+            self.put(wf, "common/stage-lint.json", json.dumps(cfg))
 
     def lint(self, **changes) -> list:
         files = {**BASE, **changes}
@@ -174,6 +176,16 @@ class RegleCase(LintCase):
                  "    artefacts_requis:\n      - fin   # close\n    checks: [artefacts-presents]\n```\n")
         _, devs, unavailable = stage_lint.lint(self.root)
         self.assertEqual((devs, unavailable), ([], []))
+
+    def test_deploiement_sans_autorisation(self) -> None:
+        devs = self.lint(**{"deploiement/apply.md": card(
+            "apply", "deploiement", consumes=[("fin", False)], requires=["close"])})
+        self.assertEqual(self.rules(devs), {"deploiement-autorisation"})
+
+    def test_deploiement_avec_autorisation(self) -> None:
+        devs = self.lint(**{"deploiement/apply.md": card(
+            "apply", "deploiement", consumes=[("fin", True)], requires=["close"])})
+        self.assertEqual(devs, [])
 
     def test_initialisation_gate(self) -> None:
         devs = self.lint(**{"initialisation/observe.md": card(

@@ -1,8 +1,8 @@
 ---
 slug: file-deposit
-phase: validation
+phase: deploiement
 execution: CONDITIONAL
-condition: "Après validation humaine explicite, sur confirmation des chemins — N/A pour branches n8n / HA"
+condition: "Après validation humaine explicite (autorisation du dépôt) — N/A pour branches n8n / HA"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline
@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [depot_fichiers_confirme]
-consumes: [{artifact: validation_humaine_explicite, required: true}]
+consumes: [{artifact: autorisation_depot, required: true}, {artifact: autorisation_ecriture_vault, required: false}]
 requires_stage: [human-granular-validation]
 sensors: [workspace-resolved, required-parameters, version-livrables, vault-secret-exists]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
@@ -37,7 +37,7 @@ Avant tout déplacement, le Tech Lead lance :
 - `required-parameters` sur `.a-valider/<id-tâche>/<stack>/parametres.json` : forme de la liste `vault` revérifiée avant l'écriture des clés Vault (Step 3 bis) ; sur écart, il ne dépose rien (retour au Cadrage).
 - `version-livrables` sur `.a-valider/<id-tâche>/<stack>/versions.json` ; sur écart, il ne propose pas le dépôt (retour en Production).
 
-Les chemins de destination sont **proposés dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 3, décision 2) ; **la confirmation explicite de cette décision** autorise le déplacement, sans second message. Chemins proposés :
+Les chemins de destination sont **proposés dans le message de validation finale** ([`human-granular-validation`](../validation/human-granular-validation.md) Step 3, décision 2) ; **la confirmation explicite de cette décision** autorise le déplacement, sans second message. Chemins proposés :
 
 - docker-compose : `${WORK_DIRECTORY}/docker/stacks/[domaine]/[nom-stack].yml` (domaine = valeur `domain` du `config.tfvars` ; convention `<stack>.yml`).
 - Terraform : `${WORK_DIRECTORY}/terraform/[type]/[nom-de-la-stack]/config.tfvars` (type = `swarm` si Docker Swarm, `service` si Proxmox ; créer le répertoire s'il n'existe pas).
@@ -54,7 +54,7 @@ Vérifier les fichiers déplacés : présence à l'emplacement définitif et **`
 
 Conditions d'écriture :
 
-- Hors « oui » explicite à la décision 3 (**absence de réponse = non**) : **aucune clé n'est écrite**.
+- Sans l'artefact `autorisation_ecriture_vault` (« oui » explicite à la décision 3 de la validation, **absence de réponse = non**) : **aucune clé n'est écrite**.
 - Le « oui » vaut pour la liste `vault` (noms, catégories, états) montrée avec la décision. **Une liste modifiée après le « oui » annule l'accord** ; la décision est reposée.
 
 Sur « oui », le Tech Lead :
@@ -80,7 +80,7 @@ Exclusion git et règles du répertoire : [`review-directory.md`](../../protocol
 
 ## Sensors
 
-Outputs: dépôt confirmé + fichiers vérifiés. Action à impact → validation humaine explicite requise en amont (`validation_humaine_explicite`, invariant) ; aucune sollicitation émise par le stage.
+Outputs: dépôt confirmé + fichiers vérifiés. Action à impact → autorisation produite en amont par la validation humaine explicite (`autorisation_depot`, `autorisation_ecriture_vault`, invariant) ; aucune sollicitation émise par le stage.
 Imports: `workspace-resolved` (gate — Step 1 : répertoire de travail défini et existant), `required-parameters` (gate — Step 1 : forme de la liste `vault`, avant l'écriture des clés), `version-livrables` (gate — lancé **avant le déplacement**, Step 1 : fichiers identiques à la version validée), `vault-secret-exists` (gate — existence seule, **jamais** la valeur).
 
 ## Learn

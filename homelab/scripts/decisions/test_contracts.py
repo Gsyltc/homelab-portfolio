@@ -214,7 +214,7 @@ class VersionImpactTests(unittest.TestCase):
         self.assertNotIn("human_gate: light", stage)
 
     def test_garde_fou_absolu_en_tete_de_la_validation_du_parcours(self):
-        application = (REPO / "homelab" / "common" / "stages" / "validation" / "version-update-application.md").read_text(encoding="utf-8")
+        application = (REPO / "homelab" / "common" / "stages" / "validation" / "version-update-approval.md").read_text(encoding="utf-8")
         steps = [line for line in application.splitlines() if line.startswith("### Step ")]
         self.assertTrue(steps[0].startswith("### Step 1 — Garde-fou absolu"), steps)
         self.assertEqual([line.split(" — ")[0] for line in steps], [f"### Step {n}" for n in range(1, len(steps) + 1)])

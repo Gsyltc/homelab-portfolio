@@ -1,31 +1,31 @@
 ---
-slug: version-update-application
+slug: version-update-approval
 phase: validation
 execution: CONDITIONAL
 condition: "Scope service-version-update, analyse d'impact OK, ou enjeux acceptés par l'acceptation formelle dédiée de l'humain"
 lead_agent: Tech Lead Homelab
-support_agents: [Spécialiste Déploiement Kestra]
+support_agents: []
 mode: inline
 summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: light
-produces: [version_ecrite_vault, depot_fichiers_confirme]
+produces: [autorisation_ecriture_version, intention_deploiement]
 consumes: [{artifact: analyse_impact_version, required: true}, {artifact: scope_propose, required: true}]
 requires_stage: [version-impact-analysis, scope-detection]
-sensors: [vault-secret-exists, version-impact-acceptance]
+sensors: [version-impact-acceptance]
 scopes: [service-version-update]
 inputs: "Analyse d'impact de version (service, version visée, type de service, fichier Terraform existant) ; si un enjeu a été relevé, acceptation formelle dédiée tracée"
-outputs: "Clé VERSION écrite dans Vault (env_variables/data/<service>) + déploiement Kestra autorisé — sous une seule acceptation humaine (gate léger unique)"
+outputs: "Acceptation légère unique : autorisation d'écrire la clé de version dans Vault et intention de déployer, consignées"
 ---
 
-# Application de la mise à jour de version (gate léger unique)
+# Approbation de la mise à jour de version (gate léger unique)
 
 ## Objectif
 
 Après l'analyse d'impact (OK, ou enjeux acceptés par l'humain), obtenir **une seule** acceptation humaine légère qui autorise **à la
 fois** l'écriture de la clé `VERSION` dans Vault **et** le déploiement Kestra du service — sans
-aller-retour ni double validation.
+aller-retour ni double validation. L'écriture et le déploiement relèvent du Déploiement ([`version-update-application`](../deploiement/version-update-application.md), [`kestra-deployment`](../deploiement/kestra-deployment.md)).
 
 ## Steps
 
@@ -56,36 +56,10 @@ C'est un gate **léger** (`human_gate: light`) et **unique** : **une seule**
 acceptation couvre les deux actions. Il reste **non supprimable** — aucune action à impact n'est
 autonome (invariant du conductor). Ce gate ne vaut pas l'acceptation dédiée d'un enjeu : un Keep ne la remplace pas. Rien n'est écrit ni déployé tant que l'humain n'a pas accepté.
 
-### Step 3 — Sur acceptation : écriture Vault de `VERSION` (exception d'écriture étroite)
-
-Sur « oui » explicite, écrire **uniquement** les clés de version (`VERSION` ou `VERSION_<NOM_DU_SERVICE>`, selon la convention du scope) du montage `env_variables/data/<service>`
-via la skill `homelab-vault-access`,
-en **read-modify-write** (les autres clés sont relues puis réécrites à l'identique — jamais
-écrasées). Garde-fous **non débordables** :
-
-- **jamais** un secret du montage `services/` ni une autre clé qu'une clé de version (`VERSION` / `VERSION_<NOM_DU_SERVICE>`) ;
-- la valeur n'est **jamais** affichée, loggée ni transmise ;
-- l'écriture est **tracée sur l'issue** : nom(s) de clé de version + statut (écrite / échec) **seulement** ;
-- le token Vault est **révoqué** en fin d'opération.
-
-C'est le **seul** cas d'écriture autorisé de la skill (voir son `SKILL.md` § écriture encadrée).
-
-### Step 4 — Enchaîner le déploiement Kestra (même acceptation)
-
-La **même** acceptation autorise le déploiement : poursuivre en
-[`kestra-deployment.md`](kestra-deployment.md) (flux `configure_service` à partir du fichier
-Terraform existant). Aucune **nouvelle** validation n'est demandée — le gate léger unique couvre les temps 2
-et 3. L'artefact `depot_fichiers_confirme` produit ici matérialise l'autorisation attendue par
-`kestra-deployment` (le parcours `service-version-update` ne dépose pas de nouveaux fichiers : il
-réutilise le Terraform existant).
-
 ## Sensors
 
-Outputs: `VERSION` écrite (statut consigné, valeur jamais révélée) + déploiement Kestra lancé —
-sous la **seule** acceptation légère unique. Gate humain **léger unique** : c'est le point de
-validation du parcours `service-version-update`.
-Imports: `vault-secret-exists` (confirme l'existence du chemin `env_variables/data/<service>` avant
-écriture — voir [`homelab/sensors/README.md`](../../../sensors/README.md)).
+Outputs: `autorisation_ecriture_version` et `intention_deploiement` consignées sous la **seule** acceptation légère unique. Gate humain **léger unique** : c'est le point de validation du parcours `service-version-update`.
+Imports: `version-impact-acceptance` (précondition d'un enjeu accepté).
 Upstream targets: `analyse_impact_version` (analyse d'impact OK).
 
 ## Learn

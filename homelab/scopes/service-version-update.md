@@ -36,10 +36,10 @@ en **trois temps** :
 flowchart TD
     IA[version-impact-analysis - IDEATION] -->|enjeu : breaking change / version non stable / migration| BL[Issue blocked - arbitrage humain]
     IA -->|impact securite| SP[Report de priorite - scope security-patch]
-    IA -->|analyse OK| VA[version-update-application - VALIDATION]
+    IA -->|analyse OK| VA[version-update-approval - VALIDATION]
     VA -->|gate leger unique - une seule acceptation| GATE{Humain accepte ?}
     GATE -->|non| NO[Aucune ecriture - aucun deploiement]
-    GATE -->|oui| VW[Ecriture Vault VERSION - env_variables/data/service]
+    GATE -->|oui| VW[version-update-application - DEPLOIEMENT - ecriture Vault VERSION]
     VW --> KD[kestra-deployment - configure_service sur Terraform existant]
     KD --> DONE[Service deploye en nouvelle version]
 ```
@@ -67,7 +67,7 @@ Après une analyse d'impact **OK** (aucun breaking change, aucun enjeu de config
 point de validation **léger** gouverne les temps 2 et 3. Sur acceptation, l'écriture Vault de
 `VERSION` **et** le déploiement Kestra sont **tous deux autorisés en une seule étape** — pas
 d'aller-retour, pas de double validation. Ce gate `light` est porté par le stage
-[`version-update-application`](../common/stages/validation/version-update-application.md) ; il reste
+[`version-update-approval`](../common/stages/validation/version-update-approval.md) ; l'écriture et le déploiement sont exécutés ensuite en phase Déploiement ([`version-update-application`](../common/stages/deploiement/version-update-application.md)) ; il reste
 **non supprimable** (aucune action à impact n'est autonome — invariant du conductor).
 
 ## Exception d'écriture Vault étroite

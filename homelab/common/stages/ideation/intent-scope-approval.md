@@ -39,7 +39,7 @@ Le gate est posté si **au moins une** ligne ci-dessous est une décision. **Dé
 | Domaine | `domaine_a_arbitrer` présent | Aucune ligne (domaine déjà tranché) |
 
 - Cible : stacks uniquement (`domaine_detecte` = stack).
-- Scope `service-version-update` : hors de ce stage (un seul gate léger par parcours). Son scope proposé et son intention déduite sont confirmés au gate de [`version-update-application`](../validation/version-update-application.md) Step 2.
+- Scope `service-version-update` : hors de ce stage (un seul gate léger par parcours). Son scope proposé et son intention déduite sont confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2.
 - Aucune ligne décision : aller au Step 4. Sinon : Step 2.
 - Un seul gate léger par parcours : un Modify ou Redo re-présente la ligne dans le même gate, sans nouveau gate.
 

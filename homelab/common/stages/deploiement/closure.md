@@ -1,8 +1,8 @@
 ---
 slug: closure
-phase: validation
+phase: deploiement
 execution: ALWAYS
-condition: "Always executes — clôture après validation humaine"
+condition: "Always executes — dernier stage du Déploiement, après toutes les voies"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline
@@ -11,11 +11,11 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: []
-consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: depot_fichiers_confirme, required: false}, {artifact: deploiement_kestra_si_demande, required: false}]
-requires_stage: [human-granular-validation, file-deposit, kestra-deployment]
+consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: depot_fichiers_confirme, required: false}, {artifact: deploiement_kestra_si_demande, required: false}, {artifact: flux_n8n_propose_ou_applique, required: false}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false}]
+requires_stage: [human-granular-validation, file-deposit, kestra-deployment, n8n-branch, home-assistant-branch]
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
-inputs: "Validation humaine + dépôt / déploiement"
+inputs: "Validation humaine + dépôt / déploiement / appels MCP"
 outputs: "Issue passée à Done, récapitulatif des livrables et emplacements"
 ---
 
@@ -63,7 +63,7 @@ Contrôles :
 
 ## Sensors
 
-Outputs: issue close + récapitulatif. `vault-placeholder-absent` est exécuté par le stage (Step 1, bloquant) ; le gate `phase4-cloture` n'en garde qu'une trace. Frontière **Validation → Clôture** : gate `artefacts-presents` (validation explicite, dépôt confirmé, déploiement si demandé) + sensor `vault-secret-exists` — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+Outputs: issue close + récapitulatif. `vault-placeholder-absent` est exécuté par le stage (Step 1, bloquant) ; le gate `phase5-cloture` n'en garde qu'une trace. Frontière **Déploiement → Clôture** : gate `artefacts-presents` (dépôt confirmé, déploiement si demandé) + sensor `vault-secret-exists` — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 Imports: none.
 
 ## Learn

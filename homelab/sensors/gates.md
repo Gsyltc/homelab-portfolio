@@ -25,9 +25,9 @@ Un gate **ne remplace pas** la validation humaine granulaire ni le contrôle QA 
 
 ## Frontières et artefacts requis
 
-Chaque frontière de sortie n'exige que les **produits de sa phase** : aucun artefact d'une autre phase. Rôles : Initialisation observe, Idéation décide du QUOI, Cadrage décide du COMMENT ([ADR-0078](../../decisions/0078-roles-de-phase-observer-quoi-comment.md)). Les frontières `phase3-phase4` et `phase4-cloture` sont inchangées.
+Chaque frontière de sortie n'exige que les **produits de sa phase** : aucun artefact d'une autre phase. Rôles : Initialisation observe, Idéation décide du QUOI, Cadrage décide du COMMENT ([ADR-0078](../../decisions/0078-roles-de-phase-observer-quoi-comment.md)). La frontière `phase3-phase4` est inchangée. `phase4-phase5` (Validation → Déploiement) exige les autorisations produites par la Validation ; `phase5-cloture` exige les produits des actions réelles ([ADR-0091](../../decisions/0091-phase-deploiement-distincte-de-la-validation.md)).
 
-> Adossé aux **5 phases** du workflow Homelab (Phase 0 - Initialisation / Phase 1 - Idéation / Phase 2 - Cadrage / Phase 3 - Production / Phase 4 - Validation).
+> Adossé aux **6 phases** du workflow Homelab (Phase 0 - Initialisation / Phase 1 - Idéation / Phase 2 - Cadrage / Phase 3 - Production / Phase 4 - Validation / Phase 5 - Déploiement).
 
 ```yaml
 type: verification-gates
@@ -53,7 +53,7 @@ boundaries:
       - intention_capturee                 # intent-capture
       - scope_propose                      # scope-detection (homelab/scopes/)
       - axes_proposes                      # scope-detection : axes Depth / vérification
-      - decision_quoi_tracee               # gate léger accepté (intention_perimetre_approuves, scope_confirme) OU, gate non posté, elements_deduits_ideation consignés — jamais engagé en silence ; scope `service-version-update` : scope proposé et intention déduite consignés dans `analyse_impact_version`, confirmés au gate de `version-update-application` (Step 2), aucune écriture Vault avant
+      - decision_quoi_tracee               # gate léger accepté (intention_perimetre_approuves, scope_confirme) OU, gate non posté, elements_deduits_ideation consignés — jamais engagé en silence ; scope `service-version-update` : scope proposé et intention déduite consignés dans `analyse_impact_version`, confirmés au gate de `version-update-approval` (Step 2), aucune écriture Vault avant
       - cible_retenue                      # arbitrage_swarm_proxmox (gate posté) OU cible déduite dans elements_deduits_ideation — bloquant sur new-stack / infra-terraform
     checks: [artefacts-presents]
     blocking_on_scope:
@@ -97,10 +97,16 @@ boundaries:
         source_stage: security-delegation  # produit par homelab/common/stages/production/security-delegation.md
     sensors: [version-livrables]           # aucun sensor relancé au gate : versions.json (sha256 des livrables + verdicts par sha256) — propriétaires : governance-security.md « Un contrôle, un propriétaire » — bloquant sur new-stack / infra-terraform
 
-  - id: phase4-cloture
-    frontiere: "Phase 4 → Clôture (Validation → Done)"
+  - id: phase4-phase5
+    frontiere: "Phase 4 → Phase 5 (Validation → Déploiement)"
     artefacts_requis:
       - validation_humaine_explicite       # §4.2 — chaque élément validé séparément
+      - autorisation_depot                 # autorisation du dépôt, produite par human-granular-validation (décision 2)
+    checks: [artefacts-presents]
+
+  - id: phase5-cloture
+    frontiere: "Phase 5 → Clôture (Déploiement → Done)"
+    artefacts_requis:
       - depot_fichiers_confirme            # §4.3 — chemins confirmés + fichiers vérifiés
       - deploiement_kestra_si_demande      # §4.4 — conditionnel, sur « oui » explicite
     checks: [artefacts-presents]
@@ -109,7 +115,7 @@ boundaries:
 
 ## Contrôle des valeurs provisoires
 
-Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n'est porté par aucun gate de phase : il vit dans le stage [`kestra-deployment`](../common/stages/validation/kestra-deployment.md) Step 2 (bloquant, avant l'appel au flux, rejoué avant le lancement) et, en trace finale, dans [`closure`](../common/stages/validation/closure.md) Step 1. Le gate `phase4-cloture` ne conserve que la trace d'existence (`vault-secret-exists`).
+Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n'est porté par aucun gate de phase : il vit dans le stage [`kestra-deployment`](../common/stages/deploiement/kestra-deployment.md) Step 2 (bloquant, avant l'appel au flux, rejoué avant le lancement) et, en trace finale, dans [`closure`](../common/stages/deploiement/closure.md) Step 1. Le gate `phase5-cloture` ne conserve que la trace d'existence (`vault-secret-exists`).
 
 ## En cas d'écart
 
@@ -139,6 +145,6 @@ Sensors de gate :   # une ligne par sensor du champ sensors: de la frontière �
 
 > **Sensors de gate — non contournables.**
 >
-> - La ligne `Sensors de gate` reprend **chaque** id du champ `sensors:` de la frontière franchie (ex. `yaml-validity`, `swarm-deploy-section`, `plaintext-secret`, `terraform-no-sni`, `traefik-coherence` à `phase3-phase4` ; `vault-secret-exists` à `phase4-cloture`).
+> - La ligne `Sensors de gate` reprend **chaque** id du champ `sensors:` de la frontière franchie (ex. `yaml-validity`, `swarm-deploy-section`, `plaintext-secret`, `terraform-no-sni`, `traefik-coherence` à `phase3-phase4` ; `vault-secret-exists` à `phase5-cloture`).
 > - Un sensor déclaré non exécuté est `⛔ indisponible`, **jamais omis ni lu comme conforme** (SG-2).
 > - Cette ligne montre, au gate, que chaque sensor de gate a été vérifié. C'est le pendant, côté frontière de phase, du rapport de sensor à l'écriture (`protocols/stage-protocol.md` § 4).

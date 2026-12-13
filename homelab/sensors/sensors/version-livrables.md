@@ -15,7 +15,7 @@ origine: HOM-320
 
 # Sensor `version-livrables` — livrables identiques à la version validée
 
-Check déterministe exécuté **au gate `phase3-phase4`** et **avant le déplacement** du stage [`file-deposit`](../../common/stages/validation/file-deposit.md). Il remplace la relance des sensors : un verdict reste valable tant que le `sha256` du livrable est inchangé ([`governance-security.md`](../../common/protocols/governance-security.md) § « Un contrôle, un propriétaire »). **Bloquant** sur `new-stack` / `infra-terraform`, advisory ailleurs.
+Check déterministe exécuté **au gate `phase3-phase4`** et **avant le déplacement** du stage [`file-deposit`](../../common/stages/deploiement/file-deposit.md). Il remplace la relance des sensors : un verdict reste valable tant que le `sha256` du livrable est inchangé ([`governance-security.md`](../../common/protocols/governance-security.md) § « Un contrôle, un propriétaire »). **Bloquant** sur `new-stack` / `infra-terraform`, advisory ailleurs.
 
 ## Fichier de référence
 

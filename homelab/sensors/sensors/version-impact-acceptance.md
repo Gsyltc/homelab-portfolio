@@ -12,7 +12,7 @@ origine: HOM-369
 
 # Sensor `version-impact-acceptance` : halt d'impact de version levé par l'humain seul
 
-Check déterministe exécuté avant la Validation du scope `service-version-update` ([`version-update-application`](../../common/stages/validation/version-update-application.md)) et à la sortie de l'Idéation (gate `phase1-sortie-version-update`), sur `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/analyse-impact-version.json`. Écrit par [`version-impact-analysis`](../../common/stages/ideation/version-impact-analysis.md) Step 4. Invariant : « Laya ne lève jamais un blocage » ([ADR-0076](../../../decisions/0076-laya-impact-de-version.md), `RULE-GL-014`).
+Check déterministe exécuté avant la Validation du scope `service-version-update` ([`version-update-approval`](../../common/stages/validation/version-update-approval.md)) et à la sortie de l'Idéation (gate `phase1-sortie-version-update`), sur `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/analyse-impact-version.json`. Écrit par [`version-impact-analysis`](../../common/stages/ideation/version-impact-analysis.md) Step 4. Invariant : « Laya ne lève jamais un blocage » ([ADR-0076](../../../decisions/0076-laya-impact-de-version.md), `RULE-GL-014`).
 
 ## Format du fichier
 

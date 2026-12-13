@@ -8,7 +8,7 @@ qui porte ce dossier, et applique les règles de `<workflow>/common/protocols/st
 (§ Règles de cohérence). Chaque workflow est contrôlé isolément ; l'ordre des phases est lu dans
 la ligne `phase: <a|b|c>` de son `stage-definition.md`. Les règles `observer-*` ne s'appliquent
 qu'au workflow qui déclare sa phase d'observation dans `<workflow>/common/stage-lint.json`
-(`{"observer_phase": "<phase>"}`). La même config porte `"strict": true` : les écarts du workflow
+(`{"observer_phase": "<phase>"}`). De même, `deployment_phase` désigne la phase des actions réelles : chaque stage y consomme une autorisation. La même config porte `"strict": true` : les écarts du workflow
 font alors échouer le contrôle sans passer `--strict` (hook, CI).
 
   frontmatter            fiche illisible, slug ou phase incohérents avec le chemin
@@ -20,6 +20,7 @@ font alors échouer le contrôle sans passer `--strict` (hook, CI).
   observer-gate          phase d'observation : `human_gate` autre que `none`
   observer-question      phase d'observation : interrogation de l'humain
   observer-learn         phase d'observation : `## Learn` avec remontée
+  deploiement-autorisation  phase de déploiement : aucun `consumes` obligatoire (autorisation absente)
   garde-fou-ordre        garde-fou ou prérequis placé après l'action qu'il protège
   renvoi-invalide        slug, sensor, fichier ou ancre introuvable
 
@@ -276,15 +277,23 @@ def declared_phases(root: Path, wf: str) -> list:
     return []
 
 
-def observer_phase(root: Path, wf: str) -> str | None:
+def _phase_config(root: Path, wf: str, key: str) -> str | None:
     cfg = root / wf / "common" / "stage-lint.json"
     if not cfg.is_file():
         return None
     try:
-        value = json.loads(cfg.read_text(encoding="utf-8")).get("observer_phase")
+        value = json.loads(cfg.read_text(encoding="utf-8")).get(key)
     except (ValueError, AttributeError):
         return None
     return value if isinstance(value, str) else None
+
+
+def observer_phase(root: Path, wf: str) -> str | None:
+    return _phase_config(root, wf, "observer_phase")
+
+
+def deployment_phase(root: Path, wf: str) -> str | None:
+    return _phase_config(root, wf, "deployment_phase")
 
 
 def strict_workflow(root: Path, wf: str) -> bool:
@@ -352,6 +361,7 @@ def lint_workflow(root: Path, wf: str) -> tuple:
     if not phases:
         unavailable.append(f"{wf} : ordre des phases introuvable (ligne `phase: <a|b|c>` de stage-definition.md)")
     observer = observer_phase(root, wf)
+    deployment = deployment_phase(root, wf)
 
     stages = [load_stage(p, root, wf) for p in files]
     devs: list = []
@@ -436,6 +446,9 @@ def lint_workflow(root: Path, wf: str) -> tuple:
         secs = sections(st)
         if observer and st.folder == observer:
             _check_observer(st, secs, add)
+        if deployment and st.folder == deployment and not any(required for _, required in st.consumed()):
+            add("deploiement-autorisation", st, line_consumes,
+                "stage de déploiement sans autorisation : ajouter à `consumes` l'artefact d'autorisation (`required: true`)")
         _check_guards(st, secs.get("Steps", []), add)
         _check_links(st, anchor_cache, root, add)
 

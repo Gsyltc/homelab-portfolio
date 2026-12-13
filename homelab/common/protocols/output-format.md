@@ -96,7 +96,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 
 ### Capture des candidats-règles (source unique)
 
-À chaque lecture de réponse, `gate.py parse` renvoie dans `candidats` une ligne par Modify ou Redo résolu. Le Tech Lead la consigne telle quelle sur l'issue, au tour de la lecture. Qualification, remontée et écriture : [`closure`](../stages/validation/closure.md) Step 3.
+À chaque lecture de réponse, `gate.py parse` renvoie dans `candidats` une ligne par Modify ou Redo résolu. Le Tech Lead la consigne telle quelle sur l'issue, au tour de la lecture. Qualification, remontée et écriture : [`closure`](../stages/deploiement/closure.md) Step 3.
 
 - **Déclaration par le stage** : chaque ligne `decision` neuve porte `signature` (identifiant stable en minuscules et tirets, ex. `stockage`) et `stage` (slug du stage qui propose). Sans l'un des deux, `render` refuse la ligne.
 - **Forme** : `[candidat-règle] <date UTC> signature=… stage=… decision=D<n> reponse=modify|redo proposee=… retenue=…`. Un Redo n'a pas de valeur retenue (`—`).

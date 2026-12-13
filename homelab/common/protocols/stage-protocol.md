@@ -99,7 +99,7 @@ Ce rapport par sensor est **repris en synthèse** dans `sensors_resultats` du me
 
 ### 6. Validation humaine granulaire
 
-- Selon `human_gate` (sollicitation émise par le stage ; une action autorisée en amont vaut `none`) : `none` (aucune — Initialisation, stages de Production à livrable), `light` (approbation intention/périmètre — Idéation), `granular` (choix par choix — Cadrage, arbitrage des impacts significatifs en fin de Production), `explicit` (validation explicite + rollback si destructif — Validation).
+- Selon `human_gate` (sollicitation émise par le stage ; une action autorisée en amont vaut `none`) : `none` (aucune — Initialisation, stages de Production à livrable), `light` (approbation intention/périmètre — Idéation), `granular` (choix par choix — Cadrage, arbitrage des impacts significatifs en fin de Production), `explicit` (validation explicite + autorisation par action — Validation ; lancement Kestra au Déploiement). Les stages du Déploiement valent `none` : ils consomment l'autorisation.
 - Boucle **Keep / Modify / Redo** par élément (voir [`../conductor.md`](../conductor.md)). Sur `Modify` / `Redo`, retour au temps 3 pour l'élément concerné uniquement.
 
 ## Cycle de statut des sous-issues & barrière de stage
@@ -111,7 +111,7 @@ Chaque sous-issue suit deux statuts :
 1. **`in_progress`** : début du travail, à l'ouverture de la sous-issue (temps 2). Le Tech Lead y remet aussi une tâche rouverte, par délégation A2A du lot de correctifs.
 2. **`done`** : remise faite (livrable produit, ou rapport de revue joint) et compte-rendu rendu (temps 3). Le titulaire clôt lui-même sa tâche.
 
-> `done` signifie « remise faite », jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/validation/closure.md`](../stages/validation/closure.md).
+> `done` signifie « remise faite », jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/deploiement/closure.md`](../stages/deploiement/closure.md).
 
 **Barrière de stage.** Une étape ne démarre que lorsque les précédentes sont closes. Le Tech Lead est réveillé une seule fois, à la clôture de la dernière tâche d'une étape. Un retour partiel ne réveille personne et ne reçoit aucun commentaire.
 
@@ -123,7 +123,7 @@ Chaque sous-issue suit deux statuts :
 Contrat commun de la boucle d'apprentissage ([`homelab/rules/`](../../rules/README.md)). Le `## Learn` d'une fiche ne porte que l'exception ou l'invariant du stage.
 
 - Capture à l'arbitrage (`gate.py parse`), consignée au journal de l'issue.
-- Qualification et remontée une seule fois, en fin de workflow, message séparé ([`closure`](../stages/validation/closure.md)). Jamais à un gate de livrable.
+- Qualification et remontée une seule fois, en fin de workflow, message séparé ([`closure`](../stages/deploiement/closure.md)). Jamais à un gate de livrable.
 - Persistance : apprentissage **confirmé** par l'humain, après contrôle de conflit ; portée par défaut `stack` ; appliqué au workflow suivant.
 - Un invariant (SEC-1) n'est jamais abaissé. Initialisation : journal d'audit seul.
 
@@ -143,7 +143,7 @@ Le cycle s'arrête et interroge l'humain, **quel que soit le stage**, dès :
 - écart ou contrôle de sécurité requis, dont l'arrêt sécurité de `security-delegation` ;
 - gate ou sensor en écart, bloquant, ou `⛔ indisponible` ;
 - décision structurante nouvelle non cadrée ;
-- action à impact ou destructive (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) : **jamais sans validation explicite**, elle relève de la Validation ;
+- action à impact ou destructive (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) : **jamais sans validation explicite** : l'autorisation relève de la Validation, l'exécution du Déploiement ;
 - scopes `security-patch` et `new-stack` : plancher `renforcé` et halt-and-ask sécurité **pleins**.
 
 Hors ces incidents, l'humain n'intervient qu'aux deux points de validation : arbitrage des impacts significatifs de la revue QA + sécurité, puis validation du travail final ([`human-granular-validation`](../stages/validation/human-granular-validation.md)).
