@@ -35,14 +35,14 @@ Ces règles reprennent les **invariants non négociables** du workflow Homelab �
 
 ## Invariants de blocage
 
-- **RULE-GL-014** — Halt d'impact de version : un signal ou une abstention `abstention_laya:rupture_declaree` bloque l'issue ; seule une acceptation formelle humaine dédiée (auteur humain, version et enjeu nommés) la débloque. Laya, un agent, un script ou une règle apprise ne lèvent jamais un blocage — NON négociable. Source : [ADR-0076](../../decisions/0076-laya-impact-de-version.md).
+- **RULE-GL-014** — Halt d'impact de version : un signal ou une abstention `abstention_laya:rupture_declaree` bloque l'issue ; seule une acceptation formelle humaine dédiée (auteur humain, version et enjeu nommés) la débloque. Laya, un agent, un script ou une règle apprise ne lèvent jamais un blocage — NON négociable.
   - _portée_ : global · _origine_ : HOM-369 · _ajoutée le_ : 2026-12-12
 
 ## Règles métier Homelab
 
 - **RULE-GL-010** — Règle absolue n8n (§1.1) : toute demande n8n déclenche le scope `n8n` et une délégation immédiate à l'Expert N8n — pas même l'analyse par le Tech Lead.
   - _portée_ : global · _origine_ : homelab-workflow.md §1.1 · _ajoutée le_ : 2026-09-03
-- **RULE-GL-011** — Sélection automatique du type d'authentification (§1.4) : `oidc` (OIDC ou OAuth 2.0 de connexion, hors édition payante), sinon `forwardauth` si l'auth locale est désactivable, sinon `local` ; défaut `forwardauth` ; `saml`, `ldap` et doute → humain. Source unique : contrat D5 ([ADR-0065](../../decisions/0065-regle-authentification-laya-v6.md)).
+- **RULE-GL-011** — Sélection automatique du type d'authentification (§1.4) : `oidc` (OIDC ou OAuth 2.0 de connexion, hors édition payante), sinon `forwardauth` si l'auth locale est désactivable, sinon `local` ; défaut `forwardauth` ; `saml`, `ldap` et doute → humain. Source unique : contrat D5.
   - _portée_ : global · _origine_ : homelab-workflow.md §1.4 · _ajoutée le_ : 2026-09-03
 - **RULE-GL-012** — Règle préalable universelle de documentation officielle : avant toute modification, la documentation officielle du composant est consultée et le lien est consigné sur l'issue.
   - _portée_ : global · _origine_ : homelab-workflow.md · _ajoutée le_ : 2026-09-03

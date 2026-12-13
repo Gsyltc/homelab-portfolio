@@ -24,7 +24,7 @@ outputs: "Issue passée à Done, récapitulatif des livrables et emplacements ; 
 
 ## Objectif
 
-Clore l'issue après l'autorisation humaine de la voie suivie et un contrôle final conforme, avec récapitulatif. Le stage n'émet aucune sollicitation : l'autorisation est `validation_humaine_explicite` (voies `standard`, `n8n`, `home-assistant`) ou `autorisation_ecriture_version` (voie `version`), déclarées en `required_on` ([ADR-0096](../../../../decisions/0096-cloture-sans-gate-et-dependance-par-voie-exclusive.md), [ADR-0101](../../../../decisions/0101-voies-completes-closure-et-kestra-deployment.md)).
+Clore l'issue après l'autorisation humaine de la voie suivie et un contrôle final conforme, avec récapitulatif. Le stage n'émet aucune sollicitation : l'autorisation est `validation_humaine_explicite` (voies `standard`, `n8n`, `home-assistant`) ou `autorisation_ecriture_version` (voie `version`), déclarées en `required_on`.
 
 ## Steps
 

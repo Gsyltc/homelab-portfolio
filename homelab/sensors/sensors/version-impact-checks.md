@@ -12,7 +12,7 @@ origine: HOM-394
 
 # Sensor `version-impact-checks` : contrôles déterministes de l'impact de version
 
-Constat exécuté par [`version-impact-analysis`](../../common/stages/ideation/version-impact-analysis.md), avant et indépendamment de Laya ([ADR-0076](../../../decisions/0076-laya-impact-de-version.md), [ADR-0085](../../../decisions/0085-analyse-d-impact-de-version-en-ideation.md)). Il émet le fait et ses motifs. Il ne lève aucun halt : seul l'humain débloque, et [`version-impact-acceptance`](version-impact-acceptance.md) contrôle l'acceptation.
+Constat exécuté par [`version-impact-analysis`](../../common/stages/ideation/version-impact-analysis.md), avant et indépendamment de Laya. Il émet le fait et ses motifs. Il ne lève aucun halt : seul l'humain débloque, et [`version-impact-acceptance`](version-impact-acceptance.md) contrôle l'acceptation.
 
 ## Entrées (environnement)
 

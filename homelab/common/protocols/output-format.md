@@ -61,7 +61,7 @@ Règles :
 - Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Keep, D2 Modify : …`, ou `Keep sauf D4 Modify : …`).
   - « Keep sauf … » vaut un Keep explicite pour chaque identifiant présenté, sauf ceux listés avec leur verbe. Chaque ligne est tracée séparément au registre.
   - Un silence n'est jamais un Keep : sans réponse, rien n'est validé.
-- **Clés Vault dans une décision** : nom, catégorie et état seulement ; jamais une valeur. Catégories et règles d'écriture : [ADR-0057](../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md).
+- **Clés Vault dans une décision** : nom, catégorie et état seulement ; jamais une valeur.
 - **Livrables à relire** : si le gate porte sur des fichiers, ajouter avant les décisions `### Livrables à relire`, une puce par fichier (chemin en code inline, sous `.a-valider/<id-tâche>/<stack>/` avant dépôt).
 - **Mention humaine** : le message se clôt par une mention active de l'humain suivi de l'action attendue (syntaxe : [`plateforme.md`](plateforme.md)). L'identifiant est résolu, jamais deviné. Aucune mention humaine hors d'une action réellement attendue.
 - Gate `light`, `granular` ou `explicit` : indiquer laquelle et ce qui avance après la réponse. `light` : gate de QUOI seulement (§3). Sur blocage : mention humaine et issue `blocked`.

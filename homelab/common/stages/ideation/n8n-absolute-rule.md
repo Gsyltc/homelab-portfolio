@@ -36,7 +36,7 @@ Le déclencheur est **explicite** si l'un des deux est vrai :
 - `domaine_detecte` = `n8n` ;
 - le mot « n8n », un titre d'issue ou une référence de flux n8n figure dans la demande, que le constat aurait manqué.
 
-Le fait consigné ne suffit jamais à écarter le déclencheur : la lecture de la demande peut seulement l'ajouter ([ADR-0079](../../../../decisions/0079-domaine-detecte-en-initialisation-route-en-ideation.md)).
+Le fait consigné ne suffit jamais à écarter le déclencheur : la lecture de la demande peut seulement l'ajouter.
 
 Le mot « automatisation » (ou tout nommage visant aussi bien un **flux n8n** qu'une **automatisation Home Assistant**) n'est **pas** un déclencheur explicite : il est **ambigu**.
 

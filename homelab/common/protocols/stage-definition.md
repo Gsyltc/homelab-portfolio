@@ -43,11 +43,11 @@ outputs: "<description libre des sorties>"
 | `slug`, `phase`, `execution`, `condition` | identité et condition d'exécution du stage |
 | `mode`, `for_each`, `summary_confirmation` | topologie de communication, itération éventuelle, confirmation de résumé |
 | `produces`, `consumes`, `requires_stage` | flux d'artefacts et dépendances (le graphe émerge de ces déclarations) |
-| `requires_stage_any_of`, `required_on` | voies exclusives selon le scope ([ADR-0098](../../../decisions/0098-voies-exclusives-requires-stage-any-of.md)) : une voie nomme les stages requis si elle est suivie ; `required_on` rend un artefact obligatoire sur les voies listées seulement |
+| `requires_stage_any_of`, `required_on` | voies exclusives selon le scope : une voie nomme les stages requis si elle est suivie ; `required_on` rend un artefact obligatoire sur les voies listées seulement |
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
 | `lead_agent`, `support_agents`, `reviewer` | **fonctions** de l'équipe, validées contre la liste de [`homelab/agents/README.md`](../../agents/README.md) (source unique des fonctions) |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
-| `human_gate` | sollicitation que le stage émet lui-même vers l'humain, et elle seule : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation). Plafond de phase : un stage peut valoir moins, jamais plus. Une action déjà autorisée en amont vaut `none`, avec l'artefact d'autorisation en `consumes` requis ([ADR-0087](../../../decisions/0087-human-gate-sollicitation-emise.md)) |
+| `human_gate` | sollicitation que le stage émet lui-même vers l'humain, et elle seule : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation). Plafond de phase : un stage peut valoir moins, jamais plus. Une action déjà autorisée en amont vaut `none`, avec l'artefact d'autorisation en `consumes` requis |
 
 ### `mode` — topologie de communication (qui parle à qui pendant le corps)
 
@@ -93,8 +93,8 @@ Un stage appartient à la phase dont il remplit le rôle.
   - un slug figure dans `requires_stage` ou dans une voie, pas dans les deux ;
   - un artefact obligatoire a son producteur dans `requires_stage` ou dans chaque voie ; un artefact facultatif, dans au moins une voie ;
   - `required_on` nomme des voies déclarées, exige `required: false` et un producteur dans chaque voie listée.
-- Stage exécuté avant `scope-detection` (Initialisation, `n8n-absolute-rule`, `domain-triage`, `intent-capture`) : `scopes` liste les 8 scopes, la `condition` porte le filtre de domaine ([ADR-0102](../../../decisions/0102-scopes-des-stages-avant-la-detection-du-scope.md)).
-- Condition de gate sur un artefact de ces stages : clé `conditional_on` de [`gates.md`](../../sensors/gates.md) ([ADR-0103](../../../decisions/0103-conditions-de-domaine-d-autorisation-et-de-cible-des-gates.md)).
+- Stage exécuté avant `scope-detection` (Initialisation, `n8n-absolute-rule`, `domain-triage`, `intent-capture`) : `scopes` liste les 8 scopes, la `condition` porte le filtre de domaine.
+- Condition de gate sur un artefact de ces stages : clé `conditional_on` de [`gates.md`](../../sensors/gates.md).
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.
 - `reviewer: Analyste QA` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (livrable compose / Terraform, hardening, exposition, Traefik).
@@ -135,6 +135,6 @@ Upstream targets: <miroir de `consumes:` — présent uniquement si pertinent>.
 
 - **`## Steps`** — prose impérative : le travail métier du stage. Compartiment le plus édité quand on change *ce que fait* le stage sans toucher au graphe.
 - **`## Sensors`** — résumé local compact : où atterrissent les sorties, `Imports:` qui **reflète** le front-matter `sensors:`, et `Upstream targets:` qui **reflète** `consumes:`. Le comportement partagé des sensors vit dans [`../../sensors/README.md`](../../sensors/README.md) ; ne consigner ici que les exceptions propres au stage.
-- **`## Learn`** — renvoie au contrat commun ([`stage-protocol`](stage-protocol.md#learn)) ; ne consigner que l'exception ou l'invariant propre au stage. Initialisation : journal d'audit seul, aucune capture ni remontée (ADR-0081).
+- **`## Learn`** — renvoie au contrat commun ([`stage-protocol`](stage-protocol.md#learn)) ; ne consigner que l'exception ou l'invariant propre au stage. Initialisation : journal d'audit seul, aucune capture ni remontée.
 
 Le corps est un **artefact de framework, immuable en forme** : la structure `## Steps` / `## Sensors` / `## Learn` n'est jamais réécrite par un workflow. La seule édition sanctionnée en cours de workflow est l'ajout d'un id de sensor à la liste `sensors:` du front-matter par la boucle d'apprentissage (déclencheur `SENSOR_PROPOSED`).

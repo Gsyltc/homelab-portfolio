@@ -12,7 +12,7 @@ origine: HOM-392
 
 # Sensor `domain-existence` : cas du triage de domaine
 
-Classement déterministe des deux constats d'existence du triage ([`domain-triage`](../../common/stages/ideation/domain-triage.md)). Le sensor n'interroge aucun MCP (SG-4) : la recherche d'existence reste faite par le stage, qui fournit le résultat. Il ne décide ni ne délègue ([ADR-0079](../../../decisions/0079-domaine-detecte-en-initialisation-route-en-ideation.md)).
+Classement déterministe des deux constats d'existence du triage ([`domain-triage`](../../common/stages/ideation/domain-triage.md)). Le sensor n'interroge aucun MCP (SG-4) : la recherche d'existence reste faite par le stage, qui fournit le résultat. Il ne décide ni ne délègue.
 
 ## Entrées (environnement)
 

@@ -23,7 +23,7 @@ outputs: "Acceptation légère unique : autorisation d'écrire la clé de versio
 
 ## Objectif
 
-Après l'analyse d'impact (OK, ou enjeux acceptés par l'humain), obtenir **une seule** acceptation humaine légère qui autorise l'écriture de la clé `VERSION` dans Vault **et** consigne l'intention de déployer le service. Elle n'autorise pas le lancement : celui-ci exige un accord distinct, recueilli par [`kestra-deployment`](../deploiement/kestra-deployment.md) après contrôle des valeurs ([ADR-0094](../../../../decisions/0094-gate-leger-version-et-accord-de-lancement-distinct.md)). L'écriture relève du Déploiement ([`version-update-application`](../deploiement/version-update-application.md)).
+Après l'analyse d'impact (OK, ou enjeux acceptés par l'humain), obtenir **une seule** acceptation humaine légère qui autorise l'écriture de la clé `VERSION` dans Vault **et** consigne l'intention de déployer le service. Elle n'autorise pas le lancement : celui-ci exige un accord distinct, recueilli par [`kestra-deployment`](../deploiement/kestra-deployment.md) après contrôle des valeurs. L'écriture relève du Déploiement ([`version-update-application`](../deploiement/version-update-application.md)).
 
 ## Steps
 
@@ -39,7 +39,7 @@ Le Tech Lead présente à l'humain, de façon concise : le **scope proposé** (`
 actuelle → version visée, **sans** divulguer d'autres clés Vault), le résultat de l'analyse
 d'impact (aucun breaking change, aucun enjeu de configuration) et ce qu'une
 acceptation couvre : l'écriture et l'intention de déployer, **pas** le lancement. Si un enjeu a été relevé, le Tech Lead présente aussi la version et
-chaque enjeu acceptés, avec la référence de l'acceptation dédiée ([ADR-0085](../../../../decisions/0085-analyse-d-impact-de-version-en-ideation.md)) :
+chaque enjeu acceptés, avec la référence de l'acceptation dédiée :
 
 1. l'**écriture de la clé de version** (`VERSION`, ou chaque clé `VERSION_<NOM_DU_SERVICE>` concernée pour une stack multi-services) du montage `env_variables/data/<service>` dans Vault ;
 2. l'**intention de déployer** le service via Kestra (`configure_service`), à partir du fichier Terraform **existant** (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour Proxmox). Le lancement reste soumis au contrôle des valeurs et à l'accord distinct de `kestra-deployment`.
@@ -60,4 +60,4 @@ Upstream targets: `analyse_impact_version` (analyse d'impact OK).
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Ce stage porte le gate léger unique ; corrections captées à la lecture de la réponse ([ADR-0081](../../../../decisions/0081-capture-des-candidats-regles-a-l-arbitrage.md)).
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Ce stage porte le gate léger unique ; corrections captées à la lecture de la réponse.

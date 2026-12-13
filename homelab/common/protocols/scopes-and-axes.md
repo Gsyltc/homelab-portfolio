@@ -87,7 +87,7 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 | `kestra-deployment`              | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ❌           | ❌                |
 | `closure`                        | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ✅           | ✅                |
 
-> **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 8 scopes et la `condition` du stage (domaine) porte le filtre ([ADR-0102](../../../decisions/0102-scopes-des-stages-avant-la-detection-du-scope.md)). Les lignes `domain-triage` et Initialisation de la matrice se lisent ainsi.
+> **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 8 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes `domain-triage` et Initialisation de la matrice se lisent ainsi.
 
 > **Lecture du parcours `service-version-update`.**
 >

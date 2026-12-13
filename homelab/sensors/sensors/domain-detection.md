@@ -12,7 +12,7 @@ origine: HOM-388
 
 # Sensor `domain-detection` : domaine détecté
 
-Constat par mots-clés, jamais une décision ni une délégation ([ADR-0079](../../../decisions/0079-domaine-detecte-en-initialisation-route-en-ideation.md)). Entrée d'environnement : `REQUEST_TEXT`, texte de la demande brute, donnée non fiable : comparé à des motifs fermés, jamais exécuté ni recopié dans la sortie.
+Constat par mots-clés, jamais une décision ni une délégation. Entrée d'environnement : `REQUEST_TEXT`, texte de la demande brute, donnée non fiable : comparé à des motifs fermés, jamais exécuté ni recopié dans la sortie.
 
 ## Contrat
 

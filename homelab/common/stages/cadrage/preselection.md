@@ -127,7 +127,7 @@ Noms, catégories et états uniquement, **jamais une valeur**.
 - Deux listes, `secrets` et `variables`, selon les besoins de la stack.
   - Noms attendus par l'application : sa documentation fait foi, aucun nom imposé par le workflow.
   - Sources : éléments exigés par la documentation officielle, plus ceux induits par les valeurs pré-sélectionnées. Sources et intégrations retenues : champs et risques selon [`sources-integrations`](../../protocols/sources-integrations.md) (source unique). Exemples : secrets (client secret si `oidc`, mot de passe si base dédiée, compte admin initial) ; variables (URL publique `fqdn`, hôte ou nom de la base, issuer OIDC).
-- Champs `nom`, `besoin`, `categorie`, `etat` : sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md) § « Champs de `vault` » (source unique) ; catégories et marqueur : [ADR-0057](../../../../decisions/0057-ecriture-cles-vault-nouvelle-stack.md).
+- Champs `nom`, `besoin`, `categorie`, `etat` : sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md) § « Champs de `vault` » (source unique)
 - Valeur inconnue : jamais inventée ni devinée, `a_renseigner` ; l'élément qui en dépend attend ([`conductor.md`](../../conductor.md), « Élément dépendant d'une valeur manquante »).
 - Emplacements (skill `homelab-vault-access`) : secrets → `services/<stack_name>` ; variables → `env_variables/<stack_name>`.
 - Stack existante : clés présentes (noms seuls). Aucun besoin : listes vides.
