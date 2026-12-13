@@ -99,7 +99,7 @@ Ce rapport par sensor est **repris en synthèse** dans `sensors_resultats` du me
 
 ### 6. Validation humaine granulaire
 
-- Selon `human_gate` : `none` (aucune — Initialisation), `light` (approbation intention/périmètre — Idéation), `granular` (choix par choix — Cadrage / Production), `explicit` (validation explicite + prérequis §4.0 + rollback si destructif — Validation).
+- Selon `human_gate` : `none` (aucune — Initialisation, stages de Production à livrable), `light` (approbation intention/périmètre — Idéation), `granular` (choix par choix — Cadrage, arbitrage des impacts significatifs en fin de Production), `explicit` (validation explicite + prérequis §4.0 + rollback si destructif — Validation).
 - Boucle **Keep / Modify / Redo** par élément (voir [`../conductor.md`](../conductor.md)). Sur `Modify` / `Redo`, retour au temps 3 pour l'élément concerné uniquement.
 
 ## Cycle de statut des sous-issues & barrière de stage
@@ -137,13 +137,13 @@ Dès qu'un stage **produit ou modifie une surface de sécurité** (compose, Terr
 
 ## Halt-and-ask
 
-Le cycle s'arrête et interroge l'humain, **dans les deux modes d'exécution** (`gated` et autonome), dès :
+Le cycle s'arrête et interroge l'humain, **quel que soit le stage**, dès :
 
 - échec ou impossibilité d'un livrable ;
 - écart ou contrôle de sécurité requis, dont l'arrêt sécurité de `security-delegation` ;
 - gate ou sensor en écart, bloquant, ou `⛔ indisponible` ;
 - décision structurante nouvelle non cadrée ;
-- action à impact ou destructive (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) : **jamais autonome**, elle relève de la Validation sous validation explicite ;
+- action à impact ou destructive (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) : **jamais sans validation explicite**, elle relève de la Validation ;
 - scopes `security-patch` et `new-stack` : plancher `renforcé` et halt-and-ask sécurité **pleins**.
 
-En autonome, le retour en `gated` reste possible à tout point de synchronisation. Mode d'exécution : [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) Step 6.
+Hors ces incidents, l'humain n'intervient qu'aux deux points de validation : arbitrage des impacts significatifs de la revue QA + sécurité, puis validation du travail final ([`human-granular-validation`](../stages/validation/human-granular-validation.md)).

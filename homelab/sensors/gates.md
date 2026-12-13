@@ -73,7 +73,6 @@ boundaries:
       - preselections                      # preselection : preselection.json
       - parametres_requis_complets         # tous les paramètres §2.4 renseignés (${stack_name}, ${traefik_network}, …)
       - auth_type_fige_ou_reporte          # §2.4 : choisi automatiquement ou arbitré par l'humain
-      - mode_execution_choisi              # required-parameters-collection : gated ou autonome
     checks: [artefacts-presents, liaison-tracabilite]
     sensors: [preselection-complete, required-parameters]  # preselection.json puis parametres.json complets et valides — bloquants sur new-stack / infra-terraform
     # note : le lien de documentation officielle est un artefact requis PROPRE au Homelab (phase0-sortie)

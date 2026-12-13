@@ -116,7 +116,7 @@ Gate non posté (aucune décision) : voir §2. Les éléments déduits sont repr
 
 ## 4. Message du Cadrage (phase Cadrage, gate `parametres`, type `granular`)
 
-Message de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) Step 10, au format du §2, première sollicitation de l'humain quand le gate léger n'a pas été posté. Les blocs de la fiche (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions `D<n>` avec la valeur déduite comme proposition par défaut et sa source.
+Message de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) Step 9, au format du §2, première sollicitation de l'humain quand le gate léger n'a pas été posté. Les blocs de la fiche (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions `D<n>` avec la valeur déduite comme proposition par défaut et sa source.
 
 **Première ligne** : les éléments déduits de l'Idéation (décisions de QUOI du §3), quand le gate léger n'a pas été posté. `render` refuse une décision de QUOI placée après une décision de COMMENT. Chaque ligne est validée séparément.
 

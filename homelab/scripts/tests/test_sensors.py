@@ -324,7 +324,6 @@ class TestRequiredParameters(unittest.TestCase):
                                   {"nom": "OIDC_CLIENT_SECRET", "besoin": "client secret OIDC", "categorie": "humain", "etat": "a_renseigner"}],
                       "variables": [{"nom": "publicUrl", "besoin": "URL publique exigée par la doc", "categorie": "variable", "etat": "renseigne"},
                                     {"nom": "DB_HOST", "besoin": "hôte de la base", "categorie": "variable", "etat": "renseigne"}]},
-            "mode_execution": "gated",
         }
 
     def run_with(self, params: dict, scope: str | None = None) -> dict:
@@ -518,11 +517,6 @@ class TestRequiredParameters(unittest.TestCase):
         params = self.valid()
         del params["vault"]
         self.assertIn("vault : requis", self.findings(self.run_with(params)))
-
-    def test_invalid_mode_is_gap(self):
-        params = self.valid()
-        params["mode_execution"] = "auto"
-        self.assertIn("mode_execution", self.findings(self.run_with(params)))
 
     def test_reserved_values_rejected(self):
         params = self.valid()

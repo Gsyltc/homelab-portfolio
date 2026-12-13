@@ -9,13 +9,13 @@ mode: subagent
 summary_confirmation: required
 reviewer: null
 review_class: none
-human_gate: granular
+human_gate: none
 produces: [livrable_compose]
-consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: mode_execution_choisi, required: true}]
+consumes: [{artifact: parametres_requis_complets, required: true}]
 requires_stage: [required-parameters-collection]
 sensors: [yaml-validity, plaintext-secret]
 scopes: [stack-update, new-stack, config-change, security-patch]
-inputs: "Paramètres requis (collectés en Cadrage §2.4 — domaine / FQDN, auth) + documentation officielle + mode d'exécution choisi en Cadrage"
+inputs: "Paramètres requis (collectés en Cadrage §2.4 — domaine / FQDN, auth) + documentation officielle"
 outputs: "Fichier docker-compose optimisé Swarm, déposé dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
 ---
 
@@ -57,9 +57,9 @@ Produire le fichier (skill `docker-composer`) :
 
 ## Sensors
 
-Outputs: livrable compose lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue). Gate humain granulaire **selon le mode d'exécution** ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 6) : gated → validation à ce stage ; autonome → regroupée au point de synchronisation.
+Outputs: livrable compose lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue). Aucun gate humain propre : le travail final est validé en [`human-granular-validation`](../validation/human-granular-validation.md).
 Imports: `yaml-validity` (write), `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**). L'auteur en est **propriétaire** : ses verdicts, avec le `sha256` du compose, voyagent dans le YAML `retour` et sont repris par la QA ([`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire »).
-Upstream targets: `parametres_requis_complets` (required), `mode_execution_choisi` (required). Le compose est produit en parallèle du `.tfvars` : aucune dépendance à `livrable_tfvars`.
+Upstream targets: `parametres_requis_complets` (required). Le compose est produit en parallèle du `.tfvars` : aucune dépendance à `livrable_tfvars`.
 
 ## Learn
 

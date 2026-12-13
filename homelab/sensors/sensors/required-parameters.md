@@ -15,7 +15,7 @@ origine: HOM-313
 
 # Sensor `required-parameters` — paramètres requis complets et valides
 
-Check déterministe exécuté par le Tech Lead **au stage** [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) (Step 9), après l'écriture de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json` et avant le message de confirmation, puis **au gate `phase2-sortie`** (sortie du Cadrage). **Bloquant** sur `new-stack` / `infra-terraform`, advisory ailleurs.
+Check déterministe exécuté par le Tech Lead **au stage** [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) (Step 8), après l'écriture de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json` et avant le message de confirmation, puis **au gate `phase2-sortie`** (sortie du Cadrage). **Bloquant** sur `new-stack` / `infra-terraform`, advisory ailleurs.
 
 ## Format du fichier
 
@@ -54,8 +54,7 @@ Check déterministe exécuté par le Tech Lead **au stage** [`required-parameter
       {"nom": "<nom attendu par l'application>", "besoin": "URL publique (fqdn) exigée par la doc", "categorie": "variable", "etat": "renseigne"},
       {"nom": "<nom attendu par l'application>", "besoin": "hôte de la base (database_service = mariadb)", "categorie": "variable", "etat": "a_renseigner"}
     ]
-  },
-  "mode_execution": "gated"
+  }
 }
 ```
 
@@ -74,7 +73,6 @@ Check déterministe exécuté par le Tech Lead **au stage** [`required-parameter
 | `database_service` | Optionnel | `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
 | `terraform` | Requis | Clés : `kuma_level` (`FATAL`, `ERROR`, `WARN`, `INFO` ; Docker Swarm **et** Proxmox), puis, Docker Swarm seulement : `icons` (minuscules, chiffres, `.`, `_`, `-`), `main_group` (groupe de [`preselection`](../../common/stages/cadrage/preselection.md) ; requis si `auth_type` = `forwardauth` ou `oidc`, absent sinon), `oauth_additionnal_mapping` (facultatif, `oidc` seulement : groupe de la même liste, différent de `main_group`), `publisher` (liste d'une entrée non vide ; requis si `auth_type` = `oidc`, absent sinon). Les tableaux `kuma_*` n'en font pas partie. Collecte : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) « Détail : Terraform ». |
 | `vault` | Requis | `secrets` et `variables`, listes (éventuellement vides) d'objets `{nom, besoin, categorie?, etat}`. **Aucun champ de valeur.** Règles de champs : voir « Champs de `vault` » ci-dessous. |
-| `mode_execution` | Requis | `gated` (défaut) ou `autonome` (voir [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) Step 6). |
 
 Contrôles transverses :
 - Clé inconnue → écart (faute de frappe, paramètre hors contrat).

@@ -40,7 +40,7 @@ Une seule passe QA + sécurité, en fin de Production, sur le lot complet. Les a
 6. **Après correctifs** : le Tech Lead rouvre la tâche du producteur par une délégation A2A (mention + YAML `delegation` avec le lot et `points_corriges`). À la remise, une nouvelle étape de revue (mêmes deux tâches, même jointure) a lieu **une seule fois** :
    - Chaque reviewer vérifie les éléments listés et leurs **effets directs** (ex. variable renommée, cohérence Traefik, cohérence compose ↔ tfvars), sans refaire la revue complète.
    - Effet de bord nouveau : ajouté comme **nouveau point**. Modification hors liste : signalée dans son rapport.
-7. **Gate humain** : validation granulaire, seul gate décisionnel contraignant (invariant).
+7. **Interventions humaines** : deux points, aucun autre hors halt-and-ask. D'abord l'arbitrage des impacts significatifs (étape 5, `security-delegation` Step 3), puis la validation granulaire du travail final, seul gate de validation contraignant (invariant).
 
 Garde-fous inchangés : deux reviewers, deux rapports, SG-1..6 et plancher SG-3. Aucun reviewer ne s'adresse à l'humain : le Tech Lead présente seul la synthèse ([`output-format.md`](output-format.md)).
 

@@ -60,7 +60,7 @@ flowchart TD
     P0 -.->|observer - verrouiller - journaliser - aucune question| P0
     P1 -.->|QUOI - gate leger poste seulement s'il reste une decision| P1
     P2 -.->|COMMENT - pre-selections puis gate granulaire| P2
-    P3 -.->|mode gated ou autonome - halt-and-ask sur echec| P3
+    P3 -.->|arbitrage des impacts significatifs puis validation finale - halt-and-ask sur echec| P3
     P4 -.->|validation humaine explicite + prerequis 4.0 + rollback si destructif| P4
 ```
 
@@ -145,7 +145,7 @@ Une valeur Vault inconnue est demandée au Cadrage ([`required-parameters-collec
 
 Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en attente** : le Tech Lead redemande la valeur, il ne délègue ni ne devine. Une valeur que l'humain décide d'omettre est tracée comme **renoncement** et l'élément dépendant est retiré.
 
-**Ne jamais avancer sur un élément non validé.** Forme des réponses (dont « Keep sauf … ») : [`output-format`](protocols/output-format.md) §2. Interdit de fusionner des choix en une approbation globale « tout ou rien » (même en mode autonome — voir [`stages/production/docker-compose-creation.md`](stages/production/docker-compose-creation.md), mode choisi en Cadrage : [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) Step 6).
+**Ne jamais avancer sur un élément non validé.** Forme des réponses (dont « Keep sauf … ») : [`output-format`](protocols/output-format.md) §2. Interdit de fusionner des choix en une approbation globale « tout ou rien ».
 
 ### Tenue du registre de décisions
 

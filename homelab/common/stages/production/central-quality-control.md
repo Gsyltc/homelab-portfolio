@@ -10,7 +10,7 @@ summary_confirmation: required
 reviewer: Tech Lead Homelab
 review_class: advisory
 review_artifact: controle-qualite-central.md
-human_gate: granular
+human_gate: none
 produces: [controle_qualite_central_go]
 consumes: [{artifact: rapport_qa, required: false}, {artifact: coherence_traefik_verifiee, required: false}, {artifact: verdict_terraform, required: false}, {artifact: controle_securite_posture, required: false}, {artifact: branchement_gravite_securite, required: false}, {artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}, {artifact: flux_n8n_propose_ou_applique, required: false}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false}]
 requires_stage: [quality-assurance, security-delegation, terraform-configuration, docker-compose-creation, n8n-branch, home-assistant-branch]
@@ -63,7 +63,7 @@ La revue sécurité ([`security-delegation.md`](security-delegation.md)) est **d
 
 ## Sensors
 
-Outputs: aiguillage GO / RENVOI consigné. Gate humain granulaire **selon le mode d'exécution** ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 6) : gated → validation à ce stage ; autonome → regroupée au point de synchronisation. Frontière **Production → Validation** : gate `artefacts-presents` + `liaison-tracabilite` + `absence-orphelin` (voir [`homelab/sensors/gates.md`](../../../sensors/gates.md)).
+Outputs: aiguillage GO / RENVOI consigné. Aucun gate humain propre : la validation du travail final se fait en [`human-granular-validation`](../validation/human-granular-validation.md). Frontière **Production → Validation** : gate `artefacts-presents` + `liaison-tracabilite` + `absence-orphelin` (voir [`homelab/sensors/gates.md`](../../../sensors/gates.md)).
 Aucun sensor déclaré : `traefik-coherence` est lancé par la QA (propriétaire) et le Tech Lead lit son verdict. Règle : [`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire ».
 Review artifact: `controle-qualite-central.md` porte la section `## Review` (advisory — revue portée par le **Tech Lead** lui-même ; le contrôle qualité central ne remplace jamais le contrôle sécurité ni la validation humaine, plancher SG-3).
 

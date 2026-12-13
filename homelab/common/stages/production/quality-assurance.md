@@ -10,7 +10,7 @@ summary_confirmation: required
 reviewer: Analyste QA
 review_class: adversarial
 review_artifact: rapport-qa.md
-human_gate: granular
+human_gate: none
 produces: [rapport_qa, coherence_traefik_verifiee, verdict_terraform]
 consumes: [{artifact: livrable_tfvars, required: false}, {artifact: livrable_compose, required: false}]
 requires_stage: [terraform-configuration, docker-compose-creation]
@@ -94,7 +94,7 @@ Vérifier via **`traefik-manager-read`** que services, middlewares et entrypoint
 
 ## Sensors
 
-Outputs: rapport(s) QA (compose et / ou Terraform) + cohérence Traefik + verdict Terraform. Gate humain granulaire **selon le mode d'exécution** ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 6) : gated → validation à ce stage ; autonome → regroupée au point de synchronisation.
+Outputs: rapport(s) QA (compose et / ou Terraform) + cohérence Traefik + verdict Terraform. Aucun gate humain propre : le travail final est validé en [`human-granular-validation`](../validation/human-granular-validation.md).
 Imports: `swarm-deploy-section` (gate) et `traefik-coherence` (gate), **lancés par la QA** (propriétaire). `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**) et `terraform-no-sni` (write — **bloquant sur `security-patch` / `new-stack`**) sont **repris** du retour de l'auteur (`origine: repris`) si le `sha256` du livrable est identique, relancés sinon. Règle : [`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire ».
 Review artifact: `rapport-qa.md` porte la section `## Review` (revue adversariale de l'Analyste QA, plancher SG-3).
 
