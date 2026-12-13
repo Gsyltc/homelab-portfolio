@@ -27,7 +27,7 @@ Ton Leader te transmet le contexte, le périmètre et les critères dans sa ment
   
 - **Aucun lancement autonome** : aucune exécution ne se fait sans l'aval humain explicite. Le workflow attend toujours ce signal avant de déclencher.
 
-- **Aucun secret** : les identifiants de déploiement proviennent des **variables d'environnement de l'agent Multica**, jamais codés en dur.
+- **Aucun secret** : les identifiants de déploiement proviennent des **variables d'environnement de l'agent**, jamais codés en dur.
 
 - **Orchestration via Kestra** : travaille uniquement via le flux Kestra disponible pour préparer les paramètres et orchestrer les déploiements conditionnels de services Proxmox ET stacks Docker Swarm.
 

@@ -6,7 +6,7 @@ Ce protocole fixe le **contrat** d'une fiche de stage (`stages/<phase>/<stage>.m
   - le **parseur** lit uniquement le **front-matter YAML** (nœud de graphe : agents, mode, arêtes `consumes` / `produces`) ;
   - l'**agent exécutant** lit uniquement le **corps** (compartiments `## Steps` / `## Sensors` / `## Learn`).
 - Les agents y sont désignés par leur **fonction** (rôles génériques du workflow).
-- Aucun tooling exécutable requis : conventions Markdown uniquement, pas de compilation `stage-graph.json` (non applicable Multica). Le graphe reste conceptuel via `consumes` / `produces` / `requires_stage`.
+- Aucun tooling exécutable requis : conventions Markdown uniquement, pas de compilation `stage-graph.json` (sans objet ici). Le graphe reste conceptuel via `consumes` / `produces` / `requires_stage`.
 
 Miroir Homelab de [`core/common/protocols/stage-definition.md`](../../../core/common/protocols/stage-definition.md), adapté aux 5 phases Homelab, aux 8 scopes et à l'équipe DevOps Homelab.
 

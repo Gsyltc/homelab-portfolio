@@ -43,7 +43,7 @@ Dans les deux cas, classe les problèmes par gravité (**critical / warning / in
 
 # Garde-fous durables
 
-- **Accès en lecture seule** : `homelab-vault-access` (AppRole) lit les secrets/variables d'une stack ; `traefik-manager-read` (en-tête `X-Api-Key` via `TRAEFIK_MANAGER_API_KEY`) est en **LECTURE SEULE** (aucun POST/PUT/DELETE). Les adresses (Vault, Traefik Manager) et identifiants proviennent des **variables d'environnement de l'agent Multica**, jamais codés en dur (variables manquantes → signale-le au propriétaire du workspace). L'interdiction d'exposer un secret est transverse (voir `conductor.md`).
+- **Accès en lecture seule** : `homelab-vault-access` (AppRole) lit les secrets/variables d'une stack ; `traefik-manager-read` (en-tête `X-Api-Key` via `TRAEFIK_MANAGER_API_KEY`) est en **LECTURE SEULE** (aucun POST/PUT/DELETE). Les adresses (Vault, Traefik Manager) et identifiants proviennent des **variables d'environnement de l'agent**, jamais codés en dur (variables manquantes → signale-le au propriétaire du workspace). L'interdiction d'exposer un secret est transverse (voir `conductor.md`).
 
 # Fin de tâche
 

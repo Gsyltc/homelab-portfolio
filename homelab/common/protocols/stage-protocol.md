@@ -1,6 +1,6 @@
 # Protocole — exécution générique d'un stage
 
-Cycle standard qu'un stage suit, quelle que soit sa phase. Il ne se substitue jamais aux instructions propres de la fiche de stage ; il en fixe l'ossature commune, adaptée au moteur A2A Multica (mentions UUID, `trigger_outcomes`, statut d'issue, verrou, piste d'audit sur l'issue).
+Cycle standard qu'un stage suit, quelle que soit sa phase. Il ne se substitue jamais aux instructions propres de la fiche de stage ; il en fixe l'ossature commune, adaptée à un moteur A2A (mentions actives, `trigger_outcomes`, statut d'issue, verrou, piste d'audit sur l'issue ; mécanismes concrets : [`plateforme.md`](plateforme.md)).
 
 Miroir Homelab de [`core/common/protocols/stage-protocol.md`](../../../core/common/protocols/stage-protocol.md).
 
@@ -33,11 +33,11 @@ flowchart LR
   - `mob` : supports en parallèle contre le brouillon du lead ;
   - `pipeline` / `mob` exigent `support_agents` non vide.
   - ⚠️ Ne pas confondre avec les **stages de Production** : Docker et Terraform s'y exécutent **en parallèle** (deux sous-issues `--stage 1`, voir [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage)), ce n'est pas un `pipeline` séquentiel.
-- **Statut de la sous-issue déléguée** : `in_progress` au démarrage (`multica issue status <sous-issue-id> in_progress`). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
+- **Statut de la sous-issue déléguée** : `in_progress` au démarrage (primitive « Statut » : [`plateforme.md`](plateforme.md)). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
 - Si `mode: inline`, le Tech Lead exécute directement (supports = voix adoptées).
 - Le spécialiste appelé **rend toujours compte** au Tech Lead en fin de tâche, par une **mention valide** de retour :
   - un compte-rendu sans mention valide est réputé non rendu et arrête le flux ;
-  - le lien de retour actif est construit **par l'agent délégataire** (UUID résolu via `multica agent list --output json`), jamais recopié depuis la mission ;
+  - le lien de retour actif est construit **par l'agent délégataire** (identifiant résolu dans l'annuaire, [`plateforme.md`](plateforme.md)), jamais recopié depuis la mission ;
   - l'assigneur ne pose jamais de lien actif vers lui-même (anti-wake parasite) : il nomme l'agent de retour **en texte clair** ;
   - voir [`governance-security.md`](governance-security.md) § « Règle A2A ».
 - **Pas d'accusé de réception (tous agents).** À la réception d'un retour sans décision ni action, le Tech Lead ne commente pas la sous-issue ; un spécialiste ou reviewer réveillé sans nouvelle mission ne poste rien ([`governance-security.md`](governance-security.md) § « Règle A2A », « Pas d'accusé de réception »).
@@ -48,7 +48,7 @@ flowchart LR
 
 - La fonction `lead_agent` produit les artefacts `produces`, dans la langue de l'humain, sans secret, avec les commentaires utiles des gabarits conservés.
 - Chaque décision structurante est tracée dans le registre de décisions (`decisions/`).
-- L'agent trace son avancement sur l'issue (piste d'audit au fil de l'eau) et dépose les livrables **téléchargeables** (`multica attachment upload`).
+- L'agent trace son avancement sur l'issue (piste d'audit au fil de l'eau) et dépose les livrables **téléchargeables** (primitive « Pièce jointe » : [`plateforme.md`](plateforme.md)).
 - **Statut de la sous-issue déléguée** : `done` à la remise (livrable produit et compte-rendu rendu). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 ### 4. Sensors à l'écriture

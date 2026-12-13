@@ -3,7 +3,7 @@
 
 `python3 homelab/scripts/versions.py record --dir <.a-valider/<id-tâche>/<stack>> <retour.yaml>...`
 
-Le Tech Lead télécharge les YAML joints (`multica attachment download`) puis lance cette commande. Le script
+Le Tech Lead télécharge les YAML joints (primitive « Pièce jointe » : `homelab/common/protocols/plateforme.md`) puis lance cette commande. Le script
 calcule le `sha256` de chaque livrable (compose, `.tfvars`) du répertoire, lit les verdicts de sensors des YAML
 (`sensors_resultats[]` d'un message A2A, `sensors[]` / `report.sensors[]` d'un rapport reviewer) et rattache chaque
 verdict au livrable dont le `sha256` correspond. Un verdict sans `sha256`, ou d'une autre version, est **ignoré** et

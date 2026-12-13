@@ -19,9 +19,9 @@ Définitions conformes (front-matter YAML + corps Markdown, même format que [`c
 
 - **Agent de notifications** — utilitaire de workspace partagé entre les deux workflows. Sa définition conforme unique vit dans [`core/agents/notification-agent.md`](../../core/agents/notification-agent.md) (source unique de vérité) ; le Tech Lead Homelab le mentionne après résolution de son UUID. Pas de duplication sous `homelab/agents/` pour éviter deux sources divergentes.
 
-## Résolution des UUID (moteur A2A Multica)
+## Résolution des identifiants d'agents
 
-Les délégations se font par mention `[@Label](mention://agent/<uuid>)`. Aucun UUID n'est figé : il est résolu via `multica agent list --output json` (champ `id`), procédure dans [tech-lead-homelab-agent.md](tech-lead-homelab-agent.md).
+Les délégations se font par mention active vers l'agent du rôle. Aucun identifiant n'est figé : il est résolu à chaque délégation dans l'annuaire du workspace (procédure : [`../common/protocols/plateforme.md`](../common/protocols/plateforme.md) § « Annuaire des agents »).
 
 ## Garde-fous absolus (rappel)
 

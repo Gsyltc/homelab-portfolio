@@ -1,6 +1,6 @@
 # Protocole — gouvernance A2A & sécurité (Homelab)
 
-Protocole transverse du workflow Homelab : gouvernance multi-agents, contrôle sécurité systématique, concurrence (un seul traitement par artefact), invariants non contournables et garde-fous. Il est adapté au moteur A2A Multica (mentions UUID, `trigger_outcomes`, statut d'issue, verrou, piste d'audit sur l'issue).
+Protocole transverse du workflow Homelab : gouvernance multi-agents, contrôle sécurité systématique, concurrence (un seul traitement par artefact), invariants non contournables et garde-fous. Il est adapté à un moteur A2A (mentions actives, `trigger_outcomes`, statut d'issue, verrou, piste d'audit sur l'issue) ; mécanismes concrets : [`plateforme.md`](plateforme.md).
 
 Miroir Homelab de [`core/common/protocols/governance-security.md`](../../../core/common/protocols/governance-security.md). **Le Homelab n'a aucune notion de Loi 25, PCI DSS, GDPR/RGPD, LPRPDE** — ces normes ne s'appliquent pas ici ; le périmètre sécurité est la **sécurité de base d'un homelab** (secrets, exposition réseau, permissions, durcissement Docker/Swarm, Traefik).
 
@@ -29,11 +29,11 @@ Un agent est déclenché par un **commentaire sur l'issue** qui porte deux chose
 
 **La mission et le livrable voyagent dans le YAML joint (message A2A), jamais en prose dans le fil.**
 
-- L'agent téléverse le YAML (`multica attachment --help`), puis poste un **commentaire minimal** : mention active + nom du fichier.
+- L'agent téléverse le YAML (primitive « Pièce jointe » : [`plateforme.md`](plateforme.md)), puis poste un **commentaire minimal** : mention active + nom du fichier.
 - Contenu du YAML : voir § « Schéma du message A2A ». Il est la **source unique** lue par l'agent suivant.
 - Aucune prose de mission, de livrable ni de rapport de sensors dans le fil.
 
-- **Ne jamais deviner un UUID** : le résoudre via `multica agent list --output json` avant chaque mention (procédure : [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md) § « Résolution des agents »). **Écrire le nom d'un agent en texte brut ne déclenche RIEN** — seul le lien `mention://agent/<uuid>` enfile un run.
+- **Ne jamais deviner l'identifiant d'un agent** : le résoudre dans l'annuaire avant chaque mention (procédure : [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md) § « Résolution des agents »). **Écrire le nom d'un agent en texte brut ne déclenche RIEN** — seul le lien de mention actif enfile un run.
 - La **réduction de prose ne touche qu'au texte AUTOUR du lien, pas au lien de mention lui-même** : le lien reste **actif**, l'UUID est résolu à chaque fois, sans auto-mention. Détail opératoire (résolution d'UUID, `trigger_outcomes`) : [`stage-protocol.md`](stage-protocol.md) (temps 2 et 3).
 - Le Tech Lead contrôle chaque livrable (le YAML joint + le fichier produit) avant la validation humaine.
 
@@ -80,7 +80,7 @@ Règle posée pour le Tech Lead, étendue aux spécialistes et reviewers (Docker
 
 - Aucun agent ne se mentionne lui-même avec un lien actif `mention://agent/<uuid>` dans une consigne de délégation : ce lien, posté dans son propre commentaire, enfile un run parasite.
 - L'assigneur désigne l'agent de retour par sa fonction, en **texte clair** (« rends compte au Tech Lead »), sans lien actif vers lui-même.
-- Le lien de mention actif de retour est construit **toujours par l'agent délégataire** en fin de tâche : UUID résolu via `multica agent list --output json`, jamais copié depuis la consigne ni codé en dur.
+- Le lien de mention actif de retour est construit **toujours par l'agent délégataire** en fin de tâche : identifiant résolu dans l'annuaire, jamais copié depuis la consigne ni codé en dur.
 - Ce lien, posé par l'agent qui termine, enfile le run de reprise de l'assigneur.
 
 ### Schéma du message A2A (source unique)
@@ -133,7 +133,7 @@ Chaque sensor tourne **une fois par version** (`sha256`), chez son **propriétai
 - Un verdict repris dont le `sha256` ne correspond pas à la version courante est **absent**, donc un écart (silence interdit).
 - Le Tech Lead ne relance aucun sensor pour « vérifier » une livraison : il lit le YAML et ne contrôle que le `sha256`.
 - Le Tech Lead **génère** `versions.json` à chaque version validée, par script et non à la main :
-  - il télécharge les YAML joints (`multica attachment download`) ;
+  - il télécharge les YAML joints (primitive « Pièce jointe » : [`plateforme.md`](plateforme.md)) ;
   - il lance `python3 "$CORE_HOME/homelab/scripts/versions.py" record --dir ${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack> <retour.yaml>...` ;
   - le script calcule le `sha256` des livrables et rattache à chacun les verdicts de même `sha256` (un verdict sans `sha256` ou d'une autre version est ignoré et signalé, jamais deviné) ;
   - il écrit le fichier dans le répertoire de relecture : `sha256` des livrables + verdicts par `sha256`.
