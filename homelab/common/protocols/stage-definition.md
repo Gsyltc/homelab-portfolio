@@ -8,13 +8,13 @@ Ce protocole fixe le **contrat** d'une fiche de stage (`stages/<phase>/<stage>.m
 - Les agents y sont désignés par leur **fonction** (rôles génériques du workflow).
 - Aucun tooling exécutable requis : conventions Markdown uniquement, pas de compilation `stage-graph.json` (sans objet ici). Le graphe reste conceptuel via `consumes` / `produces` / `requires_stage`.
 
-Miroir Homelab de [`core/common/protocols/stage-definition.md`](../../../core/common/protocols/stage-definition.md), adapté aux 5 phases Homelab, aux 8 scopes et à l'équipe DevOps Homelab.
+Miroir Homelab de [`core/common/protocols/stage-definition.md`](../../../core/common/protocols/stage-definition.md), adapté aux 6 phases Homelab, aux 8 scopes et à l'équipe DevOps Homelab.
 
 ## Schéma du front-matter
 
 ```yaml
 slug: <identifiant-du-stage>          # kebab-case, unique dans la phase, = nom de fichier
-phase: <initialisation|ideation|cadrage|production|validation>
+phase: <initialisation|ideation|cadrage|production|validation|deploiement>
 execution: <ALWAYS|CONDITIONAL>        # le stage s'exécute toujours, ou sous condition
 condition: "<phrase décrivant la condition>"   # ex. "Demande n8n détectée" ; "Always executes"
 lead_agent: <fonction|null>            # fonction responsable ou null (Tech Lead / coordinateur)
@@ -25,10 +25,11 @@ summary_confirmation: <required|optional|none>   # résumé confirmé avant d'av
 reviewer: <fonction|null>              # fonction de revue (Analyste QA pour la technique/sécurité, Architecte de sécurité Homelab pour le jugement sécurité)
 review_class: <adversarial|advisory|none>        # nature de la revue indépendante (voir ci-dessous)
 review_artifact: <nom-du-livrable>     # (si reviewer != null) livrable portant la section ## Review ajoutée
-human_gate: <none|light|granular|explicit>       # gate humain applicable au stage (force du gate)
+human_gate: <none|light|granular|explicit>       # sollicitation humaine émise par le stage (force du gate)
 produces: [<artefact>, ...]            # artefacts produits en sortie (arêtes avant)
-consumes: [{artifact: <nom>, required: <true|false>}, ...]   # artefacts consommés en entrée (arêtes arrière)
-requires_stage: [<slug>, ...]          # stages pré-requis (peut être vide)
+consumes: [{artifact: <nom>, required: <true|false>, required_on: [<voie>, ...]}, ...]   # artefacts consommés en entrée (arêtes arrière) ; `required_on` optionnel
+requires_stage: [<slug>, ...]          # stages pré-requis communs à toutes les voies (peut être vide)
+requires_stage_any_of: {<voie>: [<slug>, ...], ...}   # (optionnel) voies exclusives : une seule est suivie
 sensors: [<id-de-sensor>, ...]         # sensors importés par id nu (voir homelab/sensors/) ; champ obligatoire, `[]` si vide
 scopes: [<scope>, ...]                 # scopes où le stage est actif (voir scopes-and-axes.md)
 inputs: "<description libre des entrées>"
@@ -42,10 +43,11 @@ outputs: "<description libre des sorties>"
 | `slug`, `phase`, `execution`, `condition` | identité et condition d'exécution du stage |
 | `mode`, `for_each`, `summary_confirmation` | topologie de communication, itération éventuelle, confirmation de résumé |
 | `produces`, `consumes`, `requires_stage` | flux d'artefacts et dépendances (le graphe émerge de ces déclarations) |
+| `requires_stage_any_of`, `required_on` | voies exclusives selon le scope ([ADR-0098](../../../decisions/0098-voies-exclusives-requires-stage-any-of.md)) : une voie nomme les stages requis si elle est suivie ; `required_on` rend un artefact obligatoire sur les voies listées seulement |
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
 | `lead_agent`, `support_agents`, `reviewer` | **fonctions** de l'équipe, validées contre la liste de [`homelab/agents/README.md`](../../agents/README.md) (source unique des fonctions) |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
-| `human_gate` | matérialise les gates du workflow : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation) |
+| `human_gate` | sollicitation que le stage émet lui-même vers l'humain, et elle seule : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation). Plafond de phase : un stage peut valoir moins, jamais plus. Une action déjà autorisée en amont vaut `none`, avec l'artefact d'autorisation en `consumes` requis ([ADR-0087](../../../decisions/0087-human-gate-sollicitation-emise.md)) |
 
 ### `mode` — topologie de communication (qui parle à qui pendant le corps)
 
@@ -75,12 +77,22 @@ Un stage appartient à la phase dont il remplit le rôle.
 | Initialisation | Observer, verrouiller, journaliser | Choisir ; modifier (hors journal, label `Homelab`, verrou) ; interroger l'humain ; remonter une règle liée à un gate |
 | Idéation | Décider le QUOI : intention, faisabilité, périmètre | Tout ce qui engage le COMMENT |
 | Cadrage | Décider le COMMENT : arbitrages, paramètres requis, exigences. Produit le contrat consommé par la Production | Consommer un artefact produit plus tard |
+| Production | Créer les artefacts, y compris les propositions (lecture seule sur les systèmes) | Toute action réelle sur l'environnement (hors branches n8n / HA, décision distincte) |
+| Validation | Valider la conformité et produire une autorisation par action prévue | Toute action réelle sur l'environnement |
+| Déploiement | Exécuter les actions réelles autorisées : dépôt, écriture Vault, lancement Kestra, appels MCP | Exécuter une action sans autorisation consommée ; exécuter une liste différente de la liste autorisée |
 
 ## Règles de cohérence (bloquantes)
 
 - `execution: CONDITIONAL` ⇒ `condition` non vide et testable.
 - `human_gate` cohérent avec la phase (voir table ci-dessus) ; un stage ne peut pas relever un gate au-dessus de sa phase sans décision structurante validée.
+- Phase `deploiement` ⇒ chaque stage consomme au moins une autorisation (`required: true`) ; `human_gate: none` par défaut, `explicit` seulement si l'accord dépend d'un état produit dans la phase (contrôle `deploiement-autorisation` de `stage_lint.py`).
+- `human_gate: none` sur un stage qui exécute une action à impact ⇒ l'artefact d'autorisation est dans `consumes` avec `required: true`.
 - `requires_stage` ne référence que des slugs existants (pas de dépendance orpheline — recoupe le contrôle `absence-orphelin` des gates).
+- Voies exclusives (`requires_stage_any_of`, contrôle `voie-invalide`) :
+  - au moins deux voies, aucune vide ni identique à une autre ;
+  - un slug figure dans `requires_stage` ou dans une voie, pas dans les deux ;
+  - un artefact obligatoire a son producteur dans `requires_stage` ou dans chaque voie ; un artefact facultatif, dans au moins une voie ;
+  - `required_on` nomme des voies déclarées, exige `required: false` et un producteur dans chaque voie listée.
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.
 - `reviewer: Analyste QA` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (livrable compose / Terraform, hardening, exposition, Traefik).

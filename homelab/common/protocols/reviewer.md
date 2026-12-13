@@ -35,12 +35,12 @@ Une seule passe QA + sécurité, en fin de Production, sur le lot complet. Les a
 4. **Jointure** : la plateforme réveille le Tech Lead **une seule fois**, quand les deux tâches sont closes ([`plateforme.md`](plateforme.md)). Il lit les deux rapports et rend **une synthèse unique** : écarts dédoublonnés, classés, points à décision humaine isolés.
 5. **Suite** :
    - Aucun point ouvert : contrôle qualité central ([`central-quality-control.md`](../stages/production/central-quality-control.md)).
-   - Constat critique / majeur ou décision humaine : branchement par gravité ([`security-delegation.md`](../stages/production/security-delegation.md) Step 3).
+   - Constat critique / majeur ou décision humaine : branchement par gravité et arbitrage humain ([`central-quality-control.md`](../stages/production/central-quality-control.md) Step 0 bis).
    - Constats non critiques seulement : un seul lot de correctifs par livrable.
 6. **Après correctifs** : le Tech Lead rouvre la tâche du producteur par une délégation A2A (mention + YAML `delegation` avec le lot et `points_corriges`). À la remise, une nouvelle étape de revue (mêmes deux tâches, même jointure) a lieu **une seule fois** :
    - Chaque reviewer vérifie les éléments listés et leurs **effets directs** (ex. variable renommée, cohérence Traefik, cohérence compose ↔ tfvars), sans refaire la revue complète.
    - Effet de bord nouveau : ajouté comme **nouveau point**. Modification hors liste : signalée dans son rapport.
-7. **Gate humain** : validation granulaire, seul gate décisionnel contraignant (invariant).
+7. **Interventions humaines** : deux points, aucun autre hors halt-and-ask. D'abord l'arbitrage des impacts significatifs (étape 5, `central-quality-control` Step 0 bis), puis la validation granulaire du travail final, seul gate de validation contraignant (invariant).
 
 Garde-fous inchangés : deux reviewers, deux rapports, SG-1..6 et plancher SG-3. Aucun reviewer ne s'adresse à l'humain : le Tech Lead présente seul la synthèse ([`output-format.md`](output-format.md)).
 

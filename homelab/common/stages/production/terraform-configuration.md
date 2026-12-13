@@ -9,13 +9,13 @@ mode: subagent
 summary_confirmation: required
 reviewer: null
 review_class: none
-human_gate: granular
+human_gate: none
 produces: [livrable_tfvars]
-consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: mode_execution_choisi, required: true}]
+consumes: [{artifact: parametres_requis_complets, required: true}]
 requires_stage: [required-parameters-collection]
 sensors: [terraform-no-sni, plaintext-secret]
 scopes: [stack-update, new-stack, security-patch, infra-terraform]
-inputs: "Paramètres collectés en Cadrage (§2.4) + mode d'exécution choisi en Cadrage"
+inputs: "Paramètres collectés en Cadrage (§2.4)"
 outputs: "Fichiers .tf / .tfvars de la stack, déposés dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (jamais d'apply)"
 ---
 
@@ -29,7 +29,7 @@ Préparer les variables Terraform de la stack, sans jamais déployer. Ce stage s
 
 ### Step 1 — Déléguer
 
-Le mode d'exécution étant choisi en Cadrage ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 6), le Tech Lead ordonne au **Spécialiste Terraform** (mission + mention valide) de créer / modifier les **variables Terraform** de la stack (skill `configuration-applications`).
+Le Tech Lead ordonne au **Spécialiste Terraform** (mission + mention valide) de créer / modifier les **variables Terraform** de la stack (skill `configuration-applications`).
 
 - La délégation se fait **en parallèle** de celle au Spécialiste Docker (deux sous-issues `--stage 1`). Verrou par artefact : [`governance-security.md`](../../protocols/governance-security.md) § concurrence.
 - Les variables sont cohérentes avec les **paramètres collectés en Cadrage (§2.4)** : auth, `cloudflare_dns_nb`, domaine / FQDN d'exposition, etc. `kuma_level`, `icons`, `main_group` et `publisher` sont repris de `terraform` dans `parametres.json` : aucune question à l'humain pour eux.
@@ -58,9 +58,9 @@ Le livrable `.tfvars` passe **obligatoirement** par l'**Analyste QA** ([`quality
 
 ## Sensors
 
-Outputs: livrable `.tfvars` lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue), puis vérifié par l'Analyste QA. Gate humain granulaire **selon le mode d'exécution** ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 6) : gated → validation à ce stage ; autonome → regroupée au point de synchronisation.
+Outputs: livrable `.tfvars` lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue), puis vérifié par l'Analyste QA. Aucun gate humain propre : le travail final est validé en [`human-granular-validation`](../validation/human-granular-validation.md).
 Imports: `terraform-no-sni` (write — **bloquant sur `security-patch` / `new-stack`**), `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**). L'auteur en est **propriétaire** : ses verdicts, avec le `sha256` du `.tfvars`, voyagent dans le YAML `retour` et sont repris par la QA ([`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire »).
-Upstream targets: `parametres_requis_complets` (required), `mode_execution_choisi` (required).
+Upstream targets: `parametres_requis_complets` (required).
 
 ## Learn
 

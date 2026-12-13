@@ -96,7 +96,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 
 ### Capture des candidats-règles (source unique)
 
-À chaque lecture de réponse, `gate.py parse` renvoie dans `candidats` une ligne par Modify ou Redo résolu. Le Tech Lead la consigne telle quelle sur l'issue, au tour de la lecture. Qualification, remontée et écriture : [`closure`](../stages/validation/closure.md) Step 3.
+À chaque lecture de réponse, `gate.py parse` renvoie dans `candidats` une ligne par Modify ou Redo résolu. Le Tech Lead la consigne telle quelle sur l'issue, au tour de la lecture. Qualification, remontée et écriture : [`closure`](../stages/deploiement/closure.md) Step 3.
 
 - **Déclaration par le stage** : chaque ligne `decision` neuve porte `signature` (identifiant stable en minuscules et tirets, ex. `stockage`) et `stage` (slug du stage qui propose). Sans l'un des deux, `render` refuse la ligne.
 - **Forme** : `[candidat-règle] <date UTC> signature=… stage=… decision=D<n> reponse=modify|redo proposee=… retenue=…`. Un Redo n'a pas de valeur retenue (`—`).
@@ -116,7 +116,7 @@ Gate non posté (aucune décision) : voir §2. Les éléments déduits sont repr
 
 ## 4. Message du Cadrage (phase Cadrage, gate `parametres`, type `granular`)
 
-Message de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) Step 10, au format du §2, première sollicitation de l'humain quand le gate léger n'a pas été posté. Les blocs de la fiche (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions `D<n>` avec la valeur déduite comme proposition par défaut et sa source.
+Message de [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) Step 9, au format du §2, première sollicitation de l'humain quand le gate léger n'a pas été posté. Les blocs de la fiche (OIDC, stockage, Valkey, clés Vault, mode d'exécution) sont des questions `D<n>` avec la valeur déduite comme proposition par défaut et sa source.
 
 **Première ligne** : les éléments déduits de l'Idéation (décisions de QUOI du §3), quand le gate léger n'a pas été posté. `render` refuse une décision de QUOI placée après une décision de COMMENT. Chaque ligne est validée séparément.
 
@@ -146,9 +146,9 @@ Règle de pré-sélection : la proposition par défaut est le résultat de la pr
 | --- | --- | --- |
 | Gate léger de QUOI, conditionnel (`intent-scope-approval`, `proposition-initiale`) | idéation | valider l'intention et le périmètre |
 | Cadrage (`required-parameters-collection`, `parametres`) : éléments déduits de l'Idéation, paramètres, Vault | cadrage | valider les informations |
-| Synthèse QA + sécurité (`security-delegation`) | production | arbitrer les écarts relevés |
+| Synthèse QA + sécurité (`central-quality-control`) | production | arbitrer les écarts relevés |
 | Validation finale (`human-granular-validation` : livrables, dépôt, déploiement Kestra) | validation | valider les livrables, le dépôt et le déploiement |
-| Règles proposées (`closure` Step 2) | clôture | statuer sur les règles proposées |
+| Règles proposées (`closure` Step 3) | clôture | statuer sur les règles proposées |
 | Blocage (`blocked`) | phase courante | débloquer la situation |
 
 Exemple : `Sylvain, merci de valider les informations de la phase de cadrage pour la stack sync-in`.

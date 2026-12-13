@@ -21,7 +21,7 @@ Chaque manifeste fixe le **contrat** (périmètre de déclenchement, règles, so
 | --- | --- |
 | `python3 "$CORE_HOME/homelab/scripts/sensor.py" list` | Sensors, script associé, sévérité (et `override` par scope), état (`⛔` si script absent/invalide) |
 | `python3 "$CORE_HOME/homelab/scripts/sensor.py" --root <projet> fire <id> [--path <fichier>...] [--scope <scope>]` | Exécute un sensor. Sans `--path` : balayage de gate sur le périmètre `matches`. `--scope` résout la sévérité conditionnelle |
-| `python3 "$CORE_HOME/homelab/scripts/sensor.py" --root <projet> gate <frontière> [--scope <scope>] [--attest a,b]` | Rapport de vérification d'une frontière de [`gates.md`](gates.md) (gère `blocking_on_scope` / `conditional_on_scope` / `prerequis_40`) |
+| `python3 "$CORE_HOME/homelab/scripts/sensor.py" --root <projet> gate <frontière> [--scope <scope>] [--attest a,b]` | Rapport de vérification d'une frontière de [`gates.md`](gates.md) (gère `blocking_on_scope` / `conditional_on_scope`) |
 | `python3 "$CORE_HOME/homelab/scripts/sensors/<id avec _>.py" --root <projet> [--path <fichier>...]` | Exécute un sensor seul (ex. `yaml_validity.py`) : un script par sensor |
 | `python3 "$CORE_HOME/homelab/sensors/hooks/post_write.py"` | Hook d'écriture : lit le JSON du harnais sur stdin, lance les sensors `fire_on: write` |
 

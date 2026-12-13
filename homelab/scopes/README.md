@@ -31,7 +31,7 @@ fois, sur le stage**, jamais redéclarée dans huit blocs de scope séparés.
 > tournent sous un scope) est désormais **transposée sur le champ `scopes:`** de chaque fiche de
 > stage ; la **vue lisible** — matrice scope × phase — est portée par
 > [`../common/protocols/scopes-and-axes.md`](../common/protocols/scopes-and-axes.md) (adossée aux
-> **5 phases**). La table ci-dessous reste une vue d'aide consolidée.
+> **6 phases**). La table ci-dessous reste une vue d'aide consolidée.
 
 > **Source d'identité.** Ces fichiers sont la **source d'identité** des scopes. La matrice
 > ci-dessous et la vue lisible de [`../common/protocols/scopes-and-axes.md`](../common/protocols/scopes-and-axes.md)

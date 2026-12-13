@@ -195,7 +195,7 @@ def emit(results: list[Result], commit: str | None, fmt: str, severities: dict[s
 
 
 # --------------------------------------------------------------------------- #
-# Verification gates (format Homelab enrichi : blocking_on_scope / conditional_on_scope / prerequis_40)
+# Verification gates (format Homelab enrichi : blocking_on_scope / conditional_on_scope)
 # --------------------------------------------------------------------------- #
 
 
@@ -204,23 +204,24 @@ def parse_boundaries() -> dict[str, dict]:
     text = GATES_FILE.read_text(encoding="utf-8")
     out: dict[str, dict] = {}
     cur: dict | None = None
-    section: str | None = None  # liste en cours : artefacts / prerequis_40 / blocking / conditional
+    section: str | None = None  # liste en cours : artefacts / blocking / conditional
     pending: dict | None = None  # entrée en cours de blocking_on_scope / conditional_on_scope
     for raw in text.splitlines():
         line = raw.rstrip()
         if m := re.match(r"^\s*-\s+id:\s*(\S+)", line):
             cur = {"id": m.group(1), "artefacts": [], "sensors": [], "checks": [],
-                   "prerequis_40": [], "blocking_on_scope": [], "conditional_on_scope": []}
+                   "blocking_on_scope": [], "conditional_on_scope": [], "source_stages": {}}
             out[cur["id"]] = cur
             section = pending = None
         elif cur is None:
             continue
         elif m := re.match(r"^\s*frontiere:\s*\"?(.*?)\"?\s*$", line):
             cur["frontiere"] = m.group(1)
+        elif re.match(r"^\s*source_stages:", line):
+            section = "sources"
+            pending = None
         elif re.match(r"^\s*artefacts_requis:", line):
             section = "artefacts"
-        elif re.match(r"^\s*prerequis_40:", line):
-            section = "prerequis_40"
         elif re.match(r"^\s*blocking_on_scope:", line):
             section = "blocking"
         elif re.match(r"^\s*conditional_on_scope:", line):
@@ -228,8 +229,10 @@ def parse_boundaries() -> dict[str, dict]:
         elif m := re.match(r"^\s*(checks|sensors):\s*\[(.*?)\]", line):
             section = None
             cur[m.group(1)] = [x.strip() for x in m.group(2).split(",") if x.strip()]
-        elif section in ("artefacts", "prerequis_40") and (m := re.match(r"^\s*-\s+(\w+)", line)):
+        elif section == "artefacts" and (m := re.match(r"^\s*-\s+(\w+)", line)):
             cur[section].append(m.group(1))
+        elif section == "sources" and (m := re.match(r"^\s+(\w+):\s*([\w-]+)\s*(#.*)?$", line)):
+            cur["source_stages"][m.group(1)] = m.group(2)
         elif section in ("blocking", "conditional"):
             key = "blocking_on_scope" if section == "blocking" else "conditional_on_scope"
             if m := re.match(r"^\s*-\s+artifact:\s*(\S+)", line):
@@ -237,8 +240,6 @@ def parse_boundaries() -> dict[str, dict]:
                 cur[key].append(pending)
             elif pending is not None and (m := re.search(r"scopes:\s*\[(.*?)\]", line)):
                 pending["scopes"] = [x.strip() for x in m.group(1).split(",") if x.strip()]
-            elif pending is not None and (m := re.match(r"^\s*source_stage:\s*(\S+)", line)):
-                pending["source_stage"] = m.group(1)
     return out
 
 
@@ -251,8 +252,8 @@ def artefact_status(name: str, root: Path, attested: set[str], scope_dir: str | 
     # (le nom `<stack>.yml` n'est pas reconnaissable par motif) ; sans périmètre, motifs historiques sur tout le projet.
     compose_glob = "{**/*.yml,**/*.yaml}" if scope_dir else "{**/*compose*.yml,**/*compose*.yaml,**/docker-compose.y*ml}"
     probes = {
-        "livrable_compose_present": lambda: found(compose_glob),
-        "livrable_tfvars_present": lambda: found("{**/*.tfvars,**/*.tf}"),
+        "livrable_compose": lambda: found(compose_glob),
+        "livrable_tfvars": lambda: found("{**/*.tfvars,**/*.tf}"),
         "parametres_requis_complets": lambda: found("**/.a-valider/*/*/parametres.json"),
         "preselections": lambda: found("**/.a-valider/*/*/preselection.json"),
     }
@@ -272,11 +273,11 @@ def _is_blocking_artifact(boundary: dict, artifact: str, scope: str | None) -> b
     return False
 
 
-def _is_conditional_artifact(boundary: dict, artifact: str, scope: str | None) -> bool:
-    for e in boundary["conditional_on_scope"]:
-        if e["artifact"] == artifact:
-            return scope is None or scope in e["scopes"]
-    return False
+def _is_out_of_scope(boundary: dict, artifact: str, scope: str | None) -> bool:
+    """Artefact conditionnel dont aucun scope listé ne correspond au scope actif : sans objet.
+    Sans scope actif, l'artefact reste requis (jamais masqué)."""
+    entries = [e for e in boundary["conditional_on_scope"] if e["artifact"] == artifact]
+    return bool(scope and entries and not any(scope in e["scopes"] for e in entries))
 
 
 def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit: str | None,
@@ -295,23 +296,17 @@ def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit
         for a in b["artefacts"]:
             v, d = artefact_status(a, root, attested, scope_dir)
             blocking = _is_blocking_artifact(b, a, scope)
-            conditional = _is_conditional_artifact(b, a, scope)
             tag = ""
             if blocking and v != OK:
                 tag, v = " (écart BLOQUANT)", GAP
-            elif conditional and v != OK:
-                tag = " (conditionnel sur ce scope)" if (scope and any(scope in e["scopes"] for e in b["conditional_on_scope"] if e["artifact"] == a)) else " (sans objet hors scope)"
-                if not (scope and any(scope in e["scopes"] for e in b["conditional_on_scope"] if e["artifact"] == a)):
-                    v = OK  # artefact conditionnel hors scope : sans objet
+            elif _is_out_of_scope(b, a, scope):
+                d, v = "(sans objet hors scope)", OK
+            elif v != OK and any(e["artifact"] == a for e in b["conditional_on_scope"]):
+                tag = " (conditionnel sur ce scope)"
             verdicts.append(v)
+            if v != OK and a in b["source_stages"]:
+                d += f" — stage source : {b['source_stages'][a]}"
             lines.append(f"    - {a} : {ICONS[v]} {d}{tag}")
-    # prérequis §4.0 (présence de fichier non vérifiable : attestation coordinateur)
-    if b["prerequis_40"]:
-        lines.append("- prérequis §4.0 :")
-        for p in b["prerequis_40"]:
-            v, d = artefact_status(p, root, attested, scope_dir)
-            verdicts.append(v)
-            lines.append(f"    - {p} : {ICONS[v]} {d}")
     # sensors de gate — chaque id du champ sensors:, aucune omission (SG-2)
     severities: dict[str, str] = {}
     if b["sensors"]:

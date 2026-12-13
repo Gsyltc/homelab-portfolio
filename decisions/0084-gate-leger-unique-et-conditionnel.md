@@ -81,6 +81,10 @@ Accepted
 - **IMP-004** : la mise en œuvre décrit les ordres d'exécution, le message d'Idéation et la reprise de ses éléments en tête du message du Cadrage ; les consignes de notification n'existent que pour un gate posté.
 - **IMP-005** : aucun ADR existant n'est modifié.
 
+## Historique des amendements
+
+- 2026-12-13 : le gate léger du parcours `service-version-update` est porté par `version-update-approval` ; `version-update-application` n'est plus un stage de gate ([ADR-0093](0093-parcours-version-approbation-et-application-scindees.md)).
+
 ## Références
 
 - **REF-001** : [ADR-0044 - Parcours `service-version-update`](0044-parcours-service-version-update-gate-leger-unique-ecriture-vault-version.md)

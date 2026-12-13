@@ -6,8 +6,9 @@ lecture ; voir [`layout-et-identifiants.md`](layout-et-identifiants.md) si néce
 ## Quand
 
 Uniquement sur le « oui » explicite du **gate léger unique** de
-[`version-update-application`](../../../../../homelab/common/stages/validation/version-update-application.md),
-qui autorise en une fois l'écriture de la clé **et** le déploiement Kestra. Absence de réponse =
+[`version-update-approval`](../../../../../homelab/common/stages/validation/version-update-approval.md),
+qui autorise en une fois l'écriture de la clé **et** le déploiement Kestra ; l'écriture est exécutée par
+[`version-update-application`](../../../../../homelab/common/stages/deploiement/version-update-application.md). Absence de réponse =
 non. Aucune autre clé, aucun autre montage.
 
 ## Commande

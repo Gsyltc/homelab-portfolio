@@ -18,7 +18,7 @@ Source unique du répertoire où sont déposés les fichiers générés en atten
 ## Cycle de vie
 
 - **Alimentation** : spécialistes, Production ([`docker-compose-creation.md`](../stages/production/docker-compose-creation.md), [`terraform-configuration.md`](../stages/production/terraform-configuration.md))
-- **Déplacement** (non copie) vers les emplacements définitifs, puis suppression : [`file-deposit.md`](../stages/validation/file-deposit.md)
+- **Déplacement** (non copie) vers les emplacements définitifs, puis suppression : [`file-deposit.md`](../stages/deploiement/file-deposit.md)
 - **Échec de vérification** : conserver le répertoire et le signaler à l'humain
 
 ## Règles

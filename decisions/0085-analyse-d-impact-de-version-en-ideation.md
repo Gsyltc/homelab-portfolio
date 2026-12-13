@@ -84,6 +84,7 @@ Accepted
 ## Historique des amendements
 
 - 2026-12-12 : revue de l'Architecte de sécurité Homelab : halt, acceptation dédiée et sensor bloquant conformes ; séparation du halt et du gate léger approuvée ; halt « service introuvable » en Idéation approuvé. Décision acceptée par le Responsable de la plateforme.
+- 2026-12-13 : le gate léger unique du point 3 est celui de `version-update-approval` ; `version-update-application` n'écrit que la clé de version ([ADR-0093](0093-parcours-version-approbation-et-application-scindees.md)).
 
 ## Références
 

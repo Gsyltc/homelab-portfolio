@@ -10,7 +10,7 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: light
-produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, elements_deduits_ideation]
+produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, elements_deduits_ideation, decision_quoi_tracee, cible_retenue]
 consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: true}, {artifact: cibles_disponibles, required: false}, {artifact: intention_a_arbitrer, required: false}, {artifact: scope_a_arbitrer, required: false}, {artifact: domaine_a_arbitrer, required: false}]
 requires_stage: [stack-detection, intent-capture, scope-detection, domain-triage, deployment-target-preselection]
 sensors: []
@@ -39,7 +39,7 @@ Le gate est posté si **au moins une** ligne ci-dessous est une décision. **Dé
 | Domaine | `domaine_a_arbitrer` présent | Aucune ligne (domaine déjà tranché) |
 
 - Cible : stacks uniquement (`domaine_detecte` = stack).
-- Scope `service-version-update` : hors de ce stage (un seul gate léger par parcours). Son scope proposé et son intention déduite sont confirmés au gate de [`version-update-application`](../validation/version-update-application.md) Step 2.
+- Scope `service-version-update` : hors de ce stage (un seul gate léger par parcours). Son scope proposé et son intention déduite sont confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2.
 - Aucune ligne décision : aller au Step 4. Sinon : Step 2.
 - Un seul gate léger par parcours : un Modify ou Redo re-présente la ligne dans le même gate, sans nouveau gate.
 

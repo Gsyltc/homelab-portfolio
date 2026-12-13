@@ -8,7 +8,7 @@ qui porte ce dossier, et applique les règles de `<workflow>/common/protocols/st
 (§ Règles de cohérence). Chaque workflow est contrôlé isolément ; l'ordre des phases est lu dans
 la ligne `phase: <a|b|c>` de son `stage-definition.md`. Les règles `observer-*` ne s'appliquent
 qu'au workflow qui déclare sa phase d'observation dans `<workflow>/common/stage-lint.json`
-(`{"observer_phase": "<phase>"}`). La même config porte `"strict": true` : les écarts du workflow
+(`{"observer_phase": "<phase>"}`). De même, `deployment_phase` désigne la phase des actions réelles : chaque stage y consomme une autorisation. La même config porte `"strict": true` : les écarts du workflow
 font alors échouer le contrôle sans passer `--strict` (hook, CI).
 
   frontmatter            fiche illisible, slug ou phase incohérents avec le chemin
@@ -20,8 +20,14 @@ font alors échouer le contrôle sans passer `--strict` (hook, CI).
   observer-gate          phase d'observation : `human_gate` autre que `none`
   observer-question      phase d'observation : interrogation de l'humain
   observer-learn         phase d'observation : `## Learn` avec remontée
+  deploiement-autorisation  phase de déploiement : aucun `consumes` obligatoire (autorisation absente)
   garde-fou-ordre        garde-fou ou prérequis placé après l'action qu'il protège
+  voie-invalide          `requires_stage_any_of` ou `required_on` mal formé ou incohérent
   renvoi-invalide        slug, sensor, fichier ou ancre introuvable
+
+Voies exclusives : `requires_stage_any_of: {<voie>: [<slug>, ...], ...}` déclare des voies dont une
+seule est suivie ; `requires_stage` ne garde que les prérequis communs. Une entrée de `consumes`
+peut porter `required_on: [<voie>, ...]` : obligatoire sur ces voies seulement.
 
 Complétude de `consumes` / `produces` : `requires_stage` est la dépendance déclarée. Chaque
 stage requis qui produit des artefacts doit en fournir au moins un au `consumes` du stage
@@ -51,7 +57,7 @@ RULES = (
     "frontmatter", "consumes-producteur", "consumes-requires", "consumes-incomplet", "consumes-en-trop",
     "artefact-orphelin",
     "observer-gate", "observer-question", "observer-learn",
-    "garde-fou-ordre", "renvoi-invalide",
+    "garde-fou-ordre", "voie-invalide", "renvoi-invalide",
 )
 
 # Heuristiques de texte (listes fermées, à enrichir par PR revue : SG-1, SG-6).
@@ -115,6 +121,29 @@ class Stage:
 
     def requires(self) -> list:
         return [s for s in _as_list(self.meta.get("requires_stage")) if isinstance(s, str)]
+
+    def routes(self) -> dict:
+        """{voie: [slug]} de `requires_stage_any_of` (vide si absent ou mal formé)."""
+        raw = self.meta.get("requires_stage_any_of")
+        if not isinstance(raw, dict):
+            return {}
+        return {str(k): [x for x in v if isinstance(x, str)] for k, v in raw.items() if isinstance(v, list)}
+
+    def required_on(self) -> dict:
+        """{artefact: [voie]} des entrées de `consumes` qui portent `required_on`."""
+        out = {}
+        for item in _as_list(self.meta.get("consumes")):
+            if isinstance(item, dict) and item.get("artifact") and "required_on" in item:
+                out[str(item["artifact"])] = [v for v in _as_list(item["required_on"]) if isinstance(v, str)]
+        return out
+
+    def all_requires(self) -> list:
+        """Slugs de `requires_stage` et de toutes les voies, sans doublon."""
+        seen: list = []
+        for slug in self.requires() + [x for v in self.routes().values() for x in v]:
+            if slug not in seen:
+                seen.append(slug)
+        return seen
 
 
 def _as_list(v) -> list:
@@ -276,15 +305,23 @@ def declared_phases(root: Path, wf: str) -> list:
     return []
 
 
-def observer_phase(root: Path, wf: str) -> str | None:
+def _phase_config(root: Path, wf: str, key: str) -> str | None:
     cfg = root / wf / "common" / "stage-lint.json"
     if not cfg.is_file():
         return None
     try:
-        value = json.loads(cfg.read_text(encoding="utf-8")).get("observer_phase")
+        value = json.loads(cfg.read_text(encoding="utf-8")).get(key)
     except (ValueError, AttributeError):
         return None
     return value if isinstance(value, str) else None
+
+
+def observer_phase(root: Path, wf: str) -> str | None:
+    return _phase_config(root, wf, "observer_phase")
+
+
+def deployment_phase(root: Path, wf: str) -> str | None:
+    return _phase_config(root, wf, "deployment_phase")
 
 
 def strict_workflow(root: Path, wf: str) -> bool:
@@ -352,6 +389,7 @@ def lint_workflow(root: Path, wf: str) -> tuple:
     if not phases:
         unavailable.append(f"{wf} : ordre des phases introuvable (ligne `phase: <a|b|c>` de stage-definition.md)")
     observer = observer_phase(root, wf)
+    deployment = deployment_phase(root, wf)
 
     stages = [load_stage(p, root, wf) for p in files]
     devs: list = []
@@ -363,7 +401,7 @@ def lint_workflow(root: Path, wf: str) -> tuple:
     consumed_all = {a for s in stages for a, _ in s.consumed()} | gate_artifacts(root, wf)
     dependents: dict = {}
     for s in stages:
-        for ref in s.requires():
+        for ref in s.all_requires():
             dependents.setdefault(ref, []).append(s.slug)
     known_sensors = sensor_ids(root, wf)
     anchor_cache: dict = {}
@@ -407,12 +445,9 @@ def lint_workflow(root: Path, wf: str) -> tuple:
                 add("consumes-producteur", st, line_consumes,
                     f"`{art}` (obligatoire) est produit plus tard ({names})")
             if not any(p.slug in st.requires() for p in prods):
-                names = ", ".join(p.slug for p in prods)
-                add("consumes-requires", st, st.meta_lines.get("requires_stage", line_consumes),
-                    f"`{art}` consommé sans `requires_stage` sur son producteur ({names}) : "
-                    "ajouter le producteur à `requires_stage` ou supprimer l'artefact de `consumes`")
+                _check_route_producers(st, art, required, prods, line_consumes, add)
         mine = {a for a, _ in st.consumed()}
-        for ref in st.requires():
+        for ref in st.all_requires():
             prod = by_slug.get(ref)
             if prod and prod.produced() and not mine & set(prod.produced()):
                 arts = ", ".join(f"`{a}`" for a in prod.produced())
@@ -426,7 +461,8 @@ def lint_workflow(root: Path, wf: str) -> tuple:
                         if deps else "aucun stage ne requiert ce stage : ajouter un consommateur ou supprimer de `produces`")
                 add("artefact-orphelin", st, st.meta_lines.get("produces", 1), f"`{art}` produit, jamais consommé : {todo}")
 
-        for ref in st.requires():
+        _check_routes(st, add)
+        for ref in st.all_requires():
             if ref not in by_slug:
                 add("renvoi-invalide", st, st.meta_lines.get("requires_stage", 1), f"requires_stage : « {ref} » inconnu")
         for sid in _as_list(st.meta.get("sensors")):
@@ -436,20 +472,92 @@ def lint_workflow(root: Path, wf: str) -> tuple:
         secs = sections(st)
         if observer and st.folder == observer:
             _check_observer(st, secs, add)
+        if deployment and st.folder == deployment and not any(required for _, required in st.consumed()):
+            add("deploiement-autorisation", st, line_consumes,
+                "stage de déploiement sans autorisation : ajouter à `consumes` l'artefact d'autorisation (`required: true`)")
         _check_guards(st, secs.get("Steps", []), add)
         _check_links(st, anchor_cache, root, add)
 
     return stages, devs, unavailable
 
 
+def _check_route_producers(st: Stage, art: str, required: bool, prods: list, line: int, add) -> None:
+    """Producteur d'un artefact consommé absent de `requires_stage` : il doit être dans les voies.
+
+    Obligatoire : dans chaque voie. Facultatif : dans au moins une voie. `required_on` : dans chaque
+    voie listée.
+    """
+    names = ", ".join(p.slug for p in prods)
+    routes = st.routes()
+    at = st.meta_lines.get("requires_stage_any_of", st.meta_lines.get("requires_stage", line))
+    if not routes:
+        add("consumes-requires", st, st.meta_lines.get("requires_stage", line),
+            f"`{art}` consommé sans `requires_stage` sur son producteur ({names}) : "
+            "ajouter le producteur à `requires_stage` ou supprimer l'artefact de `consumes`")
+        return
+    covering = {v for v, slugs in routes.items() if any(p.slug in slugs for p in prods)}
+    on = [v for v in st.required_on().get(art, []) if v in routes]
+    if on:
+        missing = [v for v in on if v not in covering]
+        if missing:
+            add("consumes-requires", st, at,
+                f"`{art}` obligatoire sur la voie {', '.join(missing)} sans producteur ({names}) dans cette voie : "
+                "ajouter le producteur à la voie ou retirer la voie de `required_on`")
+    elif required:
+        missing = [v for v in routes if v not in covering]
+        if missing:
+            add("consumes-requires", st, at,
+                f"`{art}` obligatoire sans producteur ({names}) dans la voie {', '.join(missing)} : "
+                "ajouter le producteur à chaque voie ou passer l'artefact en `required: false` avec `required_on`")
+    elif not covering:
+        add("consumes-requires", st, at,
+            f"`{art}` consommé sans producteur ({names}) dans `requires_stage` ni dans une voie : "
+            "ajouter le producteur à une voie ou supprimer l'artefact de `consumes`")
+
+
+def _check_routes(st: Stage, add) -> None:
+    """Forme et cohérence de `requires_stage_any_of` et de `required_on`."""
+    raw = st.meta.get("requires_stage_any_of")
+    line = st.meta_lines.get("requires_stage_any_of", 1)
+    routes = st.routes()
+    if raw is not None:
+        if not isinstance(raw, dict) or len(routes) != len(raw):
+            add("voie-invalide", st, line, "`requires_stage_any_of` attend un mapping {voie: [slug, ...]}")
+        elif len(routes) < 2:
+            add("voie-invalide", st, line, "moins de deux voies : utiliser `requires_stage`")
+        for name, slugs in routes.items():
+            if not slugs:
+                add("voie-invalide", st, line, f"voie « {name} » vide")
+            for other, others in routes.items():
+                if name < other and slugs and set(slugs) == set(others):
+                    add("voie-invalide", st, line, f"voies « {name} » et « {other} » identiques")
+            for slug in slugs:
+                if slug in st.requires():
+                    add("voie-invalide", st, line,
+                        f"« {slug} » dans `requires_stage` et dans la voie « {name} » : garder une seule déclaration")
+    entries = {str(i["artifact"]): i for i in _as_list(st.meta.get("consumes"))
+               if isinstance(i, dict) and i.get("artifact") and "required_on" in i}
+    for art, item in entries.items():
+        at = st.meta_lines.get("consumes", 1)
+        names = item["required_on"]
+        if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names):
+            add("voie-invalide", st, at, f"`{art}` : `required_on` attend une liste non vide de voies")
+            continue
+        if item.get("required") is True:
+            add("voie-invalide", st, at, f"`{art}` : `required_on` avec `required: true` : passer `required` à false")
+        for n in names:
+            if n not in routes:
+                add("voie-invalide", st, at, f"`{art}` : `required_on` nomme la voie inconnue « {n} »")
+
+
 def _ancestors(st: Stage, by_slug: dict) -> set:
-    seen, todo = set(), list(st.requires())
+    seen, todo = set(), list(st.all_requires())
     while todo:
         slug = todo.pop()
         if slug in seen or slug not in by_slug:
             continue
         seen.add(slug)
-        todo.extend(by_slug[slug].requires())
+        todo.extend(by_slug[slug].all_requires())
     return seen
 
 

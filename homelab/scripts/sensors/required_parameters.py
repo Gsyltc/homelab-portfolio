@@ -32,7 +32,7 @@ ID = "required-parameters"
 
 
 KEYS = {"stack_name", "cible", "auth_type", "fqdn", "oidc", "storage", "traefik_network",
-        "valkey_enabled", "database_service", "terraform", "vault", "mode_execution"}
+        "valkey_enabled", "database_service", "terraform", "vault"}
 OIDC_KEYS = {"idp", "client_name", "redirect_uri", "scopes"}
 TERRAFORM_KEYS = {"kuma_level", "main_group", "oauth_additionnal_mapping", "icons", "publisher"}
 KUMA_LEVELS = {"FATAL", "ERROR", "WARN", "INFO"}
@@ -42,7 +42,6 @@ RESERVED_RE = re.compile(r"to_change", re.I)
 CIBLES = {"swarm", "proxmox"}
 AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
 DATABASES = {"postgres", "mysql", "mariadb", "mongodb", "none"}
-MODES = {"gated", "autonome"}
 
 KNOWN_KEYS = KEYS | OIDC_KEYS | STORAGE_KEYS | TERRAFORM_KEYS | VAULT_KEYS | VAULT_ENTRY_KEYS
 
@@ -148,10 +147,6 @@ def check(params: dict) -> tuple[list[str], list[str]]:
     db = params.get("database_service")
     if db is not None and db not in DATABASES:
         gaps.append(f"database_service : valeurs {sorted(DATABASES)}")
-
-    mode = params.get("mode_execution")
-    if mode not in MODES:
-        gaps.append(f"mode_execution : requis, valeurs {sorted(MODES)} (défaut gated)")
 
     check_vault(params.get("vault"), gaps)
     return gaps, missing_src

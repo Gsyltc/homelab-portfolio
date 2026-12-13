@@ -46,9 +46,9 @@ Ce principe est **outillé** par (détails dans [`protocols/scopes-and-axes.md`]
 
 ---
 
-## Les 5 phases et leurs stages
+## Les 6 phases et leurs stages
 
-Cinq phases : `Initialisation → Idéation → Cadrage → Production → Validation`. Chaque phase se décompose en **stages** : une fiche par stage sous [`stages/<phase>/`](stages/), au front-matter conforme à [`protocols/stage-definition.md`](protocols/stage-definition.md). Rôle et interdits de chaque phase : [`stage-definition`](protocols/stage-definition.md) § Rôle de chaque phase.
+Six phases : `Initialisation → Idéation → Cadrage → Production → Validation → Déploiement`. Chaque phase se décompose en **stages** : une fiche par stage sous [`stages/<phase>/`](stages/), au front-matter conforme à [`protocols/stage-definition.md`](protocols/stage-definition.md). Rôle et interdits de chaque phase : [`stage-definition`](protocols/stage-definition.md) § Rôle de chaque phase.
 
 ```mermaid
 flowchart TD
@@ -57,11 +57,13 @@ flowchart TD
     P1 --> P2[PHASE 2 - CADRAGE]
     P2 --> P3[PHASE 3 - PRODUCTION]
     P3 --> P4[PHASE 4 - VALIDATION]
+    P4 --> P5[PHASE 5 - DEPLOIEMENT]
     P0 -.->|observer - verrouiller - journaliser - aucune question| P0
     P1 -.->|QUOI - gate leger poste seulement s'il reste une decision| P1
     P2 -.->|COMMENT - pre-selections puis gate granulaire| P2
-    P3 -.->|mode gated ou autonome - halt-and-ask sur echec| P3
-    P4 -.->|validation humaine explicite + prerequis 4.0 + rollback si destructif| P4
+    P3 -.->|arbitrage des impacts significatifs puis validation finale - halt-and-ask sur echec| P3
+    P4 -.->|validation humaine explicite + une autorisation par action| P4
+    P5 -.->|actions reelles autorisees - lancement Kestra sur accord explicite - rollback si destructif| P5
 ```
 
 | Phase | Rôle | Stages (fiches) | Gate humain |
@@ -69,11 +71,12 @@ flowchart TD
 | **0 · Initialisation** | Observer, verrouiller, journaliser | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) | Aucun, aucune question |
 | **1 · Idéation** | QUOI : intention, faisabilité, périmètre | [`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md) · [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger, conditionnel : posté seulement s'il reste une décision de QUOI |
 | **2 · Cadrage** | COMMENT : arbitrages et paramètres, contrat de la Production | [`preselection`](stages/cadrage/preselection.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Granulaire (`parametres`) |
-| **3 · Production** | Livrables et revue | [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
-| **4 · Validation** | Validation, dépôt, clôture | [`deployment-prereqs-check`](stages/validation/deployment-prereqs-check.md) · [`review-and-notification`](stages/validation/review-and-notification.md) · [`human-granular-validation`](stages/validation/human-granular-validation.md) · [`file-deposit`](stages/validation/file-deposit.md) · [`version-update-application`](stages/validation/version-update-application.md) · [`kestra-deployment`](stages/validation/kestra-deployment.md) · [`closure`](stages/validation/closure.md) | Explicite |
+| **3 · Production** | Livrables et revue | [`terraform-configuration`](stages/production/terraform-configuration.md) ∥ [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
+| **4 · Validation** | Valider la conformité, produire une autorisation par action | [`human-granular-validation`](stages/validation/human-granular-validation.md) · [`version-update-approval`](stages/validation/version-update-approval.md) | Explicite (léger pour `service-version-update`) |
+| **5 · Déploiement** | Actions réelles autorisées : dépôt, écriture Vault, lancement Kestra, clôture | [`file-deposit`](stages/deploiement/file-deposit.md) · [`vault-keys-write`](stages/deploiement/vault-keys-write.md) · [`version-update-application`](stages/deploiement/version-update-application.md) · [`kestra-deployment`](stages/deploiement/kestra-deployment.md) · [`closure`](stages/deploiement/closure.md) | Aucun par défaut ; explicite pour le lancement Kestra |
 
 - **Première sollicitation de l'humain** : le gate léger de l'Idéation s'il est posté ([`output-format`](protocols/output-format.md) §3), sinon le premier message du Cadrage, qui reprend en tête les éléments déduits de l'Idéation. Le scope n'est jamais engagé en silence : rien n'est produit avant ce message.
-- **Parcours `service-version-update`** : analyse d'impact de version en Idéation, sans gate propre ; un enjeu relevé est un halt (issue bloquée), jamais un gate ; le gate léger unique est celui de `version-update-application` (`human_gate: light`), qui porte aussi l'acceptation nommée de l'enjeu. Identité et garde-fous : [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
+- **Parcours `service-version-update`** : analyse d'impact de version en Idéation, sans gate propre ; un enjeu relevé est un halt (issue bloquée), jamais un gate ; le gate léger unique est celui de `version-update-approval` (`human_gate: light`), qui porte aussi l'acceptation nommée de l'enjeu. Identité et garde-fous : [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
 
 ---
 
@@ -145,7 +148,7 @@ Une valeur Vault inconnue est demandée au Cadrage ([`required-parameters-collec
 
 Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en attente** : le Tech Lead redemande la valeur, il ne délègue ni ne devine. Une valeur que l'humain décide d'omettre est tracée comme **renoncement** et l'élément dépendant est retiré.
 
-**Ne jamais avancer sur un élément non validé.** Forme des réponses (dont « Keep sauf … ») : [`output-format`](protocols/output-format.md) §2. Interdit de fusionner des choix en une approbation globale « tout ou rien » (même en mode autonome — voir [`stages/production/docker-compose-creation.md`](stages/production/docker-compose-creation.md), mode choisi en Cadrage : [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) Step 6).
+**Ne jamais avancer sur un élément non validé.** Forme des réponses (dont « Keep sauf … ») : [`output-format`](protocols/output-format.md) §2. Interdit de fusionner des choix en une approbation globale « tout ou rien ».
 
 ### Tenue du registre de décisions
 
@@ -164,7 +167,7 @@ Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en at
 ### Tenue du journal d'observations (candidats-règles)
 
 - **Capture à l'arbitrage** : `gate.py parse` renvoie une ligne `[candidat-règle]` par 💬 Modify ou ❌ Redo ; le Tech Lead la consigne telle quelle ([`protocols/output-format.md`](protocols/output-format.md) § « Capture des candidats-règles »). Une correction récurrente de l'Analyste QA est consignée de même.
-- **Qualification et remontée, une seule fois** : en fin de workflow ([`closure`](stages/validation/closure.md) Step 3, [`homelab/rules/README.md`](../rules/README.md#qualification-des-candidats)), dans un message séparé de la validation des livrables. Les candidats ordinaires vont au récapitulatif, sans message.
+- **Qualification et remontée, une seule fois** : en fin de workflow ([`closure`](stages/deploiement/closure.md) Step 3, [`homelab/rules/README.md`](../rules/README.md#qualification-des-candidats)), dans un message séparé de la validation des livrables. Les candidats ordinaires vont au récapitulatif, sans message.
 - L'Initialisation ne capte ni ne remonte rien (journal d'audit seul).
 
 Aucun candidat n'est présenté à un gate de validation de livrable. Aucune règle n'est écrite sans validation humaine explicite ni sans le contrôle de conflit à l'admission. Une règle apprise s'applique au **prochain** workflow, jamais en cours de route.
@@ -175,7 +178,7 @@ Détail : [`homelab/rules/`](../rules/README.md) et [`protocols/governance-secur
 
 ## Verification gates aux frontières de phases
 
-À **la sortie de chaque phase** (`phase0-sortie`, `phase1-sortie`, `phase2-sortie`, `phase3-phase4`, `phase4-cloture`), avant tout point de validation humaine de la phase suivante, le Tech Lead exécute le **contrôle automatique de traçabilité** décrit dans [`homelab/sensors/gates.md`](../sensors/gates.md) et poste un **« Rapport de vérification »** sur l'issue. Chaque frontière n'exige que les produits de sa phase.
+À **la sortie de chaque phase** (`phase0-sortie`, `phase1-sortie`, `phase2-sortie`, `phase3-phase4`, `phase4-phase5`, `phase5-cloture`), avant tout point de validation humaine de la phase suivante, le Tech Lead exécute le **contrôle automatique de traçabilité** décrit dans [`homelab/sensors/gates.md`](../sensors/gates.md) et poste un **« Rapport de vérification »** sur l'issue. Chaque frontière n'exige que les produits de sa phase.
 
 Le gate se lance **limité à la stack et à la tâche en cours** :
 
@@ -211,7 +214,7 @@ Règle unique : [`protocols/governance-security.md`](protocols/governance-securi
 
 - Chaque livrable est porté par une sous-issue d'étape 1 (`in_progress` → `done`).
 - Revue QA + sécurité **unique**, en fin de Production, sur le lot complet : [`protocols/reviewer.md`](protocols/reviewer.md) § Parcours de revue unique.
-- [`central-quality-control`](stages/production/central-quality-control.md) ne démarre qu'après cette revue et sa synthèse sans point ouvert (barrière de stage).
+- [`central-quality-control`](stages/production/central-quality-control.md) ne démarre qu'après cette revue (barrière de stage) ; il rend la synthèse unique et le branchement par gravité, puis l'aiguillage GO / RENVOI sans point ouvert.
 - Séquence `new-stack` : [`governance-security`](protocols/governance-security.md) et [`stage-protocol`](protocols/stage-protocol.md) § Cycle de statut des sous-issues & barrière de stage.
 
 ---
@@ -309,14 +312,15 @@ sequenceDiagram
     Hu-->>S: Proposition / modif
     Note over S: Barriere de stage : central-quality-control
     S->>S: Controle qualite central (PHASE 3)
-    S->>S: in_review + prerequis 4.0
+    S->>S: in_review
     S->>H: Validation granulaire
     S->>AL: Demande notification
     AL-->>H: Notification ntfy
     H-->>S: Validation / rejet
     S->>H: Validation finale (PHASE 4)
-    H-->>S: Confirmation
-    S->>S: Flux Kestra + issue Done
+    H-->>S: Confirmation, autorisations par action
+    S->>S: Depot, ecriture Vault, flux Kestra (PHASE 5)
+    S->>S: Issue Done
 ```
 
 ## Checklist de tour du Tech Lead
@@ -356,7 +360,7 @@ sequenceDiagram
 - [`protocols/output-format.md`](protocols/output-format.md) — format unique des messages destinés à l'humain
 - [`protocols/report-format.md`](protocols/report-format.md) — format unique du compte-rendu A2A (YAML en pièce jointe + mention valide), schéma [`protocols/report-format.schema.yaml`](protocols/report-format.schema.yaml)
 - [`protocols/scopes-and-axes.md`](protocols/scopes-and-axes.md) — scopes, axes Depth / vérification, matrice stage × scope
-- [`stages/`](stages/) — fiches de stage des 5 phases
+- [`stages/`](stages/) — fiches de stage des 6 phases
 - [`homelab/rules/`](../rules/README.md) — mémoire de règles multi-couches
 - [`homelab/sensors/`](../sensors/README.md) — manifestes des verification gates & sensors
 - [`homelab/scopes/`](../scopes/README.md) — source d'identité des 8 scopes Homelab

@@ -16,18 +16,26 @@ import stage_lint  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 WF = "demo"
-PHASES_LINE = "phase: <initialisation|ideation|cadrage|production|validation>"
+PHASES_LINE = "phase: <initialisation|ideation|cadrage|production|validation|deploiement>"
 
 LEARN = "Journal des candidats-règles sur l'issue. Aucune remontée."
 
 
-def card(slug, phase, *, gate="none", produces=(), consumes=(), requires=(), sensors=(),
+def card(slug, phase, *, gate="none", produces=(), consumes=(), requires=(), sensors=(), routes=None,
          steps="### Step 1 — Observer\nTexte.\n", sensors_body="Imports: none.", learn=LEARN) -> str:
-    cons = ", ".join("{artifact: %s, required: %s}" % (a, str(r).lower()) for a, r in consumes)
+    """`consumes` : (artefact, obligatoire) ou (artefact, obligatoire, voies `required_on`)."""
+    def entry(item) -> str:
+        extra = f", required_on: [{', '.join(item[2])}]" if len(item) > 2 else ""
+        return "{artifact: %s, required: %s%s}" % (item[0], str(item[1]).lower(), extra)
+
+    cons = ", ".join(entry(i) for i in consumes)
+    route_line = ""
+    if routes is not None:
+        route_line = "requires_stage_any_of: {%s}\n" % ", ".join(f"{k}: [{', '.join(v)}]" for k, v in routes.items())
     return (
         f"---\nslug: {slug}\nphase: {phase}\nhuman_gate: {gate}\n"
         f"produces: [{', '.join(produces)}]\nconsumes: [{cons}]\n"
-        f"requires_stage: [{', '.join(requires)}]\nsensors: [{', '.join(sensors)}]\n---\n\n"
+        f"requires_stage: [{', '.join(requires)}]\n{route_line}sensors: [{', '.join(sensors)}]\n---\n\n"
         f"# {slug}\n\n## Steps\n\n{steps}\n## Sensors\n\n{sensors_body}\n\n## Learn\n\n{learn}\n"
     )
 
@@ -48,6 +56,21 @@ BASE["validation/archive.md"] = card("archive", "validation", gate="explicit",
                                      consumes=[("fin", True)], requires=["close"])
 
 
+def route_files(*, routes=None, consumes=None, requires=()) -> dict:
+    """Deux stages de voie (`route-a`, `route-b`) et un stage `merge` qui les consomme."""
+    return {
+        "production/route-a.md": card("route-a", "production", gate="granular", produces=["art_a"],
+                                      consumes=[("contrat", True)], requires=["params"]),
+        "production/route-b.md": card("route-b", "production", gate="granular", produces=["art_b"],
+                                      consumes=[("contrat", True)], requires=["params"]),
+        "validation/merge.md": card(
+            "merge", "validation", gate="explicit",
+            consumes=consumes if consumes is not None else [("art_a", False, ["a"]), ("art_b", False, ["b"])],
+            requires=list(requires),
+            routes=routes if routes is not None else {"a": ["route-a"], "b": ["route-b"]}),
+    }
+
+
 class LintCase(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -59,12 +82,14 @@ class LintCase(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def write(self, files: dict, wf: str = WF, observer: str | None = "initialisation") -> None:
+    def write(self, files: dict, wf: str = WF, observer: str | None = "initialisation",
+              deployment: str | None = "deploiement") -> None:
         for rel, text in files.items():
             self.put(wf, f"common/stages/{rel}", text)
         self.put(wf, "common/protocols/stage-definition.md", f"```yaml\n{PHASES_LINE}\n```\n")
-        if observer:
-            self.put(wf, "common/stage-lint.json", json.dumps({"observer_phase": observer}))
+        cfg = {k: v for k, v in (("observer_phase", observer), ("deployment_phase", deployment)) if v}
+        if cfg:
+            self.put(wf, "common/stage-lint.json", json.dumps(cfg))
 
     def lint(self, **changes) -> list:
         files = {**BASE, **changes}
@@ -175,6 +200,16 @@ class RegleCase(LintCase):
         _, devs, unavailable = stage_lint.lint(self.root)
         self.assertEqual((devs, unavailable), ([], []))
 
+    def test_deploiement_sans_autorisation(self) -> None:
+        devs = self.lint(**{"deploiement/apply.md": card(
+            "apply", "deploiement", consumes=[("fin", False)], requires=["close"])})
+        self.assertEqual(self.rules(devs), {"deploiement-autorisation"})
+
+    def test_deploiement_avec_autorisation(self) -> None:
+        devs = self.lint(**{"deploiement/apply.md": card(
+            "apply", "deploiement", consumes=[("fin", True)], requires=["close"])})
+        self.assertEqual(devs, [])
+
     def test_initialisation_gate(self) -> None:
         devs = self.lint(**{"initialisation/observe.md": card(
             "observe", "initialisation", gate="light", produces=["fait"])})
@@ -269,6 +304,80 @@ class RegleCase(LintCase):
     def test_frontmatter_illisible(self) -> None:
         devs = self.lint(**{"initialisation/observe.md": "pas de front-matter\n"})
         self.assertIn("frontmatter", self.rules(devs))
+
+
+class VoieCase(LintCase):
+    def test_voies_valides(self) -> None:
+        self.assertEqual(self.lint(**route_files()), [])
+
+    def test_voies_facultatives_sans_required_on(self) -> None:
+        devs = self.lint(**route_files(consumes=[("art_a", False), ("art_b", False)]))
+        self.assertEqual(devs, [])
+
+    def test_slug_de_voie_inconnu(self) -> None:
+        devs = self.lint(**route_files(routes={"a": ["route-a"], "b": ["fantome"]}))
+        self.assertIn("renvoi-invalide", self.rules(devs))
+
+    def test_obligatoire_absent_d_une_voie(self) -> None:
+        devs = self.lint(**route_files(consumes=[("art_a", True), ("art_b", False, ["b"])]))
+        found = [d for d in devs if d.rule == "consumes-requires"]
+        self.assertEqual(len(found), 1)
+        self.assertIn("`art_a`", found[0].message)
+        self.assertIn("b", found[0].message)
+
+    def test_facultatif_sans_producteur_dans_aucune_voie(self) -> None:
+        files = route_files(routes={"a": ["route-a"], "b": ["route-a", "route-b"]},
+                            consumes=[("art_a", False), ("art_b", False)])
+        self.assertEqual(self.lint(**files), [])
+        files = route_files(consumes=[("art_a", False), ("art_b", False), ("contrat", False)])
+        self.assertIn("consumes-requires", self.rules(self.lint(**files)))
+
+    def test_required_on_producteur_hors_voie(self) -> None:
+        devs = self.lint(**route_files(consumes=[("art_a", False, ["a", "b"]), ("art_b", False, ["b"])]))
+        found = [d for d in devs if d.rule == "consumes-requires"]
+        self.assertEqual(len(found), 1)
+        self.assertIn("voie b", found[0].message)
+
+    def test_required_on_voie_inconnue(self) -> None:
+        devs = self.lint(**route_files(consumes=[("art_a", False, ["zzz"]), ("art_b", False, ["b"])]))
+        self.assertIn("voie-invalide", self.rules(devs))
+        self.assertIn("zzz", " ".join(d.message for d in devs))
+
+    def test_required_on_avec_required_true(self) -> None:
+        devs = self.lint(**route_files(consumes=[("art_a", True, ["a"]), ("art_b", False, ["b"])]))
+        found = [d for d in devs if d.rule == "voie-invalide"]
+        self.assertEqual(len(found), 1)
+        self.assertIn("required: true", found[0].message)
+
+    def test_voie_unique(self) -> None:
+        devs = self.lint(**route_files(routes={"a": ["route-a"]}, consumes=[("art_a", False, ["a"])]))
+        self.assertIn("moins de deux voies", " ".join(d.message for d in devs if d.rule == "voie-invalide"))
+
+    def test_voies_identiques(self) -> None:
+        devs = self.lint(**route_files(routes={"a": ["route-a"], "b": ["route-a"]},
+                                       consumes=[("art_a", False, ["a"])]))
+        self.assertIn("identiques", " ".join(d.message for d in devs if d.rule == "voie-invalide"))
+
+    def test_voie_vide(self) -> None:
+        devs = self.lint(**route_files(routes={"a": ["route-a"], "b": []}, consumes=[("art_a", False, ["a"])]))
+        self.assertIn("vide", " ".join(d.message for d in devs if d.rule == "voie-invalide"))
+
+    def test_doublon_avec_requires_stage(self) -> None:
+        devs = self.lint(**route_files(requires=("route-a",)))
+        found = [d for d in devs if d.rule == "voie-invalide"]
+        self.assertEqual(len(found), 1)
+        self.assertIn("route-a", found[0].message)
+
+    def test_mapping_mal_forme(self) -> None:
+        files = route_files()
+        files["validation/merge.md"] = files["validation/merge.md"].replace(
+            "requires_stage_any_of: {a: [route-a], b: [route-b]}", "requires_stage_any_of: [route-a, route-b]")
+        self.assertIn("voie-invalide", self.rules(self.lint(**files)))
+
+    def test_required_on_sans_voies(self) -> None:
+        files = route_files(consumes=[("art_a", False, ["a"]), ("art_b", False)], routes={})
+        files["validation/merge.md"] = files["validation/merge.md"].replace("requires_stage_any_of: {}\n", "")
+        self.assertIn("voie-invalide", self.rules(self.lint(**files)))
 
 
 class MultiWorkflowCase(LintCase):

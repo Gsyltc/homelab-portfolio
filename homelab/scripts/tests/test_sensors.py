@@ -324,7 +324,6 @@ class TestRequiredParameters(unittest.TestCase):
                                   {"nom": "OIDC_CLIENT_SECRET", "besoin": "client secret OIDC", "categorie": "humain", "etat": "a_renseigner"}],
                       "variables": [{"nom": "publicUrl", "besoin": "URL publique exigée par la doc", "categorie": "variable", "etat": "renseigne"},
                                     {"nom": "DB_HOST", "besoin": "hôte de la base", "categorie": "variable", "etat": "renseigne"}]},
-            "mode_execution": "gated",
         }
 
     def run_with(self, params: dict, scope: str | None = None) -> dict:
@@ -518,11 +517,6 @@ class TestRequiredParameters(unittest.TestCase):
         params = self.valid()
         del params["vault"]
         self.assertIn("vault : requis", self.findings(self.run_with(params)))
-
-    def test_invalid_mode_is_gap(self):
-        params = self.valid()
-        params["mode_execution"] = "auto"
-        self.assertIn("mode_execution", self.findings(self.run_with(params)))
 
     def test_reserved_values_rejected(self):
         params = self.valid()
@@ -1300,13 +1294,11 @@ class TestDispatcher(unittest.TestCase):
         self.assertIn("phase3-phase4", b)
         p34 = b["phase3-phase4"]
         self.assertEqual(p34["sensors"], ["version-livrables"])  # aucun sensor relancé au gate : seule la version des livrables est contrôlée
-        self.assertTrue(any(e["artifact"] == "livrable_tfvars_present" and "new-stack" in e["scopes"]
+        self.assertTrue(any(e["artifact"] == "livrable_tfvars" and "new-stack" in e["scopes"]
                             for e in p34["blocking_on_scope"]))
-        self.assertEqual(p34["prerequis_40"], ["repertoire_travail_defini"])
 
     PHASE_STAGES = {"phase0-sortie": "initialisation", "phase1-sortie": "ideation",
                     "phase1-sortie-version-update": "ideation", "phase2-sortie": "cadrage"}
-    GATE_ONLY = {"verrou_stack_pose", "decision_quoi_tracee", "cible_retenue", "auth_type_fige_ou_reporte"}  # artefacts de frontière, sans stage producteur unique
 
     @staticmethod
     def stage_products() -> dict[str, set[str]]:
@@ -1318,6 +1310,50 @@ class TestDispatcher(unittest.TestCase):
                 out.setdefault(a, set()).add(f.parent.name)
         return out
 
+    @staticmethod
+    def stage_front_matter() -> dict[str, dict[str, list[str]]]:
+        out: dict[str, dict[str, list[str]]] = {}
+        stages = Path(sensor.__file__).resolve().parents[1] / "common" / "stages"
+        for f in stages.glob("*/*.md"):
+            text = f.read_text(encoding="utf-8")
+            meta = {}
+            for key in ("produces", "scopes"):
+                m = re.search(rf"^{key}:\s*\[(.*?)\]", text, re.M)
+                meta[key] = [x.strip() for x in (m.group(1) if m else "").split(",") if x.strip()]
+            out[f.stem] = meta
+        return out
+
+    def test_artefacts_de_gate_ont_un_stage_source_coherent(self):
+        """Chaque artefact exigé a un `source_stage` existant qui le produit, sur des scopes inclus dans les siens."""
+        stages = self.stage_front_matter()
+        for bid, b in sensor.parse_boundaries().items():
+            self.assertEqual(set(b["source_stages"]), set(b["artefacts"]), f"{bid} : source_stages incomplet ou en trop")
+            for art, slug in b["source_stages"].items():
+                self.assertIn(slug, stages, f"{bid} : stage source {slug} inconnu")
+                self.assertIn(art, stages[slug]["produces"], f"{bid} : {slug} ne produit pas {art}")
+            for e in b["conditional_on_scope"]:
+                allowed = set(stages[b["source_stages"][e["artifact"]]]["scopes"])
+                self.assertLessEqual(set(e["scopes"]), allowed, f"{bid} : {e['artifact']} conditionnel hors des scopes du producteur")
+
+    def test_gate_signale_le_stage_source_d_un_ecart(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            sensor.main(["--root", str(p.root), "gate", "phase3-phase4", "--scope", "new-stack"])
+        self.assertIn("livrable_compose : ⚠️ absent du projet — stage source : docker-compose-creation", buf.getvalue())
+
+    def test_gate_voie_n8n_sans_exigence_de_depot(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            sensor.main(["--root", str(p.root), "gate", "phase5-cloture", "--scope", "n8n", "--attest", "flux_n8n_propose_ou_applique"])
+        out = buf.getvalue()
+        self.assertIn("depot_fichiers_confirme : ✅", out)
+        self.assertIn("(sans objet hors scope)", out.split("depot_fichiers_confirme")[1].splitlines()[0])
+        self.assertIn("flux_n8n_propose_ou_applique : ✅", out)
+
     def test_frontieres_de_sortie_sans_artefact_d_une_autre_phase(self):
         b = sensor.parse_boundaries()
         for old in ("entree-phase0", "phase0-phase1", "phase1-phase2", "phase2-phase3", "version-update-validation"):
@@ -1326,8 +1362,6 @@ class TestDispatcher(unittest.TestCase):
         for bid, phase in self.PHASE_STAGES.items():
             self.assertIn(bid, b)
             for art in b[bid]["artefacts"]:
-                if art in self.GATE_ONLY:
-                    continue
                 self.assertEqual(products.get(art), {phase}, f"{bid} : {art} n'est pas un produit de {phase}")
 
     def test_capteurs_branches_aux_frontieres(self):
@@ -1522,7 +1556,7 @@ class TestGateScopeDir(unittest.TestCase):
     def test_compose_named_after_stack_is_found_in_scope_dir(self):
         self.p.write(self.DIR + "/sync-in.yml", "services: {}\n")
         out = self.gate("--dir", self.DIR)
-        self.assertIn("livrable_compose_present : ✅", out)
+        self.assertIn("livrable_compose : ✅", out)
         self.assertIn("(périmètre : " + self.DIR + ")", out)
 
     def test_other_stacks_and_project_files_are_ignored(self):
@@ -1530,7 +1564,7 @@ class TestGateScopeDir(unittest.TestCase):
         self.p.write("docker/archives/old.yml", "services: {}\n")
         self.p.write("n8n.yml", "x: [\n")
         out = self.gate("--dir", self.DIR)
-        self.assertIn("livrable_compose_present : ⚠️", out)  # le compose hors périmètre ne compte pas
+        self.assertIn("livrable_compose : ⚠️", out)  # le compose hors périmètre ne compte pas
         self.assertNotIn("docker/archives", out)
         self.assertNotIn("n8n.yml", out)
 

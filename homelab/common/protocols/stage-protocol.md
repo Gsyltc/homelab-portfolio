@@ -32,7 +32,7 @@ flowchart LR
   - `pipeline` : supports chaînés dans l'ordre déclaré, chacun voyant tout le travail amont ;
   - `mob` : supports en parallèle contre le brouillon du lead ;
   - `pipeline` / `mob` exigent `support_agents` non vide.
-  - ⚠️ Ne pas confondre avec les **stages de Production** : Docker et Terraform s'y exécutent **en parallèle** (deux sous-issues `--stage 1`, voir [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage)), ce n'est pas un `pipeline` séquentiel.
+  - ⚠️ Ne pas confondre avec les **stages de Production** : Docker et Terraform s'y exécutent **en parallèle** (deux sous-issues `--stage 1`, voir [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage)), ce n'est pas un `pipeline` séquentiel. Seuls les parallèles déclarés sont autorisés : `RULE-PH-001`.
 - **Statut de la sous-issue déléguée** : `in_progress` au démarrage (primitive « Statut » : [`plateforme.md`](plateforme.md)). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
 - Si `mode: inline`, le Tech Lead exécute directement (supports = voix adoptées).
 - Le spécialiste appelé **rend toujours compte** au Tech Lead en fin de tâche, par une **mention valide** de retour :
@@ -95,11 +95,11 @@ Ce rapport par sensor est **repris en synthèse** dans `sensors_resultats` du me
 > ⛔ **Le rapport de gate ne se contourne pas.** Le Tech Lead **poste le « Rapport de vérification »** ([`homelab/sensors/gates.md`](../../sensors/gates.md)) *avant* la validation humaine. Commande : `python3 "$CORE_HOME/homelab/scripts/sensor.py" --root <projet> gate <frontière>`, lancée depuis le checkout `homelab-portfolio` (convention d'invocation du temps 4). L'absence de rapport est un écart de piste d'audit.
 
 - À la sortie de la phase, le Tech Lead exécute le gate de traçabilité et poste le **« Rapport de vérification »** structuré pour la frontière franchie. Contenu : checks `artefacts-presents` / `liaison-tracabilite` / `absence-orphelin` **et** une ligne **par sensor de gate** déclaré à cette frontière (verdict `✅` / `⚠️` / `⛔` + fait ou motif). Format : [`homelab/sensors/gates.md`](../../sensors/gates.md) § « Rapport de gate ».
-- Un écart est signalé, jamais bloquant (advisory) — **sauf** l'exception bloquante par scope (`livrable_tfvars_present` sur `new-stack` / `infra-terraform`, cf. `gates.md`) ; `⛔ indisponible ≠ conforme` (SG-2). **Chaque sensor de gate déclaré figure dans le rapport** — aucune omission.
+- Un écart est signalé, jamais bloquant (advisory) — **sauf** l'exception bloquante par scope (`livrable_tfvars` sur `new-stack` / `infra-terraform`, cf. `gates.md`) ; `⛔ indisponible ≠ conforme` (SG-2). **Chaque sensor de gate déclaré figure dans le rapport** — aucune omission.
 
 ### 6. Validation humaine granulaire
 
-- Selon `human_gate` : `none` (aucune — Initialisation), `light` (approbation intention/périmètre — Idéation), `granular` (choix par choix — Cadrage / Production), `explicit` (validation explicite + prérequis §4.0 + rollback si destructif — Validation).
+- Selon `human_gate` (sollicitation émise par le stage ; une action autorisée en amont vaut `none`) : `none` (aucune — Initialisation, stages de Production à livrable), `light` (approbation intention/périmètre — Idéation), `granular` (choix par choix — Cadrage, arbitrage des impacts significatifs en fin de Production), `explicit` (validation explicite + autorisation par action — Validation ; lancement Kestra au Déploiement). Les stages du Déploiement valent `none` : ils consomment l'autorisation.
 - Boucle **Keep / Modify / Redo** par élément (voir [`../conductor.md`](../conductor.md)). Sur `Modify` / `Redo`, retour au temps 3 pour l'élément concerné uniquement.
 
 ## Cycle de statut des sous-issues & barrière de stage
@@ -111,7 +111,7 @@ Chaque sous-issue suit deux statuts :
 1. **`in_progress`** : début du travail, à l'ouverture de la sous-issue (temps 2). Le Tech Lead y remet aussi une tâche rouverte, par délégation A2A du lot de correctifs.
 2. **`done`** : remise faite (livrable produit, ou rapport de revue joint) et compte-rendu rendu (temps 3). Le titulaire clôt lui-même sa tâche.
 
-> `done` signifie « remise faite », jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/validation/closure.md`](../stages/validation/closure.md).
+> `done` signifie « remise faite », jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/deploiement/closure.md`](../stages/deploiement/closure.md).
 
 **Barrière de stage.** Une étape ne démarre que lorsque les précédentes sont closes. Le Tech Lead est réveillé une seule fois, à la clôture de la dernière tâche d'une étape. Un retour partiel ne réveille personne et ne reçoit aucun commentaire.
 
@@ -123,7 +123,7 @@ Chaque sous-issue suit deux statuts :
 Contrat commun de la boucle d'apprentissage ([`homelab/rules/`](../../rules/README.md)). Le `## Learn` d'une fiche ne porte que l'exception ou l'invariant du stage.
 
 - Capture à l'arbitrage (`gate.py parse`), consignée au journal de l'issue.
-- Qualification et remontée une seule fois, en fin de workflow, message séparé ([`closure`](../stages/validation/closure.md)). Jamais à un gate de livrable.
+- Qualification et remontée une seule fois, en fin de workflow, message séparé ([`closure`](../stages/deploiement/closure.md)). Jamais à un gate de livrable.
 - Persistance : apprentissage **confirmé** par l'humain, après contrôle de conflit ; portée par défaut `stack` ; appliqué au workflow suivant.
 - Un invariant (SEC-1) n'est jamais abaissé. Initialisation : journal d'audit seul.
 
@@ -137,13 +137,13 @@ Dès qu'un stage **produit ou modifie une surface de sécurité** (compose, Terr
 
 ## Halt-and-ask
 
-Le cycle s'arrête et interroge l'humain, **dans les deux modes d'exécution** (`gated` et autonome), dès :
+Le cycle s'arrête et interroge l'humain, **quel que soit le stage**, dès :
 
 - échec ou impossibilité d'un livrable ;
 - écart ou contrôle de sécurité requis, dont l'arrêt sécurité de `security-delegation` ;
 - gate ou sensor en écart, bloquant, ou `⛔ indisponible` ;
 - décision structurante nouvelle non cadrée ;
-- action à impact ou destructive (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) : **jamais autonome**, elle relève de la Validation sous validation explicite ;
+- action à impact ou destructive (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) : **jamais sans validation explicite** : l'autorisation relève de la Validation, l'exécution du Déploiement ;
 - scopes `security-patch` et `new-stack` : plancher `renforcé` et halt-and-ask sécurité **pleins**.
 
-En autonome, le retour en `gated` reste possible à tout point de synchronisation. Mode d'exécution : [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) Step 6.
+Hors ces incidents, l'humain n'intervient qu'aux deux points de validation : arbitrage des impacts significatifs de la revue QA + sécurité, puis validation du travail final ([`human-granular-validation`](../stages/validation/human-granular-validation.md)).
