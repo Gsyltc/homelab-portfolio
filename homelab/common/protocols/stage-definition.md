@@ -85,7 +85,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 
 - `execution: CONDITIONAL` ⇒ `condition` non vide et testable.
 - `human_gate` cohérent avec la phase (voir table ci-dessus) ; un stage ne peut pas relever un gate au-dessus de sa phase sans décision structurante validée.
-- Phase `deploiement` ⇒ chaque stage consomme au moins une autorisation (`required: true`) ; `human_gate: none` par défaut, `explicit` seulement si l'accord dépend d'un état produit dans la phase (contrôle `deploiement-autorisation` de `stage_lint.py`).
+- Phase `deploiement` ⇒ chaque stage consomme au moins une autorisation (`required: true`, ou `required_on` sur une voie) ; `human_gate: none` par défaut, `explicit` seulement si l'accord dépend d'un état produit dans la phase (contrôle `deploiement-autorisation` de `stage_lint.py`).
 - `human_gate: none` sur un stage qui exécute une action à impact ⇒ l'artefact d'autorisation est dans `consumes` avec `required: true`.
 - `requires_stage` ne référence que des slugs existants (pas de dépendance orpheline — recoupe le contrôle `absence-orphelin` des gates).
 - Voies exclusives (`requires_stage_any_of`, contrôle `voie-invalide`) :

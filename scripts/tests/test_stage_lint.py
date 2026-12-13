@@ -210,6 +210,12 @@ class RegleCase(LintCase):
             "apply", "deploiement", consumes=[("fin", True)], requires=["close"])})
         self.assertEqual(devs, [])
 
+    def test_deploiement_avec_autorisation_par_voie(self) -> None:
+        devs = self.lint(**{"deploiement/apply.md": card(
+            "apply", "deploiement", consumes=[("fin", False, ["a"])], requires=["close"],
+            routes={"a": ["close"], "b": ["build"]})})
+        self.assertNotIn("deploiement-autorisation", self.rules(devs))
+
     def test_initialisation_gate(self) -> None:
         devs = self.lint(**{"initialisation/observe.md": card(
             "observe", "initialisation", gate="light", produces=["fait"])})
