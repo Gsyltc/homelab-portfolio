@@ -48,7 +48,7 @@ Ce principe est **outillé** par (détails dans [`protocols/scopes-and-axes.md`]
 
 ## Les 5 phases et leurs stages
 
-Le workflow structure le cycle en **cinq phases** (`Phase 0 - Initialisation → Phase 1 - Idéation → Phase 2 - Cadrage → Phase 3 - Production → Phase 4 - Validation`). Chaque phase se décompose en **stages** — une fiche par stage sous [`stages/<phase>/`](stages/), portant un front-matter conforme à [`protocols/stage-definition.md`](protocols/stage-definition.md).
+Cinq phases : `Initialisation → Idéation → Cadrage → Production → Validation`. Chaque phase se décompose en **stages** : une fiche par stage sous [`stages/<phase>/`](stages/), au front-matter conforme à [`protocols/stage-definition.md`](protocols/stage-definition.md). Rôle et interdits de chaque phase : [`stage-definition`](protocols/stage-definition.md) § Rôle de chaque phase.
 
 ```mermaid
 flowchart TD
@@ -57,89 +57,43 @@ flowchart TD
     P1 --> P2[PHASE 2 - CADRAGE]
     P2 --> P3[PHASE 3 - PRODUCTION]
     P3 --> P4[PHASE 4 - VALIDATION]
-    P0 -.->|bootstrap deterministe - detection stack + verrou + labels - sans gate humain| P0
-    P1 -.->|gate leger d'intention, poste seulement s'il reste une decision| P1
-    P2 -.->|gate advisory - doc officielle + parametres requis| P2
+    P0 -.->|observer - verrouiller - journaliser - aucune question| P0
+    P1 -.->|QUOI - gate leger poste seulement s'il reste une decision| P1
+    P2 -.->|COMMENT - pre-selections puis gate granulaire| P2
     P3 -.->|mode gated ou autonome - halt-and-ask sur echec| P3
     P4 -.->|validation humaine explicite + prerequis 4.0 + rollback si destructif| P4
 ```
 
-| Phase | N° | Nom | Stages (fiches) | Gate humain |
-| --- | --- | --- | --- | --- |
-| **Phase 0** | Initialisation | Initialisation | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) | Non (bootstrap déterministe) |
-| **Phase 1** | Idéation | Idéation | [`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md) · [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger (QUOI : intention, scope, cible, domaine), posté seulement s'il reste une décision |
-| **Phase 2** | Cadrage | Inception | [`preselection`](stages/cadrage/preselection.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Advisory (avant Production) |
-| **Phase 3** | Production | Construction | [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
-| **Phase 4** | Validation | Operation | [`deployment-prereqs-check`](stages/validation/deployment-prereqs-check.md) · [`review-and-notification`](stages/validation/review-and-notification.md) · [`human-granular-validation`](stages/validation/human-granular-validation.md) · [`file-deposit`](stages/validation/file-deposit.md) · [`version-update-application`](stages/validation/version-update-application.md) · [`kestra-deployment`](stages/validation/kestra-deployment.md) · [`closure`](stages/validation/closure.md) | Explicite |
+| Phase | Rôle | Stages (fiches) | Gate humain |
+| --- | --- | --- | --- |
+| **0 · Initialisation** | Observer, verrouiller, journaliser | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) · [`official-documentation`](stages/initialisation/official-documentation.md) · [`deployment-target-preselection`](stages/initialisation/deployment-target-preselection.md) | Aucun, aucune question |
+| **1 · Idéation** | QUOI : intention, faisabilité, périmètre | [`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md) · [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger, conditionnel : posté seulement s'il reste une décision de QUOI |
+| **2 · Cadrage** | COMMENT : arbitrages et paramètres, contrat de la Production | [`preselection`](stages/cadrage/preselection.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Granulaire (`parametres`) |
+| **3 · Production** | Livrables et revue | [`terraform-configuration`](stages/production/terraform-configuration.md) · [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-branch`](stages/production/n8n-branch.md) · [`home-assistant-branch`](stages/production/home-assistant-branch.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
+| **4 · Validation** | Validation, dépôt, clôture | [`deployment-prereqs-check`](stages/validation/deployment-prereqs-check.md) · [`review-and-notification`](stages/validation/review-and-notification.md) · [`human-granular-validation`](stages/validation/human-granular-validation.md) · [`file-deposit`](stages/validation/file-deposit.md) · [`version-update-application`](stages/validation/version-update-application.md) · [`kestra-deployment`](stages/validation/kestra-deployment.md) · [`closure`](stages/validation/closure.md) | Explicite |
 
-> **Parcours `service-version-update`** : La mise à jour d'un service existant sur une nouvelle version suit un parcours ciblé en trois temps (analyse d'impact de version en Idéation → écriture Vault `VERSION` → déploiement Kestra), gouverné par un **gate léger unique** (`human_gate: light`). Son identité et ses garde-fous vivent dans [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
+- **Première sollicitation de l'humain** : le gate léger de l'Idéation s'il est posté ([`output-format`](protocols/output-format.md) §3), sinon le premier message du Cadrage, qui reprend en tête les éléments déduits de l'Idéation. Le scope n'est jamais engagé en silence : rien n'est produit avant ce message.
+- **Parcours `service-version-update`** : analyse d'impact de version en Idéation, sans gate propre ; un enjeu relevé est un halt (issue bloquée), jamais un gate ; le gate léger unique est celui de `version-update-application` (`human_gate: light`), qui porte aussi l'acceptation nommée de l'enjeu. Identité et garde-fous : [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
 
 ---
 
-## Règle préalable universelle — documentation officielle
+## Règle préalable universelle : documentation officielle
 
-Avant toute tâche (sauf n8n **explicite** → délégation immédiate à l'Expert n8n, voir [`stages/ideation/n8n-absolute-rule.md`](stages/ideation/n8n-absolute-rule.md)), la documentation officielle de la stack est recherchée et son lien consigné : [`stages/initialisation/official-documentation.md`](stages/initialisation/official-documentation.md). Elle précède l'analyse, la délégation et la génération ; elle ne les remplace pas.
+La documentation officielle de la stack est recherchée et son lien consigné avant l'analyse, la délégation et la génération (elle ne les remplace pas). Règle et exceptions (domaines n8n et Home Assistant) : stage [`official-documentation`](stages/initialisation/official-documentation.md), lu une seule fois pour tout le workflow.
 
-**Limite de responsabilité** : le relevé fin de configuration est réalisé par le Spécialiste Docker en Production (voir [`stages/production/docker-compose-creation.md`](stages/production/docker-compose-creation.md)).
+**Limite de responsabilité** : le relevé fin de configuration est réalisé par le Spécialiste Docker en Production ([`docker-compose-creation`](stages/production/docker-compose-creation.md)).
 
 ---
 
 ## Séquence d'amorçage au démarrage
 
-**Étapes obligatoires** :
-
-1. **Checkout de homelab-portfolio**
-   - Base main, à jour
-   - Retenir la racine du checkout dans `$CORE_HOME`
-   - Deux dépôts distincts : workflow + harnais (`$CORE_HOME`) / livrables du projet
-
-2. **Labels-audit-init**
-   - Journal d'audit (entrée brute consignée) en premier, règles `global` et `stack`, étiquettes ([`plateforme.md`](protocols/plateforme.md))
-   - [`stages/initialisation/labels-audit-init.md`](stages/initialisation/labels-audit-init.md)
-
-3. **Stack-detection**
-   - Constater le domaine de la demande et, pour une stack, son état existant (sensors `domain-detection` et `stack-detection`)
-   - [`stages/initialisation/stack-detection.md`](stages/initialisation/stack-detection.md)
-
-4. **Concurrency-lock-read**
-   - Lire puis poser le verrou de stack ; stack déjà verrouillée : mise en file consignée, sans question
-   - [`stages/initialisation/concurrency-lock-read.md`](stages/initialisation/concurrency-lock-read.md)
-
-5. **Official-documentation**
-   - Rechercher et consigner le lien de la documentation officielle (lecture unique pour tout le workflow)
-   - Produit l'artefact `lien_documentation_officielle`
-   - [`stages/initialisation/official-documentation.md`](stages/initialisation/official-documentation.md)
-
-6. **Deployment-target-preselection** (demande de stack Docker / Proxmox)
-   - Constater les cibles disponibles : image Docker + recherche Helper-Scripts. Aucun choix : les pré-sélections sont au Cadrage ([`stages/cadrage/preselection.md`](stages/cadrage/preselection.md))
-   - [`stages/initialisation/deployment-target-preselection.md`](stages/initialisation/deployment-target-preselection.md)
-
-7. **Intent-capture**
-   - Reformuler l'intention ; une intention ambiguë est une ligne du gate
-   - [`stages/ideation/intent-capture.md`](stages/ideation/intent-capture.md)
-
-8. **Scope-detection**
-   - Court-circuit n8n / Home Assistant (étiquette de domaine) et cas ambigu, puis scope + axes proposés
-   - [`stages/ideation/scope-detection.md`](stages/ideation/scope-detection.md)
-
-9. **Version-impact-analysis** (scope proposé `service-version-update` seulement)
-   - Analyse d'impact de la version visée ; un enjeu est un halt (issue bloquée), jamais un gate
-   - [`stages/ideation/version-impact-analysis.md`](stages/ideation/version-impact-analysis.md)
-
-10. **Intent-scope-approval**
-   - Gate de QUOI posté seulement s'il reste une décision (intention, scope, cible, domaine) ; sinon éléments déduits consignés, repris en tête du message du Cadrage, première sollicitation de l'humain
-   - Gate posté : au format de [`output-format`](protocols/output-format.md) §3
-   - Construit à partir des résultats des étapes 5 à 9
-   - [`stages/ideation/intent-scope-approval.md`](stages/ideation/intent-scope-approval.md)
-
-11. **Stages suivants** : dans l'ordre du tableau « Les 5 phases et leurs stages »
+1. **Checkout de homelab-portfolio** : base main, à jour. Retenir la racine du checkout dans `$CORE_HOME`. Deux dépôts distincts : workflow + harnais (`$CORE_HOME`) / livrables du projet.
+2. **Stages** : phase par phase, dans l'ordre de `requires_stage` de chaque fiche ([`stage-definition`](protocols/stage-definition.md)).
 
 **Règles** :
 
-- Chaque étape = lire sa fiche puis l'exécuter
-- Aucune n'est sautée ni remplacée par « non vérifié »
-- Aucune question à l'humain avant l'étape 10 : une intention ambiguë devient une ligne du gate (étape 7)
-- Aucune liste de questions improvisée
+- Chaque étape = lire sa fiche puis l'exécuter. Aucune n'est sautée ni remplacée par « non vérifié ».
+- Aucune question à l'humain avant le premier gate : une ambiguïté devient une ligne de ce gate. Aucune liste de questions improvisée.
 
 > **Propagation de `$CORE_HOME`** : le Tech Lead transmet `$CORE_HOME` et `fiches_a_recharger` dans chaque message A2A `delegation` (voir [`protocols/governance-security.md`](protocols/governance-security.md) § « Schéma du message A2A »).
 
@@ -209,9 +163,9 @@ Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en at
 
 ### Tenue du journal d'observations (candidats-règles)
 
-À l'arbitrage, `gate.py parse` capte chaque 💬 Modify ou ❌ Redo humain : le Tech Lead consigne la ligne `[candidat-règle]` renvoyée, avec sa signature ([`protocols/output-format.md`](protocols/output-format.md) § « Capture des candidats-règles »). Une correction récurrente de l'Analyste QA est consignée de même, par le Tech Lead.
-
-**En fin de workflow** ([`stages/validation/closure.md`](stages/validation/closure.md) Step 3), le Tech Lead qualifie les candidats ([`homelab/rules/README.md`](../rules/README.md#qualification-des-candidats)) : seuls les structurants ou récurrents sont remontés, dans un message séparé de la validation des livrables. Les autres vont au récapitulatif, sans message.
+- **Capture à l'arbitrage** : `gate.py parse` renvoie une ligne `[candidat-règle]` par 💬 Modify ou ❌ Redo ; le Tech Lead la consigne telle quelle ([`protocols/output-format.md`](protocols/output-format.md) § « Capture des candidats-règles »). Une correction récurrente de l'Analyste QA est consignée de même.
+- **Qualification et remontée, une seule fois** : en fin de workflow ([`closure`](stages/validation/closure.md) Step 3, [`homelab/rules/README.md`](../rules/README.md#qualification-des-candidats)), dans un message séparé de la validation des livrables. Les candidats ordinaires vont au récapitulatif, sans message.
+- L'Initialisation ne capte ni ne remonte rien (journal d'audit seul).
 
 Aucun candidat n'est présenté à un gate de validation de livrable. Aucune règle n'est écrite sans validation humaine explicite ni sans le contrôle de conflit à l'admission. Une règle apprise s'applique au **prochain** workflow, jamais en cours de route.
 
@@ -221,7 +175,7 @@ Détail : [`homelab/rules/`](../rules/README.md) et [`protocols/governance-secur
 
 ## Verification gates aux frontières de phases
 
-À **chaque transition de phase**, avant le point de validation humaine, le Tech Lead exécute le **contrôle automatique de traçabilité** décrit dans [`homelab/sensors/gates.md`](../sensors/gates.md) et poste un **« Rapport de vérification »** sur l'issue.
+À **la sortie de chaque phase** (`phase0-sortie`, `phase1-sortie`, `phase2-sortie`, `phase3-phase4`, `phase4-cloture`), avant tout point de validation humaine de la phase suivante, le Tech Lead exécute le **contrôle automatique de traçabilité** décrit dans [`homelab/sensors/gates.md`](../sensors/gates.md) et poste un **« Rapport de vérification »** sur l'issue. Chaque frontière n'exige que les produits de sa phase.
 
 Le gate se lance **limité à la stack et à la tâche en cours** :
 
@@ -244,20 +198,21 @@ La piste d'audit vit **sur l'issue**, pas dans un fichier `audit.md`. Chaque age
 - Documente chaque étape en commentaire (documentation officielle, analyse, paramètres collectés, décision, délégation, résultat, sollicitation sécurité, validation)
 - Capture l'entrée brute des demandes / arbitrages humains sans la résumer
 - N'écrase pas l'historique
-- Pose les étiquettes de domaine et de cible sur toutes les issues et sous-issues, si la plateforme en fournit ([`plateforme.md`](protocols/plateforme.md) ; cible : une fois validée, gate léger ou premier message du Cadrage)
+- Pose les étiquettes sur toutes les issues et sous-issues, si la plateforme en fournit : `Homelab` en Initialisation, domaine en Idéation, cible une fois validée (gate léger ou premier message du Cadrage) ([`plateforme.md`](protocols/plateforme.md) § Étiquettes)
 - Trace chaque décision structurante dans le registre de décisions (`decisions/`)
 
 ---
 
 ## Concurrence — un seul traitement par artefact
 
-Règle unique : [`protocols/governance-security.md`](protocols/governance-security.md) § Concurrence. Le Tech Lead affine le verrou de stack en verrous par artefact à la délégation et les efface au retour contrôlé.
+Règle unique : [`protocols/governance-security.md`](protocols/governance-security.md) § Concurrence. Le verrou de stack est posé en Initialisation ([`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md)) ; le Tech Lead l'affine en verrous par artefact à la délégation et les efface au retour contrôlé.
 
-Chaque livrable est porté par une sous-issue d'étape 1 (`in_progress` → `done`). La revue QA + sécurité est unique, en fin de Production, sur le lot complet : [`protocols/reviewer.md`](protocols/reviewer.md) § Parcours de revue unique.
+## Délégation et revue
 
-Le **contrôle qualité central** ([`stages/production/central-quality-control.md`](stages/production/central-quality-control.md)) ne démarre qu'après cette revue et sa synthèse sans point ouvert (barrière de stage).
-
-Séquence `new-stack` : [`protocols/governance-security.md`](protocols/governance-security.md) et [`protocols/stage-protocol.md`](protocols/stage-protocol.md) § Cycle de statut des sous-issues & barrière de stage.
+- Chaque livrable est porté par une sous-issue d'étape 1 (`in_progress` → `done`).
+- Revue QA + sécurité **unique**, en fin de Production, sur le lot complet : [`protocols/reviewer.md`](protocols/reviewer.md) § Parcours de revue unique.
+- [`central-quality-control`](stages/production/central-quality-control.md) ne démarre qu'après cette revue et sa synthèse sans point ouvert (barrière de stage).
+- Séquence `new-stack` : [`governance-security`](protocols/governance-security.md) et [`stage-protocol`](protocols/stage-protocol.md) § Cycle de statut des sous-issues & barrière de stage.
 
 ---
 
@@ -287,7 +242,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 
 **Règles absolues** :
 
-- **Règle n8n** : dès que « n8n » apparaît explicitement, délégation immédiate à l'Expert n8n (voir [`stages/ideation/n8n-absolute-rule.md`](stages/ideation/n8n-absolute-rule.md)), avant tout autre stage d'Idéation et tout gate. Une demande ambiguë hors stack passe d'abord par le triage de domaine ([`stages/ideation/domain-triage.md`](stages/ideation/domain-triage.md))
+- **Règle n8n** : dès que « n8n » apparaît explicitement, délégation immédiate à l'Expert n8n, premier stage de l'Idéation, avant tout autre stage et tout gate ([`n8n-absolute-rule`](stages/ideation/n8n-absolute-rule.md)). Le domaine est détecté en Initialisation ; une demande ambiguë hors stack passe d'abord par [`domain-triage`](stages/ideation/domain-triage.md)
 - **Pré-sélections Laya** : le stage `preselection` (Cadrage) est l'unique voie de pré-sélection de l'authentification, de la base de données, de la criticité Uptime Kuma, des groupes Authentik et de l'activation de Valkey ; la règle vit dans les contrats Laya, jamais dans le modèle. Doute, abstention, échec ou indisponibilité du service (mode dégradé) ou type non implémenté (SAML, LDAP) → humain.
 - **Terraform ne déploie pas** (`terraform init/apply/destroy` interdits)
 - **Aucun secret** (voir ci-dessus)
@@ -324,10 +279,20 @@ sequenceDiagram
     participant AL as Agent de notifications
 
     H->>S: Demande (issue)
-    S->>S: Bootstrap deterministe (PHASE 0)
-    S->>H: Gate leger - intention + perimetre (PHASE 1)
-    H-->>S: Approbation
-    S->>S: Doc officielle + parametres (PHASE 2)
+    S->>S: Observer, verrouiller, journaliser (PHASE 0, sans question)
+    S->>S: QUOI : intention, domaine, scope (PHASE 1)
+    Note over S,M: n8n explicite : delegation immediate a l'Expert n8n
+    opt Decision de QUOI restante
+        S->>H: Gate leger - intention, scope, cible, domaine
+        S->>AL: Demande notification
+        AL-->>H: Notification ntfy
+        H-->>S: Keep / Modify / Redo
+    end
+    S->>S: Pre-selections (PHASE 2)
+    S->>H: Gate Cadrage granulaire - elements deduits, parametres, Vault
+    S->>AL: Demande notification
+    AL-->>H: Notification ntfy
+    H-->>S: Keep / Modify / Redo
     S->>An: Delegue variables Terraform
     An-->>S: Config Terraform
     S->>B: Delegue creation docker-compose
@@ -345,9 +310,9 @@ sequenceDiagram
     Note over S: Barriere de stage : central-quality-control
     S->>S: Controle qualite central (PHASE 3)
     S->>S: in_review + prerequis 4.0
+    S->>H: Validation granulaire
     S->>AL: Demande notification
     AL-->>H: Notification ntfy
-    S->>H: Validation granulaire
     H-->>S: Validation / rejet
     S->>H: Validation finale (PHASE 4)
     H-->>S: Confirmation
@@ -358,15 +323,15 @@ sequenceDiagram
 
 ### Amorçage et contexte
 
-- ☑ Amorçage fait (`$CORE_HOME` posé, stack détectée, verrou de stack posé)
-- ☑ Règle préalable documentation officielle appliquée et lien consigné sur l'issue
+- ☑ Amorçage fait (`$CORE_HOME` posé) ; Initialisation close : domaine détecté, verrou de stack posé, lien de documentation consigné, aucune question posée
 
 ### Validation et contrôle
 
 - ☑ Rapport de vérification (gate de phase) posté avant toute validation humaine
 - ☑ Validation humaine granulaire : chaque choix Keep / Modify / Redo séparément
-- ☑ Gate rendu par `gate.py render` et réponse lue par `gate.py parse` : état dans `decisions.json`
-- ☑ Notification courte envoyée (prénom, phase, stack) à chaque gate humain, après le commentaire de gate ([`protocols/output-format.md`](protocols/output-format.md) § 5)
+- ☑ Gate léger posté seulement s'il reste une décision de QUOI ; sinon éléments déduits consignés et repris en tête du message du Cadrage
+- ☑ Gate rendu par `gate.py render`, réponse lue par `gate.py parse` (état dans `decisions.json`, candidats-règles consignés)
+- ☑ Notification courte à chaque gate posté, après son commentaire, aucune pour un gate non posté ([`protocols/output-format.md`](protocols/output-format.md) § 5)
 - ☑ Contrôle qualité central (Analyste QA) passé avant toute revue humaine
 - ☑ Contrôle sécurité systématique sur toute surface de sécurité
 
@@ -378,7 +343,7 @@ sequenceDiagram
 ### Délégations et workflow
 
 - ☑ Issue parente `blocked` tant qu'une sous-issue spécialiste est ouverte (barrière de stage)
-- ☑ Aucune revue pendant la Production ; revue QA + sécurité ouverte une seule fois sur le lot complet ([`protocols/reviewer.md`](protocols/reviewer.md))
+- ☑ Aucune revue pendant la Production ; revue QA + sécurité unique sur le lot complet
 - ☑ Délégations : message A2A `delegation` en fichier YAML joint (une mission par spécialiste, commentaire réduit à la mention active + nom du fichier)
 - ☑ UUID résolu, verrou par artefact posé, `$CORE_HOME` + `fiches_a_recharger` portés par le YAML
 
@@ -386,7 +351,7 @@ sequenceDiagram
 
 - [`protocols/stage-definition.md`](protocols/stage-definition.md), [`protocols/stage-protocol.md`](protocols/stage-protocol.md) — front-matter d'une fiche de stage, cycle générique d'exécution
 - [`protocols/review-directory.md`](protocols/review-directory.md) — répertoire de relecture `.a-valider/`
-- [`protocols/governance-security.md`](protocols/governance-security.md) — gouvernance A2A, contrôle sécurité, invariants, garde-fous, concurrence par stack
+- [`protocols/governance-security.md`](protocols/governance-security.md) — gouvernance A2A, contrôle sécurité, invariants, garde-fous, concurrence par artefact
 - [`protocols/reviewer.md`](protocols/reviewer.md) — protocole de revue (Analyste QA + sécurité Homelab)
 - [`protocols/output-format.md`](protocols/output-format.md) — format unique des messages destinés à l'humain
 - [`protocols/report-format.md`](protocols/report-format.md) — format unique du compte-rendu A2A (YAML en pièce jointe + mention valide), schéma [`protocols/report-format.schema.yaml`](protocols/report-format.schema.yaml)
