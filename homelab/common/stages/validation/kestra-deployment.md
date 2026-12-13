@@ -27,6 +27,19 @@ Contrôler les valeurs Vault, faire autoriser le déploiement, puis faire approu
 
 ## Steps
 
+### Step 0 — Garde-fou absolu
+
+**Aucun lancement du flux `configure_service` sans approbation humaine explicite postérieure à un contrôle conforme.** Action à impact → jamais autonome (invariant). Un « oui » antérieur au contrôle ne peut jamais déclencher un lancement.
+
+### Step 0 bis — Pré-requis selon le scope (exclusifs)
+
+Le pré-requis amont de ce stage dépend du scope et les deux voies sont **mutuellement exclusives** :
+
+- **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite.
+- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), dont le **gate léger unique** produit `depot_fichiers_confirme`, autorise l'écriture Vault `VERSION` et consigne l'intention de déploiement. Aucun nouveau dépôt de fichiers : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 5 : aucun consentement antérieur au contrôle ne peut le déclencher.
+
+Dans tous les cas d'arrêt, les fichiers déposés restent en place.
+
 ### Step 1 — Lire l'intention de déploiement du gate final
 
 La question du déploiement est posée **dans le message de validation finale** ([`human-granular-validation`](human-granular-validation.md) Step 1, décision 4), avec l'environnement à préciser. Aucune question séparée après le dépôt.
@@ -74,19 +87,6 @@ L'approbation de lancement est un acte humain **distinct**, recueilli **après u
 ### Step 5 — Lancer le flux
 
 Le lancement n'a lieu qu'avec le Step 2 conforme, la confirmation du Step 3, le rejeu du Step 4 conforme et son approbation explicite. Lancer alors `configure_service`.
-
-### Step 6 — Garde-fou absolu
-
-**Aucun lancement du flux `configure_service` sans approbation humaine explicite postérieure à un contrôle conforme.** Action à impact → jamais autonome (invariant). Un « oui » antérieur au contrôle ne peut jamais déclencher un lancement.
-
-### Pré-requis selon le scope (exclusifs)
-
-Le pré-requis amont de ce stage dépend du scope et les deux voies sont **mutuellement exclusives** :
-
-- **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite.
-- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), dont le **gate léger unique** produit `depot_fichiers_confirme`, autorise l'écriture Vault `VERSION` et consigne l'intention de déploiement. Aucun nouveau dépôt de fichiers : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 5 : aucun consentement antérieur au contrôle ne peut le déclencher.
-
-Dans tous les cas d'arrêt, les fichiers déposés restent en place.
 
 ## Sensors
 

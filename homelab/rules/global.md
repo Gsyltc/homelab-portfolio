@@ -15,7 +15,7 @@ Ces règles reprennent les **invariants non négociables** du workflow Homelab �
 - **RULE-GL-003** — La piste d'audit vit sur l'issue Multica ; on ajoute des commentaires, on n'écrase jamais l'historique.
   - _portée_ : global · _origine_ : homelab-workflow.md · _ajoutée le_ : 2026-09-03
 - **RULE-GL-004** — Un seul traitement en cours par artefact (verrou `active_step`) ; toute tentative de traitement concurrent est mise en file, consignée sur l'issue, sans question.
-  - _portée_ : global · _origine_ : homelab-workflow.md · _ajoutée le_ : 202609-03
+  - _portée_ : global · _origine_ : homelab-workflow.md · _ajoutée le_ : 2026-09-03
 
 ## Sécurité / Hardening
 

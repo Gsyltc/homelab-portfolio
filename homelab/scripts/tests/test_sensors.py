@@ -622,7 +622,7 @@ class TestVersionImpactAcceptance(unittest.TestCase):
 
     @staticmethod
     def halted() -> dict:
-        return {"version_cible": "2.0.0", "enjeux": ["rupture"], "halt": True,
+        return {"version_cible": "2.0.0", "controles": ["rupture_declaree"], "enjeux": ["rupture"], "halt": True,
                 "blocage": {"commentaire": "c-1", "date": "2026-12-12T10:00:00Z"},
                 "acceptation": {"par": {"nom": "Sylvain", "type": "humain"}, "commentaire": "c-2", "date": "2026-12-12T10:30:00Z",
                                 "version": "2.0.0", "enjeux": ["rupture"]}}
@@ -638,7 +638,7 @@ class TestVersionImpactAcceptance(unittest.TestCase):
         self.assertEqual(verdict(self.run_with(self.halted())), OK)
 
     def test_sans_enjeu_ni_halt(self):
-        self.assertEqual(verdict(self.run_with({"version_cible": "2.0.1", "enjeux": [], "halt": False})), OK)
+        self.assertEqual(verdict(self.run_with({"version_cible": "2.0.1", "controles": [], "enjeux": [], "halt": False})), OK)
 
     def test_halt_sans_acceptation_bloque(self):
         data = self.halted()
@@ -670,10 +670,26 @@ class TestVersionImpactAcceptance(unittest.TestCase):
         self.assertIn("chaque enjeu relevé doit être nommé", self.findings(self.run_with(data)))
 
     def test_coherence_enjeux_et_halt(self):
-        self.assertIn("un enjeu relevé impose le halt", self.findings(self.run_with({"version_cible": "2", "enjeux": ["rupture"], "halt": False})))
-        self.assertIn("un halt nomme au moins un enjeu", self.findings(self.run_with({"version_cible": "2", "enjeux": [], "halt": True,
+        self.assertIn("un enjeu relevé impose le halt", self.findings(self.run_with({"version_cible": "2", "controles": [], "enjeux": ["rupture"], "halt": False})))
+        self.assertIn("un halt nomme au moins un enjeu", self.findings(self.run_with({"version_cible": "2", "controles": [], "enjeux": [], "halt": True,
                                                                                        "blocage": {"commentaire": "c", "date": "2026-12-12T10:00:00Z"},
                                                                                        "acceptation": self.halted()["acceptation"]})))
+
+    def test_motif_du_constat_sans_halt_refuse(self):
+        for motifs in (["rupture_declaree"], ["pre_version", "source_vide"]):
+            with self.subTest(motifs=motifs):
+                rep = self.run_with({"version_cible": "2.0.0", "controles": motifs, "enjeux": [], "halt": False})
+                self.assertEqual(verdict(rep), GAP)
+                self.assertIn("un motif relevé par le sensor version-impact-checks impose le halt", self.findings(rep))
+
+    def test_controles_requis_et_motifs_connus(self):
+        base = {"version_cible": "2.0.1", "enjeux": [], "halt": False}
+        rep = self.run_with(base)
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("controles : liste", self.findings(rep))
+        for bad in ("rupture_declaree", ["inconnu"], ["pre_version", "pre_version"], [1]):
+            with self.subTest(controles=bad):
+                self.assertIn("controles : liste", self.findings(self.run_with({**base, "controles": bad})))
 
     def test_blocage_requis_et_cle_inconnue(self):
         data = self.halted()

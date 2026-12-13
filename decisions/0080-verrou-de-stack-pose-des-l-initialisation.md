@@ -75,6 +75,7 @@ Inchangé : lecture par artefact, sérialisation d'un même artefact, aucun livr
 ## Historique des amendements
 
 - 2026-12-12 : revue de l'Architecte de sécurité Homelab. Premier avis `NEEDS_CHANGES` : clé de verrou issue d'un nom de stack validé, jamais d'un texte libre ; libération manuelle tracée. Correctifs inscrits ; second avis `OK`.
+- 2026-12-12 : `RULE-GL-004` (couche `global`) passe de « bloquée et remontée à l'humain » à « mise en file, consignée sur l'issue, sans question ». Ce changement est soumis au contrôle à l'admission SEC-2 de l'Architecte de sécurité Homelab. L'attente reste visible sur l'issue ; l'humain peut libérer le verrou à la main (§ Cycle de vie de `governance-security.md`).
 
 ## Références
 

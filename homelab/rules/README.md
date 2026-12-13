@@ -90,7 +90,7 @@ Aucune règle apprise, à aucune couche, ne peut affaiblir :
 - la **piste d'audit** sur l'issue ;
 - la **règle absolue n8n** (§1.1 — délégation immédiate, pas même l'analyse) ;
 - la **sélection automatique du type d'authentification** (§1.4, RULE-GL-011) ;
-- les **garde-fous absolus** : Terraform ne déploie jamais, aucun secret en clair, jamais `${SNI}` en Terraform livré, un seul traitement par stack (verrou `active_step`) ;
+- les **garde-fous absolus** : Terraform ne déploie jamais, aucun secret en clair, jamais `${SNI}` en Terraform livré, un seul traitement par artefact (verrou `active_step`) ;
 - le **halt d'impact de version** : un signal ou une abstention `abstention_laya:rupture_declaree` bloque l'issue ; seule une acceptation formelle humaine dédiée la débloque ; Laya ne lève jamais un blocage (stage `version-impact-analysis`) ;
 - les **garde-fous sécurité des scopes** (plancher de vérification, Depth non abaissable sur `security-patch` / `new-stack`, auto-détection = plancher, re-scoping abaissant tracé — voir `homelab/scopes/README.md`).
 

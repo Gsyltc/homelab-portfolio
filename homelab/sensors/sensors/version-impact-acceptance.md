@@ -19,6 +19,7 @@ Check déterministe exécuté avant la Validation du scope `service-version-upda
 ```json
 {
   "version_cible": "2.0.0",
+  "controles": ["rupture_declaree"],
   "enjeux": ["rupture"],
   "halt": true,
   "blocage": {"commentaire": "<id du commentaire de blocage>", "date": "2026-12-12T10:00:00Z"},
@@ -37,8 +38,9 @@ Check déterministe exécuté avant la Validation du scope `service-version-upda
 | Clé | Règle |
 | --- | --- |
 | `version_cible` | Requise, non vide. |
+| `controles` | Requise. Motifs relevés par le sensor [`version-impact-checks`](version-impact-checks.md), reportés tels quels (liste éventuellement vide, motifs connus et distincts). Un motif avec `halt: false` est un écart. |
 | `enjeux` | Liste (éventuellement vide) de signaux distincts (`rupture`, `non_stable`, `migration`, `variable_env`, ou toute autre cause de halt du stage). |
-| `halt` | Booléen. `true` si et seulement si un enjeu est relevé. |
+| `halt` | Booléen. `true` si et seulement si un enjeu ou un motif de `controles` est relevé. |
 | `blocage` | Avec `halt` : `commentaire` (message de blocage) et `date` ISO. |
 | `acceptation` | Avec `halt` : requise. `par` = `{nom, type: humain}` ; `commentaire` distinct du blocage ; `date` postérieure au blocage ; `version` = `version_cible` ; `enjeux` nomme chaque enjeu relevé. Sans `halt` : non requise. |
 

@@ -25,4 +25,4 @@ Les délégations se font par mention `[@Label](mention://agent/<uuid>)`. Aucun 
 
 ## Garde-fous absolus (rappel)
 
-Règle absolue n8n · Terraform ne déploie jamais · un seul traitement par stack (verrou `active_step`) · aucun secret exposé · jamais `${SNI}` en Terraform · validation humaine avant toute action à impact (dépôt de fichiers, Kestra, n8n, Home Assistant).
+Règle absolue n8n · Terraform ne déploie jamais · un seul traitement par artefact (verrou `active_step`) · aucun secret exposé · jamais `${SNI}` en Terraform · validation humaine avant toute action à impact (dépôt de fichiers, Kestra, n8n, Home Assistant).

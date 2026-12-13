@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: light
 produces: [version_ecrite_vault, depot_fichiers_confirme]
-consumes: [{artifact: analyse_impact_version, required: true}]
-requires_stage: [version-impact-analysis]
+consumes: [{artifact: analyse_impact_version, required: true}, {artifact: scope_propose, required: true}]
+requires_stage: [version-impact-analysis, scope-detection]
 sensors: [vault-secret-exists, version-impact-acceptance]
 scopes: [service-version-update]
 inputs: "Analyse d'impact de version (service, version visée, type de service, fichier Terraform existant) ; si un enjeu a été relevé, acceptation formelle dédiée tracée"
@@ -37,7 +37,7 @@ Un refus (ou une demande d'ajustement) n'écrit rien et ne déploie rien ; l'iss
 
 ### Step 2 — Présenter l'analyse et demander le gate léger unique
 
-Le Tech Lead présente à l'humain, de façon concise : le service visé, l'écart de version (version
+Le Tech Lead présente à l'humain, de façon concise : le **scope proposé** (`scope_propose`) et l'**intention déduite** de la demande (mettre à jour le service vers la version visée), que cette acceptation confirme (aucun gate de QUOI en Idéation pour ce scope : [`intent-scope-approval`](../ideation/intent-scope-approval.md)) ; le service visé, l'écart de version (version
 actuelle → version visée, **sans** divulguer d'autres clés Vault), le résultat de l'analyse
 d'impact (aucun breaking change, aucun enjeu de configuration) et les **deux actions** qu'une
 acceptation autorise en une seule étape. Si un enjeu a été relevé, le Tech Lead présente aussi la version et
@@ -47,6 +47,8 @@ chaque enjeu acceptés, avec la référence de l'acceptation dédiée ([ADR-0085
 2. le **déploiement Kestra** (`configure_service`) à partir du fichier Terraform **existant** du
    service (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour
    Proxmox).
+
+Un refus ou une demande d'ajustement du scope ou de l'intention n'engage rien : le Tech Lead re-route le parcours. Le scope n'est jamais engagé en silence : sans cette présentation, aucune écriture Vault.
 
 **Précondition** : si l'analyse a bloqué l'issue (halt), ce stage ne démarre que si l'acceptation formelle dédiée est tracée sur l'issue ([`version-impact-analysis`](../ideation/version-impact-analysis.md) Step 4) et le sensor [`version-impact-acceptance`](../../../sensors/sensors/version-impact-acceptance.md) est ✅ (gate `phase1-sortie-version-update`) ; sinon, rien n'est présenté ni écrit.
 

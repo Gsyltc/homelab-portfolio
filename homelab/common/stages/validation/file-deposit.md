@@ -12,7 +12,7 @@ review_class: none
 human_gate: explicit
 produces: [depot_fichiers_confirme]
 consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: prerequis_deploiement_verifies, required: true}]
-requires_stage: [human-granular-validation]
+requires_stage: [human-granular-validation, deployment-prereqs-check]
 sensors: [version-livrables, vault-secret-exists]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Configuration validée + prérequis §répertoire vérifiés + fichiers du répertoire de relecture `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"

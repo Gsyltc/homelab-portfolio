@@ -85,7 +85,7 @@ Rappel des invariants du workflow Homelab — **aucun scope ne les désactive** 
   telle quelle ; en cas de doute → humain.
 
 - **Terraform ne déploie JAMAIS** (`terraform init/apply/destroy` interdits), **aucun secret en
-  clair**, **jamais `${SNI}`** dans un livrable Terraform, **un seul traitement par stack**
+  clair**, **jamais `${SNI}`** dans un livrable Terraform, **un seul traitement par artefact**
   (verrou `active_step`) — garde-fous absolus, insensibles au scope.
 
 - Sur `security-patch` / `new-stack` : `depth` ≥ `standard` et `verification` ≥ `renforcé` ne

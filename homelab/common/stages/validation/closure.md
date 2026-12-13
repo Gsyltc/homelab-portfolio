@@ -12,7 +12,7 @@ review_class: none
 human_gate: explicit
 produces: [issue_close]
 consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: depot_fichiers_confirme, required: false}, {artifact: deploiement_kestra_si_demande, required: false}]
-requires_stage: [file-deposit]
+requires_stage: [human-granular-validation, file-deposit, kestra-deployment]
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
 inputs: "Validation humaine + dépôt / déploiement"

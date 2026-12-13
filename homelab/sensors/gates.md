@@ -53,7 +53,7 @@ boundaries:
       - intention_capturee                 # intent-capture
       - scope_propose                      # scope-detection (homelab/scopes/)
       - axes_proposes                      # scope-detection : axes Depth / vérification
-      - decision_quoi_tracee               # gate léger accepté (intention_perimetre_approuves, scope_confirme) OU, gate non posté, elements_deduits_ideation consignés — jamais engagé en silence
+      - decision_quoi_tracee               # gate léger accepté (intention_perimetre_approuves, scope_confirme) OU, gate non posté, elements_deduits_ideation consignés — jamais engagé en silence ; scope `service-version-update` : scope proposé et intention déduite consignés dans `analyse_impact_version`, confirmés au gate de `version-update-application` (Step 2), aucune écriture Vault avant
       - cible_retenue                      # arbitrage_swarm_proxmox (gate posté) OU cible déduite dans elements_deduits_ideation — bloquant sur new-stack / infra-terraform
     checks: [artefacts-presents]
     blocking_on_scope:
