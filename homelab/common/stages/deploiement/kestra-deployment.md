@@ -11,9 +11,9 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [deploiement_kestra_si_demande]
-consumes: [{artifact: intention_deploiement, required: true}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: version_ecrite_vault, required: false}]
-requires_stage: [human-granular-validation]
-requires_stage_any_of: {standard: [file-deposit, vault-keys-write], version: [version-update-approval, version-update-application]}
+consumes: [{artifact: intention_deploiement, required: true}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}]
+requires_stage: []
+requires_stage_any_of: {standard: [human-granular-validation, file-deposit, vault-keys-write], version: [version-update-approval, version-update-application]}
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
 inputs: "Fichiers déposés et vérifiés (parcours standard) ou autorisation du gate léger unique + Terraform existant (service-version-update)"
@@ -34,10 +34,10 @@ Contrôler les valeurs Vault, vérifier l'accès Kestra, puis recueillir un acco
 
 ### Step 0 bis — Pré-requis selon le scope (exclusifs)
 
-Le pré-requis amont de ce stage dépend du scope. Les deux voies, `standard` et `version`, sont **mutuellement exclusives** et déclarées dans `requires_stage_any_of` ([ADR-0098](../../../../decisions/0098-voies-exclusives-requires-stage-any-of.md)) :
+Le pré-requis amont de ce stage dépend du scope. Les deux voies, `standard` et `version`, sont **mutuellement exclusives** et déclarées dans `requires_stage_any_of`, avec leur autorisation ([ADR-0098](../../../../decisions/0098-voies-exclusives-requires-stage-any-of.md), [ADR-0101](../../../../decisions/0101-voies-completes-closure-et-kestra-deployment.md)) :
 
-- **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite, puis, si l'écriture des clés Vault est autorisée, [`vault-keys-write`](vault-keys-write.md), qui produit `cles_vault_ecrites`. Sans `depot_fichiers_confirme` sur cette voie, ne rien lancer.
-- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui écrit `VERSION` (artefact `version_ecrite_vault`) après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun dépôt de fichiers, donc aucun `depot_fichiers_confirme` : le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 6 : aucun consentement antérieur au contrôle ne peut le déclencher.
+- **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → autorisation de [`human-granular-validation`](../validation/human-granular-validation.md), puis pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite, puis, si l'écriture des clés Vault est autorisée, [`vault-keys-write`](vault-keys-write.md), qui produit `cles_vault_ecrites`. Sans `depot_fichiers_confirme` sur cette voie, ne rien lancer.
+- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui écrit `VERSION` (artefact `version_ecrite_vault`) après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun dépôt de fichiers, donc aucun `depot_fichiers_confirme` ; `human-granular-validation` n'est pas exécuté sur cette voie. Le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 6 : aucun consentement antérieur au contrôle ne peut le déclencher.
 
 Dans tous les cas d'arrêt, les fichiers déposés restent en place.
 
@@ -54,9 +54,12 @@ L'intention (artefact `intention_deploiement`) est recueillie **dans le message 
 
 ### Step 2 — Contrôle bloquant des valeurs (avant tout appel au flux)
 
-Le Tech Lead lance le sensor `vault-placeholder-absent` sur l'ensemble des clés **attendues** de la stack : `vault.secrets` et `vault.variables` de `.a-valider/<id-tâche>/<stack>/parametres.json` (conservé par `file-deposit` jusqu'à `closure`), plus les références Vault du compose déposé (`${WORK_DIRECTORY}/docker/stacks/<domaine>/<stack>.yml`). Jamais l'inventaire des clés trouvées dans Vault.
+Le Tech Lead lance le sensor `vault-placeholder-absent` sur l'ensemble des clés **attendues**, jamais sur l'inventaire des clés trouvées dans Vault :
 
-Le contrôle lit les valeurs pour les comparer sur place et n'émet que le **nom** de la clé et un **motif**. Les deux montages sont lus (`services/<stack>` et `env_variables/<stack>`), sans repli de l'un vers l'autre.
+- **Voie standard** : `vault.secrets` et `vault.variables` de `.a-valider/<id-tâche>/<stack>/parametres.json` (conservé par `file-deposit` jusqu'à `closure`), plus les références Vault du compose déposé (`${WORK_DIRECTORY}/docker/stacks/<domaine>/<stack>.yml`).
+- **Voie version** : les clés de `.a-valider/<id-tâche>/<stack>/cles-version.json` (écrit par [`version-update-application`](version-update-application.md)), montage `env_variables`.
+
+Le contrôle lit les valeurs pour les comparer sur place et n'émet que le **nom** de la clé et un **motif**. Les montages portant une clé attendue sont lus (`services/<stack>`, `env_variables/<stack>`), sans repli de l'un vers l'autre.
 
 **Non conforme** — clé absente, `null`, non-chaîne, vide ou espaces seuls, `-`, `to_change` (casse ignorée) ; ensemble attendu vide ou illisible ; 403, timeout ou lecture partielle ; 404 sur un montage portant au moins une clé attendue (un montage sans clé attendue n'a pas d'objet et ne bloque pas) :
 

@@ -85,6 +85,7 @@ Légende : ✅ activé · ➖ allégé / au juste nécessaire · ❌ ignoré · 
 | Déploiement (5.x)                | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ✅           | ✅                |
 | `version-update-application`     | ❌              | ❌           | ❌               | ❌                | ❌                 | ✅                        | ❌           | ❌                |
 | `kestra-deployment`              | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ❌           | ❌                |
+| `closure`                        | ✅              | ✅           | ✅               | ✅                | ✅                 | ✅                        | ✅           | ✅                |
 
 > **Lecture du parcours `service-version-update`.**
 >

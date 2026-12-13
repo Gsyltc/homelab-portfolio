@@ -1893,6 +1893,38 @@ class TestVaultPlaceholderAbsent(unittest.TestCase):
         self.assertIn("DB_PASSWORD : to_change", f)
         self.assertIn("API_TOKEN : to_change", f)
 
+    VERSION_REL = ".a-valider/HOM-2/sync-in/cles-version.json"
+
+    def run_version(self, data):
+        self.p.write(self.VERSION_REL, json.dumps(data))
+        return self.mod.run(self.mod.Ctx(self.p.root, [self.VERSION_REL], True))
+
+    def test_voie_version_cle_conforme(self):
+        self.patch_vault(mounts={("env_variables", "sync-in"): (200, {"VERSION": "1.2.3", "AUTRE": "-"})})
+        res = self.run_version({"stack_name": "sync-in", "cles": ["VERSION"]})
+        self.assertEqual(res[0].verdict, OK)
+
+    def test_voie_version_cle_provisoire(self):
+        self.patch_vault(mounts={("env_variables", "sync-in"): (200, {"VERSION": "to_change"})})
+        res = self.run_version({"stack_name": "sync-in", "cles": ["VERSION"]})
+        self.assertEqual(res[0].verdict, GAP)
+        self.assertIn("VERSION : to_change", self.findings(res))
+
+    def test_voie_version_cle_absente_et_services_non_lus(self):
+        lus = []
+        self.patch_vault(mounts={("env_variables", "sync-in"): (200, {"VERSION_APP": "2.0"})})
+        read = self.mod.vault_read_mount
+        self.mod.vault_read_mount = lambda t, m, s: (lus.append(m), read(t, m, s))[1]
+        res = self.run_version({"stack_name": "sync-in", "cles": ["VERSION_APP", "VERSION_DB"]})
+        self.assertEqual(res[0].verdict, GAP)
+        self.assertIn("VERSION_DB : absente", self.findings(res))
+        self.assertEqual(lus, ["env_variables"])
+
+    def test_voie_version_ensemble_vide_ou_clé_hors_convention(self):
+        for data in ({"stack_name": "sync-in", "cles": []}, {"stack_name": "sync-in", "cles": ["DB_PASSWORD"]}):
+            res = self.run_version(data)
+            self.assertEqual(res[0].verdict, UNAVAILABLE)
+
     def test_compose_deposé_d_une_autre_stack_ignoré(self):
         self.p.write("docker/stacks/apps/autre.yml", "x: vault:kv/services/autre/KEY\n")
         texts = self.mod._compose_texts(self.mod.Ctx(self.p.root, [self.REL], True), self.REL, "sync-in")

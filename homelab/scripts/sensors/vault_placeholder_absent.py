@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Sensor `vault-placeholder-absent` — applique `homelab/sensors/sensors/vault-placeholder-absent.md`.
 
-Contrôle que chaque clé attendue d'une stack porte une valeur réelle. Les valeurs sont lues pour
+Contrôle que chaque clé attendue d'une stack porte une valeur réelle. Les clés attendues viennent de
+`parametres.json` (parcours standard) ou de `cles-version.json` (parcours `service-version-update`,
+clés de version seules). Les valeurs sont lues pour
 comparaison sans émission : seules le nom de clé et un motif énuméré sortent. Jamais de valeur,
 jamais de longueur, jamais de hash, jamais d'extrait.
 
@@ -33,6 +35,8 @@ M_TO_CHANGE = "to_change"
 M_INDISPONIBLE = "indisponible"
 
 MOUNTS = ("services", "env_variables")
+VERSION_FILE = "cles-version.json"
+VERSION_KEY_RE = re.compile(r"^VERSION(?:_[A-Za-z0-9_.-]+)?$")
 VAULT_ADDR_DEFAULT = "https://vault.jeedom-gaston.ovh"
 
 
@@ -51,13 +55,13 @@ def _is_placeholder(value: object) -> str | None:
     return None
 
 
-def _load_parametres(text: str) -> tuple[dict | None, str | None]:
+def _load_parametres(text: str, name: str = "parametres.json") -> tuple[dict | None, str | None]:
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
-        return None, "parametres.json illisible"
+        return None, f"{name} illisible"
     if not isinstance(data, dict):
-        return None, "parametres.json illisible"
+        return None, f"{name} illisible"
     return data, None
 
 
@@ -90,6 +94,21 @@ def _expected_keys(params: dict) -> tuple[dict[str, set[str]], list[str]]:
                 expected[mount].add(nom)
             else:
                 errors.append(f"vault.{section}[{i}].nom illisible")
+    return expected, errors
+
+
+def _expected_version_keys(data: dict) -> tuple[dict[str, set[str]], list[str]]:
+    """Clés de version attendues (`cles-version.json`) : montage `env_variables` seul."""
+    expected: dict[str, set[str]] = {m: set() for m in MOUNTS}
+    cles = data.get("cles")
+    if not isinstance(cles, list) or not cles:
+        return expected, ["cles illisible ou vide"]
+    errors: list[str] = []
+    for i, nom in enumerate(cles):
+        if isinstance(nom, str) and VERSION_KEY_RE.match(nom):
+            expected["env_variables"].add(nom)
+        else:
+            errors.append(f"cles[{i}] illisible (VERSION ou VERSION_<SERVICE> attendu)")
     return expected, errors
 
 
@@ -248,7 +267,8 @@ def _check_mount(token: str, mount: str, stack: str, keys: set[str]) -> list[str
 def run(ctx: Ctx) -> list[Result]:
     results: list[Result] = []
     for rel in ctx.targets:
-        params, err = _load_parametres(ctx.text(rel))
+        version_lane = Path(rel).name == VERSION_FILE
+        params, err = _load_parametres(ctx.text(rel), Path(rel).name)
         if err or params is None:
             results.append(Result(ID, rel, UNAVAILABLE, f"indisponible : {err}"))
             continue
@@ -256,11 +276,15 @@ def run(ctx: Ctx) -> list[Result]:
         if not stack:
             results.append(Result(ID, rel, UNAVAILABLE, "indisponible : stack_name absent ou invalide"))
             continue
-        expected, struct_errors = _expected_keys(params)
-        # Ajouter les références du compose (répertoire de relecture ou compose déposé).
-        for text in _compose_texts(ctx, rel, stack):
-            for mount, names in _extract_compose_keys(text, stack).items():
-                expected[mount].update(names)
+        if version_lane:
+            # Parcours version : aucun compose déposé, seules les clés de version sont attendues.
+            expected, struct_errors = _expected_version_keys(params)
+        else:
+            expected, struct_errors = _expected_keys(params)
+            # Ajouter les références du compose (répertoire de relecture ou compose déposé).
+            for text in _compose_texts(ctx, rel, stack):
+                for mount, names in _extract_compose_keys(text, stack).items():
+                    expected[mount].update(names)
         total = sum(len(v) for v in expected.values())
         if struct_errors or total == 0:
             motif = "ensemble attendu vide ou illisible"
@@ -296,7 +320,7 @@ def run(ctx: Ctx) -> list[Result]:
                                   f"valeurs provisoires ou indisponibles : {len(gaps)} point(s)", gaps))
         else:
             results.append(Result(ID, rel, OK, "aucune valeur provisoire"))
-    return results or no_scope(ID, "aucun parametres.json sous .a-valider/<id-tâche>/<stack>/")
+    return results or no_scope(ID, "aucun parametres.json ni cles-version.json sous .a-valider/<id-tâche>/<stack>/")
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ font alors échouer le contrôle sans passer `--strict` (hook, CI).
   observer-gate          phase d'observation : `human_gate` autre que `none`
   observer-question      phase d'observation : interrogation de l'humain
   observer-learn         phase d'observation : `## Learn` avec remontée
-  deploiement-autorisation  phase de déploiement : aucun `consumes` obligatoire (autorisation absente)
+  deploiement-autorisation  phase de déploiement : aucun `consumes` obligatoire, même par voie (autorisation absente)
   garde-fou-ordre        garde-fou ou prérequis placé après l'action qu'il protège
   voie-invalide          `requires_stage_any_of` ou `required_on` mal formé ou incohérent
   renvoi-invalide        slug, sensor, fichier ou ancre introuvable
@@ -472,7 +472,8 @@ def lint_workflow(root: Path, wf: str) -> tuple:
         secs = sections(st)
         if observer and st.folder == observer:
             _check_observer(st, secs, add)
-        if deployment and st.folder == deployment and not any(required for _, required in st.consumed()):
+        if deployment and st.folder == deployment and not (
+                any(required for _, required in st.consumed()) or st.required_on()):
             add("deploiement-autorisation", st, line_consumes,
                 "stage de déploiement sans autorisation : ajouter à `consumes` l'artefact d'autorisation (`required: true`)")
         _check_guards(st, secs.get("Steps", []), add)

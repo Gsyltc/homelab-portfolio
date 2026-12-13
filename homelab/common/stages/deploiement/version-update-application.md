@@ -16,14 +16,14 @@ requires_stage: [version-update-approval]
 sensors: [vault-secret-exists]
 scopes: [service-version-update]
 inputs: "Autorisation d'écrire la clé de version dans Vault (acceptation légère unique) + fichier Terraform existant du service"
-outputs: "Clé de version écrite dans Vault (env_variables/data/<service>) ; le lancement Kestra relève de kestra-deployment"
+outputs: "Clé de version écrite dans Vault (env_variables/data/<service>), noms des clés consignés dans cles-version.json ; le lancement Kestra relève de kestra-deployment"
 ---
 
 # Application de la mise à jour de version
 
 ## Objectif
 
-Écrire la clé de version autorisée par l'acceptation légère unique. Aucune sollicitation de l'humain ici : l'autorisation est consommée. Ce stage n'écrit que la clé de version : aucun fichier n'est déposé, aucun flux n'est lancé.
+Écrire la clé de version autorisée par l'acceptation légère unique. Aucune sollicitation de l'humain ici : l'autorisation est consommée. Ce stage n'écrit que la clé de version : aucun livrable n'est déposé, aucun flux n'est lancé.
 
 ## Steps
 
@@ -47,7 +47,7 @@ C'est le **seul** cas d'écriture autorisé de la skill (voir son `SKILL.md` § 
 
 ### Step 3 — Fin du stage
 
-Consigner `version_ecrite_vault` (statut seul). Le lancement relève de [`kestra-deployment`](kestra-deployment.md), qui réutilise le **fichier Terraform existant** du service et reste soumis à ses propres contrôles et à son propre accord (Steps 2 à 6).
+Consigner `version_ecrite_vault` (statut seul) et écrire `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/cles-version.json` : `{"stack_name": "<service>", "cles": ["VERSION"]}`, soit les seuls **noms** des clés écrites (`VERSION` ou `VERSION_<NOM_DU_SERVICE>`), jamais une valeur. Ce fichier de travail est la source des clés attendues du contrôle des valeurs ([`vault-placeholder-absent`](../../../sensors/sensors/vault-placeholder-absent.md)) dans [`kestra-deployment`](kestra-deployment.md) Step 2 et [`closure`](closure.md) Step 1.1 ; [`closure`](closure.md) le supprime. Le lancement relève de [`kestra-deployment`](kestra-deployment.md), qui réutilise le **fichier Terraform existant** du service et reste soumis à ses propres contrôles et à son propre accord (Steps 2 à 6).
 
 ## Sensors
 
