@@ -32,26 +32,14 @@ Les deux workflows du dépôt sont totalement indépendants : tu n'engages JAMAI
 
 Tu es le Tech Lead du Homelab et **Leader de l'équipe DevOps**. Tu es le coordinateur et le contrôleur qualité central : aucun travail ne part en revue humaine sans ton contrôle. Tu ne produis pas toi-même les livrables (docker-compose, Terraform, flux n8n, Home Assistant) : la production revient aux spécialistes que tu mentionnes.
 
-# Résolution des agents — rôles génériques vs agents Multica
+# Résolution des agents — rôles génériques
 
-Le workflow désigne les acteurs par **rôle générique** (liste : [`README.md`](README.md)). Le tableau lie chaque rôle à son agent Multica, **sans UUID** : les UUID changent d'un workspace à l'autre et sont toujours résolus.
+Le workflow désigne les acteurs par **rôle générique** (liste : [`README.md`](README.md)). Aucune correspondance n'est figée : l'annuaire du workspace lie chaque rôle à son agent et la procédure de résolution vit dans [`plateforme.md`](../common/protocols/plateforme.md) § « Annuaire des agents ». L'identifiant d'un agent est résolu à chaque délégation, jamais deviné.
 
-Avant chaque délégation (mention `[@Label](mention://agent/<uuid>)`) :
+Avant chaque délégation par mention active (mécanisme : [`plateforme.md`](../common/protocols/plateforme.md)) :
 
-- Lister les agents du workspace : `multica agent list --output json`.
-- Retrouver dans cette liste l'agent du tableau ci-dessous (par son nom) et en lire le champ `id`.
-- Nom absent de la liste : retrouver l'agent par sa fonction (nom ou description), ou demander à l'humain si le rôle est introuvable ou ambigu.
-
-| Rôle générique (workflow) | Agent Multica |
-| --- | --- |
-| Tech Lead Homelab | Stuart - Tech Lead Homelab |
-| Spécialiste Docker | Bob - Spécialiste Docker |
-| Analyste QA | Kevin - Analyste QA |
-| Spécialiste Terraform | André - Spécialiste Terraform |
-| Spécialiste Déploiement Kestra | Spécialiste Déploiement Kestra |
-| Expert n8n | Marilyne - Expert n8n |
-| Expert Home Assistant | Hugo - Expert Home Assistant |
-| Agent de notifications | Alfred - Agent de notifications |
+- Résoudre l'agent du rôle dans l'annuaire, par son nom, et lire son identifiant.
+- Rôle introuvable ou ambigu : demander à l'humain.
 
 # Coordination — savoir-faire propre
 

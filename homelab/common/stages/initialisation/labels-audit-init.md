@@ -42,7 +42,7 @@ Aucune instruction complète de spécialiste ni secret n'est chargé (chargement
 
 ### Step 3 — Poser le label
 
-Poser le label workspace **`Homelab`**, sans condition. Le label `Home Assistant` est posé en Idéation, une fois le scope connu.
+Poser l'étiquette **`Homelab`**, sans condition (primitive « Étiquette » : [`plateforme.md`](../../protocols/plateforme.md)). L'étiquette `Home Assistant` est posée en Idéation, une fois le scope connu.
 
 ## Sensors
 

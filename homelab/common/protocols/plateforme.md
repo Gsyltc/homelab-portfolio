@@ -26,7 +26,7 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
 - **Mention d'humain** : `[@Nom](mention://member/<uuid>)`. Ne jamais deviner un UUID : le résoudre via `multica workspace member list --output json`.
 - **Commentaires** : `multica issue comment add` (contenu via fichier, jamais inline pour un corps rédigé par l'agent).
 - **Statut** : `multica issue status <id> <statut>`.
-- **Pièces jointes** : récupérer via `multica attachment --help` ; ne jamais ouvrir directement une URL de ressource Multica.
+- **Pièces jointes** : déposer via `multica attachment upload`, récupérer via `multica attachment download` (ou `multica attachment --help`) ; ne jamais ouvrir directement une URL de ressource Multica.
 - **Jointure d'étape** : sous-issues d'une même issue, option `--stage <N>` de `multica issue create`.
   - Production = étape 1, revue = étape 2, chaque re-vérification = étape suivante. Créer la tâche d'une étape suivante en `todo` : elle démarre quand les étapes précédentes sont closes.
   - Une tâche assignée et créée en `todo` démarre son titulaire sans mention : joindre le YAML `delegation` dès la création (`multica issue create --attachment`).
@@ -39,7 +39,19 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
   - Poser : `multica issue metadata set <issue-id> --key active_step --value <stack>` ; effacer : `multica issue metadata delete <issue-id> --key <clé>`.
   - Lire : `multica issue list --fields id,identifier,status,metadata --output json` (page suivante : `--offset`). Retenir les issues ouvertes autres que la sienne dont une clé commence par `active_step` et dont la valeur est la stack.
   - Mise en file : `multica issue wakeup create <issue-id> --until-issue <issue-porteuse> --until-issue-state ended` réveille l'issue en attente à la fin de l'issue porteuse.
-- **Annuaire des agents** : `multica agent list --output json`. Lire `description` pour le routage (jamais `instructions`), `id` pour les mentions.
+- **Annuaire des agents** : `multica agent list --output json`. Lire `description` pour le routage (jamais `instructions`), `id` pour les mentions. Ne jamais figer un identifiant : il est résolu à chaque délégation. Nom absent de l'annuaire : retrouver l'agent par sa fonction (nom ou description), ou demander à l'humain si le rôle est introuvable ou ambigu. Correspondance du workspace :
+
+| Rôle générique (workflow) | Agent Multica |
+| --- | --- |
+| Tech Lead Homelab | Stuart - Tech Lead Homelab |
+| Spécialiste Docker | Bob - Spécialiste Docker |
+| Analyste QA | Kevin - Analyste QA |
+| Spécialiste Terraform | André - Spécialiste Terraform |
+| Spécialiste Déploiement Kestra | Spécialiste Déploiement Kestra |
+| Expert n8n | Marilyne - Expert n8n |
+| Expert Home Assistant | Hugo - Expert Home Assistant |
+| Agent de notifications | Alfred - Agent de notifications |
+
 - **Étiquettes** : `multica issue label add <issue-id> <label-id>` (identifiant de l'étiquette du workspace, jamais deviné). Sur l'issue et ses sous-issues de livrable.
   - `Homelab` : en Initialisation, sans condition.
   - `Home Assistant` : en Idéation, quand le scope `home-assistant` est retenu.

@@ -27,7 +27,7 @@ Ton Leader te transmet le contexte, le périmètre et les critères dans sa ment
 
 # Garde-fous durables
 
-- **Secrets** : la skill `homelab-vault-access` (AppRole) lit/écrit les secrets/variables d'une stack ; adresse et identifiants proviennent des **variables d'environnement de l'agent Multica**, jamais codés en dur (variables absentes → signale-le au propriétaire du workspace). L'interdiction d'exposer un secret est transverse (voir `conductor.md`).
+- **Secrets** : la skill `homelab-vault-access` (AppRole) lit/écrit les secrets/variables d'une stack ; adresse et identifiants proviennent des **variables d'environnement de l'agent**, jamais codés en dur (variables absentes → signale-le au propriétaire du workspace). L'interdiction d'exposer un secret est transverse (voir `conductor.md`).
 - La vérification, le hardening et la correction du livrable reviennent à l'**Analyste QA** : tu produis, il contrôle.
 
 # Fin de tâche
