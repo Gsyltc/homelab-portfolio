@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Sensor `initial-proposal` — applique `homelab/sensors/sensors/initial-proposal.md`.
 
-Vérifie que `preselection.json`, alimenté par les stages de pré-sélection d'Initialisation
-(`deployment-target-preselection`, `laya-preselection`, `network-preselection`), est complet avant la proposition initiale (`intent-scope-approval`).
+Vérifie que `preselection.json`, écrit par le stage de pré-sélection du Cadrage (`preselection`), est complet.
 Une section absente ou remplie par « non vérifié » / « à trancher » sans options est un écart.
 
 Parsing **statique** (SG-4). Aucune valeur de secret n'est lue ni affichée.
@@ -24,10 +23,12 @@ from sensorlib.common import OK, UNAVAILABLE, Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
 from sensorlib.environnement import ENV_NAME, traefik_networks  # noqa: E402
 from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
+from sensorlib.parametres import check_fqdn, check_storage, check_vault  # noqa: E402
 
 ID = "initial-proposal"
 
-SECTIONS = {"cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey"}
+SECTIONS = {"cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey",
+            "fqdn", "storage", "vault"}
 AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
 DATABASES = {"postgres", "mysql", "mariadb", "mongodb", "none"}
 KUMA_LEVELS = {"FATAL", "ERROR", "WARN", "INFO"}
@@ -147,7 +148,7 @@ def _check_choice(name: str, sec, allowed: set[str], stage: str, gaps: list[str]
 def _check_additional(sec, groups: set[str], main: str | None, gaps: list[str]) -> None:
     """`groupe_additionnel` : propositions Laya (mode choix, 0 à n groupes), l'humain en retient un ou aucun."""
     if not isinstance(sec, dict):
-        gaps.append("groupe_additionnel : requis (laya-preselection)")
+        gaps.append("groupe_additionnel : requis (preselection)")
         return
     if "sans_objet" in sec:
         _unknown(sec, {"sans_objet"}, "groupe_additionnel.", gaps)
@@ -166,30 +167,78 @@ def _check_additional(sec, groups: set[str], main: str | None, gaps: list[str]) 
         gaps.append("groupe_additionnel.source : requise (lien vers la doc)")
 
 
-def check(p: dict, warnings: list[str] | None = None) -> list[str]:
-    """Écarts de `p` ; les avertissements (informatifs) sont ajoutés à `warnings` s'il est fourni."""
+def _check_fqdn_section(sec, gaps: list[str], warnings: list[str]) -> None:
+    """`fqdn` : forme commune, valeur libre sous le domaine du Homelab (`recommande` + `alternatives` ou `deduit`)."""
+    if not isinstance(sec, dict):
+        gaps.append("fqdn : requis (preselection)")
+        return
+    _unknown(sec, {"recommande", "alternatives", "deduit", "justification", "source"}, "fqdn.", gaps)
+    missing: list[str] = []
+    check_fqdn(sec.get("recommande"), gaps, missing, "fqdn.recommande")
+    gaps.extend(f"fqdn : {m}" for m in missing)
+    alts, deduit = sec.get("alternatives"), sec.get("deduit")
+    if deduit is not None and deduit is not True:
+        gaps.append("fqdn.deduit : `true` attendu")
+    elif deduit is True and "alternatives" in sec:
+        gaps.append("fqdn : `alternatives` et `deduit` incompatibles (une valeur déduite n'a pas d'alternative)")
+    elif deduit is not True:
+        if not (isinstance(alts, list) and alts):
+            warnings.append("fqdn : ligne sans alternative — présentée en « Paramètres déduits » sauf `alternatives` (≥ 1) ; `deduit: true` pour le confirmer")
+        else:
+            bad: list[str] = []
+            for a in alts:
+                check_fqdn(a, bad, missing, "fqdn.alternatives")
+            if bad or len(set(alts)) != len(alts) or sec.get("recommande") in alts:
+                gaps.append("fqdn.alternatives : noms de domaine complets distincts de `recommande`")
+    if not _str(sec.get("justification")):
+        gaps.append("fqdn.justification : requise")
+    if not _str(sec.get("source")):
+        gaps.append("fqdn.source : requise (convention du Homelab ou stack existante)")
+
+
+def _check_not_applicable(name: str, sec, gaps: list[str]) -> bool:
+    """`{sans_objet: raison}` : True si la section l'est (écart signalé si la raison manque)."""
+    if not (isinstance(sec, dict) and "sans_objet" in sec):
+        return False
+    _unknown(sec, {"sans_objet"}, f"{name}.", gaps)
+    if not _str(sec["sans_objet"]):
+        gaps.append(f"{name}.sans_objet : raison requise")
+    return True
+
+
+def check(p: dict, warnings: list[str] | None = None, stack: str | None = None) -> list[str]:
+    """Écarts de `p` ; les avertissements (informatifs) sont ajoutés à `warnings` s'il est fourni.
+
+    `stack` : nom de la stack (répertoire de `preselection.json`), pour le chemin de stockage.
+    """
     gaps: list[str] = []
     warnings = [] if warnings is None else warnings
     _unknown(p, SECTIONS, "", gaps)
     _walk(p, "", gaps)
     _check_cibles(p.get("cibles"), gaps)
-    _check_choice("auth", p.get("auth"), AUTH_TYPES, "laya-preselection", gaps, warnings)
-    _check_choice("database", p.get("database"), DATABASES, "laya-preselection", gaps, warnings)
+    _check_choice("auth", p.get("auth"), AUTH_TYPES, "preselection", gaps, warnings)
+    _check_choice("database", p.get("database"), DATABASES, "preselection", gaps, warnings)
     nets = traefik_networks()
     if nets is None:
         gaps.append(f"reseau : liste des réseaux Traefik illisible ({ENV_NAME})")
     else:
-        _check_choice("reseau", p.get("reseau"), nets, "network-preselection", gaps, warnings)
-    _check_choice("kuma", p.get("kuma"), KUMA_LEVELS, "laya-preselection", gaps, warnings)
-    _check_choice("valkey", p.get("valkey"), VALKEY_VALUES, "laya-preselection", gaps, warnings)
+        _check_choice("reseau", p.get("reseau"), nets, "preselection", gaps, warnings)
+    _check_choice("kuma", p.get("kuma"), KUMA_LEVELS, "preselection", gaps, warnings)
+    _check_choice("valkey", p.get("valkey"), VALKEY_VALUES, "preselection", gaps, warnings)
     groups = authentik_groups()
     if groups is None:
         gaps.append(f"main_group : liste des groupes Authentik illisible ({D8_NAME})")
     else:
-        _check_choice("main_group", p.get("main_group"), groups, "laya-preselection", gaps, warnings)
+        _check_choice("main_group", p.get("main_group"), groups, "preselection", gaps, warnings)
         main = p.get("main_group")
         _check_additional(p.get("groupe_additionnel"), groups,
                           main.get("recommande") if isinstance(main, dict) else None, gaps)
+    _check_fqdn_section(p.get("fqdn"), gaps, warnings)
+    if not _check_not_applicable("storage", p.get("storage"), gaps):
+        missing: list[str] = []
+        check_storage(p.get("storage"), stack, gaps, missing)
+        gaps.extend(f"storage : {m}" for m in missing)
+    check_vault(p.get("vault"), gaps, "preselection.json")
     return gaps
 
 
@@ -205,7 +254,7 @@ def run(ctx: Ctx) -> list[Result]:
             results.append(Result(ID, rel, UNAVAILABLE, "indisponible : objet JSON attendu"))
             continue
         warns: list[str] = []
-        gaps = check(p, warns)
+        gaps = check(p, warns, Path(rel).parent.name)
         if gaps:
             r = res(ID, rel, gaps, "", "pré-sélections manquantes ou non résolues")
             r.findings += [f"avertissement : {w}" for w in warns]

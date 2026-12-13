@@ -999,6 +999,14 @@ class TestInitialProposal(unittest.TestCase):
                                    "source": "https://sync-in.com/docs/"},
             "valkey": {"recommande": "true", "alternatives": ["false"], "justification": "Redis requis",
                        "source": "https://sync-in.com/docs/"},
+            "fqdn": {"recommande": "sync-in.jeedom-gaston.ovh", "deduit": True,
+                     "justification": "convention du Homelab : nom de la stack sous le domaine",
+                     "source": "environnement-homelab"},
+            "storage": {"server": "truenas", "paths": ["/mnt/datas/${ENVIRONMENT}/services/sync-in"]},
+            "vault": {"secrets": [{"nom": "SYNC_IN_KEY", "besoin": "clé de chiffrement exigée par la documentation",
+                                   "categorie": "generable", "etat": "a_renseigner"}],
+                      "variables": [{"nom": "SYNC_IN_URL", "besoin": "URL publique", "categorie": "variable",
+                                     "etat": "renseigne"}]},
         }
 
     def run_with(self, p: dict, scope: str | None = None) -> dict:
@@ -1020,7 +1028,8 @@ class TestInitialProposal(unittest.TestCase):
         self.assertIn("auth : `recommande` OU `options`", f)
 
     def test_missing_section_is_gap(self):
-        for k in ("cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey"):
+        for k in ("cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey",
+                  "fqdn", "storage", "vault"):
             p = self.valid()
             del p[k]
             self.assertEqual(verdict(self.run_with(p)), GAP, k)
@@ -1171,6 +1180,58 @@ class TestInitialProposal(unittest.TestCase):
         p = self.valid()
         p["reseau"]["recommande"] = "public"
         self.assertIn("reseau.recommande", self.findings(self.run_with(p)))
+
+    def test_fqdn_must_be_under_the_homelab_domain(self):
+        p = self.valid()
+        p["fqdn"]["recommande"] = "sync-in.example.com"
+        self.assertIn("fqdn.recommande : hors du domaine du homelab", self.findings(self.run_with(p)))
+        p["fqdn"]["recommande"] = "sync in"
+        self.assertIn("fqdn.recommande : nom de domaine complet invalide", self.findings(self.run_with(p)))
+
+    def test_fqdn_alternatives_or_deduced(self):
+        p = self.valid()
+        p["fqdn"].pop("deduit")
+        rep = self.run_with(p)
+        self.assertEqual(verdict(rep), OK)
+        self.assertIn("avertissement : fqdn : ligne sans alternative", self.findings(rep))
+        p["fqdn"]["alternatives"] = ["syncin.jeedom-gaston.ovh"]
+        rep = self.run_with(p)
+        self.assertEqual(verdict(rep), OK)
+        self.assertEqual(self.findings(rep), "")
+        p["fqdn"]["alternatives"] = ["sync-in.jeedom-gaston.ovh"]
+        self.assertIn("fqdn.alternatives", self.findings(self.run_with(p)))
+        p["fqdn"]["deduit"] = True
+        self.assertIn("`alternatives` et `deduit` incompatibles", self.findings(self.run_with(p)))
+
+    def test_storage_server_and_paths(self):
+        p = self.valid()
+        p["storage"]["server"] = "nas"
+        self.assertIn("storage.server", self.findings(self.run_with(p)))
+        p = self.valid()
+        p["storage"]["paths"] = ["/mnt/datas/${ENVIRONMENT}/services/autre"]
+        self.assertIn("storage.paths[0]", self.findings(self.run_with(p)))
+        p["storage"]["paths"] = []
+        self.assertIn("storage.paths : liste non vide", self.findings(self.run_with(p)))
+
+    def test_storage_not_applicable(self):
+        p = self.valid()
+        p["storage"] = {"sans_objet": "cible non Docker Swarm"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
+        p["storage"] = {"sans_objet": " "}
+        self.assertIn("storage.sans_objet : raison requise", self.findings(self.run_with(p)))
+
+    def test_vault_names_categories_states_never_values(self):
+        p = self.valid()
+        p["vault"]["secrets"][0]["valeur"] = "x"
+        p["vault"]["variables"][0]["categorie"] = "generable"
+        p["vault"]["variables"][0]["etat"] = "inconnu"
+        f = self.findings(self.run_with(p))
+        self.assertIn("vault.secrets[0].valeur : champ interdit (preselection.json", f)
+        self.assertIn("vault.variables[0].categorie", f)
+        self.assertIn("vault.variables[0].etat", f)
+        p = self.valid()
+        p["vault"] = {"secrets": [], "variables": []}
+        self.assertEqual(verdict(self.run_with(p)), OK)
 
     def test_blocking_on_new_stack(self):
         m = sensor.load_manifests()["initial-proposal"]
