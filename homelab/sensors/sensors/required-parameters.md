@@ -15,7 +15,7 @@ origine: HOM-313
 
 # Sensor `required-parameters` — paramètres requis complets et valides
 
-Check déterministe exécuté **au gate `phase2-phase3`** (Cadrage → Production) et, si le gate d'ouverture est fusionné ([`intent-scope-approval`](../../common/stages/ideation/intent-scope-approval.md)), avant de le poster sur le fichier `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json`, écrit par le Tech Lead au stage [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md). **Bloquant** sur `new-stack` / `infra-terraform`, advisory ailleurs.
+Check déterministe exécuté par le Tech Lead **au stage** [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) (Step 9), après l'écriture de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json` et avant le message de confirmation, puis **au gate `phase2-phase3`** (Cadrage → Production). **Bloquant** sur `new-stack` / `infra-terraform`, advisory ailleurs.
 
 ## Format du fichier
 
@@ -64,7 +64,7 @@ Check déterministe exécuté **au gate `phase2-phase3`** (Cadrage → Productio
 | Clé | Statut | Règle |
 | --- | --- | --- |
 | `stack_name` | Requis | Minuscules, chiffres, tirets. |
-| `cible` | Requis | `swarm` ou `proxmox` (cible validée au gate léger `intent-scope-approval` ou au premier message du Cadrage). |
+| `cible` | Requis | `swarm` ou `proxmox` (cible validée au gate léger `intent-scope-approval` ou au message du Cadrage). |
 | `auth_type` | Optionnel | `none`, `local`, `forwardauth`, `oidc`. |
 | `fqdn` | Requis | Nom de domaine complet, sous le domaine de [`environnement-homelab`](../../common/protocols/environnement-homelab.md). |
 | `oidc` | Requis | Si `auth_type` = `oidc`, absent sinon. `idp` = `authentik` ; `client_name` non vide ; `redirect_uri` commence par `https://<fqdn>/` ; `scopes` contient `openid`. |
