@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -599,12 +600,12 @@ class TestRequiredParameters(unittest.TestCase):
         self.assertEqual(sensor.resolve_severity(m, "new-stack"), "blocking")
         self.assertEqual(sensor.resolve_severity(m, "config-change"), "advisory")
 
-    def test_gate_phase2_phase3_runs_sensor(self):
+    def test_gate_phase2_sortie_runs_sensor(self):
         self.p.write(self.REL, json.dumps(self.valid()))
-        self.assertIn("required-parameters", sensor.parse_boundaries()["phase2-phase3"]["sensors"])
+        self.assertIn("required-parameters", sensor.parse_boundaries()["phase2-sortie"]["sensors"])
         buf = io.StringIO()
         with redirect_stdout(buf):
-            sensor.main(["--root", str(self.p.root), "gate", "phase2-phase3", "--scope", "new-stack"])
+            sensor.main(["--root", str(self.p.root), "gate", "phase2-sortie", "--scope", "new-stack"])
         out = buf.getvalue()
         self.assertIn("required-parameters [BLOQUANT]", out)
         self.assertIn("parametres_requis_complets : ✅", out)
@@ -969,7 +970,7 @@ class TestDomainExistence(unittest.TestCase):
         self.assertEqual(sensor.resolve_severity(sensor.load_manifests()["domain-existence"], None), "advisory")
 
 
-class TestInitialProposal(unittest.TestCase):
+class TestPreselectionComplete(unittest.TestCase):
     REL = ".a-valider/HOM-1/sync-in/preselection.json"
 
     def setUp(self):
@@ -1011,7 +1012,7 @@ class TestInitialProposal(unittest.TestCase):
 
     def run_with(self, p: dict, scope: str | None = None) -> dict:
         self.p.write(self.REL, json.dumps(p))
-        return fire(self.p.root, "initial-proposal", [self.REL], scope)
+        return fire(self.p.root, "preselection-complete", [self.REL], scope)
 
     def findings(self, rep: dict) -> str:
         return " ".join(f for r in rep["results"] for f in r["findings"])
@@ -1234,17 +1235,19 @@ class TestInitialProposal(unittest.TestCase):
         self.assertEqual(verdict(self.run_with(p)), OK)
 
     def test_blocking_on_new_stack(self):
-        m = sensor.load_manifests()["initial-proposal"]
+        m = sensor.load_manifests()["preselection-complete"]
         self.assertEqual(sensor.resolve_severity(m, "new-stack"), "blocking")
         self.assertEqual(sensor.resolve_severity(m, "config-change"), "advisory")
 
-    def test_gate_phase0_phase1_runs_sensor(self):
+    def test_gate_phase2_sortie_runs_sensor(self):
         self.p.write(self.REL, json.dumps(self.valid()))
-        self.assertIn("initial-proposal", sensor.parse_boundaries()["phase0-phase1"]["sensors"])
+        self.assertIn("preselection-complete", sensor.parse_boundaries()["phase2-sortie"]["sensors"])
         buf = io.StringIO()
         with redirect_stdout(buf):
-            sensor.main(["--root", str(self.p.root), "gate", "phase0-phase1", "--scope", "new-stack"])
-        self.assertIn("initial-proposal [BLOQUANT]", buf.getvalue())
+            sensor.main(["--root", str(self.p.root), "gate", "phase2-sortie", "--scope", "new-stack"])
+        out = buf.getvalue()
+        self.assertIn("preselection-complete [BLOQUANT]", out)
+        self.assertIn("preselections : ✅", out)
 
 
 class TestDispatcher(unittest.TestCase):
@@ -1284,6 +1287,70 @@ class TestDispatcher(unittest.TestCase):
         self.assertTrue(any(e["artifact"] == "livrable_tfvars_present" and "new-stack" in e["scopes"]
                             for e in p34["blocking_on_scope"]))
         self.assertEqual(p34["prerequis_40"], ["repertoire_travail_defini"])
+
+    PHASE_STAGES = {"phase0-sortie": "initialisation", "phase1-sortie": "ideation",
+                    "phase1-sortie-version-update": "ideation", "phase2-sortie": "cadrage"}
+    GATE_ONLY = {"verrou_stack_pose", "decision_quoi_tracee", "cible_retenue", "auth_type_fige_ou_reporte"}  # artefacts de frontière, sans stage producteur unique
+
+    @staticmethod
+    def stage_products() -> dict[str, set[str]]:
+        out: dict[str, set[str]] = {}
+        stages = Path(sensor.__file__).resolve().parents[1] / "common" / "stages"
+        for f in stages.glob("*/*.md"):
+            m = re.search(r"^produces:\s*\[(.*?)\]", f.read_text(encoding="utf-8"), re.M)
+            for a in (x.strip() for x in (m.group(1) if m else "").split(",") if x.strip()):
+                out.setdefault(a, set()).add(f.parent.name)
+        return out
+
+    def test_frontieres_de_sortie_sans_artefact_d_une_autre_phase(self):
+        b = sensor.parse_boundaries()
+        for old in ("entree-phase0", "phase0-phase1", "phase1-phase2", "phase2-phase3", "version-update-validation"):
+            self.assertNotIn(old, b)
+        products = self.stage_products()
+        for bid, phase in self.PHASE_STAGES.items():
+            self.assertIn(bid, b)
+            for art in b[bid]["artefacts"]:
+                if art in self.GATE_ONLY:
+                    continue
+                self.assertEqual(products.get(art), {phase}, f"{bid} : {art} n'est pas un produit de {phase}")
+
+    def test_capteurs_branches_aux_frontieres(self):
+        b = sensor.parse_boundaries()
+        self.assertEqual(b["phase0-sortie"]["sensors"], ["workspace-resolved", "stack-detection", "domain-detection"])
+        self.assertEqual(b["phase1-sortie-version-update"]["sensors"],
+                         ["version-impact-checks", "version-impact-acceptance"])
+        self.assertEqual(b["phase2-sortie"]["sensors"], ["preselection-complete", "required-parameters"])
+        manifests = sensor.load_manifests()
+        for bid in self.PHASE_STAGES:
+            for sid in b[bid]["sensors"]:
+                self.assertIn(sid, manifests, f"{bid} : sensor {sid} sans manifeste")
+        self.assertEqual(sensor.resolve_severity(manifests["workspace-resolved"], None), "blocking")
+        self.assertEqual(sensor.resolve_severity(manifests["version-impact-acceptance"], None), "blocking")
+
+    def test_cible_retenue_bloquante_sur_new_stack(self):
+        p1 = sensor.parse_boundaries()["phase1-sortie"]
+        self.assertTrue(any(e["artifact"] == "cible_retenue" and set(e["scopes"]) == {"new-stack", "infra-terraform"}
+                            for e in p1["blocking_on_scope"]))
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            sensor.main(["--root", str(self.p.root), "gate", "phase1-sortie", "--scope", "new-stack"])
+        line = buf.getvalue().split("cible_retenue")[1].splitlines()[0]
+        self.assertIn("(écart BLOQUANT)", line)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            sensor.main(["--root", str(self.p.root), "gate", "phase1-sortie", "--scope", "new-stack",
+                         "--attest", "cible_retenue"])
+        self.assertIn("cible_retenue : ✅", buf.getvalue())
+
+    def test_gate_phase0_sortie_lance_les_capteurs_d_environnement(self):
+        env = {k: v for k, v in os.environ.items() if k != "WORK_DIRECTORY"}
+        buf = io.StringIO()
+        with mock.patch.dict(os.environ, env, clear=True), redirect_stdout(buf):
+            sensor.main(["--root", str(self.p.root), "gate", "phase0-sortie"])
+        out = buf.getvalue()
+        self.assertIn("workspace-resolved [BLOQUANT]", out)
+        for sid in ("stack-detection", "domain-detection"):
+            self.assertIn(f"- {sid}", out)
 
     def test_security_posture_blocking_on_new_stack(self):
         p34 = sensor.parse_boundaries()["phase3-phase4"]

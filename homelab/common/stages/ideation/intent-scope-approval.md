@@ -75,7 +75,7 @@ Une fois la cible validée, poser l'étiquette correspondante (Docker Swarm ou P
 
 ## Sensors
 
-Outputs: gate posté : intention, scope, axes et cible validés, étiquette de cible posée. Gate non posté : `elements_deduits_ideation` consigné ; scope, intention et cible déduits sont validés au Cadrage. Frontière **Idéation → Cadrage** : voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+Outputs: gate posté : intention, scope, axes et cible validés, étiquette de cible posée. Gate non posté : `elements_deduits_ideation` consigné ; scope, intention et cible déduits sont validés au Cadrage. Sortie de l'Idéation : gate `phase1-sortie` (`cible_retenue` bloquante sur `new-stack` / `infra-terraform`) — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 Imports: none.
 
 ## Learn

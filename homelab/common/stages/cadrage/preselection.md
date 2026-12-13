@@ -13,7 +13,7 @@ human_gate: none
 produces: [preselections]
 consumes: [{artifact: detection_stack_existante_vs_nouvelle, required: true}, {artifact: lien_documentation_officielle, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: scope_propose, required: true}, {artifact: scope_confirme, required: false}, {artifact: arbitrage_swarm_proxmox, required: false}]
 requires_stage: [stack-detection, official-documentation, deployment-target-preselection, scope-detection, intent-scope-approval]
-sensors: []
+sensors: [preselection-complete]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Stack détectée, documentation officielle, cibles disponibles, scope et cible retenus"
 outputs: "preselection.json : authentification, base de données, criticité Uptime Kuma, groupes Authentik, Valkey, réseau Traefik, FQDN, stockage et liste Vault, chacun avec sa justification"
@@ -117,7 +117,7 @@ N'arrête que le serveur démarré par le script. Code 2 : corriger l'entrée (m
 ### Step 5 — Stockage (`storage`)
 
 - NFS du Homelab : serveur et chemin dans [`environnement-homelab`](../../protocols/environnement-homelab.md) (source unique). Ne jamais demander le serveur ni le chemin.
-- Un chemin par volume persistant relevé dans la documentation officielle : `services` (configuration) ou `databases` (données). Forme `{server, paths}` : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md).
+- Un chemin par volume persistant relevé dans la documentation officielle : `services` (configuration) ou `databases` (données). Forme `{server, paths}` : sensor [`preselection-complete`](../../../sensors/sensors/preselection-complete.md).
 - Stack existante : volumes de son compose. Cible non Docker Swarm : `sans_objet`.
 
 ### Step 6 — Liste Vault (`vault`)
@@ -136,6 +136,8 @@ Noms, catégories et états uniquement, **jamais une valeur**.
 ### Step 7 — Consignation
 
 Tracer sur l'issue la sortie du script : mode (`nominal` ou `degrade`), état du service, route et motif par décision, erreur éventuelle. Mode dégradé : le dire explicitement, l'humain tranche toutes les lignes Laya au gate du Cadrage.
+
+Lancer le sensor [`preselection-complete`](../../../sensors/sensors/preselection-complete.md) sur `preselection.json` avant le message du Cadrage. Un écart renvoie au Step concerné.
 
 ### Step 8 — Verdict Laya (à la lecture des réponses du Cadrage)
 
@@ -171,8 +173,8 @@ Source unique des correspondances question → valeur de D7 et D8 ; le contrat e
 
 ## Sensors
 
-Outputs: `preselections` : `preselection.json` (format et contrôle : sensor [`initial-proposal`](../../../sensors/sensors/initial-proposal.md)), présenté ligne à ligne au gate du Cadrage ([`required-parameters-collection`](required-parameters-collection.md)). Aucun gate humain propre.
-Imports: none.
+Outputs: `preselections` : `preselection.json` (format et contrôle : sensor [`preselection-complete`](../../../sensors/sensors/preselection-complete.md)), présenté ligne à ligne au gate du Cadrage ([`required-parameters-collection`](required-parameters-collection.md)). Aucun gate humain propre.
+Imports: `preselection-complete` (Step 7 ; **bloquant sur `new-stack` / `infra-terraform`**).
 
 ## Learn
 

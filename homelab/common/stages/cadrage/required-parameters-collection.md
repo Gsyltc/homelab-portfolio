@@ -160,11 +160,11 @@ Lire la réponse par `gate.py parse` et consigner chaque ligne `candidats` sur l
 1. Appliquer chaque `Modify` ou `Redo` à `parametres.json`, puis relancer le sensor (Step 9). Un `Modify` de `auth`, `database` ou `fqdn` recalcule les clés Vault induites ([`preselection`](preselection.md) Step 6). Un `Modify` de la cible ou du scope reprend [`preselection`](preselection.md) aux sections concernées avant la réécriture.
 2. Re-présenter les lignes modifiées dans le même gate, avec leur identifiant.
 3. Toutes les lignes validées : produire `mode_execution_choisi`, `parametres_requis_complets` (dont `auth_type`, figé ou arbitré par l'humain) et `scope_confirme`. Gate léger posté : `scope_confirme` est repris tel quel.
-4. Frontière **Cadrage → Production** : [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+4. Sortie du Cadrage : gate `phase2-sortie`, [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 
 ## Sensors
 
-Outputs: `parametres.json` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (artefact `parametres_requis_complets`, `auth_type` compris). Frontière **Cadrage → Production** : voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+Outputs: `parametres.json` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (artefact `parametres_requis_complets`, `auth_type` compris). Sortie du Cadrage : gate `phase2-sortie`, voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 Imports: `required-parameters` (rendu au Step 9, avant le message ; **bloquant sur `new-stack` / `infra-terraform`**).
 
 ## Learn

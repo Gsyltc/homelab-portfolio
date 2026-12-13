@@ -16,7 +16,7 @@ Les gates sont **advisory par défaut** : ils signalent un écart sans bloquer.
 
 **Exceptions bloquantes** sur scope `new-stack` / `infra-terraform` :
 
-- Frontière `phase1-phase2` : l'omission de `cibles_disponibles` ou de `arbitrage_swarm_proxmox` est un **écart bloquant**.
+- Frontière `phase1-sortie` : l'absence de `cible_retenue` (cible arbitrée au gate léger, ou déduite et consignée) est un **écart bloquant**. Le scope n'est pas connu à `phase0-sortie` : la cible y reste advisory.
 - Frontière `phase3-phase4` : l'artefact `livrable_tfvars_present` est **requis sans condition**.
   - Son absence est un **écart bloquant** : l'avancée s'arrête jusqu'à correction ou levée humaine explicite tracée.
   - Ce durcissement reflète le caractère non abaissable du livrable Terraform sur ces scopes (voir `new-stack.md` et `terraform-configuration.md`) et la sévérité bloquante du sensor `terraform-no-sni` sur `new-stack`.
@@ -25,53 +25,58 @@ Un gate **ne remplace pas** la validation humaine granulaire ni le contrôle QA 
 
 ## Frontières et artefacts requis
 
+Chaque frontière de sortie n'exige que les **produits de sa phase** : aucun artefact d'une autre phase. Rôles : Initialisation observe, Idéation décide du QUOI, Cadrage décide du COMMENT ([ADR-0078](../../decisions/0078-roles-de-phase-observer-quoi-comment.md)). Les frontières `phase3-phase4` et `phase4-cloture` sont inchangées.
+
 > Adossé aux **5 phases** du workflow Homelab (Phase 0 - Initialisation / Phase 1 - Idéation / Phase 2 - Cadrage / Phase 3 - Production / Phase 4 - Validation).
 
 ```yaml
 type: verification-gates
 nature: advisory
 boundaries:
-  - id: entree-phase0
-    frontiere: "Demande → Phase 0 (Initialisation)"
-    artefacts_requis:
-      - demande_brute_consignee            # entrée brute sur l'issue — labels-audit-init, seule consignation
-      - label_homelab_pose                 # label Homelab (le label de cible est posé au gate léger)
-      - detection_stack                    # stack existante vs nouvelle consignée (§0.1)
-      - verrou_concurrence_lu              # active_step lu (§0.2)
-      - lien_documentation_officielle      # official-documentation — lue une seule fois ; artefact requis PROPRE au Homelab
+  - id: phase0-sortie
+    frontiere: "Sortie de la Phase 0 (Initialisation) : observer, verrouiller, journaliser"
+    artefacts_requis:                      # produits de l'Initialisation uniquement
+      - demande_brute_consignee            # labels-audit-init : entrée brute consignée au journal d'audit
+      - labels_poses                       # labels-audit-init : label Homelab
+      - domaine_detecte                    # stack-detection : stack, n8n, home-assistant ou ambigu
+      - detection_stack_existante_vs_nouvelle  # stack-detection : constat d'existence (domaine stack)
+      - verrou_stack_pose                  # concurrency-lock-read : verrou posé, en file ou non posé (stack non identifiée), consigné
+      - lien_documentation_officielle      # official-documentation : lien ou absence consignée ; artefact requis PROPRE au Homelab
+      - cibles_disponibles                 # deployment-target-preselection : Docker / Proxmox consignés (domaine stack)
     checks: [artefacts-presents]
+    sensors: [workspace-resolved, stack-detection, domain-detection]  # faits d'environnement ; workspace-resolved bloquant (prérequis absent = issue blocked)
+    # le scope n'est pas connu à cette frontière : l'exigence bloquante de la cible est portée par phase1-sortie (cible_retenue)
 
-  - id: phase0-phase1
-    frontiere: "Phase 0 → Phase 1 (Initialisation → Idéation)"
-    artefacts_requis:
-      - intention_capturee                 # intention consignée (§1.1)
-      - scope_propose                      # scope auto-détecté (§1.2, homelab/scopes/)
-    checks: [artefacts-presents]
-    sensors: [initial-proposal]            # preselection.json complet avant la proposition initiale — bloquant sur new-stack / infra-terraform
-
-  - id: phase1-phase2
-    frontiere: "Phase 1 → Phase 2 (Idéation → Cadrage)"
-    artefacts_requis:
-      - scope_confirme                     # scope confirmé au gate léger (§1.3)
-      - intention_perimetre_approuves      # gate humain léger (§1.3)
-      - cibles_disponibles                 # deployment-target-preselection : Docker / Proxmox consignés — bloquant sur new-stack / infra-terraform
-      - arbitrage_swarm_proxmox            # cible choisie au gate léger — bloquant sur new-stack / infra-terraform
-      - label_cible_pose                   # label Docker Swarm ou Proxmox posé après validation de la cible
+  - id: phase1-sortie
+    frontiere: "Sortie de la Phase 1 (Idéation) : le QUOI"
+    artefacts_requis:                      # produits de l'Idéation uniquement
+      - intention_capturee                 # intent-capture
+      - scope_propose                      # scope-detection (homelab/scopes/)
+      - axes_proposes                      # scope-detection : axes Depth / vérification
+      - decision_quoi_tracee               # gate léger accepté (intention_perimetre_approuves, scope_confirme) OU, gate non posté, elements_deduits_ideation consignés — jamais engagé en silence
+      - cible_retenue                      # arbitrage_swarm_proxmox (gate posté) OU cible déduite dans elements_deduits_ideation — bloquant sur new-stack / infra-terraform
     checks: [artefacts-presents]
     blocking_on_scope:
-      - artifact: cibles_disponibles
-        scopes: [new-stack, infra-terraform]
-      - artifact: arbitrage_swarm_proxmox
+      - artifact: cible_retenue
         scopes: [new-stack, infra-terraform]
 
-  - id: phase2-phase3
-    frontiere: "Phase 2 → Phase 3 (Cadrage → Production)"
+  - id: phase1-sortie-version-update
+    frontiere: "Sortie de la Phase 1 (Idéation), scope service-version-update : analyse d'impact de version"
     artefacts_requis:
+      - analyse_impact_version             # version-impact-analysis : analyse consignée
+    checks: [artefacts-presents]
+    sensors: [version-impact-checks, version-impact-acceptance]  # acceptation bloquante, tous scopes : halt levé par l'humain seul ; s'ajoute à phase1-sortie
+
+  - id: phase2-sortie
+    frontiere: "Sortie de la Phase 2 (Cadrage) : le COMMENT, contrat de la Production"
+    artefacts_requis:                      # produits du Cadrage uniquement
+      - preselections                      # preselection : preselection.json
       - parametres_requis_complets         # tous les paramètres §2.4 renseignés (${stack_name}, ${traefik_network}, …)
       - auth_type_fige_ou_reporte          # §2.4 : choisi automatiquement ou arbitré par l'humain
+      - mode_execution_choisi              # required-parameters-collection : gated ou autonome
     checks: [artefacts-presents, liaison-tracabilite]
-    sensors: [required-parameters]         # parametres.json complet et valide — bloquant sur new-stack / infra-terraform
-    # note : le lien de documentation officielle est un artefact requis PROPRE au Homelab
+    sensors: [preselection-complete, required-parameters]  # preselection.json puis parametres.json complets et valides — bloquants sur new-stack / infra-terraform
+    # note : le lien de documentation officielle est un artefact requis PROPRE au Homelab (phase0-sortie)
 
   - id: phase3-phase4
     frontiere: "Phase 3 → Phase 4 (Production → Validation)"
@@ -96,13 +101,6 @@ boundaries:
       - repertoire_travail_defini          # variable [répertoire de travail] définie et non vide
     # l'accès Kestra n'est pas contrôlé ici : prérequis du déploiement (kestra-deployment Step 2)
 
-  - id: version-update-validation
-    frontiere: "Idéation → Phase 4 (scope service-version-update : analyse d'impact → Validation)"
-    artefacts_requis:
-      - analyse_impact_version             # version-impact-analysis : analyse consignée
-    checks: [artefacts-presents]
-    sensors: [version-impact-acceptance]   # halt levé par une acceptation formelle dédiée de l'humain — bloquant
-
   - id: phase4-cloture
     frontiere: "Phase 4 → Clôture (Validation → Done)"
     artefacts_requis:
@@ -124,7 +122,7 @@ Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n
 - Advisory (cas général) : le Tech Lead Homelab **ne bloque pas** ; il **signale l'écart** dans le « Rapport de vérification » et **propose de revenir corriger** avant de présenter le contenu à l'humain.
 - Bloquant : un `livrable_tfvars_present` manquant sur `new-stack` / `infra-terraform` (voir `blocking_on_scope`) **arrête l'avancée** jusqu'à correction ou levée humaine explicite tracée.
 - Bloquant : `controle_securite_posture` manquant sur `stack-update` / `new-stack` / `security-patch` / `infra-terraform` **arrête l'avancée** : pas de passage en revue humaine sans revue sécurité close.
-- Bloquant : `cibles_disponibles` ou `arbitrage_swarm_proxmox` manquant sur `new-stack` / `infra-terraform` **arrête l'avancée** jusqu'à correction ou levée humaine explicite tracée.
+- Bloquant : `cible_retenue` manquante sur `new-stack` / `infra-terraform` **arrête l'avancée** jusqu'à correction ou levée humaine explicite tracée.
 - Trace sécurité (`config-change`) : un `controle_securite_posture` manquant sur surface de sécurité est un écart **advisory** ; le Tech Lead le signale et propose de revenir le consigner avant de présenter à l'humain.
 - L'humain reste seul décideur : demander la correction, ou valider en connaissance de cause en actant l'écart sur l'issue.
 - Le gate automatique ne remplace, n'abaisse ni ne court-circuite jamais la validation humaine granulaire, le contrôle QA systématique ni les garde-fous absolus (invariants non négociables — SG-3).
@@ -138,8 +136,7 @@ Rapport de vérification — <frontière>   (source : homelab/sensors/gates.md @
 - artefacts-presents : ✅ | ⚠️ <artefact manquant> | ⛔ <indisponible>
 - liaison-tracabilite : ✅ | ⚠️ <paramètre / décision sans amont ni ADR> | ⛔ <indisponible>
 - absence-orphelin : ✅ | ⚠️ <livrable / décision orphelin> | ⛔ <indisponible>
-- cibles_disponibles (new-stack / infra-terraform) : ✅ présent | ⛔ MANQUANT (écart bloquant)
-- arbitrage_swarm_proxmox (new-stack / infra-terraform) : ✅ présent | ⛔ MANQUANT (écart bloquant)
+- cible_retenue (new-stack / infra-terraform) : ✅ présent | ⛔ MANQUANT (écart bloquant)
 - livrable_tfvars (new-stack / infra-terraform) : ✅ présent | ⛔ MANQUANT (écart bloquant) | ⚠️ conditionnel hors scope
 - controle_securite_posture (surface de sécurité) : ✅ présent (délégation sécurité réalisée) | ⛔ MANQUANT (écart bloquant sur stack-update / new-stack / security-patch / infra-terraform) | ⚠️ MANQUANT (config-change, advisory) | ⚠️ sans objet (aucune surface de sécurité)
 - prérequis §4.0 (frontière Phase 3 → Phase 4) : ✅ | ⚠️ <[répertoire de travail]> | ⛔ <indisponible>

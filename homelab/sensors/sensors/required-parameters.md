@@ -15,7 +15,7 @@ origine: HOM-313
 
 # Sensor `required-parameters` — paramètres requis complets et valides
 
-Check déterministe exécuté par le Tech Lead **au stage** [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) (Step 9), après l'écriture de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json` et avant le message de confirmation, puis **au gate `phase2-phase3`** (Cadrage → Production). **Bloquant** sur `new-stack` / `infra-terraform`, advisory ailleurs.
+Check déterministe exécuté par le Tech Lead **au stage** [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) (Step 9), après l'écriture de `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json` et avant le message de confirmation, puis **au gate `phase2-sortie`** (sortie du Cadrage). **Bloquant** sur `new-stack` / `infra-terraform`, advisory ailleurs.
 
 ## Format du fichier
 

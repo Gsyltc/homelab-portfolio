@@ -46,7 +46,7 @@ Poser le label workspace **`Homelab`**, sans condition. Le label `Home Assistant
 
 ## Sensors
 
-Outputs: demande brute consignée, règles `global` (et `stack` si présente) chargées, label `Homelab` posé. Aucun gate humain, aucune question. Frontière **Demande → Phase 0** : gate `artefacts-presents` (demande brute consignée, label `Homelab` posé) — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+Outputs: demande brute consignée, règles `global` (et `stack` si présente) chargées, label `Homelab` posé. Aucun gate humain, aucune question. Sortie de l'Initialisation : gate `phase0-sortie` (journal, label `Homelab`, constats de domaine et de stack, verrou, documentation, cibles) — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 Imports: none.
 
 ## Learn

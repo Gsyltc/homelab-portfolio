@@ -1,6 +1,6 @@
 """Contrôles communs à `parametres.json` et `preselection.json` : FQDN, stockage NFS, liste Vault.
 
-Source unique des règles : les deux sensors (`required-parameters`, `initial-proposal`) appellent ces fonctions.
+Source unique des règles : les deux sensors (`required-parameters`, `preselection-complete`) appellent ces fonctions.
 Valeurs de référence lues dans `common/protocols/environnement-homelab.md` ; `missing_src` reçoit les sources illisibles
 (jamais un vert, SG-2). Aucune valeur de secret n'est lue ni affichée.
 """

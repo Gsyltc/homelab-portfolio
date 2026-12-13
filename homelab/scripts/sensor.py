@@ -254,7 +254,7 @@ def artefact_status(name: str, root: Path, attested: set[str], scope_dir: str | 
         "livrable_compose_present": lambda: found(compose_glob),
         "livrable_tfvars_present": lambda: found("{**/*.tfvars,**/*.tf}"),
         "parametres_requis_complets": lambda: found("**/.a-valider/*/*/parametres.json"),
-        "cibles_disponibles": lambda: found("**/.a-valider/*/*/preselection.json"),
+        "preselections": lambda: found("**/.a-valider/*/*/preselection.json"),
     }
     if name in probes:
         return (OK, "présent") if probes[name]() else (GAP, "absent du projet")

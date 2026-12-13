@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Sensor `initial-proposal` — applique `homelab/sensors/sensors/initial-proposal.md`.
+"""Sensor `preselection-complete` — applique `homelab/sensors/sensors/preselection-complete.md`.
 
 Vérifie que `preselection.json`, écrit par le stage de pré-sélection du Cadrage (`preselection`), est complet.
 Une section absente ou remplie par « non vérifié » / « à trancher » sans options est un écart.
 
 Parsing **statique** (SG-4). Aucune valeur de secret n'est lue ni affichée.
 
-Exécution seule : `python3 homelab/scripts/sensors/initial_proposal.py --root <projet> [--path <fichier>...]`
+Exécution seule : `python3 homelab/scripts/sensors/preselection_complete.py --root <projet> [--path <fichier>...]`
 (advisory : code retour 0 ; `--strict` renvoie 1 en cas d'écart ou de ⛔, usage CI).
 """
 
@@ -25,7 +25,7 @@ from sensorlib.environnement import ENV_NAME, traefik_networks  # noqa: E402
 from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
 from sensorlib.parametres import check_fqdn, check_storage, check_vault  # noqa: E402
 
-ID = "initial-proposal"
+ID = "preselection-complete"
 
 SECTIONS = {"cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey",
             "fqdn", "storage", "vault"}

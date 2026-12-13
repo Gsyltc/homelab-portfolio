@@ -1,7 +1,7 @@
 ---
-id: initial-proposal
+id: preselection-complete
 kind: deterministic
-command: "python3 homelab/scripts/sensor.py fire initial-proposal"
+command: "python3 homelab/scripts/sensor.py fire preselection-complete"
 default_severity: advisory
 severity_overrides:
   - scopes: [new-stack, infra-terraform]
@@ -10,10 +10,10 @@ description: "Vérifie que preselection.json (stage de pré-sélection du Cadrag
 category: governance
 fire_on: gate
 matches: "**/.a-valider/*/*/preselection.json"
-origine: HOM-313
+origine: HOM-313, HOM-399
 ---
 
-# Sensor `initial-proposal` — pré-sélections complètes
+# Sensor `preselection-complete` — pré-sélections complètes
 
 Check déterministe exécuté au gate ([`gates.md`](../gates.md)) sur `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json`, écrit par le stage [`preselection`](../../common/stages/cadrage/preselection.md). **Bloquant** sur `new-stack` / `infra-terraform`, advisory ailleurs.
 
@@ -67,7 +67,7 @@ Contrôles transverses :
 ## Sortie (piste d'audit)
 
 ```
-Sensor initial-proposal — <fichier>   (source : homelab/sensors/sensors/initial-proposal.md @ <commit>)
+Sensor preselection-complete — <fichier>   (source : homelab/sensors/sensors/preselection-complete.md @ <commit>)
 - verdict : ✅ pré-sélections complètes (+ `avertissement : <section> : ligne sans alternative`) | ⚠️ <section> : <règle non respectée> | ⛔ indisponible : <motif>
 ```
 

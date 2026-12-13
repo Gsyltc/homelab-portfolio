@@ -48,7 +48,7 @@ chaque enjeu acceptés, avec la référence de l'acceptation dédiée ([ADR-0085
    service (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour
    Proxmox).
 
-**Précondition** : si l'analyse a bloqué l'issue (halt), ce stage ne démarre que si l'acceptation formelle dédiée est tracée sur l'issue ([`version-impact-analysis`](../ideation/version-impact-analysis.md) Step 4) et le sensor [`version-impact-acceptance`](../../../sensors/sensors/version-impact-acceptance.md) est ✅ (gate `version-update-validation`) ; sinon, rien n'est présenté ni écrit.
+**Précondition** : si l'analyse a bloqué l'issue (halt), ce stage ne démarre que si l'acceptation formelle dédiée est tracée sur l'issue ([`version-impact-analysis`](../ideation/version-impact-analysis.md) Step 4) et le sensor [`version-impact-acceptance`](../../../sensors/sensors/version-impact-acceptance.md) est ✅ (gate `phase1-sortie-version-update`) ; sinon, rien n'est présenté ni écrit.
 
 C'est un gate **léger** (`human_gate: light`) et **unique** : **une seule**
 acceptation couvre les deux actions. Il reste **non supprimable** — aucune action à impact n'est

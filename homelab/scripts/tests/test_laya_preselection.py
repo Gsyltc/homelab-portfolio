@@ -1,7 +1,7 @@
 """Tests de `laya_preselection.py` : `python3 -m unittest discover -s homelab/scripts/tests`.
 
 La skill `laya` est remplacée par de faux scripts (même ligne de commande) : aucun réseau, aucun vrai service.
-Le fichier produit est contrôlé par le sensor `initial-proposal`.
+Le fichier produit est contrôlé par le sensor `preselection-complete`.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "sensors"))
 
 import laya_preselection as lp  # noqa: E402
-from initial_proposal import check as sensor_check  # noqa: E402
+from preselection_complete import check as sensor_check  # noqa: E402
 
 STUB_ENSURE = '''import json, sys
 from pathlib import Path
@@ -487,7 +487,7 @@ class ContractTests(unittest.TestCase):
         self.assertNotIn("ldap_disponible", mapping)
 
     def test_sections_connues_du_sensor(self):
-        from initial_proposal import SECTIONS
+        from preselection_complete import SECTIONS
         self.assertTrue(set(lp.SECTIONS) <= SECTIONS)
 
 

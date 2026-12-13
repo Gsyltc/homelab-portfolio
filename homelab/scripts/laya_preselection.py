@@ -15,7 +15,7 @@ Manifeste `M` (JSON) : `source` (lien de la documentation officielle, repli) et 
 `{"fichier": texte de la page, "url": lien, "decisions": ["auth", ...]}`. Chemins relatifs au manifeste.
 
 Écrit dans `P` (qui contient déjà `cibles`) les sections `auth`, `database`, `kuma`, `main_group`, `groupe_additionnel`, `valkey`.
-Format : sensor `initial-proposal`. Cas particuliers, jamais de valeur implicite :
+Format : sensor `preselection-complete`. Cas particuliers, jamais de valeur implicite :
 - abstention, renvoi à l'humain, échec du canal ou page absente : `options`, sans `recommande` ;
 - service indisponible après le délai : mode dégradé, `options` pour toutes les décisions applicables ;
 - `auth` : sans objet uniquement pour `--sans-objet auth=infra-terraform` (toute autre raison : code 2) ;
