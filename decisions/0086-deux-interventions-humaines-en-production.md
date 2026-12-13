@@ -94,6 +94,7 @@ Inchangé : halt-and-ask et ses conditions, arrêt sécurité de `security-deleg
 
 ## Historique des amendements
 
+- 2026-12-13 : décisions 2 et 3 remplacées sur le stage porteur du gate par l'[ADR-0088](0088-synthese-et-branchement-absorbes-par-le-controle-qualite-central.md) : l'arbitrage des impacts significatifs est porté par `central-quality-control` (`granular` conditionnel), `security-delegation` passe à `none`. Les deux interventions humaines sont inchangées.
 - 2026-12-13 : arbitrage resserré. La version initiale supprimait tout gate en Production. Deux interventions sont retenues : validation finale et arbitrage des impacts significatifs. Le gate de `security-delegation` est conservé, conditionnel.
 
 ## Références
