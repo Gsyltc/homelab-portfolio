@@ -21,7 +21,7 @@ PHASES_LINE = "phase: <initialisation|ideation|cadrage|production|validation|dep
 LEARN = "Journal des candidats-règles sur l'issue. Aucune remontée."
 
 
-def card(slug, phase, *, gate="none", produces=(), consumes=(), requires=(), sensors=(), routes=None,
+def card(slug, phase, *, gate="none", produces=(), consumes=(), requires=(), sensors=(), routes=None, summary=None,
          steps="### Step 1 — Observer\nTexte.\n", sensors_body="Imports: none.", learn=LEARN) -> str:
     """`consumes` : (artefact, obligatoire) ou (artefact, obligatoire, voies `required_on`)."""
     def entry(item) -> str:
@@ -32,8 +32,9 @@ def card(slug, phase, *, gate="none", produces=(), consumes=(), requires=(), sen
     route_line = ""
     if routes is not None:
         route_line = "requires_stage_any_of: {%s}\n" % ", ".join(f"{k}: [{', '.join(v)}]" for k, v in routes.items())
+    summary_line = f"summary_confirmation: {summary}\n" if summary else ""
     return (
-        f"---\nslug: {slug}\nphase: {phase}\nhuman_gate: {gate}\n"
+        f"---\nslug: {slug}\nphase: {phase}\n{summary_line}human_gate: {gate}\n"
         f"produces: [{', '.join(produces)}]\nconsumes: [{cons}]\n"
         f"requires_stage: [{', '.join(requires)}]\n{route_line}sensors: [{', '.join(sensors)}]\n---\n\n"
         f"# {slug}\n\n## Steps\n\n{steps}\n## Sensors\n\n{sensors_body}\n\n## Learn\n\n{learn}\n"
@@ -306,6 +307,18 @@ class RegleCase(LintCase):
     def test_frontmatter_slug_et_phase(self) -> None:
         devs = self.lint(**{"initialisation/observe.md": card("autre", "cadrage", produces=["fait"])})
         self.assertEqual(len([d for d in devs if d.rule == "frontmatter"]), 2)
+
+    def test_summary_confirmation_valeurs_connues(self) -> None:
+        for value in stage_lint.SUMMARY_CONFIRMATION:
+            devs = self.lint(**{"initialisation/observe.md": card("observe", "initialisation", produces=["fait"],
+                                                                  summary=value)})
+            self.assertEqual(devs, [])
+
+    def test_summary_confirmation_valeur_inconnue(self) -> None:
+        devs = self.lint(**{"initialisation/observe.md": card("observe", "initialisation", produces=["fait"],
+                                                              summary="human")})
+        self.assertEqual(self.rules(devs), {"frontmatter"})
+        self.assertIn("required, optional, none", devs[0].message)
 
     def test_frontmatter_illisible(self) -> None:
         devs = self.lint(**{"initialisation/observe.md": "pas de front-matter\n"})

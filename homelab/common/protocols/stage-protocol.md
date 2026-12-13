@@ -49,6 +49,7 @@ flowchart LR
 - La fonction `lead_agent` produit les artefacts `produces`, dans la langue de l'humain, sans secret, avec les commentaires utiles des gabarits conservés.
 - Chaque décision structurante est tracée dans le registre de décisions (`decisions/`).
 - L'agent trace son avancement sur l'issue (piste d'audit au fil de l'eau) et dépose les livrables **téléchargeables** (primitive « Pièce jointe » : [`plateforme.md`](plateforme.md)).
+- `summary_confirmation: required` : le Tech Lead confirme le résumé du stage avant d'avancer ([`stage-definition.md`](stage-definition.md#summary_confirmation--confirmation-du-résumé)). Aucune sollicitation de l'humain.
 - **Statut de la sous-issue déléguée** : `done` à la remise (livrable produit et compte-rendu rendu). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 ### 4. Sensors à l'écriture
@@ -99,7 +100,11 @@ Ce rapport par sensor est **repris en synthèse** dans `sensors_resultats` du me
 
 ### 6. Validation humaine granulaire
 
-- Selon `human_gate` (sollicitation émise par le stage ; une action autorisée en amont vaut `none`) : `none` (aucune — Initialisation, stages de Production à livrable), `light` (approbation intention/périmètre — Idéation), `granular` (choix par choix — Cadrage, arbitrage des impacts significatifs en fin de Production), `explicit` (validation explicite + autorisation par action — Validation ; lancement Kestra au Déploiement). Les stages du Déploiement valent `none` : ils consomment l'autorisation.
+- Selon `human_gate` (sollicitation émise par le stage ; une action autorisée en amont vaut `none`) :
+  - `none` : aucune sollicitation (Initialisation, stages de Production à livrable, stages du Déploiement qui consomment l'autorisation) ;
+  - `light` : approbation intention / périmètre (Idéation) ;
+  - `granular` : choix par choix (Cadrage ; arbitrage des impacts significatifs en fin de Production ; règles proposées de `rules-capitalization`) ;
+  - `explicit` : validation explicite + autorisation par action (Validation) et accord de lancement de `kestra-deployment`.
 - Boucle **Keep / Modify / Redo** par élément (voir [`../conductor.md`](../conductor.md)). Sur `Modify` / `Redo`, retour au temps 3 pour l'élément concerné uniquement.
 
 ## Cycle de statut des sous-issues & barrière de stage
@@ -123,7 +128,7 @@ Chaque sous-issue suit deux statuts :
 Contrat commun de la boucle d'apprentissage ([`homelab/rules/`](../../rules/README.md)). Le `## Learn` d'une fiche ne porte que l'exception ou l'invariant du stage.
 
 - Capture à l'arbitrage (`gate.py parse`), consignée au journal de l'issue.
-- Qualification et remontée une seule fois, en fin de workflow, message séparé ([`closure`](../stages/deploiement/closure.md)). Jamais à un gate de livrable.
+- Qualification et remontée une seule fois, en fin de workflow, message séparé ([`rules-capitalization`](../stages/deploiement/rules-capitalization.md)). Jamais à un gate de livrable.
 - Persistance : apprentissage **confirmé** par l'humain, après contrôle de conflit ; portée par défaut `stack` ; appliqué au workflow suivant.
 - Un invariant (SEC-1) n'est jamais abaissé. Initialisation : journal d'audit seul.
 

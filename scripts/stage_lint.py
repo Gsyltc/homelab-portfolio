@@ -11,7 +11,7 @@ qu'au workflow qui déclare sa phase d'observation dans `<workflow>/common/stage
 (`{"observer_phase": "<phase>"}`). De même, `deployment_phase` désigne la phase des actions réelles : chaque stage y consomme une autorisation. La même config porte `"strict": true` : les écarts du workflow
 font alors échouer le contrôle sans passer `--strict` (hook, CI).
 
-  frontmatter            fiche illisible, slug ou phase incohérents avec le chemin
+  frontmatter            fiche illisible, slug ou phase incohérents avec le chemin, `summary_confirmation` hors `required|optional|none`
   consumes-producteur    `consumes` sans producteur, ou obligatoire produit plus tard
   consumes-requires      `consumes` dont aucun producteur n'est dans `requires_stage`
   consumes-incomplet     stage de `requires_stage` dont le stage ne consomme aucun artefact
@@ -53,6 +53,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REQUIRED_KEYS = ("slug", "phase", "human_gate", "produces", "consumes", "requires_stage", "sensors")
+SUMMARY_CONFIRMATION = ("required", "optional", "none")
 RULES = (
     "frontmatter", "consumes-producteur", "consumes-requires", "consumes-incomplet", "consumes-en-trop",
     "artefact-orphelin",
@@ -417,6 +418,10 @@ def lint_workflow(root: Path, wf: str) -> tuple:
         for key in REQUIRED_KEYS:
             if key not in st.meta:
                 add("frontmatter", st, 1, f"champ obligatoire absent : {key}")
+        summary = st.meta.get("summary_confirmation")
+        if summary is not None and summary not in SUMMARY_CONFIRMATION:
+            add("frontmatter", st, st.meta_lines.get("summary_confirmation", 1),
+                f"summary_confirmation « {summary} » inconnu : remplacer par {', '.join(SUMMARY_CONFIRMATION)}")
         if st.meta.get("slug") not in (None, st.path.stem):
             add("frontmatter", st, st.meta_lines["slug"], f"slug « {st.meta['slug']} » différent du nom de fichier")
         if st.meta.get("phase") not in (None, st.folder):

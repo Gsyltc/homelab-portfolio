@@ -141,7 +141,7 @@ Les valeurs déjà validées au gate léger sont reprises sans redemander. Le me
 1. Lire la réponse par `gate.py parse` et consigner chaque ligne `candidats` sur l'issue. Signature de chaque ligne `decision` : nom du paramètre en minuscules et tirets (`fqdn`, `storage`, `icons`…) ; `stage: required-parameters-collection`, ou `stage: preselection` pour une ligne de `preselection.json`. Les lignes qui portent une clé Vault sont `secret: true`. Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
 2. Pour chaque ligne de `preselection.json` pré-sélectionnée par Laya (`auth`, `database`, `kuma`, `groupe`, `valkey`), skill `laya`, journal : consigner le verdict de l'humain (`keep`, `modify` ou `redo`) avec la tâche, la stack, la décision et, pour `modify`, la valeur retenue. Le service est déjà arrêté ([`preselection`](preselection.md) Step 2) : le journal n'en a pas besoin.
    - `modify` exige la valeur retenue. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
-   - Rapport de scoring à 20 verdicts : [`closure`](../deploiement/closure.md) § Learn.
+   - Rapport de scoring à 20 verdicts : [`rules-capitalization`](../deploiement/rules-capitalization.md) Step 1.
 
 ### Step 11 — Mettre à jour et passer le gate
 

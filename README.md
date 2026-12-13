@@ -65,7 +65,7 @@ homelab-portfolio/
 │   ├── sensors/              #   Verification gates & sensors (advisory)
 │   ├── agents/               #   Définitions des agents du workflow (12 fichiers .md)
 ├── homelab/                  # Workflow Homelab (A2A) — forme déclarative AI-DLC (un fichier par élément, front-matter)
-│   ├── common/               #   conductor.md + stages/<phase>/ + protocols/ (source unique — 26 fiches de stage)
+│   ├── common/               #   conductor.md + stages/<phase>/ + protocols/ (source unique — 28 fiches de stage)
 │   ├── rules/                #   Mémoire de règles multi-couches (global > stack > phase > scope) + learning loop
 │   ├── scopes/               #   Un fichier par scope (8 scopes : name, depth, verification, keywords)
 │   ├── sensors/              #   Manifestes des sensors (id/kind/command/default_severity/fire_on/matches)

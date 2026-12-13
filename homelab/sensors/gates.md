@@ -164,9 +164,9 @@ boundaries:
     blocking_on_scope:                     # écart bloquant (non advisory) pour ces couples artefact × scope
       - artifact: livrable_tfvars
         scopes: [new-stack, infra-terraform]
-      - artifact: controle_securite_posture  # revue sécurité AVANT la revue humaine — toujours une surface de sécurité sur ces scopes
-        scopes: [stack-update, new-stack, security-patch, infra-terraform]
-    conditional_on_scope:                  # scopes du stage producteur ; controle_securite_posture : sans objet si aucun livrable ne touche la sécurité
+      - artifact: controle_securite_posture  # revue sécurité AVANT la revue humaine — `security-delegation` est ALWAYS sur ces scopes
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
+    conditional_on_scope:                  # scopes du stage producteur
       - artifact: livrable_tfvars
         scopes: [stack-update, new-stack, security-patch, infra-terraform]
       - artifact: livrable_compose
@@ -252,9 +252,8 @@ Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n
 
 - Advisory (cas général) : le Tech Lead Homelab **ne bloque pas** ; il **signale l'écart** dans le « Rapport de vérification » et **propose de revenir corriger** avant de présenter le contenu à l'humain.
 - Bloquant : un `livrable_tfvars` manquant sur `new-stack` / `infra-terraform` (voir `blocking_on_scope`) **arrête l'avancée** jusqu'à correction ou levée humaine explicite tracée.
-- Bloquant : `controle_securite_posture` manquant sur `stack-update` / `new-stack` / `security-patch` / `infra-terraform` **arrête l'avancée** : pas de passage en revue humaine sans revue sécurité close.
+- Bloquant : `controle_securite_posture` manquant sur `stack-update` / `new-stack` / `config-change` / `security-patch` / `infra-terraform` **arrête l'avancée** : pas de passage en revue humaine sans revue sécurité close.
 - Bloquant : `cible_retenue` manquante sur `new-stack` / `infra-terraform` **arrête l'avancée** jusqu'à correction ou levée humaine explicite tracée.
-- Trace sécurité (`config-change`) : un `controle_securite_posture` manquant sur surface de sécurité est un écart **advisory** ; le Tech Lead le signale et propose de revenir le consigner avant de présenter à l'humain.
 - L'humain reste seul décideur : demander la correction, ou valider en connaissance de cause en actant l'écart sur l'issue.
 - Le gate automatique ne remplace, n'abaisse ni ne court-circuite jamais la validation humaine granulaire, le contrôle QA systématique ni les garde-fous absolus (invariants non négociables — SG-3).
 
@@ -269,7 +268,7 @@ Rapport de vérification — <frontière>   (source : homelab/sensors/gates.md @
 - absence-orphelin : ✅ | ⚠️ <livrable / décision orphelin> | ⛔ <indisponible>
 - cible_retenue (new-stack / infra-terraform) : ✅ présent | ⛔ MANQUANT (écart bloquant)
 - livrable_tfvars (new-stack / infra-terraform) : ✅ présent | ⛔ MANQUANT (écart bloquant) | ⚠️ conditionnel hors scope
-- controle_securite_posture (surface de sécurité) : ✅ présent (délégation sécurité réalisée) | ⛔ MANQUANT (écart bloquant sur stack-update / new-stack / security-patch / infra-terraform) | ⚠️ MANQUANT (config-change, advisory) | ⚠️ sans objet (aucune surface de sécurité)
+- controle_securite_posture : ✅ présent (délégation sécurité réalisée) | ⛔ MANQUANT (écart bloquant sur les 5 scopes de Production)
 Sensors de gate :   # une ligne par sensor du champ sensors: de la frontière — aucune omission (SG-2)
 - `<sensor-id>` : ✅ conforme | ⚠️ écart | ⛔ indisponible — <fait vérifié ou motif>
 ```

@@ -88,6 +88,7 @@ Accepted
 
 ## Historique des amendements
 
+- 2026-12-13 : plafond `granular` admis en Déploiement pour `rules-capitalization` ([ADR-0106](0106-capitalisation-des-regles-stage-dedie.md)).
 - 2026-12-13 : plafond de phase complété par l'[ADR-0091](0091-phase-deploiement-distincte-de-la-validation.md) : la phase Déploiement vaut `none` par défaut, plafond `explicit` pour `kestra-deployment`.
 
 ## Références
