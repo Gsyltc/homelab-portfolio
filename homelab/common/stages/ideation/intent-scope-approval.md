@@ -1,8 +1,8 @@
 ---
 slug: intent-scope-approval
 phase: ideation
-execution: CONDITIONAL
-condition: "Au moins une décision de QUOI reste après `intent-capture`, `scope-detection`, `domain-triage` et `deployment-target-preselection` (Step 1, liste fermée ; détection absente, en échec ou en doute = décision)"
+execution: ALWAYS
+condition: "Always executes — le gate n'est posté que si une décision de QUOI reste (Step 1) ; sinon les éléments déduits sont consignés (Step 4)"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline
@@ -19,7 +19,7 @@ inputs: "Intention, scope, axes, domaine et cibles constatés ; lignes à arbitr
 outputs: "Gate léger de QUOI posté seulement s'il reste une décision ; sinon éléments déduits consignés pour le Cadrage"
 ---
 
-# Gate léger de QUOI (activé si nécessaire)
+# Gate léger de QUOI (posté si nécessaire)
 
 ## Objectif
 
@@ -29,7 +29,7 @@ Faire arbitrer les seules décisions d'intention (scope et axes, cible, domaine)
 
 ### Step 1 — Évaluer l'activation
 
-Le gate est posté si **au moins une** ligne ci-dessous est une décision. **Défaut fermé** : un artefact absent, illisible ou en échec rend la ligne décision, jamais déduite.
+Le stage s'exécute toujours, après `intent-capture`, `scope-detection`, `domain-triage` et `deployment-target-preselection`. Le gate est posté si **au moins une** ligne ci-dessous est une décision. **Défaut fermé** : un artefact absent, illisible ou en échec rend la ligne décision, jamais déduite.
 
 | Ligne | Décision si | Sinon : paramètre déduit |
 | --- | --- | --- |

@@ -1538,6 +1538,112 @@ class TestVersionsRecord(unittest.TestCase):
         self.assertEqual(data["livrables"]["config.tfvars"]["verdicts"]["terraform-no-sni"]["verdict"], "ecart")
 
 
+class TestGateConditions(unittest.TestCase):
+    """`conditional_on` de gates.md : domaine, cible, autorisation (ADR-0103)."""
+
+    ALL_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
+                  "service-version-update", "n8n", "home-assistant"}
+    PHASE0 = {"detection_stack_existante_vs_nouvelle": ["stack"],
+              "verrou_stack_pose": ["stack", "ambigu"],
+              "lien_documentation_officielle": ["stack", "ambigu"],
+              "cibles_disponibles": ["stack"]}
+
+    def setUp(self):
+        self.p = Project()
+        self.addCleanup(self.p.cleanup)
+
+    def gate(self, *args: str) -> str:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = sensor.main(["--root", str(self.p.root), "gate", "phase0-sortie", *args])
+        self.assertEqual(rc, 0)
+        return buf.getvalue()
+
+    @staticmethod
+    def line(out: str, artifact: str) -> str:
+        return next(x for x in out.splitlines() if x.strip().startswith(f"- {artifact} :"))
+
+    def test_phase0_sortie_declare_les_conditions_de_domaine(self):
+        b = sensor.parse_boundaries()["phase0-sortie"]
+        self.assertEqual({e["artifact"]: e["conditions"]["domaine"] for e in b["conditional_on"]}, self.PHASE0)
+        self.assertEqual(b["conditional_on_scope"], [])
+        for e in b["conditional_on"]:
+            self.assertIn(e["artifact"], b["artefacts"])
+
+    def test_producteurs_de_phase0_actifs_sous_tous_les_scopes(self):
+        """Stages exécutés avant `scope-detection` : `scopes` liste les 8 scopes (ADR-0102)."""
+        stages = TestDispatcher.stage_front_matter()
+        b = sensor.parse_boundaries()["phase0-sortie"]
+        for art, slug in b["source_stages"].items():
+            self.assertEqual(set(stages[slug]["scopes"]), self.ALL_SCOPES, f"{art} : {slug} hors de certains scopes")
+        for slug in ("n8n-absolute-rule", "domain-triage", "intent-capture"):
+            self.assertEqual(set(stages[slug]["scopes"]), self.ALL_SCOPES, slug)
+
+    def test_domaine_n8n_et_home_assistant_sans_ecart_artificiel(self):
+        for domaine in ("n8n", "home-assistant"):
+            out = self.gate("--condition", f"domaine={domaine}",
+                            "--attest", "demande_brute_consignee,labels_poses,domaine_detecte")
+            for art in self.PHASE0:
+                self.assertIn(f"(sans objet : domaine = {domaine})", self.line(out, art))
+                self.assertIn("✅", self.line(out, art))
+            for art in ("demande_brute_consignee", "labels_poses", "domaine_detecte"):
+                self.assertIn("✅", self.line(out, art))
+
+    def test_domaine_stack_exige_les_quatre_artefacts_sous_service_version_update(self):
+        out = self.gate("--scope", "service-version-update", "--condition", "domaine=stack")
+        for art in self.PHASE0:
+            self.assertNotIn("sans objet", self.line(out, art))
+            self.assertIn("⛔", self.line(out, art))
+        out = self.gate("--scope", "service-version-update", "--condition", "domaine=stack",
+                        "--attest", ",".join(self.PHASE0))
+        for art in self.PHASE0:
+            self.assertIn("✅", self.line(out, art))
+
+    def test_domaine_ambigu_garde_verrou_et_documentation(self):
+        out = self.gate("--condition", "domaine=ambigu")
+        for art in ("detection_stack_existante_vs_nouvelle", "cibles_disponibles"):
+            self.assertIn("(sans objet : domaine = ambigu)", self.line(out, art))
+        for art in ("verrou_stack_pose", "lien_documentation_officielle"):
+            self.assertNotIn("sans objet", self.line(out, art))
+
+    def test_condition_non_fournie_ne_masque_jamais_l_artefact(self):
+        out = self.gate()
+        line = self.line(out, "cibles_disponibles")
+        self.assertNotIn("sans objet", line)
+        self.assertIn("(conditionnel : domaine ∈ stack)", line)
+
+    def test_condition_invalide_refusee(self):
+        for bad in ("domaine", "inconnue=x", "domaine="):
+            buf = io.StringIO()
+            with mock.patch.object(sys, "stderr", buf):
+                rc = sensor.main(["--root", str(self.p.root), "gate", "phase0-sortie", "--condition", bad])
+            self.assertEqual(rc, 2, bad)
+            self.assertIn("DIM=VAL", buf.getvalue())
+
+    def test_dimensions_cible_et_autorisation_lues(self):
+        gates = self.p.write("gates.md", "\n".join([
+            "- id: demo", "    frontiere: \"demo\"", "    artefacts_requis:", "      - a", "      - b",
+            "    source_stages:", "      a: s1", "      b: s2", "    checks: [artefacts-presents]",
+            "    conditional_on:", "      - artifact: a", "        cible: [docker]",
+            "      - artifact: b", "        autorisation: [vault, kestra]", "        domaine: [stack]",
+            "    sensors: []", ""]))
+        with mock.patch.object(sensor, "GATES_FILE", Path(gates)):
+            b = sensor.parse_boundaries()["demo"]
+            self.assertEqual(b["conditional_on"],
+                             [{"artifact": "a", "conditions": {"cible": ["docker"]}},
+                              {"artifact": "b", "conditions": {"autorisation": ["vault", "kestra"], "domaine": ["stack"]}}])
+            self.assertEqual(sensor._out_of_condition(b, "a", {"cible": "proxmox"}), "cible = proxmox")
+            self.assertIsNone(sensor._out_of_condition(b, "a", {"cible": "docker"}))
+            self.assertIsNone(sensor._out_of_condition(b, "a", {"domaine": "n8n"}))
+            self.assertEqual(sensor._out_of_condition(b, "b", {"autorisation": "kestra", "domaine": "n8n"}), "domaine = n8n")
+
+    def test_dimension_inconnue_refusee_au_parsing(self):
+        gates = self.p.write("gates.md", "\n".join([
+            "- id: demo", "    conditional_on:", "      - artifact: a", "        couleur: [bleu]", ""]))
+        with mock.patch.object(sensor, "GATES_FILE", Path(gates)), self.assertRaises(SystemExit):
+            sensor.parse_boundaries()
+
+
 class TestGateScopeDir(unittest.TestCase):
     DIR = ".a-valider/HOM-1/sync-in"
 

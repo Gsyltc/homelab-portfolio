@@ -14,7 +14,7 @@ produces: [routage_domaine_decide, domaine_a_arbitrer]
 consumes: [{artifact: domaine_detecte, required: true}, {artifact: routage_n8n_decide, required: false}]
 requires_stage: [stack-detection, n8n-absolute-rule]
 sensors: [domain-existence]
-scopes: [n8n, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
 inputs: "Domaine détecté (ambigu), demande"
 outputs: "Aiguillage : délégation à l'Expert n8n ou à l'Expert Home Assistant, ou ligne de domaine à arbitrer au gate léger (deux côtés, inexistant sur vérification ou modification, type non déterminable)"
 ---

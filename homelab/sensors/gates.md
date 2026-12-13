@@ -10,6 +10,16 @@ Pendant Homelab de `core/sensors/gates.md` : même forme déclarative, **fronti�
 2. **`liaison-tracabilite`** — chaque paramètre / décision retenu est relié à la demande, aux paramètres collectés (§2.4) ou à un ADR ; chaque décision structurante est tracée en ADR.
 3. **`absence-orphelin`** — aucun livrable (compose, `.tfvars`) ni décision n'est déconnecté (sans paramètre amont ni référence).
 
+## Conditions d'un artefact
+
+Un artefact peut être requis seulement sous une condition, quand le scope n'est pas connu ou ne suffit pas.
+
+- Bloc `conditional_on` de la frontière : une entrée par artefact, une clé par dimension, la liste des valeurs qui le rendent requis.
+- Dimensions : `domaine` (`domaine_detecte` : `stack`, `n8n`, `home-assistant`, `ambigu`), `cible` et `autorisation`. Toute autre clé est refusée par `sensor.py`.
+- Le gate se lance avec `--condition <dimension>=<valeur>`, répétable. Valeur hors liste : artefact sans objet, jamais un écart.
+- Dimension non fournie : l'artefact reste requis, jamais masqué (même règle que le scope).
+- La condition d'un artefact reprend la condition d'exécution de son stage producteur.
+
 ## Nature advisory et exception bloquante par scope
 
 Les gates sont **advisory par défaut** : ils signalent un écart sans bloquer.
@@ -37,7 +47,7 @@ nature: advisory
 boundaries:
   - id: phase0-sortie
     frontiere: "Sortie de la Phase 0 (Initialisation) : observer, verrouiller, journaliser"
-    artefacts_requis:                      # produits de l'Initialisation uniquement ; scope inconnu à cette frontière : aucun artefact conditionnel
+    artefacts_requis:                      # produits de l'Initialisation uniquement ; scope inconnu à cette frontière : conditions de domaine (`conditional_on`)
       - demande_brute_consignee            # entrée brute consignée au journal d'audit
       - labels_poses                       # label Homelab
       - domaine_detecte                    # stack, n8n, home-assistant ou ambigu
@@ -54,6 +64,15 @@ boundaries:
       lien_documentation_officielle: official-documentation
       cibles_disponibles: deployment-target-preselection
     checks: [artefacts-presents]
+    conditional_on:                        # domaine = `domaine_detecte` ; lancer le gate avec `--condition domaine=<valeur>`
+      - artifact: detection_stack_existante_vs_nouvelle
+        domaine: [stack]
+      - artifact: verrou_stack_pose
+        domaine: [stack, ambigu]
+      - artifact: lien_documentation_officielle
+        domaine: [stack, ambigu]
+      - artifact: cibles_disponibles
+        domaine: [stack]
     sensors: [workspace-resolved, stack-detection, domain-detection]  # faits d'environnement ; workspace-resolved bloquant (prérequis absent = issue blocked)
     # le scope n'est pas connu à cette frontière : l'exigence bloquante de la cible est portée par phase1-sortie (cible_retenue)
 
@@ -77,7 +96,7 @@ boundaries:
         scopes: [new-stack, infra-terraform]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: intention_capturee
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, home-assistant]
       - artifact: scope_propose
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, home-assistant]
       - artifact: axes_proposes
