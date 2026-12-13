@@ -50,7 +50,7 @@ Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terrafo
 
 1. **Livrables** : une décision par fichier (compose, `.tfvars`), avec leurs points d'information.
 2. **Dépôt** : les chemins de destination proposés ([`file-deposit`](../deploiement/file-deposit.md) Step 1). **Proposition par défaut : les chemins conventionnels.**
-3. **Écriture des clés Vault** ([`file-deposit`](../deploiement/file-deposit.md) Step 3 bis) :
+3. **Écriture des clés Vault** ([`vault-keys-write`](../deploiement/vault-keys-write.md)) :
    - **Proposition par défaut : non.**
    - Le message montre la liste des clés avec **nom, catégorie et état** (`generable` / `variable` / `humain`) — jamais une valeur.
    - Sur « oui » : `generable` écrite avec une valeur générée préfixée `to_change-` ; `variable` écrite telle quelle ; `humain` écrite telle quelle **seulement** si une valeur déduite a été validée par l'humain à l'Idéation ou au Cadrage.
@@ -86,7 +86,7 @@ Si l'humain **demande des modifications** (rejet total ou partiel), le Tech Lead
 
 ### Step 5 — Validation → Déploiement
 
-Si l'humain **valide** → poursuivre en Déploiement : [`file-deposit.md`](../deploiement/file-deposit.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](../deploiement/kestra-deployment.md) : contrôle bloquant des valeurs, puis confirmation des valeurs ajustées et approbation explicite du lancement — deux actes humains distincts.
+Si l'humain **valide** → poursuivre en Déploiement : [`file-deposit.md`](../deploiement/file-deposit.md), puis, si la décision 3 est un « oui », en [`vault-keys-write.md`](../deploiement/vault-keys-write.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](../deploiement/kestra-deployment.md) : contrôle bloquant des valeurs, puis confirmation des valeurs ajustées et approbation explicite du lancement — deux actes humains distincts.
 
 ## Sensors
 
