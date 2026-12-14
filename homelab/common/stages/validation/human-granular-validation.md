@@ -2,7 +2,7 @@
 slug: human-granular-validation
 phase: validation
 execution: ALWAYS
-condition: "Always executes — passage en revue, notification, validation humaine granulaire (voies `standard`, `n8n-ecriture` et `home-assistant-ecriture`)"
+condition: "Always executes — passage en revue, notification, validation humaine granulaire (voies de stack, `n8n-ecriture` et `home-assistant-ecriture`)"
 lead_agent: Tech Lead Homelab
 support_agents: [Agent de notifications]
 mode: inline
@@ -11,12 +11,12 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [validation_humaine_explicite, autorisation_depot, autorisation_ecriture_vault, intention_deploiement, autorisation_appels_n8n, autorisation_appels_home_assistant]
-consumes: [{artifact: controle_qualite_central_go, required: false, required_on: [standard]}, {artifact: controle_securite_posture, required: false, required_on: [standard]}, {artifact: branchement_gravite_securite, required: false}, {artifact: proposition_n8n, required: false, required_on: [n8n-ecriture]}, {artifact: proposition_home_assistant, required: false, required_on: [home-assistant-ecriture]}]
+consumes: [{artifact: controle_qualite_central_go, required: false, required_on: [compose-terraform, compose, terraform]}, {artifact: controle_securite_posture, required: false, required_on: [compose-terraform, compose, terraform]}, {artifact: branchement_gravite_securite, required: false}, {artifact: livrable_compose, required: false, required_on: [compose-terraform, compose]}, {artifact: livrable_tfvars, required: false, required_on: [compose-terraform, terraform]}, {artifact: parametres_requis_complets, required: false, required_on: [compose-terraform, compose, terraform]}, {artifact: proposition_n8n, required: false, required_on: [n8n-ecriture]}, {artifact: proposition_home_assistant, required: false, required_on: [home-assistant-ecriture]}]
 requires_stage: []
-requires_stage_any_of: {standard: [central-quality-control, security-delegation], n8n-ecriture: [n8n-produce], home-assistant-ecriture: [home-assistant-produce]}
+requires_stage_any_of: {compose-terraform: [central-quality-control, security-delegation, required-parameters-collection, terraform-configuration, docker-compose-creation], compose: [central-quality-control, security-delegation, required-parameters-collection, docker-compose-creation], terraform: [central-quality-control, security-delegation, required-parameters-collection, terraform-configuration], n8n-ecriture: [n8n-produce], home-assistant-ecriture: [home-assistant-produce]}
 sensors: [workspace-resolved]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant-ecriture]
-inputs: "Voie standard : livrables contrôlés et conformes, fichiers téléchargeables. Voies n8n-ecriture et home-assistant-ecriture : proposition (modifications, diagramme, appels)"
+inputs: "Voies de stack : livrables contrôlés et conformes, fichiers téléchargeables. Voies n8n-ecriture et home-assistant-ecriture : proposition (modifications, diagramme, appels)"
 outputs: "Issue en revue, notification « revue prête », validation humaine explicite et autorisations par action (ou demande de modifications → retour en Production)"
 ---
 
@@ -26,16 +26,11 @@ outputs: "Issue en revue, notification « revue prête », validation humaine ex
 
 Signaler que la configuration contrôlée est prête, puis obtenir la validation explicite, choix par choix, avant toute action à impact.
 
-> **Validation humaine granulaire.** L'escalade sécurité critique/majeure
-> est levée par le **contrôle qualité central** ([`../production/central-quality-control.md`](../production/central-quality-control.md) Step 0 bis).
-> Sur un constat critique/majeur, le Tech Lead présente l'élément à l'humain, qui tranche choix par choix :
->
-> - **Modify** → le Tech Lead mentionne les spécialistes concernés ;
-> - **Redo / refus** → téléchargement du fichier pour validation granulaire élément par élément.
+L'escalade sécurité critique/majeure est levée en amont : [`central-quality-control`](../production/central-quality-control.md) Step 0 bis.
 
 ## Voies
 
-- `standard` : Steps 1 à 5.
+- Voies de stack (`compose-terraform`, `compose`, `terraform`) : Steps 1 à 5.
 - `n8n-ecriture` : section [« Voie n8n-ecriture »](#voie-n8n-ecriture), à la place des Steps 3 à 5. Les Steps 1 et 2 s'appliquent avec les adaptations de cette section.
 - `home-assistant-ecriture` : section [« Voie home-assistant-ecriture »](#voie-home-assistant-ecriture), même principe.
 
@@ -75,7 +70,7 @@ Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terrafo
 
 **Autorisations produites** : chaque réponse positive produit l'artefact consommé par la phase Déploiement : `autorisation_depot` (décision 2), `autorisation_ecriture_vault` (décision 3, sur « oui » seulement), `intention_deploiement` (décision 4, sur « oui » seulement). Aucune action réelle n'est exécutée ici ([`rules/phases/deploiement.md`](../../../rules/phases/deploiement.md)). Une liste modifiée après l'accord annule l'autorisation correspondante.
 
-Ce gate revalide l'ensemble des livrables, y compris les valeurs déjà validées au gate léger ou d'ouverture.
+Ce gate revalide l'ensemble des livrables, y compris les valeurs déjà validées au gate léger.
 
 Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault ni au déploiement : les décisions 3 et 4 sont répondues à part. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et les deux accords de [`kestra-deployment`](../deploiement/kestra-deployment.md) s'appliquent. **L'issue reste en revue** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
 
@@ -93,7 +88,7 @@ Si l'humain **demande des modifications** (rejet total ou partiel), le Tech Lead
 
 ### Step 5 — Validation → Déploiement
 
-Si l'humain **valide** → poursuivre en Déploiement : [`file-deposit.md`](../deploiement/file-deposit.md), puis, si la décision 3 est un « oui », en [`vault-keys-write.md`](../deploiement/vault-keys-write.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](../deploiement/kestra-deployment.md) : contrôle bloquant des valeurs, puis accord unique (valeurs ajustées et lancement).
+Si l'humain **valide** → produire `validation_humaine_explicite`, puis poursuivre en Déploiement : [`file-deposit.md`](../deploiement/file-deposit.md), puis, si la décision 3 est un « oui », en [`vault-keys-write.md`](../deploiement/vault-keys-write.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](../deploiement/kestra-deployment.md) : contrôle bloquant des valeurs, puis accord unique (valeurs ajustées et lancement).
 
 ## Voie n8n-ecriture
 
@@ -106,7 +101,7 @@ Le Tech Lead relaie la proposition sans l'analyser. Aucun contrôle central ni r
    - **Publication du flux** : décision à part, signature `n8n-publication`. **Proposition par défaut : non. Absence de réponse = non.** Sur « non », l'appel de publication est retiré de la liste autorisée.
 4. **Réponses** : lecture par `gate.py parse`, candidats consignés comme au Step 3 bis.
 5. **Modify ou Redo** : retour à [`n8n-produce`](../production/n8n-produce.md), puis reprise au Step 1 de cette voie.
-6. **Tout Keep** : produire `autorisation_appels_n8n` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<flux>/` :
+6. **Tout Keep** : produire `validation_humaine_explicite` et `autorisation_appels_n8n` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<flux>/` :
    - les appels retenus, dans l'ordre, chacun avec son appel d'annulation ;
    - l'empreinte `sha256` de cette liste.
    Une liste modifiée après l'accord annule l'autorisation. Aucun appel n'est exécuté ici : le Déploiement exécute exactement cette liste.
@@ -122,7 +117,7 @@ Même principe que la voie `n8n-ecriture` : le Tech Lead relaie la proposition s
    - **Activation d'une automatisation créée ou modifiée** : décision à part, signature `home-assistant-activation`. **Proposition par défaut : non. Absence de réponse = non.** Sur « non », l'appel d'activation est retiré de la liste autorisée.
 4. **Réponses** : lecture par `gate.py parse`, candidats consignés comme au Step 3 bis.
 5. **Modify ou Redo** : retour à [`home-assistant-produce`](../production/home-assistant-produce.md), puis reprise au Step 1 de cette voie.
-6. **Tout Keep** : produire `autorisation_appels_home_assistant` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<élément>/` :
+6. **Tout Keep** : produire `validation_humaine_explicite` et `autorisation_appels_home_assistant` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<élément>/` :
    - les appels retenus, dans l'ordre, chacun avec son appel d'annulation (la pose de `IA Optimized` comprise) ;
    - l'empreinte `sha256` de cette liste.
    Une liste modifiée après l'accord annule l'autorisation. Aucun appel n'est exécuté ici : le Déploiement exécute exactement cette liste.
@@ -132,7 +127,7 @@ Le scope `home-assistant-lecture` ne passe pas par ce stage : le rapport d'analy
 ## Sensors
 
 Outputs: issue en revue, notification envoyée, validation humaine explicite et autorisations par action consignées. C'est le gate décisionnel **explicite** du workflow — l'unique gate contraignant (invariant).
-Imports: `workspace-resolved` (gate — Step 1 : répertoire de travail défini et existant ; bloquant ; voie `standard` seulement).
+Imports: `workspace-resolved` (gate — Step 1 : répertoire de travail défini et existant ; bloquant ; voies de stack seulement).
 
 ## Learn
 

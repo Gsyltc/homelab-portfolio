@@ -106,16 +106,7 @@ Les résultats vivent **sur l'issue** (piste d'audit existante), jamais dans un 
 
 ## Sensors définis
 
-Six sensors, alignés sur le contrat amont « Sensors » (schéma de manifeste `id` / `kind` / `command` / `default_severity` / `description` + `category` / `fire_on` / `matches` / `origine`). Les `id` seront importés **par id nu** dans le champ `sensors:` des fiches de stage.
-
-| Sensor | Manifeste | `category` | `fire_on` | `default_severity` | Objet |
-| --- | --- | --- | --- | --- | --- |
-| `yaml-validity` | [`sensors/yaml-validity.md`](sensors/yaml-validity.md) | compose-shape | write | advisory | Validité YAML du docker-compose livré |
-| `swarm-deploy-section` | [`sensors/swarm-deploy-section.md`](sensors/swarm-deploy-section.md) | compose-shape | gate | advisory | Présence d'une section `deploy` compatible Swarm |
-| `plaintext-secret` | [`sensors/plaintext-secret.md`](sensors/plaintext-secret.md) | security | write | advisory | Détection de secret en clair (emplacement, jamais la valeur) |
-| `terraform-no-sni` | [`sensors/terraform-no-sni.md`](sensors/terraform-no-sni.md) | security | write | advisory | Absence de `${SNI}` dans les fichiers Terraform livrés |
-| `traefik-coherence` | [`sensors/traefik-coherence.md`](sensors/traefik-coherence.md) | traefik | gate | advisory | Cohérence Traefik (référence `traefik-manager-read`) |
-| `vault-secret-exists` | [`sensors/vault-secret-exists.md`](sensors/vault-secret-exists.md) | security | gate | advisory | Existence des secrets Vault référencés (jamais la valeur) — **actif** |
+Un manifeste par sensor sous [`sensors/`](sensors/), `id` = nom du fichier. Liste, sévérité et état : `python3 "$CORE_HOME/homelab/scripts/sensor.py" list`. Schéma de manifeste : voir « Format d'un manifeste de sensor ». Les `id` sont importés **par id nu** dans le champ `sensors:` des fiches de stage.
 
 > **Sensors prioritaires** (confirmés) : `yaml-validity`, `swarm-deploy-section`, `plaintext-secret`, `terraform-no-sni`. **Complémentaire** : `traefik-coherence`. `vault-secret-exists` est **actif** (arbitrage 4), en existence seule.
 >
