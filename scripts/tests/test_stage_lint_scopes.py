@@ -310,6 +310,21 @@ class DepotHomelabTest(unittest.TestCase):
         self.assertEqual(unavailable, [])
         self.assertEqual(devs, [])
 
+    def test_aucun_stage_n_exige_un_artefact_produit_gate_pose(self) -> None:
+        """N-01 : `intent-scope-approval` ne produit `intention_perimetre_approuves` que si le gate léger est posté."""
+        stages, _, _ = stage_lint.lint(REPO, ["homelab"])
+        gate_pose = {"intention_perimetre_approuves"}
+        found = [(s.slug, art) for s in stages if s.slug != "intent-scope-approval"
+                 for art, required in s.consumed() if required and art in gate_pose]
+        self.assertEqual(found, [])
+
+    def test_cadrages_home_assistant_et_n8n_ont_les_memes_entrees(self) -> None:
+        stages, _, _ = stage_lint.lint(REPO, ["homelab"])
+        by_slug = {s.slug: dict(s.consumed()) for s in stages}
+        ha = {a: r for a, r in by_slug["home-assistant-proposal"].items() if a != "documentation_home_assistant"}
+        n8n = {a: r for a, r in by_slug["n8n-proposal"].items() if a != "documentation_flux_n8n"}
+        self.assertEqual(ha, n8n)
+
 
 if __name__ == "__main__":
     unittest.main()

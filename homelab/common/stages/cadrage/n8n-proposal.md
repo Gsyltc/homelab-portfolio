@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: granular
 produces: [cadrage_n8n]
-consumes: [{artifact: documentation_flux_n8n, required: true}, {artifact: scope_propose, required: true}, {artifact: scope_confirme, required: false}, {artifact: elements_deduits_ideation, required: false}]
+consumes: [{artifact: documentation_flux_n8n, required: true}, {artifact: scope_propose, required: true}, {artifact: intention_perimetre_approuves, required: false}, {artifact: scope_confirme, required: false}, {artifact: elements_deduits_ideation, required: false}]
 requires_stage: [scope-detection, intent-scope-approval, n8n-documentation]
 sensors: []
 scopes: [n8n-ecriture]
@@ -30,6 +30,7 @@ Cibler la demande d'écriture et en montrer les impacts avant toute production :
 ### Step 1 — Entrées
 
 - `documentation_flux_n8n` : source unique du flux existant. Ne jamais relire le flux.
+- `intention_perimetre_approuves` : intention et périmètre approuvés, base de la demande. Produit seulement si le gate léger a été posté.
 - Éléments déduits de l'Idéation (`elements_deduits_ideation`), si le gate léger n'a pas été posté. Scope : `scope_confirme`, sinon `scope_propose`.
 
 ### Step 2 — Cibler la demande
@@ -75,7 +76,7 @@ Fin de mission : [`producer-report`](../../protocols/producer-report.md).
 
 Outputs: `cadrage-n8n.md` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<flux>/` (artefact `cadrage_n8n`). Gate humain **granulaire**. Aucun appel MCP.
 Imports: none.
-Upstream targets: `documentation_flux_n8n` (`n8n-documentation`), `scope_propose` (`scope-detection`), `scope_confirme` et `elements_deduits_ideation` (`intent-scope-approval`).
+Upstream targets: `documentation_flux_n8n` (`n8n-documentation`), `scope_propose` (`scope-detection`), `intention_perimetre_approuves`, `scope_confirme` et `elements_deduits_ideation` (`intent-scope-approval`).
 
 ## Learn
 
