@@ -2,7 +2,7 @@
 slug: human-granular-validation
 phase: validation
 execution: ALWAYS
-condition: "Always executes — passage en revue, notification, validation humaine granulaire"
+condition: "Always executes — passage en revue, notification, validation humaine granulaire (voies `standard` et `n8n-ecriture`)"
 lead_agent: Tech Lead Homelab
 support_agents: [Agent de notifications]
 mode: inline
@@ -10,12 +10,13 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: explicit
-produces: [validation_humaine_explicite, autorisation_depot, autorisation_ecriture_vault, intention_deploiement]
-consumes: [{artifact: controle_qualite_central_go, required: true}, {artifact: controle_securite_posture, required: false}, {artifact: branchement_gravite_securite, required: false}]
-requires_stage: [central-quality-control, security-delegation]
+produces: [validation_humaine_explicite, autorisation_depot, autorisation_ecriture_vault, intention_deploiement, autorisation_appels_n8n]
+consumes: [{artifact: controle_qualite_central_go, required: false, required_on: [standard]}, {artifact: controle_securite_posture, required: false, required_on: [standard]}, {artifact: branchement_gravite_securite, required: false}, {artifact: proposition_n8n, required: false, required_on: [n8n-ecriture]}]
+requires_stage: []
+requires_stage_any_of: {standard: [central-quality-control, security-delegation], n8n-ecriture: [n8n-produce]}
 sensors: [workspace-resolved]
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture, home-assistant]
-inputs: "Livrables contrôlés et conformes, fichiers téléchargeables"
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant]
+inputs: "Voie standard : livrables contrôlés et conformes, fichiers téléchargeables. Voie n8n-ecriture : proposition n8n (modifications, diagramme, appels)"
 outputs: "Issue en revue, notification « revue prête », validation humaine explicite et autorisations par action (ou demande de modifications → retour en Production)"
 ---
 
@@ -31,6 +32,11 @@ Signaler que la configuration contrôlée est prête, puis obtenir la validation
 >
 > - **Modify** → le Tech Lead mentionne les spécialistes concernés ;
 > - **Redo / refus** → téléchargement du fichier pour validation granulaire élément par élément.
+
+## Voies
+
+- `standard` : Steps 1 à 5.
+- `n8n-ecriture` : section [« Voie n8n-ecriture »](#voie-n8n-ecriture), à la place des Steps 3 à 5. Les Steps 1 et 2 s'appliquent avec les adaptations de cette section.
 
 ## Steps
 
@@ -88,10 +94,26 @@ Si l'humain **demande des modifications** (rejet total ou partiel), le Tech Lead
 
 Si l'humain **valide** → poursuivre en Déploiement : [`file-deposit.md`](../deploiement/file-deposit.md), puis, si la décision 3 est un « oui », en [`vault-keys-write.md`](../deploiement/vault-keys-write.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](../deploiement/kestra-deployment.md) : contrôle bloquant des valeurs, puis accord unique (valeurs ajustées et lancement).
 
+## Voie n8n-ecriture
+
+Le Tech Lead relaie la proposition sans l'analyser. Aucun contrôle central ni revue sécurité : ces stages n'existent pas sur cette voie.
+
+1. **Step 1** : `workspace-resolved` est sans objet. L'issue passe en revue quand `proposition_n8n` est produite.
+2. **Step 2** : notification du gate `validation-n8n` (message adapté au flux : « pour le flux <flux> »).
+3. **Présentation** : un seul message, gate `validation-n8n`, type `explicit`, format [`output-format`](../../protocols/output-format.md). Livrables à relire : `proposition_n8n` et le diagramme. Décisions, chacune validée séparément (Keep / Modify / Redo) :
+   - **Un appel prévu** : une décision par appel, son appel d'annulation compris. Signature `n8n-appel-<n>`. Les modifications et le diagramme sont présentés en contexte.
+   - **Publication du flux** : décision à part, signature `n8n-publication`. **Proposition par défaut : non. Absence de réponse = non.** Sur « non », l'appel de publication est retiré de la liste autorisée.
+4. **Réponses** : lecture par `gate.py parse`, candidats consignés comme au Step 3 bis.
+5. **Modify ou Redo** : retour à [`n8n-produce`](../production/n8n-produce.md), puis reprise au Step 1 de cette voie.
+6. **Tout Keep** : produire `autorisation_appels_n8n` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<flux>/` :
+   - les appels retenus, dans l'ordre, chacun avec son appel d'annulation ;
+   - l'empreinte `sha256` de cette liste.
+   Une liste modifiée après l'accord annule l'autorisation. Aucun appel n'est exécuté ici : le Déploiement exécute exactement cette liste.
+
 ## Sensors
 
 Outputs: issue en revue, notification envoyée, validation humaine explicite et autorisations par action consignées. C'est le gate décisionnel **explicite** du workflow — l'unique gate contraignant (invariant).
-Imports: `workspace-resolved` (gate — Step 1 : répertoire de travail défini et existant ; bloquant).
+Imports: `workspace-resolved` (gate — Step 1 : répertoire de travail défini et existant ; bloquant ; voie `standard` seulement).
 
 ## Learn
 

@@ -1371,6 +1371,23 @@ class TestDispatcher(unittest.TestCase):
         line = next(x for x in gate("new-stack").splitlines() if "proposition_n8n" in x)
         self.assertIn("sans objet", line)
 
+    def test_phase4_phase5_exige_l_autorisation_des_appels_n8n_sous_n8n_ecriture_seulement(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(p.root), "gate", "phase4-phase5", "--scope", scope])
+            return buf.getvalue()
+
+        line = next(x for x in gate("n8n-ecriture").splitlines() if "autorisation_appels_n8n" in x)
+        self.assertIn("⛔", line)
+        self.assertIn("stage source : human-granular-validation", line)
+        for scope in ("n8n-lecture", "new-stack"):
+            line = next(x for x in gate(scope).splitlines() if "autorisation_appels_n8n" in x)
+            self.assertIn("sans objet", line)
+
     def test_frontieres_de_sortie_sans_artefact_d_une_autre_phase(self):
         b = sensor.parse_boundaries()
         for old in ("entree-phase0", "phase0-phase1", "phase1-phase2", "phase2-phase3", "version-update-validation"):

@@ -80,7 +80,7 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 |  | [`n8n-branch`](../stages/production/n8n-branch.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 |  | [`home-assistant-branch`](../stages/production/home-assistant-branch.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 |  | [`central-quality-control`](../stages/production/central-quality-control.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ |
-| 4 · Validation | [`human-granular-validation`](../stages/validation/human-granular-validation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ |
+| 4 · Validation | [`human-granular-validation`](../stages/validation/human-granular-validation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ✅ |
 |  | [`version-update-approval`](../stages/validation/version-update-approval.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | 5 · Déploiement | [`file-deposit`](../stages/deploiement/file-deposit.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`vault-keys-write`](../stages/deploiement/vault-keys-write.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |

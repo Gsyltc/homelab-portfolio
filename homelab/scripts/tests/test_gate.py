@@ -127,6 +127,15 @@ class TestRender(GateCase):
             "Lien: https://x/HOM-1",
         ])
 
+    def test_notification_flow_gate(self):
+        code, out, _ = self.render(rows("a"), "validation-n8n", "--gate-type", "explicit", "--part", "notification")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), [
+            "Titre: sync-in : phase de validation",
+            "Message: Sylvain, merci de valider les modifications et les appels de la phase de validation pour le flux sync-in",
+            "Priorité: high",
+        ])
+
     def test_notification_without_name_or_link(self):
         _, out, _ = self.run_gate(["render", "--dir", str(self.dir), "--gate", "blocage", "--phase", "production",
                                    "--stack", "s", "--part", "notification"], rows("a"))

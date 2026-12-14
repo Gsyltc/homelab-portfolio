@@ -68,8 +68,8 @@
     },
     {
       "rule": "scope-prerequis",
-      "stage": "human-granular-validation",
-      "reason": "prérequis de Production inactifs sous n8n et home-assistant : branche n8n / Home Assistant : séparation proposition, validation et application non faite"
+      "stage": "closure",
+      "reason": "voie n8n transitoire : remplacée par les voies n8n-ecriture et n8n-lecture à la livraison de `n8n-application`"
     }
   ]
 }

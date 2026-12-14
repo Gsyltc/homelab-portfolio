@@ -194,24 +194,28 @@ boundaries:
       - autorisation_depot                 # autorisation du dépôt
       - autorisation_ecriture_vault        # autorisation de l'écriture des clés Vault
       - autorisation_ecriture_version      # autorisation de l'écriture de la clé de version (parcours version)
+      - autorisation_appels_n8n            # appels n8n retenus avec leurs annulations et empreinte sha256 (voie n8n-ecriture)
     source_stages:
       validation_humaine_explicite: human-granular-validation
       autorisation_depot: human-granular-validation
       autorisation_ecriture_vault: human-granular-validation
       autorisation_ecriture_version: version-update-approval
+      autorisation_appels_n8n: human-granular-validation
     checks: [artefacts-presents]
     conditional_on:                        # `--condition autorisation=<valeur>` pour chaque « oui » ; `aucune` si aucun « oui »
       - artifact: autorisation_ecriture_vault
         autorisation: [vault]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: validation_humaine_explicite
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant]
       - artifact: autorisation_depot
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: autorisation_ecriture_vault
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: autorisation_ecriture_version
         scopes: [service-version-update]
+      - artifact: autorisation_appels_n8n
+        scopes: [n8n-ecriture]
 
   - id: phase5-cloture
     frontiere: "Phase 5 → Clôture (Déploiement → issue terminée)"
