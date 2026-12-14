@@ -53,11 +53,6 @@
   "tolerated": [
     {
       "rule": "gate-plafond",
-      "stage": "n8n-branch",
-      "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
-    },
-    {
-      "rule": "gate-plafond",
       "stage": "home-assistant-branch",
       "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
     },
@@ -65,11 +60,6 @@
       "rule": "scope-prerequis",
       "stage": "home-assistant-branch",
       "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
-    },
-    {
-      "rule": "scope-prerequis",
-      "stage": "closure",
-      "reason": "voie n8n transitoire : remplacée par les voies n8n-ecriture et n8n-lecture à la livraison de `n8n-application`"
     }
   ]
 }

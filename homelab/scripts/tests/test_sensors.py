@@ -1348,11 +1348,11 @@ class TestDispatcher(unittest.TestCase):
         self.addCleanup(p.cleanup)
         buf = io.StringIO()
         with redirect_stdout(buf):
-            sensor.main(["--root", str(p.root), "gate", "phase5-cloture", "--scope", "n8n-ecriture", "--attest", "flux_n8n_propose_ou_applique"])
+            sensor.main(["--root", str(p.root), "gate", "phase5-cloture", "--scope", "n8n-ecriture", "--attest", "flux_n8n_applique"])
         out = buf.getvalue()
         self.assertIn("depot_fichiers_confirme : ✅", out)
         self.assertIn("(sans objet hors scope)", out.split("depot_fichiers_confirme")[1].splitlines()[0])
-        self.assertIn("flux_n8n_propose_ou_applique : ✅", out)
+        self.assertIn("flux_n8n_applique : ✅", out)
 
     def test_phase3_phase4_exige_la_proposition_n8n_sous_les_scopes_n8n_seulement(self):
         p = Project()

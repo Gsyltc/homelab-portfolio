@@ -219,19 +219,19 @@ boundaries:
 
   - id: phase5-cloture
     frontiere: "Phase 5 → Clôture (Déploiement → issue terminée)"
-    artefacts_requis:                      # produits de la voie suivie (standard, version, n8n, home-assistant)
+    artefacts_requis:                      # produits de la voie suivie (standard, version, n8n-ecriture, home-assistant)
       - depot_fichiers_confirme            # chemins confirmés + fichiers vérifiés (voie standard)
       - cles_vault_ecrites                 # écriture des clés Vault tracée (voie standard)
       - version_ecrite_vault               # écriture de la clé de version tracée (voie version)
       - deploiement_kestra_si_demande      # conditionnel, sur « oui » explicite (voies standard et version)
-      - flux_n8n_propose_ou_applique       # voie n8n
+      - flux_n8n_applique                  # voie n8n-ecriture (appels exécutés, ou issue bloquée)
       - modification_home_assistant_proposee_ou_appliquee  # voie home-assistant
     source_stages:
       depot_fichiers_confirme: file-deposit
       cles_vault_ecrites: vault-keys-write
       version_ecrite_vault: version-update-application
       deploiement_kestra_si_demande: kestra-deployment
-      flux_n8n_propose_ou_applique: n8n-branch
+      flux_n8n_applique: n8n-application
       modification_home_assistant_proposee_ou_appliquee: home-assistant-branch
     livrables_deposes: true                # postérieure au dépôt : `--dir` inclut le compose et les `.tfvars` déposés de la stack
     checks: [artefacts-presents]
@@ -249,8 +249,8 @@ boundaries:
         scopes: [service-version-update]
       - artifact: deploiement_kestra_si_demande
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
-      - artifact: flux_n8n_propose_ou_applique
-        scopes: [n8n-ecriture, n8n-lecture]
+      - artifact: flux_n8n_applique
+        scopes: [n8n-ecriture]
       - artifact: modification_home_assistant_proposee_ou_appliquee
         scopes: [home-assistant]
     sensors: [vault-secret-exists]         # actif, existence seule, jamais la valeur — trace seule : le blocage des valeurs vit dans kestra-deployment Step 2 et closure Step 1.1

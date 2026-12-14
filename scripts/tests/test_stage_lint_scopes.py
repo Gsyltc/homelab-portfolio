@@ -258,7 +258,7 @@ class RevueRegressionTest(ScopesCase):
             "production/home-assistant-branch.md": stage(
                 "home-assistant-branch", "production", ["home-assistant"], gate="explicit",
                 consumes=[("intention_perimetre_approuves", True)], requires=["intent-scope-approval"]),
-            "production/n8n-branch.md": stage("n8n-branch", "production", ["n8n"], gate="explicit"),
+            "production/n8n-gate-explicite.md": stage("n8n-gate-explicite", "production", ["n8n"], gate="explicit"),
             "deploiement/file-deposit.md": stage("file-deposit", "deploiement", ["stack-update"]),
             "deploiement/version-update-application.md": stage(
                 "version-update-application", "deploiement", ["service-version-update"]),
@@ -296,7 +296,7 @@ class RevueRegressionTest(ScopesCase):
         self.assertTrue(any("`controle_qualite_central_go`" in d.message for d in found))
 
     def test_f07_branches_gate_au_dessus_du_plafond(self) -> None:
-        self.assertTrue(self.hits("gate-plafond", "n8n-branch"))
+        self.assertTrue(self.hits("gate-plafond", "n8n-gate-explicite"))
         self.assertTrue(self.hits("gate-plafond", "home-assistant-branch"))
 
     def test_imports_et_voies_de_closure(self) -> None:
