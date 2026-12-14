@@ -13,13 +13,13 @@ Une demande vise **un seul workflow** (`core`, `homelab`, `matching-cv-ao`). Auc
 
 1. Décisions passées : présélection ciblée (§ Décisions passées).
 2. Connaître le workflow : `python3 scripts/workflow_map.py <workflow>`. La carte (phases, stages, `consumes` / `requires_stage`, agents, gates, sensors, scopes) est générée, jamais stockée. Elle ne porte pas l'intention : celle-ci vient des ADR retenues.
-3. Fiche de changement ([`references/fiche-de-changement.md`](references/fiche-de-changement.md)). **Accord humain n°1** sur la fiche.
+3. Fiche de changement ([`references/fiche-de-changement.md`](references/fiche-de-changement.md)). **Validation de la fiche** par l'humain.
 4. Verdict de la fiche :
    - non structurant : implémenter depuis les `ACT-NNN`, ajouter une entrée `CHANGELOG`, pas d'ADR ;
    - structurant : rédiger l'ADR `Proposed` à partir de la fiche, puis l'index (§ Index).
-5. **Accord humain n°2** sur l'ADR. Implémenter ensuite selon les `IMP-NNN`.
+5. **Validation de l'ADR** par l'humain. Implémenter ensuite selon les `IMP-NNN`.
 
-Sans accord explicite, ne pas passer à l'étape suivante. Chaque choix est validé séparément.
+Sans validation explicite, ne pas passer à l'étape suivante. Chaque choix est validé séparément.
 
 ## Décisions passées
 
