@@ -8,6 +8,9 @@ ce fichier en donne la lecture chronologique côté produit.
 
 ## [Non publié]
 
+### Added
+- **Skill `workflow-modification`** (HOM-475, plugin `general-purpose-assistant`) et renvois dans `AGENTS.md` et `CONTRIBUTING.md` : toute modification de workflow consulte les ADR pertinentes par l'index local (`adr_index.py`), passe par une fiche de changement non versionnée, puis une ADR si elle est structurante. Règle de mise à jour de l'index à chaque rédaction ou amendement d'ADR.
+
 ### Changed
 - **ADR : mitigations des impacts négatifs** (HOM-430). La skill `create-architecture-decision-record` demande, si possible, une ou plusieurs sous-puces `Mitigation :` sous chaque `NEG-NNN`.
 - **Domaine DNS du homelab fourni par `HOMELAB_DOMAIN`, hors du dépôt** (HOM-434). Le domaine est une valeur secrète : `environnement-homelab` ne porte plus que la clé `homelab_domain` et la règle de FQDN ; `sensorlib.environnement.homelab_domain()` lit la variable (absente ou vide : `None`, donc `⛔`, jamais un vert) et `check_fqdn` n'affiche plus la valeur. Adresse Vault par défaut supprimée : `VAULT_ADDR` obligatoire (`vault-lib.sh`, sensor `vault-placeholder-absent`), erreur explicite si absente. Exemples de FQDN, gabarit `template.yml`, README et `domaine-homelab.md` du plugin `homelab-assistant` sans valeur. Tests sur domaine fictif injecté, cas variable absente couvert. Historique git non réécrit.
