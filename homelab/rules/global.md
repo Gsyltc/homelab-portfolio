@@ -53,3 +53,8 @@ Ces règles reprennent les **invariants non négociables** du workflow Homelab �
   - _portée_ : global · _origine_ : HOM-269 · _ajoutée le_ : 2026-11-02
 
 > Les nouvelles règles apprises de portée `global` sont ajoutées ci-dessous, après confirmation humaine **et** contrôle sécurité.
+
+## Sécurité / Hardening (règles apprises)
+
+- **RULE-GL-015** — Dans un compose Docker Swarm, ne pas déclarer `security_opt: no-new-privileges` : Swarm l'ignore dans `docker stack deploy`, la déclaration donne une fausse impression de durcissement.
+  - _portée_ : global · _origine_ : HOM-478 · _ajoutée le_ : 2026-12-14
