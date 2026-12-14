@@ -71,10 +71,12 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 |  | [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ |
 | 2 · Cadrage | [`preselection`](../stages/cadrage/preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+|  | [`n8n-proposal`](../stages/cadrage/n8n-proposal.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
 | 3 · Production | [`terraform-configuration`](../stages/production/terraform-configuration.md) | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`docker-compose-creation`](../stages/production/docker-compose-creation.md) | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 |  | [`quality-assurance`](../stages/production/quality-assurance.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`security-delegation`](../stages/production/security-delegation.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ |
+|  | [`n8n-produce`](../stages/production/n8n-produce.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 |  | [`n8n-branch`](../stages/production/n8n-branch.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 |  | [`home-assistant-branch`](../stages/production/home-assistant-branch.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 |  | [`central-quality-control`](../stages/production/central-quality-control.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ |

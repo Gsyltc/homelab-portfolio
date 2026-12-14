@@ -155,12 +155,14 @@ boundaries:
       - rapport_qa                         # vérification QA (Analyste QA) rendue et contrôlée — Terraform ET compose
       - controle_qualite_central_go        # aiguillage GO du Tech Lead
       - controle_securite_posture          # jugement de posture de l'Architecte de sécurité Homelab, produit AVANT la Validation
+      - proposition_n8n                    # proposition de l'Expert n8n : modifications, diagramme et appels (écriture) ou rapport d'analyse (lecture)
     source_stages:
       livrable_tfvars: terraform-configuration
       livrable_compose: docker-compose-creation
       rapport_qa: quality-assurance
       controle_qualite_central_go: central-quality-control
       controle_securite_posture: security-delegation
+      proposition_n8n: n8n-produce
     checks: [artefacts-presents, liaison-tracabilite, absence-orphelin]
     conditional_on:                        # cible = `cible_retenue` ; lancer le gate avec `--condition cible=<valeur>`
       - artifact: livrable_compose         # stack Docker (Swarm) seulement : sans objet sur une cible Proxmox
@@ -181,6 +183,8 @@ boundaries:
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: controle_securite_posture
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
+      - artifact: proposition_n8n
+        scopes: [n8n-ecriture, n8n-lecture]
     sensors: [version-livrables]           # aucun sensor relancé au gate : versions.json (sha256 des livrables + verdicts par sha256) — propriétaires : governance-security.md « Un contrôle, un propriétaire » — bloquant sur new-stack / infra-terraform
 
   - id: phase4-phase5

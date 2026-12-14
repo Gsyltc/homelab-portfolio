@@ -1354,6 +1354,23 @@ class TestDispatcher(unittest.TestCase):
         self.assertIn("(sans objet hors scope)", out.split("depot_fichiers_confirme")[1].splitlines()[0])
         self.assertIn("flux_n8n_propose_ou_applique : ✅", out)
 
+    def test_phase3_phase4_exige_la_proposition_n8n_sous_les_scopes_n8n_seulement(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(p.root), "gate", "phase3-phase4", "--scope", scope])
+            return buf.getvalue()
+
+        for scope in ("n8n-ecriture", "n8n-lecture"):
+            line = next(x for x in gate(scope).splitlines() if "proposition_n8n" in x)
+            self.assertIn("⛔", line)
+            self.assertIn("stage source : n8n-produce", line)
+        line = next(x for x in gate("new-stack").splitlines() if "proposition_n8n" in x)
+        self.assertIn("sans objet", line)
+
     def test_frontieres_de_sortie_sans_artefact_d_une_autre_phase(self):
         b = sensor.parse_boundaries()
         for old in ("entree-phase0", "phase0-phase1", "phase1-phase2", "phase2-phase3", "version-update-validation"):
