@@ -80,7 +80,6 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 |  | [`security-delegation`](../stages/production/security-delegation.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 |  | [`n8n-produce`](../stages/production/n8n-produce.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
 |  | [`home-assistant-produce`](../stages/production/home-assistant-produce.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-|  | [`home-assistant-branch`](../stages/production/home-assistant-branch.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
 |  | [`central-quality-control`](../stages/production/central-quality-control.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | 4 · Validation | [`human-granular-validation`](../stages/validation/human-granular-validation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ✅ | ❌ |
 |  | [`version-update-approval`](../stages/validation/version-update-approval.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -89,6 +88,7 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 |  | [`version-update-application`](../stages/deploiement/version-update-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`kestra-deployment`](../stages/deploiement/kestra-deployment.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`n8n-application`](../stages/deploiement/n8n-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+|  | [`home-assistant-application`](../stages/deploiement/home-assistant-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 |  | [`closure`](../stages/deploiement/closure.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`rules-capitalization`](../stages/deploiement/rules-capitalization.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 

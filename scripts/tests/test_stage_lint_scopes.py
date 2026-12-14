@@ -255,8 +255,8 @@ class RevueRegressionTest(ScopesCase):
             "ideation/intent-scope-approval.md": stage(
                 "intent-scope-approval", "ideation", ["stack-update"], gate="light",
                 produces=["intention_perimetre_approuves"]),
-            "production/home-assistant-branch.md": stage(
-                "home-assistant-branch", "production", ["home-assistant-ecriture", "home-assistant-lecture"], gate="explicit",
+            "production/ha-branche-test.md": stage(
+                "ha-branche-test", "production", ["home-assistant-ecriture", "home-assistant-lecture"], gate="explicit",
                 consumes=[("intention_perimetre_approuves", True)], requires=["intent-scope-approval"]),
             "production/n8n-gate-explicite.md": stage("n8n-gate-explicite", "production", ["n8n-ecriture"], gate="explicit"),
             "deploiement/file-deposit.md": stage("file-deposit", "deploiement", ["stack-update"]),
@@ -286,7 +286,7 @@ class RevueRegressionTest(ScopesCase):
                             for d in self.hits("scope-prerequis", "kestra-deployment")))
 
     def test_f04_branche_home_assistant_prerequis_inactif(self) -> None:
-        found = self.hits("scope-prerequis", "home-assistant-branch")
+        found = self.hits("scope-prerequis", "ha-branche-test")
         self.assertTrue(any("intent-scope-approval" in d.message for d in found))
         self.assertTrue(any("`intention_perimetre_approuves`" in d.message for d in found))
 
@@ -297,7 +297,7 @@ class RevueRegressionTest(ScopesCase):
 
     def test_f07_branches_gate_au_dessus_du_plafond(self) -> None:
         self.assertTrue(self.hits("gate-plafond", "n8n-gate-explicite"))
-        self.assertTrue(self.hits("gate-plafond", "home-assistant-branch"))
+        self.assertTrue(self.hits("gate-plafond", "ha-branche-test"))
 
     def test_imports_et_voies_de_closure(self) -> None:
         self.assertTrue(self.hits("imports-miroir", "closure"))

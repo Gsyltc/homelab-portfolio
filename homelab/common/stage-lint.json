@@ -56,12 +56,5 @@
   "gate_exceptions": {
     "kestra-deployment": "explicit",
     "rules-capitalization": "granular"
-  },
-  "tolerated": [
-    {
-      "rule": "gate-plafond",
-      "stage": "home-assistant-branch",
-      "reason": "branche Home Assistant : séparation proposition, validation et application non faite"
-    }
-  ]
+  }
 }

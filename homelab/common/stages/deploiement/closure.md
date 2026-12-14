@@ -11,9 +11,9 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [cloture_effectuee]
-consumes: [{artifact: parametres_requis_complets, required: false, required_on: [standard]}, {artifact: validation_humaine_explicite, required: false, required_on: [standard, n8n-ecriture, home-assistant-ecriture]}, {artifact: autorisation_ecriture_version, required: false, required_on: [version]}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: deploiement_kestra_si_demande, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}, {artifact: flux_n8n_applique, required: false, required_on: [n8n-ecriture]}, {artifact: proposition_n8n, required: false, required_on: [n8n-lecture]}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false, required_on: [home-assistant-ecriture, home-assistant-lecture]}]
+consumes: [{artifact: parametres_requis_complets, required: false, required_on: [standard]}, {artifact: validation_humaine_explicite, required: false, required_on: [standard, n8n-ecriture, home-assistant-ecriture]}, {artifact: autorisation_ecriture_version, required: false, required_on: [version]}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: deploiement_kestra_si_demande, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}, {artifact: flux_n8n_applique, required: false, required_on: [n8n-ecriture]}, {artifact: proposition_n8n, required: false, required_on: [n8n-lecture]}, {artifact: modification_home_assistant_appliquee, required: false, required_on: [home-assistant-ecriture]}, {artifact: proposition_home_assistant, required: false, required_on: [home-assistant-lecture]}]
 requires_stage: []
-requires_stage_any_of: {standard: [required-parameters-collection, human-granular-validation, file-deposit, vault-keys-write, kestra-deployment], version: [version-update-approval, version-update-application, kestra-deployment], n8n-ecriture: [human-granular-validation, n8n-application], n8n-lecture: [n8n-produce], home-assistant-ecriture: [human-granular-validation, home-assistant-branch], home-assistant-lecture: [home-assistant-branch]}
+requires_stage_any_of: {standard: [required-parameters-collection, human-granular-validation, file-deposit, vault-keys-write, kestra-deployment], version: [version-update-approval, version-update-application, kestra-deployment], n8n-ecriture: [human-granular-validation, n8n-application], n8n-lecture: [n8n-produce], home-assistant-ecriture: [human-granular-validation, home-assistant-application], home-assistant-lecture: [home-assistant-produce]}
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
 inputs: "Autorisation humaine de la voie (validation explicite ou gate léger version) + dépôt / écriture Vault / déploiement / appels MCP"
@@ -50,8 +50,8 @@ L'autorisation de la voie existe. Présence des artefacts : rapports des gates `
 - `version` : `autorisation_ecriture_version` (gate léger de `version-update-approval`) ; le lancement Kestra a son accord propre (`kestra-deployment` Step 4).
 - `n8n-ecriture` : `validation_humaine_explicite` et `autorisation_appels_n8n` (empreinte `sha256` identique à celle de la liste exécutée) ; `flux_n8n_applique` atteste l'exécution. Issue bloquée par `n8n-application` : pas de clôture.
 - `n8n-lecture` : aucune autorisation (analyse sans écriture) ; `proposition_n8n` (rapport d'analyse) existe.
-- `home-assistant-ecriture` : `validation_humaine_explicite` ; l'autorisation est celle du gate du stage de branche, tracé dans cet artefact.
-- `home-assistant-lecture` : aucune autorisation (analyse sans écriture) ; `modification_home_assistant_proposee_ou_appliquee` existe.
+- `home-assistant-ecriture` : `validation_humaine_explicite` et `autorisation_appels_home_assistant` (empreinte `sha256` identique à celle de la liste exécutée) ; `modification_home_assistant_appliquee` atteste l'exécution. Issue bloquée par `home-assistant-application` : pas de clôture.
+- `home-assistant-lecture` : aucune autorisation (analyse sans écriture) ; `proposition_home_assistant` (rapport d'analyse) existe.
 
 #### 1.3 Livrables
 
@@ -60,7 +60,7 @@ Avec dépôt : `depot_fichiers_confirme` atteste que les fichiers déposés ont 
 ### Step 2 — Récapitulatif puis clôture
 
 1. Publier sur l'issue le récapitulatif des livrables, leur emplacement et les actions exécutées.
-2. Supprimer `.a-valider/<id-tâche>/` (`parametres.json`, `cles-version.json`, `proposition_n8n` et `autorisation_appels_n8n` compris), sans effet sur les livrables déposés. Consigner la suppression sur l'issue ; elle fait partie de la clôture autorisée par l'autorisation de la voie. Sans `.a-valider/<id-tâche>/` (`home-assistant-ecriture`, `home-assistant-lecture`) : rien à supprimer.
+2. Supprimer `.a-valider/<id-tâche>/` (`parametres.json`, `cles-version.json`, `proposition_n8n`, `autorisation_appels_n8n`, `cadrage-home-assistant.md`, `proposition_home_assistant` et `autorisation_appels_home_assistant` compris), sans effet sur les livrables déposés. Consigner la suppression sur l'issue ; elle fait partie de la clôture autorisée par l'autorisation de la voie.
 3. Passer l'issue au statut **terminé**, sans question à l'humain, si le Step 1 est conforme. L'humain peut rouvrir l'issue.
 
 ## Sensors
