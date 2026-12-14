@@ -13,24 +13,24 @@ human_gate: none
 produces: [routage_domaine_decide, domaine_a_arbitrer]
 consumes: [{artifact: domaine_detecte, required: true}, {artifact: verrou_stack_pose, required: false}]
 requires_stage: [stack-detection, concurrency-lock-read]
-sensors: [domain-existence]
+sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
 inputs: "Domaine détecté (fait consigné en Initialisation), libellé de la demande, verrou de stack"
-outputs: "Domaine décidé (stack, n8n, home-assistant) ; pour une demande ambiguë, aiguillage par recherche d'une automatisation Home Assistant ou ligne de domaine à arbitrer au gate léger"
+outputs: "Domaine décidé (stack, n8n, home-assistant) ; pour une demande ambiguë, domaine nommé avec l'objet ou ligne de domaine à arbitrer au gate léger"
 ---
 
 # Triage de domaine
 
 ## Objectif
 
-Décider le domaine de la demande (`stack`, `n8n` ou `home-assistant`) avant tout autre stage d'Idéation. Une demande n8n suit ensuite les mêmes stages qu'une stack. Aucune question hors gate : un cas non tranché devient une ligne du gate léger.
+Décider le domaine de la demande (`stack`, `n8n` ou `home-assistant`) avant tout autre stage d'Idéation. Une demande n8n ou Home Assistant suit ensuite les mêmes stages qu'une stack, sans délégation à un Expert. Aucune question hors gate : un cas non tranché devient une ligne du gate léger.
 
 ## Garde-fous
 
 Invariants, sous tous les domaines :
 
-- Le Tech Lead n'exécute aucune tâche n8n, n'appelle pas le MCP n8n et ne lit ni n'analyse aucun contenu n8n. Aucune recherche d'existence d'un workflow à ce stage.
-- L'Expert n8n recherche et documente le flux dès [`n8n-documentation`](n8n-documentation.md), en lecture seule.
+- Le Tech Lead n'exécute aucune tâche n8n ou Home Assistant, n'appelle aucun MCP n8n ou Home Assistant et ne lit ni n'analyse aucun contenu n8n ou Home Assistant. Aucune recherche d'existence d'un flux ou d'une automatisation à ce stage.
+- L'Expert n8n ([`n8n-documentation`](n8n-documentation.md)) et l'Expert Home Assistant ([`home-assistant-documentation`](home-assistant-documentation.md)) recherchent et documentent l'élément, en lecture seule, dès l'Idéation.
 - Aucune règle apprise ne lève ces garde-fous.
 
 ## Steps
@@ -50,39 +50,35 @@ Lire le libellé et `domaine_detecte`. Le fait consigné ne suffit jamais à éc
 | --- | --- |
 | `stack` | `routage_domaine_decide` = `stack` |
 | `n8n` | `routage_domaine_decide` = `n8n` |
-| `home-assistant` | `routage_domaine_decide` = `home-assistant` : [`home-assistant-branch`](../production/home-assistant-branch.md) |
+| `home-assistant` | `routage_domaine_decide` = `home-assistant` |
 | `ambigu` | Step 3 |
 
 Le mot « automatisation » (ou tout nommage visant aussi bien un flux n8n qu'une automatisation Home Assistant) est ambigu. Une demande de stack (Docker/Swarm, Proxmox), même avec ce mot, suit son routage habituel.
 
-### Step 3 — Rechercher une automatisation Home Assistant (demande ambiguë, AUCUNE analyse)
+### Step 3 — Décider le domaine d'une demande ambiguë (AUCUNE recherche)
 
-Rechercher **uniquement l'existence** d'une **automatisation** (parmi les automatisations seulement) portant ce nom, via le MCP Home Assistant : sans lire sa logique interne, sans diagnostiquer, sans modifier. Aucune recherche côté n8n.
+Le domaine suit la plateforme nommée avec l'objet, d'après le libellé seul.
 
-Un MCP en échec ne conclut jamais à l'inexistence : ne pas renseigner `HA_MATCH`.
-
-Lancer le sensor [`domain-existence`](../../../sensors/sensors/domain-existence.md) avec `HA_MATCH` (`oui` ou `non`). Retenir `cas_triage`. Verdict `⛔` : consigner le motif, ne rien décider et inscrire la ligne de domaine (cas non tranché).
-
-### Step 4 — Aiguiller
-
-| `cas_triage` | Action |
+| Libellé | Décision |
 | --- | --- |
-| `home-assistant` | `routage_domaine_decide` = `home-assistant`. |
-| `hors-home-assistant`, l'issue demande de **créer** un flux ou une automatisation | Domaine du **type demandé** (`n8n` pour un flux, `home-assistant` pour une automatisation). Type non déterminable : cas non tranché. |
-| `hors-home-assistant`, autre demande (vérifier, contrôler, modifier, analyser) | `routage_domaine_decide` = `n8n` : le flux est recherché par [`n8n-documentation`](n8n-documentation.md) ; un flux introuvable devient une ligne de flux au gate léger. |
+| Créer, ajouter, modifier ou analyser une automatisation n8n | `routage_domaine_decide` = `n8n` |
+| Créer, ajouter, modifier ou analyser une automatisation Home Assistant | `routage_domaine_decide` = `home-assistant` |
+| Aucune plateforme nommée | Cas non tranché |
 
-Domaine `home-assistant` (Step 2 ou Step 4) : poser l'étiquette de domaine Home Assistant ([`plateforme`](../../protocols/plateforme.md) § Étiquettes), puis délégation à l'Expert Home Assistant, mission claire, mécanisme dans [`plateforme`](../../protocols/plateforme.md), rôle résolu via [`homelab/agents/`](../../../agents/README.md).
+**Cas non tranché** : ne rien décider, ne rien demander à l'humain ici. Produire `domaine_a_arbitrer` (libellé et plateformes possibles). La ligne est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)).
 
-**Cas non tranché** : ne rien décider, ne rien demander à l'humain ici. Produire `domaine_a_arbitrer` (cas, correspondance Home Assistant trouvée ou absence). La ligne est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)).
+### Step 4 — Poser l'étiquette et consigner
 
-Consigner le domaine, la recherche et le cas sur l'issue (piste d'audit).
+Domaine `home-assistant` : poser l'étiquette de domaine Home Assistant ([`plateforme`](../../protocols/plateforme.md) § Étiquettes). La demande poursuit l'Idéation : aucune délégation à l'Expert à ce stage. Domaine tranché au gate léger : étiquette posée après ce gate.
+
+Consigner le domaine et, pour un cas non tranché, la ligne de domaine sur l'issue (piste d'audit).
 
 ## Sensors
 
-Outputs: domaine décidé et, pour une demande ambiguë, cas de triage consignés. Aucun gate propre au triage ; la décision humaine des cas non tranchés est une ligne du gate léger, jamais une décision prise à la place de l'humain.
-Imports: `domain-existence`.
+Outputs: domaine décidé consigné. Aucun gate propre au triage ; la décision humaine des cas non tranchés est une ligne du gate léger, jamais une décision prise à la place de l'humain.
+Imports: none.
 Upstream targets: `domaine_detecte` (`stack-detection`), `verrou_stack_pose` (`concurrency-lock-read`).
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : motifs de désambiguïsation n8n vs Home Assistant, nommages récurrents. Les garde-fous n8n sont des **invariants** : aucune règle apprise ne peut les lever.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : motifs de désambiguïsation n8n vs Home Assistant, nommages récurrents. Les garde-fous n8n et Home Assistant sont des **invariants** : aucune règle apprise ne peut les lever.

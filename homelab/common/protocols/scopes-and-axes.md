@@ -47,12 +47,10 @@ Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** a
 
 **Ambiguïté `n8n` vs `home-assistant` (hors stack).** Si la demande est **ambiguë** (mot « automatisation », nommage pouvant viser un flux n8n comme une automatisation Home Assistant) **et** ne concerne pas une stack Docker/Swarm ou Proxmox :
 
-- le domaine n'est **pas** tranché par mots-clés ;
-- le stage d'Idéation [`domain-triage`](../stages/ideation/domain-triage.md) le détermine par **recherche d'existence d'une automatisation** via le MCP Home Assistant seul (**aucune analyse**, aucune recherche côté n8n), puis aiguille :
-  - automatisation trouvée → Expert Home Assistant ;
-  - non trouvée, création → spécialiste du type demandé, ou ligne du gate léger si le type n'est pas déterminable ;
-  - non trouvée, autre demande → n8n : [`n8n-documentation`](../stages/ideation/n8n-documentation.md) recherche le flux ;
-- une demande n8n explicite suit le flux standard (domaine `n8n`, [`n8n-documentation`](../stages/ideation/n8n-documentation.md)) ; une demande de stack conserve son routage stack.
+- le domaine n'est **pas** tranché par mots-clés de scope ;
+- le stage d'Idéation [`domain-triage`](../stages/ideation/domain-triage.md) le décide d'après la plateforme nommée avec l'objet, **sans aucune recherche d'existence** : `n8n` ou `home-assistant` ;
+- aucune plateforme nommée : ligne de domaine du gate léger (`domaine_a_arbitrer`) ;
+- une demande n8n ou Home Assistant explicite suit le flux standard ([`n8n-documentation`](../stages/ideation/n8n-documentation.md), [`home-assistant-documentation`](../stages/ideation/home-assistant-documentation.md)) ; une demande de stack conserve son routage stack.
 
 ## Matrice stage × scope
 
@@ -69,8 +67,9 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 |  | [`official-documentation`](../stages/ideation/official-documentation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`deployment-target-preselection`](../stages/ideation/deployment-target-preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`n8n-documentation`](../stages/ideation/n8n-documentation.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
+|  | [`home-assistant-documentation`](../stages/ideation/home-assistant-documentation.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
 |  | [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-|  | [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ |
+|  | [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | 2 · Cadrage | [`preselection`](../stages/cadrage/preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 |  | [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 |  | [`n8n-proposal`](../stages/cadrage/n8n-proposal.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
@@ -99,6 +98,7 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 > | --- | --- | --- |
 > | `standard` | `stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform` | `deployment-target-preselection` |
 > | `n8n` | `n8n-ecriture`, `n8n-lecture` | `n8n-documentation` |
+> | `home-assistant` | `home-assistant-ecriture`, `home-assistant-lecture` | `home-assistant-documentation` |
 
 > **Voies de Production.** `quality-assurance`, `security-delegation`, `central-quality-control` et, au Déploiement, `file-deposit` suivent une seule voie (`requires_stage_any_of`), selon les livrables produits :
 >

@@ -31,7 +31,7 @@ Verrou de stack « en attente » (`verrou_stack_pose`) : stage non engagé, voir
 
 ### Step 1 — Reformuler l'intention
 
-Reformuler l'intention à partir de l'entrée brute déjà consignée ([`labels-audit-init`](../initialisation/labels-audit-init.md)), sans la recopier. Produire `intention_capturee`. Sous le domaine `n8n`, la reformulation s'appuie sur le libellé seul : aucune lecture de contenu n8n.
+Reformuler l'intention à partir de l'entrée brute déjà consignée ([`labels-audit-init`](../initialisation/labels-audit-init.md)), sans la recopier. Produire `intention_capturee`. Sous les domaines `n8n` et `home-assistant`, la reformulation s'appuie sur le libellé seul : aucune lecture de contenu n8n ni Home Assistant.
 
 ### Step 2 — Évaluer la clarté
 

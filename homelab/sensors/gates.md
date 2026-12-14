@@ -84,6 +84,7 @@ boundaries:
       - lien_documentation_officielle      # lien ou absence consignée (domaine stack, après le triage) ; artefact requis PROPRE au Homelab
       - cibles_disponibles                 # Docker / Proxmox consignés (domaine stack)
       - documentation_flux_n8n             # existence et documentation du flux (scopes n8n)
+      - documentation_home_assistant       # existence et documentation de l'élément (scopes Home Assistant)
     source_stages:
       intention_capturee: intent-capture
       scope_propose: scope-detection
@@ -93,6 +94,7 @@ boundaries:
       lien_documentation_officielle: official-documentation
       cibles_disponibles: deployment-target-preselection
       documentation_flux_n8n: n8n-documentation
+      documentation_home_assistant: home-assistant-documentation
     checks: [artefacts-presents]
     blocking_on_scope:
       - artifact: cible_retenue
@@ -105,7 +107,7 @@ boundaries:
       - artifact: axes_proposes
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: decision_quoi_tracee
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: cible_retenue
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: lien_documentation_officielle
@@ -114,6 +116,8 @@ boundaries:
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
       - artifact: documentation_flux_n8n
         scopes: [n8n-ecriture, n8n-lecture]
+      - artifact: documentation_home_assistant
+        scopes: [home-assistant-ecriture, home-assistant-lecture]
 
   - id: phase1-sortie-version-update
     frontiere: "Sortie de la Phase 1 (Idéation), scope service-version-update : analyse d'impact de version"

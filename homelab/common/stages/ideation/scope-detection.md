@@ -32,8 +32,8 @@ Router la demande vers un scope nommé et proposer ses axes d'exécution.
 Lire `routage_domaine_decide` ([`domain-triage`](domain-triage.md)), sans le redécider, avant toute détection par mots-clés :
 
 - **n8n** : détection du scope n8n au Step 2, sans mots-clés de stack.
-- **Home Assistant** : domaine routé, aucune détection par mots-clés ; les scopes `home-assistant-ecriture` et `home-assistant-lecture` suivent la branche transitoire vers [`home-assistant-branch`](../production/home-assistant-branch.md).
-- **Domaine à arbitrer** (`domaine_a_arbitrer`, demande ambiguë hors stack) : ne pas trancher par mots-clés, ne pas forcer un scope stack. La ligne de domaine est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)). Si l'humain tranche `n8n`, appliquer la détection n8n du Step 2.
+- **Home Assistant** : détection du scope Home Assistant au Step 2, sans mots-clés de stack.
+- **Domaine à arbitrer** (`domaine_a_arbitrer`, demande ambiguë hors stack) : ne pas trancher par mots-clés, ne pas forcer un scope stack. La ligne de domaine est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)). Si l'humain tranche `n8n` ou `home-assistant`, appliquer la détection du domaine au Step 2.
 
 Sinon : poursuivre au Step 2.
 
@@ -48,13 +48,22 @@ Sinon : poursuivre au Step 2.
 
 Doute (mot `flux` / `workflow` absent, verbes contradictoires ou absents) : proposer `n8n-lecture`, jamais `n8n-ecriture`, et produire `scope_a_arbitrer`.
 
+**Domaine `home-assistant`** : le scope Home Assistant est détecté par un objet (`automatisation`, `scène`, `script`, `entité`, `appareil`) associé à un verbe (champ `keywords:` de [`home-assistant-ecriture`](../../../scopes/home-assistant-ecriture.md) et [`home-assistant-lecture`](../../../scopes/home-assistant-lecture.md)). Les scopes de stack ne sont pas candidats.
+
+| Verbe | Scope |
+| --- | --- |
+| Ajout, création, modification, suppression, activation, désactivation, commande d'un appareil | `home-assistant-ecriture` |
+| Analyse, diagnostic, état, historique, optimisation sans changement demandé | `home-assistant-lecture` |
+
+Doute (objet absent, verbes contradictoires ou absents) : proposer `home-assistant-lecture`, jamais `home-assistant-ecriture`, et produire `scope_a_arbitrer`.
+
 **Autres domaines** : auto-détecter le scope par mots-clés (FR / EN, champ `keywords:` des fichiers [`homelab/scopes/`](../../../scopes/README.md)), en s'appuyant sur `detection_stack_existante_vs_nouvelle` et `type_service_detecte`. En cas de correspondances multiples, **le niveau le plus élevé l'emporte** (voir [`../../protocols/scopes-and-axes.md`](../../protocols/scopes-and-axes.md)). **Le doute ne bascule jamais vers `config-change`.**
 
-Produire `scope_a_arbitrer` (stack : aucune correspondance, détection en échec ou correspondances multiples ; n8n : doute ci-dessus) : la ligne de scope est alors une décision du gate léger ([`intent-scope-approval`](intent-scope-approval.md) Step 1). Détection nette : ne pas le produire.
+Produire `scope_a_arbitrer` (stack : aucune correspondance, détection en échec ou correspondances multiples ; n8n et Home Assistant : doute ci-dessus) : la ligne de scope est alors une décision du gate léger ([`intent-scope-approval`](intent-scope-approval.md) Step 1). Détection nette : ne pas le produire.
 
 ### Step 3 — Proposer les axes
 
-Proposer les axes **Depth** et **vérification** par défaut du scope (projection lisible ; le fichier `homelab/scopes/<name>.md` fait foi). Le scope est **confirmé** au gate léger s'il est posté, sinon au premier message du Cadrage ([`intent-scope-approval`](intent-scope-approval.md) Step 4) — jamais de démarrage silencieux. Sous `n8n-lecture`, aucun Cadrage : scope et axes sont consignés sur l'issue, sans effet d'écriture.
+Proposer les axes **Depth** et **vérification** par défaut du scope (projection lisible ; le fichier `homelab/scopes/<name>.md` fait foi). Le scope est **confirmé** au gate léger s'il est posté, sinon au premier message du Cadrage ([`intent-scope-approval`](intent-scope-approval.md) Step 4) — jamais de démarrage silencieux. Sous `n8n-lecture` et `home-assistant-lecture`, aucun Cadrage : scope et axes sont consignés sur l'issue, sans effet d'écriture.
 
 ## Sensors
 
