@@ -4,7 +4,7 @@ parties_prenantes: ""
 accepte_par: Sylvain Goubaud
 accepte_le: 2026-09-03
 supersedes: ""
-superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application, 0109-home-assistant-flux-standard-cadrage-production-validation-application"
 ---
 
 # Scopes Homelab et axes Depth / Stratégie de vérification

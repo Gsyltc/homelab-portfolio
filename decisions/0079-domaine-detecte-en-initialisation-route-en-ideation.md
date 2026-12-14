@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Arch
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-12"
 supersedes: ""
-superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application, 0109-home-assistant-flux-standard-cadrage-production-validation-application"
 ---
 
 # Domaine détecté en Initialisation, routé en Idéation
