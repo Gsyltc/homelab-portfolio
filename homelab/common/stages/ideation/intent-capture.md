@@ -14,7 +14,7 @@ produces: [intention_capturee, intention_a_arbitrer]
 consumes: [{artifact: demande_brute_consignee, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false}, {artifact: routage_n8n_decide, required: false}, {artifact: verrou_stack_pose, required: false}]
 requires_stage: [labels-audit-init, stack-detection, concurrency-lock-read, n8n-absolute-rule]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
 inputs: "Entrée brute consignée par labels-audit-init"
 outputs: "Intention reformulée ; ligne d'intention à arbitrer au gate léger si elle est ambiguë"
 ---

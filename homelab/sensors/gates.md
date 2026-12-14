@@ -197,7 +197,7 @@ boundaries:
         autorisation: [vault]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: validation_humaine_explicite
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture, home-assistant]
       - artifact: autorisation_depot
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: autorisation_ecriture_vault
@@ -238,7 +238,7 @@ boundaries:
       - artifact: deploiement_kestra_si_demande
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
       - artifact: flux_n8n_propose_ou_applique
-        scopes: [n8n]
+        scopes: [n8n-ecriture, n8n-lecture]
       - artifact: modification_home_assistant_proposee_ou_appliquee
         scopes: [home-assistant]
     sensors: [vault-secret-exists]         # actif, existence seule, jamais la valeur — trace seule : le blocage des valeurs vit dans kestra-deployment Step 2 et closure Step 1.1

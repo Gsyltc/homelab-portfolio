@@ -14,7 +14,7 @@ produces: [validation_humaine_explicite, autorisation_depot, autorisation_ecritu
 consumes: [{artifact: controle_qualite_central_go, required: true}, {artifact: controle_securite_posture, required: false}, {artifact: branchement_gravite_securite, required: false}]
 requires_stage: [central-quality-control, security-delegation]
 sensors: [workspace-resolved]
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture, home-assistant]
 inputs: "Livrables contrôlés et conformes, fichiers téléchargeables"
 outputs: "Issue en revue, notification « revue prête », validation humaine explicite et autorisations par action (ou demande de modifications → retour en Production)"
 ---

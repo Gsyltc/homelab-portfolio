@@ -1348,7 +1348,7 @@ class TestDispatcher(unittest.TestCase):
         self.addCleanup(p.cleanup)
         buf = io.StringIO()
         with redirect_stdout(buf):
-            sensor.main(["--root", str(p.root), "gate", "phase5-cloture", "--scope", "n8n", "--attest", "flux_n8n_propose_ou_applique"])
+            sensor.main(["--root", str(p.root), "gate", "phase5-cloture", "--scope", "n8n-ecriture", "--attest", "flux_n8n_propose_ou_applique"])
         out = buf.getvalue()
         self.assertIn("depot_fichiers_confirme : ✅", out)
         self.assertIn("(sans objet hors scope)", out.split("depot_fichiers_confirme")[1].splitlines()[0])
@@ -1551,7 +1551,7 @@ class TestGateConditions(unittest.TestCase):
     """`conditional_on` de gates.md : domaine, cible, autorisation."""
 
     ALL_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
-                  "service-version-update", "n8n", "home-assistant"}
+                  "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant"}
     PHASE0 = {"detection_stack_existante_vs_nouvelle": ["stack"],
               "verrou_stack_pose": ["stack", "ambigu"],
               "lien_documentation_officielle": ["stack", "ambigu"],
@@ -1580,7 +1580,7 @@ class TestGateConditions(unittest.TestCase):
             self.assertIn(e["artifact"], b["artefacts"])
 
     def test_producteurs_de_phase0_actifs_sous_tous_les_scopes(self):
-        """Stages exécutés avant `scope-detection` : `scopes` liste les 8 scopes."""
+        """Stages exécutés avant `scope-detection` : `scopes` liste les 9 scopes."""
         stages = TestDispatcher.stage_front_matter()
         b = sensor.parse_boundaries()["phase0-sortie"]
         for art, slug in b["source_stages"].items():
@@ -2136,7 +2136,7 @@ class TestMatriceStagesScopes(unittest.TestCase):
     """La matrice stage × scope de `scopes-and-axes.md` reflète le champ `scopes:` des 28 fiches."""
 
     SCOPES = ["stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
-              "service-version-update", "n8n", "home-assistant"]
+              "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant"]
 
     @staticmethod
     def matrix() -> dict[str, list[str]]:

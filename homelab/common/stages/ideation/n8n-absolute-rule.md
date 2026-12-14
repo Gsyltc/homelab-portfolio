@@ -14,7 +14,7 @@ produces: [routage_n8n_decide]
 consumes: [{artifact: domaine_detecte, required: true}, {artifact: verrou_stack_pose, required: false}]
 requires_stage: [stack-detection, concurrency-lock-read]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
 inputs: "Domaine détecté (fait consigné en Initialisation), demande, titre d'issue, références de flux"
 outputs: "Décision de routage : délégation immédiate à l'Expert n8n (n8n explicite), passage au triage de domaine (domaine ambigu), ou poursuite du flux"
 ---

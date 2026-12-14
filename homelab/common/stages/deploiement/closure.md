@@ -15,7 +15,7 @@ consumes: [{artifact: parametres_requis_complets, required: false, required_on: 
 requires_stage: []
 requires_stage_any_of: {standard: [required-parameters-collection, human-granular-validation, file-deposit, vault-keys-write, kestra-deployment], version: [version-update-approval, version-update-application, kestra-deployment], n8n: [human-granular-validation, n8n-branch], home-assistant: [human-granular-validation, home-assistant-branch]}
 sensors: [vault-placeholder-absent]
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
 inputs: "Autorisation humaine de la voie (validation explicite ou gate léger version) + dépôt / écriture Vault / déploiement / appels MCP"
 outputs: "Issue terminée (`cloture_effectuee`), récapitulatif des livrables et emplacements ; répertoire de relecture supprimé"
 ---

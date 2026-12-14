@@ -39,7 +39,7 @@ Le workflow **Homelab** suit le **même modèle déclaratif** (aligné sur les c
 - [`homelab/common/stages/`](homelab/common/stages/) — 30 fiches de stage sur les 5 phases (`Initialisation → Idéation → Cadrage → Production → Validation`), corps en 3 compartiments (`## Steps` / `## Sensors` / `## Learn`) et front-matter normalisé (`mode`, `review_class`, `human_gate`, `sensors:`, `scopes:`, `produces`/`consumes`/`requires_stage`).
 - [`homelab/common/protocols/`](homelab/common/protocols/) — mécanismes transverses (définition de stage, exécution, gouvernance & sécurité, reviewer, scopes & axes).
 - [`homelab/rules/`](homelab/rules/) — mémoire de règles multi-couches (`global > stack > phase > scope`) + boucle d'apprentissage, garde-fous absolus **non surchargeables**.
-- [`homelab/scopes/`](homelab/scopes/) — un fichier par scope (8 scopes : `name`, `depth`, `verification`, `keywords`).
+- [`homelab/scopes/`](homelab/scopes/) — un fichier par scope (9 scopes : `name`, `depth`, `verification`, `keywords`).
 - [`homelab/sensors/`](homelab/sensors/) — manifestes des sensors (`id`/`kind`/`command`/`default_severity`/`fire_on`/`matches`).
 - [`homelab/agents/`](homelab/agents/) — définitions des agents DevOps Homelab (front-matter `disallowedTools: Task`, `tier`, skills).
 
@@ -67,7 +67,7 @@ homelab-portfolio/
 ├── homelab/                  # Workflow Homelab (A2A) — forme déclarative AI-DLC (un fichier par élément, front-matter)
 │   ├── common/               #   conductor.md + stages/<phase>/ + protocols/ (source unique — 28 fiches de stage)
 │   ├── rules/                #   Mémoire de règles multi-couches (global > stack > phase > scope) + learning loop
-│   ├── scopes/               #   Un fichier par scope (8 scopes : name, depth, verification, keywords)
+│   ├── scopes/               #   Un fichier par scope (9 scopes : name, depth, verification, keywords)
 │   ├── sensors/              #   Manifestes des sensors (id/kind/command/default_severity/fire_on/matches)
 │   └── agents/               #   Définitions d'agents DevOps Homelab (front-matter disallowedTools: Task, tier)
 ├── matching-cv-ao/           # Workflow Matching AO ↔ CV (A2A) — analyse d'AO, profils, scoring

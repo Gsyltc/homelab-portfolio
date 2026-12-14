@@ -14,7 +14,7 @@ produces: [verrou_stack_pose]
 consumes: [{artifact: domaine_detecte, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false}]
 requires_stage: [stack-detection]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
 inputs: "Domaine détecté, nom de la stack visée"
 outputs: "Verrou de stack posé, ou demande mise en file, ou verrou non posé (stack non identifiée)"
 ---

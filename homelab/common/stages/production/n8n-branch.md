@@ -14,7 +14,7 @@ produces: [flux_n8n_propose_ou_applique]
 consumes: [{artifact: routage_n8n_decide, required: false}, {artifact: routage_domaine_decide, required: false}]
 requires_stage: [n8n-absolute-rule, domain-triage]
 sensors: []
-scopes: [n8n]
+scopes: [n8n-ecriture, n8n-lecture]
 inputs: "Demande n8n"
 outputs: "Flux n8n proposé puis appliqué après validation humaine explicite"
 ---

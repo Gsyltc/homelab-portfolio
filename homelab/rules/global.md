@@ -40,7 +40,7 @@ Ces règles reprennent les **invariants non négociables** du workflow Homelab �
 
 ## Règles métier Homelab
 
-- **RULE-GL-010** — Règle absolue n8n : toute demande n8n déclenche le scope `n8n` et une délégation immédiate à l'Expert N8n — pas même l'analyse par le Tech Lead.
+- **RULE-GL-010** — Règle absolue n8n : toute demande n8n déclenche un scope `n8n-ecriture` ou `n8n-lecture` et une délégation immédiate à l'Expert N8n — pas même l'analyse par le Tech Lead.
   - _portée_ : global · _origine_ : socle Homelab · _ajoutée le_ : 2026-09-03
 - **RULE-GL-011** — Sélection automatique du type d'authentification : `oidc` (OIDC ou OAuth 2.0 de connexion, hors édition payante), sinon `forwardauth` si l'auth locale est désactivable, sinon `local` ; défaut `forwardauth` ; `saml`, `ldap` et doute → humain. Source unique : contrat D5.
   - _portée_ : global · _origine_ : socle Homelab · _ajoutée le_ : 2026-09-03

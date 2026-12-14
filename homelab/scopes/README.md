@@ -20,7 +20,7 @@ La liaison entre les deux est le **nom du scope**. L'appartenance est déclarée
 name: <scope>                 # requis — nom du scope (= stem du fichier)
 depth: minimal|standard|comprehensive     # requis — détail des artefacts par défaut
 verification: advisory|standard|renforcé  # requis — intensité de la vérification QA par défaut
-branch: false|autonome                    # optionnel — branche autonome (n8n / Home Assistant)
+branch: false|autonome                    # optionnel — branche autonome (Home Assistant)
 keywords: [ ... ]             # optionnel — déclencheurs d'auto-détection FR / EN (liste plate)
 description: "<une ligne>"    # optionnel — libellé court
 ```
