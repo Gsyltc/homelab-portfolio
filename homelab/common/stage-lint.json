@@ -62,11 +62,6 @@
       "rule": "gate-plafond",
       "stage": "home-assistant-branch",
       "reason": "branche Home Assistant : séparation proposition, validation et application non faite"
-    },
-    {
-      "rule": "artefact-orphelin",
-      "stage": "home-assistant-produce",
-      "reason": "proposition_home_assistant : consommateur (validation, clôture) livré par la mise en œuvre suivante (voie home-assistant-ecriture)"
     }
   ]
 }

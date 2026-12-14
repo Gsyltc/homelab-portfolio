@@ -136,6 +136,15 @@ class TestRender(GateCase):
             "Priorité: high",
         ])
 
+    def test_notification_home_assistant_gate(self):
+        code, out, _ = self.render(rows("a"), "validation-home-assistant", "--gate-type", "explicit", "--part", "notification")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), [
+            "Titre: sync-in : phase de validation",
+            "Message: Sylvain, merci de valider les modifications et les appels de la phase de validation pour l'élément sync-in",
+            "Priorité: high",
+        ])
+
     def test_notification_without_name_or_link(self):
         _, out, _ = self.run_gate(["render", "--dir", str(self.dir), "--gate", "blocage", "--phase", "production",
                                    "--stack", "s", "--part", "notification"], rows("a"))

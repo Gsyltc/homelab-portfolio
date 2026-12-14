@@ -1335,6 +1335,40 @@ class TestDispatcher(unittest.TestCase):
             line = next(x for x in gate(scope).splitlines() if "autorisation_appels_n8n" in x)
             self.assertIn("sans objet", line)
 
+    def test_phase4_phase5_exige_l_autorisation_des_appels_home_assistant_sous_ecriture_seulement(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(p.root), "gate", "phase4-phase5", "--scope", scope])
+            return buf.getvalue()
+
+        line = next(x for x in gate("home-assistant-ecriture").splitlines() if "autorisation_appels_home_assistant" in x)
+        self.assertIn("⛔", line)
+        self.assertIn("stage source : human-granular-validation", line)
+        for scope in ("home-assistant-lecture", "n8n-ecriture", "new-stack"):
+            line = next(x for x in gate(scope).splitlines() if "autorisation_appels_home_assistant" in x)
+            self.assertIn("sans objet", line)
+
+    def test_phase3_phase4_exige_la_proposition_home_assistant_sous_les_scopes_home_assistant_seulement(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(p.root), "gate", "phase3-phase4", "--scope", scope])
+            return buf.getvalue()
+
+        for scope in ("home-assistant-ecriture", "home-assistant-lecture"):
+            line = next(x for x in gate(scope).splitlines() if "proposition_home_assistant" in x)
+            self.assertIn("⛔", line)
+            self.assertIn("stage source : home-assistant-produce", line)
+        line = next(x for x in gate("new-stack").splitlines() if "proposition_home_assistant" in x)
+        self.assertIn("sans objet", line)
+
     def test_frontieres_de_sortie_sans_artefact_d_une_autre_phase(self):
         b = sensor.parse_boundaries()
         for old in ("entree-phase0", "phase0-phase1", "phase1-phase2", "phase2-phase3", "version-update-validation"):

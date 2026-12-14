@@ -161,6 +161,7 @@ boundaries:
       - controle_qualite_central_go        # aiguillage GO du Tech Lead
       - controle_securite_posture          # jugement de posture de l'Architecte de sécurité Homelab, produit AVANT la Validation
       - proposition_n8n                    # proposition de l'Expert n8n : modifications, diagramme et appels (écriture) ou rapport d'analyse (lecture)
+      - proposition_home_assistant         # proposition de l'Expert Home Assistant : modifications, diagramme et appels (écriture) ou rapport d'analyse (lecture)
     source_stages:
       livrable_tfvars: terraform-configuration
       livrable_compose: docker-compose-creation
@@ -168,6 +169,7 @@ boundaries:
       controle_qualite_central_go: central-quality-control
       controle_securite_posture: security-delegation
       proposition_n8n: n8n-produce
+      proposition_home_assistant: home-assistant-produce
     checks: [artefacts-presents, liaison-tracabilite, absence-orphelin]
     conditional_on:                        # cible = `cible_retenue` ; lancer le gate avec `--condition cible=<valeur>`
       - artifact: livrable_compose         # stack Docker (Swarm) seulement : sans objet sur une cible Proxmox
@@ -190,6 +192,8 @@ boundaries:
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: proposition_n8n
         scopes: [n8n-ecriture, n8n-lecture]
+      - artifact: proposition_home_assistant
+        scopes: [home-assistant-ecriture, home-assistant-lecture]
     sensors: [version-livrables]           # aucun sensor relancé au gate : versions.json (sha256 des livrables + verdicts par sha256) — propriétaires : governance-security.md « Un contrôle, un propriétaire » — bloquant sur new-stack / infra-terraform
 
   - id: phase4-phase5
@@ -200,19 +204,21 @@ boundaries:
       - autorisation_ecriture_vault        # autorisation de l'écriture des clés Vault
       - autorisation_ecriture_version      # autorisation de l'écriture de la clé de version (parcours version)
       - autorisation_appels_n8n            # appels n8n retenus avec leurs annulations et empreinte sha256 (voie n8n-ecriture)
+      - autorisation_appels_home_assistant # appels Home Assistant retenus avec leurs annulations et empreinte sha256 (voie home-assistant-ecriture)
     source_stages:
       validation_humaine_explicite: human-granular-validation
       autorisation_depot: human-granular-validation
       autorisation_ecriture_vault: human-granular-validation
       autorisation_ecriture_version: version-update-approval
       autorisation_appels_n8n: human-granular-validation
+      autorisation_appels_home_assistant: human-granular-validation
     checks: [artefacts-presents]
     conditional_on:                        # `--condition autorisation=<valeur>` pour chaque « oui » ; `aucune` si aucun « oui »
       - artifact: autorisation_ecriture_vault
         autorisation: [vault]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: validation_humaine_explicite
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant-ecriture, home-assistant-lecture]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant-ecriture]
       - artifact: autorisation_depot
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: autorisation_ecriture_vault
@@ -221,6 +227,8 @@ boundaries:
         scopes: [service-version-update]
       - artifact: autorisation_appels_n8n
         scopes: [n8n-ecriture]
+      - artifact: autorisation_appels_home_assistant
+        scopes: [home-assistant-ecriture]
 
   - id: phase5-cloture
     frontiere: "Phase 5 → Clôture (Déploiement → issue terminée)"

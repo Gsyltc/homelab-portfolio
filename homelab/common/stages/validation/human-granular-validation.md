@@ -2,7 +2,7 @@
 slug: human-granular-validation
 phase: validation
 execution: ALWAYS
-condition: "Always executes — passage en revue, notification, validation humaine granulaire (voies `standard` et `n8n-ecriture`)"
+condition: "Always executes — passage en revue, notification, validation humaine granulaire (voies `standard`, `n8n-ecriture` et `home-assistant-ecriture`)"
 lead_agent: Tech Lead Homelab
 support_agents: [Agent de notifications]
 mode: inline
@@ -10,13 +10,13 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: explicit
-produces: [validation_humaine_explicite, autorisation_depot, autorisation_ecriture_vault, intention_deploiement, autorisation_appels_n8n]
-consumes: [{artifact: controle_qualite_central_go, required: false, required_on: [standard]}, {artifact: controle_securite_posture, required: false, required_on: [standard]}, {artifact: branchement_gravite_securite, required: false}, {artifact: proposition_n8n, required: false, required_on: [n8n-ecriture]}]
+produces: [validation_humaine_explicite, autorisation_depot, autorisation_ecriture_vault, intention_deploiement, autorisation_appels_n8n, autorisation_appels_home_assistant]
+consumes: [{artifact: controle_qualite_central_go, required: false, required_on: [standard]}, {artifact: controle_securite_posture, required: false, required_on: [standard]}, {artifact: branchement_gravite_securite, required: false}, {artifact: proposition_n8n, required: false, required_on: [n8n-ecriture]}, {artifact: proposition_home_assistant, required: false, required_on: [home-assistant-ecriture]}]
 requires_stage: []
-requires_stage_any_of: {standard: [central-quality-control, security-delegation], n8n-ecriture: [n8n-produce]}
+requires_stage_any_of: {standard: [central-quality-control, security-delegation], n8n-ecriture: [n8n-produce], home-assistant-ecriture: [home-assistant-produce]}
 sensors: [workspace-resolved]
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant-ecriture, home-assistant-lecture]
-inputs: "Voie standard : livrables contrôlés et conformes, fichiers téléchargeables. Voie n8n-ecriture : proposition n8n (modifications, diagramme, appels)"
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant-ecriture]
+inputs: "Voie standard : livrables contrôlés et conformes, fichiers téléchargeables. Voies n8n-ecriture et home-assistant-ecriture : proposition (modifications, diagramme, appels)"
 outputs: "Issue en revue, notification « revue prête », validation humaine explicite et autorisations par action (ou demande de modifications → retour en Production)"
 ---
 
@@ -37,6 +37,7 @@ Signaler que la configuration contrôlée est prête, puis obtenir la validation
 
 - `standard` : Steps 1 à 5.
 - `n8n-ecriture` : section [« Voie n8n-ecriture »](#voie-n8n-ecriture), à la place des Steps 3 à 5. Les Steps 1 et 2 s'appliquent avec les adaptations de cette section.
+- `home-assistant-ecriture` : section [« Voie home-assistant-ecriture »](#voie-home-assistant-ecriture), même principe.
 
 ## Steps
 
@@ -109,6 +110,24 @@ Le Tech Lead relaie la proposition sans l'analyser. Aucun contrôle central ni r
    - les appels retenus, dans l'ordre, chacun avec son appel d'annulation ;
    - l'empreinte `sha256` de cette liste.
    Une liste modifiée après l'accord annule l'autorisation. Aucun appel n'est exécuté ici : le Déploiement exécute exactement cette liste.
+
+## Voie home-assistant-ecriture
+
+Même principe que la voie `n8n-ecriture` : le Tech Lead relaie la proposition sans l'analyser ; ni contrôle central ni revue sécurité.
+
+1. **Step 1** : `workspace-resolved` est sans objet. L'issue passe en revue quand `proposition_home_assistant` est produite.
+2. **Step 2** : notification du gate `validation-home-assistant` (message adapté : « pour l'élément <élément> »).
+3. **Présentation** : un seul message, gate `validation-home-assistant`, type `explicit`, format [`output-format`](../../protocols/output-format.md). Livrables à relire : `proposition_home_assistant` et le diagramme. Décisions, chacune validée séparément (Keep / Modify / Redo) :
+   - **Un appel prévu** : une décision par appel, son appel d'annulation compris. Signature `home-assistant-appel-<n>`. Les modifications et le diagramme sont présentés en contexte.
+   - **Activation d'une automatisation créée ou modifiée** : décision à part, signature `home-assistant-activation`. **Proposition par défaut : non. Absence de réponse = non.** Sur « non », l'appel d'activation est retiré de la liste autorisée.
+4. **Réponses** : lecture par `gate.py parse`, candidats consignés comme au Step 3 bis.
+5. **Modify ou Redo** : retour à [`home-assistant-produce`](../production/home-assistant-produce.md), puis reprise au Step 1 de cette voie.
+6. **Tout Keep** : produire `autorisation_appels_home_assistant` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<élément>/` :
+   - les appels retenus, dans l'ordre, chacun avec son appel d'annulation (la pose de `IA Optimized` comprise) ;
+   - l'empreinte `sha256` de cette liste.
+   Une liste modifiée après l'accord annule l'autorisation. Aucun appel n'est exécuté ici : le Déploiement exécute exactement cette liste.
+
+Le scope `home-assistant-lecture` ne passe pas par ce stage : le rapport d'analyse ne porte aucune décision à impact.
 
 ## Sensors
 
