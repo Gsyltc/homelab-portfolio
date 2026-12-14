@@ -85,7 +85,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 | Initialisation | Observer, verrouiller, journaliser | Choisir ; modifier (hors journal, label `Homelab`, verrou) ; interroger l'humain ; remonter une règle liée à un gate |
 | Idéation | Décider le QUOI : intention, faisabilité, périmètre | Tout ce qui engage le COMMENT |
 | Cadrage | Décider le COMMENT : arbitrages, paramètres requis, exigences. Produit le contrat consommé par la Production | Consommer un artefact produit plus tard |
-| Production | Créer les artefacts, y compris les propositions (lecture seule sur les systèmes) | Toute action réelle sur l'environnement (hors branche HA, décision distincte) |
+| Production | Créer les artefacts, y compris les propositions (lecture seule sur les systèmes) | Toute action réelle sur l'environnement |
 | Validation | Valider la conformité et produire une autorisation par action prévue | Toute action réelle sur l'environnement |
 | Déploiement | Exécuter les actions réelles autorisées : dépôt, écriture Vault, lancement Kestra, appels MCP | Exécuter une action sans autorisation consommée ; exécuter une liste différente de la liste autorisée |
 

@@ -179,6 +179,8 @@ La référence est la décision retenue.
 ## Historique des amendements
 
 - 2026-12-13 : `domain-triage` ne recherche plus de workflow n8n : seule l'automatisation Home Assistant est recherchée pour une demande ambiguë, le flux n8n l'est par `n8n-documentation` (lecture MCP unique). Sensor `domain-existence` réduit à `HA_MATCH` (`home-assistant`, `hors-home-assistant`). `official-documentation` et `deployment-target-preselection` passent en Idéation, après `domain-triage`, `intent-capture` et `scope-detection`, pour les scopes de stack seulement ; gate `phase1-sortie` les exige sous les scopes de stack.
+- 2026-12-13 : décision 9 (branche Home Assistant hors périmètre) traitée par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md) : flux standard, scopes `home-assistant-ecriture` et `home-assistant-lecture`.
+- 2026-12-13 : la recherche d'existence d'une automatisation Home Assistant par `domain-triage` (sensor `domain-existence`, `HA_MATCH`) est supprimée par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md). Le domaine est décidé d'après la plateforme nommée avec l'objet de la demande ; sans plateforme nommée, la demande devient une ligne de domaine du gate léger.
 
 ## Références
 

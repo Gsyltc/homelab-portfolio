@@ -112,6 +112,7 @@ Fusionner détail des artefacts et intensité du QA.
 
 - 2026-12-13 : scope `n8n` scindé en `n8n-ecriture` et `n8n-lecture` par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md). La branche autonome à délégation immédiate (règle absolue §1.1) est remplacée par le flux standard. Les autres scopes sont inchangés.
 - 2026-12-13 : rubrique « Date de création » ajoutée (date d'acceptation, 2026-09-03), absente du gabarit d'origine.
+- 2026-12-13 : scope `home-assistant` scindé en `home-assistant-ecriture` et `home-assistant-lecture` par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md). La branche autonome Home Assistant est remplacée par le flux standard (dix scopes au total).
 
 ## Références
 

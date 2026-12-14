@@ -94,6 +94,7 @@ La référence est la décision retenue.
 ## Historique des amendements
 
 - 2026-12-13 : par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md), `n8n-absolute-rule` est supprimée et le scope `n8n` scindé en `n8n-ecriture` et `n8n-lecture`, qui s'ajoutent aux scopes listés avant `scope-detection` (neuf au total). Gate `phase1-sortie` : `intention_capturee` suit les scopes de `intent-capture`, n8n compris (plus de délégation avant ce stage).
+- 2026-12-13 : par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md), le scope `home-assistant` est scindé en `home-assistant-ecriture` et `home-assistant-lecture`, qui s'ajoutent aux scopes listés avant `scope-detection` (dix au total). Gate `phase1-sortie` : `intention_capturee` suit les scopes de `intent-capture`, Home Assistant compris (plus de délégation avant ce stage).
 
 ## Références
 
