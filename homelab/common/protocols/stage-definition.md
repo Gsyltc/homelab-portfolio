@@ -83,7 +83,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 | Phase | Rôle | Interdit |
 | --- | --- | --- |
 | Initialisation | Observer, verrouiller, journaliser | Choisir ; modifier (hors journal, label `Homelab`, verrou) ; interroger l'humain ; remonter une règle liée à un gate |
-| Idéation | Décider le QUOI : intention, faisabilité, périmètre | Tout ce qui engage le COMMENT |
+| Idéation | Décider le QUOI : intention, faisabilité, périmètre. Lecture seule via MCP autorisée (`n8n-documentation`, `home-assistant-documentation`) | Tout ce qui engage le COMMENT |
 | Cadrage | Décider le COMMENT : arbitrages, paramètres requis, exigences. Produit le contrat consommé par la Production | Consommer un artefact produit plus tard |
 | Production | Créer les artefacts, y compris les propositions (lecture seule sur les systèmes) | Toute action réelle sur l'environnement |
 | Validation | Valider la conformité et produire une autorisation par action prévue | Toute action réelle sur l'environnement |
