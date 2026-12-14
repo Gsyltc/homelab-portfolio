@@ -68,6 +68,7 @@ Première sollicitation de l'humain : tout ce qui précède s'exécute sans ques
 3. Après la réponse, dans cet ordre : [`scope-detection`](scope-detection.md) Step 2 sous le domaine tranché, puis [`n8n-documentation`](n8n-documentation.md) ou [`home-assistant-documentation`](home-assistant-documentation.md).
 4. Seconde présentation, même gate `proposition-initiale`, sans nouveau gate : Step 1 réévalué sur les artefacts produits. Lignes décision (intention, scope et axes, flux ou élément) validées séparément ; lignes non décision en « Paramètres déduits ».
 5. Aucune ligne décision à la seconde présentation : Step 4. Un Modify ou Redo de la ligne de domaine reprend à l'étape 1.
+6. Exception de graphe : le front-matter déclare l'ordre nominal (documentation du flux ou de l'élément avant le gate). Pour un domaine à arbitrer, la première présentation précède ces stages : c'est la seule exception. Dans ce cas seulement, ce stage produit `routage_domaine_decide` ; dans les autres cas, `domain-triage` le produit.
 
 ### Step 3 — Capter les candidats
 

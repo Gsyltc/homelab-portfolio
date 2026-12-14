@@ -44,6 +44,15 @@ class DomaineGateLegerTest(unittest.TestCase):
         self.assertRegex(text, r"(?s)Domaine à arbitrer : deux présentations, un seul gate.*seconde présentation")
         self.assertRegex(text, r"scope-detection.*Step 2.*n8n-documentation.*home-assistant-documentation")
 
+    def test_exception_de_graphe_ecrite_dans_la_fiche(self) -> None:
+        text = (IDEATION / "intent-scope-approval.md").read_text(encoding="utf-8")
+        self.assertRegex(text, r"Exception de graphe.*ordre nominal.*seule exception")
+        self.assertNotRegex(text, r"ADR-0\d{3}")
+
+    def test_routage_domaine_decide_a_deux_producteurs_declares(self) -> None:
+        producers = sorted(s for s, st in self.stages.items() if "routage_domaine_decide" in st.produced())
+        self.assertEqual(producers, ["domain-triage", "intent-scope-approval"])
+
     def test_scope_detection_ne_produit_rien_avant_la_reponse(self) -> None:
         text = (IDEATION / "scope-detection.md").read_text(encoding="utf-8")
         self.assertRegex(text, r"Ne produire ni scope ni axes")

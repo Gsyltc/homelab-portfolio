@@ -43,6 +43,7 @@ Le gate léger de la demande ambiguë est présenté en deux temps, dans le mêm
 3. Après la réponse, dans cet ordre : détection du scope sous le domaine tranché, puis documentation du flux ou de l'élément. `scope-detection` ne produit ni scope ni axes tant que le domaine est à arbitrer.
 4. Seconde présentation, même gate, sans nouveau gate : les lignes d'intention, de scope et axes, de flux ou d'élément sont réévaluées sur les artefacts produits. Les lignes décision sont validées séparément (Keep / Modify / Redo), les autres sont des paramètres déduits. Sans ligne décision restante, les éléments déduits sont consignés pour le Cadrage.
 5. Un Modify ou Redo de la ligne de domaine reprend à la première présentation.
+6. Exception de graphe : le front-matter de `intent-scope-approval` déclare l'ordre nominal (documentation avant le gate). La première présentation d'un domaine à arbitrer précède les stages de documentation : exception unique, écrite dans la fiche. `intent-scope-approval` produit `routage_domaine_decide` dans ce cas seulement ; `domain-triage` le produit dans les autres.
 
 Justification : chaque ligne est présentée avec ses entrées, le gate reste unique et la demande n'est pas abandonnée.
 
@@ -59,6 +60,7 @@ Justification : chaque ligne est présentée avec ses entrées, le gate reste un
 - **NEG-001** : l'humain répond deux fois dans ce cas. *Mitigation* : la première présentation ne porte qu'une ligne ; le cas reste rare (aucune plateforme nommée).
 - **NEG-002** : la documentation du flux ou de l'élément est lue avant la validation du scope et de l'intention. *Mitigation* : lecture seule, sans effet sur la plateforme.
 - **NEG-003** : `intent-scope-approval` décrit deux présentations, donc un chemin de plus à relire. *Mitigation* : un test fige l'ordre.
+- **NEG-004** : le graphe déclaré (`requires_stage_any_of`) ne décrit pas l'ordre réel du cas à arbitrer ; `routage_domaine_decide` a deux producteurs. *Mitigation* : l'exception est écrite dans la fiche et figée par un test ; le lint ne la contrôle pas.
 
 ## Alternatives étudiées
 
@@ -74,13 +76,19 @@ Arrêt de la demande ; l'humain précise le domaine sur l'issue.
 
 **Raison du rejet** : la question est posée hors gate et la demande est abandonnée au lieu d'être traitée.
 
-| Critère | Poids | Référence | ALT-001 | ALT-002 |
-| --- | --- | --- | --- | --- |
-| CRI-001 | 3 | 0 | 0 | 0 |
-| CRI-002 | 3 | 0 | −3 | −3 |
-| CRI-003 | 2 | 0 | 0 | −2 |
-| CRI-004 | 1 | 0 | −1 | +1 |
-| **Total** | | **0** | **−4** | **−4** |
+### ALT-003 - Scinder `intent-scope-approval` en deux stages
+
+Un stage porte la ligne de domaine, un second les lignes restantes, chacun avec ses `requires_stage`.
+
+**Raison du rejet** : deux gates par parcours (règle du gate léger unique), un stage et un artefact de plus, et la scission ne sert que le cas rare du domaine à arbitrer.
+
+| Critère | Poids | Référence | ALT-001 | ALT-002 | ALT-003 |
+| --- | --- | --- | --- | --- | --- |
+| CRI-001 | 3 | 0 | 0 | 0 | 0 |
+| CRI-002 | 3 | 0 | −3 | −3 | −3 |
+| CRI-003 | 2 | 0 | 0 | −2 | 0 |
+| CRI-004 | 1 | 0 | −1 | +1 | −1 |
+| **Total** | | **0** | **−4** | **−4** | **−4** |
 
 La référence est la décision retenue.
 
