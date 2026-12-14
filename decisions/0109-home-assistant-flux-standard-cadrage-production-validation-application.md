@@ -178,6 +178,7 @@ La référence est la décision retenue.
 
 - 2026-12-13 : aucune voie courte pour la commande ponctuelle d'un appareil. Elle suit le flux complet (NEG-007 confirmé).
 - 2026-12-13 : IMP-004 précisée. Aucune charte propre à Home Assistant. La charte du diagramme n8n devient générique et sert aux flux n8n et Home Assistant (un fichier de référence unique).
+- 2026-12-13 : `domain-triage` décide le domaine d'après la plateforme nommée avec l'objet de la demande : créer, ajouter, modifier ou analyser une automatisation n8n donne `n8n`, une automatisation Home Assistant donne `home-assistant`. La recherche d'existence d'une automatisation Home Assistant est supprimée. Une demande sans plateforme nommée (par exemple « automatisation » seul) devient une ligne de domaine du gate léger. Remplace les mentions de la recherche conservée (décisions 1 et 8, IMP-002).
 
 ## Références
 
