@@ -1,7 +1,7 @@
 """Contrôles communs à `parametres.json` et `preselection.json` : FQDN, stockage NFS, liste Vault.
 
 Source unique des règles : les deux sensors (`required-parameters`, `preselection-complete`) appellent ces fonctions.
-Valeurs de référence lues dans `common/protocols/environnement-homelab.md` ; `missing_src` reçoit les sources illisibles
+Valeurs de référence lues dans `common/protocols/environnement-homelab.md` (le domaine : variable `HOMELAB_DOMAIN`) ; `missing_src` reçoit les sources illisibles
 (jamais un vert, SG-2). Aucune valeur de secret n'est lue ni affichée.
 """
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from sensorlib.environnement import ENV_NAME, homelab_domain, nfs_server
+from sensorlib.environnement import DOMAIN_VAR, ENV_NAME, homelab_domain, nfs_server
 
 STORAGE_KEYS = {"server", "paths"}
 VAULT_KEYS = {"secrets", "variables"}
@@ -37,9 +37,9 @@ def check_fqdn(fqdn, gaps: list[str], missing_src: list[str], where: str = "fqdn
     else:
         domain = homelab_domain()
         if domain is None:
-            missing_src.append(f"domaine du homelab illisible ({ENV_NAME})")
+            missing_src.append(f"domaine du homelab absent (variable {DOMAIN_VAR} non définie)")
         elif not fqdn.endswith("." + domain):
-            gaps.append(f"{where} : hors du domaine du homelab ({domain})")
+            gaps.append(f"{where} : hors du domaine du homelab ({DOMAIN_VAR})")
 
 
 def check_storage(storage, stack, gaps: list[str], missing_src: list[str]) -> None:

@@ -10,9 +10,13 @@
 # - aucune valeur n'est affichée : seuls les noms de clés, statuts et motifs sortent ;
 # - le token est révoqué par le trap installé par vault_install_cleanup.
 
-VAULT_ADDR="${VAULT_ADDR:-https://vault.jeedom-gaston.ovh}"
-
 vault_die() { printf '%s\n' "$*" >&2; exit 1; }
+
+# VAULT_ADDR est fourni par l'environnement ; aucune adresse par défaut.
+vault_require_addr() {
+  [ -n "${VAULT_ADDR:-}" ] || vault_die "adresse Vault absente : définir VAULT_ADDR dans l'environnement de l'agent"
+  VAULT_ADDR="${VAULT_ADDR%/}"
+}
 
 vault_require() {
   command -v "$1" >/dev/null 2>&1 || vault_die "commande requise absente : $1"
@@ -42,6 +46,7 @@ _vault_env_first() {
 # jamais par un argument de curl.
 _vault_login() {  # $1 = libellé, $2 = role_id, $3 = secret_id
   local label="$1" payload token
+  vault_require_addr
   payload=$(printf '%s\n%s\n' "$2" "$3" |
     jq -R -s 'split("\n") | {role_id: .[0], secret_id: .[1]}') ||
     vault_die "préparation de l'authentification impossible (jq)"

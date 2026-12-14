@@ -1,13 +1,14 @@
 # Environnement Homelab : valeurs de référence
 
-**Source unique** des valeurs d'environnement du workflow `homelab` : domaine, stockage, réseaux Traefik. Les stages, les sensors et leurs scripts renvoient ici et ne redéfinissent aucune de ces valeurs.
+**Source unique** des valeurs d'environnement du workflow `homelab` : domaine (par référence à `HOMELAB_DOMAIN`), stockage, réseaux Traefik. Les stages, les sensors et leurs scripts renvoient ici et ne redéfinissent aucune de ces valeurs.
 
 ## Domaine DNS
 
-| Clé | Valeur |
+| Clé | Source |
 | --- | --- |
-| `homelab_domain` | `jeedom-gaston.ovh` |
+| `homelab_domain` | variable d'environnement `HOMELAB_DOMAIN`, fournie par le runtime. Jamais écrite dans le dépôt. |
 
+- Variable absente ou vide : domaine inconnu, jamais déduit. Les sensors renvoient `⛔`.
 - FQDN par défaut : `<stack_name>.<homelab_domain>`.
 - Écrit **en clair** dans le Terraform, jamais `${SNI}`.
 - À ne pas confondre avec la variable Terraform `domain` (segment fonctionnel de la stack).

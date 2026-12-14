@@ -21,6 +21,12 @@ from sensorlib import yamlmini  # noqa: E402
 from sensorlib.common import GAP, OK, UNAVAILABLE  # noqa: E402
 
 
+def setUpModule() -> None:
+    patcher = mock.patch.dict(os.environ, {"HOMELAB_DOMAIN": "example.test"})
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+
+
 class Project:
     def __init__(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -311,9 +317,9 @@ class TestRequiredParameters(unittest.TestCase):
             "stack_name": "sync-in",
             "cible": "swarm",
             "auth_type": "oidc",
-            "fqdn": "sync.jeedom-gaston.ovh",
+            "fqdn": "sync.example.test",
             "oidc": {"idp": "authentik", "client_name": "sync-in",
-                     "redirect_uri": "https://sync.jeedom-gaston.ovh/api/auth/oidc/callback",
+                     "redirect_uri": "https://sync.example.test/api/auth/oidc/callback",
                      "scopes": ["openid", "profile", "email"]},
             "storage": {"server": "truenas", "paths": ["/mnt/datas/${ENVIRONMENT}/services/sync-in"]},
             "traefik_network": "traefik_frontend",
@@ -424,6 +430,14 @@ class TestRequiredParameters(unittest.TestCase):
         params = self.valid()
         params["fqdn"] = "sync.<domaine>"
         self.assertEqual(verdict(self.run_with(params)), GAP)
+
+    def test_domain_variable_absente_is_unavailable(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop("HOMELAB_DOMAIN", None)
+            rep = self.run_with(self.valid())
+        self.assertEqual(verdict(rep), UNAVAILABLE)
+        self.assertIn("HOMELAB_DOMAIN", self.findings(rep))
+        self.assertNotIn("example.test", self.findings(rep))
 
     def test_foreign_domain_is_gap(self):
         params = self.valid()
@@ -957,7 +971,7 @@ class TestPreselectionComplete(unittest.TestCase):
                                    "source": "https://sync-in.com/docs/"},
             "valkey": {"recommande": "true", "alternatives": ["false"], "justification": "Redis requis",
                        "source": "https://sync-in.com/docs/"},
-            "fqdn": {"recommande": "sync-in.jeedom-gaston.ovh", "deduit": True,
+            "fqdn": {"recommande": "sync-in.example.test", "deduit": True,
                      "justification": "convention du Homelab : nom de la stack sous le domaine",
                      "source": "environnement-homelab"},
             "storage": {"server": "truenas", "paths": ["/mnt/datas/${ENVIRONMENT}/services/sync-in"]},
@@ -1152,11 +1166,11 @@ class TestPreselectionComplete(unittest.TestCase):
         rep = self.run_with(p)
         self.assertEqual(verdict(rep), OK)
         self.assertIn("avertissement : fqdn : ligne sans alternative", self.findings(rep))
-        p["fqdn"]["alternatives"] = ["syncin.jeedom-gaston.ovh"]
+        p["fqdn"]["alternatives"] = ["syncin.example.test"]
         rep = self.run_with(p)
         self.assertEqual(verdict(rep), OK)
         self.assertEqual(self.findings(rep), "")
-        p["fqdn"]["alternatives"] = ["sync-in.jeedom-gaston.ovh"]
+        p["fqdn"]["alternatives"] = ["sync-in.example.test"]
         self.assertIn("fqdn.alternatives", self.findings(self.run_with(p)))
         p["fqdn"]["deduit"] = True
         self.assertIn("`alternatives` et `deduit` incompatibles", self.findings(self.run_with(p)))
@@ -1964,6 +1978,14 @@ class TestVaultPlaceholderAbsent(unittest.TestCase):
         res = self.run_sensor(params)
         self.assertEqual(res[0].verdict, OK)
         self.assertIn("aucune valeur provisoire", res[0].summary)
+
+    def test_vault_addr_absente_is_unavailable(self):
+        env = {"VAULT_APPROLE_ROLE_ID": "role-synthetique", "VAULT_APPROLE_SECRET_ID": "secret-synthetique"}
+        with mock.patch.dict(os.environ, env):
+            os.environ.pop("VAULT_ADDR", None)
+            res = self.run_sensor(self.params())
+        self.assertEqual(res[0].verdict, UNAVAILABLE)
+        self.assertIn("VAULT_ADDR absente", res[0].summary)
 
     def test_to_change_is_gap(self):
         params = self.params()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -13,8 +14,24 @@ from sensorlib import environnement as env  # noqa: E402
 
 
 class TestEnvironnement(unittest.TestCase):
+    def test_domaine_lu_dans_la_variable(self):
+        with mock.patch.dict(os.environ, {"HOMELAB_DOMAIN": " Example.Test "}):
+            self.assertEqual(env.homelab_domain(), "example.test")
+
+    def test_domaine_variable_absente_ou_vide_donne_none(self):
+        with mock.patch.dict(os.environ, {"HOMELAB_DOMAIN": "  "}):
+            self.assertIsNone(env.homelab_domain())
+        with mock.patch.dict(os.environ):
+            os.environ.pop("HOMELAB_DOMAIN", None)
+            self.assertIsNone(env.homelab_domain())
+
+    def test_protocole_sans_valeur_de_domaine(self):
+        text = env.ENV_SRC.read_text(encoding="utf-8")
+        self.assertIn("HOMELAB_DOMAIN", text)
+        row = next(line for line in text.splitlines() if line.startswith("| `homelab_domain`"))
+        self.assertNotRegex(row, r"`[^`]*\.[a-z]{2,}`")
+
     def test_valeurs_de_reference(self):
-        self.assertEqual(env.homelab_domain(), "jeedom-gaston.ovh")
         self.assertEqual(env.nfs_server(), "truenas")
         self.assertEqual(env.traefik_networks(), {"traefik_frontend", "traefik_auth", "traefik_admin", "traefik_telemetry", "internal_monitoring"})
 
@@ -27,7 +44,6 @@ class TestEnvironnement(unittest.TestCase):
 
     def test_source_illisible_donne_none(self):
         with mock.patch.object(env, "ENV_SRC", Path("/inexistant/environnement-homelab.md")):
-            self.assertIsNone(env.homelab_domain())
             self.assertIsNone(env.nfs_server())
             self.assertIsNone(env.traefik_networks())
 

@@ -1,15 +1,18 @@
 """Valeurs d'environnement du workflow : source unique `common/protocols/environnement-homelab.md`.
 
-Lecture statique. `None` = source illisible ou valeur absente : les sensors en font un `⛔`, jamais un vert (SG-2).
+Lecture statique, sauf le domaine : variable d'environnement `HOMELAB_DOMAIN`, jamais écrite dans le dépôt.
+`None` = source illisible ou valeur absente : les sensors en font un `⛔`, jamais un vert (SG-2).
 """
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
 ENV_SRC = Path(__file__).resolve().parents[2] / "common" / "protocols" / "environnement-homelab.md"
 ENV_NAME = ENV_SRC.name
+DOMAIN_VAR = "HOMELAB_DOMAIN"
 
 
 def _text() -> str | None:
@@ -26,8 +29,8 @@ def _value(key: str) -> str | None:
 
 
 def homelab_domain() -> str | None:
-    value = _value("homelab_domain")
-    return value.lower() if value else None
+    value = os.environ.get(DOMAIN_VAR, "").strip().strip(".")
+    return value.lower() or None
 
 
 def nfs_server() -> str | None:

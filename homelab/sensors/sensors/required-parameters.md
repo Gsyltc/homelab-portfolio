@@ -24,11 +24,11 @@ Check déterministe exécuté par le Tech Lead **au stage** [`required-parameter
   "stack_name": "sync-in",
   "cible": "swarm",
   "auth_type": "oidc",
-  "fqdn": "sync.jeedom-gaston.ovh",
+  "fqdn": "sync.example.test",
   "oidc": {
     "idp": "authentik",
     "client_name": "sync-in",
-    "redirect_uri": "https://sync.jeedom-gaston.ovh/<callback de la doc officielle>",
+    "redirect_uri": "https://sync.example.test/<callback de la doc officielle>",
     "scopes": ["openid", "profile", "email"]
   },
   "storage": {
@@ -65,7 +65,7 @@ Check déterministe exécuté par le Tech Lead **au stage** [`required-parameter
 | `stack_name` | Requis | Minuscules, chiffres, tirets. |
 | `cible` | Requis | `swarm` ou `proxmox` (cible validée au gate léger `intent-scope-approval` ou au message du Cadrage). |
 | `auth_type` | Optionnel | `none`, `local`, `forwardauth`, `oidc`. |
-| `fqdn` | Requis | Nom de domaine complet, sous le domaine de [`environnement-homelab`](../../common/protocols/environnement-homelab.md). |
+| `fqdn` | Requis | Nom de domaine complet, sous le domaine de [`environnement-homelab`](../../common/protocols/environnement-homelab.md) (`HOMELAB_DOMAIN` absente : `⛔`). |
 | `oidc` | Requis | Si `auth_type` = `oidc`, absent sinon. `idp` = `authentik` ; `client_name` non vide ; `redirect_uri` commence par `https://<fqdn>/` ; `scopes` contient `openid`. |
 | `storage` | Requis | Si `cible` = `swarm`. `server` = serveur NFS de [`environnement-homelab`](../../common/protocols/environnement-homelab.md) ; chaque chemin = `nfs_path` du même fichier. |
 | `traefik_network` | Requis | Si `cible` = `swarm`. Réseau listé dans [`environnement-homelab`](../../common/protocols/environnement-homelab.md). |

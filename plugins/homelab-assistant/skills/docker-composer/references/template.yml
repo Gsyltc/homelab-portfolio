@@ -35,7 +35,7 @@ x-mail_config:
     MAIL_HOST: "smtp.gmail.com"
     MAIL_PORT: "587"
     MAIL_ENCRYPTION: "tls"
-    MAIL_FROM_ADDRESS: "${input:stack}.gaston@jeedom-gaston.ovh"
+    MAIL_FROM_ADDRESS: "${input:stack}.gaston@${input:homelab_domain}"
     MAIL_USERNAME: "jeedom.cassivet@gmail.com"
     MAIL_PASSWORD_FILE: "/run/secrets/fireflyiii_stmp_password"
 <!-- Utilise cette ancre uniquement si un ou plusieurs services ont besoin de configurer un service SMTP -->
