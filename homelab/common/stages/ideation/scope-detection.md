@@ -33,7 +33,7 @@ Lire `routage_domaine_decide` ([`domain-triage`](domain-triage.md)), sans le red
 
 - **n8n** : détection du scope n8n au Step 2, sans mots-clés de stack.
 - **Home Assistant** : détection du scope Home Assistant au Step 2, sans mots-clés de stack.
-- **Domaine à arbitrer** (`domaine_a_arbitrer`, demande ambiguë hors stack) : ne pas trancher par mots-clés, ne pas forcer un scope stack. La ligne de domaine est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)). Si l'humain tranche `n8n` ou `home-assistant`, appliquer la détection du domaine au Step 2.
+- **Domaine à arbitrer** (`domaine_a_arbitrer`, demande ambiguë hors stack) : ne pas trancher par mots-clés, ne pas forcer un scope stack. Ne produire ni scope ni axes à ce stade : la ligne de domaine est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md) Step 2). Après la réponse de l'humain (`n8n` ou `home-assistant`), reprendre au Step 2 sous le domaine tranché, avant la documentation du flux ou de l'élément.
 
 Sinon : poursuivre au Step 2.
 
@@ -67,7 +67,7 @@ Proposer les axes **Depth** et **vérification** par défaut du scope (projectio
 
 ## Sensors
 
-Outputs: scope + axes proposés consignés, `scope_a_arbitrer` si doute. Confirmation : gate léger ou premier message du Cadrage.
+Outputs: scope + axes proposés consignés, `scope_a_arbitrer` si doute ; domaine à arbitrer : rien produit avant la réponse de l'humain. Confirmation : gate léger ou premier message du Cadrage.
 Imports: none.
 
 ## Learn

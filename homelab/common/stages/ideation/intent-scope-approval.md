@@ -10,7 +10,7 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: light
-produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, elements_deduits_ideation, decision_quoi_tracee, cible_retenue]
+produces: [routage_domaine_decide, intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, elements_deduits_ideation, decision_quoi_tracee, cible_retenue]
 consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false, required_on: [standard]}, {artifact: cibles_disponibles, required: false, required_on: [standard]}, {artifact: documentation_flux_n8n, required: false, required_on: [n8n]}, {artifact: documentation_home_assistant, required: false, required_on: [home-assistant]}, {artifact: intention_a_arbitrer, required: false}, {artifact: scope_a_arbitrer, required: false}, {artifact: domaine_a_arbitrer, required: false}, {artifact: flux_a_arbitrer, required: false}, {artifact: element_home_assistant_a_arbitrer, required: false}]
 requires_stage: [stack-detection, intent-capture, scope-detection, domain-triage]
 requires_stage_any_of: {standard: [deployment-target-preselection], n8n: [n8n-documentation], home-assistant: [home-assistant-documentation]}
@@ -44,8 +44,9 @@ Le stage s'exécute toujours, après `intent-capture`, `scope-detection`, `domai
 | Élément Home Assistant | `element_home_assistant_a_arbitrer` présent (élément introuvable, plusieurs correspondances, incohérence avec le scope), ou `documentation_home_assistant` absent ou illisible | `documentation_home_assistant` |
 
 - Cible : stacks uniquement (`domaine_detecte` = stack). Aucune ligne de cible sous les scopes n8n.
-- Flux n8n : scopes n8n uniquement. Domaine tranché `n8n` par la ligne de domaine : `n8n-documentation` s'exécute après ce gate, sans ligne de flux.
-- Élément Home Assistant : scopes Home Assistant uniquement. Domaine tranché `home-assistant` par la ligne de domaine : `home-assistant-documentation` s'exécute après ce gate, sans ligne d'élément.
+- Flux n8n : scopes n8n uniquement.
+- Élément Home Assistant : scopes Home Assistant uniquement.
+- Domaine à arbitrer (`domaine_a_arbitrer` présent) : seule la ligne de domaine est évaluée. Les autres lignes dépendent d'entrées pas encore produites (scope, documentation du flux ou de l'élément) : elles sont évaluées après la réponse, à la seconde présentation (Step 2).
 - Scope `service-version-update` : hors de ce stage (un seul gate léger par parcours). Son scope proposé et son intention déduite sont confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2.
 - Aucune ligne décision : aller au Step 4. Sinon : Step 2.
 - Un seul gate léger par parcours : un Modify ou Redo re-présente la ligne dans le même gate, sans nouveau gate.
@@ -59,6 +60,14 @@ Première sollicitation de l'humain : tout ce qui précède s'exécute sans ques
 - Aucune ligne de COMMENT, aucune valeur Vault : `gate.py render` les refuse. Gate sans décision : `render` refuse aussi la notification.
 - Le scope n'est jamais engagé en silence. La confirmation peut monter le contrôle, jamais le descendre sans trace ([`scopes-and-axes`](../../protocols/scopes-and-axes.md)). Sur `config-change`, le gate reste resserré.
 - Rien n'engage le Cadrage tant que les lignes ne sont pas validées.
+
+**Domaine à arbitrer : deux présentations, un seul gate**
+
+1. Première présentation : la ligne de domaine seule, avec les plateformes possibles de `domaine_a_arbitrer`.
+2. Réponse (Step 3) : le domaine tranché est consigné (`routage_domaine_decide`), l'étiquette de domaine posée ([`domain-triage`](domain-triage.md) Step 4).
+3. Après la réponse, dans cet ordre : [`scope-detection`](scope-detection.md) Step 2 sous le domaine tranché, puis [`n8n-documentation`](n8n-documentation.md) ou [`home-assistant-documentation`](home-assistant-documentation.md).
+4. Seconde présentation, même gate `proposition-initiale`, sans nouveau gate : Step 1 réévalué sur les artefacts produits. Lignes décision (intention, scope et axes, flux ou élément) validées séparément ; lignes non décision en « Paramètres déduits ».
+5. Aucune ligne décision à la seconde présentation : Step 4. Un Modify ou Redo de la ligne de domaine reprend à l'étape 1.
 
 ### Step 3 — Capter les candidats
 

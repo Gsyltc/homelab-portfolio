@@ -2,7 +2,7 @@
 slug: n8n-documentation
 phase: ideation
 execution: CONDITIONAL
-condition: "`routage_domaine_decide` = `n8n`, ou domaine tranché `n8n` au gate léger (cas non tranché du triage)"
+condition: "`routage_domaine_decide` = `n8n`, décidé par le triage ou tranché par l'humain à la ligne de domaine du gate léger"
 lead_agent: Expert n8n
 support_agents: []
 mode: subagent
@@ -31,7 +31,7 @@ Détecter si le flux visé existe et le documenter, par une **lecture MCP seule*
 
 Exécuter ce stage seulement si la condition est vraie. Autre domaine : aucune lecture MCP n8n, passer.
 
-Domaine tranché `n8n` au gate léger : le stage s'exécute après ce gate, sans ligne de flux.
+Domaine tranché `n8n` par l'humain : le stage s'exécute après sa réponse et après [`scope-detection`](scope-detection.md) Step 2. La ligne de flux éventuelle (Step 4) est présentée à la seconde présentation du gate léger ([`intent-scope-approval`](intent-scope-approval.md) Step 2).
 
 ### Step 2 — Détecter l'existence
 

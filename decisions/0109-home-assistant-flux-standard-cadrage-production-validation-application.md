@@ -178,6 +178,7 @@ La référence est la décision retenue.
 
 - 2026-12-13 : aucune voie courte pour la commande ponctuelle d'un appareil. Elle suit le flux complet (NEG-007 confirmé).
 - 2026-12-13 : IMP-004 précisée. Aucune charte propre à Home Assistant. La charte du diagramme n8n devient générique et sert aux flux n8n et Home Assistant (un fichier de référence unique).
+- 2026-12-14 : domaine tranché au gate léger. Le stage de documentation ne s'exécute plus « après ce gate, sans ligne » : il s'exécute après la réponse à la ligne de domaine, et la ligne d'élément est présentée à la seconde présentation du même gate ([ADR-0110](0110-domaine-a-arbitrer-deux-presentations-dans-un-seul-gate-leger.md)).
 
 ## Références
 
