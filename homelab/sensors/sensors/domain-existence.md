@@ -48,4 +48,4 @@ Sensor domain-existence — N8N_MATCH, HA_MATCH   (source : homelab/sensors/sens
 
 ## Garde-fou
 
-Ne remplace ni la validation humaine ni le contrôle sécurité (SG-3). N'élève ni n'abaisse la règle absolue n8n : elle s'applique avant ce sensor.
+Ne remplace ni la validation humaine ni le contrôle sécurité (SG-3). N'élève ni n'abaisse les garde-fous n8n de [`domain-triage`](../../common/stages/ideation/domain-triage.md) : le Tech Lead ne lit aucun contenu n8n.

@@ -2,7 +2,7 @@
 slug: n8n-branch
 phase: production
 execution: CONDITIONAL
-condition: "Demande n8n — branche autonome (déclenchée par n8n-absolute-rule ou par le triage de domaine)"
+condition: "Demande n8n (domaine décidé par le triage), sans court-circuit : après les stages d'Idéation du flux standard"
 lead_agent: Expert n8n
 support_agents: []
 mode: subagent
@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [flux_n8n_propose_ou_applique]
-consumes: [{artifact: routage_n8n_decide, required: false}, {artifact: routage_domaine_decide, required: false}]
-requires_stage: [n8n-absolute-rule, domain-triage]
+consumes: [{artifact: routage_domaine_decide, required: false}]
+requires_stage: [domain-triage]
 sensors: []
 scopes: [n8n-ecriture, n8n-lecture]
 inputs: "Demande n8n"
@@ -29,7 +29,7 @@ Traiter entièrement toute demande n8n via l'Expert n8n, sous double validation.
 
 ### Step 1 — Traitement exclusif par l'Expert n8n
 
-La demande est **entièrement** traitée par l'Expert n8n (aucune tâche n8n exécutée par le Tech Lead — règle absolue n8n, [`../ideation/n8n-absolute-rule.md`](../ideation/n8n-absolute-rule.md)). L'Expert n8n détermine le mode (flux existant → analyse limitée à ce flux ; sinon → création) via le serveur MCP n8n.
+La demande est **entièrement** traitée par l'Expert n8n (aucune tâche n8n exécutée par le Tech Lead, voir les garde-fous de [`domain-triage`](../ideation/domain-triage.md)). L'Expert n8n détermine le mode (flux existant → analyse limitée à ce flux ; sinon → création) via le serveur MCP n8n.
 
 ### Step 2 — Proposition → feu vert Tech Lead → validation humaine
 
@@ -50,4 +50,4 @@ Imports: none.
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : patterns de flux n8n récurrents. La règle absolue n8n est un **invariant**.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Candidats : patterns de flux n8n récurrents. Les garde-fous n8n de [`domain-triage`](../ideation/domain-triage.md) sont des **invariants**.

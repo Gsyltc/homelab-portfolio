@@ -1585,8 +1585,21 @@ class TestGateConditions(unittest.TestCase):
         b = sensor.parse_boundaries()["phase0-sortie"]
         for art, slug in b["source_stages"].items():
             self.assertEqual(set(stages[slug]["scopes"]), self.ALL_SCOPES, f"{art} : {slug} hors de certains scopes")
-        for slug in ("n8n-absolute-rule", "domain-triage", "intent-capture"):
+        for slug in ("domain-triage", "intent-capture"):
             self.assertEqual(set(stages[slug]["scopes"]), self.ALL_SCOPES, slug)
+
+    def test_phase1_sortie_exige_la_documentation_du_flux_sous_les_scopes_n8n_seulement(self):
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(self.p.root), "gate", "phase1-sortie", "--scope", scope])
+            return buf.getvalue()
+
+        for scope in ("n8n-ecriture", "n8n-lecture"):
+            out = gate(scope)
+            self.assertIn("⛔", self.line(out, "documentation_flux_n8n"))
+            self.assertIn("⛔", self.line(out, "decision_quoi_tracee"))
+        self.assertIn("sans objet", self.line(gate("new-stack"), "documentation_flux_n8n"))
 
     def test_domaine_n8n_et_home_assistant_sans_ecart_artificiel(self):
         for domaine in ("n8n", "home-assistant"):

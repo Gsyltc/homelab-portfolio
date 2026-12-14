@@ -13,6 +13,10 @@
     "version": [
       "service-version-update"
     ],
+    "n8n": [
+      "n8n-ecriture",
+      "n8n-lecture"
+    ],
     "n8n-ecriture": [
       "n8n-ecriture"
     ],

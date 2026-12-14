@@ -50,7 +50,7 @@ Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** a
   - Home Assistant seul → Expert Home Assistant ;
   - les deux → ligne du gate léger ;
   - nulle part → création vers le spécialiste du type demandé, ou ligne du gate léger si vérification / modification d'un élément inexistant ;
-- un déclencheur n8n **explicite** conserve la règle absolue n8n ; une demande de stack conserve son routage stack.
+- une demande n8n explicite suit le flux standard (domaine `n8n`, [`n8n-documentation`](../stages/ideation/n8n-documentation.md)) ; une demande de stack conserve son routage stack.
 
 ## Matrice stage × scope
 
@@ -63,12 +63,12 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 |  | [`concurrency-lock-read`](../stages/initialisation/concurrency-lock-read.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`official-documentation`](../stages/initialisation/official-documentation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`deployment-target-preselection`](../stages/initialisation/deployment-target-preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 1 · Idéation | [`n8n-absolute-rule`](../stages/ideation/n8n-absolute-rule.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`domain-triage`](../stages/ideation/domain-triage.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 1 · Idéation | [`domain-triage`](../stages/ideation/domain-triage.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`intent-capture`](../stages/ideation/intent-capture.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`scope-detection`](../stages/ideation/scope-detection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
+|  | [`scope-detection`](../stages/ideation/scope-detection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | [`n8n-documentation`](../stages/ideation/n8n-documentation.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 |  | [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-|  | [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+|  | [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ |
 | 2 · Cadrage | [`preselection`](../stages/cadrage/preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | 3 · Production | [`terraform-configuration`](../stages/production/terraform-configuration.md) | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -87,7 +87,14 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 |  | [`closure`](../stages/deploiement/closure.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`rules-capitalization`](../stages/deploiement/rules-capitalization.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-> **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 9 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes d'Initialisation, `n8n-absolute-rule`, `domain-triage` et `intent-capture` se lisent ainsi.
+> **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 9 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes d'Initialisation, `domain-triage` et `intent-capture` se lisent ainsi.
+
+> **Voies d'Idéation.** `intent-scope-approval` suit une seule voie (`requires_stage_any_of`), selon le domaine :
+>
+> | Voie | Scopes | Stage requis |
+> | --- | --- | --- |
+> | `standard` | `stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform` | `deployment-target-preselection` |
+> | `n8n` | `n8n-ecriture`, `n8n-lecture` | `n8n-documentation` |
 
 > **Voies de Production.** `quality-assurance`, `security-delegation`, `central-quality-control` et, au Déploiement, `file-deposit` suivent une seule voie (`requires_stage_any_of`), selon les livrables produits :
 >

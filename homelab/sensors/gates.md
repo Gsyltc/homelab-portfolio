@@ -88,27 +88,31 @@ boundaries:
       - axes_proposes                      # axes Depth / vérification
       - decision_quoi_tracee               # gate léger accepté (intention_perimetre_approuves, scope_confirme) OU, gate non posté, elements_deduits_ideation consignés — jamais engagé en silence ; scope `service-version-update` : voir phase1-sortie-version-update
       - cible_retenue                      # arbitrage_swarm_proxmox (gate posté) OU cible déduite dans elements_deduits_ideation — bloquant sur new-stack / infra-terraform
+      - documentation_flux_n8n             # existence et documentation du flux (scopes n8n)
     source_stages:
       intention_capturee: intent-capture
       scope_propose: scope-detection
       axes_proposes: scope-detection
       decision_quoi_tracee: intent-scope-approval
       cible_retenue: intent-scope-approval
+      documentation_flux_n8n: n8n-documentation
     checks: [artefacts-presents]
     blocking_on_scope:
       - artifact: cible_retenue
         scopes: [new-stack, infra-terraform]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: intention_capturee
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
       - artifact: scope_propose
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
       - artifact: axes_proposes
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
       - artifact: decision_quoi_tracee
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture]
       - artifact: cible_retenue
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
+      - artifact: documentation_flux_n8n
+        scopes: [n8n-ecriture, n8n-lecture]
 
   - id: phase1-sortie-version-update
     frontiere: "Sortie de la Phase 1 (Idéation), scope service-version-update : analyse d'impact de version"
