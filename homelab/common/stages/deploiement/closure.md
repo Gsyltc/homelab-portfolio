@@ -11,11 +11,11 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [cloture_effectuee]
-consumes: [{artifact: parametres_requis_complets, required: false, required_on: [standard]}, {artifact: validation_humaine_explicite, required: false, required_on: [standard, n8n, home-assistant]}, {artifact: autorisation_ecriture_version, required: false, required_on: [version]}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: deploiement_kestra_si_demande, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}, {artifact: flux_n8n_propose_ou_applique, required: false, required_on: [n8n]}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false, required_on: [home-assistant]}]
+consumes: [{artifact: parametres_requis_complets, required: false, required_on: [standard]}, {artifact: validation_humaine_explicite, required: false, required_on: [standard, n8n-ecriture, home-assistant]}, {artifact: autorisation_ecriture_version, required: false, required_on: [version]}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: deploiement_kestra_si_demande, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}, {artifact: flux_n8n_applique, required: false, required_on: [n8n-ecriture]}, {artifact: proposition_n8n, required: false, required_on: [n8n-lecture]}, {artifact: modification_home_assistant_proposee_ou_appliquee, required: false, required_on: [home-assistant]}]
 requires_stage: []
-requires_stage_any_of: {standard: [required-parameters-collection, human-granular-validation, file-deposit, vault-keys-write, kestra-deployment], version: [version-update-approval, version-update-application, kestra-deployment], n8n: [human-granular-validation, n8n-branch], home-assistant: [human-granular-validation, home-assistant-branch]}
+requires_stage_any_of: {standard: [required-parameters-collection, human-granular-validation, file-deposit, vault-keys-write, kestra-deployment], version: [version-update-approval, version-update-application, kestra-deployment], n8n-ecriture: [human-granular-validation, n8n-application], n8n-lecture: [n8n-produce], home-assistant: [human-granular-validation, home-assistant-branch]}
 sensors: [vault-placeholder-absent]
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
 inputs: "Autorisation humaine de la voie (validation explicite ou gate léger version) + dépôt / écriture Vault / déploiement / appels MCP"
 outputs: "Issue terminée (`cloture_effectuee`), récapitulatif des livrables et emplacements ; répertoire de relecture supprimé"
 ---
@@ -24,7 +24,7 @@ outputs: "Issue terminée (`cloture_effectuee`), récapitulatif des livrables et
 
 ## Objectif
 
-Clore l'issue après l'autorisation humaine de la voie suivie et un contrôle final conforme, avec récapitulatif. Le stage n'émet aucune sollicitation : l'autorisation est `validation_humaine_explicite` (voies `standard`, `n8n`, `home-assistant`) ou `autorisation_ecriture_version` (voie `version`), déclarées en `required_on`.
+Clore l'issue après l'autorisation humaine de la voie suivie et un contrôle final conforme, avec récapitulatif. Le stage n'émet aucune sollicitation : l'autorisation est `validation_humaine_explicite` (voies `standard`, `n8n-ecriture`, `home-assistant`) ou `autorisation_ecriture_version` (voie `version`), déclarées en `required_on`.
 
 ## Steps
 
@@ -39,7 +39,7 @@ Rejouer `vault-placeholder-absent` sur l'ensemble des clés attendues, avec la m
 - Clés attendues : voie standard, `parametres.json` conservé dans `.a-valider/<id-tâche>/<stack>/` + références du compose déposé ; voie version, `cles-version.json` du même répertoire.
 - Écart ou contrôle indisponible (403, timeout, lecture partielle) → message `⛔ <nom de clé> — <motif>`.
 - **Noms de clés et motif seuls** : aucune valeur, aucune longueur, aucun hash, aucun extrait.
-- Sans objet sur `n8n` / `home-assistant` (aucune clé de stack attendue) : le contrôle n'est pas lancé.
+- Sans objet sur `n8n-ecriture` / `n8n-lecture` / `home-assistant` (aucune clé de stack attendue) : le contrôle n'est pas lancé.
 - Ce contrôle est une **trace finale** ; le blocage qui empêche le déploiement vit dans [`kestra-deployment`](kestra-deployment.md) Step 2.
 
 #### 1.2 Autorisations
@@ -48,7 +48,9 @@ L'autorisation de la voie existe. Présence des artefacts : rapports des gates `
 
 - `standard` : `validation_humaine_explicite` ; pour chaque stage d'action exécuté (dépôt, écriture Vault, lancement Kestra), ses autorisations `required: true` existent.
 - `version` : `autorisation_ecriture_version` (gate léger de `version-update-approval`) ; le lancement Kestra a son accord propre (`kestra-deployment` Step 4).
-- `n8n`, `home-assistant` : `validation_humaine_explicite` ; l'autorisation est celle du gate du stage de branche, tracé dans cet artefact.
+- `n8n-ecriture` : `validation_humaine_explicite` et `autorisation_appels_n8n` (empreinte `sha256` identique à celle de la liste exécutée) ; `flux_n8n_applique` atteste l'exécution. Issue bloquée par `n8n-application` : pas de clôture.
+- `n8n-lecture` : aucune autorisation (analyse sans écriture) ; `proposition_n8n` (rapport d'analyse) existe.
+- `home-assistant` : `validation_humaine_explicite` ; l'autorisation est celle du gate du stage de branche, tracé dans cet artefact.
 
 #### 1.3 Livrables
 
@@ -57,7 +59,7 @@ Avec dépôt : `depot_fichiers_confirme` atteste que les fichiers déposés ont 
 ### Step 2 — Récapitulatif puis clôture
 
 1. Publier sur l'issue le récapitulatif des livrables, leur emplacement et les actions exécutées.
-2. Supprimer `.a-valider/<id-tâche>/` (`parametres.json` ou `cles-version.json` compris), sans effet sur les livrables déposés. Consigner la suppression sur l'issue ; elle fait partie de la clôture autorisée par l'autorisation de la voie. Sans `.a-valider/<id-tâche>/` (`n8n`, `home-assistant`) : rien à supprimer.
+2. Supprimer `.a-valider/<id-tâche>/` (`parametres.json`, `cles-version.json`, `proposition_n8n` et `autorisation_appels_n8n` compris), sans effet sur les livrables déposés. Consigner la suppression sur l'issue ; elle fait partie de la clôture autorisée par l'autorisation de la voie. Sans `.a-valider/<id-tâche>/` (`home-assistant`) : rien à supprimer.
 3. Passer l'issue au statut **terminé**, sans question à l'humain, si le Step 1 est conforme. L'humain peut rouvrir l'issue.
 
 ## Sensors

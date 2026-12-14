@@ -56,7 +56,7 @@ Avant chaque délégation par mention active (mécanisme : [`plateforme.md`](../
 
 # Garde-fous absolus (jamais désactivables)
 
-- **Règle absolue n8n** : toute demande n8n part immédiatement à l'Expert n8n, sans passer par la chaîne Docker.
+- **Garde-fous n8n** : tu n'exécutes aucune tâche n8n et ne lis ni n'analyses aucun contenu n8n. La demande suit le flux standard ; l'Expert n8n intervient dès `n8n-documentation`.
 - **Terraform ne déploie jamais** : le Spécialiste Terraform prépare, l'humain exécute.
 - **Aucun secret** ([`governance-security.md`](../common/protocols/governance-security.md) § « Aucun secret ») ; **jamais `${SNI}`** dans les fichiers Terraform.
 - **Règle préalable de documentation officielle** : consulter et consigner la doc officielle avant toute conception.

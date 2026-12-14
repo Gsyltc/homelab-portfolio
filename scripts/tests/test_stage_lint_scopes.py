@@ -246,7 +246,7 @@ class RevueRegressionTest(ScopesCase):
     def files(cls) -> dict:
         return {
             "validation/human-granular-validation.md": stage(
-                "human-granular-validation", "validation", ["stack-update", "n8n"], gate="explicit",
+                "human-granular-validation", "validation", ["stack-update", "n8n-ecriture"], gate="explicit",
                 consumes=[("controle_qualite_central_go", True)], produces=["validation_humaine_explicite"],
                 requires=["central-quality-control"]),
             "production/central-quality-control.md": stage(
@@ -258,7 +258,7 @@ class RevueRegressionTest(ScopesCase):
             "production/home-assistant-branch.md": stage(
                 "home-assistant-branch", "production", ["home-assistant"], gate="explicit",
                 consumes=[("intention_perimetre_approuves", True)], requires=["intent-scope-approval"]),
-            "production/n8n-branch.md": stage("n8n-branch", "production", ["n8n"], gate="explicit"),
+            "production/n8n-gate-explicite.md": stage("n8n-gate-explicite", "production", ["n8n-ecriture"], gate="explicit"),
             "deploiement/file-deposit.md": stage("file-deposit", "deploiement", ["stack-update"]),
             "deploiement/version-update-application.md": stage(
                 "version-update-application", "deploiement", ["service-version-update"]),
@@ -292,11 +292,11 @@ class RevueRegressionTest(ScopesCase):
 
     def test_f06_validation_prerequis_inactifs_sous_n8n(self) -> None:
         found = self.hits("scope-prerequis", "human-granular-validation")
-        self.assertTrue(any("central-quality-control" in d.message and "« n8n »" in d.message for d in found))
+        self.assertTrue(any("central-quality-control" in d.message and "« n8n-ecriture »" in d.message for d in found))
         self.assertTrue(any("`controle_qualite_central_go`" in d.message for d in found))
 
     def test_f07_branches_gate_au_dessus_du_plafond(self) -> None:
-        self.assertTrue(self.hits("gate-plafond", "n8n-branch"))
+        self.assertTrue(self.hits("gate-plafond", "n8n-gate-explicite"))
         self.assertTrue(self.hits("gate-plafond", "home-assistant-branch"))
 
     def test_imports_et_voies_de_closure(self) -> None:

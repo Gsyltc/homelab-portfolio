@@ -3,7 +3,7 @@ auteurs: Sylvain Goubaud
 parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Expert n8n
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
-supersedes: ""
+supersedes: "0014-scopes-homelab-et-axes-depth-verification, 0079-domaine-detecte-en-initialisation-route-en-ideation, 0086-deux-interventions-humaines-en-production, 0088-synthese-et-branchement-absorbes-par-le-controle-qualite-central, 0091-phase-deploiement-distincte-de-la-validation, 0102-scopes-des-stages-avant-la-detection-du-scope"
 superseded_by: ""
 ---
 

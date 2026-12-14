@@ -51,9 +51,12 @@ GATES = {
     "parametres": ("cadrage", "valider les informations"),
     "synthese-qa-securite": ("production", "arbitrer les écarts relevés"),
     "validation-finale": ("validation", "valider les livrables, le dépôt et le déploiement"),
+    "validation-n8n": ("validation", "valider les modifications et les appels"),
     "regles": ("clôture", "statuer sur les règles proposées"),
     "blocage": (None, "débloquer la situation"),
 }
+# Gates dont le sujet est un flux (et non une stack) dans la notification.
+FLOW_GATES = {"validation-n8n"}
 VERDICTS = {"conforme": "✅ conforme", "ecart": "⚠️ écart", "indisponible": "⛔ indisponible"}
 VAULT_MOTIFS = {"absente", "vide", "tiret", "to_change", "indisponible"}
 VERBS = {
@@ -215,9 +218,10 @@ def has_gate(rows: list[dict]) -> bool:
 def notification(gate: str, stack: str, phase: str, prenom: str, link: str) -> str:
     action = GATES[gate][1]
     lead = f"{prenom}, merci de" if prenom else "Merci de"
+    subject = "le flux" if gate in FLOW_GATES else "la stack"
     lines = [
         f"Titre: {stack} : phase de {phase}",
-        f"Message: {lead} {action} de la phase de {phase} pour la stack {stack}",
+        f"Message: {lead} {action} de la phase de {phase} pour {subject} {stack}",
         "Priorité: high",
     ]
     if link:

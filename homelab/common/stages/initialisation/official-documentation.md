@@ -14,7 +14,7 @@ produces: [lien_documentation_officielle]
 consumes: [{artifact: demande_brute_consignee, required: true}, {artifact: domaine_detecte, required: true}]
 requires_stage: [labels-audit-init, stack-detection]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
 inputs: "Demande brute consignée, domaine détecté"
 outputs: "Lien de la documentation officielle consigné, ou absence consignée"
 ---

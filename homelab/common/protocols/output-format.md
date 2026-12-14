@@ -86,7 +86,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 | `action` | `text` | puce de `## Actions humaines à réaliser` (§4) |
 | `suite` | `text` | ligne « Après la réponse » |
 
-- `--gate` : `proposition-initiale` (gate léger de QUOI), `parametres`, `synthese-qa-securite`, `validation-finale`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
+- `--gate` : `proposition-initiale` (gate léger de QUOI), `parametres`, `synthese-qa-securite`, `validation-finale`, `validation-n8n`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
 - `--gate-type` : `light` si et seulement si le gate est `proposition-initiale` (défaut du gate) ; `granular` par défaut ailleurs. Toute autre combinaison est refusée.
 - Gate non posté : sans décision ni point bloquant, `render` refuse (code 2) le message **et** la notification.
 - Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Après Modify ou Redo, la ligne est re-présentée avec son `id`.
@@ -148,10 +148,11 @@ Règle de pré-sélection : la proposition par défaut est le résultat de la pr
 | Cadrage (`required-parameters-collection`, `parametres`) : éléments déduits de l'Idéation, paramètres, Vault | cadrage | valider les informations |
 | Synthèse QA + sécurité (`central-quality-control`) | production | arbitrer les écarts relevés |
 | Validation finale (`human-granular-validation` : livrables, dépôt, déploiement Kestra) | validation | valider les livrables, le dépôt et le déploiement |
+| Validation n8n (`human-granular-validation`, voie `n8n-ecriture` : appels, publication) | validation | valider les modifications et les appels |
 | Règles proposées (`rules-capitalization`) | clôture | statuer sur les règles proposées |
 | Blocage | phase courante | débloquer la situation |
 
-Exemple : `Sylvain, merci de valider les informations de la phase de cadrage pour la stack sync-in`.
+Exemple : `Sylvain, merci de valider les informations de la phase de cadrage pour la stack sync-in`. Le gate `validation-n8n` dit « pour le flux <flux> » ; `--stack` porte alors le nom du flux.
 
 **Consigne** : un commentaire séparé, publié après le gate, qui mentionne l'agent (mécanisme dans [`plateforme.md`](plateforme.md)) et reprend la sortie de `gate.py render --part notification` (`Titre`, `Message`, `Priorité: high`, `Lien` si `--link` est fourni), au format de [`notification-agent.md`](../../../core/agents/notification-agent.md). Cet agent ne commente qu'en cas d'échec ; un échec se traite comme un blocage.
 

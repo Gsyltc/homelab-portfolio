@@ -23,7 +23,7 @@ permissions, absence de `${SNI}` en Terraform, durcissement complet, cohérence 
 comme sécuritaire exige une **validation humaine explicite tracée** sur l'issue.
 
 **Priorité de désambiguïsation.** En cas de correspondances multiples, `security-patch` l'emporte
-sur `new-stack`, `infra-terraform`, `stack-update` et `config-change` (seules les branches
-autonomes `n8n` / `home-assistant` court-circuitent en amont).
+sur `new-stack`, `infra-terraform`, `stack-update` et `config-change` (seule la branche
+autonome `home-assistant` court-circuite en amont).
 
 Appartenance : matrice stage × scope de [`scopes-and-axes.md`](../common/protocols/scopes-and-axes.md).

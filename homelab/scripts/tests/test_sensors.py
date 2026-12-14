@@ -1348,11 +1348,45 @@ class TestDispatcher(unittest.TestCase):
         self.addCleanup(p.cleanup)
         buf = io.StringIO()
         with redirect_stdout(buf):
-            sensor.main(["--root", str(p.root), "gate", "phase5-cloture", "--scope", "n8n", "--attest", "flux_n8n_propose_ou_applique"])
+            sensor.main(["--root", str(p.root), "gate", "phase5-cloture", "--scope", "n8n-ecriture", "--attest", "flux_n8n_applique"])
         out = buf.getvalue()
         self.assertIn("depot_fichiers_confirme : ✅", out)
         self.assertIn("(sans objet hors scope)", out.split("depot_fichiers_confirme")[1].splitlines()[0])
-        self.assertIn("flux_n8n_propose_ou_applique : ✅", out)
+        self.assertIn("flux_n8n_applique : ✅", out)
+
+    def test_phase3_phase4_exige_la_proposition_n8n_sous_les_scopes_n8n_seulement(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(p.root), "gate", "phase3-phase4", "--scope", scope])
+            return buf.getvalue()
+
+        for scope in ("n8n-ecriture", "n8n-lecture"):
+            line = next(x for x in gate(scope).splitlines() if "proposition_n8n" in x)
+            self.assertIn("⛔", line)
+            self.assertIn("stage source : n8n-produce", line)
+        line = next(x for x in gate("new-stack").splitlines() if "proposition_n8n" in x)
+        self.assertIn("sans objet", line)
+
+    def test_phase4_phase5_exige_l_autorisation_des_appels_n8n_sous_n8n_ecriture_seulement(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(p.root), "gate", "phase4-phase5", "--scope", scope])
+            return buf.getvalue()
+
+        line = next(x for x in gate("n8n-ecriture").splitlines() if "autorisation_appels_n8n" in x)
+        self.assertIn("⛔", line)
+        self.assertIn("stage source : human-granular-validation", line)
+        for scope in ("n8n-lecture", "new-stack"):
+            line = next(x for x in gate(scope).splitlines() if "autorisation_appels_n8n" in x)
+            self.assertIn("sans objet", line)
 
     def test_frontieres_de_sortie_sans_artefact_d_une_autre_phase(self):
         b = sensor.parse_boundaries()
@@ -1551,7 +1585,7 @@ class TestGateConditions(unittest.TestCase):
     """`conditional_on` de gates.md : domaine, cible, autorisation."""
 
     ALL_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
-                  "service-version-update", "n8n", "home-assistant"}
+                  "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant"}
     PHASE0 = {"detection_stack_existante_vs_nouvelle": ["stack"],
               "verrou_stack_pose": ["stack", "ambigu"],
               "lien_documentation_officielle": ["stack", "ambigu"],
@@ -1580,13 +1614,26 @@ class TestGateConditions(unittest.TestCase):
             self.assertIn(e["artifact"], b["artefacts"])
 
     def test_producteurs_de_phase0_actifs_sous_tous_les_scopes(self):
-        """Stages exécutés avant `scope-detection` : `scopes` liste les 8 scopes."""
+        """Stages exécutés avant `scope-detection` : `scopes` liste les 9 scopes."""
         stages = TestDispatcher.stage_front_matter()
         b = sensor.parse_boundaries()["phase0-sortie"]
         for art, slug in b["source_stages"].items():
             self.assertEqual(set(stages[slug]["scopes"]), self.ALL_SCOPES, f"{art} : {slug} hors de certains scopes")
-        for slug in ("n8n-absolute-rule", "domain-triage", "intent-capture"):
+        for slug in ("domain-triage", "intent-capture"):
             self.assertEqual(set(stages[slug]["scopes"]), self.ALL_SCOPES, slug)
+
+    def test_phase1_sortie_exige_la_documentation_du_flux_sous_les_scopes_n8n_seulement(self):
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(self.p.root), "gate", "phase1-sortie", "--scope", scope])
+            return buf.getvalue()
+
+        for scope in ("n8n-ecriture", "n8n-lecture"):
+            out = gate(scope)
+            self.assertIn("⛔", self.line(out, "documentation_flux_n8n"))
+            self.assertIn("⛔", self.line(out, "decision_quoi_tracee"))
+        self.assertIn("sans objet", self.line(gate("new-stack"), "documentation_flux_n8n"))
 
     def test_domaine_n8n_et_home_assistant_sans_ecart_artificiel(self):
         for domaine in ("n8n", "home-assistant"):
@@ -2136,7 +2183,7 @@ class TestMatriceStagesScopes(unittest.TestCase):
     """La matrice stage × scope de `scopes-and-axes.md` reflète le champ `scopes:` des 28 fiches."""
 
     SCOPES = ["stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
-              "service-version-update", "n8n", "home-assistant"]
+              "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant"]
 
     @staticmethod
     def matrix() -> dict[str, list[str]]:

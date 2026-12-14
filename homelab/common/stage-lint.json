@@ -14,7 +14,14 @@
       "service-version-update"
     ],
     "n8n": [
-      "n8n"
+      "n8n-ecriture",
+      "n8n-lecture"
+    ],
+    "n8n-ecriture": [
+      "n8n-ecriture"
+    ],
+    "n8n-lecture": [
+      "n8n-lecture"
     ],
     "home-assistant": [
       "home-assistant"
@@ -46,23 +53,13 @@
   "tolerated": [
     {
       "rule": "gate-plafond",
-      "stage": "n8n-branch",
-      "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
-    },
-    {
-      "rule": "gate-plafond",
       "stage": "home-assistant-branch",
-      "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
+      "reason": "branche Home Assistant : séparation proposition, validation et application non faite"
     },
     {
       "rule": "scope-prerequis",
       "stage": "home-assistant-branch",
-      "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
-    },
-    {
-      "rule": "scope-prerequis",
-      "stage": "human-granular-validation",
-      "reason": "prérequis de Production inactifs sous n8n et home-assistant : branche n8n / Home Assistant : séparation proposition, validation et application non faite"
+      "reason": "branche Home Assistant : séparation proposition, validation et application non faite"
     }
   ]
 }

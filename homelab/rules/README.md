@@ -10,7 +10,7 @@ Les règles capitalisent les **corrections humaines validées** afin qu'un agent
 | `global` | [`global.md`](global.md)                                                | Invariants et conventions Homelab valables partout    | Au démarrage (toujours actif)               |
 | `stack`  | `stacks/<stack>.md`                                                     | Spécifique à une stack (portainer, traefik, gitea, …) | Au démarrage, uniquement la stack courante  |
 | `phase`  | `phases/<phase>.md` (`ideation`, `cadrage`, `production`, `validation`, `deploiement`) | Par phase du workflow                                 | À la demande, quand la phase est déclenchée |
-| `scope`  | `scopes/<scope>.md` (les 8 scopes Homelab)                              | Par scope                                             | À la demande, quand le scope est confirmé   |
+| `scope`  | `scopes/<scope>.md` (les 9 scopes Homelab)                              | Par scope                                             | À la demande, quand le scope est confirmé   |
 
 **Précédence** : `global` > `stack` > `phase` > `scope`. Une règle d'une couche **ne peut pas contredire** une règle d'une couche supérieure sans arbitrage humain (contrôle de conflit à l'admission). Cette précédence explicite **préserve et renforce** l'invariant amont « conflit réglé à l'écriture, jamais au runtime ».
 
@@ -88,7 +88,7 @@ Aucune règle apprise, à aucune couche, ne peut affaiblir :
 - la **validation humaine granulaire** (avant toute action à impact : dépôt fichiers, flux Kestra) ;
 - l'**ADR** sur chaque décision structurante ;
 - la **piste d'audit** sur l'issue ;
-- la **règle absolue n8n** (délégation immédiate, pas même l'analyse) ;
+- les **garde-fous n8n** (aucune tâche ni analyse n8n par le Tech Lead, aucune écriture hors `n8n-application`) ;
 - la **sélection automatique du type d'authentification** (RULE-GL-011) ;
 - les **garde-fous absolus** : Terraform ne déploie jamais, aucun secret en clair, jamais `${SNI}` en Terraform livré, un seul traitement par artefact (verrou `active_step`) ;
 - le **halt d'impact de version** : un signal ou une abstention `abstention_laya:rupture_declaree` bloque l'issue ; seule une acceptation formelle humaine dédiée la débloque ; Laya ne lève jamais un blocage (stage `version-impact-analysis`) ;

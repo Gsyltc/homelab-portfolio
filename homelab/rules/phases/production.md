@@ -1,6 +1,6 @@
 # Règles — couche `phase` : Production et Contrôle
 
-Règles propres à la phase **Production et Contrôle** (Phase 3 : création docker-compose, vérification Analyste QA, configuration Terraform, branches n8n/HA, contrôle qualité central). Chargées **à la demande** quand la phase Production est déclenchée.
+Règles propres à la phase **Production et Contrôle** (Phase 3 : création docker-compose, vérification Analyste QA, configuration Terraform, [`n8n-produce`](../../common/stages/production/n8n-produce.md), branche Home Assistant, contrôle qualité central). Chargées **à la demande** quand la phase Production est déclenchée.
 
 Précédence : sous `global` et `stack`, au-dessus de `scope`.
 

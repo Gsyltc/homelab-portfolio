@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: ""
-superseded_by: ""
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
 ---
 
 # Scopes des stages exécutés avant la détection du scope
@@ -90,6 +90,10 @@ La référence est la décision retenue.
 - **IMP-001** : front-matter des 5 fiches ; conditions de `preselection`, `required-parameters-collection`, `central-quality-control`.
 - **IMP-002** : `stage-definition.md` (règle de cohérence), `scopes-and-axes.md` (matrice et note), `gates.md` (`phase1-sortie`).
 - **IMP-003** : consigner au `CHANGELOG.md`. `stage_lint.py --workflow homelab --strict` et tests sans écart.
+
+## Historique des amendements
+
+- 2026-12-13 : par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md), `n8n-absolute-rule` est supprimée et le scope `n8n` scindé en `n8n-ecriture` et `n8n-lecture`, qui s'ajoutent aux scopes listés avant `scope-detection` (neuf au total). Gate `phase1-sortie` : `intention_capturee` suit les scopes de `intent-capture`, n8n compris (plus de délégation avant ce stage).
 
 ## Références
 

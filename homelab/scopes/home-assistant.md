@@ -18,7 +18,7 @@ la séquence est **proposition → vérification par le Tech Lead → validation
 seulement ensuite modification réelle**. L'Expert Home Assistant mentionne le Tech Lead en fin de
 travail.
 
-`home-assistant` est **prioritaire** dans la désambiguïsation (au même rang que `n8n`) : il
+`home-assistant` est **prioritaire** dans la désambiguïsation : il
 court-circuite l'auto-détection des scopes stack dès qu'une tâche Home Assistant est identifiée.
 
 Axes par défaut : Depth `standard`, vérification `standard` (adaptés au domaine Home Assistant ;

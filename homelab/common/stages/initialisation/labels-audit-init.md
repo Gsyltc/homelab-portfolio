@@ -14,7 +14,7 @@ produces: [demande_brute_consignee, labels_poses]
 consumes: []
 requires_stage: []
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
 inputs: "Demande brute"
 outputs: "Demande brute consignée (journal d'audit), règles global et stack chargées, label Homelab posé"
 ---

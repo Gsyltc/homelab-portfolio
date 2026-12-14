@@ -11,11 +11,12 @@ reviewer: null
 review_class: none
 human_gate: light
 produces: [intention_perimetre_approuves, scope_confirme, arbitrage_swarm_proxmox, label_cible_pose, elements_deduits_ideation, decision_quoi_tracee, cible_retenue]
-consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: true}, {artifact: cibles_disponibles, required: false}, {artifact: intention_a_arbitrer, required: false}, {artifact: scope_a_arbitrer, required: false}, {artifact: domaine_a_arbitrer, required: false}]
-requires_stage: [stack-detection, intent-capture, scope-detection, domain-triage, deployment-target-preselection]
+consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false, required_on: [standard]}, {artifact: cibles_disponibles, required: false, required_on: [standard]}, {artifact: documentation_flux_n8n, required: false, required_on: [n8n]}, {artifact: intention_a_arbitrer, required: false}, {artifact: scope_a_arbitrer, required: false}, {artifact: domaine_a_arbitrer, required: false}, {artifact: flux_a_arbitrer, required: false}]
+requires_stage: [stack-detection, intent-capture, scope-detection, domain-triage]
+requires_stage_any_of: {standard: [deployment-target-preselection], n8n: [n8n-documentation]}
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
-inputs: "Intention, scope, axes, domaine et cibles constatés ; lignes à arbitrer"
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture]
+inputs: "Intention, scope, axes, domaine et cibles constatés ; documentation du flux n8n ; lignes à arbitrer"
 outputs: "Gate léger de QUOI posté seulement s'il reste une décision ; sinon éléments déduits consignés pour le Cadrage"
 ---
 
@@ -23,13 +24,15 @@ outputs: "Gate léger de QUOI posté seulement s'il reste une décision ; sinon 
 
 ## Objectif
 
-Faire arbitrer les seules décisions d'intention (scope et axes, cible, domaine) qui restent après la détection.
+Faire arbitrer les seules décisions d'intention (scope et axes, cible, domaine, flux n8n) qui restent après la détection.
+
+Deux voies : `standard` (stacks, avec constat des cibles) et `n8n` (scopes `n8n-ecriture` et `n8n-lecture`, avec la documentation du flux).
 
 ## Steps
 
 ### Step 1 — Évaluer l'activation
 
-Le stage s'exécute toujours, après `intent-capture`, `scope-detection`, `domain-triage` et `deployment-target-preselection`. Le gate est posté si **au moins une** ligne ci-dessous est une décision. **Défaut fermé** : un artefact absent, illisible ou en échec rend la ligne décision, jamais déduite.
+Le stage s'exécute toujours, après `intent-capture`, `scope-detection`, `domain-triage` et, selon la voie, `deployment-target-preselection` (`standard`) ou `n8n-documentation` (`n8n`). Le gate est posté si **au moins une** ligne ci-dessous est une décision. **Défaut fermé** : un artefact absent, illisible ou en échec rend la ligne décision, jamais déduite.
 
 | Ligne | Décision si | Sinon : paramètre déduit |
 | --- | --- | --- |
@@ -37,8 +40,10 @@ Le stage s'exécute toujours, après `intent-capture`, `scope-detection`, `domai
 | Scope et axes | `scope_a_arbitrer` présent, ou `scope_propose` ou `axes_proposes` absent | `scope_propose` et `axes_proposes` |
 | Cible de déploiement | Stack nouvelle (`detection_stack_existante_vs_nouvelle`) et : Docker et Proxmox tous deux disponibles, ou `cibles_disponibles` absent, illisible, vide ou indisponible d'un côté | Stack existante : sa cible actuelle. Sinon la seule cible disponible |
 | Domaine | `domaine_a_arbitrer` présent | Aucune ligne (domaine déjà tranché) |
+| Flux n8n | `flux_a_arbitrer` présent (flux introuvable, plusieurs correspondances, incohérence avec le scope), ou `documentation_flux_n8n` absent ou illisible | `documentation_flux_n8n` |
 
-- Cible : stacks uniquement (`domaine_detecte` = stack).
+- Cible : stacks uniquement (`domaine_detecte` = stack). Aucune ligne de cible sous les scopes n8n.
+- Flux n8n : scopes n8n uniquement. Domaine tranché `n8n` par la ligne de domaine : `n8n-documentation` s'exécute après ce gate, sans ligne de flux.
 - Scope `service-version-update` : hors de ce stage (un seul gate léger par parcours). Son scope proposé et son intention déduite sont confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2.
 - Aucune ligne décision : aller au Step 4. Sinon : Step 2.
 - Un seul gate léger par parcours : un Modify ou Redo re-présente la ligne dans le même gate, sans nouveau gate.
@@ -47,7 +52,7 @@ Le stage s'exécute toujours, après `intent-capture`, `scope-detection`, `domai
 
 Première sollicitation de l'humain : tout ce qui précède s'exécute sans question. Un seul message, au format [`output-format`](../../protocols/output-format.md) §2 et §3, gate `proposition-initiale`, type `light`. Chaque ligne est validée séparément (Keep / Modify / Redo).
 
-- Lignes décision (Step 1) : décisions du tableau. Lectures possibles de l'intention : [`intent-capture`](intent-capture.md) Step 2 ; cas de domaine : [`domain-triage`](domain-triage.md).
+- Lignes décision (Step 1) : décisions du tableau. Lectures possibles de l'intention : [`intent-capture`](intent-capture.md) Step 2 ; cas de domaine : [`domain-triage`](domain-triage.md) ; cas de flux : [`n8n-documentation`](n8n-documentation.md) Step 4. Le Tech Lead relaie ces cas sans analyser le contenu du flux.
 - Lignes non décision : bloc « Paramètres déduits » ([`output-format`](../../protocols/output-format.md) §3), validées par le Keep global.
 - Aucune ligne de COMMENT, aucune valeur Vault : `gate.py render` les refuse. Gate sans décision : `render` refuse aussi la notification.
 - Le scope n'est jamais engagé en silence. La confirmation peut monter le contrôle, jamais le descendre sans trace ([`scopes-and-axes`](../../protocols/scopes-and-axes.md)). Sur `config-change`, le gate reste resserré.
@@ -58,25 +63,26 @@ Première sollicitation de l'humain : tout ce qui précède s'exécute sans ques
 À la lecture de la réponse (`gate.py parse`), consigner chaque ligne `candidats` sur l'issue. Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
 
 - `stage: intent-scope-approval`.
-- Signatures : `intention`, `scope-axes`, `cible-deploiement`, `domaine`.
+- Signatures : `intention`, `scope-axes`, `cible-deploiement`, `domaine`, `flux-n8n`.
 
 ### Step 4 — Consigner les éléments déduits (gate non posté)
 
 Aucun message à l'humain, aucune notification. Consigner sur l'issue, sans mention humaine, une ligne par élément déduit (intention, scope, axes, cible) avec sa valeur et sa source : artefact `elements_deduits_ideation`.
 
-- Ces lignes sont reprises en tête du premier message du Cadrage, validées une à une par son gate (`granular`) : aucun Keep implicite.
+- Ces lignes sont reprises en tête du premier message du Cadrage, validées une à une par son gate (`granular`) : aucun Keep implicite. Sous `n8n-ecriture`, le Cadrage est `n8n-proposal`.
+- Sous `n8n-lecture`, aucun Cadrage : les éléments déduits restent consignés sur l'issue, sans effet d'écriture.
 - Aucun artefact de COMMENT n'est produit avant ce message.
 
 ### Step 5 — Poser l'étiquette de cible
 
-Une fois la cible validée, poser l'étiquette correspondante (Docker Swarm ou Proxmox) sur l'issue et ses sous-issues de livrable : [`plateforme`](../../protocols/plateforme.md) § Étiquettes. Jamais avant cette validation.
+Stacks uniquement. Une fois la cible validée, poser l'étiquette correspondante (Docker Swarm ou Proxmox) sur l'issue et ses sous-issues de livrable : [`plateforme`](../../protocols/plateforme.md) § Étiquettes. Jamais avant cette validation.
 
 - Gate posté : après son acceptation.
 - Gate non posté : à l'acceptation du premier message du Cadrage, qui reprend la cible déduite.
 
 ## Sensors
 
-Outputs: gate posté : intention, scope, axes et cible validés, étiquette de cible posée. Gate non posté : `elements_deduits_ideation` consigné ; scope, intention et cible déduits sont validés au Cadrage. Sortie de l'Idéation : gate `phase1-sortie` (`cible_retenue` bloquante sur `new-stack` / `infra-terraform`) — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+Outputs: gate posté : intention, scope, axes et cible validés, étiquette de cible posée. Gate non posté : `elements_deduits_ideation` consigné ; scope, intention et cible déduits sont validés au Cadrage. Sortie de l'Idéation : gate `phase1-sortie` (`cible_retenue` bloquante sur `new-stack` / `infra-terraform`, `documentation_flux_n8n` sous les scopes n8n) — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 Imports: none.
 
 ## Learn
