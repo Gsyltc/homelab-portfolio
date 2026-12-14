@@ -37,7 +37,6 @@ M_INDISPONIBLE = "indisponible"
 MOUNTS = ("services", "env_variables")
 VERSION_FILE = "cles-version.json"
 VERSION_KEY_RE = re.compile(r"^VERSION(?:_[A-Za-z0-9_.-]+)?$")
-VAULT_ADDR_DEFAULT = "https://vault.jeedom-gaston.ovh"
 
 
 def _is_placeholder(value: object) -> str | None:
@@ -153,7 +152,10 @@ class VaultUnavailable(Exception):
 
 
 def _vault_addr() -> str:
-    return os.environ.get("VAULT_ADDR", VAULT_ADDR_DEFAULT).rstrip("/")
+    addr = os.environ.get("VAULT_ADDR", "").strip().rstrip("/")
+    if not addr:
+        raise VaultUnavailable("VAULT_ADDR absente")
+    return addr
 
 
 def _read_creds() -> tuple[str, str]:

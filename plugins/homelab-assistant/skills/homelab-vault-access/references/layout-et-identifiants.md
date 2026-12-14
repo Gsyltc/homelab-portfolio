@@ -22,8 +22,8 @@ montage générique `secret/data/<montage>/<stack>` (layout historique) si le mo
 ## Identifiants
 
 - **Lecture** (tous les agents) : `VAULT_APPROLE_ROLE_ID` / `VAULT_APPROLE_SECRET_ID`
-  (ou `VAULT_ROLE_ID` / `VAULT_SECRET_ID`) ; `VAULT_ADDR` optionnel
-  (défaut `https://vault.jeedom-gaston.ovh`).
+  (ou `VAULT_ROLE_ID` / `VAULT_SECRET_ID`) ; `VAULT_ADDR` **obligatoire**
+  (aucune adresse par défaut ; absente : erreur explicite).
 - **Écriture dédiée** (Tech Lead seul, pour les clés d'une nouvelle stack) :
   `VAULT_WRITE_APPROLE_ROLE_ID` / `VAULT_WRITE_APPROLE_SECRET_ID`. Aucun repli sur l'identité de
   lecture, jamais.

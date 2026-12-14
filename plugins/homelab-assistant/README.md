@@ -81,6 +81,6 @@ la spec l'interdit — §7.2.1 / §9.2).
   `dockerfile-validator` sont des **exemples pédagogiques** (Dockerfiles
   volontairement mauvais) et la logique du script de détection de secrets ;
   ce ne sont pas de vrais secrets.
-- Le domaine `jeedom-gaston.ovh` est le domaine public du propriétaire, déjà
-  présent ailleurs dans ce dépôt ; il n'est pas traité comme un secret.
-  Source unique de sa valeur : `skills/configuration-applications/references/domaine-homelab.md`.
+- Le domaine DNS du homelab est une valeur secrète, jamais écrite dans le dépôt :
+  variable d'environnement `HOMELAB_DOMAIN`, fournie par le runtime. Règle :
+  `skills/configuration-applications/references/domaine-homelab.md`.

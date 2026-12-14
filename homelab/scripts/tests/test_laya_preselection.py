@@ -26,6 +26,12 @@ sys.path.insert(0, str(SCRIPTS / "sensors"))
 import laya_preselection as lp  # noqa: E402
 from preselection_complete import check as sensor_check  # noqa: E402
 
+
+def setUpModule() -> None:
+    patcher = mock.patch.dict(os.environ, {"HOMELAB_DOMAIN": "example.test"})
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+
 STUB_ENSURE = '''import json, sys
 from pathlib import Path
 scenario = json.loads((Path(__file__).parent / "scenario.json").read_text())["ensure"]
@@ -77,7 +83,7 @@ NETWORK = {"recommande": "traefik_frontend", "deduit": True, "justification": "a
 LINK = "https://example.org/docs"
 # Sections écrites par l'agent (étapes FQDN, stockage et Vault du stage), hors du script : complétées pour le contrôle du sensor.
 AGENT_SECTIONS = {
-    "fqdn": {"recommande": "sync-in.jeedom-gaston.ovh", "deduit": True, "justification": "convention du Homelab", "source": "environnement-homelab"},
+    "fqdn": {"recommande": "sync-in.example.test", "deduit": True, "justification": "convention du Homelab", "source": "environnement-homelab"},
     "storage": {"server": "truenas", "paths": ["/mnt/datas/${ENVIRONMENT}/services/sync-in"]},
     "vault": {"secrets": [], "variables": []},
 }
