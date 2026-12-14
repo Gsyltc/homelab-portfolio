@@ -39,7 +39,7 @@ Produire la proposition n8n, **sans lecture MCP** ni appel en écriture : la doc
 Produire `proposition_n8n`, sans secret (un identifiant n'est cité que par son nom) :
 
 1. **Modifications** : une puce par changement apporté au flux, d'après `cadrage_n8n`.
-2. **Diagramme** : diagramme Archify de type `workflow` du **nouveau flux**, joint en fichier, conforme à la charte [`n8n-diagramme-charte`](../../protocols/n8n-diagramme-charte.md).
+2. **Diagramme** : diagramme Archify de type `workflow` du **nouveau flux**, joint en fichier, conforme à la charte [`diagramme-charte`](../../protocols/diagramme-charte.md).
 3. **Appels prévus** : liste ordonnée des appels MCP d'écriture. Une ligne par appel : opération, flux cible, contenu du changement, **appel d'annulation**. Un appel sans annulation fiable est signalé.
 
 Aucun appel n'est exécuté ici. La liste est celle que la Validation présente et que le Déploiement exécute.

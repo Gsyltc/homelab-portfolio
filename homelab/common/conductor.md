@@ -70,14 +70,20 @@ flowchart TD
 | --- | --- | --- | --- |
 | **0 · Initialisation** | Observer, verrouiller, journaliser | [`labels-audit-init`](stages/initialisation/labels-audit-init.md) · [`stack-detection`](stages/initialisation/stack-detection.md) · [`concurrency-lock-read`](stages/initialisation/concurrency-lock-read.md) | Aucun, aucune question |
 | **1 · Idéation** | QUOI : intention, faisabilité, périmètre | [`domain-triage`](stages/ideation/domain-triage.md) · [`intent-capture`](stages/ideation/intent-capture.md) · [`scope-detection`](stages/ideation/scope-detection.md) · [`official-documentation`](stages/ideation/official-documentation.md) · [`deployment-target-preselection`](stages/ideation/deployment-target-preselection.md) · [`n8n-documentation`](stages/ideation/n8n-documentation.md) · [`home-assistant-documentation`](stages/ideation/home-assistant-documentation.md) · [`version-impact-analysis`](stages/ideation/version-impact-analysis.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Léger, conditionnel : posté seulement s'il reste une décision de QUOI |
-| **2 · Cadrage** | COMMENT : arbitrages et paramètres, contrat de la Production | [`preselection`](stages/cadrage/preselection.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) | Granulaire (`parametres`) |
+| **2 · Cadrage** | COMMENT : arbitrages et paramètres, contrat de la Production | [`preselection`](stages/cadrage/preselection.md) · [`required-parameters-collection`](stages/cadrage/required-parameters-collection.md) · [`n8n-proposal`](stages/cadrage/n8n-proposal.md) · [`home-assistant-proposal`](stages/cadrage/home-assistant-proposal.md) | Granulaire (`parametres`) |
 | **3 · Production** | Livrables et revue | [`terraform-configuration`](stages/production/terraform-configuration.md) ∥ [`docker-compose-creation`](stages/production/docker-compose-creation.md) · [`quality-assurance`](stages/production/quality-assurance.md) ∥ [`security-delegation`](stages/production/security-delegation.md) (parallèle) · [`n8n-produce`](stages/production/n8n-produce.md) · [`home-assistant-produce`](stages/production/home-assistant-produce.md) · [`central-quality-control`](stages/production/central-quality-control.md) | Granulaire |
 | **4 · Validation** | Valider la conformité, produire une autorisation par action | [`human-granular-validation`](stages/validation/human-granular-validation.md) · [`version-update-approval`](stages/validation/version-update-approval.md) | Explicite (léger pour `service-version-update`) |
 | **5 · Déploiement** | Actions réelles autorisées : dépôt, écriture Vault, lancement Kestra, application n8n ou Home Assistant, clôture ; capitalisation des règles en fin de workflow | [`file-deposit`](stages/deploiement/file-deposit.md) · [`vault-keys-write`](stages/deploiement/vault-keys-write.md) · [`version-update-application`](stages/deploiement/version-update-application.md) · [`kestra-deployment`](stages/deploiement/kestra-deployment.md) · [`n8n-application`](stages/deploiement/n8n-application.md) · [`home-assistant-application`](stages/deploiement/home-assistant-application.md) · [`closure`](stages/deploiement/closure.md) · [`rules-capitalization`](stages/deploiement/rules-capitalization.md) | Aucun par défaut ; explicite pour le lancement Kestra ; granulaire pour les règles proposées |
 
 - **Première sollicitation de l'humain** : le gate léger de l'Idéation s'il est posté ([`output-format`](protocols/output-format.md) §3), sinon le premier message du Cadrage, qui reprend en tête les éléments déduits de l'Idéation. Le scope n'est jamais engagé en silence : rien n'est produit avant ce message.
-- **Flux n8n** : mêmes stages d'Idéation que pour une stack ; l'Expert n8n documente le flux en lecture seule dès [`n8n-documentation`](stages/ideation/n8n-documentation.md). Sous `n8n-lecture`, aucun Cadrage, aucune Validation ni application : [`n8n-produce`](stages/production/n8n-produce.md) rend un rapport d'analyse. Sous `n8n-ecriture`, [`n8n-proposal`](stages/cadrage/n8n-proposal.md), [`n8n-produce`](stages/production/n8n-produce.md), la voie `n8n-ecriture` de [`human-granular-validation`](stages/validation/human-granular-validation.md), puis [`n8n-application`](stages/deploiement/n8n-application.md). Diagramme de la proposition : [`n8n-diagramme-charte`](protocols/n8n-diagramme-charte.md).
-- **Reprise n8n, lecture → écriture** : seul l'humain la déclenche, par une demande de modification sur l'issue, y compris rouverte après la clôture. Le scope passe à `n8n-ecriture` sans nouveau gate léger (la demande vaut confirmation) et le Tech Lead relance au Cadrage (`n8n-proposal`), sur la base du rapport. L'Expert n8n n'écrit jamais de sa propre initiative.
+- **Flux n8n et Home Assistant** : mêmes stages d'Idéation que pour une stack ; l'Expert documente en lecture seule dès sa fiche de documentation. Sous `*-lecture`, aucun Cadrage, aucune Validation ni application : le stage de Production rend un rapport d'analyse. Sous `*-ecriture`, Cadrage, Production, voie `*-ecriture` de [`human-granular-validation`](stages/validation/human-granular-validation.md), puis application. Diagramme de la proposition : [`diagramme-charte`](protocols/diagramme-charte.md).
+
+  | Domaine | Documentation | Cadrage | Production | Application |
+  | --- | --- | --- | --- | --- |
+  | n8n | [`n8n-documentation`](stages/ideation/n8n-documentation.md) | [`n8n-proposal`](stages/cadrage/n8n-proposal.md) | [`n8n-produce`](stages/production/n8n-produce.md) | [`n8n-application`](stages/deploiement/n8n-application.md) |
+  | Home Assistant | [`home-assistant-documentation`](stages/ideation/home-assistant-documentation.md) | [`home-assistant-proposal`](stages/cadrage/home-assistant-proposal.md) | [`home-assistant-produce`](stages/production/home-assistant-produce.md) | [`home-assistant-application`](stages/deploiement/home-assistant-application.md) |
+
+- **Reprise n8n et Home Assistant, lecture → écriture** : seul l'humain la déclenche, par une demande de modification sur l'issue, y compris rouverte après la clôture. Le scope passe à `n8n-ecriture` ou `home-assistant-ecriture` sans nouveau gate léger (la demande vaut confirmation) et le Tech Lead relance au Cadrage (`n8n-proposal` ou `home-assistant-proposal`), sur la base du rapport. Les Experts n8n et Home Assistant n'écrivent jamais de leur propre initiative.
 - **Parcours `service-version-update`** : analyse d'impact de version en Idéation, sans gate propre ; un enjeu relevé est un halt (issue bloquée), jamais un gate ; le gate léger unique est celui de `version-update-approval` (`human_gate: light`), qui porte aussi l'acceptation nommée de l'enjeu. Identité et garde-fous : [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
 
 ---
@@ -253,7 +259,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 
 **Règles absolues** :
 
-- **Garde-fous n8n et Home Assistant** : le Tech Lead n'exécute aucune tâche n8n ou Home Assistant et ne lit ni n'analyse aucun contenu n8n ou Home Assistant ([`domain-triage`](stages/ideation/domain-triage.md), premier stage de l'Idéation). Le domaine est détecté en Initialisation ; une demande ambiguë hors stack est décidée d'après la plateforme nommée avec l'objet, sans aucune recherche d'existence.
+- **Garde-fous n8n et Home Assistant** : le Tech Lead n'exécute aucune tâche n8n ou Home Assistant et ne lit ni n'analyse aucun contenu n8n ou Home Assistant ([`domain-triage`](stages/ideation/domain-triage.md), premier stage de l'Idéation). Le domaine est détecté en Initialisation ; une demande ambiguë hors stack est décidée d'après la plateforme nommée avec l'objet, sans aucune recherche d'existence. Aucun appel MCP en écriture hors `n8n-application` et `home-assistant-application`.
 - **Pré-sélections Laya** : le stage `preselection` (Cadrage) est l'unique voie de pré-sélection de l'authentification, de la base de données, de la criticité Uptime Kuma, des groupes Authentik et de l'activation de Valkey ; la règle vit dans les contrats Laya, jamais dans le modèle. Doute, abstention, échec ou indisponibilité du service (mode dégradé) ou type non implémenté (SAML, LDAP) → humain.
 - **Terraform ne déploie pas** (`terraform init/apply/destroy` interdits)
 - **Aucun secret** (voir ci-dessus)
@@ -292,7 +298,7 @@ sequenceDiagram
     H->>S: Demande (issue)
     S->>S: Observer, verrouiller, journaliser (PHASE 0, sans question)
     S->>S: QUOI : intention, domaine, scope (PHASE 1)
-    Note over S,M: n8n : flux standard, Expert n8n a partir de n8n-documentation (lecture seule)
+    Note over S,Hu: n8n et Home Assistant : flux standard, Experts a partir de n8n-documentation et home-assistant-documentation (lecture seule)
     opt Decision de QUOI restante
         S->>H: Gate leger - intention, scope, cible, domaine
         S->>AL: Demande notification
@@ -326,9 +332,15 @@ sequenceDiagram
         H-->>S: Keep / Modify / Redo (Modify ou Redo : retour a n8n-produce)
         S->>M: Delegue n8n-application sur autorisation_appels_n8n
         M-->>S: flux_n8n_applique ou issue bloquee apres annulation
-    else Branche Home Assistant (PHASE 3)
-        S->>Hu: Delegation de la branche Home Assistant
-        Hu-->>S: Proposition / modif
+    else Flux Home Assistant, scope home-assistant-ecriture (PHASES 2 a 5)
+        S->>H: Gate Cadrage home-assistant-proposal - elements deduits, cible, suggestions
+        H-->>S: Keep / Modify / Redo
+        S->>Hu: Delegue Cadrage puis Production (sans lecture MCP)
+        Hu-->>S: proposition_home_assistant - modifications, diagramme, appels et annulations
+        S->>H: Validation granulaire - une decision par appel
+        H-->>S: Keep / Modify / Redo (Modify ou Redo : retour a home-assistant-produce)
+        S->>Hu: Delegue home-assistant-application sur autorisation_appels_home_assistant
+        Hu-->>S: modification_home_assistant_appliquee ou issue bloquee apres annulation
     end
     S->>S: Issue en revue
     S->>H: Validation granulaire

@@ -39,7 +39,7 @@ Produire la proposition Home Assistant, **sans lecture MCP** ni appel en écritu
 Produire `proposition_home_assistant`, sans secret (ni jeton, ni URL interne) :
 
 1. **Modifications** : une puce par changement apporté à l'élément, d'après `cadrage_home_assistant`.
-2. **Diagramme** : diagramme Archify de type `workflow` du **nouvel élément** (déclencheurs, conditions, actions), joint en fichier, conforme à la charte du diagramme.
+2. **Diagramme** : diagramme Archify de type `workflow` du **nouvel élément** (déclencheurs, conditions, actions), joint en fichier, conforme à la charte [`diagramme-charte`](../../protocols/diagramme-charte.md).
 3. **Appels prévus** : liste ordonnée des appels MCP d'écriture. Une ligne par appel : opération, élément cible, contenu du changement, **appel d'annulation**. Un appel sans annulation fiable est signalé.
    - Automatisation existante modifiée : la pose de l'étiquette `IA Optimized` y figure, avec son annulation.
    - Activation d'une automatisation créée ou modifiée : appel distinct, retirable de la liste à la Validation.

@@ -1,15 +1,15 @@
-# Charte graphique du diagramme n8n
+# Charte graphique du diagramme
 
-**Source unique** du rendu du diagramme joint à `proposition_n8n` ([`n8n-produce`](../stages/production/n8n-produce.md) Step 2). Outil : skill `archify`, type `workflow` ([`archify.md`](../../../plugins/architecture-assistant/skills/project-defaults/references/archify.md)).
+**Source unique** du rendu du diagramme joint à la proposition d'un flux ou d'une automatisation (stages de Production qui la citent). Outil : skill `archify`, type `workflow` ([`archify.md`](../../../plugins/architecture-assistant/skills/project-defaults/references/archify.md)).
 
-## Charte de l'éditeur n8n (thème sombre)
+## Charte de l'éditeur de flux (thème sombre)
 
 - Fond anthracite à points.
 - Nœud : carré arrondi à icône colorée, libellé dessous, sous-libellé `opération: ressource` grisé.
 - Déclencheur : bord gauche très arrondi, éclair orange.
 - Entrée à encoche, sortie en pastille grise.
 - Liaisons courbes grises, sorties nommées (`true` / `false`, `loop` / `done`).
-- Sous-nœuds d'un agent IA : ronds, reliés en pointillés, étiquetés (modèle, mémoire, outil).
+- Sous-nœuds d'un agent IA, le cas échéant : ronds, reliés en pointillés, étiquetés (modèle, mémoire, outil).
 
 ## Verdict Archify (v3.0.1, vérifié)
 
@@ -28,15 +28,16 @@ Le schéma `workflow` est fermé : ni thème, ni forme de nœud, ni couleur pers
 
 1. `diagram_type: workflow`, `visual_preset: classic`, `animation: none`, `quality_profile: showcase`.
 2. Une voie `flux` pour la chaîne principale. Au-delà de 6 colonnes, continuer sur une voie suivante. Une voie `ia` pour les sous-nœuds d'un agent.
-3. `label` = nom du nœud dans le flux. `sublabel` = `opération: ressource`.
+3. `label` = nom du nœud dans le flux (déclencheur, condition ou action). `sublabel` = `opération: ressource`.
+   - Largeur par défaut 92 px : libellé court (environ 14 caractères). Deux nœuds liés sur des colonnes adjacentes exigent 28 px de dégagement : sauter une colonne, sinon réduire la largeur (`width` ≤ 52) et raccourcir les textes. Un diagramme tient sur 6 colonnes au plus.
 4. Correspondance de `type` :
 
-   | Nœud n8n | `type` | `icon` |
+   | Nœud du flux | `type` | `icon` |
    | --- | --- | --- |
    | Déclencheur | `external` | `start` |
-   | Action, application, HTTP | `backend` | défaut |
-   | Logique de flux (If, Switch, Loop, Merge, Wait) | `messagebus` | défaut |
-   | Données (table, mémoire) | `database` | défaut |
+   | Action, appel de service, application, HTTP | `backend` | défaut |
+   | Logique de flux (condition, choix, boucle, fusion, attente) | `messagebus` | défaut |
+   | Données (table, entité, état, mémoire) | `database` | défaut |
    | Agent IA, modèle, outil IA | `cloud` | défaut |
    | Réponse, sortie | `frontend` | défaut |
 
