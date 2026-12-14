@@ -76,6 +76,8 @@ flowchart TD
 | **5 · Déploiement** | Actions réelles autorisées : dépôt, écriture Vault, lancement Kestra, application n8n, clôture ; capitalisation des règles en fin de workflow | [`file-deposit`](stages/deploiement/file-deposit.md) · [`vault-keys-write`](stages/deploiement/vault-keys-write.md) · [`version-update-application`](stages/deploiement/version-update-application.md) · [`kestra-deployment`](stages/deploiement/kestra-deployment.md) · [`n8n-application`](stages/deploiement/n8n-application.md) · [`closure`](stages/deploiement/closure.md) · [`rules-capitalization`](stages/deploiement/rules-capitalization.md) | Aucun par défaut ; explicite pour le lancement Kestra ; granulaire pour les règles proposées |
 
 - **Première sollicitation de l'humain** : le gate léger de l'Idéation s'il est posté ([`output-format`](protocols/output-format.md) §3), sinon le premier message du Cadrage, qui reprend en tête les éléments déduits de l'Idéation. Le scope n'est jamais engagé en silence : rien n'est produit avant ce message.
+- **Flux n8n** : mêmes stages d'Idéation que pour une stack ; l'Expert n8n documente le flux en lecture seule dès [`n8n-documentation`](stages/ideation/n8n-documentation.md). Sous `n8n-lecture`, aucun Cadrage, aucune Validation ni application : [`n8n-produce`](stages/production/n8n-produce.md) rend un rapport d'analyse. Sous `n8n-ecriture`, [`n8n-proposal`](stages/cadrage/n8n-proposal.md), [`n8n-produce`](stages/production/n8n-produce.md), la voie `n8n-ecriture` de [`human-granular-validation`](stages/validation/human-granular-validation.md), puis [`n8n-application`](stages/deploiement/n8n-application.md). Diagramme de la proposition : [`n8n-diagramme-charte`](protocols/n8n-diagramme-charte.md).
+- **Reprise n8n, lecture → écriture** : seul l'humain la déclenche, par une demande de modification sur l'issue, y compris rouverte après la clôture. Le scope passe à `n8n-ecriture` sans nouveau gate léger (la demande vaut confirmation) et le Tech Lead relance au Cadrage (`n8n-proposal`), sur la base du rapport. L'Expert n8n n'écrit jamais de sa propre initiative.
 - **Parcours `service-version-update`** : analyse d'impact de version en Idéation, sans gate propre ; un enjeu relevé est un halt (issue bloquée), jamais un gate ; le gate léger unique est celui de `version-update-approval` (`human_gate: light`), qui porte aussi l'acceptation nommée de l'enjeu. Identité et garde-fous : [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
 
 ---
@@ -315,9 +317,15 @@ sequenceDiagram
         Note over S: Reveil unique a la jointure, synthese unique
         Note over S: Barriere de stage : central-quality-control
         S->>S: Controle qualite central (PHASE 3)
-    else Branche n8n (PHASE 3)
-        S->>M: Delegation de la branche n8n
-        M-->>S: Proposition / flux
+    else Flux n8n, scope n8n-ecriture (PHASES 2 a 5)
+        S->>H: Gate Cadrage n8n-proposal - elements deduits, cible, suggestions
+        H-->>S: Keep / Modify / Redo
+        S->>M: Delegue Cadrage puis Production (sans lecture MCP)
+        M-->>S: proposition_n8n - modifications, diagramme, appels et annulations
+        S->>H: Validation granulaire - une decision par appel
+        H-->>S: Keep / Modify / Redo (Modify ou Redo : retour a n8n-produce)
+        S->>M: Delegue n8n-application sur autorisation_appels_n8n
+        M-->>S: flux_n8n_applique ou issue bloquee apres annulation
     else Branche Home Assistant (PHASE 3)
         S->>Hu: Delegation de la branche Home Assistant
         Hu-->>S: Proposition / modif

@@ -88,7 +88,7 @@ Aucune règle apprise, à aucune couche, ne peut affaiblir :
 - la **validation humaine granulaire** (avant toute action à impact : dépôt fichiers, flux Kestra) ;
 - l'**ADR** sur chaque décision structurante ;
 - la **piste d'audit** sur l'issue ;
-- la **règle absolue n8n** (délégation immédiate, pas même l'analyse) ;
+- les **garde-fous n8n** (aucune tâche ni analyse n8n par le Tech Lead, aucune écriture hors `n8n-application`) ;
 - la **sélection automatique du type d'authentification** (RULE-GL-011) ;
 - les **garde-fous absolus** : Terraform ne déploie jamais, aucun secret en clair, jamais `${SNI}` en Terraform livré, un seul traitement par artefact (verrou `active_step`) ;
 - le **halt d'impact de version** : un signal ou une abstention `abstention_laya:rupture_declaree` bloque l'issue ; seule une acceptation formelle humaine dédiée la débloque ; Laya ne lève jamais un blocage (stage `version-impact-analysis`) ;

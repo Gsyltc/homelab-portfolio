@@ -12,7 +12,7 @@ Définitions conformes (front-matter YAML + corps Markdown, même format que [`c
 | Architecte de sécurité Homelab | [security-architect-homelab-agent.md](security-architect-homelab-agent.md) | **Jugement sécurité** : hardening et sécurité de base des stacks (secrets, exposition, permissions, durcissement, Traefik). Contrôleur sécurité de la couche `global` de la mémoire de règles. Périmètre limité à la sécurité de base d'un homelab (pas de conformité réglementaire). |
 | Spécialiste Terraform | [terraform-specialist-agent.md](terraform-specialist-agent.md) | Écrit/modifie les `.tf`/`.tfvars`. **N'exécute jamais** init/apply/destroy ; pas de `${SNI}`. |
 | Spécialiste Déploiement Kestra | [kestra-deployment-specialist-agent.md](kestra-deployment-specialist-agent.md) | Orchestre les déploiements de services Proxmox ET stacks Docker Swarm via le flux Kestra. Double validation avant lancement (Tech Lead + humain). Aucun lancement autonome. |
-| Expert n8n | [n8n-expert-agent.md](n8n-expert-agent.md) | Crée/modifie/diagnostique les flux n8n via MCP. Branche autonome (règle absolue n8n). |
+| Expert n8n | [n8n-expert-agent.md](n8n-expert-agent.md) | Crée/modifie/diagnostique les flux n8n via MCP. Flux standard, intervient dès `n8n-documentation`. |
 | Expert Home Assistant | [home-assistant-expert-agent.md](home-assistant-expert-agent.md) | Pilote Home Assistant via MCP officiel. Double validation avant toute action réelle. |
 
 ## Agent partagé (non dupliqué ici)
@@ -25,4 +25,4 @@ Les délégations se font par mention active vers l'agent du rôle. Aucun identi
 
 ## Garde-fous absolus (rappel)
 
-Règle absolue n8n · Terraform ne déploie jamais · un seul traitement par artefact (verrou `active_step`) · aucun secret exposé · jamais `${SNI}` en Terraform · validation humaine avant toute action à impact (dépôt de fichiers, Kestra, n8n, Home Assistant).
+Garde-fous n8n · Terraform ne déploie jamais · un seul traitement par artefact (verrou `active_step`) · aucun secret exposé · jamais `${SNI}` en Terraform · validation humaine avant toute action à impact (dépôt de fichiers, Kestra, n8n, Home Assistant).

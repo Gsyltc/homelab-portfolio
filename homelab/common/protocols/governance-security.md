@@ -16,7 +16,7 @@ Les acteurs sont désignés par leur **fonction**. Liste des fonctions et fichie
 | **Analyste QA** | Vérifie et durcit (par le contrôle) le docker-compose (syntaxe YAML, compatibilité Swarm, hardening, cohérence Traefik via `traefik-manager-read`) ; **contrôle sans corriger** — tout défaut est rapporté **au Tech Lead**, qui synthétise avec la revue sécurité avant de le renvoyer à l'agent créateur (parcours : [`reviewer.md`](reviewer.md)). **Porte le contrôle sécurité technique** (revue adversariale, plancher SG-3) et le contrôle sécurité des manifestes de sensors. |
 | **Architecte de sécurité Homelab** | **Jugement sécurité** de posture (périmètre : sécurité de base d'un homelab). Contrôleur sécurité de la couche `global` de la mémoire de règles (SEC-4). |
 | **Spécialiste Terraform** | Produit les `.tf` / `.tfvars` (skill `configuration-applications`). **N'exécute JAMAIS** `terraform init/apply/destroy` ; **jamais `${SNI}`**. Rend compte au Tech Lead ([« Retour A2A »](#retour-a2a-clôture-de-la-boucle)). Après un `RENVOI`, il corrige sur mission du Tech Lead ; il ne contacte jamais un reviewer. |
-| **Expert n8n** | **Toute** tâche n8n via MCP. **Règle absolue** : dès que « n8n » apparaît, délégation immédiate, pas même l'analyse par le Tech Lead. Applique après feu vert Tech Lead + validation humaine explicite. |
+| **Expert n8n** | **Toute** tâche n8n via MCP, à partir de `n8n-documentation` : lecture seule en Idéation, proposition en Cadrage et Production, écriture uniquement en `n8n-application`, sur `autorisation_appels_n8n` (liste exacte, empreinte `sha256`). Seul l'humain fait passer une demande de la lecture à l'écriture. |
 | **Expert Home Assistant** | **Toute** tâche Home Assistant via MCP officiel. Séquence obligatoire : proposition → vérification Tech Lead → validation humaine explicite → modification réelle. |
 | **Agent de notifications** | Notification (primitive « Notification » : [`plateforme.md`](plateforme.md)), déclenchée **uniquement par le Tech Lead** ; les spécialistes ne l'appellent jamais directement. Agent partagé (source unique [`core/agents/notification-agent.md`](../../../core/agents/notification-agent.md)). **Une notification courte à chaque gate humain**, consigne et format de [`output-format.md`](output-format.md) § 5 (prénom, phase, stack). |
 
@@ -193,7 +193,7 @@ Dès qu'une surface de sécurité est touchée (cas de `new-stack`), le flux est
 
 Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaiblir :
 
-1. **Règle absolue n8n** — toute demande n8n déclenche la délégation immédiate à l'Expert n8n.
+1. **Garde-fous n8n** — le Tech Lead n'exécute aucune tâche n8n et ne lit ni n'analyse aucun contenu n8n ([`domain-triage`](../stages/ideation/domain-triage.md)). Aucun appel MCP en écriture hors `n8n-application`, ni sans autorisation préalable.
 2. **Sélection automatique du type d'authentification** (RULE-GL-011) ; en cas de doute → humain.
 3. **Validation humaine granulaire** — chaque choix validé / rejeté séparément.
 4. **Aucune action à impact** (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) sans validation humaine explicite.
@@ -211,7 +211,8 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 
 - **`security-patch`** — analyse d'impact obligatoire ; Architecte de sécurité Homelab pilote ; `depth` ≥ `standard`, vérification `renforcé` (jamais abaissable) ; `plaintext-secret` / `terraform-no-sni` **bloquants**.
 - **`new-stack`** — création complète ; `depth` ≥ `standard`, vérification `renforcé` (jamais abaissable) ; `plaintext-secret` / `terraform-no-sni` **bloquants**.
-- **`n8n` / `home-assistant`** — branches autonomes ; court-circuit immédiat ; validation humaine explicite avant toute application réelle via MCP.
+- **`n8n-ecriture` / `n8n-lecture`** — flux standard, Expert n8n ; `n8n-lecture` n'a aucun effet d'écriture ; validation humaine explicite avant toute application réelle via MCP.
+- **`home-assistant`** — branche autonome ; court-circuit immédiat ; validation humaine explicite avant toute application réelle via MCP.
 - **Re-scoping abaissant le contrôle** d'un travail sécuritaire ⇒ **validation humaine explicite tracée**. Auto-détection = plancher, jamais plafond. Détail : [`scopes-and-axes.md`](scopes-and-axes.md).
 
 ## Learning loop — clauses de sécurité (SEC-1..5)
