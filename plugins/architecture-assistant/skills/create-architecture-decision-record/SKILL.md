@@ -26,6 +26,7 @@ Si l'une des entrées requises n'est pas fournie ou ne peut pas être détermin�
 - **Immutabilité.** Ne jamais modifier le contenu d'un ADR `Accepted`. Pour faire évoluer l'information, l'amender par ajout dans `## Historique des amendements` (date + changement) ; pour changer la décision, créer un nouvel ADR qui remplace l'ancien (`supersedes` / `superseded_by`, statut `Superseded`)
 - Respecter le format ADR standardisé avec front matter
 - Inclure à la fois les conséquences positives et négatives
+- **Mitigations des impacts négatifs.** Pour chaque conséquence négative, ajouter si possible une ou plusieurs mitigations, en sous-puces `Mitigation :` sous la puce `NEG-NNN` concernée. Une mitigation est une action concrète qui réduit la probabilité ou l'effet de l'impact. Sans mitigation réaliste, ne rien ajouter (pas de mitigation fictive)
 - Documenter les critères de décision (ID, critère, importance) avant la décision, puis les alternatives avec la justification de leur rejet
 - À partir de trois options, présenter la comparaison sous forme de tableau critères × options (matrice de Pugh : note −1 / 0 / +1 par rapport à une option de référence, multipliée par le poids du critère). Dater toute donnée chiffrée volatile (coût, échéance, volumétrie)
 - Structurer pour l'analyse automatique (machine) et la consultation humaine
@@ -100,7 +101,7 @@ YYYY-MM-DD
 
 ## Conséquences
 
-<!-- Une conséquence par puce, une à deux phrases factuelles. Pas de prose de liaison. -->
+<!-- Une conséquence par puce, une à deux phrases factuelles. Pas de prose de liaison. Mitigations : sous-puces courtes sous chaque NEG. -->
 
 ### Positives
 
@@ -111,8 +112,11 @@ YYYY-MM-DD
 ### Négatives
 
 - **NEG-001** : [Compromis, limitation ou inconvénient]
+  - Mitigation : [action qui réduit l'impact]
+  - Mitigation : [autre action, si pertinent]
 - **NEG-002** : [Dette technique ou complexité introduite]
-- **NEG-003** : [Risque ou défi futur]
+  - Mitigation : [action qui réduit l'impact]
+- **NEG-003** : [Risque ou défi futur, sans mitigation réaliste : aucune sous-puce]
 
 ## Alternatives étudiées
 
