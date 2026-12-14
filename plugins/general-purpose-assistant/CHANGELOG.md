@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Added
+- **Skill `workflow-modification`** (HOM-475) : flux de modification d'un workflow (décisions ciblées par `adr_index.py`, carte `workflow_map.py`, fiche de changement, ADR si structurant, deux accords humains), mise à jour de l'index local des ADR, règles de rédaction des fichiers de workflow et protocole Multica en `references/`.
 - **Skill `laya`** (HOM-378), déplacée depuis `architecture-assistant` : démarrage et arrêt de `laya-serve`, appel de `/v1/systemone` et **moteur de mesure générique** (`laya_measure.py` : extrait ciblé déplacé de `homelab`, garde de preuve, échec fermé, artefact ; `laya_rules.py` : évaluateurs `premier_oui`, `plus_fort_score` et `etapes` paramétrés par le bloc `regle` du contrat de l'appelant). `laya_journal.py` (passages, verdicts, rapport de scoring) et `laya_private.py` (données privées hors git), déplacés depuis `homelab`, sans décision codée en dur. Tests sur réponses simulées, sans réseau.
 - **`README.md`** documentant le plugin : structure Agent Plugins v1.0.0, mapping
   des skills transverses par **fonction** (notifications, génération de guides,

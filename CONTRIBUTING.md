@@ -74,6 +74,8 @@ Le dépôt porte **deux workflows cloisonnés** (voir la règle de routage dans 
 - **Architecture de solution** → [`core/common/conductor.md`](core/common/conductor.md) + [`core/common/stages/`](core/common/stages/) + [`core/common/protocols/`](core/common/protocols/).
 - **Homelab** → [`homelab/common/conductor.md`](homelab/common/conductor.md) + [`homelab/common/stages/`](homelab/common/stages/) + [`homelab/common/protocols/`](homelab/common/protocols/).
 
+Toute modification de workflow suit la skill [`workflow-modification`](plugins/general-purpose-assistant/skills/workflow-modification/SKILL.md) : décisions pertinentes présélectionnées par l'index (jamais toutes les ADR), carte du workflow (`scripts/workflow_map.py`), fiche de changement non versionnée, ADR si la modification est structurante.
+
 Toute évolution d'un workflow doit :
 
 - respecter les **invariants** communs (coordination sur l'issue, délégation A2A par mention valide, validation humaine granulaire, chargement de contexte optimisé, aucun secret dans les livrables) ;
@@ -121,6 +123,8 @@ Les listes de mots des règles textuelles (`QUESTION_RE`, `GUARD_RE`, `ACTION_RE
 
 Toute décision d'architecture significative est tracée dans [`decisions/`](decisions/) sous forme d'un enregistrement court et numéroté (`NNNN-titre-court.md`), en cohérence avec les enregistrements existants (`0001`…`0012`). Ne modifiez pas rétroactivement un enregistrement accepté : ajoutez-en un nouveau qui le supersède si besoin.
 
+**Index local** : `decisions/index/NNNN.json` (un fichier par ADR, ignoré par git, jamais dans une PR). À chaque rédaction ou amendement d'ADR, mettez-le à jour : `python3 scripts/adr_index.py add <N>` (nouvelle ADR, puis compléter `resume` et `mots_cles`) ou `valider <N>` (amendement), puis `check`. Le hook `pre-commit` bloque un commit touchant `decisions/` si l'index local est incomplet ou périmé ; il est sauté sur un clone sans index (reconstitution : `references/index-adr.md` de la skill `workflow-modification`).
+
 ### Documentation
 
 - Rédigez en **français par défaut**, sauf termes techniques non traduits.
@@ -137,7 +141,7 @@ Toute décision d'architecture significative est tracée dans [`decisions/`](dec
 - [ ] Fiches d'agents modifiées ⇒ agents déployés re-synchronisés (ou état de déploiement déclaré).
 - [ ] Diagrammes rendus en code et **syntaxe validée**.
 - [ ] Aucun lien relatif cassé ; aucun secret introduit.
-- [ ] Décision structurante ajoutée dans `decisions/` si le changement en est une.
+- [ ] Décision structurante ajoutée dans `decisions/` si le changement en est une ; index local des ADR à jour (`adr_index.py check`).
 - [ ] Description de PR : quoi / pourquoi / vérifications effectuées.
 
 ## Signaler un bug ou proposer une évolution
