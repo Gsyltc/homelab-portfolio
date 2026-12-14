@@ -14,7 +14,7 @@ produces: []
 consumes: [{artifact: cloture_effectuee, required: true}]
 requires_stage: [closure]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
 inputs: "Candidats-règles consignés sur l'issue (balise `[candidat-règle]`), récapitulatif des règles, journal de la skill `laya`"
 outputs: "Message séparé des règles proposées (structurantes ou récurrentes), récapitulatif mis à jour, règles confirmées écrites dans `homelab/rules/`"
 ---

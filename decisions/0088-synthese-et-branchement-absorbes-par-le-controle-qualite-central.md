@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Anal
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: ""
-superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application, 0109-home-assistant-flux-standard-cadrage-production-validation-application"
 ---
 
 # Synthèse et branchement par gravité absorbés par `central-quality-control`, scopes `stack` seulement
@@ -102,6 +102,7 @@ Seule la synthèse est déplacée ; le périmètre et les entrées du stage ne c
 ## Historique des amendements
 
 - 2026-12-13 : NEG-005 précisée par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md) : la branche `n8n` suit le flux standard (scopes `n8n-ecriture` et `n8n-lecture`). `central-quality-control` reste hors scopes n8n ; le contrôle repose sur le Cadrage et la validation humaine.
+- 2026-12-13 : NEG-005 précisée par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md) : la branche Home Assistant suit le flux standard (scopes `home-assistant-ecriture` et `home-assistant-lecture`). `central-quality-control` reste hors scopes Home Assistant ; le contrôle repose sur le Cadrage et la validation humaine.
 
 ## Références
 

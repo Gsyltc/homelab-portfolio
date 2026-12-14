@@ -16,7 +16,8 @@ Source unique des scopes, des axes et de la matrice stage × scope, référencé
 | [`service-version-update`](../../scopes/service-version-update.md) | Mise à jour d'un service existant sur une nouvelle version disponible | standard | standard | Analyse d'impact de version → gate léger unique → écriture Vault `VERSION` + déploiement Kestra |
 | [`n8n-ecriture`](../../scopes/n8n-ecriture.md) | Demande n8n qui change un flux (ajout, création, modification, suppression, publication) | standard | standard | Flux standard, Expert n8n |
 | [`n8n-lecture`](../../scopes/n8n-lecture.md) | Demande n8n sans changement (analyse, diagnostic, optimisation) ; défaut en cas de doute | standard | standard | Flux standard sans Cadrage ni écriture, Expert n8n |
-| [`home-assistant`](../../scopes/home-assistant.md) | Toute demande Home Assistant, **branche autonome** | standard | standard | Court-circuit immédiat → Expert Home Assistant |
+| [`home-assistant-ecriture`](../../scopes/home-assistant-ecriture.md) | Demande Home Assistant qui change un élément (ajout, création, modification, suppression, activation, désactivation, commande d'un appareil) | standard | standard | Flux standard, Expert Home Assistant |
+| [`home-assistant-lecture`](../../scopes/home-assistant-lecture.md) | Demande Home Assistant sans changement (analyse, diagnostic, état, historique, optimisation) ; défaut en cas de doute | standard | standard | Flux standard sans Cadrage ni écriture, Expert Home Assistant |
 
 Défaut : `stack-update`. **Aucun scope ne désactive les invariants non contournables** : leur liste autoritaire unique est portée par [`governance-security.md` § Invariants non contournables](governance-security.md#invariants-non-contournables).
 
@@ -34,9 +35,11 @@ Défaut : `stack-update`. **Aucun scope ne désactive les invariants non contour
 
 Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** avant démarrage (aucun démarrage silencieux). Les mots-clés sont déclarés dans le champ `keywords:` de chaque fichier de scope. Ordre de priorité en cas de correspondances multiples (**le niveau le plus élevé l'emporte**) :
 
-`home-assistant` (branche autonome, court-circuit immédiat) > `security-patch` > `new-stack` > `infra-terraform` > `service-version-update` > `stack-update` > `config-change`
+`security-patch` > `new-stack` > `infra-terraform` > `service-version-update` > `stack-update` > `config-change`
 
 **Scopes n8n.** `n8n-ecriture` et `n8n-lecture` sont détectés sous le domaine `n8n` seulement ([`scope-detection`](../stages/ideation/scope-detection.md)) : ils ne concurrencent pas les scopes de stack. Verbes contradictoires ou absents, mot `flux` / `workflow` absent : `n8n-lecture` (défaut), avec `scope_a_arbitrer`.
+
+**Scopes Home Assistant.** `home-assistant-ecriture` et `home-assistant-lecture` sont détectés sous le domaine `home-assistant` seulement ([`scope-detection`](../stages/ideation/scope-detection.md)) : ils ne concurrencent pas les scopes de stack. Objet (`automatisation`, `scène`, `script`, `entité`, `appareil`) absent, verbes contradictoires ou absents : `home-assistant-lecture` (défaut), avec `scope_a_arbitrer`.
 
 **`service-version-update` vs `stack-update`.** `service-version-update` est une **spécialisation ciblée** de `stack-update` : il l'emporte dès qu'un déclencheur « nouvelle version / montée de version / release » vise un service **existant**. Il reste **sous** `security-patch` : si la montée de version porte un enjeu sécurité (CVE, auth, exposition, secrets), `security-patch` l'emporte et impose son plancher renforcé.
 
@@ -44,51 +47,52 @@ Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** a
 
 **Ambiguïté `n8n` vs `home-assistant` (hors stack).** Si la demande est **ambiguë** (mot « automatisation », nommage pouvant viser un flux n8n comme une automatisation Home Assistant) **et** ne concerne pas une stack Docker/Swarm ou Proxmox :
 
-- le domaine n'est **pas** tranché par mots-clés ;
-- le stage d'Idéation [`domain-triage`](../stages/ideation/domain-triage.md) le détermine par **recherche d'existence d'une automatisation** via le MCP Home Assistant seul (**aucune analyse**, aucune recherche côté n8n), puis aiguille :
-  - automatisation trouvée → Expert Home Assistant ;
-  - non trouvée, création → spécialiste du type demandé, ou ligne du gate léger si le type n'est pas déterminable ;
-  - non trouvée, autre demande → n8n : [`n8n-documentation`](../stages/ideation/n8n-documentation.md) recherche le flux ;
-- une demande n8n explicite suit le flux standard (domaine `n8n`, [`n8n-documentation`](../stages/ideation/n8n-documentation.md)) ; une demande de stack conserve son routage stack.
+- le domaine n'est **pas** tranché par mots-clés de scope ;
+- le stage d'Idéation [`domain-triage`](../stages/ideation/domain-triage.md) le décide d'après la plateforme nommée avec l'objet, **sans aucune recherche d'existence** : `n8n` ou `home-assistant` ;
+- aucune plateforme nommée : ligne de domaine du gate léger (`domaine_a_arbitrer`) ;
+- une demande n8n ou Home Assistant explicite suit le flux standard ([`n8n-documentation`](../stages/ideation/n8n-documentation.md), [`home-assistant-documentation`](../stages/ideation/home-assistant-documentation.md)) ; une demande de stack conserve son routage stack.
 
 ## Matrice stage × scope
 
-Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 vérification `renforcé` par défaut. Une cellule se déduit du champ `scopes:` de la fiche ; la `condition` de la fiche (domaine, cible, autorisation) filtre ensuite l'exécution. Les scopes `n8n-ecriture`, `n8n-lecture` et `home-assistant` n'exécutent que les stages cochés pour eux.
+Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 vérification `renforcé` par défaut. Une cellule se déduit du champ `scopes:` de la fiche ; la `condition` de la fiche (domaine, cible, autorisation) filtre ensuite l'exécution. Les scopes `n8n-ecriture`, `n8n-lecture`, `home-assistant-ecriture` et `home-assistant-lecture` n'exécutent que les stages cochés pour eux.
 
-| Phase | Stage | `stack-update` | `new-stack` | `config-change` | `security-patch` | `infra-terraform` | `service-version-update` | `n8n-ecriture` | `n8n-lecture` | `home-assistant` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 · Initialisation | [`labels-audit-init`](../stages/initialisation/labels-audit-init.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`stack-detection`](../stages/initialisation/stack-detection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`concurrency-lock-read`](../stages/initialisation/concurrency-lock-read.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 1 · Idéation | [`domain-triage`](../stages/ideation/domain-triage.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`intent-capture`](../stages/ideation/intent-capture.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`scope-detection`](../stages/ideation/scope-detection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`official-documentation`](../stages/ideation/official-documentation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-|  | [`deployment-target-preselection`](../stages/ideation/deployment-target-preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-|  | [`n8n-documentation`](../stages/ideation/n8n-documentation.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
-|  | [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-|  | [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ |
-| 2 · Cadrage | [`preselection`](../stages/cadrage/preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-|  | [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-|  | [`n8n-proposal`](../stages/cadrage/n8n-proposal.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| 3 · Production | [`terraform-configuration`](../stages/production/terraform-configuration.md) | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-|  | [`docker-compose-creation`](../stages/production/docker-compose-creation.md) | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-|  | [`quality-assurance`](../stages/production/quality-assurance.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ |
-|  | [`security-delegation`](../stages/production/security-delegation.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ |
-|  | [`n8n-produce`](../stages/production/n8n-produce.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
-|  | [`home-assistant-branch`](../stages/production/home-assistant-branch.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-|  | [`central-quality-control`](../stages/production/central-quality-control.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ |
-| 4 · Validation | [`human-granular-validation`](../stages/validation/human-granular-validation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ✅ |
-|  | [`version-update-approval`](../stages/validation/version-update-approval.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| 5 · Déploiement | [`file-deposit`](../stages/deploiement/file-deposit.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-|  | [`vault-keys-write`](../stages/deploiement/vault-keys-write.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-|  | [`version-update-application`](../stages/deploiement/version-update-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-|  | [`kestra-deployment`](../stages/deploiement/kestra-deployment.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-|  | [`n8n-application`](../stages/deploiement/n8n-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-|  | [`closure`](../stages/deploiement/closure.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`rules-capitalization`](../stages/deploiement/rules-capitalization.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Phase | Stage | `stack-update` | `new-stack` | `config-change` | `security-patch` | `infra-terraform` | `service-version-update` | `n8n-ecriture` | `n8n-lecture` | `home-assistant-ecriture` | `home-assistant-lecture` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 · Initialisation | [`labels-audit-init`](../stages/initialisation/labels-audit-init.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | [`stack-detection`](../stages/initialisation/stack-detection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | [`concurrency-lock-read`](../stages/initialisation/concurrency-lock-read.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 1 · Idéation | [`domain-triage`](../stages/ideation/domain-triage.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | [`intent-capture`](../stages/ideation/intent-capture.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | [`scope-detection`](../stages/ideation/scope-detection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | [`official-documentation`](../stages/ideation/official-documentation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+|  | [`deployment-target-preselection`](../stages/ideation/deployment-target-preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+|  | [`n8n-documentation`](../stages/ideation/n8n-documentation.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
+|  | [`home-assistant-documentation`](../stages/ideation/home-assistant-documentation.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+|  | [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+|  | [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| 2 · Cadrage | [`preselection`](../stages/cadrage/preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+|  | [`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+|  | [`n8n-proposal`](../stages/cadrage/n8n-proposal.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+|  | [`home-assistant-proposal`](../stages/cadrage/home-assistant-proposal.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| 3 · Production | [`terraform-configuration`](../stages/production/terraform-configuration.md) | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+|  | [`docker-compose-creation`](../stages/production/docker-compose-creation.md) | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+|  | [`quality-assurance`](../stages/production/quality-assurance.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+|  | [`security-delegation`](../stages/production/security-delegation.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+|  | [`n8n-produce`](../stages/production/n8n-produce.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
+|  | [`home-assistant-produce`](../stages/production/home-assistant-produce.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+|  | [`central-quality-control`](../stages/production/central-quality-control.md) | ✅ | ✅ 🔒 | ✅ | ✅ 🔒 | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| 4 · Validation | [`human-granular-validation`](../stages/validation/human-granular-validation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ✅ | ❌ |
+|  | [`version-update-approval`](../stages/validation/version-update-approval.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| 5 · Déploiement | [`file-deposit`](../stages/deploiement/file-deposit.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+|  | [`vault-keys-write`](../stages/deploiement/vault-keys-write.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+|  | [`version-update-application`](../stages/deploiement/version-update-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+|  | [`kestra-deployment`](../stages/deploiement/kestra-deployment.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+|  | [`n8n-application`](../stages/deploiement/n8n-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+|  | [`home-assistant-application`](../stages/deploiement/home-assistant-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+|  | [`closure`](../stages/deploiement/closure.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | [`rules-capitalization`](../stages/deploiement/rules-capitalization.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-> **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 9 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes d'Initialisation, `domain-triage` et `intent-capture` se lisent ainsi.
+> **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 10 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes d'Initialisation, `domain-triage` et `intent-capture` se lisent ainsi.
 
 > **Voies d'Idéation.** `intent-scope-approval` suit une seule voie (`requires_stage_any_of`), selon le domaine :
 >
@@ -96,6 +100,7 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 > | --- | --- | --- |
 > | `standard` | `stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform` | `deployment-target-preselection` |
 > | `n8n` | `n8n-ecriture`, `n8n-lecture` | `n8n-documentation` |
+> | `home-assistant` | `home-assistant-ecriture`, `home-assistant-lecture` | `home-assistant-documentation` |
 
 > **Voies de Production.** `quality-assurance`, `security-delegation`, `central-quality-control` et, au Déploiement, `file-deposit` suivent une seule voie (`requires_stage_any_of`), selon les livrables produits :
 >
@@ -116,4 +121,4 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 
 **Ce que change chaque scope.** Un scope allégé (`config-change`) réduit le **nombre d'étapes** (Idéation resserrée, cadrage resserré, moins de contrôles intermédiaires) ; les scopes complets appliquent l'intégralité des phases. Dans tous les cas, la validation humaine avant toute action à impact et la répartition des rôles restent inchangées. **Un scope joue sur le nombre d'étapes, jamais sur qui les exécute** : alléger ne transfère jamais la responsabilité d'un spécialiste vers le Tech Lead.
 
-Affectation des agents par scope, renforcements sécurité (`security-patch` / `new-stack` plancher renforcé + sensors bloquants, branche autonome Home Assistant) : voir [`governance-security.md`](governance-security.md).
+Affectation des agents par scope, renforcements sécurité (`security-patch` / `new-stack` plancher renforcé + sensors bloquants) : voir [`governance-security.md`](governance-security.md).

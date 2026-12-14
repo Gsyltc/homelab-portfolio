@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Expe
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: ""
-superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application, 0109-home-assistant-flux-standard-cadrage-production-validation-application"
 ---
 
 # Phase Déploiement distincte de la Validation
@@ -107,6 +107,7 @@ La référence est la décision retenue.
 ## Historique des amendements
 
 - 2026-12-13 : branche n8n sortie du hors périmètre par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md) : appels MCP d'écriture en Déploiement (`n8n-application`), après la validation granulaire. La branche Home Assistant reste hors périmètre.
+- 2026-12-13 : branche Home Assistant sortie du hors périmètre par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md) : appels MCP d'écriture en Déploiement (`home-assistant-application`), après la validation granulaire.
 
 ## Références
 

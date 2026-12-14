@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Arch
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-12"
 supersedes: ""
-superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application, 0109-home-assistant-flux-standard-cadrage-production-validation-application"
 ---
 
 # Domaine détecté en Initialisation, routé en Idéation
@@ -76,6 +76,7 @@ Inchangé : les quatre cas d'aiguillage, la recherche sans analyse, l'invariant 
 
 - 2026-12-12 : revue de l'Architecte de sécurité Homelab. Premier avis `NEEDS_CHANGES` (réserve) : l'Initialisation ne lit aucun contenu n8n, la délégation n8n précède tout verrou de stack. Précisions inscrites ; second avis `OK`. Règle absolue n8n inchangée.
 - 2026-12-13 : la délégation n8n avant tout gate est remplacée par le flux standard par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md). `n8n-absolute-rule` est supprimée ; `domain-triage` route seul le domaine, sous tous les scopes. L'Initialisation ne lit toujours aucun contenu n8n.
+- 2026-12-13 : la délégation Home Assistant à l'Expert avant l'Idéation est remplacée par le flux standard par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md). `domain-triage` route seul le domaine, la demande poursuit l'Idéation. `home-assistant-branch` est remplacé par quatre stages. L'Initialisation ne lit toujours aucun contenu Home Assistant.
 
 ## Références
 

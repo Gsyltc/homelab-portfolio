@@ -24,7 +24,14 @@
       "n8n-lecture"
     ],
     "home-assistant": [
-      "home-assistant"
+      "home-assistant-ecriture",
+      "home-assistant-lecture"
+    ],
+    "home-assistant-ecriture": [
+      "home-assistant-ecriture"
+    ],
+    "home-assistant-lecture": [
+      "home-assistant-lecture"
     ],
     "compose-terraform": [
       "stack-update",
@@ -49,17 +56,5 @@
   "gate_exceptions": {
     "kestra-deployment": "explicit",
     "rules-capitalization": "granular"
-  },
-  "tolerated": [
-    {
-      "rule": "gate-plafond",
-      "stage": "home-assistant-branch",
-      "reason": "branche Home Assistant : séparation proposition, validation et application non faite"
-    },
-    {
-      "rule": "scope-prerequis",
-      "stage": "home-assistant-branch",
-      "reason": "branche Home Assistant : séparation proposition, validation et application non faite"
-    }
-  ]
+  }
 }

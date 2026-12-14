@@ -1,6 +1,6 @@
 # Règles — couche `scope` : `<scope>`
 
-Gabarit de règles **rattachées à un scope Homelab** (voir `homelab/scopes/` : `stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`, `n8n-ecriture`, `n8n-lecture`, `home-assistant`). Copier ce fichier en `scopes/<scope>.md`. Chargé **à la demande** quand le scope est confirmé.
+Gabarit de règles **rattachées à un scope Homelab** (voir `homelab/scopes/` : `stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`, `n8n-ecriture`, `n8n-lecture`, `home-assistant-ecriture`, `home-assistant-lecture`). Copier ce fichier en `scopes/<scope>.md`. Chargé **à la demande** quand le scope est confirmé.
 
 Pendant Homelab de [`../../core/rules/scopes/_template.md`](../../../core/rules/scopes/_template.md).
 

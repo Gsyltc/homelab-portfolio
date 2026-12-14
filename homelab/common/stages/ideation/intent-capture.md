@@ -14,7 +14,7 @@ produces: [intention_capturee, intention_a_arbitrer]
 consumes: [{artifact: demande_brute_consignee, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false}, {artifact: routage_domaine_decide, required: false}, {artifact: verrou_stack_pose, required: false}]
 requires_stage: [labels-audit-init, stack-detection, concurrency-lock-read, domain-triage]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
 inputs: "Entrée brute consignée par labels-audit-init"
 outputs: "Intention reformulée ; ligne d'intention à arbitrer au gate léger si elle est ambiguë"
 ---
@@ -31,7 +31,7 @@ Verrou de stack « en attente » (`verrou_stack_pose`) : stage non engagé, voir
 
 ### Step 1 — Reformuler l'intention
 
-Reformuler l'intention à partir de l'entrée brute déjà consignée ([`labels-audit-init`](../initialisation/labels-audit-init.md)), sans la recopier. Produire `intention_capturee`. Sous le domaine `n8n`, la reformulation s'appuie sur le libellé seul : aucune lecture de contenu n8n.
+Reformuler l'intention à partir de l'entrée brute déjà consignée ([`labels-audit-init`](../initialisation/labels-audit-init.md)), sans la recopier. Produire `intention_capturee`. Sous les domaines `n8n` et `home-assistant`, la reformulation s'appuie sur le libellé seul : aucune lecture de contenu n8n ni Home Assistant.
 
 ### Step 2 — Évaluer la clarté
 

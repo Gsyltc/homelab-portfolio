@@ -84,6 +84,7 @@ boundaries:
       - lien_documentation_officielle      # lien ou absence consignée (domaine stack, après le triage) ; artefact requis PROPRE au Homelab
       - cibles_disponibles                 # Docker / Proxmox consignés (domaine stack)
       - documentation_flux_n8n             # existence et documentation du flux (scopes n8n)
+      - documentation_home_assistant       # existence et documentation de l'élément (scopes Home Assistant)
     source_stages:
       intention_capturee: intent-capture
       scope_propose: scope-detection
@@ -93,19 +94,20 @@ boundaries:
       lien_documentation_officielle: official-documentation
       cibles_disponibles: deployment-target-preselection
       documentation_flux_n8n: n8n-documentation
+      documentation_home_assistant: home-assistant-documentation
     checks: [artefacts-presents]
     blocking_on_scope:
       - artifact: cible_retenue
         scopes: [new-stack, infra-terraform]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: intention_capturee
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: scope_propose
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: axes_proposes
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: decision_quoi_tracee
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: cible_retenue
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: lien_documentation_officielle
@@ -114,6 +116,8 @@ boundaries:
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
       - artifact: documentation_flux_n8n
         scopes: [n8n-ecriture, n8n-lecture]
+      - artifact: documentation_home_assistant
+        scopes: [home-assistant-ecriture, home-assistant-lecture]
 
   - id: phase1-sortie-version-update
     frontiere: "Sortie de la Phase 1 (Idéation), scope service-version-update : analyse d'impact de version"
@@ -157,6 +161,7 @@ boundaries:
       - controle_qualite_central_go        # aiguillage GO du Tech Lead
       - controle_securite_posture          # jugement de posture de l'Architecte de sécurité Homelab, produit AVANT la Validation
       - proposition_n8n                    # proposition de l'Expert n8n : modifications, diagramme et appels (écriture) ou rapport d'analyse (lecture)
+      - proposition_home_assistant         # proposition de l'Expert Home Assistant : modifications, diagramme et appels (écriture) ou rapport d'analyse (lecture)
     source_stages:
       livrable_tfvars: terraform-configuration
       livrable_compose: docker-compose-creation
@@ -164,6 +169,7 @@ boundaries:
       controle_qualite_central_go: central-quality-control
       controle_securite_posture: security-delegation
       proposition_n8n: n8n-produce
+      proposition_home_assistant: home-assistant-produce
     checks: [artefacts-presents, liaison-tracabilite, absence-orphelin]
     conditional_on:                        # cible = `cible_retenue` ; lancer le gate avec `--condition cible=<valeur>`
       - artifact: livrable_compose         # stack Docker (Swarm) seulement : sans objet sur une cible Proxmox
@@ -186,6 +192,8 @@ boundaries:
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: proposition_n8n
         scopes: [n8n-ecriture, n8n-lecture]
+      - artifact: proposition_home_assistant
+        scopes: [home-assistant-ecriture, home-assistant-lecture]
     sensors: [version-livrables]           # aucun sensor relancé au gate : versions.json (sha256 des livrables + verdicts par sha256) — propriétaires : governance-security.md « Un contrôle, un propriétaire » — bloquant sur new-stack / infra-terraform
 
   - id: phase4-phase5
@@ -196,19 +204,21 @@ boundaries:
       - autorisation_ecriture_vault        # autorisation de l'écriture des clés Vault
       - autorisation_ecriture_version      # autorisation de l'écriture de la clé de version (parcours version)
       - autorisation_appels_n8n            # appels n8n retenus avec leurs annulations et empreinte sha256 (voie n8n-ecriture)
+      - autorisation_appels_home_assistant # appels Home Assistant retenus avec leurs annulations et empreinte sha256 (voie home-assistant-ecriture)
     source_stages:
       validation_humaine_explicite: human-granular-validation
       autorisation_depot: human-granular-validation
       autorisation_ecriture_vault: human-granular-validation
       autorisation_ecriture_version: version-update-approval
       autorisation_appels_n8n: human-granular-validation
+      autorisation_appels_home_assistant: human-granular-validation
     checks: [artefacts-presents]
     conditional_on:                        # `--condition autorisation=<valeur>` pour chaque « oui » ; `aucune` si aucun « oui »
       - artifact: autorisation_ecriture_vault
         autorisation: [vault]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: validation_humaine_explicite
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant-ecriture]
       - artifact: autorisation_depot
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: autorisation_ecriture_vault
@@ -217,23 +227,25 @@ boundaries:
         scopes: [service-version-update]
       - artifact: autorisation_appels_n8n
         scopes: [n8n-ecriture]
+      - artifact: autorisation_appels_home_assistant
+        scopes: [home-assistant-ecriture]
 
   - id: phase5-cloture
     frontiere: "Phase 5 → Clôture (Déploiement → issue terminée)"
-    artefacts_requis:                      # produits de la voie suivie (standard, version, n8n-ecriture, home-assistant)
+    artefacts_requis:                      # produits de la voie suivie (standard, version, n8n-ecriture, home-assistant-ecriture)
       - depot_fichiers_confirme            # chemins confirmés + fichiers vérifiés (voie standard)
       - cles_vault_ecrites                 # écriture des clés Vault tracée (voie standard)
       - version_ecrite_vault               # écriture de la clé de version tracée (voie version)
       - deploiement_kestra_si_demande      # conditionnel, sur « oui » explicite (voies standard et version)
       - flux_n8n_applique                  # voie n8n-ecriture (appels exécutés, ou issue bloquée)
-      - modification_home_assistant_proposee_ou_appliquee  # voie home-assistant
+      - modification_home_assistant_appliquee  # voie home-assistant-ecriture (appels exécutés, ou issue bloquée)
     source_stages:
       depot_fichiers_confirme: file-deposit
       cles_vault_ecrites: vault-keys-write
       version_ecrite_vault: version-update-application
       deploiement_kestra_si_demande: kestra-deployment
       flux_n8n_applique: n8n-application
-      modification_home_assistant_proposee_ou_appliquee: home-assistant-branch
+      modification_home_assistant_appliquee: home-assistant-application
     livrables_deposes: true                # postérieure au dépôt : `--dir` inclut le compose et les `.tfvars` déposés de la stack
     checks: [artefacts-presents]
     conditional_on:                        # mêmes valeurs `autorisation` qu'à phase4-phase5
@@ -252,8 +264,8 @@ boundaries:
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
       - artifact: flux_n8n_applique
         scopes: [n8n-ecriture]
-      - artifact: modification_home_assistant_proposee_ou_appliquee
-        scopes: [home-assistant]
+      - artifact: modification_home_assistant_appliquee
+        scopes: [home-assistant-ecriture]
     sensors: [vault-secret-exists]         # actif, existence seule, jamais la valeur — trace seule : le blocage des valeurs vit dans kestra-deployment Step 2 et closure Step 1.1
 ```
 

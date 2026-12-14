@@ -927,63 +927,6 @@ class TestDomainDetection(unittest.TestCase):
         self.assertEqual(sensor.resolve_severity(sensor.load_manifests()["domain-detection"], None), "advisory")
 
 
-class TestDomainExistence(unittest.TestCase):
-    def setUp(self):
-        self.p = Project()
-
-    def tearDown(self):
-        self.p.cleanup()
-
-    def run_with(self, ha: str | None) -> dict:
-        env = {k: v for k, v in os.environ.items() if k not in ("N8N_MATCH", "HA_MATCH")}
-        if ha is not None:
-            env["HA_MATCH"] = ha
-        with mock.patch.dict(os.environ, env, clear=True):
-            return fire(self.p.root, "domain-existence", [])
-
-    def cas(self, ha: str) -> str:
-        rep = self.run_with(ha)
-        self.assertEqual(verdict(rep), OK)
-        return rep["results"][0]["summary"].rsplit("= ", 1)[1]
-
-    def test_deux_cas(self):
-        for ha, attendu in (("oui", "home-assistant"), ("non", "hors-home-assistant")):
-            with self.subTest(ha=ha):
-                self.assertEqual(self.cas(ha), attendu)
-
-    def test_casse_et_espaces_ignores(self):
-        self.assertEqual(self.cas(" OUI "), "home-assistant")
-
-    def test_variable_absente_vide_ou_hors_valeurs_indisponible(self):
-        for ha in (None, "", "   ", "peut-etre", "indisponible", "true"):
-            with self.subTest(ha=ha):
-                self.assertEqual(verdict(self.run_with(ha)), UNAVAILABLE)
-
-    def test_aucune_recherche_n8n(self):
-        """Le flux n8n n'est recherché que par `n8n-documentation` : `N8N_MATCH` est ignorée."""
-        env = {k: v for k, v in os.environ.items() if k != "HA_MATCH"}
-        env["N8N_MATCH"] = "oui"
-        with mock.patch.dict(os.environ, env, clear=True):
-            self.assertEqual(verdict(fire(self.p.root, "domain-existence", [])), UNAVAILABLE)
-
-    def test_echec_de_recherche_n_est_pas_inexistant(self):
-        self.assertNotEqual(verdict(self.run_with("indisponible")), OK)
-
-    def test_valeur_hors_motifs_jamais_recopiee(self):
-        sentinel = "SENTINELLE_SYNTHETIQUE_UNIQUE"
-        rep = self.run_with(sentinel)
-        self.assertEqual(verdict(rep), UNAVAILABLE)
-        self.assertNotIn(sentinel, json.dumps(rep, ensure_ascii=False))
-
-    def test_aucune_delegation(self):
-        rep = self.run_with("oui")
-        self.assertEqual(len(rep["results"]), 1)
-        self.assertNotIn("délég", json.dumps(rep, ensure_ascii=False))
-
-    def test_severite_advisory(self):
-        self.assertEqual(sensor.resolve_severity(sensor.load_manifests()["domain-existence"], None), "advisory")
-
-
 class TestPreselectionComplete(unittest.TestCase):
     REL = ".a-valider/HOM-1/sync-in/preselection.json"
 
@@ -1273,7 +1216,7 @@ class TestDispatcher(unittest.TestCase):
 
     def test_all_manifests_valid(self):
         manifests = sensor.load_manifests()
-        self.assertEqual(len(manifests), 16)
+        self.assertEqual(len(manifests), 15)
         for sid, m in manifests.items():
             self.assertTrue(m.valid, f"{sid} invalide : {m.missing}")
             self.assertIsNotNone(sensor.load_check(sid), f"{sid} : script absent/invalide")
@@ -1391,6 +1334,40 @@ class TestDispatcher(unittest.TestCase):
         for scope in ("n8n-lecture", "new-stack"):
             line = next(x for x in gate(scope).splitlines() if "autorisation_appels_n8n" in x)
             self.assertIn("sans objet", line)
+
+    def test_phase4_phase5_exige_l_autorisation_des_appels_home_assistant_sous_ecriture_seulement(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(p.root), "gate", "phase4-phase5", "--scope", scope])
+            return buf.getvalue()
+
+        line = next(x for x in gate("home-assistant-ecriture").splitlines() if "autorisation_appels_home_assistant" in x)
+        self.assertIn("⛔", line)
+        self.assertIn("stage source : human-granular-validation", line)
+        for scope in ("home-assistant-lecture", "n8n-ecriture", "new-stack"):
+            line = next(x for x in gate(scope).splitlines() if "autorisation_appels_home_assistant" in x)
+            self.assertIn("sans objet", line)
+
+    def test_phase3_phase4_exige_la_proposition_home_assistant_sous_les_scopes_home_assistant_seulement(self):
+        p = Project()
+        self.addCleanup(p.cleanup)
+
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(p.root), "gate", "phase3-phase4", "--scope", scope])
+            return buf.getvalue()
+
+        for scope in ("home-assistant-ecriture", "home-assistant-lecture"):
+            line = next(x for x in gate(scope).splitlines() if "proposition_home_assistant" in x)
+            self.assertIn("⛔", line)
+            self.assertIn("stage source : home-assistant-produce", line)
+        line = next(x for x in gate("new-stack").splitlines() if "proposition_home_assistant" in x)
+        self.assertIn("sans objet", line)
 
     def test_frontieres_de_sortie_sans_artefact_d_une_autre_phase(self):
         b = sensor.parse_boundaries()
@@ -1589,7 +1566,8 @@ class TestGateConditions(unittest.TestCase):
     """`conditional_on` de gates.md : domaine, cible, autorisation."""
 
     ALL_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
-                  "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant"}
+                  "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant-ecriture",
+                  "home-assistant-lecture"}
     PHASE0 = {"detection_stack_existante_vs_nouvelle": ["stack"],
               "verrou_stack_pose": ["stack", "ambigu"]}
     STACK_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
@@ -1618,7 +1596,7 @@ class TestGateConditions(unittest.TestCase):
             self.assertIn(e["artifact"], b["artefacts"])
 
     def test_producteurs_de_phase0_actifs_sous_tous_les_scopes(self):
-        """Stages exécutés avant `scope-detection` : `scopes` liste les 9 scopes."""
+        """Stages exécutés avant `scope-detection` : `scopes` liste les 10 scopes."""
         stages = TestDispatcher.stage_front_matter()
         b = sensor.parse_boundaries()["phase0-sortie"]
         for art, slug in b["source_stages"].items():
@@ -1697,7 +1675,7 @@ class TestGateConditions(unittest.TestCase):
                 sensor.main(["--root", str(self.p.root), "gate", "phase1-sortie", "--scope", scope])
             return buf.getvalue()
 
-        for scope in ("n8n-ecriture", "n8n-lecture", "home-assistant"):
+        for scope in ("n8n-ecriture", "n8n-lecture", "home-assistant-ecriture", "home-assistant-lecture"):
             for art in ("lien_documentation_officielle", "cibles_disponibles"):
                 self.assertIn("sans objet", self.line(gate(scope), art), f"{scope} {art}")
         for art in ("lien_documentation_officielle", "cibles_disponibles"):
@@ -2218,7 +2196,8 @@ class TestMatriceStagesScopes(unittest.TestCase):
     """La matrice stage × scope de `scopes-and-axes.md` reflète le champ `scopes:` des 28 fiches."""
 
     SCOPES = ["stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
-              "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant"]
+              "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant-ecriture",
+              "home-assistant-lecture"]
 
     @staticmethod
     def matrix() -> dict[str, list[str]]:
