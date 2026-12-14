@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Expe
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: ""
-superseded_by: ""
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
 ---
 
 # Phase Déploiement distincte de la Validation
@@ -103,6 +103,10 @@ La référence est la décision retenue.
 - **IMP-004** : `human-granular-validation` produit une autorisation par action prévue, et couvre de nouveau les scopes `n8n` et `home-assistant`.
 - **IMP-005** : `conductor` (tableau des phases, diagramme), `gates.md` (frontières), `rules/phases/validation.md` (RULE-PH-003 vers une règle de phase Déploiement), guides listant les phases. Consigner la livraison au `CHANGELOG.md`.
 - **IMP-006** : contrôler `stage_lint.py` en mode strict et les tests, puis rechercher les renvois vers les anciens dossiers.
+
+## Historique des amendements
+
+- 2026-12-13 : branche n8n sortie du hors périmètre par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md) : appels MCP d'écriture en Déploiement (`n8n-application`), après la validation granulaire. La branche Home Assistant reste hors périmètre.
 
 ## Références
 

@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Anal
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: ""
-superseded_by: ""
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
 ---
 
 # Deux interventions humaines en Production, aucune autre
@@ -97,6 +97,7 @@ Inchangé : halt-and-ask et ses conditions, arrêt sécurité de `security-deleg
 - 2026-12-13 : décision 6 (branches `n8n` et Home Assistant hors périmètre, `explicit` conservé) précisée par l'[ADR-0091](0091-phase-deploiement-distincte-de-la-validation.md) : les appels MCP relèvent de la phase Déploiement, après la validation granulaire. Le périmètre des branches est tranché par une décision distincte.
 - 2026-12-13 : décisions 2 et 3 remplacées sur le stage porteur du gate par l'[ADR-0088](0088-synthese-et-branchement-absorbes-par-le-controle-qualite-central.md) : l'arbitrage des impacts significatifs est porté par `central-quality-control` (`granular` conditionnel), `security-delegation` passe à `none`. Les deux interventions humaines sont inchangées.
 - 2026-12-13 : arbitrage resserré. La version initiale supprimait tout gate en Production. Deux interventions sont retenues : validation finale et arbitrage des impacts significatifs. Le gate de `security-delegation` est conservé, conditionnel.
+- 2026-12-13 : décision 6 (branche `n8n` hors périmètre, `explicit` conservé) remplacée pour n8n par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md) : proposition en Production à `human_gate: none`, validation granulaire, application en Déploiement. La branche Home Assistant reste hors périmètre.
 
 ## Références
 

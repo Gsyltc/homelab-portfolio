@@ -4,7 +4,7 @@ parties_prenantes: ""
 accepte_par: Sylvain Goubaud
 accepte_le: 2026-09-03
 supersedes: ""
-superseded_by: ""
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
 ---
 
 # Scopes Homelab et axes Depth / Stratégie de vérification
@@ -12,6 +12,10 @@ superseded_by: ""
 ## Status
 
 Accepted
+
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -103,6 +107,11 @@ Fusionner détail des artefacts et intensité du QA.
 - **IMP-003** : Le passage aux 5 phases est traité au Stage 5 (ALI-205) ; la matrice sera re-projetée sur la nouvelle ossature.
 - **IMP-004** : La transposition de l'appartenance sur le champ `scopes:` des fiches de stage est traitée au Stage 7 (ALI-207).
 - **IMP-005** : Décision `Accepted` — validée par l'humain sur ALI-202 (2026-09-03).
+
+## Historique des amendements
+
+- 2026-12-13 : scope `n8n` scindé en `n8n-ecriture` et `n8n-lecture` par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md). La branche autonome à délégation immédiate (règle absolue §1.1) est remplacée par le flux standard. Les autres scopes sont inchangés.
+- 2026-12-13 : rubrique « Date de création » ajoutée (date d'acceptation, 2026-09-03), absente du gabarit d'origine.
 
 ## Références
 

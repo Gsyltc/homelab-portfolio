@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Anal
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: ""
-superseded_by: ""
+superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application"
 ---
 
 # Synthèse et branchement par gravité absorbés par `central-quality-control`, scopes `stack` seulement
@@ -98,6 +98,10 @@ Seule la synthèse est déplacée ; le périmètre et les entrées du stage ne c
 - **IMP-004** : aligner `reviewer.md` (parcours de revue unique) et `output-format` sur le nouveau propriétaire de la synthèse.
 - **IMP-005** : rebrancher les consommateurs devenus orphelins : `human-granular-validation` consomme `branchement_gravite_securite` (constats mineurs listés à la validation) ; `deployment-prereqs-check` requiert `n8n-branch` et `home-assistant-branch` et consomme leurs artefacts, en attendant leur déplacement en Validation.
 - **IMP-006** : contrôler `stage_lint.py` en mode strict et consigner la livraison au CHANGELOG.
+
+## Historique des amendements
+
+- 2026-12-13 : NEG-005 précisée par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md) : la branche `n8n` suit le flux standard (scopes `n8n-ecriture` et `n8n-lecture`). `central-quality-control` reste hors scopes n8n ; le contrôle repose sur le Cadrage et la validation humaine.
 
 ## Références
 
