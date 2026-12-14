@@ -178,6 +178,7 @@ La référence est la décision retenue.
 
 - 2026-12-13 : aucune voie courte pour la commande ponctuelle d'un appareil. Elle suit le flux complet (NEG-007 confirmé).
 - 2026-12-13 : IMP-004 précisée. Aucune charte propre à Home Assistant. La charte du diagramme n8n devient générique et sert aux flux n8n et Home Assistant (un fichier de référence unique).
+- 2026-12-14 : décision 7 (`home-assistant-proposal`) : `intention_perimetre_approuves` n'est pas « produit sous ce scope » sans gate léger posté (`intent-scope-approval` consigne alors `elements_deduits_ideation`). Le stage la consomme en `required: false`, comme `n8n-proposal` : `documentation_home_assistant` et `scope_propose` requis ; `intention_perimetre_approuves`, `scope_confirme` et `elements_deduits_ideation` facultatifs.
 
 ## Références
 

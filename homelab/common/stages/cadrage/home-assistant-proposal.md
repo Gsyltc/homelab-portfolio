@@ -11,7 +11,7 @@ reviewer: null
 review_class: none
 human_gate: granular
 produces: [cadrage_home_assistant]
-consumes: [{artifact: documentation_home_assistant, required: true}, {artifact: scope_propose, required: true}, {artifact: intention_perimetre_approuves, required: true}, {artifact: scope_confirme, required: false}, {artifact: elements_deduits_ideation, required: false}]
+consumes: [{artifact: documentation_home_assistant, required: true}, {artifact: scope_propose, required: true}, {artifact: intention_perimetre_approuves, required: false}, {artifact: scope_confirme, required: false}, {artifact: elements_deduits_ideation, required: false}]
 requires_stage: [scope-detection, intent-scope-approval, home-assistant-documentation]
 sensors: []
 scopes: [home-assistant-ecriture]
@@ -30,7 +30,7 @@ Cibler la demande d'écriture et en montrer les impacts avant toute production :
 ### Step 1 — Entrées
 
 - `documentation_home_assistant` : source unique de l'élément existant. Ne jamais relire l'élément.
-- `intention_perimetre_approuves` : intention et périmètre approuvés, base de la demande.
+- `intention_perimetre_approuves` : intention et périmètre approuvés, base de la demande. Produit seulement si le gate léger a été posté.
 - Éléments déduits de l'Idéation (`elements_deduits_ideation`), si le gate léger n'a pas été posté. Scope : `scope_confirme`, sinon `scope_propose`.
 
 ### Step 2 — Cibler la demande
