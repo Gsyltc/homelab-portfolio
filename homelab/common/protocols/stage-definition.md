@@ -85,7 +85,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 | Initialisation | Observer, verrouiller, journaliser | Choisir ; modifier (hors journal, label `Homelab`, verrou) ; interroger l'humain ; remonter une règle liée à un gate |
 | Idéation | Décider le QUOI : intention, faisabilité, périmètre | Tout ce qui engage le COMMENT |
 | Cadrage | Décider le COMMENT : arbitrages, paramètres requis, exigences. Produit le contrat consommé par la Production | Consommer un artefact produit plus tard |
-| Production | Créer les artefacts, y compris les propositions (lecture seule sur les systèmes) | Toute action réelle sur l'environnement (hors branches n8n / HA, décision distincte) |
+| Production | Créer les artefacts, y compris les propositions (lecture seule sur les systèmes) | Toute action réelle sur l'environnement (hors branche HA, décision distincte) |
 | Validation | Valider la conformité et produire une autorisation par action prévue | Toute action réelle sur l'environnement |
 | Déploiement | Exécuter les actions réelles autorisées : dépôt, écriture Vault, lancement Kestra, appels MCP | Exécuter une action sans autorisation consommée ; exécuter une liste différente de la liste autorisée |
 
@@ -102,7 +102,7 @@ Un stage appartient à la phase dont il remplit le rôle.
   - un artefact obligatoire a son producteur dans `requires_stage` ou dans chaque voie ; un artefact facultatif, dans au moins une voie ;
   - `required_on` nomme des voies déclarées, exige `required: false` et un producteur dans chaque voie listée.
   - une voie peut suivre un jeu de scopes : en Production et pour `file-deposit`, `compose-terraform`, `compose` et `terraform` ([`scopes-and-axes.md`](scopes-and-axes.md)), sans autre champ.
-- Stage exécuté avant `scope-detection` (Initialisation, `n8n-absolute-rule`, `domain-triage`, `intent-capture`) : `scopes` liste les 9 scopes, la `condition` porte le filtre de domaine.
+- Stage exécuté avant `scope-detection` (Initialisation, `domain-triage`, `intent-capture`) : `scopes` liste tous les scopes, la `condition` porte le filtre de domaine.
 - Condition de gate sur un artefact de ces stages : clé `conditional_on` de [`gates.md`](../../sensors/gates.md).
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.

@@ -54,12 +54,12 @@
     {
       "rule": "gate-plafond",
       "stage": "home-assistant-branch",
-      "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
+      "reason": "branche Home Assistant : séparation proposition, validation et application non faite"
     },
     {
       "rule": "scope-prerequis",
       "stage": "home-assistant-branch",
-      "reason": "branche n8n / Home Assistant : séparation proposition, validation et application non faite"
+      "reason": "branche Home Assistant : séparation proposition, validation et application non faite"
     }
   ]
 }
