@@ -2,7 +2,7 @@
 slug: home-assistant-documentation
 phase: ideation
 execution: CONDITIONAL
-condition: "`routage_domaine_decide` = `home-assistant`, ou domaine tranché `home-assistant` au gate léger (cas non tranché du triage)"
+condition: "`routage_domaine_decide` = `home-assistant`, décidé par le triage ou tranché par l'humain à la ligne de domaine du gate léger"
 lead_agent: Expert Home Assistant
 support_agents: []
 mode: subagent
@@ -31,7 +31,7 @@ Détecter si l'élément visé existe et le documenter, par une **lecture MCP se
 
 Exécuter ce stage seulement si la condition est vraie. Autre domaine : aucune lecture MCP Home Assistant, passer.
 
-Domaine tranché `home-assistant` au gate léger : le stage s'exécute après ce gate, sans ligne d'élément.
+Domaine tranché `home-assistant` par l'humain : le stage s'exécute après sa réponse et après [`scope-detection`](scope-detection.md) Step 2. La ligne d'élément éventuelle (Step 4) est présentée à la seconde présentation du gate léger ([`intent-scope-approval`](intent-scope-approval.md) Step 2).
 
 ### Step 2 — Détecter l'existence
 

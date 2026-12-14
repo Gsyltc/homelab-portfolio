@@ -65,11 +65,11 @@ Le domaine suit la plateforme nommée avec l'objet, d'après le libellé seul.
 | Créer, ajouter, modifier ou analyser une automatisation Home Assistant | `routage_domaine_decide` = `home-assistant` |
 | Aucune plateforme nommée | Cas non tranché |
 
-**Cas non tranché** : ne rien décider, ne rien demander à l'humain ici. Produire `domaine_a_arbitrer` (libellé et plateformes possibles). La ligne est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)).
+**Cas non tranché** : ne rien décider, ne rien demander à l'humain ici. Produire `domaine_a_arbitrer` (libellé et plateformes possibles). La ligne de domaine est portée seule par la première présentation du gate léger ([`intent-scope-approval`](intent-scope-approval.md) Step 2) : le scope et la documentation du flux ou de l'élément suivent la réponse.
 
 ### Step 4 — Poser l'étiquette et consigner
 
-Domaine `home-assistant` : poser l'étiquette de domaine Home Assistant ([`plateforme`](../../protocols/plateforme.md) § Étiquettes). La demande poursuit l'Idéation : aucune délégation à l'Expert à ce stage. Domaine tranché au gate léger : étiquette posée après ce gate.
+Domaine `home-assistant` : poser l'étiquette de domaine Home Assistant ([`plateforme`](../../protocols/plateforme.md) § Étiquettes). La demande poursuit l'Idéation : aucune délégation à l'Expert à ce stage. Domaine tranché par l'humain : étiquette posée dès sa réponse à la ligne de domaine.
 
 Consigner le domaine et, pour un cas non tranché, la ligne de domaine sur l'issue (piste d'audit).
 
