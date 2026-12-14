@@ -176,6 +176,10 @@ La référence est la décision retenue.
 - **IMP-008** : `stage-lint.json` : retirer la tolérance `gate-plafond` de `n8n-branch` et ajuster celle de `human-granular-validation`. Compléter les tests de `stage_lint.py`.
 - **IMP-009** : consigner au `CHANGELOG.md`. `stage_lint.py --strict` et tests sans écart, puis recherche des occurrences de `n8n-absolute-rule`, `routage_n8n_decide`, `n8n-branch`, `flux_n8n_propose_ou_applique` et du scope `n8n`.
 
+## Historique des amendements
+
+- 2026-12-13 : `domain-triage` ne recherche plus de workflow n8n : seule l'automatisation Home Assistant est recherchée pour une demande ambiguë, le flux n8n l'est par `n8n-documentation` (lecture MCP unique). Sensor `domain-existence` réduit à `HA_MATCH` (`home-assistant`, `hors-home-assistant`). `official-documentation` et `deployment-target-preselection` passent en Idéation, après `domain-triage`, `intent-capture` et `scope-detection`, pour les scopes de stack seulement ; gate `phase1-sortie` les exige sous les scopes de stack.
+
 ## Références
 
 - **REF-001** : [ADR-0014 - Scopes Homelab et axes Depth / Stratégie de vérification](0014-scopes-homelab-et-axes-depth-verification.md)

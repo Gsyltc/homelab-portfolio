@@ -42,7 +42,7 @@ Garde de preuve, échec fermé et journal : skill `laya`. Présentation du servi
 
 ### Step 1 — Fichier, cible et scope
 
-1. Créer `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` avec la section `cibles` : le fait `cibles_disponibles` de [`deployment-target-preselection`](../initialisation/deployment-target-preselection.md), recopié.
+1. Créer `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/preselection.json` avec la section `cibles` : le fait `cibles_disponibles` de [`deployment-target-preselection`](../ideation/deployment-target-preselection.md), recopié.
 2. Cible retenue : `arbitrage_swarm_proxmox` (choix de l'humain au gate léger), sinon la cible actuelle de la stack existante, sinon la seule cible disponible. Docker et Proxmox disponibles sans choix de l'humain : ne pas choisir, le lui demander ([`stage-protocol`](../../protocols/stage-protocol.md), halt-and-ask).
 3. Scope : `scope_confirme`, sinon `scope_propose`.
 

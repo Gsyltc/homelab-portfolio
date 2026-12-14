@@ -82,7 +82,7 @@ Stacks uniquement. Une fois la cible validée, poser l'étiquette correspondante
 
 ## Sensors
 
-Outputs: gate posté : intention, scope, axes et cible validés, étiquette de cible posée. Gate non posté : `elements_deduits_ideation` consigné ; scope, intention et cible déduits sont validés au Cadrage. Sortie de l'Idéation : gate `phase1-sortie` (`cible_retenue` bloquante sur `new-stack` / `infra-terraform`, `documentation_flux_n8n` sous les scopes n8n) — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+Outputs: gate posté : intention, scope, axes et cible validés, étiquette de cible posée. Gate non posté : `elements_deduits_ideation` consigné ; scope, intention et cible déduits sont validés au Cadrage. Sortie de l'Idéation : gate `phase1-sortie` (`cible_retenue` bloquante sur `new-stack` / `infra-terraform`, `lien_documentation_officielle` et `cibles_disponibles` sous les scopes de stack, `documentation_flux_n8n` sous les scopes n8n) — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 Imports: none.
 
 ## Learn

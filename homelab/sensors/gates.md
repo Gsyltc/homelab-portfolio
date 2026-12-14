@@ -57,28 +57,21 @@ boundaries:
       - domaine_detecte                    # stack, n8n, home-assistant ou ambigu
       - detection_stack_existante_vs_nouvelle  # constat d'existence (domaine stack)
       - verrou_stack_pose                  # verrou posé, en file ou non posé (stack non identifiée), consigné
-      - lien_documentation_officielle      # lien ou absence consignée ; artefact requis PROPRE au Homelab
-      - cibles_disponibles                 # Docker / Proxmox consignés (domaine stack)
     source_stages:
       demande_brute_consignee: labels-audit-init
       labels_poses: labels-audit-init
       domaine_detecte: stack-detection
       detection_stack_existante_vs_nouvelle: stack-detection
       verrou_stack_pose: concurrency-lock-read
-      lien_documentation_officielle: official-documentation
-      cibles_disponibles: deployment-target-preselection
     checks: [artefacts-presents]
     conditional_on:                        # domaine = `domaine_detecte` ; lancer le gate avec `--condition domaine=<valeur>`
       - artifact: detection_stack_existante_vs_nouvelle
         domaine: [stack]
       - artifact: verrou_stack_pose
         domaine: [stack, ambigu]
-      - artifact: lien_documentation_officielle
-        domaine: [stack, ambigu]
-      - artifact: cibles_disponibles
-        domaine: [stack]
     sensors: [workspace-resolved, stack-detection, domain-detection]  # faits d'environnement ; workspace-resolved bloquant (prérequis absent = issue bloquée)
     # le scope n'est pas connu à cette frontière : l'exigence bloquante de la cible est portée par phase1-sortie (cible_retenue)
+    # la documentation officielle et les cibles disponibles suivent le triage de domaine : phase1-sortie
 
   - id: phase1-sortie
     frontiere: "Sortie de la Phase 1 (Idéation) : le QUOI"
@@ -88,6 +81,8 @@ boundaries:
       - axes_proposes                      # axes Depth / vérification
       - decision_quoi_tracee               # gate léger accepté (intention_perimetre_approuves, scope_confirme) OU, gate non posté, elements_deduits_ideation consignés — jamais engagé en silence ; scope `service-version-update` : voir phase1-sortie-version-update
       - cible_retenue                      # arbitrage_swarm_proxmox (gate posté) OU cible déduite dans elements_deduits_ideation — bloquant sur new-stack / infra-terraform
+      - lien_documentation_officielle      # lien ou absence consignée (domaine stack, après le triage) ; artefact requis PROPRE au Homelab
+      - cibles_disponibles                 # Docker / Proxmox consignés (domaine stack)
       - documentation_flux_n8n             # existence et documentation du flux (scopes n8n)
     source_stages:
       intention_capturee: intent-capture
@@ -95,6 +90,8 @@ boundaries:
       axes_proposes: scope-detection
       decision_quoi_tracee: intent-scope-approval
       cible_retenue: intent-scope-approval
+      lien_documentation_officielle: official-documentation
+      cibles_disponibles: deployment-target-preselection
       documentation_flux_n8n: n8n-documentation
     checks: [artefacts-presents]
     blocking_on_scope:
@@ -111,6 +108,10 @@ boundaries:
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture]
       - artifact: cible_retenue
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
+      - artifact: lien_documentation_officielle
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
+      - artifact: cibles_disponibles
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
       - artifact: documentation_flux_n8n
         scopes: [n8n-ecriture, n8n-lecture]
 
@@ -145,7 +146,7 @@ boundaries:
       - artifact: auth_type_fige_ou_reporte
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
     sensors: [preselection-complete, required-parameters]  # preselection.json puis parametres.json complets et valides — bloquants sur new-stack / infra-terraform
-    # note : le lien de documentation officielle est un artefact requis PROPRE au Homelab (phase0-sortie)
+    # note : le lien de documentation officielle est un artefact requis PROPRE au Homelab (phase1-sortie)
 
   - id: phase3-phase4
     frontiere: "Phase 3 → Phase 4 (Production → Validation)"
