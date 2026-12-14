@@ -99,11 +99,11 @@ boundaries:
         scopes: [new-stack, infra-terraform]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: intention_capturee
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: scope_propose
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: axes_proposes
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: decision_quoi_tracee
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, n8n-lecture]
       - artifact: cible_retenue
@@ -208,7 +208,7 @@ boundaries:
         autorisation: [vault]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: validation_humaine_explicite
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant]
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant-ecriture, home-assistant-lecture]
       - artifact: autorisation_depot
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: autorisation_ecriture_vault
@@ -220,13 +220,13 @@ boundaries:
 
   - id: phase5-cloture
     frontiere: "Phase 5 → Clôture (Déploiement → issue terminée)"
-    artefacts_requis:                      # produits de la voie suivie (standard, version, n8n-ecriture, home-assistant)
+    artefacts_requis:                      # produits de la voie suivie (standard, version, n8n-ecriture, home-assistant-ecriture, home-assistant-lecture)
       - depot_fichiers_confirme            # chemins confirmés + fichiers vérifiés (voie standard)
       - cles_vault_ecrites                 # écriture des clés Vault tracée (voie standard)
       - version_ecrite_vault               # écriture de la clé de version tracée (voie version)
       - deploiement_kestra_si_demande      # conditionnel, sur « oui » explicite (voies standard et version)
       - flux_n8n_applique                  # voie n8n-ecriture (appels exécutés, ou issue bloquée)
-      - modification_home_assistant_proposee_ou_appliquee  # voie home-assistant
+      - modification_home_assistant_proposee_ou_appliquee  # voies home-assistant-ecriture et home-assistant-lecture
     source_stages:
       depot_fichiers_confirme: file-deposit
       cles_vault_ecrites: vault-keys-write
@@ -253,7 +253,7 @@ boundaries:
       - artifact: flux_n8n_applique
         scopes: [n8n-ecriture]
       - artifact: modification_home_assistant_proposee_ou_appliquee
-        scopes: [home-assistant]
+        scopes: [home-assistant-ecriture, home-assistant-lecture]
     sensors: [vault-secret-exists]         # actif, existence seule, jamais la valeur — trace seule : le blocage des valeurs vit dans kestra-deployment Step 2 et closure Step 1.1
 ```
 

@@ -14,7 +14,7 @@ produces: [modification_home_assistant_proposee_ou_appliquee]
 consumes: [{artifact: domaine_detecte, required: true}, {artifact: intention_perimetre_approuves, required: true}, {artifact: routage_domaine_decide, required: false}]
 requires_stage: [stack-detection, intent-scope-approval, domain-triage]
 sensors: []
-scopes: [home-assistant]
+scopes: [home-assistant-ecriture, home-assistant-lecture]
 inputs: "Demande Home Assistant"
 outputs: "Modification Home Assistant proposée puis appliquée après validation humaine explicite"
 ---

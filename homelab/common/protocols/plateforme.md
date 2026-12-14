@@ -57,7 +57,7 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
 
 - **Étiquettes** : `multica issue label add <issue-id> <label-id>` (identifiant de l'étiquette du workspace, jamais deviné). Sur l'issue et ses sous-issues de livrable.
   - `Homelab` : en Initialisation, sans condition.
-  - `Home Assistant` : en Idéation, quand le scope `home-assistant` est retenu.
+  - `Home Assistant` : en Idéation, quand un scope `home-assistant-ecriture` ou `home-assistant-lecture` est retenu.
   - `Docker Swarm` ou `Proxmox` : une fois la cible validée, au gate léger ou, s'il n'est pas posté, au premier message du Cadrage. Jamais avant.
 - **Auto-mention interdite** : un agent ne se mentionne jamais lui-même avec un lien actif.
 - **Notification** : optionnelle, via la compétence `ntfy-notifications` du workspace.

@@ -15,7 +15,7 @@ consumes: [{artifact: controle_qualite_central_go, required: false, required_on:
 requires_stage: []
 requires_stage_any_of: {standard: [central-quality-control, security-delegation], n8n-ecriture: [n8n-produce]}
 sensors: [workspace-resolved]
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, n8n-ecriture, home-assistant-ecriture, home-assistant-lecture]
 inputs: "Voie standard : livrables contrôlés et conformes, fichiers téléchargeables. Voie n8n-ecriture : proposition n8n (modifications, diagramme, appels)"
 outputs: "Issue en revue, notification « revue prête », validation humaine explicite et autorisations par action (ou demande de modifications → retour en Production)"
 ---

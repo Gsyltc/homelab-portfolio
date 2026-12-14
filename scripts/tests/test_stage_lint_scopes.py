@@ -256,7 +256,7 @@ class RevueRegressionTest(ScopesCase):
                 "intent-scope-approval", "ideation", ["stack-update"], gate="light",
                 produces=["intention_perimetre_approuves"]),
             "production/home-assistant-branch.md": stage(
-                "home-assistant-branch", "production", ["home-assistant"], gate="explicit",
+                "home-assistant-branch", "production", ["home-assistant-ecriture", "home-assistant-lecture"], gate="explicit",
                 consumes=[("intention_perimetre_approuves", True)], requires=["intent-scope-approval"]),
             "production/n8n-gate-explicite.md": stage("n8n-gate-explicite", "production", ["n8n-ecriture"], gate="explicit"),
             "deploiement/file-deposit.md": stage("file-deposit", "deploiement", ["stack-update"]),

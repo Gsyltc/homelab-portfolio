@@ -1589,7 +1589,8 @@ class TestGateConditions(unittest.TestCase):
     """`conditional_on` de gates.md : domaine, cible, autorisation."""
 
     ALL_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
-                  "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant"}
+                  "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant-ecriture",
+                  "home-assistant-lecture"}
     PHASE0 = {"detection_stack_existante_vs_nouvelle": ["stack"],
               "verrou_stack_pose": ["stack", "ambigu"]}
     STACK_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
@@ -1618,7 +1619,7 @@ class TestGateConditions(unittest.TestCase):
             self.assertIn(e["artifact"], b["artefacts"])
 
     def test_producteurs_de_phase0_actifs_sous_tous_les_scopes(self):
-        """Stages exécutés avant `scope-detection` : `scopes` liste les 9 scopes."""
+        """Stages exécutés avant `scope-detection` : `scopes` liste les 10 scopes."""
         stages = TestDispatcher.stage_front_matter()
         b = sensor.parse_boundaries()["phase0-sortie"]
         for art, slug in b["source_stages"].items():
@@ -1697,7 +1698,7 @@ class TestGateConditions(unittest.TestCase):
                 sensor.main(["--root", str(self.p.root), "gate", "phase1-sortie", "--scope", scope])
             return buf.getvalue()
 
-        for scope in ("n8n-ecriture", "n8n-lecture", "home-assistant"):
+        for scope in ("n8n-ecriture", "n8n-lecture", "home-assistant-ecriture", "home-assistant-lecture"):
             for art in ("lien_documentation_officielle", "cibles_disponibles"):
                 self.assertIn("sans objet", self.line(gate(scope), art), f"{scope} {art}")
         for art in ("lien_documentation_officielle", "cibles_disponibles"):
@@ -2218,7 +2219,8 @@ class TestMatriceStagesScopes(unittest.TestCase):
     """La matrice stage × scope de `scopes-and-axes.md` reflète le champ `scopes:` des 28 fiches."""
 
     SCOPES = ["stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
-              "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant"]
+              "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant-ecriture",
+              "home-assistant-lecture"]
 
     @staticmethod
     def matrix() -> dict[str, list[str]]:

@@ -14,7 +14,7 @@ produces: [domaine_detecte, detection_stack_existante_vs_nouvelle, type_service_
 consumes: [{artifact: demande_brute_consignee, required: true}]
 requires_stage: [labels-audit-init]
 sensors: [domain-detection, stack-detection]
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
 inputs: "Demande brute consignée"
 outputs: "Domaine détecté (stack, n8n, home-assistant, ambigu) ; si domaine stack : nature consignée (existante ou nouvelle), type par localisation (docker-swarm, proxmox, compose), emplacements balayés"
 ---

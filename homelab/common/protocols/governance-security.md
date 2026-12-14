@@ -212,7 +212,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 - **`security-patch`** — analyse d'impact obligatoire ; Architecte de sécurité Homelab pilote ; `depth` ≥ `standard`, vérification `renforcé` (jamais abaissable) ; `plaintext-secret` / `terraform-no-sni` **bloquants**.
 - **`new-stack`** — création complète ; `depth` ≥ `standard`, vérification `renforcé` (jamais abaissable) ; `plaintext-secret` / `terraform-no-sni` **bloquants**.
 - **`n8n-ecriture` / `n8n-lecture`** — flux standard, Expert n8n ; `n8n-lecture` n'a aucun effet d'écriture ; validation humaine explicite avant toute application réelle via MCP.
-- **`home-assistant`** — branche autonome ; court-circuit immédiat ; validation humaine explicite avant toute application réelle via MCP.
+- **`home-assistant-ecriture` / `home-assistant-lecture`** — flux standard, Expert Home Assistant ; `home-assistant-lecture` n'a aucun effet d'écriture ; validation humaine explicite avant toute application réelle via MCP.
 - **Re-scoping abaissant le contrôle** d'un travail sécuritaire ⇒ **validation humaine explicite tracée**. Auto-détection = plancher, jamais plafond. Détail : [`scopes-and-axes.md`](scopes-and-axes.md).
 
 ## Learning loop — clauses de sécurité (SEC-1..5)

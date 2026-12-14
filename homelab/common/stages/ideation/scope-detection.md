@@ -14,7 +14,7 @@ produces: [scope_propose, axes_proposes, scope_a_arbitrer]
 consumes: [{artifact: intention_capturee, required: true}, {artifact: domaine_detecte, required: true}, {artifact: detection_stack_existante_vs_nouvelle, required: false}, {artifact: type_service_detecte, required: false}, {artifact: routage_domaine_decide, required: false}, {artifact: domaine_a_arbitrer, required: false}]
 requires_stage: [intent-capture, stack-detection, domain-triage]
 sensors: []
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
 inputs: "Intention capturée, domaine et stack détectés, routage de domaine"
 outputs: "Scope auto-détecté + axes Depth / vérification proposés ; ligne de scope à arbitrer si la détection est en doute"
 ---
@@ -32,7 +32,7 @@ Router la demande vers un scope nommé et proposer ses axes d'exécution.
 Lire `routage_domaine_decide` ([`domain-triage`](domain-triage.md)), sans le redécider, avant toute détection par mots-clés :
 
 - **n8n** : détection du scope n8n au Step 2, sans mots-clés de stack.
-- **Home Assistant** : le scope `home-assistant` est le domaine routé, aucune détection par mots-clés ; le flux continue vers [`home-assistant-branch`](../production/home-assistant-branch.md).
+- **Home Assistant** : domaine routé, aucune détection par mots-clés ; les scopes `home-assistant-ecriture` et `home-assistant-lecture` suivent la branche transitoire vers [`home-assistant-branch`](../production/home-assistant-branch.md).
 - **Domaine à arbitrer** (`domaine_a_arbitrer`, demande ambiguë hors stack) : ne pas trancher par mots-clés, ne pas forcer un scope stack. La ligne de domaine est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)). Si l'humain tranche `n8n`, appliquer la détection n8n du Step 2.
 
 Sinon : poursuivre au Step 2.

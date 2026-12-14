@@ -8,7 +8,7 @@ Ce protocole fixe le **contrat** d'une fiche de stage (`stages/<phase>/<stage>.m
 - Les agents y sont désignés par leur **fonction** (rôles génériques du workflow).
 - Aucun tooling exécutable requis : conventions Markdown uniquement, pas de compilation `stage-graph.json` (sans objet ici). Le graphe reste conceptuel via `consumes` / `produces` / `requires_stage`.
 
-Miroir Homelab de [`core/common/protocols/stage-definition.md`](../../../core/common/protocols/stage-definition.md), adapté aux 6 phases Homelab, aux 9 scopes et à l'équipe DevOps Homelab.
+Miroir Homelab de [`core/common/protocols/stage-definition.md`](../../../core/common/protocols/stage-definition.md), adapté aux 6 phases Homelab, aux 10 scopes et à l'équipe DevOps Homelab.
 
 ## Schéma du front-matter
 

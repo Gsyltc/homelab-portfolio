@@ -14,7 +14,7 @@ produces: [routage_domaine_decide, domaine_a_arbitrer]
 consumes: [{artifact: domaine_detecte, required: true}, {artifact: verrou_stack_pose, required: false}]
 requires_stage: [stack-detection, concurrency-lock-read]
 sensors: [domain-existence]
-scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
+scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
 inputs: "Domaine détecté (fait consigné en Initialisation), libellé de la demande, verrou de stack"
 outputs: "Domaine décidé (stack, n8n, home-assistant) ; pour une demande ambiguë, aiguillage par recherche d'une automatisation Home Assistant ou ligne de domaine à arbitrer au gate léger"
 ---
