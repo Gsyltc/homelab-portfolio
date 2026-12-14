@@ -29,10 +29,10 @@ Router la demande vers un scope nommé et proposer ses axes d'exécution.
 
 ### Step 1 — Domaine routé et cas ambigu
 
-Avant toute détection par mots-clés, reprendre le routage de domaine ([`domain-triage`](domain-triage.md)) :
+Lire `routage_domaine_decide` ([`domain-triage`](domain-triage.md)), sans le redécider, avant toute détection par mots-clés :
 
 - **n8n** : détection du scope n8n au Step 2, sans mots-clés de stack.
-- **Home Assistant** (explicite, ou tranché par le triage) : poser l'étiquette de domaine Home Assistant ([`plateforme`](../../protocols/plateforme.md) § Étiquettes) ; le scope `home-assistant` est le domaine routé, aucune détection par mots-clés ; le flux continue vers [`home-assistant-branch`](../production/home-assistant-branch.md).
+- **Home Assistant** : le scope `home-assistant` est le domaine routé, aucune détection par mots-clés ; le flux continue vers [`home-assistant-branch`](../production/home-assistant-branch.md).
 - **Domaine à arbitrer** (`domaine_a_arbitrer`, demande ambiguë hors stack) : ne pas trancher par mots-clés, ne pas forcer un scope stack. La ligne de domaine est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)). Si l'humain tranche `n8n`, appliquer la détection n8n du Step 2.
 
 Sinon : poursuivre au Step 2.
@@ -58,7 +58,7 @@ Proposer les axes **Depth** et **vérification** par défaut du scope (projectio
 
 ## Sensors
 
-Outputs: scope + axes proposés consignés, `scope_a_arbitrer` si doute, étiquette Home Assistant posée si le domaine l'est. Confirmation : gate léger ou premier message du Cadrage.
+Outputs: scope + axes proposés consignés, `scope_a_arbitrer` si doute. Confirmation : gate léger ou premier message du Cadrage.
 Imports: none.
 
 ## Learn

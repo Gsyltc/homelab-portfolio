@@ -934,45 +934,49 @@ class TestDomainExistence(unittest.TestCase):
     def tearDown(self):
         self.p.cleanup()
 
-    def run_with(self, n8n: str | None, ha: str | None) -> dict:
+    def run_with(self, ha: str | None) -> dict:
         env = {k: v for k, v in os.environ.items() if k not in ("N8N_MATCH", "HA_MATCH")}
-        for name, value in (("N8N_MATCH", n8n), ("HA_MATCH", ha)):
-            if value is not None:
-                env[name] = value
+        if ha is not None:
+            env["HA_MATCH"] = ha
         with mock.patch.dict(os.environ, env, clear=True):
             return fire(self.p.root, "domain-existence", [])
 
-    def cas(self, n8n: str, ha: str) -> str:
-        rep = self.run_with(n8n, ha)
+    def cas(self, ha: str) -> str:
+        rep = self.run_with(ha)
         self.assertEqual(verdict(rep), OK)
         return rep["results"][0]["summary"].rsplit("= ", 1)[1]
 
-    def test_quatre_cas(self):
-        for n8n, ha, attendu in (("oui", "non", "n8n-seul"), ("non", "oui", "home-assistant-seul"),
-                                 ("oui", "oui", "deux-cotes"), ("non", "non", "nulle-part")):
-            with self.subTest(n8n=n8n, ha=ha):
-                self.assertEqual(self.cas(n8n, ha), attendu)
+    def test_deux_cas(self):
+        for ha, attendu in (("oui", "home-assistant"), ("non", "hors-home-assistant")):
+            with self.subTest(ha=ha):
+                self.assertEqual(self.cas(ha), attendu)
 
     def test_casse_et_espaces_ignores(self):
-        self.assertEqual(self.cas(" OUI ", "Non"), "n8n-seul")
+        self.assertEqual(self.cas(" OUI "), "home-assistant")
 
     def test_variable_absente_vide_ou_hors_valeurs_indisponible(self):
-        for n8n, ha in ((None, "non"), ("oui", None), ("", "non"), ("oui", "   "), ("peut-etre", "non"),
-                        ("oui", "indisponible"), ("true", "false")):
-            with self.subTest(n8n=n8n, ha=ha):
-                self.assertEqual(verdict(self.run_with(n8n, ha)), UNAVAILABLE)
+        for ha in (None, "", "   ", "peut-etre", "indisponible", "true"):
+            with self.subTest(ha=ha):
+                self.assertEqual(verdict(self.run_with(ha)), UNAVAILABLE)
+
+    def test_aucune_recherche_n8n(self):
+        """Le flux n8n n'est recherché que par `n8n-documentation` : `N8N_MATCH` est ignorée."""
+        env = {k: v for k, v in os.environ.items() if k != "HA_MATCH"}
+        env["N8N_MATCH"] = "oui"
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(verdict(fire(self.p.root, "domain-existence", [])), UNAVAILABLE)
 
     def test_echec_de_recherche_n_est_pas_inexistant(self):
-        self.assertNotEqual(verdict(self.run_with("indisponible", "indisponible")), OK)
+        self.assertNotEqual(verdict(self.run_with("indisponible")), OK)
 
     def test_valeur_hors_motifs_jamais_recopiee(self):
         sentinel = "SENTINELLE_SYNTHETIQUE_UNIQUE"
-        rep = self.run_with(sentinel, "non")
+        rep = self.run_with(sentinel)
         self.assertEqual(verdict(rep), UNAVAILABLE)
         self.assertNotIn(sentinel, json.dumps(rep, ensure_ascii=False))
 
     def test_aucune_delegation(self):
-        rep = self.run_with("oui", "oui")
+        rep = self.run_with("oui")
         self.assertEqual(len(rep["results"]), 1)
         self.assertNotIn("délég", json.dumps(rep, ensure_ascii=False))
 
@@ -1587,9 +1591,9 @@ class TestGateConditions(unittest.TestCase):
     ALL_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
                   "service-version-update", "n8n-ecriture", "n8n-lecture", "home-assistant"}
     PHASE0 = {"detection_stack_existante_vs_nouvelle": ["stack"],
-              "verrou_stack_pose": ["stack", "ambigu"],
-              "lien_documentation_officielle": ["stack", "ambigu"],
-              "cibles_disponibles": ["stack"]}
+              "verrou_stack_pose": ["stack", "ambigu"]}
+    STACK_SCOPES = {"stack-update", "new-stack", "config-change", "security-patch", "infra-terraform",
+                    "service-version-update"}
 
     def setUp(self):
         self.p = Project()
@@ -1645,7 +1649,7 @@ class TestGateConditions(unittest.TestCase):
             for art in ("demande_brute_consignee", "labels_poses", "domaine_detecte"):
                 self.assertIn("✅", self.line(out, art))
 
-    def test_domaine_stack_exige_les_quatre_artefacts_sous_service_version_update(self):
+    def test_domaine_stack_exige_les_deux_artefacts_sous_service_version_update(self):
         out = self.gate("--scope", "service-version-update", "--condition", "domaine=stack")
         for art in self.PHASE0:
             self.assertNotIn("sans objet", self.line(out, art))
@@ -1655,18 +1659,49 @@ class TestGateConditions(unittest.TestCase):
         for art in self.PHASE0:
             self.assertIn("✅", self.line(out, art))
 
-    def test_domaine_ambigu_garde_verrou_et_documentation(self):
+    def test_domaine_ambigu_garde_le_verrou(self):
         out = self.gate("--condition", "domaine=ambigu")
-        for art in ("detection_stack_existante_vs_nouvelle", "cibles_disponibles"):
-            self.assertIn("(sans objet : domaine = ambigu)", self.line(out, art))
-        for art in ("verrou_stack_pose", "lien_documentation_officielle"):
-            self.assertNotIn("sans objet", self.line(out, art))
+        self.assertIn("(sans objet : domaine = ambigu)", self.line(out, "detection_stack_existante_vs_nouvelle"))
+        self.assertNotIn("sans objet", self.line(out, "verrou_stack_pose"))
 
     def test_condition_non_fournie_ne_masque_jamais_l_artefact(self):
         out = self.gate()
-        line = self.line(out, "cibles_disponibles")
+        line = self.line(out, "detection_stack_existante_vs_nouvelle")
         self.assertNotIn("sans objet", line)
         self.assertIn("(conditionnel : domaine ∈ stack)", line)
+
+    def test_documentation_officielle_et_cibles_apres_le_triage_sous_les_scopes_de_stack_seulement(self):
+        """Stages d'Idéation, après `domain-triage` : exigés à `phase1-sortie` sous les scopes de stack."""
+        b = sensor.parse_boundaries()
+        for art in ("lien_documentation_officielle", "cibles_disponibles"):
+            self.assertNotIn(art, b["phase0-sortie"]["artefacts"])
+            self.assertIn(art, b["phase1-sortie"]["artefacts"])
+            scopes = next(e["scopes"] for e in b["phase1-sortie"]["conditional_on_scope"] if e["artifact"] == art)
+            self.assertEqual(set(scopes), self.STACK_SCOPES, art)
+        stages = TestDispatcher.stage_front_matter()
+        for slug in ("official-documentation", "deployment-target-preselection"):
+            self.assertEqual(set(stages[slug]["scopes"]), self.STACK_SCOPES, slug)
+        root = Path(sensor.__file__).resolve().parents[1] / "common" / "stages"
+        for slug in ("official-documentation", "deployment-target-preselection"):
+            self.assertTrue((root / "ideation" / f"{slug}.md").is_file(), slug)
+            self.assertFalse((root / "initialisation" / f"{slug}.md").exists(), slug)
+        doc = (root / "ideation" / "official-documentation.md").read_text(encoding="utf-8")
+        for dep in ("domain-triage", "intent-capture", "scope-detection"):
+            self.assertRegex(doc, rf"(?m)^requires_stage:.*\b{dep}\b")
+        self.assertRegex(doc, r"(?m)^condition:.*routage_domaine_decide.*stack")
+
+    def test_phase1_sortie_documentation_et_cibles_sans_objet_hors_stack(self):
+        def gate(scope: str) -> str:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                sensor.main(["--root", str(self.p.root), "gate", "phase1-sortie", "--scope", scope])
+            return buf.getvalue()
+
+        for scope in ("n8n-ecriture", "n8n-lecture", "home-assistant"):
+            for art in ("lien_documentation_officielle", "cibles_disponibles"):
+                self.assertIn("sans objet", self.line(gate(scope), art), f"{scope} {art}")
+        for art in ("lien_documentation_officielle", "cibles_disponibles"):
+            self.assertIn("⛔", self.line(gate("new-stack"), art))
 
     def test_condition_invalide_refusee(self):
         for bad in ("domaine", "inconnue=x", "domaine="):

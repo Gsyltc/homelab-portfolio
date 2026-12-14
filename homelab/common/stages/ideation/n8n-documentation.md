@@ -29,13 +29,13 @@ Détecter si le flux visé existe et le documenter, par une **lecture MCP seule*
 
 ### Step 1 — Confirmer le déclenchement
 
-Exécuter ce stage seulement si la condition est vraie. Autre domaine : aucune lecture MCP, passer. La recherche d'existence de [`domain-triage`](domain-triage.md) reste la seule lecture MCP des autres cas.
+Exécuter ce stage seulement si la condition est vraie. Autre domaine : aucune lecture MCP n8n, passer.
 
 Domaine tranché `n8n` au gate léger : le stage s'exécute après ce gate, sans ligne de flux.
 
 ### Step 2 — Détecter l'existence
 
-Chercher le flux d'après le nom ou la référence du libellé, via le MCP n8n. Retenir : `existant`, `introuvable` ou `plusieurs correspondances`.
+Chercher le flux d'après le nom ou la référence du libellé, via le MCP n8n (première et seule recherche de flux du workflow). Retenir : `existant`, `introuvable` ou `plusieurs correspondances`.
 
 ### Step 3 — Documenter le flux existant
 

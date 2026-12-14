@@ -45,11 +45,10 @@ Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** a
 **Ambiguïté `n8n` vs `home-assistant` (hors stack).** Si la demande est **ambiguë** (mot « automatisation », nommage pouvant viser un flux n8n comme une automatisation Home Assistant) **et** ne concerne pas une stack Docker/Swarm ou Proxmox :
 
 - le domaine n'est **pas** tranché par mots-clés ;
-- le stage d'Idéation [`domain-triage`](../stages/ideation/domain-triage.md) le détermine par **recherche d'existence** via les deux MCP (**aucune analyse**), puis aiguille :
-  - n8n seul → Expert n8n ;
-  - Home Assistant seul → Expert Home Assistant ;
-  - les deux → ligne du gate léger ;
-  - nulle part → création vers le spécialiste du type demandé, ou ligne du gate léger si vérification / modification d'un élément inexistant ;
+- le stage d'Idéation [`domain-triage`](../stages/ideation/domain-triage.md) le détermine par **recherche d'existence d'une automatisation** via le MCP Home Assistant seul (**aucune analyse**, aucune recherche côté n8n), puis aiguille :
+  - automatisation trouvée → Expert Home Assistant ;
+  - non trouvée, création → spécialiste du type demandé, ou ligne du gate léger si le type n'est pas déterminable ;
+  - non trouvée, autre demande → n8n : [`n8n-documentation`](../stages/ideation/n8n-documentation.md) recherche le flux ;
 - une demande n8n explicite suit le flux standard (domaine `n8n`, [`n8n-documentation`](../stages/ideation/n8n-documentation.md)) ; une demande de stack conserve son routage stack.
 
 ## Matrice stage × scope
@@ -61,11 +60,11 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 | 0 · Initialisation | [`labels-audit-init`](../stages/initialisation/labels-audit-init.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`stack-detection`](../stages/initialisation/stack-detection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`concurrency-lock-read`](../stages/initialisation/concurrency-lock-read.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`official-documentation`](../stages/initialisation/official-documentation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-|  | [`deployment-target-preselection`](../stages/initialisation/deployment-target-preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 1 · Idéation | [`domain-triage`](../stages/ideation/domain-triage.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`intent-capture`](../stages/ideation/intent-capture.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`scope-detection`](../stages/ideation/scope-detection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | [`official-documentation`](../stages/ideation/official-documentation.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+|  | [`deployment-target-preselection`](../stages/ideation/deployment-target-preselection.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 |  | [`n8n-documentation`](../stages/ideation/n8n-documentation.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 |  | [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 |  | [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ |

@@ -3,7 +3,7 @@ id: domain-existence
 kind: deterministic
 command: "python3 homelab/scripts/sensor.py fire domain-existence"
 default_severity: advisory
-description: "Classe en quatre cas le constat d'existence d'un élément côté n8n et côté Home Assistant ; aucun appel MCP, aucune délégation."
+description: "Classe le constat d'existence d'une automatisation Home Assistant en deux cas ; aucun appel MCP, aucune délégation."
 category: governance
 fire_on: gate
 input: environment
@@ -12,7 +12,7 @@ origine: HOM-392
 
 # Sensor `domain-existence` : cas du triage de domaine
 
-Classement déterministe des deux constats d'existence du triage ([`domain-triage`](../../common/stages/ideation/domain-triage.md)). Le sensor n'interroge aucun MCP (SG-4) : la recherche d'existence reste faite par le stage, qui fournit le résultat. Il ne décide ni ne délègue.
+Classement déterministe du constat d'existence du triage ([`domain-triage`](../../common/stages/ideation/domain-triage.md)). Le sensor n'interroge aucun MCP (SG-4) : la recherche d'existence reste faite par le stage, qui fournit le résultat. Il ne décide ni ne délègue. Aucun constat côté n8n : le flux est recherché par [`n8n-documentation`](../../common/stages/ideation/n8n-documentation.md).
 
 ## Entrées (environnement)
 
@@ -20,21 +20,18 @@ Valeurs fermées, comparées sans casse. Toute autre valeur est refusée et jama
 
 | Variable | Valeurs | Sens |
 | --- | --- | --- |
-| `N8N_MATCH` | `oui`, `non` | Un workflow n8n porte ce nom (existence seule) |
 | `HA_MATCH` | `oui`, `non` | Une automatisation Home Assistant porte ce nom (existence seule) |
 
 ## Contrat
 
-| `N8N_MATCH` | `HA_MATCH` | Cas (`cas_triage`) |
-| --- | --- | --- |
-| `oui` | `non` | `n8n-seul` |
-| `non` | `oui` | `home-assistant-seul` |
-| `oui` | `oui` | `deux-cotes` |
-| `non` | `non` | `nulle-part` |
+| `HA_MATCH` | Cas (`cas_triage`) |
+| --- | --- |
+| `oui` | `home-assistant` |
+| `non` | `hors-home-assistant` |
 
 | Cas | Verdict |
 | --- | --- |
-| Deux variables valides | ✅ `cas_triage` = valeur |
+| Variable valide | ✅ `cas_triage` = valeur |
 | Variable absente, vide ou hors valeurs fermées | ⛔ indisponible (recherche MCP non faite ou en échec) |
 
 `indisponible` n'est jamais lu comme `non` : une recherche en échec ne conclut pas à l'inexistence.
@@ -42,8 +39,8 @@ Valeurs fermées, comparées sans casse. Toute autre valeur est refusée et jama
 ## Sortie (piste d'audit)
 
 ```
-Sensor domain-existence — N8N_MATCH, HA_MATCH   (source : homelab/sensors/sensors/domain-existence.md @ <commit>)
-- verdict : ✅ constat : cas_triage = <n8n-seul | home-assistant-seul | deux-cotes | nulle-part> | ⛔ indisponible : <motif>
+Sensor domain-existence — HA_MATCH   (source : homelab/sensors/sensors/domain-existence.md @ <commit>)
+- verdict : ✅ constat : cas_triage = <home-assistant | hors-home-assistant> | ⛔ indisponible : <motif>
 ```
 
 ## Garde-fou

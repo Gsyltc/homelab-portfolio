@@ -16,7 +16,7 @@ requires_stage: [stack-detection, concurrency-lock-read]
 sensors: [domain-existence]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant]
 inputs: "Domaine détecté (fait consigné en Initialisation), libellé de la demande, verrou de stack"
-outputs: "Domaine décidé (stack, n8n, home-assistant) ; pour une demande ambiguë, aiguillage par recherche d'existence ou ligne de domaine à arbitrer au gate léger"
+outputs: "Domaine décidé (stack, n8n, home-assistant) ; pour une demande ambiguë, aiguillage par recherche d'une automatisation Home Assistant ou ligne de domaine à arbitrer au gate léger"
 ---
 
 # Triage de domaine
@@ -29,8 +29,8 @@ Décider le domaine de la demande (`stack`, `n8n` ou `home-assistant`) avant tou
 
 Invariants, sous tous les domaines :
 
-- Le Tech Lead n'exécute aucune tâche n8n et ne lit ni n'analyse aucun contenu n8n. Seule exception : la recherche d'existence par nom du Step 3.
-- L'Expert n8n intervient dès [`n8n-documentation`](n8n-documentation.md), en lecture seule.
+- Le Tech Lead n'exécute aucune tâche n8n, n'appelle pas le MCP n8n et ne lit ni n'analyse aucun contenu n8n. Aucune recherche d'existence d'un workflow à ce stage.
+- L'Expert n8n recherche et documente le flux dès [`n8n-documentation`](n8n-documentation.md), en lecture seule.
 - Aucune règle apprise ne lève ces garde-fous.
 
 ## Steps
@@ -55,30 +55,25 @@ Lire le libellé et `domaine_detecte`. Le fait consigné ne suffit jamais à éc
 
 Le mot « automatisation » (ou tout nommage visant aussi bien un flux n8n qu'une automatisation Home Assistant) est ambigu. Une demande de stack (Docker/Swarm, Proxmox), même avec ce mot, suit son routage habituel.
 
-### Step 3 — Rechercher l'existence (demande ambiguë, AUCUNE analyse)
+### Step 3 — Rechercher une automatisation Home Assistant (demande ambiguë, AUCUNE analyse)
 
-Rechercher **uniquement l'existence** d'une correspondance de nom, sans lire la logique interne, sans diagnostiquer, sans modifier :
+Rechercher **uniquement l'existence** d'une **automatisation** (parmi les automatisations seulement) portant ce nom, via le MCP Home Assistant : sans lire sa logique interne, sans diagnostiquer, sans modifier. Aucune recherche côté n8n.
 
-- **MCP n8n** : un **workflow** portant ce nom existe-t-il ?
-- **MCP Home Assistant** : une **automatisation** (parmi les automatisations seulement) portant ce nom existe-t-elle ?
+Un MCP en échec ne conclut jamais à l'inexistence : ne pas renseigner `HA_MATCH`.
 
-Un MCP en échec ne conclut jamais à l'inexistence : ne pas renseigner la variable correspondante.
-
-Lancer le sensor [`domain-existence`](../../../sensors/sensors/domain-existence.md) avec `N8N_MATCH` et `HA_MATCH` (`oui` ou `non`). Retenir `cas_triage`. Verdict `⛔` : consigner le motif, ne rien décider et inscrire la ligne de domaine (cas non tranché).
+Lancer le sensor [`domain-existence`](../../../sensors/sensors/domain-existence.md) avec `HA_MATCH` (`oui` ou `non`). Retenir `cas_triage`. Verdict `⛔` : consigner le motif, ne rien décider et inscrire la ligne de domaine (cas non tranché).
 
 ### Step 4 — Aiguiller
 
 | `cas_triage` | Action |
 | --- | --- |
-| `n8n-seul` | `routage_domaine_decide` = `n8n`. |
-| `home-assistant-seul` | `routage_domaine_decide` = `home-assistant`. |
-| `nulle-part`, l'issue demande de **créer** un flux ou une automatisation | Domaine du **type demandé** (`n8n` pour un flux, `home-assistant` pour une automatisation). Type non déterminable : cas non tranché. |
-| `deux-cotes` | Cas non tranché. |
-| `nulle-part`, l'issue demande de **vérifier, contrôler ou modifier** un élément **existant** | Cas non tranché. |
+| `home-assistant` | `routage_domaine_decide` = `home-assistant`. |
+| `hors-home-assistant`, l'issue demande de **créer** un flux ou une automatisation | Domaine du **type demandé** (`n8n` pour un flux, `home-assistant` pour une automatisation). Type non déterminable : cas non tranché. |
+| `hors-home-assistant`, autre demande (vérifier, contrôler, modifier, analyser) | `routage_domaine_decide` = `n8n` : le flux est recherché par [`n8n-documentation`](n8n-documentation.md) ; un flux introuvable devient une ligne de flux au gate léger. |
 
-Domaine `home-assistant` : délégation à l'Expert Home Assistant, mission claire, mécanisme dans [`plateforme`](../../protocols/plateforme.md), rôle résolu via [`homelab/agents/`](../../../agents/README.md).
+Domaine `home-assistant` (Step 2 ou Step 4) : poser l'étiquette de domaine Home Assistant ([`plateforme`](../../protocols/plateforme.md) § Étiquettes), puis délégation à l'Expert Home Assistant, mission claire, mécanisme dans [`plateforme`](../../protocols/plateforme.md), rôle résolu via [`homelab/agents/`](../../../agents/README.md).
 
-**Cas non tranché** : ne rien décider, ne rien demander à l'humain ici. Produire `domaine_a_arbitrer` (cas, correspondances trouvées des deux côtés ou absence). La ligne est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)).
+**Cas non tranché** : ne rien décider, ne rien demander à l'humain ici. Produire `domaine_a_arbitrer` (cas, correspondance Home Assistant trouvée ou absence). La ligne est portée par le gate léger ([`intent-scope-approval`](intent-scope-approval.md)).
 
 Consigner le domaine, la recherche et le cas sur l'issue (piste d'audit).
 
