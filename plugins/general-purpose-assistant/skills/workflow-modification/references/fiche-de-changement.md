@@ -47,7 +47,7 @@ Oui si la modification touche au moins un critère :
 - **dépendances ou interfaces**, surtout externes (formats d'échange, outils, plateformes) ;
 - **techniques de construction** (méthode, contrôles automatiques).
 
-Non sinon. L'humain tranche à l'accord n°1.
+Non sinon. L'humain tranche à la validation de la fiche.
 
 ## Passage fiche → ADR
 
