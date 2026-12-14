@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Versioned pre-commit hook: block commits that break Agent Skills conformance
-# or agent definition conventions (scripts/validate_agents.py), and report stage card
-# inconsistencies (scripts/stage_lint.py).
+# or agent definition conventions (scripts/validate_agents.py), block ADR index gaps
+# (scripts/adr_index.py), and report stage card inconsistencies (scripts/stage_lint.py).
 #
 # Enable once per clone:
 #   git config core.hooksPath .githooks
@@ -70,6 +70,23 @@ if [[ ${#stage_files[@]} -gt 0 ]]; then
     echo >&2
     echo "pre-commit: commit blocked — fix the stage card(s) above or run 'python3 scripts/stage_lint.py'." >&2
     exit 1
+  fi
+fi
+
+# Index des ADR (decisions/index/*.json) : local, ignoré par git. Contrôle l'arbre de travail
+# dès qu'un fichier de decisions/ ou le script d'index est indexé pour le commit. Sans index
+# local (clone neuf), le contrôle est sauté : le créer avec `adr_index.py add <N>`.
+if git diff --cached --name-only --diff-filter=ACMRD \
+  | grep -qE '^(decisions/|scripts/adr_index\.py$)'; then
+  if [[ -d decisions/index ]]; then
+    echo "pre-commit: checking ADR index (scripts/adr_index.py)…"
+    if ! python3 scripts/adr_index.py check; then
+      echo >&2
+      echo "pre-commit: commit blocked — fix the local ADR index above (adr_index.py add / valider)." >&2
+      exit 1
+    fi
+  else
+    echo "pre-commit: no local ADR index (decisions/index/) — check skipped." >&2
   fi
 fi
 
