@@ -1,4 +1,5 @@
 """Tests de detect_forge.py (pytest ou unittest)."""
+import os
 import subprocess
 import sys
 import tempfile
@@ -60,6 +61,28 @@ class Cli(unittest.TestCase):
     def test_url_inconnue(self):
         res = self.run_cli("--url", "https://git.example.org/x.git")
         self.assertEqual((res.returncode, res.stdout.strip()), (2, "unknown"))
+
+    def test_forge_forcee_par_git_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["git", "init", "-q", tmp], check=True)
+            subprocess.run(["git", "-C", tmp, "remote", "add", "origin",
+                            "https://git.example.org/x.git"], check=True)
+            self.assertEqual(self.run_cli(tmp).returncode, 2)
+            subprocess.run(["git", "-C", tmp, "config", "git-delivery.forge", "gitlab"], check=True)
+            res = self.run_cli(tmp)
+            self.assertEqual((res.returncode, res.stdout.strip()), (0, "gitlab"))
+
+    def test_forge_forcee_par_variable_prime(self):
+        env = {**os.environ, "GIT_DELIVERY_FORGE": "github"}
+        res = subprocess.run([sys.executable, str(SCRIPT), "--url", "https://git.example.org/x.git"],
+                             capture_output=True, text=True, env=env)
+        self.assertEqual((res.returncode, res.stdout.strip()), (0, "github"))
+
+    def test_forge_forcee_invalide(self):
+        env = {**os.environ, "GIT_DELIVERY_FORGE": "svn"}
+        res = subprocess.run([sys.executable, str(SCRIPT), "--url", "https://github.com/a/b.git"],
+                             capture_output=True, text=True, env=env)
+        self.assertEqual(res.returncode, 2)
 
     def test_url_github(self):
         res = self.run_cli("--url", "https://github.com/a/b.git")

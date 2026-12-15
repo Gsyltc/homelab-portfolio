@@ -7,7 +7,9 @@ compatibility: Nécessite git. `gh` pour GitHub, `glab` pour GitLab. Authentific
 
 # Mise à disposition par Git (commit + PR/MR, push de fichiers)
 
-Cette skill fournit **uniquement la capacité technique** : commiter, pousser, ouvrir une PR (GitHub) ou une MR (GitLab). Elle **ne porte aucune logique de workflow** : la décision de livrer, la demande d'accord humain et la résolution de la branche cible sont décidées en amont par le coordinateur (voir [`core/common/stages/construction/delivery-handoff.md`](../../../../core/common/stages/construction/delivery-handoff.md)) ou par l'humain. Tu reçois une **tâche déjà cadrée** ; tu exécutes, tu remontes le résultat.
+Cette skill fournit **uniquement la capacité technique** : commiter, pousser, ouvrir une PR (GitHub) ou une MR (GitLab). Elle **ne porte aucune logique de workflow** : la décision de livrer, la demande d'accord humain et la résolution de la branche cible sont décidées en amont par le coordinateur du workflow ou par l'humain. Tu reçois une **tâche déjà cadrée** ; tu exécutes, tu remontes le résultat.
+
+Les chemins `scripts/` et `references/` de cette skill sont relatifs au répertoire de la skill.
 
 ## Prérequis fournis par le demandeur
 
@@ -17,6 +19,7 @@ Ne devine jamais ces éléments. S'il en manque un, signale-le sur l'issue et ar
 - **Branche cible (base)** : déjà résolue. Tu ne la résous pas. Si la branche fournie n'existe pas sur le remote, **arrête-toi et demande** : ne la remplace pas par la branche par défaut.
 - **Périmètre des fichiers** : tous les fichiers de la tâche et de ses sous-tâches, avec leur chemin cible.
 - **Nom de la branche à créer** (ou branche d'issue source, en mode 1).
+- **Identité du commit** (nom et courriel) : fournie par le demandeur ou par les instructions de l'agent. Ne jamais emprunter celle d'un autre agent ni modifier la configuration git partagée.
 - **Livraison attendue** : `pr` (ouvrir la PR/MR) ou `push-seul` (pousser la branche, sans PR/MR).
 - **Séquencement** : uniquement après la réalisation **et** la revue, et la validation humaine des livrables. La mise à disposition est un acte de fin de cycle.
 
@@ -37,12 +40,14 @@ python3 scripts/detect_forge.py --url <url-du-remote>     # avant de cloner
 
 Charge **seulement** la référence de la forge détectée.
 
+Forge auto-hébergée dont l'hôte ne contient pas « gitlab » : forcer par `GIT_DELIVERY_FORGE=<forge>` ou `git config git-delivery.forge <forge>` (valeurs : `github`, `gitlab`, `bitbucket`).
+
 ## Étape 2 : choisir le mode
 
 | Mode | Quand | Procédure |
 | --- | --- | --- |
 | **1. Branche d'issue** | Le checkout est dédié à l'issue, sur sa branche `feature/<id-issue>-<slug-court>`, sans changement étranger | Référence de la forge, section « Mode 1 » |
-| **2. Dépôt externe** | Le dépôt est un checkout **partagé** (branche autre, modifications d'autrui), ou n'est pas celui de la tâche, ou il n'y a pas de branche d'issue | [`references/depot-externe.md`](references/depot-externe.md), puis la référence de la forge pour l'authentification et la PR/MR |
+| **2. Dépôt externe** | Le dépôt est un checkout **partagé** (branche autre, modifications d'autrui), ou n'est pas celui de la tâche, ou il n'y a pas de branche d'issue | `scripts/push_files.py` ([`references/depot-externe.md`](references/depot-externe.md)), puis la référence de la forge pour l'authentification et la PR/MR |
 
 En cas de doute (changements non commités qui ne sont pas les tiens dans le checkout), prends le mode 2.
 
@@ -56,6 +61,10 @@ En cas de doute (changements non commités qui ne sont pas les tiens dans le che
 - **Ne pas modifier le checkout ou la configuration d'autrui** : ni `git checkout`/`reset`/`stash` dans un checkout partagé, ni `~/.ssh/known_hosts`, ni désactivation de la vérification de la clé d'hôte.
 - **Ne pas attendre la CI** : une fois la PR/MR ouverte (ou la branche poussée), remonte le résultat. Le gate de fusion n'est pas un critère d'acceptation de ta tâche.
 - Outil manquant (`gh`, `glab`), authentification refusée, accord non transmis, conflit : signale le blocage sur l'issue sans contourner.
+
+## Messages
+
+Message de commit, titre et description de PR/MR : [`references/gabarits.md`](references/gabarits.md).
 
 ## Remontée
 

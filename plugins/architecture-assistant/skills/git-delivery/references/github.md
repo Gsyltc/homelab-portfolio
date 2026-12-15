@@ -46,7 +46,7 @@ Livraison `push-seul` : ne pas appeler `gh pr create`.
 
 ## SSH
 
-Si le remote est en SSH et que la clé d'hôte `github.com` est absente du `known_hosts` de l'utilisateur, la vérifier comme décrit dans `depot-externe.md` (§ Clé d'hôte SSH). Empreinte Ed25519 publiée par GitHub :
+Si le remote est en SSH et que la clé d'hôte `github.com` est absente du `known_hosts` de l'utilisateur, passer cette empreinte Ed25519 publiée par GitHub à `push_files.py --expected-fingerprint` (voir `depot-externe.md`) :
 
 ```
 SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU

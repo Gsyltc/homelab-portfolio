@@ -95,7 +95,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
-| `git-delivery` | Capacité technique — commit + PR/MR ou push de fichiers vers une branche cible fournie ; forge (GitHub `gh` / GitLab `glab`) détectée depuis `.git/config`, mode « dépôt externe » par clone isolé, sans logique de workflow | — |
+| `git-delivery` | Capacité technique — commit + PR/MR ou push de fichiers vers une branche cible fournie ; forge (GitHub `gh` / GitLab `glab`) détectée depuis `.git/config`, mode « dépôt externe » par clone isolé (`push_files.py`), sans logique de workflow | — |
 
 ## MCP
 
