@@ -201,15 +201,15 @@ Les agents sont créés — et doivent être recréés — sous le format :
 | Xavier | Architecte Cybersécurité | [`cybersecurity-architect-agent.md`](../../../../core/agents/cybersecurity-architect-agent.md) |
 | Diego | Architecte de données | [`data-architect-agent.md`](../../../../core/agents/data-architect-agent.md) |
 | Fabien | OpenSpec Expert | [`openspec-agent.md`](../../../../core/agents/openspec-agent.md) |
-| Nina | Experte d'archivage | [`archiving-agent.md`](../../../../core/agents/archiving-agent.md) |
+| Nina | Experte d'archivage | [`archiving-agent.md`](../../../../common/agents/archiving-agent.md) |
 | Michel | Vente & Appels d'Offres | [`sales-proposals-agent.md`](../../../../core/agents/sales-proposals-agent.md) |
 | Camille | Présentation client | [`client-presentation-agent.md`](../../../../core/agents/client-presentation-agent.md) |
 | Sami | Reviewer de cohérence | [`consistency-reviewer-agent.md`](../../../../core/agents/consistency-reviewer-agent.md) |
 | Benoit | Reviewer de sécurité | [`security-reviewer-agent.md`](../../../../core/agents/security-reviewer-agent.md) |
 | Mathieu | Infrastructure Windows | [`windows-infrastructure-admin-agent.md`](../../../../core/agents/windows-infrastructure-admin-agent.md) |
-| Alfred | Agent de notifications | [`notification-agent.md`](../../../../core/agents/notification-agent.md) |
+| Alfred | Agent de notifications | [`notification-agent.md`](../../../../common/agents/notification-agent.md) |
 
-> La définition conforme (front-matter + corps) de chaque agent vit dans [`agents/`](../../../../core/agents/). Pour (re)créer un agent, utiliser le `display_name` du fichier comme `<fonction>` et l'associer à son `<nom>` selon la table ci-dessus, au format `<nom> - <fonction>`.
+> La définition conforme (front-matter + corps) de chaque agent vit dans [`agents/`](../../../../core/agents/) ; celle de l'Experte d'archivage et de l'Agent de notifications, dans [`common/agents/`](../../../../common/agents/). Pour (re)créer un agent, utiliser le `display_name` du fichier comme `<fonction>` et l'associer à son `<nom>` selon la table ci-dessus, au format `<nom> - <fonction>`.
 
 ## Création d'un nouveau projet
 
