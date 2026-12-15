@@ -17,7 +17,8 @@ Définitions conformes (front-matter YAML + corps Markdown, même format que [`c
 
 ## Agent partagé (non dupliqué ici)
 
-- **Agent de notifications** — utilitaire de workspace partagé entre les deux workflows. Sa définition conforme unique vit dans [`core/agents/notification-agent.md`](../../core/agents/notification-agent.md) (source unique de vérité) ; le Tech Lead Homelab le mentionne après résolution de son identifiant. Pas de duplication sous `homelab/agents/` pour éviter deux sources divergentes.
+- **Agent de notifications** — utilitaire de workspace partagé entre les deux workflows. Sa définition conforme unique vit dans [`common/agents/notification-agent.md`](../../common/agents/notification-agent.md) (source unique de vérité) ; le Tech Lead Homelab le mentionne après résolution de son identifiant. Pas de duplication sous `homelab/agents/` pour éviter deux sources divergentes.
+- **Experte d'archivage** — agent commun, définition unique dans [`common/agents/archiving-agent.md`](../../common/agents/archiving-agent.md). Le Tech Lead Homelab lui délègue, après résolution de son identifiant, le commit et le push des fichiers déposés ([`remote-push`](../common/stages/deploiement/remote-push.md)). Elle exécute une tâche aux paramètres résolus et ne décide ni du push ni de la branche.
 
 ## Résolution des identifiants d'agents
 

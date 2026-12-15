@@ -195,7 +195,7 @@ Un **retour A2A** (agent → coordinateur ou spécialiste, voir « Retour A2A »
 Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute sollicitation explicite de son attention), il **délègue aussi** à l'**Agent de notifications** (`DELEGATE(fonction, mission)`, ADR 0038) l'envoi d'une notification. Mention et notification sont complémentaires.
 
 - Délégation selon la mécanique du harnais courant. Sous Multica : mention A2A `[@<Label>](mention://agent/<uuid>)`, UUID résolu via `multica agent list --output json` pour la fonction « Agent de notifications », jamais deviné.
-- Contenu, au format de la consigne de [`notification-agent.md`](../../agents/notification-agent.md) :
+- Contenu, au format de la consigne de [`notification-agent.md`](../../../common/agents/notification-agent.md) :
   - **Tags** : `Issue Multica` (constante).
   - **Titre** : titre de l'issue.
   - **Message** : `<Nom de l'agent qui demande la notification> demande ton attention pour la tache <Nom de la tache>. Cette tache est actuellement en <status de la tache>`

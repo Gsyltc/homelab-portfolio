@@ -155,6 +155,10 @@ Comme pour `core` ([ADR-0008](0008-alignement-definitions-agents-sur-ai-dlc.md),
 - **IMP-005** : Contrôle sécurité — cet ADR **ne modifie aucune surface de sécurité** (aucune fonction de verdict n'est déplacée : l'Architecte de sécurité reste l'analyste/contrôleur, le QA Docker reste le reviewer technique). Il **trace** l'existant. Le passage à *Accepted* requiert la validation humaine granulaire (invariant).
 - **IMP-006** : Cohérence de stage — les définitions référencent `homelab/common/conductor.md` et `homelab/common/stages|protocols/`, non encore créés (ALI-200 stage 7). Divergence temporaire connue : les agents pointent vers un workflow de référence à produire ; la cohérence finale est vérifiée en ALI-214. Aucun blocage pour cet ADR (le front-matter et la classification ne dépendent pas de ces fichiers).
 
+## Historique des amendements
+
+- 2026-12-14 : la source unique de l'Agent de notifications est `common/agents/notification-agent.md`, plus `core/agents/`. Elle reste non dupliquée sous `homelab/agents/` ([ADR-0113](0113-agents-communs-a-la-racine-common-agents.md)).
+
 ## Références
 
 - **REF-001** : Issue ALI-209 (Stage 1 — Agents Homelab : front-matter AI-DLC, reviewers, connaissances) ; issue parente ALI-208.

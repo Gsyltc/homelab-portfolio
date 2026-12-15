@@ -31,7 +31,7 @@ Le workflow d'architecture est structuré selon le modèle **conductor / stages 
 - [`core/common/protocols/`](core/common/protocols/) — mécanismes transverses (définition de stage, protocole d'exécution, gouvernance & sécurité, revue, scopes & axes).
 - [`core/rules/`](core/rules/) — mémoire de règles multi-couches (boucle d'apprentissage).
 - [`core/sensors/`](core/sensors/) — manifestes des verification gates & sensors.
-- [`core/agents/`](core/agents/) — définitions versionnées des agents du workflow (coordinateur, architectes, cybersécurité, reviewers de cohérence et de sécurité, OpenSpec, archivage, notifications, vente).
+- [`core/agents/`](core/agents/) — définitions versionnées des agents du workflow (coordinateur, architectes, cybersécurité, reviewers de cohérence et de sécurité, OpenSpec, vente).
 
 Le workflow **Homelab** suit le **même modèle déclaratif** (aligné sur les contrats AI-DLC *Harness Engineer Guide*, décisions [ADR-0018](decisions/0018-adaptation-modele-conductor-stages-protocols-homelab.md)…[ADR-0023](decisions/0023-alignement-sensors-homelab-sur-ai-dlc.md)) sous [`homelab/`](homelab/) :
 
@@ -41,6 +41,7 @@ Le workflow **Homelab** suit le **même modèle déclaratif** (aligné sur les c
 - [`homelab/rules/`](homelab/rules/) — mémoire de règles multi-couches (`global > stack > phase > scope`) + boucle d'apprentissage, garde-fous absolus **non surchargeables**.
 - [`homelab/scopes/`](homelab/scopes/) — un fichier par scope (9 scopes : `name`, `depth`, `verification`, `keywords`).
 - [`homelab/sensors/`](homelab/sensors/) — manifestes des sensors (`id`/`kind`/`command`/`default_severity`/`fire_on`/`matches`).
+- [`common/agents/`](common/agents/) — définitions des agents communs à plusieurs workflows, agnostiques (Agent de notifications, Experte d'archivage).
 - [`homelab/agents/`](homelab/agents/) — définitions des agents DevOps Homelab (front-matter `disallowedTools: Task`, `tier`, skills).
 
 Le workflow **Matching AO ↔ CV** suit le même modèle déclaratif sous [`matching-cv-ao/`](matching-cv-ao/) :
@@ -58,6 +59,8 @@ homelab-portfolio/
 ├── CONTRIBUTING.md           # Comment contribuer
 ├── CODE_OF_CONDUCT.md        # Code de conduite de la communauté
 ├── LICENCE                   # MIT
+├── common/                   # Ressources communes aux workflows
+│   └── agents/               #   Agents partagés, agnostiques (notifications, archivage)
 ├── core/                     # Workflow d'architecture + ressources partagées
 │   ├── common/               #   conductor.md + stages/ + protocols/
 │   ├── rules/                #   Règles persistantes multi-couches

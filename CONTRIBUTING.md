@@ -45,7 +45,7 @@ Les skills sont **portées par les plugins**, à l'emplacement canonique [`plugi
 >
 > Le validateur officiel `skills-ref` ([agentskills.io](https://agentskills.io/specification)) est aussi exécuté par le hook `pre-commit` (`git config core.hooksPath .githooks`) et par la CI GitHub Actions (`validate-skills`). La skill `skill-authoring` (plugin `general-purpose-assistant`) décrit la procédure complète.
 
-> **Fiches d'agents** (`<workflow>/agents/*.md`) — le script `scripts/validate_agents.py` (front-matter : `name` = nom de fichier, `display_name`, `description`, `disallowedTools: Task`, `tier` ∈ `judgment|balanced|templated`, ni `model` ni `allowedTools` ; cf. ADR-0008 / ADR-0019) est exécuté par le même hook `pre-commit` avant tout commit touchant un agent, et par la CI GitHub Actions (`validate-agents`).
+> **Fiches d'agents** (`<workflow>/agents/*.md`, `common/agents/*.md`) — le script `scripts/validate_agents.py` (front-matter : `name` = nom de fichier, `display_name`, `description`, `disallowedTools: Task`, `tier` ∈ `judgment|balanced|templated`, ni `model` ni `allowedTools` ; cf. ADR-0008 / ADR-0019) est exécuté par le même hook `pre-commit` avant tout commit touchant un agent, et par la CI GitHub Actions (`validate-agents`).
 >
 > **Déploiement couplé** — le corps de la fiche (après le front-matter) **est** le texte d'instructions de l'agent déployé. Toute modification de fiche se couple au **re-déploiement** de l'agent (nom, description, instructions) : la modification n'est pas livrée tant que l'agent déployé n'a pas été re-synchronisé. Commandes et contrôle de non-divergence : protocole `plateforme.md` du workflow concerné (§ Multica). Ne jamais corriger une instruction directement dans la plateforme — la correction repasse par la fiche.
 

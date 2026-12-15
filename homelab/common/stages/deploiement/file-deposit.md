@@ -57,7 +57,7 @@ Une fois la vérification réussie, supprimer de `.a-valider/<id-tâche>/<stack>
 - La suppression fait partie du dépôt autorisé par `autorisation_depot` ; consigner sur l'issue les noms des fichiers supprimés.
 - Échec de vérification : **conserver** le répertoire entier et le signaler à l'humain.
 
-Exclusion git et règles du répertoire : [`review-directory.md`](../../protocols/review-directory.md).
+Le push des fichiers déposés vers le dépôt distant relève de [`remote-push`](remote-push.md), après les écritures Vault. Exclusion git et règles du répertoire : [`review-directory.md`](../../protocols/review-directory.md).
 
 ## Sensors
 

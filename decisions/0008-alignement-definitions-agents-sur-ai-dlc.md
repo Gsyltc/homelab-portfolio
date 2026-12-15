@@ -141,6 +141,10 @@ L'overlay d'équipe (standards maison par persona) reste possible ultérieuremen
 - **IMP-004** : Pointeurs — `README.md` et `AGENTS.md` mentionnent `decisions/ (0001…0007)` ; mis à jour vers `0001…0008`.
 - **IMP-005** : Contrôle sécurité — le front-matter est **déclaratif**, mais la **création d'un Reviewer de sécurité dédié** et le rewiring du `reviewer:` de sécurité **modifient une surface de gouvernance** (la fonction qui rend le verdict de revue de sécurité). Les **invariants sont préservés** : plancher SG-3 intact (la revue de sécurité reste obligatoire, non substituable, précède la validation humaine ; l'Architecte cybersécurité reste l'analyste/pilote). Cette modification de surface est **soumise au contrôle sécurité** (mention du Reviewer de sécurité / Architecte cybersécurité par le coordinateur) **avant** validation humaine et passage à *Accepted*, conformément à [`reviewer.md`](../core/common/protocols/reviewer.md) et [`governance-security.md`](../core/common/protocols/governance-security.md).
 
+## Historique des amendements
+
+- 2026-12-14 : les définitions `notification-agent` et `archiving-agent` vivent dans `common/agents/`, plus dans `core/agents/`. Le contrat de front-matter reste inchangé ([ADR-0113](0113-agents-communs-a-la-racine-common-agents.md)).
+
 ## Références
 
 - **REF-001** : Issue ALI-194 (Stage 1 — Agents : front-matter AI-DLC, reviewers, connaissances) ; issue parente ALI-193 ; analyse ALI-184.

@@ -54,6 +54,7 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
 | Expert n8n | Marilyne - Expert n8n |
 | Expert Home Assistant | Hugo - Expert Home Assistant |
 | Agent de notifications | Alfred - Agent de notifications |
+| Experte d'archivage | Nina - Experte d'archivage |
 
 - **Étiquettes** : `multica issue label add <issue-id> <label-id>` (identifiant de l'étiquette du workspace, jamais deviné). Sur l'issue et ses sous-issues de livrable.
   - `Homelab` : en Initialisation, sans condition.
