@@ -17,6 +17,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
   (HOM-278).
 
 ### Changed
+- **`git-delivery` : GitHub et GitLab, aiguillage automatique, mode « dépôt externe »** (HOM-487). `scripts/detect_forge.py` lit `remote.origin.url` (`.git/config`) et renvoie `github`, `gitlab`, `bitbucket` ou `unknown`. Procédures déplacées dans `references/github.md` (`gh`, procédure existante inchangée) et `references/gitlab.md` (`glab`, MR, jeton hors dépôt, repli sur le lien « nouvelle MR »). Nouveau mode 2, `references/depot-externe.md` : clone isolé quand le checkout cible est partagé ou sans branche d'issue, branche de base vérifiée (jamais remplacée en silence), pas d'écrasement, contrôle `sha256`, identité du commit passée par `-c`, clé d'hôte SSH contrôlée contre l'empreinte publiée sans toucher à `~/.ssh/known_hosts`, livraison `pr` ou `push-seul`. Tests : `scripts/test_detect_forge.py`.
 - **`architecture-solution-gabarits` et `architecture-securite-gabarits`** : nouvelle sous-section
   « Lecture et écriture ciblées (lazy loading) » (lecture du front-matter d'abord, puis sections
   retenues ; mise à jour de `sujets` à la modification ; création depuis le gabarit) et renvoi au
