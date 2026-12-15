@@ -1,70 +1,45 @@
 # Mode 2 : dépôt externe, clone isolé
 
-À utiliser quand le dépôt cible est un checkout **partagé** (autre branche, modifications non commitées d'autrui), n'est pas celui de la tâche, ou n'a pas de branche d'issue. Le principe : **ne jamais travailler dans le checkout existant**. Tout se passe dans un clone jetable.
+À utiliser quand le dépôt cible est un checkout **partagé** (autre branche, modifications non commitées d'autrui), n'est pas celui de la tâche, ou n'a pas de branche d'issue. Le principe : **ne jamais travailler dans le checkout existant**. Tout se passe dans un clone jetable, créé dans le répertoire de travail de l'agent et supprimé en fin de script.
 
 ## Entrées
 
-URL du dépôt, branche de base (existante), nom de la nouvelle branche, correspondance `fichier source → chemin cible`, identité du commit (nom, courriel), livraison (`pr` ou `push-seul`), accord humain explicite.
+URL du dépôt, branche de base (existante), nom de la nouvelle branche, correspondance `fichier source → chemin relatif cible`, identité du commit (nom, courriel), message de commit ([`gabarits.md`](gabarits.md)), livraison (`pr` ou `push-seul`), accord humain explicite.
 
-Nom de branche : suivre la convention du dépôt. Observer-la avant (`git ls-remote --heads <url>`) et la citer dans la remontée. Ne pas inventer un préfixe.
+Nom de branche : suivre la convention du dépôt, observée avant (`git ls-remote --heads <url>`) et citée dans la remontée. Ne pas inventer de préfixe.
 
-## Procédure
+## Exécution
 
 ```bash
-WORK="$(mktemp -d ./git-delivery.XXXXXX)"      # dans le répertoire de travail de l'agent, jamais dans /tmp partagé
-trap 'rm -rf "$WORK"' EXIT
-
-# 1. Clé d'hôte SSH : voir plus bas. GIT_SSH_COMMAND en provient.
-
-# 2. La branche de base existe-t-elle ? Sinon STOP et demander.
-git ls-remote --exit-code --heads "<url>" "<base>"
-
-# 3. Clone isolé, une seule branche, sans historique inutile
-git clone --single-branch --branch "<base>" --depth 1 "<url>" "$WORK/repo"
-cd "$WORK/repo"
-git checkout -b "<nouvelle-branche>"
-
-# 4. La nouvelle branche existe-t-elle déjà sur le remote ? Si oui STOP et demander (pas d'écrasement).
-git ls-remote --exit-code --heads origin "<nouvelle-branche>" && exit 1
-
-# 5. Copier les fichiers : refuser d'écraser un fichier existant
-for pair in "<src>:<dest-relatif>" ...; do
-  src="${pair%%:*}"; dest="${pair#*:}"
-  [ -e "$dest" ] && { echo "existe déjà : $dest" >&2; exit 1; }
-  mkdir -p "$(dirname "$dest")" && cp "$src" "$dest"
-  [ "$(sha256sum < "$src")" = "$(sha256sum < "$dest")" ] || exit 1   # intégrité
-done
-
-# 6. Stage explicite et relecture de l'index : uniquement les fichiers du périmètre
-git add -- <dest-relatif> ...
-git diff --cached --stat
-
-# 7. Commit avec l'identité fournie, sans modifier la configuration git d'autrui
-git -c user.name="<nom>" -c user.email="<courriel>" commit -m "<type>(<scope>): <résumé>"
-
-# 8. Push de la nouvelle branche, sans force
-git push -u origin "<nouvelle-branche>"
+python3 scripts/push_files.py \
+  --url "<url>" --base "<base>" --branch "<nouvelle-branche>" \
+  --name "<nom>" --email "<courriel>" --message "<message>" \
+  --file "<source>:<chemin/relatif/cible>" [--file ...] \
+  [--expected-fingerprint "SHA256:..."] [--dry-run]
 ```
 
-Si le clone est en SSH, exporter avant l'étape 2 la variable construite au § « Clé d'hôte SSH ».
+`--dry-run` fait tout sauf le push : à lancer d'abord quand un doute existe.
 
-Après le push : livraison `pr` ou `push-seul` selon la référence de la forge. Le clone est supprimé à la sortie (`trap`). Remonter le hash (`git rev-parse HEAD`), les fichiers et leurs `sha256`.
+Le script, dans l'ordre :
+
+1. contrôle la clé d'hôte SSH si `--expected-fingerprint` est donné (voir plus bas) ;
+2. vérifie que la **base existe** (code 3 sinon : arrêt et demande, jamais de remplacement par la branche par défaut) et que la **nouvelle branche n'existe pas** (code 4) ;
+3. clone `--single-branch --depth 1`, crée la branche ;
+4. copie chaque fichier, refuse d'écraser un fichier existant (code 5), refuse les chemins absolus, `..` et `.git/` (code 2), compare les `sha256` source et copie ;
+5. stage chemin par chemin et vérifie que l'index ne contient **que** ces fichiers (code 7) ;
+6. commite avec l'identité fournie (`git -c`, sans toucher à la configuration git), pousse sans force ;
+7. supprime le clone et imprime un JSON : `commit`, `branch`, `pushed`, `files` avec leur `sha256`.
+
+Le JSON alimente la remontée. Après le push, la livraison `pr` ou `push-seul` suit la référence de la forge.
 
 ## Clé d'hôte SSH
 
-Si la clé de l'hôte est absente du `known_hosts` de l'utilisateur, **ne pas** désactiver la vérification (`StrictHostKeyChecking=no`) et **ne pas** écrire dans `~/.ssh/known_hosts`. Contrôler la clé contre l'empreinte publiée par la forge (références `github.md` et `gitlab.md`), dans un fichier temporaire :
+Si la clé de l'hôte est absente du `known_hosts` de l'utilisateur, **ne pas** désactiver la vérification (`StrictHostKeyChecking=no`) et **ne pas** écrire dans `~/.ssh/known_hosts`. Passer l'empreinte ED25519 publiée par la forge (`github.md`, `gitlab.md`) à `--expected-fingerprint` : le script relève la clé de l'hôte (`ssh-keyscan`) dans un fichier temporaire, compare l'empreinte et s'arrête (code 6) si elle diffère. Si la clé est déjà connue de l'utilisateur, l'option est inutile.
 
-```bash
-KH="$WORK/known_hosts"
-ssh-keyscan -t ed25519 "<hôte>" > "$KH" 2>/dev/null
-ssh-keygen -lf "$KH"      # l'empreinte SHA256 doit être IDENTIQUE à celle publiée ; sinon STOP
-export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=$KH -o StrictHostKeyChecking=yes"
-```
-
-Empreinte différente ou absente de la référence : arrêt et signalement. Si la clé d'hôte est déjà connue de l'utilisateur, cette étape est inutile.
+Instance auto-hébergée sans empreinte publiée : demander l'empreinte à l'administrateur, ne pas la deviner.
 
 ## Contrôles avant de remonter
 
-- `git diff --cached --stat` ne liste que les fichiers du périmètre.
-- Aucun fichier existant écrasé, aucun secret dans les fichiers (relecture rapide).
+- Aucun secret dans les fichiers livrés (relecture rapide).
 - Rien n'a été poussé sur la branche par défaut ; le checkout partagé d'origine n'a pas été touché.
+- Sans le script (indisponible, forge particulière), reproduire les mêmes étapes à la main dans un clone jetable, dans l'ordre ci-dessus.

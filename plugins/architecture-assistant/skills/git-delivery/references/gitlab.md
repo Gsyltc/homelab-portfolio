@@ -39,7 +39,7 @@ Suivre [`depot-externe.md`](depot-externe.md). Ensuite, selon la livraison :
 
 ## SSH
 
-Empreintes publiées par GitLab.com (`ssh-keyscan` doit en retourner une identique) :
+Empreintes publiées par GitLab.com (la clé relevée par `ssh-keyscan` doit en donner une identique) :
 
 | Algorithme | SHA256 |
 | --- | --- |
@@ -49,4 +49,4 @@ Empreintes publiées par GitLab.com (`ssh-keyscan` doit en retourner une identiq
 
 Source : <https://docs.gitlab.com/user/gitlab_com/#ssh-host-keys-fingerprints>. Pour une instance auto-hébergée, l'empreinte vient de l'administrateur de l'instance : si elle n'est pas fournie, signale-le et arrête-toi.
 
-La procédure de vérification est dans `depot-externe.md` (§ Clé d'hôte SSH).
+Passer l'empreinte ED25519 à `push_files.py --expected-fingerprint` (voir `depot-externe.md`).

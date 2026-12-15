@@ -5,6 +5,10 @@ Source : l'URL du remote `origin`, lue dans la configuration du dépôt
 (`.git/config`, via `git config --get remote.origin.url`), ou une URL donnée
 en argument (cas du dépôt pas encore cloné).
 
+Forge auto-hébergée dont le nom d'hôte ne la révèle pas : forcer la valeur
+par la variable `GIT_DELIVERY_FORGE` ou, dans un dépôt, par
+`git config git-delivery.forge <github|gitlab|bitbucket>`. La variable prime.
+
 Usage :
     detect_forge.py [<repertoire>]      # lit le remote origin du dépôt
     detect_forge.py --url <url>         # analyse une URL
@@ -14,6 +18,7 @@ Codes de sortie : 0 forge reconnue ; 2 forge inconnue ou remote absent.
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -45,27 +50,48 @@ def forge_of(host: str | None) -> str:
     return "unknown"
 
 
-def remote_url(directory: str) -> str | None:
+FORGES = ("github", "gitlab", "bitbucket")
+
+
+def git_config(directory: str, key: str) -> str | None:
     result = subprocess.run(
-        ["git", "-C", directory, "config", "--get", "remote.origin.url"],
+        ["git", "-C", directory, "config", "--get", key],
         capture_output=True,
         text=True,
     )
     return result.stdout.strip() or None if result.returncode == 0 else None
 
 
+def remote_url(directory: str) -> str | None:
+    return git_config(directory, "remote.origin.url")
+
+
+def forced_forge(directory: str | None) -> str | None:
+    """Valeur forcée (variable d'environnement, puis git config), ou None."""
+    value = os.environ.get("GIT_DELIVERY_FORGE", "").strip().lower()
+    if not value and directory is not None:
+        value = (git_config(directory, "git-delivery.forge") or "").lower()
+    return value or None
+
+
 def main(argv: list[str]) -> int:
+    directory: str | None = None
     if len(argv) == 3 and argv[1] == "--url":
         url = argv[2]
     elif len(argv) <= 2 and not (len(argv) == 2 and argv[1].startswith("-")):
-        url = remote_url(argv[1] if len(argv) == 2 else ".")
+        directory = argv[1] if len(argv) == 2 else "."
+        url = remote_url(directory)
         if url is None:
             print("remote origin absent", file=sys.stderr)
             return 2
     else:
         print(__doc__, file=sys.stderr)
         return 2
-    forge = forge_of(host_of(url))
+    forced = forced_forge(directory)
+    if forced is not None and forced not in FORGES:
+        print(f"forge forcée invalide : {forced} (attendu : {', '.join(FORGES)})", file=sys.stderr)
+        return 2
+    forge = forced or forge_of(host_of(url))
     print(forge)
     return 0 if forge != "unknown" else 2
 
