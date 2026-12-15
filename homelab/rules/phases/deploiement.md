@@ -1,6 +1,6 @@
 # Règles — couche `phase` : Déploiement
 
-Règles propres à la phase **Déploiement** (Phase 5 : dépôt des fichiers, écriture Vault, lancement Kestra, appels MCP dont [`n8n-application`](../../common/stages/deploiement/n8n-application.md) et [`home-assistant-application`](../../common/stages/deploiement/home-assistant-application.md), clôture). Chargées **à la demande** quand la phase Déploiement est déclenchée.
+Règles propres à la phase **Déploiement** (Phase 5 : dépôt des fichiers, écriture Vault, push distant, lancement Kestra, appels MCP dont [`n8n-application`](../../common/stages/deploiement/n8n-application.md) et [`home-assistant-application`](../../common/stages/deploiement/home-assistant-application.md), clôture). Chargées **à la demande** quand la phase Déploiement est déclenchée.
 
 Précédence : sous `global` et `stack`, au-dessus de `scope`.
 

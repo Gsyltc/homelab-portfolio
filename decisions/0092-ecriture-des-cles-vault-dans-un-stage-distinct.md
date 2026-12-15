@@ -108,6 +108,7 @@ La référence est la décision retenue.
 
 - 2026-12-13 : NEG-003 amendée. `file-deposit` supprime tout sauf `parametres.json` avec ou sans écriture Vault ; `vault-keys-write` ne supprime plus le répertoire, que `closure` supprime après le contrôle final ([ADR-0100](0100-cycle-de-vie-repertoire-de-relecture-parametres-conserve.md)).
 - 2026-12-14 : la clé de version n'est plus écrite par `vault-keys-write` mais par le stage `version-key-write`, sans autorisation propre ([ADR-0111](0111-version-image-placeholder-et-ecriture-cle-version.md)). La décision 3 de la validation humaine l'exclut de la liste montrée.
+- 2026-12-14 : un stage `remote-push` suit `vault-keys-write` et `version-key-write` et précède `kestra-deployment`, qui le citent dans leur voie standard ([ADR-0112](0112-push-distant-apres-depot-des-fichiers-homelab.md)).
 
 ## Références
 

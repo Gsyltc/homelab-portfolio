@@ -86,6 +86,7 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 | 5 · Déploiement | [`file-deposit`](../stages/deploiement/file-deposit.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 |  | [`vault-keys-write`](../stages/deploiement/vault-keys-write.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 |  | [`version-key-write`](../stages/deploiement/version-key-write.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+|  | [`remote-push`](../stages/deploiement/remote-push.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 |  | [`version-update-application`](../stages/deploiement/version-update-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`kestra-deployment`](../stages/deploiement/kestra-deployment.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 |  | [`n8n-application`](../stages/deploiement/n8n-application.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |

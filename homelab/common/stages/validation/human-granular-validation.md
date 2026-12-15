@@ -51,7 +51,7 @@ Le Tech Lead demande à l'**Agent de notifications** (mention valide) une notifi
 Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terraform), fichiers téléchargeables à l'appui, et demande une **validation explicite** en **un seul message** ([`output-format`](../../protocols/output-format.md)). Ce message porte **quatre groupes de décisions**, chacune validée séparément (Keep / Modify / Redo) :
 
 1. **Livrables** : une décision par fichier (compose, `.tfvars`), avec leurs points d'information.
-2. **Dépôt** : les chemins de destination proposés ([`file-deposit`](../deploiement/file-deposit.md) Step 1). **Proposition par défaut : les chemins conventionnels.**
+2. **Dépôt** : les chemins de destination proposés ([`file-deposit`](../deploiement/file-deposit.md) Step 1), puis le **push** vers le dépôt distant ([`remote-push`](../deploiement/remote-push.md)) : dépôt distant, branche dédiée à créer, push seul (aucune PR / MR). **Proposition par défaut : les chemins conventionnels.** La même autorisation couvre le dépôt et le push ; un dépôt distant ou une branche modifié après l'accord l'annule.
 3. **Écriture des clés Vault** ([`vault-keys-write`](../deploiement/vault-keys-write.md)) :
    - **Proposition par défaut : non.**
    - Le message montre la liste des clés avec **nom, catégorie et état** (`generable` / `variable` / `humain`) — jamais une valeur.
@@ -69,7 +69,7 @@ Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terrafo
    - Clés absentes : l'intention peut être « oui » ; le contrôle bloque jusqu'à correction et aucun lancement n'a lieu.
    - Le message demande aussi l'environnement (production ou développement).
 
-**Autorisations produites** : chaque réponse positive produit l'artefact consommé par la phase Déploiement : `autorisation_depot` (décision 2), `autorisation_ecriture_vault` (décision 3, sur « oui » seulement), `intention_deploiement` (décision 4, sur « oui » seulement). Aucune action réelle n'est exécutée ici ([`rules/phases/deploiement.md`](../../../rules/phases/deploiement.md)). Une liste modifiée après l'accord annule l'autorisation correspondante.
+**Autorisations produites** : chaque réponse positive produit l'artefact consommé par la phase Déploiement : `autorisation_depot` (décision 2, dépôt et push), `autorisation_ecriture_vault` (décision 3, sur « oui » seulement), `intention_deploiement` (décision 4, sur « oui » seulement). Aucune action réelle n'est exécutée ici ([`rules/phases/deploiement.md`](../../../rules/phases/deploiement.md)). Une liste modifiée après l'accord annule l'autorisation correspondante.
 
 Ce gate revalide l'ensemble des livrables, y compris les valeurs déjà validées au gate léger.
 
@@ -89,7 +89,7 @@ Si l'humain **demande des modifications** (rejet total ou partiel), le Tech Lead
 
 ### Step 5 — Validation → Déploiement
 
-Si l'humain **valide** → produire `validation_humaine_explicite`, puis poursuivre en Déploiement : [`file-deposit.md`](../deploiement/file-deposit.md), puis, si la décision 3 est un « oui », en [`vault-keys-write.md`](../deploiement/vault-keys-write.md), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](../deploiement/kestra-deployment.md) : contrôle bloquant des valeurs, puis accord unique (valeurs ajustées et lancement).
+Si l'humain **valide** → produire `validation_humaine_explicite`, puis poursuivre en Déploiement : [`file-deposit.md`](../deploiement/file-deposit.md), puis, si la décision 3 est un « oui », en [`vault-keys-write.md`](../deploiement/vault-keys-write.md), puis en [`remote-push.md`](../deploiement/remote-push.md) (push des fichiers déposés, après les écritures Vault), puis, si la décision 4 est un « oui », en [`kestra-deployment.md`](../deploiement/kestra-deployment.md) : contrôle bloquant des valeurs, puis accord unique (valeurs ajustées et lancement).
 
 ## Voie n8n-ecriture
 

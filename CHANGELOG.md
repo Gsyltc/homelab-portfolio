@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Added
+- **Stage `remote-push` : push des fichiers déposés vers le dépôt distant** (HOM-490, ADR-0112). Nouveau stage de Déploiement après `file-deposit`, `vault-keys-write` et `version-key-write`, avant `kestra-deployment`. Le Tech Lead délègue à l'Experte d'archivage le commit et le push sur une branche dédiée (push seul, sans force, sans PR/MR). L'autorisation de dépôt (`autorisation_depot`) couvre le push : la décision 2 de `human-granular-validation` montre le dépôt distant et la branche. Un échec avertit l'humain sans bloquer ; `closure` indique « poussé » ou « non poussé ». Rôle « Experte d'archivage » ajouté à `plateforme.md`, `governance-security.md` et au README des agents.
 - **Skill `workflow-modification`** (HOM-475, plugin `general-purpose-assistant`) et renvois dans `AGENTS.md` et `CONTRIBUTING.md` : toute modification de workflow consulte les ADR pertinentes par l'index local (`adr_index.py`), passe par une fiche de changement non versionnée, puis une ADR si elle est structurante. Règle de mise à jour de l'index à chaque rédaction ou amendement d'ADR.
 
 ### Changed
