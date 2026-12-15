@@ -52,7 +52,7 @@ Vérifier les fichiers déplacés : présence à l'emplacement définitif et **`
 
 ### Step 4 — Réduire le répertoire de relecture
 
-Une fois la vérification réussie, supprimer de `.a-valider/<id-tâche>/<stack>/` tout fichier **sauf `parametres.json`**, y compris sans `autorisation_ecriture_vault`. Ce fichier reste lisible par [`vault-keys-write`](vault-keys-write.md), [`kestra-deployment`](kestra-deployment.md) Step 2 et [`closure`](closure.md), qui supprime le répertoire. Il ne contient aucune valeur (noms, catégories, états).
+Une fois la vérification réussie, supprimer de `.a-valider/<id-tâche>/<stack>/` tout fichier **sauf `parametres.json`**, y compris sans `autorisation_ecriture_vault`. Ce fichier reste lisible par [`vault-keys-write`](vault-keys-write.md), [`version-key-write`](version-key-write.md), [`kestra-deployment`](kestra-deployment.md) Step 2 et [`closure`](closure.md), qui supprime le répertoire. Il ne contient aucune valeur (noms, catégories, états), hors la version de l'image, non secrète.
 
 - La suppression fait partie du dépôt autorisé par `autorisation_depot` ; consigner sur l'issue les noms des fichiers supprimés.
 - Échec de vérification : **conserver** le répertoire entier et le signaler à l'humain.

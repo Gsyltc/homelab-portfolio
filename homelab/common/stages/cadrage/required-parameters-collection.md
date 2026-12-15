@@ -54,6 +54,7 @@ Réunir tous les paramètres requis avant de générer quoi que ce soit : dédui
 | Stockage `${storage}` | Déductible | Pré-sélection | [`preselection`](preselection.md) Step 5. |
 | Activer Valkey `${valkey_enabled}` | Swarm, Proxmox | Pré-sélection (Laya) | `true`, `false`. Application qui utilise Redis ou Valkey : dans les deux cas, le Homelab possède **déjà** un Valkey mutualisé : ne pas le recréer, s'y connecter (règle de la skill `docker-composer`). |
 | Secrets et variables Vault `${vault}` | Déductible | Pré-sélection | **Noms, catégorie et état uniquement, jamais de valeur** : [`preselection`](preselection.md) Step 6. |
+| Version de l'image `${VERSION}` | Swarm (compose produit) | Cadrage | Dernière version stable de la documentation officielle, avec sa source. Voir Step 4. |
 | Icône `icons` | Swarm | Cadrage | Nom de la stack par défaut. Voir Step 5. |
 | Éditeur `publisher` | `oidc` | Cadrage | Documentation officielle de l'application. Voir Step 5. |
 
@@ -84,7 +85,13 @@ Règles :
 ### Step 4 — Stockage et Vault
 
 - `storage` : repris de `preselection.json` ([`preselection`](preselection.md) Step 5). Ne jamais demander le serveur ni le chemin.
-- `vault` : liste de `preselection.json` ([`preselection`](preselection.md) Step 6), complétée des clés induites par ce stage (client secret si `oidc`). **Noms, catégories et états uniquement, jamais une valeur.**
+- `vault` : liste de `preselection.json` ([`preselection`](preselection.md) Step 6), complétée des clés induites par ce stage (client secret si `oidc`). **Noms, catégories et états uniquement, jamais une valeur**, hors clé de version.
+- **Clé de version** (`VERSION`, ou `VERSION_<NOM_DU_SERVICE>` pour un service à version distincte), dans `vault.variables`, catégorie `variable`, état `renseigne`.
+  - Valeur : la version de l'image, non secrète, consignée dans `valeur` (seule valeur de `parametres.json`).
+  - Source : documentation officielle (dernière version stable), citée avec la proposition.
+  - Stack existante : version de la clé en place dans Vault (lecture seule) ; à défaut, tag d'image du compose en cours.
+  - Jamais `latest`.
+  - Empreinte : `vault-create-version-key.sh --print-digest` (skill `homelab-vault-access`), montrée avec la ligne `version` et consignée sur l'issue à la réponse. Elle lie l'écriture à la version validée.
 - **Valeurs Vault inconnues** : pour chaque clé `a_renseigner`, la proposition déduite de la documentation officielle ou des conventions du Homelab, avec sa source ; à défaut, `à définir`. Jamais une valeur inventée ni devinée.
 - **Sources et intégrations retenues** : un bloc par source, avec tous les champs requis et le risque connu du jeton ou de l'accès réseau : [`sources-integrations`](../../protocols/sources-integrations.md) (source unique). Aucune question à part.
 
@@ -107,11 +114,11 @@ Identifier les paramètres qui **dépendent d'une valeur que seul l'humain déti
 - Il **n'est pas validé sans elle** (règle : [`conductor.md`](../../conductor.md), « Élément dépendant d'une valeur manquante »).
 - Valeur non fournie : l'élément et ses dérivés (scope, variable Vault, action humaine) sont retirés ensemble plutôt que livrés incomplets.
 
-L'écriture des clés Vault est proposée à la validation humaine, sur un « oui » explicite.
+L'écriture des clés Vault est proposée à la validation humaine, sur un « oui » explicite. La clé de version fait exception : sa valeur est validée ici, puis écrite sans question ([`version-key-write`](../deploiement/version-key-write.md)).
 
 ### Step 7 — Écrire `parametres.json`
 
-Écrire les paramètres déduits et proposés — noms, catégories et états des clés Vault, jamais une valeur — dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json`. Format et règles : sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md).
+Écrire les paramètres déduits et proposés — noms, catégories et états des clés Vault, jamais une valeur (hors la valeur de la clé de version) — dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json`. Format et règles : sensor [`required-parameters`](../../../sensors/sensors/required-parameters.md).
 
 ### Step 8 — Contrôler par le sensor
 
@@ -134,11 +141,11 @@ python3 "$CORE_HOME/homelab/scripts/sensor.py" --root "${WORK_DIRECTORY}" fire r
 3. Blocs « Sources et intégrations » (Step 4), puis « Paramètres déduits », « Valeurs Vault » et « Actions humaines à réaliser » ([`output-format`](../../protocols/output-format.md) §4).
 4. Dépendances (Step 6) dans la décision de la valeur dont elles dépendent.
 
-Les valeurs déjà validées au gate léger sont reprises sans redemander. Le message ne livre aucune valeur Vault et porte le verdict du sensor (Step 8).
+Les valeurs déjà validées au gate léger sont reprises sans redemander. Le message ne livre aucune valeur Vault, hors la version de l'image, présentée comme paramètre du Cadrage (ligne `version`), et porte le verdict du sensor (Step 8).
 
 ### Step 10 — Lire les réponses, capter les candidats et consigner les verdicts Laya
 
-1. Lire la réponse par `gate.py parse` et consigner chaque ligne `candidats` sur l'issue. Signature de chaque ligne `decision` : nom du paramètre en minuscules et tirets (`fqdn`, `storage`, `icons`…) ; `stage: required-parameters-collection`, ou `stage: preselection` pour une ligne de `preselection.json`. Les lignes qui portent une clé Vault sont `secret: true`. Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
+1. Lire la réponse par `gate.py parse` et consigner chaque ligne `candidats` sur l'issue. Signature de chaque ligne `decision` : nom du paramètre en minuscules et tirets (`fqdn`, `storage`, `icons`…) ; `stage: required-parameters-collection`, ou `stage: preselection` pour une ligne de `preselection.json`. Les lignes qui portent une clé Vault sont `secret: true`, sauf la ligne `version` (`secret: false`). Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
 2. Pour chaque ligne de `preselection.json` pré-sélectionnée par Laya (`auth`, `database`, `kuma`, `groupe`, `valkey`), skill `laya`, journal : consigner le verdict de l'humain (`keep`, `modify` ou `redo`) avec la tâche, la stack, la décision et, pour `modify`, la valeur retenue. Le service est déjà arrêté ([`preselection`](preselection.md) Step 2) : le journal n'en a pas besoin.
    - `modify` exige la valeur retenue. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
    - Rapport de scoring à 20 verdicts : [`rules-capitalization`](../deploiement/rules-capitalization.md) Step 1.

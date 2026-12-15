@@ -96,6 +96,8 @@ Les clés `humain` restent à créer par l'humain dans l'interface Vault.
 
 2026-12-06 — Mise en conformité au gabarit : découpage en trois ADR (0057, 0058, 0059), retrait des références de pilotage, alternatives reformatées.
 
+2026-12-14 — Exception : la clé de version est écrite sans « oui » à la décision d'écriture des clés Vault, sur la version validée au Cadrage ([ADR-0111](0111-version-image-placeholder-et-ecriture-cle-version.md)). Les garde-fous de cette décision restent en vigueur pour toute autre clé.
+
 ## Références
 
 - **REF-001** : [ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) — écriture Vault limitée à la création de clés.

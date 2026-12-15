@@ -72,12 +72,12 @@ Check déterministe exécuté par le Tech Lead **au stage** [`required-parameter
 | `valkey_enabled` | Requis | Booléen, `swarm` et `proxmox`. |
 | `database_service` | Optionnel | `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
 | `terraform` | Requis | Clés : `kuma_level` (`FATAL`, `ERROR`, `WARN`, `INFO` ; Docker Swarm **et** Proxmox), puis, Docker Swarm seulement : `icons` (minuscules, chiffres, `.`, `_`, `-`), `main_group` (groupe de [`preselection`](../../common/stages/cadrage/preselection.md) ; requis si `auth_type` = `forwardauth` ou `oidc`, absent sinon), `oauth_additionnal_mapping` (facultatif, `oidc` seulement : groupe de la même liste, différent de `main_group`), `publisher` (liste d'une entrée non vide ; requis si `auth_type` = `oidc`, absent sinon). Les tableaux `kuma_*` n'en font pas partie. Collecte : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) « Détail : Terraform ». |
-| `vault` | Requis | `secrets` et `variables`, listes (éventuellement vides) d'objets `{nom, besoin, categorie?, etat}`. **Aucun champ de valeur.** Règles de champs : voir « Champs de `vault` » ci-dessous. |
+| `vault` | Requis | `secrets` et `variables`, listes (éventuellement vides) d'objets `{nom, besoin, categorie?, etat}`. **Aucun champ de valeur**, sauf la clé de version. Règles de champs : voir « Champs de `vault` » ci-dessous. |
 
 Contrôles transverses :
 - Clé inconnue → écart (faute de frappe, paramètre hors contrat).
 - Valeur non résolue (`<…>`, `${…}` autre que `${ENVIRONMENT}`, `TODO`, `TBD`, `xxx`) → écart.
-- Champ porteur d'une valeur (`valeur`, `value`, `contenu`) → écart : `parametres.json` ne porte que nom, catégorie et état.
+- Champ porteur d'une valeur (`valeur`, `value`, `contenu`) → écart : `parametres.json` ne porte que nom, catégorie et état. Seule exception : `valeur` sur la clé de version (voir « Champs de `vault` »).
 - Valeur réservée (`-`, vide ou espaces seuls, `to_change` sans distinction de casse) → écart, signalée par le nom de la clé. Ces sentinelles ne sont jamais une valeur valide.
 - Clé ressemblant à un secret (`password`, `secret`, `token`, `api_key`, `private_key`) → écart, signalée par son nom seul. **La valeur n'est jamais lue ni affichée.**
 
@@ -112,3 +112,7 @@ L'artefact ne porte que noms, catégories et états.
   - `renseigne` : valeur réelle disponible.
   - L'état déclaré ne prouve pas la valeur : le contrôle des valeurs réelles vit dans le blocage de déploiement.
 - Aucun champ de valeur : ni `valeur`, ni contenu de clé dans `parametres.json`. La valeur vit dans Vault, jamais dans l'artefact.
+- Exception, la **clé de version** : `VERSION` ou `VERSION_<NOM_DU_SERVICE>` (majuscules), dans `variables`, catégorie `variable`.
+  - Elle porte `valeur`, la version de l'image (non secrète) : lettres, chiffres, `.`, `_`, `+`, `-`, 64 caractères au plus.
+  - Toute autre clé avec `valeur` reste un écart.
+  - Le contrôle de `preselection.json` n'admet aucune valeur.

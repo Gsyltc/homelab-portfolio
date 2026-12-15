@@ -55,6 +55,7 @@ Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terrafo
 3. **Écriture des clés Vault** ([`vault-keys-write`](../deploiement/vault-keys-write.md)) :
    - **Proposition par défaut : non.**
    - Le message montre la liste des clés avec **nom, catégorie et état** (`generable` / `variable` / `humain`) — jamais une valeur.
+   - **La clé de version est exclue de cette liste** : sa version est validée au Cadrage et écrite sans question par [`version-key-write`](../deploiement/version-key-write.md). Le message la rappelle en information (nom, version, statut attendu).
    - Sur « oui » : `generable` écrite avec une valeur générée préfixée `to_change-` ; `variable` écrite telle quelle ; `humain` écrite telle quelle **seulement** si une valeur déduite a été validée par l'humain à l'Idéation ou au Cadrage.
    - Une clé `humain` inconnue **n'est pas écrite** ; elle bloque par absence jusqu'à saisie humaine. `to_change` est réservé aux `generable` ; `-` et le vide ne sont jamais écrits.
    - **Absence de réponse = non.**

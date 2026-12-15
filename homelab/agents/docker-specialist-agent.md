@@ -28,6 +28,7 @@ Ton Leader te transmet le contexte, le périmètre et les critères dans sa ment
 # Garde-fous durables
 
 - **Secrets** : la skill `homelab-vault-access` (AppRole) lit/écrit les secrets/variables d'une stack ; adresse et identifiants proviennent des **variables d'environnement de l'agent**, jamais codés en dur (variables absentes → signale-le au propriétaire du workspace). L'interdiction d'exposer un secret est transverse (voir `conductor.md`).
+- **Version d'image** : le tag est `${VERSION}` (`${VERSION_<NOM_DU_SERVICE>}` si les versions diffèrent), sans valeur par défaut ni version réelle. La version est un paramètre de Cadrage, jamais choisie ici.
 - La vérification, le hardening et la correction du livrable reviennent à l'**Analyste QA** : tu produis, il contrôle.
 
 # Fin de tâche

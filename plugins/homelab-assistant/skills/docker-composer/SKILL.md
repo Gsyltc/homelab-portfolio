@@ -19,6 +19,7 @@ Le homelab dispose déjà de services partagés et mutualisés. Ces règles sont
 2. **Redis / Valkey** — Le homelab possède **déjà un serveur Redis (Valkey)**. Ne **jamais** créer de stack contenant un service `redis` ou `valkey`. Il faut **utiliser le service Redis/Valkey existant** via ses variables de connexion.
 3. **PostgreSQL** — Le homelab possède **déjà un serveur PostgreSQL**. Ne **jamais** créer de stack contenant un service `postgres`. Il faut **utiliser le serveur PostgreSQL existant** via ses variables de connexion.
 4. **Gabarit prioritaire** — Tout fichier `docker-compose` d'exemple provenant du site officiel de l'application ne sert **que de référence** (images, variables, ports, dépendances). Il est **obligatoire** de créer le fichier final selon le gabarit de la skill (`template.yml`) et selon toutes les règles ci-dessus ; ne jamais copier tel quel un compose officiel.
+5. **Version d'image** — Le tag d'image est toujours `${VERSION}` (`${VERSION_<NOM_DU_SERVICE>}` pour un service à version distincte), **sans valeur par défaut** (jamais `${VERSION:-x}`) et **jamais la version réelle**. La version est un paramètre de Cadrage, écrit dans Vault (clé `VERSION` du montage `env_variables`) : le compose ne la porte pas.
 
 > En résumé : aucun service `traefik`, `redis`/`valkey` ni `postgres` ne doit apparaître dans le `docker-compose.yml` généré. On se connecte toujours aux instances existantes du homelab. Les exemples officiels sont une source d'information, pas le fichier livré : le livrable suit toujours `references/template.yml`.
 

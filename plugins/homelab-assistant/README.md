@@ -39,10 +39,10 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
 | `configuration-applications` | Spécialiste Terraform — configuration des stacks (`.tf`/`.tfvars`) | `references/` (authentification, criticités Kuma, domaines, template) |
-| `docker-composer` | Spécialiste Docker / Analyste QA — génération de `docker-compose.yml` | `references/` (network, template) |
+| `docker-composer` | Spécialiste Docker / Analyste QA — génération de `docker-compose.yml` | `references/` (network, template ; tag d'image `${VERSION}`) |
 | `dockerfile-validator` | Analyste QA — lint/audit/scan de Dockerfile (stacks *build-from-source* uniquement) | `scripts/`, `references/`, `examples/`, `tests/` |
 | `terraform-qa` | Analyste QA — vérification adversariale d'une configuration Terraform (`.tf`/`.tfvars`) | `references/` (cloudflare-dns-nb) |
-| `homelab-vault-access` | Spécialiste Docker / Analyste QA / Spécialiste Terraform — accès Vault (AppRole), lecture seule sauf trois écritures encadrées : les clés de version `VERSION` / `VERSION_<NOM_DU_SERVICE>`, les clés `generable` d'une nouvelle stack préfixées `to_change` et les clés `humain` à valeur déduite validée (ADR-0057, sur « oui » explicite) | — |
+| `homelab-vault-access` | Spécialiste Docker / Analyste QA / Spécialiste Terraform — accès Vault (AppRole), lecture seule sauf quatre écritures encadrées : les clés de version `VERSION` / `VERSION_<NOM_DU_SERVICE>` (mise à jour d'un service), ces mêmes clés à la création seule sur la version validée au Cadrage (ADR-0111, sans question), les clés `generable` d'une nouvelle stack préfixées `to_change` et les clés `humain` à valeur déduite validée (ADR-0057, sur « oui » explicite) | — |
 | `traefik-manager-read` | Spécialiste Docker / Analyste QA / Architecte sécurité — lecture Traefik Manager | — |
 
 La skill de notifications (`ntfy-notifications`) est **mutualisée** : son porteur

@@ -235,6 +235,7 @@ boundaries:
     artefacts_requis:                      # produits de la voie suivie (standard, version, n8n-ecriture, home-assistant-ecriture)
       - depot_fichiers_confirme            # chemins confirmés + fichiers vérifiés (voie standard)
       - cles_vault_ecrites                 # écriture des clés Vault tracée (voie standard)
+      - cle_version_ecrite                 # écriture de la clé de version tracée, stack Docker (voie standard)
       - version_ecrite_vault               # écriture de la clé de version tracée (voie version)
       - deploiement_kestra_si_demande      # conditionnel, sur « oui » explicite (voies standard et version)
       - flux_n8n_applique                  # voie n8n-ecriture (appels exécutés, ou issue bloquée)
@@ -242,6 +243,7 @@ boundaries:
     source_stages:
       depot_fichiers_confirme: file-deposit
       cles_vault_ecrites: vault-keys-write
+      cle_version_ecrite: version-key-write
       version_ecrite_vault: version-update-application
       deploiement_kestra_si_demande: kestra-deployment
       flux_n8n_applique: n8n-application
@@ -253,11 +255,15 @@ boundaries:
         autorisation: [vault]
       - artifact: deploiement_kestra_si_demande
         autorisation: [kestra]
+      - artifact: cle_version_ecrite       # stack Docker (Swarm) seulement : sans objet sur une cible Proxmox
+        cible: [docker-swarm]
     conditional_on_scope:                  # scopes du stage producteur
       - artifact: depot_fichiers_confirme
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: cles_vault_ecrites
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
+      - artifact: cle_version_ecrite
+        scopes: [stack-update, new-stack, config-change, security-patch]
       - artifact: version_ecrite_vault
         scopes: [service-version-update]
       - artifact: deploiement_kestra_si_demande

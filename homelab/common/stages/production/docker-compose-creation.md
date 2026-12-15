@@ -15,7 +15,7 @@ consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: sc
 requires_stage: [required-parameters-collection]
 sensors: [yaml-validity, plaintext-secret]
 scopes: [stack-update, new-stack, config-change, security-patch]
-inputs: "Paramètres requis (collectés en Cadrage — domaine / FQDN, auth) + documentation officielle"
+inputs: "Paramètres requis (collectés en Cadrage — domaine / FQDN, auth, version de l'image) + documentation officielle"
 outputs: "Fichier docker-compose optimisé Swarm, déposé dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
 ---
 
@@ -23,7 +23,7 @@ outputs: "Fichier docker-compose optimisé Swarm, déposé dans `${WORK_DIRECTOR
 
 ## Objectif
 
-Produire le docker-compose optimisé Swarm, cohérent avec les **paramètres collectés en Cadrage** (domaine / FQDN, auth) et la documentation officielle. Ce stage s'exécute **en parallèle** de la configuration Terraform ([`terraform-configuration.md`](terraform-configuration.md)) : il ne dépend pas du `.tfvars`, et la cohérence `.tfvars` ↔ compose est réconciliée par l'Analyste QA en aval.
+Produire le docker-compose optimisé Swarm, cohérent avec les **paramètres collectés en Cadrage** (domaine / FQDN, auth, version de l'image) et la documentation officielle. Ce stage s'exécute **en parallèle** de la configuration Terraform ([`terraform-configuration.md`](terraform-configuration.md)) : il ne dépend pas du `.tfvars`, et la cohérence `.tfvars` ↔ compose est réconciliée par l'Analyste QA en aval.
 
 ## Steps
 
@@ -34,13 +34,14 @@ Le Tech Lead délègue au **Spécialiste Docker** par mention valide (mission + 
 - La délégation se fait **en parallèle** de celle au Spécialiste Terraform (deux sous-issues de l'étape 1). Verrou de concurrence par artefact : [`governance-security.md`](../../protocols/governance-security.md) § concurrence.
 - La sous-issue Docker passe en cours dès que son travail démarre. Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 - Le compose s'appuie sur les **paramètres collectés en Cadrage**, pas sur un `.tfvars` en amont.
-- Le **relevé fin** (variables d'environnement supportées, convention de secrets `_FILE` ou non, volumes, port, healthcheck, versions) est établi par le Spécialiste Docker, **pas le Tech Lead**, à partir de la documentation officielle.
+- Le **relevé fin** (variables d'environnement supportées, convention de secrets `_FILE` ou non, volumes, port, healthcheck) est établi par le Spécialiste Docker, **pas le Tech Lead**, à partir de la documentation officielle. La version de l'image fait exception : elle est un paramètre de Cadrage (`parametres_requis_complets`), le Spécialiste Docker ne la choisit pas.
 
 ### Step 2 — Produire le livrable
 
 Produire le fichier (skill `docker-composer`) :
 
 1. Conserver les commentaires `#` des gabarits.
+   - **Tag d'image** : `${VERSION}` (ou `${VERSION_<NOM_DU_SERVICE>}` pour un service à version distincte, selon la clé de `vault.variables`). Jamais la version réelle, jamais de valeur par défaut (`${VERSION:-x}`).
 2. À chaque écriture, lancer `yaml-validity` et `plaintext-secret` (`--scope` = `scope_confirme`) ; les verdicts vont dans `sensors_resultats` du message `retour`.
 3. Déposer les fichiers dans le **répertoire de relecture** (voir ci-dessous).
 4. Appliquer le **geste de fin de mission** [`producer-report.md`](../../protocols/producer-report.md) : joindre `docker-compose.yml` **et** le message A2A `retour` (`retour-docker-<stack>.yaml`).
