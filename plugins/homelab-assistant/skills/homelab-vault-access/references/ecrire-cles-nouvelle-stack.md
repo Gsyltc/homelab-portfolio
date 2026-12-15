@@ -14,6 +14,8 @@ pour la **liste `vault` montrée** avec la décision. Une liste modifiée après
 
 - `--parametres <parametres.json>` : noms, catégories et montages (`vault.secrets` → `services`,
   `vault.variables` → `env_variables`) ; **aucune valeur** dans ce fichier.
+  Les clés de version (`VERSION`, `VERSION_<NOM_DU_SERVICE>`) sont ignorées, avec leur valeur :
+  elles relèvent de [`creer-cle-version.md`](creer-cle-version.md).
 - Valeurs validées sur **stdin** : objet JSON `{"NOM_CLE": "valeur"}`, jamais en argument ni sur
   disque. Une clé `generable` n'en a pas besoin.
 - `--hex-key <CLE>` (répétable) pour une clé `generable` dont l'application exige de l'hexadécimal.

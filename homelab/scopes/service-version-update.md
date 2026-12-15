@@ -45,11 +45,11 @@ flowchart TD
 ## Convention des clés de version dans Vault
 
 - **Stack à un seul service, ou services partageant la même version** : clé unique `VERSION`
-  (`${VERSION:-<défaut>}` dans le compose).
+  (`${VERSION}` dans le compose, sans valeur par défaut).
 
 - **Stack docker compose à plusieurs services avec des versions distinctes** : **une clé
   `VERSION_<NOM_DU_SERVICE>` par service** (nom en majuscules, ex. `VERSION_PROMETHEUS`,
-  `VERSION_ALERTMANAGER`), référencée dans le compose par `${VERSION_<NOM_DU_SERVICE>:-<défaut>}`.
+  `VERSION_ALERTMANAGER`), référencée dans le compose par `${VERSION_<NOM_DU_SERVICE>}` (sans valeur par défaut).
   Ce sont ces clés qui sont lues (Idéation) et écrites (Validation). Les anciens noms
   spécifiques (`DOCKER_<X>_IMAGE`…) ne sont plus utilisés.
 

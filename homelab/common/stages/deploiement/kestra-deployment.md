@@ -11,9 +11,9 @@ reviewer: null
 review_class: none
 human_gate: explicit
 produces: [deploiement_kestra_si_demande]
-consumes: [{artifact: intention_deploiement, required: true}, {artifact: parametres_requis_complets, required: false, required_on: [standard]}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}]
+consumes: [{artifact: intention_deploiement, required: true}, {artifact: parametres_requis_complets, required: false, required_on: [standard]}, {artifact: depot_fichiers_confirme, required: false, required_on: [standard]}, {artifact: cles_vault_ecrites, required: false}, {artifact: cle_version_ecrite, required: false}, {artifact: version_ecrite_vault, required: false, required_on: [version]}]
 requires_stage: []
-requires_stage_any_of: {standard: [required-parameters-collection, human-granular-validation, file-deposit, vault-keys-write], version: [version-update-approval, version-update-application]}
+requires_stage_any_of: {standard: [required-parameters-collection, human-granular-validation, file-deposit, vault-keys-write, version-key-write], version: [version-update-approval, version-update-application]}
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
 inputs: "Fichiers déposés et vérifiés (parcours standard) ou autorisation du gate léger unique + Terraform existant (service-version-update)"
@@ -36,7 +36,7 @@ Contrôler les valeurs Vault, vérifier l'accès Kestra, puis recueillir un acco
 
 Le pré-requis amont de ce stage dépend du scope. Les deux voies, `standard` et `version`, sont **mutuellement exclusives** et déclarées dans `requires_stage_any_of`, avec leur autorisation :
 
-- **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → autorisation de [`human-granular-validation`](../validation/human-granular-validation.md), puis pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite, puis, si l'écriture des clés Vault est autorisée, [`vault-keys-write`](vault-keys-write.md), qui produit `cles_vault_ecrites`. Sans `depot_fichiers_confirme` sur cette voie, ne rien lancer.
+- **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → autorisation de [`human-granular-validation`](../validation/human-granular-validation.md), puis pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite, puis, si l'écriture des clés Vault est autorisée, [`vault-keys-write`](vault-keys-write.md), qui produit `cles_vault_ecrites`, et, pour une stack Docker, [`version-key-write`](version-key-write.md), qui produit `cle_version_ecrite`. Sans `depot_fichiers_confirme` sur cette voie, ne rien lancer.
 - **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui écrit `VERSION` (artefact `version_ecrite_vault`) après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun dépôt de fichiers, donc aucun `depot_fichiers_confirme` ; `human-granular-validation` n'est pas exécuté sur cette voie. Le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 6 : aucun consentement antérieur au contrôle ne peut le déclencher.
 
 Dans tous les cas d'arrêt, les fichiers déposés restent en place.

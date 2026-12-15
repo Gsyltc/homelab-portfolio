@@ -590,6 +590,33 @@ class TestRequiredParameters(unittest.TestCase):
             self.assertEqual(verdict(rep), GAP)
             self.assertNotIn(bad, json.dumps(rep))
 
+    def test_version_key_carries_its_value(self):
+        params = self.valid()
+        params["vault"]["variables"].append({"nom": "VERSION", "besoin": "version de l'image", "categorie": "variable",
+                                              "etat": "renseigne", "valeur": "1.4.2"})
+        self.assertEqual(verdict(self.run_with(params)), OK)
+        params["vault"]["variables"][-1]["nom"] = "VERSION_PROMETHEUS"
+        self.assertEqual(verdict(self.run_with(params)), OK)
+
+    def test_version_value_is_bounded(self):
+        for bad in ("", "1 2", "1.4.2; rm", "x" * 65, "to_change", "<version>", 3):
+            params = self.valid()
+            params["vault"]["variables"].append({"nom": "VERSION", "besoin": "version", "categorie": "variable",
+                                                  "etat": "renseigne", "valeur": bad})
+            self.assertEqual(verdict(self.run_with(params)), GAP, bad)
+
+    def test_value_allowed_for_version_key_only(self):
+        params = self.valid()
+        params["vault"]["variables"].append({"nom": "VERSIONING", "besoin": "autre clé", "categorie": "variable",
+                                              "etat": "renseigne", "valeur": "1.0"})
+        rep = self.run_with(params)
+        self.assertEqual(verdict(rep), GAP)
+        self.assertIn("valeur", self.findings(rep))
+        params = self.valid()
+        params["vault"]["secrets"].append({"nom": "VERSION", "besoin": "version", "categorie": "humain",
+                                            "etat": "renseigne", "valeur": "1.0"})
+        self.assertEqual(verdict(self.run_with(params)), GAP)
+
     def test_generable_only_in_secrets(self):
         params = self.valid()
         params["vault"]["variables"][0]["categorie"] = "generable"
@@ -1752,7 +1779,8 @@ class TestGateConditionsCibleAutorisation(unittest.TestCase):
         self.assertEqual(declared["phase3-phase4"], {"livrable_compose": {"cible": ["docker-swarm"]}})
         self.assertEqual(declared["phase4-phase5"], {"autorisation_ecriture_vault": {"autorisation": ["vault"]}})
         self.assertEqual(declared["phase5-cloture"], {"cles_vault_ecrites": {"autorisation": ["vault"]},
-                                                      "deploiement_kestra_si_demande": {"autorisation": ["kestra"]}})
+                                                      "deploiement_kestra_si_demande": {"autorisation": ["kestra"]},
+                                                      "cle_version_ecrite": {"cible": ["docker-swarm"]}})
         for bid, entries in declared.items():
             for art in entries:
                 self.assertIn(art, bs[bid]["artefacts"])
@@ -1761,6 +1789,16 @@ class TestGateConditionsCibleAutorisation(unittest.TestCase):
         out = self.gate("phase3-phase4", "--scope", "stack-update", "--condition", "cible=proxmox")
         self.assertIn("(sans objet : cible = proxmox)", self.line(out, "livrable_compose"))
         self.assertIn("✅", self.line(out, "livrable_compose"))
+
+    def test_cle_version_ecrite_selon_la_cible(self):
+        proxmox = self.gate("phase5-cloture", "--scope", "stack-update", "--condition", "cible=proxmox")
+        self.assertIn("(sans objet : cible = proxmox)", self.line(proxmox, "cle_version_ecrite"))
+        for args in (("--condition", "cible=docker-swarm"), ()):
+            out = self.gate("phase5-cloture", "--scope", "stack-update", *args)
+            line = self.line(out, "cle_version_ecrite")
+            self.assertNotIn("sans objet", line)
+        infra = self.gate("phase5-cloture", "--scope", "infra-terraform", "--condition", "cible=docker-swarm")
+        self.assertIn("(sans objet hors scope)", self.line(infra, "cle_version_ecrite"))
 
     def test_cible_docker_ou_inconnue_exige_le_livrable_compose(self):
         for args in (("--condition", "cible=docker-swarm"), ()):

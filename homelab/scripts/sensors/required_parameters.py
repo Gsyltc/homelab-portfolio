@@ -148,7 +148,7 @@ def check(params: dict) -> tuple[list[str], list[str]]:
     if db is not None and db not in DATABASES:
         gaps.append(f"database_service : valeurs {sorted(DATABASES)}")
 
-    check_vault(params.get("vault"), gaps)
+    check_vault(params.get("vault"), gaps, allow_version_value=True)
     return gaps, missing_src
 
 

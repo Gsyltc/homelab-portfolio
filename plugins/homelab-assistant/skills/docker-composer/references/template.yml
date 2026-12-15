@@ -49,7 +49,7 @@ x-environment:
 services:
   app:
     <<: [*app_secrets]
-    image: ${image_de_la_stack}:${version_de_la_stack}
+    image: ${image_de_la_stack}:${VERSION}
     networks:
     <<: [*intnetwork]
 <!-- Défini les réseaux à utiliser -->

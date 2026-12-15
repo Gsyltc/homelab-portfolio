@@ -38,7 +38,7 @@ Le Tech Lead lance `required-parameters` sur `.a-valider/<id-tâche>/<stack>/par
 
 ### Step 3 — Écrire les clés
 
-Écrire les clés de la liste `vault` de `parametres.json` via la skill `homelab-vault-access` (§ « Écriture encadrée des clés d'une nouvelle stack »), en **création seule** : jamais d'écrasement.
+Écrire les clés de la liste `vault` de `parametres.json`, **hors clé de version** (`VERSION`, `VERSION_<NOM_DU_SERVICE>`, écrite par [`version-key-write`](version-key-write.md)), via la skill `homelab-vault-access` (§ « Écriture encadrée des clés d'une nouvelle stack »), en **création seule** : jamais d'écrasement.
 
 Règle d'écriture par catégorie :
 

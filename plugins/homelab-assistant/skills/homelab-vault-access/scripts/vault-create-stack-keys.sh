@@ -3,6 +3,7 @@
 # Création seule, check-and-set KV v2 : une clé existante n'est jamais modifiée
 # ni supprimée. Les noms, catégories et montages viennent de parametres.json ;
 # les valeurs validées sont lues sur stdin (jamais en argument, jamais sur disque).
+# Les clés de version (VERSION, VERSION_<NOM>) sont ignorées : vault-create-version-key.sh.
 # Sortie : nom de clé + statut, jamais une valeur.
 set -euo pipefail
 
@@ -74,7 +75,8 @@ PLAN=$(jq -c --arg stack "$STACK" '
   if (.vault | type) != "object" then error("vault absent") else . end
   | if .stack_name != $stack then error("stack_name différent de --stack") else . end
   | [(.vault.secrets // [])[] | {mount: "services", name: .nom, categorie: (.categorie // "humain")}]
-  + [(.vault.variables // [])[] | {mount: "env_variables", name: .nom, categorie: (.categorie // "humain")}]
+  + [(.vault.variables // [])[] | select((.nom | type) != "string" or (.nom | test("^VERSION(_[A-Z0-9]+)*$") | not))
+      | {mount: "env_variables", name: .nom, categorie: (.categorie // "humain")}]
 ' "$PARAMETRES" 2>/dev/null) ||
   vault_die "parametres.json invalide : objet vault et stack_name = ${STACK} attendus"
 
@@ -96,7 +98,10 @@ done < <(printf '%s' "$PLAN" | jq -r '.[] | [.mount, .name, .categorie] | @tsv')
 
 # Empreinte de la liste montrée à l'humain : section vault canonisée (noms et
 # catégories). Une liste modifiée après le « oui » produit une autre empreinte.
-DIGEST=$(jq -cS '.vault' "$PARAMETRES" 2>/dev/null | vault_sha256) ||
+# Les clés de version relèvent de vault-create-version-key.sh : hors plan, hors empreinte.
+DIGEST=$(jq -cS '.vault | if (.variables | type) == "array"
+    then .variables |= map(select((.nom | type) != "string" or (.nom | test("^VERSION(_[A-Z0-9]+)*$") | not)))
+    else . end' "$PARAMETRES" 2>/dev/null | vault_sha256) ||
   vault_die "calcul de l'empreinte impossible (jq)"
 
 if [ "$PRINT_DIGEST" = true ]; then
