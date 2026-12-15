@@ -1,89 +1,62 @@
 ---
 name: git-delivery
 description: >
-    Capacité technique de mise à disposition par Git : commiter des fichiers et ouvrir une Pull Request vers une branche cible donnée, via `gh` (GitHub) ou l'outil adapté au type de dépôt (GitLab `glab`, Bitbucket). Utiliser lorsqu'un commit + PR est explicitement demandé et que la branche cible est déjà fournie. Déclencheurs : « commit + PR », « ouvrir une PR », « pousser la branche d'issue », « mise à disposition par Git ».
+    Capacité technique de mise à disposition par Git, sur GitHub ou GitLab : commiter des fichiers puis ouvrir une Pull Request / Merge Request vers une branche cible donnée, ou pousser des fichiers validés sur une nouvelle branche d'un dépôt externe sans toucher à son checkout partagé. Détecte la forge depuis la configuration du dépôt (`.git/config`) et applique `gh` (GitHub) ou `glab` (GitLab). Utiliser lorsqu'un commit + PR/MR ou un push de fichiers vers un dépôt Git est explicitement demandé et que la branche cible est déjà fournie. Déclencheurs : « commit + PR », « ouvrir une PR », « merge request », « pousser la branche d'issue », « pousser les fichiers dans le repo gitlab », « mise à disposition par Git ».
+compatibility: Nécessite git. `gh` pour GitHub, `glab` pour GitLab. Authentification (SSH, GH_TOKEN, GITLAB_TOKEN) fournie par l'environnement, jamais par la skill.
 ---
 
-# Mise à disposition par Git (commit + PR)
+# Mise à disposition par Git (commit + PR/MR, push de fichiers)
 
-Cette skill fournit **uniquement la capacité technique** d'exécuter un commit et une Pull Request. Elle **ne porte aucune logique de workflow** : la décision de faire la PR, la demande d'accord humain et la résolution de la branche cible sont décidées en amont par le coordinateur (voir [`core/common/stages/construction/delivery-handoff.md`](../../../../core/common/stages/construction/delivery-handoff.md)). Tu reçois une **tâche déjà cadrée** : les fichiers à commiter, la branche d'issue source et la **branche cible résolue**. Tu exécutes, tu remontes le résultat.
+Cette skill fournit **uniquement la capacité technique** : commiter, pousser, ouvrir une PR (GitHub) ou une MR (GitLab). Elle **ne porte aucune logique de workflow** : la décision de livrer, la demande d'accord humain et la résolution de la branche cible sont décidées en amont par le coordinateur (voir [`core/common/stages/construction/delivery-handoff.md`](../../../../core/common/stages/construction/delivery-handoff.md)) ou par l'humain. Tu reçois une **tâche déjà cadrée** ; tu exécutes, tu remontes le résultat.
 
-## Prérequis fournis par le coordinateur
+## Prérequis fournis par le demandeur
 
-Avant de commencer, tu dois disposer de ces éléments (le coordinateur les fournit ; **ne les devine jamais**) :
+Ne devine jamais ces éléments. S'il en manque un, signale-le sur l'issue et arrête-toi.
 
-- **Branche source** : la branche d'issue `feature/<id-issue>-<slug-court>` créée en Initialization.
-- **Branche cible** : déjà résolue par le coordinateur (description du projet → README → `integration`). **Tu ne résous pas la branche cible toi-même.**
-- **Périmètre des fichiers** : tous les fichiers liés à la tâche **et à l'ensemble de ses sous-tâches**.
-- **Accord humain explicite** : confirmé en amont. Sans cet accord transmis, **ne commite pas et n'ouvre pas de PR** — signale-le sur l'issue et arrête-toi.
-- **Séquencement — seulement après la réalisation ET la revue** : tu n'archives et ne commites **jamais** avant que les livrables aient été **réalisés** puis **revus** (revue de cohérence, puis revue de sécurité) et **validés par l'humain**. La mise à disposition est un acte de **fin de cycle** ; elle ne porte que sur des livrables produits, revus et validés.
+- **Accord humain explicite** pour commiter et pousser. Sans lui : ni commit, ni push, ni PR/MR.
+- **Branche cible (base)** : déjà résolue. Tu ne la résous pas. Si la branche fournie n'existe pas sur le remote, **arrête-toi et demande** : ne la remplace pas par la branche par défaut.
+- **Périmètre des fichiers** : tous les fichiers de la tâche et de ses sous-tâches, avec leur chemin cible.
+- **Nom de la branche à créer** (ou branche d'issue source, en mode 1).
+- **Livraison attendue** : `pr` (ouvrir la PR/MR) ou `push-seul` (pousser la branche, sans PR/MR).
+- **Séquencement** : uniquement après la réalisation **et** la revue, et la validation humaine des livrables. La mise à disposition est un acte de fin de cycle.
 
-## Détection du type de dépôt
+## Étape 1 : détecter la forge
 
-Déterminer l'outil adapté avant d'agir :
-
-```bash
-git remote get-url origin
-```
-
-- URL `github.com` → utiliser **`gh`** (GitHub CLI).
-- URL `gitlab` → utiliser **`glab`** (GitLab CLI) ou l'API MR.
-- URL `bitbucket.org` → utiliser l'intégration Bitbucket (API PR / pipeline du dépôt).
-
-Si l'outil adapté n'est pas disponible, signaler le blocage sur l'issue plutôt que de contourner.
-
-## Procédure — GitHub (`gh`)
+La forge se lit dans la configuration du dépôt (`.git/config`, clé `remote.origin.url`). Le script le fait pour toi :
 
 ```bash
-# 1. Se placer sur la branche d'issue source (fournie)
-git checkout "<branche-source>"
-
-# 2. Vérifier l'intégrité des fichiers du périmètre (existence, contenu non vide)
-git status
-
-# 3. Stager explicitement le PÉRIMÈTRE de l'issue + sous-tâches (éviter `git add .`).
-#    - Fichier modifié par cette seule issue → stage du fichier entier :
-git add <fichiers-propres-a-l-issue>
-#    - Fichier PARTAGÉ (modifié aussi par une autre issue dans le répertoire de
-#      travail partagé) → stage par HUNK, en ne retenant QUE les changements de
-#      cette issue et de ses sous-tâches :
-git add -p <fichier-partage>        # valider (y) uniquement les hunks de l'issue
-#      (alternative non interactive : git apply --cached sur un patch ciblé ne
-#       contenant que les hunks de l'issue)
-
-# 4. Relire l'index AVANT de commiter : il ne doit contenir QUE le périmètre de
-#    l'issue et de ses sous-tâches, aucun hunk d'une autre issue.
-git diff --cached --stat        # détail hunk par hunk : git diff --cached
-
-# 5. Commiter avec un message clair
-git commit -m "<type>(<scope>): <résumé de la mise à disposition>"
-
-# 6. Pousser la branche source avec suivi distant
-git push -u origin "<branche-source>"
-
-# 7. Ouvrir la PR vers la branche cible fournie
-gh pr create \
-  --base "<branche-cible>" \
-  --head "<branche-source>" \
-  --title "<titre concis>" \
-  --body "<résumé des livrables mis à disposition>"
+python3 scripts/detect_forge.py <répertoire-du-dépôt>     # dépôt déjà cloné
+python3 scripts/detect_forge.py --url <url-du-remote>     # avant de cloner
 ```
 
-## Procédure — autres dépôts
+| Sortie | Référence à charger |
+| --- | --- |
+| `github` | [`references/github.md`](references/github.md) |
+| `gitlab` | [`references/gitlab.md`](references/gitlab.md) |
+| `bitbucket` ou `unknown` (code 2) | Pas de procédure outillée : signale-le sur l'issue au lieu de contourner |
 
-- **GitLab** : `glab mr create --source-branch <source> --target-branch <cible> --title "..." --description "..."` après `git push -u origin <source>`.
-- **Bitbucket** : pousser la branche puis créer la PR via l'intégration/API du dépôt vers la branche cible fournie.
+Charge **seulement** la référence de la forge détectée.
 
-## Règles
+## Étape 2 : choisir le mode
 
-- **Aucun commit, push ou PR sans l'accord humain explicite** transmis par le coordinateur.
-- **Ne jamais résoudre la branche cible** ni décider s'il faut faire la PR : ces décisions appartiennent au workflow (coordinateur).
-- **Ne pas pousser sur `main`/`master`** ni fusionner la PR : la PR est le livrable, la fusion reste humaine.
-- Préférer un stage explicite du périmètre à `git add .` pour ne pas emporter de fichiers hors tâche.
-- **Fichier partagé entre issues** : ne jamais stager le fichier entier ; stager au **niveau hunk** (`git add -p` ou `git apply --cached` sur un patch ciblé) pour ne retenir que les changements de l'issue courante et de ses sous-tâches. Toujours relire l'index (`git diff --cached`) avant de commiter pour confirmer qu'aucun hunk d'une autre issue n'est embarqué. En cas de doute sur l'appartenance d'un hunk, signaler l'ambiguïté sur l'issue au lieu de commiter.
-- Ne jamais inclure de secret dans un commit (clé, `.env`, token).
-- **Ne pas attendre la CI** : une fois la PR ouverte, remonter le lien ; la CI/le gate de fusion ne sont pas des critères d'acceptation de ta tâche.
+| Mode | Quand | Procédure |
+| --- | --- | --- |
+| **1. Branche d'issue** | Le checkout est dédié à l'issue, sur sa branche `feature/<id-issue>-<slug-court>`, sans changement étranger | Référence de la forge, section « Mode 1 » |
+| **2. Dépôt externe** | Le dépôt est un checkout **partagé** (branche autre, modifications d'autrui), ou n'est pas celui de la tâche, ou il n'y a pas de branche d'issue | [`references/depot-externe.md`](references/depot-externe.md), puis la référence de la forge pour l'authentification et la PR/MR |
+
+En cas de doute (changements non commités qui ne sont pas les tiens dans le checkout), prends le mode 2.
+
+## Règles communes
+
+- **Aucun commit, push ou PR/MR sans l'accord humain explicite** transmis par le demandeur.
+- **Ne jamais résoudre la branche cible** ni décider s'il faut faire la PR/MR.
+- **Ne pas pousser sur `main`/`master`**, ne jamais forcer un push, ne pas fusionner : la fusion reste humaine.
+- Stage **explicite** du périmètre (pas de `git add .`). Fichier partagé entre issues : stage **par hunk** (`git add -p` ou `git apply --cached` sur un patch ciblé), puis relis `git diff --cached` : aucun hunk d'une autre issue. En cas de doute sur un hunk, signale l'ambiguïté au lieu de commiter.
+- **Aucun secret** dans un commit (clé, `.env`, jeton) ni dans une sortie ou un commentaire.
+- **Ne pas modifier le checkout ou la configuration d'autrui** : ni `git checkout`/`reset`/`stash` dans un checkout partagé, ni `~/.ssh/known_hosts`, ni désactivation de la vérification de la clé d'hôte.
+- **Ne pas attendre la CI** : une fois la PR/MR ouverte (ou la branche poussée), remonte le résultat. Le gate de fusion n'est pas un critère d'acceptation de ta tâche.
+- Outil manquant (`gh`, `glab`), authentification refusée, accord non transmis, conflit : signale le blocage sur l'issue sans contourner.
 
 ## Remontée
 
-Après exécution, remonter sur l'issue : le **lien de la PR**, la branche source, la branche cible, la liste des fichiers commités et le statut. En cas d'anomalie (outil manquant, accord non transmis, conflit), signaler le blocage sur l'issue sans contourner.
+Remonte sur l'issue : forge, dépôt, branche source, branche de base, hash du commit, liste des fichiers livrés (avec `sha256` en mode 2), lien de la PR/MR (ou lien « nouvelle MR » si elle n'est pas créée), statut.

@@ -26,7 +26,7 @@ plugins/architecture-assistant/
     ├── create-architecture-decision-record/   # SKILL.md
     ├── cybersecurite/                         # SKILL.md + principles/
     ├── data-warehouse-ops/                    # SKILL.md + assets/ + references/ + scripts/
-    ├── git-delivery/                          # SKILL.md
+    ├── git-delivery/                          # SKILL.md + references/ + scripts/
     ├── openspec-archiving/                     # SKILL.md
     ├── openspec-context-loading/               # SKILL.md
     ├── openspec-implementation/                # SKILL.md
@@ -95,7 +95,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
-| `git-delivery` | Capacité technique — commit + ouverture de PR vers une branche cible fournie (`gh`/`glab`), sans logique de workflow | — |
+| `git-delivery` | Capacité technique — commit + PR/MR ou push de fichiers vers une branche cible fournie ; forge (GitHub `gh` / GitLab `glab`) détectée depuis `.git/config`, mode « dépôt externe » par clone isolé, sans logique de workflow | — |
 
 ## MCP
 
@@ -112,8 +112,8 @@ secret** (aucun token ni credential dans `headers`/`env`, la spec l'interdit —
   `azure-solution-architect`) et de données (`data-warehouse-ops`) décrivent des
   **patrons et des templates** : tout identifiant d'accès y est référencé via des
   variables d'environnement ou des paramètres, jamais en valeur.
-- `git-delivery` n'embarque aucun credential : l'authentification Git/`gh` est
-  fournie par l'environnement de l'agent.
+- `git-delivery` n'embarque aucun credential : l'authentification Git/`gh`/`glab`
+  (SSH, `GH_TOKEN`, `GITLAB_TOKEN`) est fournie par l'environnement de l'agent.
 - Les skills de documentation (gabarits, présentations) n'embarquent aucune
   donnée projet sensible : elles décrivent la **structure** des livrables, pas
   leur contenu.
