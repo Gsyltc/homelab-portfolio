@@ -98,7 +98,7 @@ Premier terme trouvé dans l'ordre de priorité du contrat.
 
 - **REF-001** : [ADR-0060 - Pré-sélection Laya de l'authentification](0060-preselection-laya-authentification-obligatoire.md)
 - **REF-002** : [ADR-0061 - Pré-sélection Laya de la base de données](0061-preselection-laya-base-de-donnees-obligatoire.md)
-- **REF-003** : [Pièges de Laya et règles d'usage](../plugins/architecture-assistant/skills/laya/references/pieges.md)
+- **REF-003** : [Pièges de Laya et règles d'usage](../plugins/general-purpose-assistant/skills/laya/references/pieges.md)
 - **REF-004** : [Guide d'usage de Laya](https://laya-ai.com/guides/how-to-use-laya)
 
 ## Historique des amendements
@@ -106,3 +106,4 @@ Premier terme trouvé dans l'ordre de priorité du contrat.
 - 2026-12-10 : décision acceptée sans la revue de l'Architecte de sécurité Homelab mentionnée en NEG-005, à la demande du responsable de la plateforme. La revue reste à planifier ; la décision ne relâche aucune règle de sélection.
 - 2026-12-11 : la skill `laya` passe du plugin `architecture-assistant` au plugin `general-purpose-assistant` ([ADR-0071](0071-moteur-de-mesure-laya-generique-dans-la-skill.md)). Le lien `pieges.md` de REF-003 devient [`plugins/general-purpose-assistant/skills/laya/references/pieges.md`](../plugins/general-purpose-assistant/skills/laya/references/pieges.md). La garde de preuve est portée par le moteur de la skill (champ `preuve` du contrat).
 - 2026-12-11 (suite) : le journal, le rapport de scoring et l'emplacement des données privées passent du workflow à la skill `laya` ([ADR-0071](0071-moteur-de-mesure-laya-generique-dans-la-skill.md)). Les règles de la boucle (seuil par question, échantillon minimal, contrat le plus récent, aucune modification automatique, ADR et contrôle sécurité) sont inchangées. `record` reçoit désormais le contrat et consigne les valeurs par question ; `verdict` valide la valeur sur le passage consigné.
+- 2026-12-16 : le lien de REF-003 vise `plugins/general-purpose-assistant/skills/laya/references/pieges.md`, comme l'amendement du 2026-12-11 le prévoit. Sans changement de décision (HOM-508).

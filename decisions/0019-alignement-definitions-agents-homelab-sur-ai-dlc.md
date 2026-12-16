@@ -109,7 +109,7 @@ Comme pour `core` ([ADR-0008](0008-alignement-definitions-agents-sur-ai-dlc.md),
 ### 5. Réponses aux inputs requis de l'issue
 
 - **Existence des agents** : les 7 agents Homelab **existent** comme fonctions Multica (créés/provisionnés en ALI-200 ; Architecte de sécurité ajouté en ALI-203). Leur table d'UUID fait foi dans [`tech-lead-homelab-agent.md`](../homelab/agents/tech-lead-homelab-agent.md), à re-vérifier via `multica agent list --output json` (champ `id`) — ne jamais deviner un UUID. Ce stage **aligne la forme déclarative** de leurs définitions ; il n'en crée aucun.
-- **Emplacement** des définitions : [`homelab/agents/`](../homelab/agents/) (miroir de `core/agents/`), avec un [`README.md`](../homelab/agents/README.md) qui documente rôles ↔ fichiers ↔ objet. L'Agent de notifications (Alfred) n'est **pas** dupliqué sous `homelab/agents/` : sa source unique reste [`core/agents/notification-agent.md`](../core/agents/notification-agent.md).
+- **Emplacement** des définitions : [`homelab/agents/`](../homelab/agents/) (miroir de `core/agents/`), avec un [`README.md`](../homelab/agents/README.md) qui documente rôles ↔ fichiers ↔ objet. L'Agent de notifications (Alfred) n'est **pas** dupliqué sous `homelab/agents/` : sa source unique reste [`common/agents/notification-agent.md`](../common/agents/notification-agent.md) (ex-`core/agents/notification-agent.md`).
 
 ## Conséquences
 
@@ -158,6 +158,7 @@ Comme pour `core` ([ADR-0008](0008-alignement-definitions-agents-sur-ai-dlc.md),
 ## Historique des amendements
 
 - 2026-12-14 : la source unique de l'Agent de notifications est `common/agents/notification-agent.md`, plus `core/agents/`. Elle reste non dupliquée sous `homelab/agents/` ([ADR-0113](0113-agents-communs-a-la-racine-common-agents.md)).
+- 2026-12-16 : le lien de l'Agent de notifications vise `common/agents/notification-agent.md` ([ADR-0113](0113-agents-communs-a-la-racine-common-agents.md)), et non plus `core/agents/`. Sans changement de décision (HOM-508).
 
 ## Références
 

@@ -28,7 +28,7 @@ Accepted
 
 ## Décision
 
-Accepter `version-impact` v4 et le **déplacer en Initialisation** : un seul stage, [`version-impact-analysis`](../homelab/common/stages/initialisation/version-impact-analysis.md), fait le check avant toute idéation (il quitte la phase Idéation décrite par l'[ADR-0044](0044-parcours-service-version-update-gate-leger-unique-ecriture-vault-version.md), dont le reste est inchangé). Il s'assure que les conditions sont réunies pour mettre à jour un service existant ; il ne s'applique pas à une nouvelle stack. Ce n'est pas une pré-sélection : aucun paramètre n'est choisi, rien n'est écrit dans `preselection.json`.
+Accepter `version-impact` v4 et le **déplacer en Initialisation** : un seul stage, [`version-impact-analysis`](../homelab/common/stages/ideation/version-impact-analysis.md), fait le check avant toute idéation (il quitte la phase Idéation décrite par l'[ADR-0044](0044-parcours-service-version-update-gate-leger-unique-ecriture-vault-version.md), dont le reste est inchangé). Il s'assure que les conditions sont réunies pour mettre à jour un service existant ; il ne s'applique pas à une nouvelle stack. Ce n'est pas une pré-sélection : aucun paramètre n'est choisi, rien n'est écrit dans `preselection.json`.
 
 - **Skill `laya`** : le stage s'appuie sur les sections de la skill (démarrer, mesurer, consigner, arrêter) sans en recopier les commandes ni écrire de script. Résultat : `analyse_impact_version` (artefact `version_impact_laya`).
 - **Halt** : `rupture`, `non_stable`, `migration`, `variable_env`, ou `humain` avec le motif `abstention_laya:rupture_declaree` (le terme figure, Laya doute). L'issue passe en `blocked`, l'analyse est postée, l'humain est alerté (gate `blocage` et notification).
@@ -75,8 +75,12 @@ Accepter `version-impact` v4 et le **déplacer en Initialisation** : un seul sta
 
 **Raison du rejet** : décision du Responsable de la plateforme. Un faux halt reste dans le sens sûr ; aucun agent ni règle apprise ne filtre la négation.
 
+## Historique des amendements
+
+- 2026-12-16 : les liens vers `version-impact-analysis` visent la fiche actuelle, en Idéation ([ADR-0085](0085-analyse-d-impact-de-version-en-ideation.md)). Le texte décrit le déplacement en Initialisation tel qu'il était décidé. Sans changement de décision (HOM-508).
+
 ## Références
 
 - **REF-001** : HOM-369, analyse HOM-348
 - **REF-002** : [ADR-0071](0071-moteur-de-mesure-laya-generique-dans-la-skill.md), [ADR-0072](0072-stage-unique-de-preselection-laya.md)
-- **REF-003** : [`version-impact-analysis`](../homelab/common/stages/initialisation/version-impact-analysis.md), skill `laya`
+- **REF-003** : [`version-impact-analysis`](../homelab/common/stages/ideation/version-impact-analysis.md), skill `laya`

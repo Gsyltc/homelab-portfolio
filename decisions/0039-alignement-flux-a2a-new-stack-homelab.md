@@ -184,7 +184,7 @@ réserver si l'humain priorise la seule escalade sécurité.
   branchement (modifications demandées → mention des spécialistes ; refus → téléchargement du
   fichier pour validation granulaire). Documenté = **aucune notion de « Gate renforcée »**
   ni de branchement conditionnel par gravité ; seuls existent le halt-and-ask sécurité
-  ([`autonomy-mode.md`](../homelab/common/stages/production/autonomy-mode.md)) et la
+  (`autonomy-mode`, stage supprimé) et la
   validation granulaire
   ([`human-granular-validation.md`](../homelab/common/stages/validation/human-granular-validation.md)).
   À créer : un nouveau stage/protocole formalisant l'escalade nommée.
@@ -200,6 +200,10 @@ réserver si l'humain priorise la seule escalade sécurité.
   Homelab ; les invariants (validation humaine granulaire, Terraform ne déploie jamais,
   aucun secret en clair, jamais `${SNI}`, un seul traitement par stack, piste d'audit sur
   l'issue) **ne sont pas abaissables**.
+
+## Historique des amendements
+
+- 2026-12-16 : le lien vers le stage `autonomy-mode` (supprimé) est retiré ; le nom reste en code. Sans changement de décision (HOM-508).
 
 ## Références
 

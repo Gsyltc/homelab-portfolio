@@ -118,12 +118,16 @@ Faire de `traefik-coherence` un analyseur Traefik autonome.
 
 ## Notes d'implémentation
 
-- **IMP-001** : Mécanisme documenté dans la section « Verification gates & Sensors » de [`docs/homelab-workflow.md`](../docs/homelab-workflow.md), insérée entre « Règles & boucle d'apprentissage » et « Modèle de collaboration A2A » ; diagramme de vue d'ensemble et garde-fous mis à jour.
+- **IMP-001** : Mécanisme documenté dans la section « Verification gates & Sensors » de `docs/homelab-workflow.md`, insérée entre « Règles & boucle d'apprentissage » et « Modèle de collaboration A2A » ; diagramme de vue d'ensemble et garde-fous mis à jour.
 - **IMP-002** : Manifestes déclaratifs scaffoldés dans `homelab/sensors/` — [`README.md`](../homelab/sensors/README.md), [`gates.md`](../homelab/sensors/gates.md), `sensors/{yaml-validity,swarm-deploy-section,plaintext-secret,terraform-no-sni,traefik-coherence,vault-secret-exists}.md`.
 - **IMP-003** : Frontières adossées aux 3 phases actuelles ; la matrice suivra l'ossature à 5 phases au Stage 5 (voir [ADR-0013](0013-cadrage-refonte-homelab-workflow-sur-ai-dlc.md)).
 - **IMP-004** : Advisory par défaut ; **`plaintext-secret` et `terraform-no-sni` bloquants sur `security-patch` / `new-stack`** (confirmé ALI-204, arbitrage 2), matérialisé par `severity_overrides` dans les manifestes + garde-fou du scope (`homelab/scopes/README.md`) + contrôle sécurité QA Docker. Toute évolution ultérieure de sévérité = décision ADR + contrôle sécurité.
 - **IMP-005** : Liaison `SENSOR_PROPOSED` → candidat-règle de la boucle d'apprentissage, annoncée par l'[ADR-0015](0015-learning-loop-et-regles-persistantes-homelab.md) (IMP-004) et articulée ici : un échec de sensor récurrent alimente un candidat-règle, sans court-circuiter la validation humaine (SEC-3 adapté).
 - **IMP-006** : Contrôle sécurité (SG-1 à SG-6) assuré par le QA Docker ; provenance `origine: ALI-204` portée par chaque manifeste (SG-1 / SG-5).
+
+## Historique des amendements
+
+- 2026-12-16 : le lien vers `docs/homelab-workflow.md` (fichier supprimé) est retiré ; le nom reste en code. Sans changement de décision (HOM-508).
 
 ## Références
 
