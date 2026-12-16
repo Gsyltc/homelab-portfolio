@@ -117,7 +117,7 @@ documentation/<Software System>#<ancre-de-section>
    - Toute modification est **approuvée par l'humain** en revue.
 3. **Initialisation.**
    - Copier les fichiers **strictement nécessaires** de `gabarits/` dans `documentation/`, en conservant noms et front-matter. Un thème non couvert est copié tel quel.
-   - **Exception — `00-checklist-architecture.md`** : fichier d'état de processus, **exclu** de la copie en lot. Copié **seulement s'il est absent** (idempotent, jamais d'écrasement), tous éléments à 0 %. Présence vérifiée par le workflow `core` en Initialization (`directory-check`) ; règles de tenue (barème 80/10/10, conformité, revue pair, acceptation) en **source unique** dans `core/common/protocols/architecture-checklist.md`.
+   - **Exception — `00-checklist-architecture.md`** : fichier d'état de processus, **exclu** de la copie en lot. Copié **seulement s'il est absent** (idempotent, jamais d'écrasement), tous éléments à 0 %. Présence vérifiée par le workflow `core` en Initialization (`project-bootstrap`) ; règles de tenue (barème 80/10/10, conformité, revue pair, acceptation) en **source unique** dans `core/common/protocols/architecture-checklist.md`.
 4. **Couverture d'un patron.** Chaque décision d'architecture vérifie si elle couvre un patron de `patron-architecture/` : si oui, le référencer dans le fichier concerné et la matrice du `02` ; sinon, l'expliciter.
 5. **Séparation solution ↔ détaillé (renvoi, pas duplication).** Le `06` est la vue solution (C4 N1/N2). Le contenu C4 N3/N4 (composants, séquences détaillées, défauts logiciels) vit en architecture détaillée ; le `06` porte **le seul renvoi** par ancre. Chaque fait vit à **un seul endroit**.
 6. **Numérotation et index.**

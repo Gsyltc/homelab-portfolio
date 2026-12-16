@@ -40,7 +40,7 @@ Introduire un **processus transverse** dans le triptyque `conductor / stages / p
 
 2. **Gabarit d'état** — `core/common/protocols/gabarits/00-checklist-architecture.md`, front-matter aligné sur les gabarits DAS, tous les éléments à `non débuté` (0 %), destiné à être copié en `documentation/00-checklist-architecture.md` à l'initialisation.
 
-3. **Raccordement** — le [`conductor.md`](../core/common/conductor.md) référence le protocole (section « Références ») et porte une section « Checklist d'architecture (état d'avancement) » qui **pointe** vers lui. Le stage [`directory-check`](../core/common/stages/initialization/directory-check.md) (Phase 0) initialise le fichier d'état de façon **idempotente** depuis le gabarit.
+3. **Raccordement** — le [`conductor.md`](../core/common/conductor.md) référence le protocole (section « Références ») et porte une section « Checklist d'architecture (état d'avancement) » qui **pointe** vers lui. Le stage [`project-bootstrap`](../core/common/stages/initialization/project-bootstrap.md) (ex-`directory-check`) (Phase 0) initialise le fichier d'état de façon **idempotente** depuis le gabarit.
 
 4. **Réutilisation sans duplication** — la vérification de conformité des Livrables s'appuie sur le sensor advisory `required-sections` (source unique du contrat de sections) ; l'interdiction de note de génération renvoie à la décision `0040`. La checklist ne redéfinit aucun de ces contrats.
 
@@ -87,13 +87,17 @@ Réécrire dans le protocole les sections mandatory des livrables. **Non retenue
 - **IMP-005** — liens relatifs vérifiés (résolution `realpath`) ; front-matter du gabarit validé (YAML).
 - **IMP-006** — aucun changement des phases, scopes, sensors, gabarits DAS ni de posture de sécurité ; ajout documentaire uniquement.
 
+## Historique des amendements
+
+- 2026-12-16 : `directory-check` est fusionné dans `project-bootstrap` par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md). Liens corrigés vers la fiche actuelle, sans changement de décision.
+
 ## Références
 
 - **REF-001** — ORIG-380 : mission « Workflow core — checklist d'architecture (protocole + gabarit d'état) » (décisions cadrées par sylvain.rodgers).
 - **REF-002** — [`core/common/protocols/architecture-checklist.md`](../core/common/protocols/architecture-checklist.md) : source unique du processus.
 - **REF-003** — [`core/common/protocols/gabarits/00-checklist-architecture.md`](../core/common/protocols/gabarits/00-checklist-architecture.md) : gabarit d'état.
 - **REF-004** — [`core/common/conductor.md`](../core/common/conductor.md) : raccordement (Références + section checklist).
-- **REF-005** — [`core/common/stages/initialization/directory-check.md`](../core/common/stages/initialization/directory-check.md) : initialisation du fichier d'état (Phase 0).
+- **REF-005** — [`core/common/stages/initialization/project-bootstrap.md`](../core/common/stages/initialization/project-bootstrap.md) (ex-`directory-check.md`) : initialisation du fichier d'état (Phase 0).
 - **REF-006** — [`core/sensors/sensors/required-sections.md`](../core/sensors/sensors/required-sections.md) : contrat de sections réutilisé (vérification de conformité des Livrables).
 - **REF-007** — [`0040-aucune-note-de-generation-dans-les-livrables.md`](0040-aucune-note-de-generation-dans-les-livrables.md) : invariant « aucune note de génération » appliqué au fichier d'état.
 - **REF-008** — [`intake-framing.md`](../core/common/stages/inception/intake-framing.md), Step 5 : déclencheur du verdict d'impact structurant (« ADR d'abord »).

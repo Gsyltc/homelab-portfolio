@@ -84,6 +84,10 @@ Garder une copie dans `core` et une dans la skill. **Non retenue** : viole la so
 - **IMP-005** — `SKILL.md` : ligne `00-checklist-architecture.md` au tableau « Contenu des gabarits » (fichier d'état de processus, pas DAS) + règle d'or **3-bis** (init à part, idempotente, règles de tenue en source unique dans `core`).
 - **IMP-006** — vérification : aucun chemin de plugin résiduel dans `core/` (`grep`), liens relatifs résolus après déplacement, `python3 -m unittest discover -s core/scripts/tests` reste vert.
 
+## Historique des amendements
+
+- 2026-12-16 : le stage `directory-check` est fusionné dans `project-bootstrap` par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md). La vérification de présence de la checklist (décision 4, IMP-002) est portée par `project-bootstrap`, Step 2, sans changement de règle. Lien de REF-006 corrigé vers la fiche actuelle.
+
 ## Références
 
 - **REF-001** — HOM-273 (mission d'origine) / HOM-286 (sous-issue A, ce travail) : multica.gaston, contrainte « aucun couplage `core → plugin` ».
@@ -91,5 +95,5 @@ Garder une copie dans `core` et une dans la skill. **Non retenue** : viole la so
 - **REF-003** — [`0043-checklist-architecture-avancement-en-pourcentage-bareme-80-10-10.md`](0043-checklist-architecture-avancement-en-pourcentage-bareme-80-10-10.md) et [`0045-checklist-architecture-sections-requises-securite.md`](0045-checklist-architecture-sections-requises-securite.md) : chaîne d'évolution de la checklist.
 - **REF-004** — [`0025-durcissement-required-sections-das.md`](0025-durcissement-required-sections-das.md) : esprit « Option A » (self-contained, sans couplage) dont cette décision ajuste l'application pour le gabarit de checklist.
 - **REF-005** — [`core/common/protocols/architecture-checklist.md`](../core/common/protocols/architecture-checklist.md) : source unique du processus (inchangée).
-- **REF-006** — [`core/common/stages/initialization/directory-check.md`](../core/common/stages/initialization/directory-check.md) : vérification de présence (Phase 0, Step 3) et délégation d'initialisation au propriétaire. [`core/common/stages/inception/intake-framing.md`](../core/common/stages/inception/intake-framing.md) : ne traite plus la checklist (rappel que la présence est vérifiée en Initialization).
+- **REF-006** — [`core/common/stages/initialization/project-bootstrap.md`](../core/common/stages/initialization/project-bootstrap.md) (ex-`directory-check.md`) : vérification de présence (Phase 0, Step 3) et délégation d'initialisation au propriétaire. [`core/common/stages/inception/intake-framing.md`](../core/common/stages/inception/intake-framing.md) : ne traite plus la checklist (rappel que la présence est vérifiée en Initialization).
 - **REF-007** — [`plugins/architecture-assistant/skills/architecture-solution-gabarits/SKILL.md`](../plugins/architecture-assistant/skills/architecture-solution-gabarits/SKILL.md) : nouveau propriétaire du gabarit (règle d'or 3-bis).

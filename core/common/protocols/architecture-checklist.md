@@ -68,7 +68,7 @@ où `revue pair réalisée` et `acceptation humaine` valent `0` ou `1`. Résulta
   - pour **Arrimages** (section Projets) : ses **rôles mandatory** d'après la matrice RACI du DAS `001` (section 2.1), avec dénominateur **5** (ou **6** si Loi 25 activée) ;
   - pour les éléments **sans sous-éléments mandatory décomptés** (Cadrage, Besoins MoSCoW, et Projets **sauf Arrimages**), la part 80 % est **binaire** : `0` tant que l'élément n'est pas présent et conforme, `80` dès qu'il l'est — l'élément est traité comme une **unité suivie**.
 - **Part +10 % — revue par un pair.** Ajoutée **une fois** qu'une **revue par un pair** (peer review) de l'élément a été réalisée et tracée sur l'issue.
-- **Part +10 % — acceptation humaine.** Ajoutée **une fois** que l'humain a **explicitement accepté** l'élément (gate de validation humaine granulaire — source unique [`../conductor.md`](../conductor.md), « La boucle aux gates : Keep / Modify / Redo »). Aucun agent ne s'auto-accepte.
+- **Part +10 % — acceptation humaine.** Ajoutée **une fois** que l'humain a **explicitement accepté** l'élément (gate de validation humaine granulaire — source unique [`../conductor.md`](../conductor.md), « La boucle aux gates : Keep / Modify / Redo » ; en Construction, ce gate est le gate unique de [`consolidation-handoff`](../stages/construction/consolidation-handoff.md)). Aucun agent ne s'auto-accepte.
 
 Les trois parts sont **indépendantes** : la revue pair et l'acceptation peuvent se faire **en parallèle** du travail sur les sections. Un élément à **100 %** a toutes ses sections conformes **et** sa revue pair **et** son acceptation humaine.
 

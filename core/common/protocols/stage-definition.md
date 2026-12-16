@@ -37,7 +37,7 @@ outputs: "<description libre des sorties>"
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
 | `lead_agent`, `support_agents`, `reviewer` | **fonctions** du workspace : Architecture Solution & Intégration (coordinateur), Architecte de solution, Architecte de données, Architecte AWS, Architecte Azure, Infrastructure Windows, Architecte cybersécurité, Reviewer de cohérence, Reviewer de sécurité, OpenSpec Expert, Experte d'archivage, Agent de notifications — validées contre `core/agents/*.md` |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
-| `human_gate` | matérialise les gates du workspace : `none` (Initialization), `light` (Ideation), `granular` (Inception / Construction), `explicit` (Operation) |
+| `human_gate` | matérialise les gates du workspace : `none` (Initialization), `light` (Ideation), `granular` (Inception ; en Construction, seul `consolidation-handoff`, le gate unique de la phase), `none` (autres stages de Construction), `explicit` (Operation) |
 
 ### `mode` — topologie de communication (qui parle à qui pendant le corps)
 
@@ -62,6 +62,7 @@ Nomme l'artefact dont les instances pilotent une exécution **une-fois-par-insta
 
 - `execution: CONDITIONAL` ⇒ `condition` non vide et testable.
 - `human_gate` cohérent avec la phase (voir table ci-dessus) ; un stage ne peut pas relever un gate au-dessus de sa phase sans décision structurante validée.
+- `human_gate: none` sur un stage qui exécute une action à impact (commit, PR, archivage) ⇒ l'artefact d'autorisation est dans `consumes` avec `required: true`, produit en amont par le gate qui l'a recueillie. Un stage ne pose pas lui-même la question d'une action déjà autorisée.
 - `requires_stage` ne référence que des slugs existants (pas de dépendance orpheline — recoupe le contrôle `absence-orphelin` des gates).
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.

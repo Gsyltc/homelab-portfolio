@@ -98,6 +98,10 @@ Laisser les agents enchaîner librement une fois l'autonomie choisie.
 - **IMP-004** : Diagrammes Mermaid mis à jour et **syntaxe validée** (parse Mermaid v11 sans erreur : flowchart-v2 + sequence).
 - **IMP-005** : Contrôle sécurité (Architecte cybersécurité) sollicité sur le diff réel avant validation humaine, en particulier sur le mode d'autonomie (garde-fous : validation granulaire préservée, contrôle sécurité non court-circuité, aucune action à impact en autonomie, halt-and-ask sécurité).
 
+## Historique des amendements
+
+- 2026-12-16 : décision 2 (walking skeleton validé granulairement, question `gated` / `autonome`, validation regroupée en fin de lot) remplacée par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md) : un seul gate granulaire en Construction, `consolidation-handoff`, sans choix de mode. La structure à 5 phases et les garde-fous de la décision 3 restent en vigueur ; l'Initialization compte désormais un seul stage, `project-bootstrap`.
+
 ## Références
 
 - **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)

@@ -61,19 +61,19 @@ flowchart TD
     P0 -.->|bootstrap deterministe - sans gate humain| P0
     P1 -.->|approbation intention + perimetre| P1
     P2 -.->|securite Architecte cybersecurite + validation granulaire humaine| P2
-    P3 -.->|walking skeleton - mode autonomie - halt-and-ask sur echec| P3
-    P3 -.->|securite Architecte cybersecurite + validation granulaire humaine| P3
+    P3 -.->|halt-and-ask sur echec| P3
+    P3 -.->|securite Architecte cybersecurite + gate granulaire unique en fin de phase| P3
     P4 -.->|validation humaine explicite + rollback si destructif| P4
 ```
 
 
 | Phase | N° | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- |
-| **Initialization** | 0 | [`directory-check`](stages/initialization/directory-check.md) · [`git-detection`](stages/initialization/git-detection.md) · [`brownfield-greenfield-detection`](stages/initialization/brownfield-greenfield-detection.md) · [`audit-trail-init`](stages/initialization/audit-trail-init.md) | Non (bootstrap déterministe) |
+| **Initialization** | 0 | [`project-bootstrap`](stages/initialization/project-bootstrap.md) | Non (bootstrap déterministe) |
 | **Ideation** | 1 | [`intent-capture`](stages/ideation/intent-capture.md) · [`feasibility-constraints`](stages/ideation/feasibility-constraints.md) · [`scope-definition`](stages/ideation/scope-definition.md) · [`mockups`](stages/ideation/mockups.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Approbation intention + périmètre (léger) |
 | **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`cdae-ai-eligibility`](stages/inception/cdae-ai-eligibility.md) *(à la demande)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine |
-| **Construction** | 3 | [`walking-skeleton`](stages/construction/walking-skeleton.md) · [`detailed-deliverables`](stages/construction/detailed-deliverables.md) · [`security-consistency-check`](stages/construction/security-consistency-check.md) · [`consolidation-handoff`](stages/construction/consolidation-handoff.md) · [`delivery-handoff`](stages/construction/delivery-handoff.md) | Validation granulaire humaine |
-| **Operation** | 4 | [`deployment-under-validation`](stages/operation/deployment-under-validation.md) · [`completion-notification`](stages/operation/completion-notification.md) · [`maintenance-support`](stages/operation/maintenance-support.md) | Validation humaine explicite |
+| **Construction** | 3 | [`walking-skeleton`](stages/construction/walking-skeleton.md) · [`detailed-deliverables`](stages/construction/detailed-deliverables.md) · [`security-consistency-check`](stages/construction/security-consistency-check.md) · [`consolidation-handoff`](stages/construction/consolidation-handoff.md) · [`delivery-handoff`](stages/construction/delivery-handoff.md) | Gate granulaire unique, porté par `consolidation-handoff` (`walking-skeleton`, `detailed-deliverables` et `delivery-handoff` sans gate) |
+| **Operation** | 4 | [`deployment-under-validation`](stages/operation/deployment-under-validation.md) · [`completion-notification`](stages/operation/completion-notification.md) | Validation humaine explicite |
 
 ---
 
@@ -89,13 +89,13 @@ Ordre unique, non ambigu. Les étapes 0 et 1 sont la **seule** « première chos
 1. Lire AGENTS.md § « Architecture Flow » UNIQUEMENT (règle de routage) → confirmer que
    la demande relève du workflow core. Ne pas lire AGENTS.md en entier : le reste est
    de l'hygiène de dépôt et les invariants sont déjà dans conductor.md / protocols/.
-2. directory-check : vérifier le répertoire officiel du projet ; absent ou doute ⇒
-   confirmation humaine avant de lancer les travaux (stages/initialization/directory-check.md).
-3. git-detection : contexte Git (indicateur « Git : Oui/Non » de la description, sinon
-   détection d'un .git/ et enrichissement) (stages/initialization/git-detection.md).
-4. Charger le contexte existant en LÉGER (lazy loading, voir ci-dessous) : documentation,
+2. project-bootstrap : répertoire officiel du projet (absent ou doute ⇒ confirmation
+   humaine avant de lancer les travaux), contexte Git (indicateur « Git : Oui/Non » de la
+   description, sinon détection d'un .git/ et enrichissement), brownfield / greenfield,
+   piste d'audit (stages/initialization/project-bootstrap.md).
+3. Charger le contexte existant en LÉGER (lazy loading, voir ci-dessous) : documentation,
    décisions, diagrammes, contraintes — index/sommaires/descriptions, pas les corps.
-5. Déterminer si une méthodologie s'applique (sinon N/A — voir « Activation conditionnelle »).
+4. Déterminer si une méthodologie s'applique (sinon N/A — voir « Activation conditionnelle »).
 ```
 
 > **Propagation de `$CORE_HOME`.** À chaque délégation, le coordinateur **transmet `$CORE_HOME`** dans le message A2A `delegation` (champ `core_home: <chemin du checkout>`), pour que le délégataire lance sensors, gates et hook d'écriture **sans re-chercher le harnais**. Le délégataire indique de plus la (les) **fiche(s) de stage et protocole(s)** à charger pour sa mission (chargement paresseux ciblé, pas de lecture intégrale).
@@ -151,7 +151,7 @@ Selon le cas :
 - **💬 Modify** : l'humain reformule ; le coordinateur ajuste et re-présente **cet élément seul**.
 - **❌ Redo** : rejeté ; le coordinateur propose une alternative et relance la validation **de cet élément seul**.
 
-Jamais d'avancée sur un élément non validé. Jamais d'approbation globale « tout ou rien », même en mode autonome ([`detailed-deliverables`](stages/construction/detailed-deliverables.md)).
+Jamais d'avancée sur un élément non validé. Jamais d'approbation globale « tout ou rien », y compris au gate unique de Construction ([`consolidation-handoff`](stages/construction/consolidation-handoff.md)).
 
 ### Résolution des questions / contradictions intra-stage
 
@@ -217,7 +217,7 @@ La piste d'audit vit **sur l'issue**, jamais dans un fichier `audit.md`. Chaque 
 
 Le coordinateur est **responsable de la tenue à jour de la checklist du DAS** (`documentation/00-checklist-architecture.md`) : il la met à jour à chaque changement d'état, en s'appuyant sur le **passage du sensor [`checklist-progress`](../sensors/sensors/checklist-progress.md)** (qui restitue l'avancement ; advisory, il constate sans écrire). **Processus à part** : sa logique complète (structure, barème 80/10/10, calcul du %, gate planification / réalisation, mapping Livrables → documents) a sa **source unique** dans [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md). Le conductor n'y renvoie que.
 
-- **État** : `documentation/00-checklist-architecture.md`, fichier d'état initialisé (copie idempotente du gabarit, tous éléments à **0 %**) lors de la vérification de présence en Initialization ([`directory-check`](stages/initialization/directory-check.md)). Processus et règles de tenue : source unique [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md).
+- **État** : `documentation/00-checklist-architecture.md`, fichier d'état initialisé (copie idempotente du gabarit, tous éléments à **0 %**) lors de la vérification de présence en Initialization ([`project-bootstrap`](stages/initialization/project-bootstrap.md)). Processus et règles de tenue : source unique [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md).
 - **Avancement** : `% = 80 × (sections conformes / total sections mandatory) + 10 × (revue pair) + 10 × (acceptation humaine)`.
   - Les +10 % d'acceptation ne s'ajoutent que sur annonce humaine explicite (gate Keep / Modify / Redo) : seul chemin vers 100 %.
   - Pour les Livrables, les 80 % s'appuient sur le contrat [`required-sections-architecture`](../sensors/sensors/required-sections-architecture.md) (dénominateur dynamique).
@@ -304,14 +304,13 @@ sequenceDiagram
     S->>H: Validation granulaire, choix par choix
     H-->>S: Keep / Modify / Redo par élément
     S->>A: Sous-issues de livrable puis walking skeleton
-    A-->>S: Walking skeleton
-    S->>H: Validation granulaire + mode d'exécution (une fois)
-    H-->>S: Mode gated (défaut) ou autonome
+    A-->>S: Walking skeleton (sans gate humain)
     S->>A: Production détaillée (Construction)
     A->>R: Revues cohérence puis sécurité
     R-->>A: Verdict OK ou RENVOI
     A-->>S: Livrables détaillés (halt-and-ask sur échec)
-    S->>H: Validation granulaire + gate « commit + PR : oui/non ? »
+    S->>H: Gate unique : validation granulaire + ligne distincte « commit + PR : oui/non ? »
+    H-->>S: Keep / Modify / Redo par élément + autorisation de livraison
     S->>N: Mise à disposition des livrables validés (archivage ou commit + PR)
     N-->>S: Archive ou lien de PR + récapitulatif
     S->>AL: Notification de fin de réalisation

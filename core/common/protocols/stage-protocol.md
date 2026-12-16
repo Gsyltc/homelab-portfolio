@@ -118,11 +118,11 @@ Un écart est signalé, jamais bloquant ; `⛔ indisponible ≠ conforme` (SG-2)
 > (ou le compte rendu sur stdin). Le contrôle est **advisory** — code retour 0 même en écart, il **ne bloque jamais** la validation humaine ; le coordinateur **signale** l'écart dans le Rapport de vérification et **propose de faire rejouer le temps 4** avant de présenter le contenu à l'humain. Si la fiche de stage déclare `sensors: []` (ou aucun champ), l'absence de section `## Sensors` est **légitime** et le contrôle renvoie `✅`. Rendre ce contrôle **bloquant** serait une décision structurante distincte (ADR + contrôle sécurité, SG-3).
 
 ### 6. Validation humaine granulaire
-- Selon `human_gate` : `none` (aucune — Initialization), `light` (approbation intention/périmètre — Ideation), `granular` (choix par choix — Inception / Construction), `explicit` (validation explicite + rollback si destructif — Operation).
+- Selon `human_gate` : `none` (aucune — Initialization), `light` (approbation intention/périmètre — Ideation), `granular` (choix par choix — Inception ; en Construction, **un seul gate**, celui de `consolidation-handoff`, les autres stages valent `none`), `explicit` (validation explicite + rollback si destructif — Operation).
 - Boucle **Keep / Modify / Redo** par élément (voir `conductor.md`). Sur `Modify` / `Redo`, retour au temps 3 pour l'élément concerné uniquement.
 
 ## Contrôle sécurité — non contournable
-Dès qu'un stage **produit ou modifie une architecture** (ou une surface de sécurité), le coordinateur sollicite le **Reviewer de sécurité** **avant** la validation humaine et intègre ses recommandations. L'autonomie (Construction) ne court-circuite ni ne diffère jamais ce contrôle. Voir [`governance-security.md`](governance-security.md) et [`reviewer.md`](reviewer.md).
+Dès qu'un stage **produit ou modifie une architecture** (ou une surface de sécurité), le coordinateur sollicite le **Reviewer de sécurité** **avant** la validation humaine et intègre ses recommandations. L'absence de gate intermédiaire en Construction ne court-circuite ni ne diffère jamais ce contrôle : il précède le gate unique de `consolidation-handoff`. Voir [`governance-security.md`](governance-security.md) et [`reviewer.md`](reviewer.md).
 
 ## Checklist de sortie de stage (`mode: subagent | pipeline | mob`) — non contournable
 Un stage délégué n'est considéré **terminé** QUE lorsque les trois cases sont cochées, **dans cet ordre** — c'est le **point de passage unique** que tout agent délégué franchit, quelle que soit sa fonction :
@@ -137,6 +137,6 @@ Un stage délégué n'est considéré **terminé** QUE lorsque les trois cases s
 Tant que 2 ou 3 manque, la tâche est **incomplète** : ne jamais rendre la main comme si le stage était clos. Cette checklist est l'**unique endroit non contournable** de l'obligation de retour A2A ; les fiches d'agent ne la répètent pas, elles s'y réfèrent.
 
 ## Halt-and-ask
-Le cycle s'arrête et interroge l'humain dès : échec / impossibilité d'un livrable ; écart ou contrôle de sécurité requis ; gate / sensor en écart ou `⛔ indisponible` ; décision structurante nouvelle non cadrée ; action à impact / destructive (jamais autonome).
+Le cycle s'arrête et interroge l'humain dès : échec / impossibilité d'un livrable ; écart ou contrôle de sécurité requis ; gate / sensor en écart ou `⛔ indisponible` ; décision structurante nouvelle non cadrée ; action à impact / destructive (jamais sans validation humaine explicite).
 
 **Mention humaine obligatoire (quel que soit l'agent)** : tout `halt-and-ask` — comme toute autre action humaine requise — exige de mentionner l'humain. L'agent qui le déclenche — coordinateur ou agent délégué, sans exception — **doit TOUJOURS mentionner explicitement l'humain demandeur** sur l'issue avec un lien de mention actif (`[@Nom](mention://member/<user_id>)`, UUID résolu via `multica workspace member list --output json`), décrire l'action attendue et l'arbitrage, et passer l'issue en `blocked` lorsque le workflow ne peut pas avancer. Un commentaire sans mention humaine valide (texte clair ou placeholder) ne satisfait pas cette obligation. L'agent n'avance pas et ne devine pas tant que l'humain n'a pas tranché. Invariant non contournable — voir la clause « Mention humaine obligatoire dès qu'une action humaine est requise » de [`governance-security.md`](governance-security.md).
