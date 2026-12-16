@@ -58,8 +58,12 @@ Promouvoir `valkey-need-preselection` v4 en décision D9 du stage `laya-preselec
 
 ## Notes d'implémentation
 
-- **IMP-001** : [`laya-preselection`](../homelab/common/stages/initialisation/laya-preselection.md), `homelab/scripts/laya_preselection.py` (décision `VALKEY`), sensor `initial_proposal.py`, [`intent-scope-approval`](../homelab/common/stages/ideation/intent-scope-approval.md), [`required-parameters-collection`](../homelab/common/stages/cadrage/required-parameters-collection.md).
+- **IMP-001** : [`preselection`](../homelab/common/stages/cadrage/preselection.md) (ex-`laya-preselection`), `homelab/scripts/laya_preselection.py` (décision `VALKEY`), sensor `initial_proposal.py`, [`intent-scope-approval`](../homelab/common/stages/ideation/intent-scope-approval.md), [`required-parameters-collection`](../homelab/common/stages/cadrage/required-parameters-collection.md).
 - **IMP-002** : tests `test_contracts.py` (D9), `test_laya_preselection.py`, `test_sensors.py`.
+
+## Historique des amendements
+
+- 2026-12-16 : le lien d'IMP-001 vise la fiche `preselection` (Cadrage, [ADR-0083](0083-preselections-en-cadrage.md)). Sans changement de décision (HOM-508).
 
 ## Références
 

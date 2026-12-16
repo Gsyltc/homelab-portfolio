@@ -78,7 +78,7 @@ La skill porte une commande qui lit un manifeste de décisions et écrit `presel
 
 ## Notes d'implémentation
 
-- **IMP-001** : stage [`laya-preselection`](../homelab/common/stages/initialisation/laya-preselection.md) ; script `homelab/scripts/laya_preselection.py` ; tests `homelab/scripts/tests/test_laya_preselection.py`.
+- **IMP-001** : stage [`preselection`](../homelab/common/stages/cadrage/preselection.md) (ex-`laya-preselection`) ; script `homelab/scripts/laya_preselection.py` ; tests `homelab/scripts/tests/test_laya_preselection.py`.
 - **IMP-002** : stages supprimés ; références mises à jour (`conductor`, `intent-capture`, `intent-scope-approval`, `network-preselection`, sensor `initial-proposal`, README des décisions).
 - **IMP-003** : toute modification de contrat, de seuil, de garde de preuve ou de règle de mise en forme du script reste soumise à l'[ADR-0063](0063-garde-de-preuve-et-boucle-de-scoring-laya.md).
 
@@ -91,3 +91,4 @@ La skill porte une commande qui lit un manifeste de décisions et écrit `presel
 ## Historique des amendements
 
 - 2026-12-11 : revue de l'Architecte de sécurité Homelab, premier verdict `NEEDS_CHANGES` (`--sans-objet auth=<raison libre>` retirait la règle d'authentification pour tout scope). Correctif : `auth` sans objet limité à `infra-terraform`, tests de rejet ajoutés. Second verdict `OK` ; `RULE-GL-011` inchangé. Décision acceptée.
+- 2026-12-16 : le lien d'IMP-001 vise la fiche `preselection` (Cadrage, [ADR-0083](0083-preselections-en-cadrage.md)). Sans changement de décision (HOM-508).

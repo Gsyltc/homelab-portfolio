@@ -49,8 +49,12 @@ Laya n'est **pas retenu** pour le routage d'intention.
 
 **Raison du rejet** : la règle lexicale actuelle fait déjà ce travail sans modèle.
 
+## Historique des amendements
+
+- 2026-12-16 : le lien vers `n8n-absolute-rule` (supprimé par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md)) est retiré ; `domain-triage` vise sa fiche actuelle, en Idéation. Sans changement de décision (HOM-508).
+
 ## Références
 
 - **REF-001** : HOM-369, analyse HOM-348
 - **REF-002** : [ADR-0071](0071-moteur-de-mesure-laya-generique-dans-la-skill.md), [ADR-0072](0072-stage-unique-de-preselection-laya.md)
-- **REF-003** : [`n8n-absolute-rule`](../homelab/common/stages/cadrage/n8n-absolute-rule.md), [`domain-triage`](../homelab/common/stages/cadrage/domain-triage.md)
+- **REF-003** : `n8n-absolute-rule` (stage supprimé, [ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md)), [`domain-triage`](../homelab/common/stages/ideation/domain-triage.md)

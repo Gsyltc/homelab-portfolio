@@ -40,9 +40,13 @@ Les deux décisions doivent pouvoir évoluer séparément : leurs contrats, règ
 - **Limite** : deux pré-sélections de base de données coexistent sur l'issue pendant la phase de test ; le Tech Lead ne présente jamais la valeur ombre au gate humain. Le test réel D6 n'est pas encore branché : il nécessite un extrait de la documentation de stockage de la stack visée.
 - **Invariant préservé** : la règle de `database-preselection` reste la source de vérité ; RULE-GL-011 et l'ADR-0024 restent la règle active pour l'authentification.
 
+## Historique des amendements
+
+- 2026-12-16 : le lien vers le stage `database-preselection` (fusionné dans `preselection`, Cadrage, [ADR-0072](0072-stage-unique-de-preselection-laya.md) et [ADR-0083](0083-preselections-en-cadrage.md)) vise la fiche actuelle. Sans changement de décision (HOM-508).
+
 ## Références
 
 - [ADR-0055](0055-canal-ombre-laya-preselection-advisory-parallele.md) — canal ombre D5
 - [`README.md`](../homelab/scripts/decisions/README.md) — vue d'ensemble du harnais
-- [`database-preselection.md`](../homelab/common/stages/initialisation/database-preselection.md) — règle active D6
+- [`preselection.md`](../homelab/common/stages/cadrage/preselection.md) (ex-`database-preselection`) — règle active D6
 - HOM-324 (décisions D1–D7) et HOM-325 (évaluation Laya)

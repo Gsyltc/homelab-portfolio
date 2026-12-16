@@ -71,8 +71,12 @@ Statu quo.
 - **IMP-001** : la qualification et le récapitulatif sont décrits une seule fois dans `homelab/rules/README.md`. `closure` Step 3 et `conductor` y renvoient.
 - **IMP-002** : `recapitulatif.md` est hors des couches de règles et sans valeur normative.
 
+## Historique des amendements
+
+- 2026-12-16 : le lien de REF-002 vise `homelab/common/stages/deploiement/closure.md` ([ADR-0091](0091-phase-deploiement-distincte-de-la-validation.md)). Sans changement de décision (HOM-508).
+
 ## Références
 
 - **REF-001** : [Règles persistantes](../homelab/rules/README.md)
-- **REF-002** : [Clôture](../homelab/common/stages/validation/closure.md)
+- **REF-002** : [Clôture](../homelab/common/stages/deploiement/closure.md)
 - **REF-003** : [ADR-0062 - Gate d'ouverture fusionné et réponse « Keep sauf … »](0062-gate-ouverture-fusionne-et-reponse-keep-sauf.md)
