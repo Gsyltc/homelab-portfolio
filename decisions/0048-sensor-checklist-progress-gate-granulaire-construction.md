@@ -88,6 +88,10 @@ Rendre le sensor bloquant sous le seuil du gate planification / réalisation.
 - **IMP-005** — ligne `checklist-progress` au tableau « Sensors définis » de `core/sensors/README.md` (catégorie `progress`) + « Huit sensors » → « Neuf sensors ».
 - **IMP-006** — vérifications : `python3 core/scripts/sensor.py list` (9ᵉ sensor, script valide) ; `python3 -m unittest discover -s core/scripts/tests` (bijection 9, nouveau cas vert).
 
+## Historique des amendements
+
+- 2026-12-16 : décision 3 (rattachement aux quatre stages de Construction à gate granulaire) remplacée par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md) : `checklist-progress` est rattaché au seul gate granulaire de la Construction, `consolidation-handoff`. Le sensor, son script et son contrat sont inchangés.
+
 ## Références
 
 - **REF-001** — HOM-273 (mission d'origine) / HOM-287 (sous-issue B, ce travail) : multica.gaston, demande d'un sensor de restitution d'avancement avant chaque gate granulaire humaine de Construction.

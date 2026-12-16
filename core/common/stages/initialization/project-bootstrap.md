@@ -1,0 +1,83 @@
+---
+slug: project-bootstrap
+phase: initialization
+execution: ALWAYS
+condition: "Always executes — le répertoire n'est sollicité auprès de l'humain que s'il est introuvable ou ambigu"
+lead_agent: null
+support_agents: []
+mode: inline
+summary_confirmation: none
+reviewer: null
+review_class: none
+human_gate: none
+produces: [repertoire_projet_confirme, checklist_architecture_verifiee, contexte_brownfield_greenfield_consigne, piste_audit_ouverte, regles_toujours_actives_chargees]
+consumes: []
+requires_stage: []
+sensors: []
+scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
+inputs: "Demande brute, contexte du workspace, description du projet"
+outputs: "Répertoire projet confirmé, checklist d'architecture présente, contexte Git et brownfield / greenfield consignés, piste d'audit ouverte, règles toujours actives chargées"
+---
+
+# Amorçage du projet
+
+## Objectif
+
+Préparer, de façon déterministe et sans gate humain, le répertoire, le contexte Git, la nature du travail (brownfield / greenfield) et la piste d'audit.
+
+## Steps
+
+### Step 1 — Vérifier le répertoire projet
+
+Vérifier le répertoire officiel du projet et les emplacements conventionnels (`decisions/`, documentation d'architecture, `core/rules/`, `core/sensors/`).
+
+Répertoire introuvable ou ambigu → **halt-and-ask** : demander confirmation à l'humain (mention humaine active, issue `blocked`) et **ne pas lancer les travaux** sans elle. Ce n'est **pas** un gate de validation : c'est une garde déterministe, le seul cas de sollicitation humaine à cette phase.
+
+### Step 2 — Vérifier la présence de la checklist d'architecture (initialiser si absente)
+
+**Vérifier que le fichier d'état `documentation/00-checklist-architecture.md` est présent** dans le répertoire projet confirmé. La **vérification de présence** est une **simple vérification d'existence de fichier**, déterministe : elle ne connaît **aucun** gabarit et ne lit **aucun** chemin de plugin.
+
+- **Présent** ⇒ ne rien faire : la vérification est **idempotente**, on ne **réinitialise jamais** un fichier d'état existant.
+- **Absent** ⇒ **l'initialiser tel que défini dans le gabarit** (tous les éléments à **0 %**). L'initialisation est **déléguée à son propriétaire** (Architecte de solution intégrateur).
+
+### Step 3 — Détecter Git
+
+Lire la description du projet (champ description du projet du harnais ; sous Multica : description du projet).
+
+- Elle contient `Git : Oui` (variante tolérée : `Git: Oui`) → **projet Git** → consigner le fait.
+- Elle contient `Git : Non` (variante tolérée : `Git: Non`) → **pas de gestion Git** → ne créer aucune branche ; consigner le fait.
+- L'information est **absente** → vérifier la présence d'un répertoire `.git/` à la racine du répertoire projet :
+  - `.git/` présent → **ajouter `Git: Oui`** à la description du projet (sous Multica : `multica project update`) et consigner le fait ;
+  - `.git/` absent → **ajouter `Git: Non`** à la description du projet, ne créer aucune branche, et consigner le fait.
+
+L'écriture dans la description est un simple enrichissement de fait détecté (même pattern que l'inscription d'une méthodologie) ; elle n'écrase pas la description existante et n'appelle pas de gate humain.
+
+### Step 4 — Détecter brownfield / greenfield
+
+- **Brownfield** : documentation d'architecture, décisions structurantes, diagrammes ou infrastructure préexistants → l'Inception activera `existing-context-loading` et le contrôle d'orphelins s'appuie sur l'existant.
+- **Greenfield** : aucun existant pertinent → `existing-context-loading` marqué **N/A**, conception partant d'une page blanche.
+
+Le résultat est **consigné sur l'issue** ; il n'appelle pas de validation humaine (fait détecté).
+
+### Step 5 — Ouvrir la piste d'audit sur l'issue
+
+Consigner le contexte détecté (répertoire, Git, brownfield / greenfield). Aucun secret consigné.
+
+### Step 6 — Charger les règles toujours actives
+
+`core/rules/workspace.md` + `project` courant, et l'**index** (titres) des autres couches (chargement paresseux). Chargement optimisé pour le contexte : métadonnées légères uniquement (descriptions d'agents / skills, index du registre de décisions, sommaire de la doc). Voir [`conductor.md`](../../conductor.md).
+
+## Sensors
+
+Outputs:
+
+- répertoire confirmé, contexte Git et brownfield / greenfield consignés sur l'issue ;
+- présence de la checklist d'architecture (`documentation/00-checklist-architecture.md`) vérifiée et, **si absente**, initialisée par délégation ;
+- piste d'audit ouverte, règles actives chargées.
+
+Aucun gate humain (bootstrap déterministe ; Initialization reste sous les invariants : piste d'audit, aucun secret).
+Imports: none.
+
+## Learn
+
+Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : ce stage **ouvre** le journal des candidats-règles sur l'issue et charge les règles persistantes (chargement paresseux). Stage d'Initialization (bootstrap déterministe) → **saute** l'interaction liée au gate humain ; l'écriture de règles reste réservée au cycle capture → confirmation humaine → contrôle de conflit. Divergence tracée vs le journal `memory.md` d'AI-DLC (voir [ADR-0009](../../../../decisions/0009-alignement-fiches-de-stage-sur-ai-dlc.md)).

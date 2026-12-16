@@ -12,7 +12,7 @@ review_class: none
 human_gate: none
 produces: [intention_capturee]
 consumes: [{artifact: piste_audit_ouverte, required: true}]
-requires_stage: [audit-trail-init]
+requires_stage: [project-bootstrap]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Demande brute (entrée non résumée)"

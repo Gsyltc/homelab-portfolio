@@ -9,13 +9,13 @@ mode: inline
 summary_confirmation: required
 reviewer: null
 review_class: none
-human_gate: granular
+human_gate: none
 produces: [livrables_valides_mis_a_disposition]
-consumes: [{artifact: livrables_valides, required: true}]
+consumes: [{artifact: livrables_valides, required: true}, {artifact: autorisation_livraison, required: true}]
 requires_stage: [consolidation-handoff]
-sensors: [checklist-progress, required-sections-adr, required-sections-architecture, traceability]
+sensors: [required-sections-adr, required-sections-architecture, traceability]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
-inputs: "Livrables validés granulairement (consolidation-handoff)"
+inputs: "Livrables validés granulairement et autorisation de livraison (gate unique de consolidation-handoff)"
 outputs: "Livrables mis à disposition : commit + PR si accord humain explicite, sinon archivage par dossier ; notification de fin de réalisation (fichiers / PR en attente) envoyée dès la mise à disposition"
 ---
 
@@ -29,15 +29,20 @@ Mettre à disposition les livrables validés — par archivage ou par Git (commi
 
 ## Steps
 
-> **La logique de ce stage est portée par le workflow** : le **coordinateur** décide, pose la question de PR, résout la branche cible et déclenche la notification. L'**Experte d'archivage** ne porte **aucune** de ces décisions — elle **exécute** la tâche technique confiée (archivage par dossier, ou commit + PR). L'**Agent de notifications** porte seulement le canal, sur sollicitation du coordinateur.
+> **La logique de ce stage est portée par le workflow** : le **coordinateur** lit l'autorisation de livraison, résout la branche cible et déclenche la notification. L'**Experte d'archivage** ne porte **aucune** de ces décisions — elle **exécute** la tâche technique confiée (archivage par dossier, ou commit + PR). L'**Agent de notifications** porte seulement le canal, sur sollicitation du coordinateur.
 
-> **Précondition de séquencement — mettre à disposition seulement après la réalisation ET la revue.** La mise à disposition n'intervient **jamais** avant que les livrables aient été **réalisés** (`detailed-deliverables`) **et revus** — revue de cohérence (`detailed-deliverables`, `review_class: advisory`) puis revue de sécurité (`security-consistency-check`, `review_class: adversarial`) — **et validés par l'humain** (gate granulaire de [`consolidation-handoff`](consolidation-handoff.md)). C'est un **acte de fin de cycle** : il ne porte que sur des livrables produits, revus et validés — pas sur un travail en cours ni non revu.
+> **Précondition de séquencement — mettre à disposition seulement après la réalisation ET la revue.** La mise à disposition n'intervient **jamais** avant que les livrables aient été **réalisés** (`detailed-deliverables`) **et revus** — revue de cohérence (`detailed-deliverables`, `review_class: advisory`) puis revue de sécurité (`security-consistency-check`, `review_class: adversarial`) — **et validés par l'humain** (gate unique de [`consolidation-handoff`](consolidation-handoff.md)). C'est un **acte de fin de cycle** : il ne porte que sur des livrables produits, revus et validés — pas sur un travail en cours ni non revu.
 
-### Step 1 — Demande explicite de commit + PR (systématique)
+### Step 1 — Lire l'autorisation de livraison (aucune question)
 
-Le **coordinateur pose toujours** à l'humain une **demande explicite et distincte** : « **commit + PR : oui ou non ?** ». La validation granulaire des livrables au stage précédent **ne vaut jamais** accord implicite pour le commit ou la PR : ce sont **deux gates séparés**. La demande est posée **que le projet soit Git ou non** ; si le projet n'est pas sous Git (`Git : Non` consigné en Initialization — [`../initialization/git-detection.md`](../initialization/git-detection.md)), le commit/PR est sans objet et seul le fallback archivage s'applique.
+Aucune sollicitation humaine à ce stage. La question « **commit + PR : oui ou non ?** » a été posée au gate unique de [`consolidation-handoff`](consolidation-handoff.md), sur une ligne distincte de la validation des livrables. Le coordinateur lit l'artefact `autorisation_livraison` :
 
-### Step 2 — Si OUI : mise à disposition par Git (commit + PR)
+- `commit_pr` ⇒ Step 2 ;
+- `archivage` ⇒ Step 3 (ligne sans objet incluse : si le projet n'est pas sous Git, `Git : Non` consigné en Initialization — [`../initialization/project-bootstrap.md`](../initialization/project-bootstrap.md) —, seul le repli archivage s'applique).
+
+Artefact absent, ou annulé par une modification de livrable après la réponse : **halt-and-ask** (mention humaine active, issue `blocked`) ; ne rien présumer, ne jamais commiter sans autorisation `commit_pr`.
+
+### Step 2 — Si `commit_pr` : mise à disposition par Git (commit + PR)
 
 Le coordinateur confie à l'**Experte d'archivage** la tâche technique suivante, dont il a résolu lui-même les paramètres :
 
@@ -50,7 +55,7 @@ Le coordinateur confie à l'**Experte d'archivage** la tâche technique suivante
 
 Le coordinateur transmet à l'Experte d'archivage la branche cible déjà résolue ; l'Experte crée la branche de mise à disposition, exécute le commit + la PR via sa capacité Git et remonte le **lien de PR** et un récapitulatif sur l'issue.
 
-### Step 3 — Si NON : fallback archivage par dossier
+### Step 3 — Si `archivage` : fallback archivage par dossier
 
 Pas de commit ni de PR. Le coordinateur confie à l'**Experte d'archivage** le téléversement, la visualisation, le téléchargement et l'archivage des documents validés dans le répertoire du projet (zip ; sous Multica : `multica attachment upload`) ; fournir à l'humain un récapitulatif accessible.
 
@@ -67,8 +72,8 @@ Cette notification est **avancée au moment de la mise à disposition** (fin de 
 ## Sensors
 
 Outputs: livrables mis à disposition (archive par dossier ou commit + PR) + notification de fin de réalisation envoyée. Frontière **Construction → Operation** : gate `artefacts-presents` + `liaison-tracabilite` + `absence-orphelin`.
-Imports: `checklist-progress`, `required-sections-adr`, `required-sections-architecture`, `traceability`.
+Imports: `required-sections-adr`, `required-sections-architecture`, `traceability`.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : ce stage **porte un gate humain granulaire** — le coordinateur y remonte les candidats-règles capturés sur la mise à disposition (choix PR / archivage, résolution de branche cible, format de notification), formulés en règles courtes ; l'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément ; persistance des apprentissages **confirmés** dans `core/rules/` (application au prochain workflow).
+Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : ce stage **ne porte aucun gate humain**. Tracer sur l'issue les candidats-règles capturés sur la mise à disposition (résolution de branche cible, format de notification) ; les remonter au **gate explicite** d'Operation ([`deployment-under-validation`](../operation/deployment-under-validation.md)) s'il a lieu, sinon les laisser non qualifiés : rien n'est écrit dans `core/rules/` sans confirmation humaine et contrôle de conflit.

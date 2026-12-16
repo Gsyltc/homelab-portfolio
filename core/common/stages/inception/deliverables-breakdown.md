@@ -93,7 +93,7 @@ flowchart TD
     Issues --> Run["Sous-issues : cycle de livrable a 3 stages<br/>(statut todo → in_progress → done)"]
     Run --> Check{"Toutes les sous-issues done ?"}
     Check -->|Non| Run
-    Check -->|Oui| DH["delivery-handoff<br/>gate « commit + PR : oui/non ? » · mise à disposition (Experte d'archivage)<br/>notification de fin de réalisation (Agent de notifications)"]
+    Check -->|Oui| DH["consolidation-handoff : gate unique, ligne « commit + PR : oui/non ? »<br/>puis delivery-handoff : mise à disposition (Experte d'archivage)<br/>notification de fin de réalisation (Agent de notifications)"]
     DH --> Done["ADR → ADR Acceptée (adr_accept_e), puis issue d'origine → done (dérivé)"]
 ```
 
@@ -171,16 +171,16 @@ Règle « une sous-issue par agent » : voir plus bas.
 
 L'issue ADR reste `blocked` (parente) tant que ses sous-issues tournent.
 
-Toutes les sous-issues `done` ⇒ livrables réalisés, revus et validés. Le coordinateur **ne clôt pas directement l'ADR** : il les achemine d'abord vers [`delivery-handoff`](../construction/delivery-handoff.md), source unique de la mise à disposition :
+Toutes les sous-issues `done` ⇒ livrables réalisés, revus et validés. Le coordinateur **ne clôt pas directement l'ADR** : il les achemine d'abord vers [`consolidation-handoff`](../construction/consolidation-handoff.md) (gate unique, dont la ligne distincte « commit + PR : oui ou non ? ») puis vers [`delivery-handoff`](../construction/delivery-handoff.md), source unique de la mise à disposition :
 
-- gate humain systématique « commit + PR : oui ou non ? » (Step 1) ;
+- lecture de l'autorisation de livraison recueillie au gate unique (Step 1) ;
 - mise à disposition par l'Experte d'archivage (commit + PR si accord explicite, sinon archivage par dossier — Steps 2-3) ;
 - notification de fin de réalisation par l'Agent de notifications (Step 4).
 
 Une fois `delivery-handoff` effectué (mise à disposition faite, notification envoyée) :
 
 - Le coordinateur passe l'issue ADR à **`ADR Acceptée`** (`adr_accept_e`, catégorie `done`).
-  - Clôture dérivée, sans acte humain au-delà du gate PR.
+  - Clôture dérivée, sans acte humain au-delà du gate unique.
   - Le statut marque une ADR acceptée et menée à terme.
 - La clôture **débloque l'issue d'origine** (restée `blocked` depuis le Step 3.1) : le coordinateur la passe à `done`.
   - Le flux ne reprend sur l'issue d'origine qu'après la fin complète du flux ADR et de ses livrables.
