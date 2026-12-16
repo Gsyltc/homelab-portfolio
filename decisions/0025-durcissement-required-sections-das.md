@@ -17,7 +17,7 @@ Accepted
 
 ## Contexte
 
-Les architectes rédigent la documentation d'architecture de solution (DAS) à partir des gabarits de la skill `architecture-solution-gabarits` (`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/`, 16 fichiers `001`, `01`–`15`). Jusqu'ici, le volet `das:` du sensor [`required-sections`](../core/sensors/sensors/required-sections.md) (advisory, `fire_on: gate`, introduit en [ADR-0005](0005-verification-gates-et-sensors.md), aligné AI-DLC en [ADR-0012](0012-alignement-sensors-sur-ai-dlc.md)) ne vérifiait que **5 rubriques minimales** génériques (`titre`, `contexte / objectif`, `vues (fonctionnelle / technique)`, `décisions liées (ADR)`, `risques`), portées en propre dans le manifeste — sans refléter le découpage réel de la DAS ni les fichiers les plus structurants.
+Les architectes rédigent la documentation d'architecture de solution (DAS) à partir des gabarits de la skill `architecture-solution-gabarits` (`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/`, 16 fichiers `001`, `01`–`15`). Jusqu'ici, le volet `das:` du sensor [`required-sections-architecture`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) (advisory, `fire_on: gate`, introduit en [ADR-0005](0005-verification-gates-et-sensors.md), aligné AI-DLC en [ADR-0012](0012-alignement-sensors-sur-ai-dlc.md)) ne vérifiait que **5 rubriques minimales** génériques (`titre`, `contexte / objectif`, `vues (fonctionnelle / technique)`, `décisions liées (ADR)`, `risques`), portées en propre dans le manifeste — sans refléter le découpage réel de la DAS ni les fichiers les plus structurants.
 
 L'humain (multica.gaston, issue ALI-218) souhaite un sensor **adapté** qui signale une documentation d'architecture **incomplète**, en s'assurant que les **fichiers et sections les plus importants (mandatory)** de la DAS sont **présents et non vides** au gate de phase.
 
@@ -87,17 +87,21 @@ Enforcer la présence des 7 fichiers au gate.
 
 ## Notes d'implémentation
 
-- **IMP-001** : [`core/sensors/sensors/required-sections.md`](../core/sensors/sensors/required-sections.md) — bloc `das:` réécrit (`fichiers_mandatory` : 7 fichiers + sections, `non_vide: true`) ; corps enrichi (tableau des fichiers mandatory + justification, règle de cohérence gabarit ↔ manifeste) ; `description` et `origine` du front-matter mis à jour (`ALI-188 (durcissement volet DAS : ALI-218)`) ; section Sortie complétée (fichier mandatory absent = écart, SG-2).
+- **IMP-001** : [`core/sensors/sensors/required-sections-architecture.md`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) — bloc `das:` réécrit (`fichiers_mandatory` : 7 fichiers + sections, `non_vide: true`) ; corps enrichi (tableau des fichiers mandatory + justification, règle de cohérence gabarit ↔ manifeste) ; `description` et `origine` du front-matter mis à jour (`ALI-188 (durcissement volet DAS : ALI-218)`) ; section Sortie complétée (fichier mandatory absent = écart, SG-2).
 - **IMP-002** : [`core/sensors/README.md`](../core/sensors/README.md) — ligne `required-sections` de la table « Sensors définis » précisée (fichiers/sections mandatory de la DAS, renvoi vers cet ADR).
 - **IMP-003** : `matches` corrigé pour le volet DAS — les documents de la DAS vivent directement dans le répertoire `documentation/` du projet (chemin racine configuré dans Multica) ; le glob passe de `documentations/**/*.md` à `documentation/*.md` (ALI-218, commentaire multica.gaston). `fire_on: gate`, `kind`, `command` (placeholder non exécutable, DIV-command) et l'invariant `id` = stem du fichier sont préservés.
 - **IMP-006** : Cohérence de chemin propagée aux sensors frères — sur confirmation humaine (multica.gaston, ALI-218), le glob des sensors `upstream-coverage`, `claim-sources` et `traceability` est harmonisé de `documentations/**/*.md` vers `documentation/*.md` dans la même PR (les segments `decisions/` et `livrables/` restent inchangés). Modification de leur surface de gouvernance tracée au titre de SG-1 / SG-6, sans autre changement sémantique.
 - **IMP-004** : Contrôle sécurité (Architecte cybersécurité / Reviewer de sécurité) sur la surface du manifeste **avant** validation humaine et passage à *Accepted* ; clauses SG-1 à SG-6 reconduites sans changement.
 - **IMP-005** : Cohérence gabarit ↔ manifeste (NEG-004) à vérifier en revue à chaque évolution d'un gabarit mandatory (`gabarits/001`, `01`, `02`, `06`, `08`, `10`, `11`).
 
+## Historique des amendements
+
+- 2026-12-16 : le lien vers le sensor `required-sections` vise désormais `required-sections-architecture` (le sensor a été scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285). Sans changement de décision (HOM-507).
+
 ## Références
 
 - **REF-001** : [ADR-0005 — Verification gates et Sensors déterministes advisory](0005-verification-gates-et-sensors.md)
 - **REF-002** : [ADR-0012 — Alignement des manifestes de sensors sur le contrat AI-DLC « Sensors »](0012-alignement-sensors-sur-ai-dlc.md)
 - **REF-003** : [ADR-0003 — Scopes et axes Depth / vérification des livrables](0003-scopes-et-axes-depth-verification.md)
-- **REF-004** : [`core/sensors/sensors/required-sections.md`](../core/sensors/sensors/required-sections.md) ; [`core/sensors/README.md`](../core/sensors/README.md)
+- **REF-004** : [`core/sensors/sensors/required-sections-architecture.md`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) ; [`core/sensors/README.md`](../core/sensors/README.md)
 - **REF-005** : [AI-DLC Harness Engineer Guide — Sensors](https://awslabs.github.io/aidlc-workflows/harness-engineering/06-sensors/)

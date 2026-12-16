@@ -27,7 +27,7 @@ Plusieurs décisions cadrées en amont par l'humain fixent la forme :
 
 1. **État** = fichier livrable versionné `documentation/00-checklist-architecture.md` ; changements d'état **aussi tracés sur l'issue** (piste d'audit).
 2. **Forme** = **protocole dédié** `core/common/protocols/architecture-checklist.md` (source unique du cycle lecture/écriture) **+ gabarit d'état** versionné.
-3. **Réutilisation des conventions existantes** : s'appuyer sur le sensor [`required-sections`](../core/sensors/sensors/required-sections.md) et la décision [`0040`](0040-aucune-note-de-generation-dans-les-livrables.md) (« aucune note de génération dans les livrables ») — ne pas recréer ces conventions.
+3. **Réutilisation des conventions existantes** : s'appuyer sur le sensor [`required-sections-architecture`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) et la décision [`0040`](0040-aucune-note-de-generation-dans-les-livrables.md) (« aucune note de génération dans les livrables ») — ne pas recréer ces conventions.
 4. **Calcul du %** par section et global, seul le statut `validé` comptant.
 
 Introduire un **processus transverse** dans le triptyque `conductor / stages / protocols`, avec une **nouvelle source unique** (le protocole) raccordée au conductor et à un stage d'Initialization, **modifie la surface de gouvernance du workflow**. Au cadrage ([`intake-framing`](../core/common/stages/inception/intake-framing.md), Step 5), le verdict d'**impact structurant** est **Oui** (introduction d'un pattern transverse de suivi + nouvelle source unique de gouvernance). Le garde-fou « ADR d'abord » du [`conductor.md`](../core/common/conductor.md) impose donc de **tracer la décision par ADR**. Le précédent exact existe : [`0040`](0040-aucune-note-de-generation-dans-les-livrables.md) (invariant en source unique + ADR) et [`0025`](0025-durcissement-required-sections-das.md) (évolution de la surface `required-sections`).
@@ -90,14 +90,15 @@ Réécrire dans le protocole les sections mandatory des livrables. **Non retenue
 ## Historique des amendements
 
 - 2026-12-16 : `directory-check` est fusionné dans `project-bootstrap` par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md). Liens corrigés vers la fiche actuelle, sans changement de décision.
+- 2026-12-16 : les liens vers le sensor `required-sections` (scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285) et vers le gabarit `00-checklist-architecture.md` (déplacé dans la skill `architecture-solution-gabarits`, [ADR-0047](0047-checklist-gabarit-porte-par-la-skill-sans-couplage-core-plugin.md)) visent les cibles actuelles. Sans changement de décision (HOM-507).
 
 ## Références
 
 - **REF-001** — ORIG-380 : mission « Workflow core — checklist d'architecture (protocole + gabarit d'état) » (décisions cadrées par sylvain.rodgers).
 - **REF-002** — [`core/common/protocols/architecture-checklist.md`](../core/common/protocols/architecture-checklist.md) : source unique du processus.
-- **REF-003** — [`core/common/protocols/gabarits/00-checklist-architecture.md`](../core/common/protocols/gabarits/00-checklist-architecture.md) : gabarit d'état.
+- **REF-003** — [`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md`](../plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md) (ex-`core/common/protocols/gabarits/00-checklist-architecture.md`) : gabarit d'état.
 - **REF-004** — [`core/common/conductor.md`](../core/common/conductor.md) : raccordement (Références + section checklist).
 - **REF-005** — [`core/common/stages/initialization/project-bootstrap.md`](../core/common/stages/initialization/project-bootstrap.md) (ex-`directory-check.md`) : initialisation du fichier d'état (Phase 0).
-- **REF-006** — [`core/sensors/sensors/required-sections.md`](../core/sensors/sensors/required-sections.md) : contrat de sections réutilisé (vérification de conformité des Livrables).
+- **REF-006** — [`core/sensors/sensors/required-sections-architecture.md`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) : contrat de sections réutilisé (vérification de conformité des Livrables).
 - **REF-007** — [`0040-aucune-note-de-generation-dans-les-livrables.md`](0040-aucune-note-de-generation-dans-les-livrables.md) : invariant « aucune note de génération » appliqué au fichier d'état.
 - **REF-008** — [`intake-framing.md`](../core/common/stages/inception/intake-framing.md), Step 5 : déclencheur du verdict d'impact structurant (« ADR d'abord »).

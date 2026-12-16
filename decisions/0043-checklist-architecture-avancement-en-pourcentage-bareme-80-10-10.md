@@ -92,18 +92,22 @@ Appliquer le % par sections aux seuls livrables, garder un statut discret pour C
 ## Notes d'implémentation
 
 - **IMP-001** : révision de [`core/common/protocols/architecture-checklist.md`](../core/common/protocols/architecture-checklist.md) — sections 2 à 6 : % par élément, barème 80/10/10, décompte par section mandatory des Livrables, recalcul dynamique du dénominateur, gate ≥ 80 %, lecture en %.
-- **IMP-002** : révision de [`core/common/protocols/gabarits/00-checklist-architecture.md`](../core/common/protocols/gabarits/00-checklist-architecture.md) — colonnes `%` au lieu de `Statut`, sous-tableaux par section mandatory pour les Livrables, lignes `revue pair` / `acceptation humaine`, `% global` recalculé.
+- **IMP-002** : révision de [`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md`](../plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md) (ex-`core/common/protocols/gabarits/00-checklist-architecture.md`) — colonnes `%` au lieu de `Statut`, sous-tableaux par section mandatory pour les Livrables, lignes `revue pair` / `acceptation humaine`, `% global` recalculé.
 - **IMP-003** : mise à jour de [`core/common/conductor.md`](../core/common/conductor.md) — section « Checklist d'architecture » et point de gate planification / réalisation pointant vers le modèle en %.
-- **IMP-004** : cohérence vérifiée avec [`required-sections`](../core/sensors/sensors/required-sections.md) (7 fichiers mandatory DAS + sous-sections) sans redéfinir son contrat.
+- **IMP-004** : cohérence vérifiée avec [`required-sections-architecture`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) (7 fichiers mandatory DAS + sous-sections) sans redéfinir son contrat.
 - **IMP-004b** : l'élément **Arrimages** se décompte par rôles mandatory dont la **source** est la matrice RACI « Arrimage des rôles » du fichier DAS `001-document-architecture-solution.md` ; la checklist ne redéfinit pas cette matrice, elle décompte les rôles présents et nommés (dénominateur 5, ou 6 sous Loi 25).
 - **IMP-005** : liens relatifs vérifiés ; front-matter YAML du gabarit valide ; `superseded_by` de l'ADR-0042 renseigné vers la présente ADR.
 - **IMP-006** : aucun changement des phases, scopes, contrat `required-sections`, gabarits DAS ni de posture de sécurité ; révision documentaire du modèle de scoring uniquement.
+
+## Historique des amendements
+
+- 2026-12-16 : les liens vers le sensor `required-sections` (scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285) et vers le gabarit `00-checklist-architecture.md` (déplacé dans la skill `architecture-solution-gabarits`, [ADR-0047](0047-checklist-gabarit-porte-par-la-skill-sans-couplage-core-plugin.md)) visent les cibles actuelles. Sans changement de décision (HOM-507).
 
 ## Références
 
 - **REF-001** : [ADR-0042 - Checklist d'architecture comme processus à part](0042-checklist-architecture-processus-protocole-gabarit.md), révisée par la présente décision.
 - **REF-002** : [`core/common/protocols/architecture-checklist.md`](../core/common/protocols/architecture-checklist.md) — source unique du processus.
-- **REF-003** : [`core/common/protocols/gabarits/00-checklist-architecture.md`](../core/common/protocols/gabarits/00-checklist-architecture.md) — gabarit d'état.
+- **REF-003** : [`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md`](../plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md) (ex-`core/common/protocols/gabarits/00-checklist-architecture.md`) — gabarit d'état.
 - **REF-004** : [`core/common/conductor.md`](../core/common/conductor.md) — raccordement (section checklist + gate planification / réalisation).
-- **REF-005** : [`core/sensors/sensors/required-sections.md`](../core/sensors/sensors/required-sections.md) — contrat de sections réutilisé (dénominateur du décompte des Livrables).
+- **REF-005** : [`core/sensors/sensors/required-sections-architecture.md`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) — contrat de sections réutilisé (dénominateur du décompte des Livrables).
 - **REF-006** : [ADR-0040 - Aucune note de génération dans les livrables](0040-aucune-note-de-generation-dans-les-livrables.md) — invariant appliqué au fichier d'état.
