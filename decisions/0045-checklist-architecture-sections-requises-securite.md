@@ -17,7 +17,7 @@ Accepted
 
 ## Contexte
 
-L'ADR [`0043`](0043-checklist-architecture-avancement-en-pourcentage-bareme-80-10-10.md) a fixé le barème 80/10/10 de la checklist d'architecture et laissé le **contrat des sections** au sensor [`required-sections`](../core/sensors/sensors/required-sections.md). Pour l'**architecture de sécurité détaillée**, ce contrat ne couvrait que deux rubriques du fichier `11-securite.md` (STRIDE, sécurité applicative) : le chapitre d'architecture de sécurité (`architecture-securite/`) — surfaces d'attaque, modélisation STRIDE par surface, risques OWASP — n'était **ni requis ni décompté**, et les frontières de confiance n'étaient suivies nulle part alors qu'elles conditionnent la lecture des menaces.
+L'ADR [`0043`](0043-checklist-architecture-avancement-en-pourcentage-bareme-80-10-10.md) a fixé le barème 80/10/10 de la checklist d'architecture et laissé le **contrat des sections** au sensor [`required-sections-architecture`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`). Pour l'**architecture de sécurité détaillée**, ce contrat ne couvrait que deux rubriques du fichier `11-securite.md` (STRIDE, sécurité applicative) : le chapitre d'architecture de sécurité (`architecture-securite/`) — surfaces d'attaque, modélisation STRIDE par surface, risques OWASP — n'était **ni requis ni décompté**, et les frontières de confiance n'étaient suivies nulle part alors qu'elles conditionnent la lecture des menaces.
 
 Sur le projet OAI-DLC, la revue de la checklist a montré deux écarts :
 
@@ -76,19 +76,23 @@ Créer un sensor `security-architecture-sections`. **Non retenue** : le contrôl
 
 ## Notes d'implémentation
 
-- **IMP-001** — [`core/sensors/sensors/required-sections.md`](../core/sensors/sensors/required-sections.md) : sections du fichier `11`, nouveau volet `securite:`, glob `documentation/**/*.md`, cohérence gabarits élargie.
+- **IMP-001** — [`core/sensors/sensors/required-sections-architecture.md`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) : sections du fichier `11`, nouveau volet `securite:`, glob `documentation/**/*.md`, cohérence gabarits élargie.
 - **IMP-002** — [`core/common/protocols/architecture-checklist.md`](../core/common/protocols/architecture-checklist.md) : règle « la checklist présente l'état, jamais le calcul » (section 5), vérification de conformité et mapping mis à jour (section 6), **aucune liste de sections requises** (renvoi à la source unique `required-sections`).
-- **IMP-003** — [`core/common/protocols/gabarits/00-checklist-architecture.md`](../core/common/protocols/gabarits/00-checklist-architecture.md) : gabarit réécrit sans formule, tables de conformité par livrable, sept sections de sécurité (suivi déployé depuis `required-sections`).
+- **IMP-003** — [`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md`](../plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md) (ex-`core/common/protocols/gabarits/00-checklist-architecture.md`) : gabarit réécrit sans formule, tables de conformité par livrable, sept sections de sécurité (suivi déployé depuis `required-sections`).
 - **IMP-004** — [`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/11-securite.md`](../plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/11-securite.md) : section « Frontières de confiance » sur le modèle de Talent Match (description des frontières et actifs, flux et points de contrôle, diagramme obligatoire embarqué via `embed:`).
 - **IMP-005** — liens relatifs vérifiés, front-matter YAML du gabarit valide, aucun changement de posture de sécurité.
+
+## Historique des amendements
+
+- 2026-12-16 : les liens vers le sensor `required-sections` (scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285) et vers le gabarit `00-checklist-architecture.md` (déplacé dans la skill `architecture-solution-gabarits`, [ADR-0047](0047-checklist-gabarit-porte-par-la-skill-sans-couplage-core-plugin.md)) visent les cibles actuelles. Sans changement de décision (HOM-507).
 
 ## Références
 
 - **REF-001** — ORIG-387 : demande humaine (multica.gaston) de modifier le protocole `architecture-checklist` et les sections requises, sans rappel des calculs dans la checklist.
 - **REF-002** — [ADR-0043 - Checklist d'architecture : avancement en pourcentage, barème 80/10/10](0043-checklist-architecture-avancement-en-pourcentage-bareme-80-10-10.md) : barème et dénominateur dynamique, inchangés.
 - **REF-003** — [ADR-0025 - Durcissement du sensor required-sections (volet DAS)](0025-durcissement-required-sections-das.md) : Option A, manifeste autonome et règle de cohérence gabarit ↔ manifeste.
-- **REF-004** — [`core/sensors/sensors/required-sections.md`](../core/sensors/sensors/required-sections.md) : contrat de sections.
+- **REF-004** — [`core/sensors/sensors/required-sections-architecture.md`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) : contrat de sections.
 - **REF-005** — [`core/common/protocols/architecture-checklist.md`](../core/common/protocols/architecture-checklist.md) : protocole de la checklist (mécanique, sans contrat de sections).
-- **REF-006** — [`core/common/protocols/gabarits/00-checklist-architecture.md`](../core/common/protocols/gabarits/00-checklist-architecture.md) : gabarit d'état.
+- **REF-006** — [`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md`](../plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/00-checklist-architecture.md) (ex-`core/common/protocols/gabarits/00-checklist-architecture.md`) : gabarit d'état.
 - **REF-007** — [`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/11-securite.md`](../plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/11-securite.md) : gabarit du fichier `11`.
 - **REF-008** — [ADR-0040 - Aucune note de génération dans les livrables](0040-aucune-note-de-generation-dans-les-livrables.md) : invariant appliqué au fichier d'état.

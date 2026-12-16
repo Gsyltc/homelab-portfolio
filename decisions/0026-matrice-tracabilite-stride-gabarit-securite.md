@@ -94,9 +94,13 @@ Ajouter les colonnes STRIDE aux tableaux `VUL-xxx` plutôt qu'une matrice dédi�
 ## Notes d'implémentation
 
 - **IMP-001** : [`plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/11-securite.md`](../plugins/architecture-assistant/skills/architecture-solution-gabarits/gabarits/11-securite.md) — ajout de la sous-section `#### Matrice de traçabilité STRIDE` (bloc de consignes de remplissage + `Tableau 55`) entre « Modélisation des menaces (STRIDE) » et « Sécurité applicative ». Tableaux suivants renumérotés en 56/57/58 (enchaînement conservé).
-- **IMP-002** : Cohérence gabarit ↔ manifeste (NEG-004, [ADR-0012](0012-alignement-sensors-sur-ai-dlc.md)) à vérifier en revue : l'ajout d'une sous-section n'altère pas la liste des sections mandatory portée par [`required-sections`](../core/sensors/sensors/required-sections.md) ; à confirmer par l'Architecte cybersécurité.
+- **IMP-002** : Cohérence gabarit ↔ manifeste (NEG-004, [ADR-0012](0012-alignement-sensors-sur-ai-dlc.md)) à vérifier en revue : l'ajout d'une sous-section n'altère pas la liste des sections mandatory portée par [`required-sections-architecture`](../core/sensors/sensors/required-sections-architecture.md) (ex-`required-sections`) ; à confirmer par l'Architecte cybersécurité.
 - **IMP-003** : Contrôle sécurité (Architecte cybersécurité / Reviewer de sécurité) et validation humaine granulaire obtenus avant passage à *Accepted* (multica.gaston, 2026-09-10) ; clauses SG-1 à SG-6 reconduites sans changement.
 - **IMP-004** : PR portant la modification du gabarit : [homelab-portfolio#118](https://github.com/Gsyltc/homelab-portfolio/pull/118).
+
+## Historique des amendements
+
+- 2026-12-16 : le lien vers le sensor `required-sections` vise désormais `required-sections-architecture` (le sensor a été scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285). Sans changement de décision (HOM-507).
 
 ## Références
 
