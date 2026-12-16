@@ -237,7 +237,7 @@ Sources uniques, non répétées ici :
 
 - **Langue** : tous les documents dans la langue de l'humain (français par défaut) ; termes de templates OpenSpec / EARS conservés en anglais si OpenSpec activé.
 - **Documents livrables** → style concis : [`protocols/document-style.md`](protocols/document-style.md) (`RULE-WS-007`).
-- **Retours d'agent sur l'issue** (compte rendu, retour A2A) → prose réduite + 4 sections : [`protocols/output-format.md`](protocols/output-format.md).
+- **Retours d'agent sur l'issue** (compte rendu, retour A2A) → prose réduite + sections fixes : [`protocols/output-format.md`](protocols/output-format.md).
 - **Diagrammes en code** (PlantUML, Mermaid, Structurizr DSL, CALM, Archimate), syntaxe validée avant écriture, format demandé à l'humain.
 - **Aucun secret** dans les livrables, commentaires ou notifications.
 
@@ -347,7 +347,7 @@ Récapitulatif vérifiable à chaque tour (pas une règle neuve — les sources 
 - [`protocols/stage-protocol.md`](protocols/stage-protocol.md) — cycle générique d'exécution d'un stage.
 - [`protocols/governance-security.md`](protocols/governance-security.md) — gouvernance A2A, contrôle sécurité, invariants, garde-fous.
 - [`protocols/reviewer.md`](protocols/reviewer.md) — protocole de revue (cohérence des décisions + revue sécurité).
-- [`protocols/output-format.md`](protocols/output-format.md) — format de retour d'un agent : prose réduite + 4 sections (résumé, sensors si déclarés, points bloquants, action humaine requise).
+- [`protocols/output-format.md`](protocols/output-format.md) — format de retour d'un agent : prose réduite + sections fixes (résumé, sensors si déclarés, points bloquants, décisions à prendre avec proposition par défaut).
 - [`protocols/document-style.md`](protocols/document-style.md) — style des documents livrables : concision, puces multi-niveaux, texte aéré, tableaux des gabarits.
 - [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md) — checklist d'architecture : état d'avancement (`documentation/00-checklist-architecture.md`), structure imposée, barème 80/10/10, calcul du % par élément, écriture sur faits vérifiés, gate planification / réalisation (≥ 80 %), lecture en % sur demande.
 - [`protocols/scopes-and-axes.md`](protocols/scopes-and-axes.md) — scopes, axes Depth / vérification, matrice stage × scope.

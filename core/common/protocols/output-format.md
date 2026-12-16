@@ -1,74 +1,112 @@
-# Protocole — format de retour d'un agent (prose réduite, 4 sections)
+# Protocole — format de retour vers l'humain (prose réduite, sections fixes)
 
-**Source unique** du format des **comptes rendus destinés à l'humain** du workflow `core` : comment un agent rédige un **compte rendu** ou une **présentation de gate** sur l'issue. **Ce format s'applique aux commentaires destinés à l'humain (gates, présentation finale, sollicitation d'arbitrage), pas aux handoffs A2A purs** : pour une délégation ou un retour agent↔agent sans gate humaine, la mission, le livrable et les verdicts de sensors voyagent dans le **fichier YAML joint (message A2A)** et le commentaire est réduit à la mention active + le nom du fichier (source unique : « Règle A2A » et « Schéma du message A2A » de [`governance-security.md`](governance-security.md)). Ce protocole fixe la **forme** (concision + structure) ; il ne redéfinit **ni** les mécanismes de clôture de la boucle A2A — statut d'issue, lien de mention actif, `trigger_outcomes`, anti-wake parasite — qui ont leur source unique dans la « Checklist de sortie de stage » de [`stage-protocol.md`](stage-protocol.md) et la « Règle A2A » de [`governance-security.md`](governance-security.md), **ni** les invariants de gouvernance et de gating, dont la source unique reste [`governance-security.md`](governance-security.md) et [`conductor.md`](../conductor.md).
+**Source unique** du format des **comptes rendus destinés à l'humain** du workflow `core` : comment un agent rédige un **compte rendu** ou une **présentation de gate** sur l'issue. **Ce format s'applique aux commentaires destinés à l'humain (gates, présentation finale, sollicitation d'arbitrage), pas aux handoffs A2A purs** : pour une délégation ou un retour agent↔agent sans gate humaine, la mission, le livrable et les verdicts de sensors voyagent dans le **fichier YAML joint (message A2A)** et le commentaire est réduit à la mention active + le nom du fichier (source unique : « Règle A2A » et « Schéma du message A2A » de [`governance-security.md`](governance-security.md)). Ce protocole fixe la **forme** (concision, structure, proposition par défaut) ; il ne redéfinit **ni** les mécanismes de clôture de la boucle A2A — statut d'issue, lien de mention actif, `trigger_outcomes`, anti-wake parasite — qui ont leur source unique dans la « Checklist de sortie de stage » de [`stage-protocol.md`](stage-protocol.md) et la « Règle A2A » de [`governance-security.md`](governance-security.md), **ni** les invariants de gouvernance et de gating, dont la source unique reste [`governance-security.md`](governance-security.md) et [`conductor.md`](../conductor.md).
 
-> **Qui est concerné — tous les agents, reviewers compris. Le destinataire fixe la forme :**
-> - **Destinataire = l'humain** : prose réduite + 4 sections (ce protocole).
-> - **Destinataire = un autre agent** : YAML joint (message A2A) + commentaire réduit à la mention active et au nom du fichier — jamais de prose ni de 4 sections. Source : [`governance-security.md`](governance-security.md) (« Règle A2A »). Retour d'un reviewer : [`reviewer.md`](reviewer.md).
+> **Le destinataire fixe la forme — tous les agents, reviewers compris :**
+> - **Destinataire = l'humain** : prose réduite + sections fixes (ce protocole).
+> - **Destinataire = un autre agent** : YAML joint (message A2A) + commentaire réduit à la mention active et au nom du fichier — jamais de prose ni de sections. Source : [`governance-security.md`](governance-security.md) (« Règle A2A »). Retour d'un reviewer : [`reviewer.md`](reviewer.md).
 
 ## 1. Prose réduite (obligatoire, tout retour)
 
 - **Phrases courtes, une idée par puce, aucun remplissage** ni reformulation de ce qui est déjà tracé sur l'issue ou dans le livrable.
-- **Réduction sans perte de contexte** : chaque écart, décision, risque ou action reste **intégralement compréhensible et actionnable de façon autonome** par le destinataire, sans reconstituer l'implicite. La concision ne justifie **jamais** d'omettre un écart, une référence de norme (OWASP / STRIDE…), une décision structurante ou une condition de levée d'un blocage.
-- **Tableaux réduits au maximum** : un tableau n'est conservé que pour une structure réellement comparative ; sinon, préférer une liste à puces. Les tableaux retenus gardent le **minimum de colonnes** utiles, des **cellules télégraphiques** (pas de phrases), aucune colonne redondante avec le texte voisin.
-- Objectif : un retour **dense et sans ambiguïté**.
+- **Réduction sans perte de contexte** : chaque écart, décision, risque ou action reste **compréhensible et actionnable seul**, sans reconstituer l'implicite. La concision ne justifie **jamais** d'omettre un écart, une référence de norme (OWASP / STRIDE…), une décision structurante ou une condition de levée d'un blocage.
+- **Tableaux** : pour une comparaison réelle, le tableau des sensors et le tableau de décisions (§ 2). Cellules télégraphiques ; sinon, listes à puces. Un `|` littéral dans une cellule s'écrit `\|`.
 
-## 2. Structure en 4 sections (obligatoire, tout retour)
+## 2. Structure : sections fixes, dans cet ordre
 
-Tout compte rendu / retour d'agent se structure en **quatre sections markdown**, dans cet ordre. Les sections **2**, **3** et **4** suivent des règles d'apparition ; la section **1** est **toujours** présente.
+`## Résumé` est **toujours** présente. Les trois autres suivent des règles d'apparition.
 
 ### `## Résumé`
 
-Synthèse **concise** des tâches effectuées, en **puces**. Une puce = un résultat ou un livrable, formulé en clair (quoi + où : artefact `produces`, décision tracée, chemin du fichier en code inline). Aucun récit du déroulé, aucune reprise de la piste d'audit déjà posée.
+Une puce par résultat ou livrable : quoi + où (artefact `produces`, décision tracée, chemin en code inline). Aucun récit du déroulé, aucune reprise de la piste d'audit. Elle rappelle en une ligne la **phase** courante et le **gate** attendu.
 
 ### `## Sensors`
 
-**N'apparaît que si le stage déclare au moins un sensor** (`sensors:` non vide dans la fiche de stage) **et que le compte rendu s'adresse à l'humain** (gate humaine, présentation finale). Pour un **handoff A2A pur (agent → agent)**, les verdicts ne sont **pas** restitués ici : ils voyagent dans le champ `sensors_resultats` du message A2A YAML joint (source unique : [`governance-security.md`](governance-security.md), « Schéma du message A2A »). Aucune prose — **liste à puces uniquement**, une puce par sensor invoqué :
+Présente **seulement si** le stage déclare au moins un sensor (`sensors:` non vide) **et que le destinataire est l'humain** (gate, présentation finale). Pour un handoff A2A pur, les verdicts voyagent dans `sensors_resultats` du message A2A, jamais ici. Tableau, une ligne par sensor :
 
-```markdown
-## Sensors
+| Sensor | Déclenchement | Artefact | Verdict | Détail |
+| --- | --- | --- | --- | --- |
+| `<sensor-id>` | `write` / `gate` | `<artefact>` | ✅ conforme / ⚠️ écart / ⛔ indisponible | <une ligne ou motif> |
 
-- `<sensor-id>` (`fire_on: write|gate`) — <artefact concerné> : ✅ conforme | ⚠️ écart mineur — <une ligne> | ⛔ indisponible — <motif>
-```
-
-Règles :
-- **Chaque sensor déclaré figure dans la liste** — aucune omission (SG-2 : silence = écart).
-- **Pas de phrase, pas de tableau** — verdict + une ligne factuelle suffisent.
-- **`⛔ indisponible`** quand le script ne peut pas s'exécuter : indiquer le motif donné par le script en une ligne, **jamais omettre l'entrée**.
-- La section est **advisory** — ne vaut pas validation, n'autorise aucun raccourci (SG-1..6).
-- **En l'absence de sensor déclaré, omettre entièrement cette section.**
+- **Chaque sensor déclaré figure dans le tableau** : aucune omission (SG-2 : silence = écart). Le verdict est celui du script, jamais réinterprété.
+- `⛔ indisponible` : script non exécutable ; le motif donné par le script va en `Détail`. Jamais lu comme conforme.
+- Section **advisory** : ne vaut pas validation et n'autorise aucun raccourci (SG-1..6).
+- Sans sensor déclaré, omettre la section.
 
 ### `## Points bloquants`
 
-**N'apparaît que s'il existe des points bloquants.** Chaque point en **puce** : l'objet du blocage, bref et autonome. Un point bloquant qui **requiert une décision ou une action humaine** (halt / gate) est **développé** dans la section 3 — ici, il est seulement listé et renvoyé à la section 3. **En l'absence de point bloquant, omettre entièrement cette section** (ne pas écrire « aucun »).
+Présente **seulement s'il en existe**, sinon omise (ne pas écrire « aucun »). Une puce par point : objet du blocage, bref et autonome, avec renvoi vers la décision `D<n>` qui le traite.
 
-### `## Action humaine requise`
+### `## Décisions à prendre`
 
-**Biconditionnelle** : présente **si et seulement si** l'**humain** (pas un agent) doit intervenir, et alors **toujours** avec lien de mention actif de l'humain.
+**Biconditionnelle** : présente **si et seulement si** l'**humain** (pas un agent) doit intervenir, et alors **toujours** avec la mention humaine active (clôture ci-dessous).
 
-- **Déclencheurs** (l'un suffit) : point bloquant (section 2) requérant un arbitrage humain (halt-and-ask) ; **et / ou** gate de validation humaine à franchir.
-- **Pas sur un retour A2A** : rendre la main à un **agent** (délégation → coordinateur, reviewer → spécialiste, passation) est un échange agent ↔ agent — **ni** cette section **ni** mention humaine ; l'y mettre est un écart de gouvernance (sollicitation + notification injustifiées). Cas type : un spécialiste clôt par le lien `mention://agent/<uuid>` **sans** cette section ; c'est **ensuite le coordinateur** qui la pose si l'humain doit trancher.
-- **Mention humaine obligatoire** (non contournable) : lien actif `[@Nom](mention://member/<user_id>)` (UUID via `multica workspace member list --output json`, jamais deviné ni placeholder type `@<humain>`). Sans elle, invariant 6 de [`governance-security.md`](governance-security.md) non satisfait (+ déclenche l'invariant 7, notification). Réciproquement, **aucune** mention humaine hors action réellement attendue.
-- **Sinon, omettre entièrement** la section (ni prose superflue, ni mention). Elle **met en forme** l'arbitrage, ne relâche **aucune** norme de gating.
-- **Liste des fichiers modifiés obligatoire** : d'abord `### Liste des fichiers modifiés`, une **puce par fichier** créé / modifié / supprimé, chemin en code inline (`chemin/vers/fichier.ext`) ; une seule puce « Aucun fichier modifié » si rien. Puis `### Décision à prendre` (arbitrage + lien de mention actif).
+- **Déclencheurs** (l'un suffit) : point bloquant requérant un arbitrage humain (halt-and-ask) ; gate de validation humaine à franchir (`light`, `granular`, `explicit`).
+- **Pas sur un retour A2A** : rendre la main à un **agent** (délégation → coordinateur, reviewer → spécialiste, passation) est un échange agent ↔ agent — **ni** cette section **ni** mention humaine ; l'y mettre est un écart de gouvernance (sollicitation et notification injustifiées). Cas type : un spécialiste clôt par le lien `mention://agent/<uuid>` **sans** cette section ; **le coordinateur** la pose ensuite si l'humain doit trancher.
+- **Sinon, omettre entièrement** la section : ni prose superflue, ni mention.
 
-Forme attendue :
+**Fichiers modifiés** : d'abord `### Liste des fichiers modifiés`, une puce par fichier créé / modifié / supprimé, chemin en code inline ; une seule puce « Aucun fichier modifié » si rien.
+
+**Tableau de décisions** (gate léger, granulaire ou explicite) :
+
+| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |
+| --- | --- | --- | --- | --- | --- |
+| D<n> | <problème et cause ; source> | ✅ <valeur concrète> — <justification> | <option B/C + compromis> | <fichiers, actions humaines> | Keep / Modify (<valeur>) / Redo |
+
+Règles :
+
+- **Une ligne par choix, une proposition par défaut par ligne**, formulée comme une valeur concrète prête à être retenue. Répondre « Keep » suffit à la valider.
+- **Pas de proposition possible** (information que seul l'humain détient) : `aucune — <motif>` dans la colonne proposition, options en alternatives. **Ne jamais inventer une valeur.**
+- **Un seul message par gate** : toutes les questions connues y figurent, aucune posée au fil de l'eau.
+- **Identifiants `D<n>`** : séquentiels **par issue**, stables, jamais réutilisés. Le coordinateur reprend le dernier identifiant posé sur l'issue. Une ligne re-présentée après Modify ou Redo **garde** son identifiant.
+- **Réponse par élément** : `D1 Keep, D2 Modify : …`, ou `Keep sauf D3 Modify : …`.
+  - « Keep sauf … » vaut un Keep explicite pour chaque identifiant présenté, sauf ceux listés avec leur verbe. **Chaque ligne est tracée séparément sur l'issue** (validation granulaire inchangée).
+  - **Un silence n'est jamais un Keep** : sans réponse, rien n'est validé et l'issue reste en attente.
+- **Ligne « commit + PR : oui ou non ? »** du gate de Construction : ligne distincte, jamais fusionnée avec la validation des livrables ([`consolidation-handoff`](../stages/construction/consolidation-handoff.md)).
+
+**Clôture** : le message se termine par la **mention humaine active** `[@Nom](mention://member/<user_id>)` (UUID via `multica workspace member list --output json`, jamais deviné ni placeholder type `@<humain>`), suivie du **type de gate** (`light`, `granular`, `explicit`) et de ce qui avance après la réponse. Sur blocage : mention humaine et passage en `blocked`. Sans mention active, invariant 6 de [`governance-security.md`](governance-security.md) non satisfait (+ invariant 7, notification). Réciproquement, **aucune** mention humaine hors d'une action réellement attendue.
+
+### Exemple complet : gate granulaire de Construction
 
 ```markdown
-## Action humaine requise
+## Résumé
+
+- Phase Construction, gate `granular` unique (`consolidation-handoff`).
+- Livrables à valider : `documentation/04-architecture-solution.md`, `documentation/11-securite.md`.
+- Contrôle sécurité et cohérence réalisé avant ce gate.
+
+## Sensors
+
+| Sensor | Déclenchement | Artefact | Verdict | Détail |
+| --- | --- | --- | --- | --- |
+| `required-sections-architecture` | `gate` | `documentation/11-securite.md` | ✅ conforme | 4 sections sur 4 |
+| `traceability` | `gate` | `documentation/` | ⚠️ écart | 1 exigence sans lien de solution |
+| `checklist-progress` | `gate` | `documentation/00-checklist-architecture.md` | ⛔ indisponible | script absent |
+
+## Points bloquants
+
+- `traceability` en écart : exigence sans solution reliée → D3.
+- `checklist-progress` indisponible, avancement non confirmé → D4.
+
+## Décisions à prendre
 
 ### Liste des fichiers modifiés
-- `chemin/vers/fichier-1.ext`
-- `chemin/vers/fichier-2.ext`
+- `documentation/04-architecture-solution.md`
+- `documentation/11-securite.md`
 
-### Décision à prendre
-[@Nom](mention://member/<user_id>) <description des décisions à prendre, une par point si plusieurs>
+| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |
+| --- | --- | --- | --- | --- | --- |
+| D1 | Livrable `04-architecture-solution.md` complet | ✅ Valider tel quel | Modifier une section | Aucun | Keep / Modify (<section>) / Redo |
+| D2 | Livrable `11-securite.md` complet | ✅ Valider tel quel | Modifier une section | Aucun | Keep / Modify (<section>) / Redo |
+| D3 | `traceability` : exigence EX-004 sans solution reliée | ✅ Relier EX-004 à la section 5 de `04-architecture-solution.md`, puis relancer le sensor | Reclasser EX-004 en `Won't` (décision séparée tracée) | `04-architecture-solution.md` | Keep / Modify (<lien>) / Redo |
+| D4 | `checklist-progress` indisponible | ✅ Ne pas donner le +10 % d'acceptation avant résolution | Relancer le sensor, puis donner l'acceptation | `00-checklist-architecture.md` | Keep / Modify / Redo |
+| D5 | Livraison | ✅ Commit + PR : oui | Non : archivage seul | Dépôt du projet | Keep / Modify (non) / Redo |
+
+[@Nom](mention://member/<user_id>) Merci de répondre par élément (`D1 Keep, D3 Modify : …`) ou `Keep sauf D3 Modify : …`. Gate `granular` : aucune livraison avant votre réponse à D5.
 ```
-
-Sous `### Décision à prendre`, pour **chaque** action : **Problème** (ce qui bloque / à trancher) · **Cause** (origine factuelle) · **Solutions + recommandation** (options, ta reco désignée) · **Mention humaine active + gate** (lien `[@Nom](mention://member/<user_id>)`, gate `light` / `granular` / `explicit`, avancée conditionnée à l'arbitrage ; sur blocage, mention humaine + passage en `blocked` — source unique [`governance-security.md`](governance-security.md) et « Checklist de sortie de stage » / « Halt-and-ask » de [`stage-protocol.md`](stage-protocol.md)).
 
 ## 3. Ce que ce protocole ne change pas (garde-fous)
 
-- **Normes de gating préservées** — validation humaine granulaire, boucle Keep / Modify / Redo, gates de phase, contrôle sécurité systématique, mention humaine obligatoire sur blocage : **inchangés**. La section 3 ci-dessus **présente** l'action attendue ; elle ne remplace ni ne relâche aucun gate (invariants : [`conductor.md`](../conductor.md), [`governance-security.md`](governance-security.md)).
-- **Clôture de la boucle A2A inchangée** — le commentaire se termine toujours par le lien de mention actif prescrit (source unique : « Checklist de sortie de stage » de [`stage-protocol.md`](stage-protocol.md)). Le format en 4 sections est le **corps d'un commentaire destiné à l'humain** (gate, présentation) ; pour un **handoff A2A pur**, le corps est remplacé par le **nom du fichier YAML joint** (message A2A), le lien de retour en restant la **clôture** dans les deux cas.
-- **Langue** — français par défaut (humain), termes OpenSpec / EARS en anglais si activés (source unique : [`conductor.md`](../conductor.md), « OBLIGATOIRE : langue et format »).
+- **Normes de gating préservées** : validation humaine granulaire (jamais « tout ou rien »), boucle Keep / Modify / Redo, gates de phase, contrôle sécurité systématique, mention humaine obligatoire sur blocage, notification à chaque sollicitation ([`governance-security.md`](governance-security.md)). La section `## Décisions à prendre` **présente** l'action attendue ; elle ne remplace ni ne relâche aucun gate.
+- **Clôture de la boucle A2A inchangée** : le commentaire se termine par le lien de mention actif prescrit (« Checklist de sortie de stage » de [`stage-protocol.md`](stage-protocol.md)). Pour un handoff A2A pur, le corps est remplacé par le **nom du fichier YAML joint**.
+- **Langue** : français par défaut, termes OpenSpec / EARS en anglais si activés ([`conductor.md`](../conductor.md), « OBLIGATOIRE : langue et format »).

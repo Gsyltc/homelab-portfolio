@@ -87,7 +87,7 @@ reference_audit: <id de commentaire ou d'artefact>
 
 ### Réduction du contenu
 
-> La réduction ci-dessous s'applique aux **valeurs** du YAML ; elle décline, pour la revue, l'exigence commune de [`output-format.md`](output-format.md). La revue n'a pas la structure en 4 sections (`## Résumé` / `## Sensors` / …) : son verdict YAML prime.
+> La réduction ci-dessous s'applique aux **valeurs** du YAML ; elle décline, pour la revue, l'exigence commune de [`output-format.md`](output-format.md). La revue n'a pas les sections fixes de ce format (`## Résumé` / `## Sensors` / …) : son verdict YAML prime.
 
 S'applique à **toute revue** (cohérence comme sécurité), sur n'importe quel verdict (OK comme RENVOI) :
 

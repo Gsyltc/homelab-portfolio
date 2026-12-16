@@ -122,7 +122,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 5. **Aucune action à impact** sans validation humaine explicite ; **rollback validé** avant action destructive.
 6. **Mention humaine obligatoire dès qu'une action humaine est requise** :
    - Tout agent (coordinateur, architecte, reviewer, expert, support) qui requiert une action humaine (arbitrage, décision, sollicitation d'attention, blocage) mentionne l'humain demandeur avec un lien actif `[@Nom](mention://member/<user_id>)`.
-   - Section « Action humaine requise », question d'arbitrage ou « Merci de trancher » **sans** lien actif ⇒ écart de gouvernance.
+   - Section `## Décisions à prendre`, question d'arbitrage ou « Merci de trancher » **sans** lien actif ⇒ écart de gouvernance.
    - Détail : section dédiée ci-dessous.
 7. **Notification obligatoire sur sollicitation humaine** :
    - Le même agent demande aussi à l'**Agent de notifications** d'envoyer une notification, en plus de la mention sur l'issue.
@@ -157,22 +157,13 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 2. **Décrit l'action attendue** : ce qui est en attente, pourquoi, la décision attendue (question fermée / options si possible ; une décision par point si plusieurs).
 3. **Passe l'issue en `blocked`** (sous Multica : `multica issue status <id> blocked`) lorsque le workflow ne peut avancer sans réponse.
 
-**Format** de la section « Action humaine requise » (lien de mention actif obligatoire, jamais un placeholder) :
-
-```markdown
-**Action humaine requise**
-
-@[Nom](mention://member/<user_id>) Merci de trancher **granulairement** (une décision par point) :
-
-1. Point 1 — options et recommandation
-2. Point 2 — options et recommandation
-```
+**Format** de la section `## Décisions à prendre` (tableau de décisions, proposition par défaut, lien de mention actif obligatoire, jamais un placeholder) : source unique [`output-format.md`](output-format.md).
 
 - L'agent ne devine jamais et n'avance pas sur l'élément en attente.
 - Obligation **non contournable** : aucun scope, règle apprise, gate / sensor ni frontière de délégation ne peut la désactiver ou la reléguer.
 - Un agent délégué mentionne l'humain **directement** ; il peut en informer le coordinateur, mais la mention humaine ne se délègue pas.
 
-### Réciproque (exclusivité) : « Action humaine requise » UNIQUEMENT si l'humain doit intervenir
+### Réciproque (exclusivité) : `## Décisions à prendre` UNIQUEMENT si l'humain doit intervenir
 
 La règle est **biconditionnelle** : la section figure **si et seulement si** une action humaine est réellement attendue.
 
@@ -181,14 +172,14 @@ La règle est **biconditionnelle** : la section figure **si et seulement si** un
 
 Un **retour A2A** (agent → coordinateur ou spécialiste, voir « Retour A2A » et la « Checklist de sortie de stage » de [`stage-protocol.md`](stage-protocol.md)) est un échange **agent ↔ agent** :
 
-- il ne porte jamais la section « Action humaine requise » et ne mentionne pas l'humain ;
+- il ne porte jamais la section `## Décisions à prendre` et ne mentionne pas l'humain ;
 - l'y mettre est un écart de gouvernance (humain sollicité à tort, notification injustifiée : invariant 7) ;
 - il se clôt par le **lien de mention actif de l'agent destinataire** (`[@<Nom agent>](mention://agent/<uuid>)`).
 
 > **Qui sollicite l'humain dans la chaîne ?**
 > - Le spécialiste rend la main au **coordinateur** par retour A2A, sans section ni mention humaine.
 > - Il précise en texte clair que le coordinateur relaiera la validation humaine.
-> - C'est le **coordinateur**, porteur de la validation granulaire, qui pose ensuite la section « Action humaine requise » avec la mention humaine active.
+> - C'est le **coordinateur**, porteur de la validation granulaire, qui pose ensuite la section `## Décisions à prendre` avec la mention humaine active.
 
 ## Notification obligatoire lors d'une sollicitation humaine
 
