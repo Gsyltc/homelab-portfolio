@@ -9,7 +9,8 @@ Workflow A2A qui :
 2. **analyse les CV** des collaborateurs (pièces jointes, supprimés après extraction) ;
 3. **croise** profils recherchés ↔ profils CV avec un **score pondéré** ;
 4. **remplit une grille d'évaluation client** (fournie par l'humain) après validation ;
-5. **met à jour et produit les CV** livrables — **DOCX par défaut** depuis un gabarit fourni, **Markdown sur demande explicite**.
+5. **met à jour les données des CV** (acquisition) ;
+6. **exporte un CV livrable** (stage `export-cv`, scope dédié) — **PDF ou DOCX**, gabarit `cv-entretien` par défaut, contrôle ATS, **Markdown sur demande explicite**.
 
 ## Règles obligatoires (mandatory)
 
@@ -34,7 +35,7 @@ matching-cv-ao/
 │   │   ├── reviewer.md                 # Revue de cohérence
 │   │   └── scopes-and-axes.md          # Scopes & axes
 │   └── stages/{initialisation,analyse,matching,validation,cloture}/
-├── scopes/                             # standard · complex · express · format-cv
+├── scopes/                             # standard · complex · express · format-cv · export-cv
 ├── sensors/                            # Gates & sensors advisory
 ├── agents/                             # 4 fiches d'agent
 └── README.md
@@ -48,7 +49,7 @@ matching-cv-ao/
 | **Analyse** | 1 | [`parse-ao`](common/stages/analyse/parse-ao.md) · [`extraction-cv`](common/stages/analyse/extraction-cv.md) | Léger |
 | **Matching** | 2 | [`croisement-profils`](common/stages/matching/croisement-profils.md) · [`classement-profils`](common/stages/matching/classement-profils.md) | Non (rapport de scores en Phase 3) |
 | **Validation** | 3 | [`presentation-resultats`](common/stages/validation/presentation-resultats.md) · [`remplissage-grille`](common/stages/validation/remplissage-grille.md) | Granulaire |
-| **Clôture** | 4 | [`livraison`](common/stages/cloture/livraison.md) · [`mise-a-jour-cv`](common/stages/cloture/mise-a-jour-cv.md) | Explicite |
+| **Clôture** | 4 | [`livraison`](common/stages/cloture/livraison.md) · [`mise-a-jour-cv`](common/stages/cloture/mise-a-jour-cv.md) (données) · [`export-cv`](common/stages/cloture/export-cv.md) (scope `export-cv`) | Explicite (`export-cv` : aucune) |
 
 > `human_gate` (blocage humain) ≠ nature d'une revue/sensor. « Advisory » qualifie une revue ou un sensor.
 
@@ -60,7 +61,7 @@ Acteurs et responsabilités : source unique dans [governance-security](common/pr
 | --- | --- |
 | [**Coordinateur Matching**](agents/coordinateur-matching-agent.md) | Orchestre, contrôle les livrables, présente les gates. |
 | [**Analyste RFP**](agents/analyste-rfp-agent.md) | Parse l'AO, extrait exigences + profils, évalue l'expertise de firme. |
-| [**Gestionnaire CV**](agents/gestionnaire-cv-agent.md) | Extrait les CV, filtre l'éligibilité, maintient les contextes clients, produit les CV. |
+| [**Gestionnaire CV**](agents/gestionnaire-cv-agent.md) | Extrait les CV, met à jour leurs données, filtre l'éligibilité, maintient les contextes clients, produit les CV livrables. |
 | [**Matcher Profils**](agents/matcher-profils-agent.md) | Croise profils ↔ exigences, calcule le score pondéré. |
 
 ## Synchronisation des agents déployés
@@ -88,9 +89,9 @@ Le détail opératoire vit dans le plugin `rh-assistant` ; les fiches d'agent re
 
 | Compétence | Rôle |
 | --- | --- |
-| `cv-analyse` | Extraction d'un CV → livrables versionnés, archivage, MIFI, localisation, disponibilité, **éligibilité** (Études / Localisation / Certifications strictes). Producteur des contextes clients. |
+| `cv-analyse` | Acquisition : extraction d'un CV → livrables versionnés, archivage, MIFI, localisation, disponibilité, **éligibilité** (Études / Localisation / Certifications strictes), **mise à jour des données** et recalcul des durées et des mois. Producteur des contextes clients. |
 | `contexte-client` | Référentiel `${ROOT_DIRECTORY}/clients/<nom-client>.yaml` : schéma, nommage, maintenance. Producteur : Gestionnaire CV ; lecteurs : Analyste RFP, `cv-generation`. |
-| `cv-generation` | CV livrable DOCX depuis un gabarit fourni (Markdown sur demande), après validation humaine. |
+| `cv-generation` | Production : CV livrable PDF ou DOCX depuis un gabarit fourni (`cv-entretien` par défaut), réutilisation sous 7 jours, contrôle ATS (`scripts/ats_check.py`), règles de rédaction ; Markdown sur demande. Sans gate. |
 
 ## Scoring pondéré
 
@@ -153,12 +154,14 @@ Les mécanismes concrets (syntaxe de mention, pièces jointes, statuts, vérific
 | CV sources | **Pièces jointes**, supprimés après extraction. |
 | Gabarits CV | `${ROOT_DIRECTORY}/gabarits/cv/` — jamais inventés. |
 | Analyses CV (dernière à la racine, archives dans `cv/archives/`) | `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/` |
-| CV livrable | même répertoire, `<YYYY-mm-dd>-<nom>-<type-gabarit>.docx` (ou `.md` sur demande) |
+| CV livrable | même répertoire, `<YYYY-mm-dd>-<nom>-<type-gabarit>.{docx,pdf}` (ou `-cv.md` sur demande) ; un seul livrable par format et gabarit |
 | Résumés AO | `${ROOT_DIRECTORY}/ao/<client>/<titre-ao>` |
 | Contextes clients | `${ROOT_DIRECTORY}/clients/<nom-client>.yaml` |
 | Grille | Fournie par l'humain — **ne jamais inventer**. |
 
 > **Enracinement `${ROOT_DIRECTORY}`** (chemins persistants, halt-and-ask sur workdir éphémère) et **format du CV livrable** : définis dans le [conductor](common/conductor.md). L'organisation du répertoire `cv/` vit dans `cv-analyse` / `cv-generation`.
+>
+> **Export de CV** (traçabilité) : séparation acquisition / production [ADR-0118](../decisions/0118-separation-acquisition-et-production-des-cv-stage-export-cv.md) ; réutilisation, renouvellement et gabarit par défaut [ADR-0119](../decisions/0119-reutilisation-et-renouvellement-du-cv-livrable-pdf-docx.md) ; conformité ATS et rédaction [ADR-0120](../decisions/0120-conformite-ats-et-redaction-du-cv-livrable.md).
 
 ## Utilisation
 
