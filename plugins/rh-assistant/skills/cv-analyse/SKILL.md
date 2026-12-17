@@ -1,14 +1,14 @@
 ---
 name: cv-analyse
 description: >
-    Analyse d'un CV source (PDF/DOCX fourni en pièce jointe d'issue) du workflow Matching : extraction structurée vers livrables versionnés (fiche Markdown du jour + YAML des données CV), archivage, traçabilité, équivalence MIFI, localisation, disponibilité, sélection d'éligibilité amont (Études, Localisation et Certifications requises STRICTES/éliminatoires) vis-à-vis d'un AO, et maintenance du référentiel des contextes clients (sociétés) `${ROOT_DIRECTORY}/clients/<nom-client>.yaml` lorsqu'un CV long en contient (contexte + mandats réalisés — complète/enrichit, jamais d'écrasement aveugle). Charger avant toute extraction de CV ou classement d'éligibilité.
+    Analyse d'un CV source (PDF/DOCX fourni en pièce jointe d'issue) du workflow Matching : extraction structurée vers livrables versionnés (fiche Markdown du jour + YAML des données CV), archivage, traçabilité, équivalence MIFI, localisation, disponibilité, sélection d'éligibilité amont (Études, Localisation et Certifications requises STRICTES/éliminatoires) vis-à-vis d'un AO, et maintenance du référentiel des contextes clients (sociétés) `${ROOT_DIRECTORY}/clients/<nom-client>.yaml` lorsqu'un CV long en contient (contexte + mandats réalisés — complète/enrichit, jamais d'écrasement aveugle), et mise à jour des données d'un CV (compétences, expériences, études, certifications, recalcul des durées et des mois). Charger avant toute extraction de CV, mise à jour de données ou classement d'éligibilité.
 metadata:
-  keywords: "analyse cv, extraction cv, eligibilite, mifi, localisation, disponibilite, type collaborateur, type de collaborateur, cycle de vie collaborateur, machine a etats, transition type collaborateur, alithya, recrutement, offre conditionnelle, pigiste, freelance, non disponible, remuneration, taux horaire, salaire annuel, coutant, coutant horaire, cout interne, cad, versionnage cv, format yaml cv, filtre eligibilite, certifications, certification requise, prerequis, contexte client, clients json, mandats, expertise firme, referentiel clients"
+  keywords: "analyse cv, mise a jour donnees cv, recalcul mois, extraction cv, eligibilite, mifi, localisation, disponibilite, type collaborateur, type de collaborateur, cycle de vie collaborateur, machine a etats, transition type collaborateur, alithya, recrutement, offre conditionnelle, pigiste, freelance, non disponible, remuneration, taux horaire, salaire annuel, coutant, coutant horaire, cout interne, cad, versionnage cv, format yaml cv, filtre eligibilite, certifications, certification requise, prerequis, contexte client, clients json, mandats, expertise firme, referentiel clients"
 ---
 
 # Analyse de CV
 
-Cette compétence porte tout le détail opératoire de l'**extraction d'un CV** et de la **sélection d'éligibilité** vis-à-vis d'un AO pour le workflow Matching. Elle est chargée par l'agent **Gestionnaire CV** et alimente le stage d'**extraction CV** (phase Analyse) du workflow Matching.
+Cette compétence porte tout le détail opératoire de l'**extraction d'un CV** et de la **sélection d'éligibilité** vis-à-vis d'un AO pour le workflow Matching. Elle est chargée par l'agent **Gestionnaire CV** et alimente les stages d'**extraction CV** (phase Analyse) et de **mise à jour CV** (phase Clôture, données seules) du workflow Matching. C'est l'**acquisition** : lecture des CV sources et écriture des données. La production des CV livrables (PDF, DOCX) relève de la compétence `cv-generation`.
 
 Les CV sources sont **fournis en pièces jointes de l'issue**, analysés, puis leur copie de travail est **supprimée** (les originaux ne sont **jamais conservés**). Les livrables d'analyse (fiche **Markdown** du jour + **données CV YAML** versionnées) sont écrits dans `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv`.
 
@@ -18,7 +18,7 @@ Les CV sources sont **fournis en pièces jointes de l'issue**, analysés, puis l
 
 > Décisions [ADR-0034](../../../../decisions/0034-format-yaml-donnees-cv.md) (EXPE-81) et [ADR-0036](../../../../decisions/0036-format-yaml-exclusif-workflow-matching.md), bascule exclusivement YAML du workflow.
 
-**Fiche d'analyse ≠ CV livrable** : la fiche Markdown et le YAML produits ici sont la **mémoire interne** (données structurées), **jamais** un livrable client. Le **CV livrable** présentable est produit **au format DOCX par défaut, à partir d'un gabarit fourni** (Markdown possible **sur demande explicite de l'humain**) par la compétence `cv-generation` (gabarits dans `${ROOT_DIRECTORY}/gabarits/cv/`).
+**Fiche d'analyse ≠ CV livrable** : la fiche Markdown et le YAML produits ici sont la **mémoire interne** (données structurées), **jamais** un livrable client. Le **CV livrable** présentable (DOCX ou PDF, Markdown sur demande explicite) est produit par la compétence `cv-generation` (stage `export-cv`) depuis le dernier YAML, à partir des gabarits de `${ROOT_DIRECTORY}/gabarits/cv/`.
 
 L'interdiction des **notes de génération / méta-production** (invariant source unique : [`governance-security.md`, invariant 7](../../../../matching-cv-ao/common/protocols/governance-security.md#aucune-note-de-génération--méta-production-dans-les-livrables-source-unique)) porte **uniquement sur les livrables** (dont le CV produit par `cv-generation`). Elle **ne s'applique pas** à cette fiche d'analyse ni au YAML, **artefacts internes** où la **traçabilité reste légitime** — qui ne doit cependant jamais contaminer le CV livrable.
 
@@ -37,25 +37,25 @@ Dans cet ordre :
 
 ## Structure du répertoire `cv/`
 
-Les CV sources ne sont **pas stockés**. `cv/` ne contient que les livrables d'analyse (mémoire) et les **CV livrables DOCX** produits depuis les gabarits :
+Les CV sources ne sont **pas stockés**. `cv/` ne contient que les livrables d'analyse (mémoire) et les **CV livrables** (DOCX ou PDF) produits par `cv-generation` :
 
 ```
 ${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/
 ├── archives/                                     # anciennes analyses (fiches Markdown ET YAML des versions antérieures)
 ├── <YYYY-mm-dd>-<nom>.md                         # dernière analyse Markdown (courante, mémoire — seule à la racine)
 ├── <YYYY-mm-dd>-<nom>.yaml                        # dernières données CV YAML (courantes, mémoire — seul YAML à la racine)
-└── <YYYY-mm-dd>-<nom>-<type-gabarit>.docx         # CV livrable (DOCX par défaut ; Markdown <YYYY-mm-dd>-<nom>-cv.md sur demande) — produit par cv-generation
+└── <YYYY-mm-dd>-<nom>-<type-gabarit>.{docx,pdf}   # CV livrable (Markdown <YYYY-mm-dd>-<nom>-cv.md sur demande) — produit par cv-generation (jamais écrit ni supprimé par cv-analyse)
 ```
 
-**Nommage daté unifié `<YYYY-mm-dd>-<nom>`** : les deux artefacts d'analyse (fiche Markdown et données YAML) et le CV livrable partagent le même **préfixe daté `<YYYY-mm-dd>`** (toujours la **date du jour** ISO, cohérente avec `date_derniere_modification`) suivi du **slug `<nom>`** (minuscule, cohérent avec le segment `<nom-prenom>` du répertoire). Fiche d'analyse : `<YYYY-mm-dd>-<nom>.md` ; données CV : `<YYYY-mm-dd>-<nom>.yaml` ; CV livrable : `<YYYY-mm-dd>-<nom>-<type-gabarit>.docx` (ou `<YYYY-mm-dd>-<nom>-cv.md`).
+**Nommage daté unifié `<YYYY-mm-dd>-<nom>`** : les deux artefacts d'analyse (fiche Markdown et données YAML) et le CV livrable partagent le même **préfixe daté `<YYYY-mm-dd>`** (toujours la **date du jour** ISO, cohérente avec `date_derniere_modification`) suivi du **slug `<nom>`** (minuscule, cohérent avec le segment `<nom-prenom>` du répertoire). Fiche d'analyse : `<YYYY-mm-dd>-<nom>.md` ; données CV : `<YYYY-mm-dd>-<nom>.yaml` ; CV livrable : `<YYYY-mm-dd>-<nom>-<type-gabarit>.{docx,pdf}` (ou `<YYYY-mm-dd>-<nom>-cv.md`).
 
 **Seule la dernière analyse à la racine (couple YAML + Markdown)** : la racine de `cv/` ne contient qu'**un seul couple** `<YYYY-mm-dd>-<nom>.{yaml,md}` — la dernière analyse. **Avant** d'écrire une nouvelle analyse, **déplacer dans `archives/`** toutes les versions antérieures des **deux** artefacts (YAML **et** Markdown). L'historique est conservé dans `archives/`.
 
-Les **gabarits DOCX fournis** (CV long / CV court / format client) vivent dans `${ROOT_DIRECTORY}/gabarits/cv/` — voir la compétence `cv-generation`. Le format **par défaut du CV livrable est le DOCX** ; le **Markdown** n'est produit que **sur demande explicite de l'humain**.
+Les **gabarits DOCX fournis** vivent dans `${ROOT_DIRECTORY}/gabarits/cv/` — voir la compétence `cv-generation`.
 
 - **Sources (PDF, DOCX)** : **non stockés**. Fournis en pièces jointes de l'issue, récupérés via `multica attachment`, puis copie de travail **supprimée**.
 - **`archives/`** : anciennes analyses des deux formats — fiches Markdown **et** YAML des versions antérieures, déplacés à chaque nouvelle analyse.
-- **Racine de `cv/`** : la **dernière** analyse uniquement — un seul couple `<YYYY-mm-dd>-<nom>.md` (fiche Markdown courante) + `<YYYY-mm-dd>-<nom>.yaml` (**données CV courantes**, mémoire persistante) — et les **CV livrables** (DOCX produits depuis les gabarits ; Markdown sur demande explicite).
+- **Racine de `cv/`** : la **dernière** analyse uniquement — un seul couple `<YYYY-mm-dd>-<nom>.md` (fiche Markdown courante) + `<YYYY-mm-dd>-<nom>.yaml` (**données CV courantes**, mémoire persistante) — et les **CV livrables** (produits par `cv-generation`, hors périmètre de cette compétence).
 
 ## Traitement des CV sources
 
@@ -233,6 +233,28 @@ Le YAML des données CV **doit rester parsable sans ambiguïté de type**. Règl
   - `non` — études à l'étranger **sans** MIFI : pas d'équivalence, diplôme non comparable au niveau québécois.
   - `a_verifier` — indéterminable : **mention humaine** (ne rien inventer) ; après réponse → `oui` (+ niveau) ou `non`, `source: "humain"`.
   Règle : diplôme canadien → `non_requise` ; MIFI mentionné → `oui` + niveau ; études étrangères sans MIFI → `a_verifier` + mention humaine. Présence/cohérence contrôlées par le sensor advisory `equivalence-mifi`. L'équivalence MIFI porte sur **une étude de `etudes[]`** (renseigner `etude_concernee` — le diplôme étranger visé) et **jamais** sur une certification. Lorsque plusieurs études existent, l'équivalence est évaluée sur celle qui conditionne le niveau requis par l'AO.
+
+## Recalcul des durées et des mois (définition unique)
+
+Règle commune au YAML (mise à jour des données) et au rendu du livrable (`cv-generation` y renvoie). « Mois courant » = mois de la date du jour. Bornes incluses.
+
+- **Expérience dont `date_fin` est `present`** : `duree_mois` = nombre de mois calendaires de `date_debut` au mois courant.
+- **Compétence, technologie ou méthodologie dont le `nom` figure dans `technologies` ou `methodologies` d'au moins une expérience `present`** : `derniere_utilisation` = mois courant ; `mois_experience` augmente du nombre de mois écoulés entre le mois de `date_derniere_modification` et le mois courant, une seule fois (pas de double comptage).
+- **Inchangés** : `jours_personnes`, tout élément absent d'une expérience `present`, toute valeur saisie par l'humain. Une donnée non dérivable n'est jamais fabriquée.
+
+## Mise à jour des données (stage `mise-a-jour-cv`)
+
+Demandée par l'humain ; elle **n'écrit ni ne supprime aucun CV livrable**.
+
+1. **Charger la dernière analyse** : l'unique YAML à la racine de `cv/`. Jamais une version archivée ni un source supprimé.
+2. **Appliquer la modification** sur une copie de travail :
+   - **compétences** : ajouter ou corriger `competences[]` avec `mois_experience` et `derniere_utilisation` ; durée ou date manquante ⇒ mention humaine ;
+   - **expériences** : ajouter ou corriger `experience[]` (client, rôle, `date_debut`, `date_fin`, `duree_mois`, `jours_personnes`, description, `responsabilites_realisations_livrables`, `projets[]`) ; jamais fabriquer un nom ou une date de projet, ni une entrée de responsabilités ;
+   - **études et certifications** : deux listes distinctes (`etudes[]`, `certifications[]`), jamais fusionnées ; jamais fabriquer un diplôme, une certification, une année ou un organisme.
+3. **Recalculer** les durées et mois (§ Recalcul des durées et des mois).
+4. **Présenter** le diff avant/après au Coordinateur pour la gate explicite du stage ; aucune écriture avant accord.
+5. **Écrire** après accord : archiver dans `archives/` le YAML et la fiche antérieurs, puis écrire `<YYYY-mm-dd>-<nom>.yaml` et `<YYYY-mm-dd>-<nom>.md` du jour, `date_derniere_modification` = date du jour.
+6. **Journaliser sur l'issue** : nature de la modification, versions archivées, fichiers écrits, validation obtenue.
 
 ## Référentiel des contextes clients (`${ROOT_DIRECTORY}/clients/<nom-client>.yaml`)
 
