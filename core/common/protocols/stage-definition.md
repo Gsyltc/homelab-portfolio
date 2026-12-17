@@ -66,7 +66,7 @@ Nomme l'artefact dont les instances pilotent une exécution **une-fois-par-insta
 - `requires_stage` ne référence que des slugs existants (pas de dépendance orpheline — recoupe le contrôle `absence-orphelin` des gates).
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.
-- `reviewer: Reviewer de sécurité` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (instructions exécutables, frontières de délégation, contrôle de sécurité) — plancher SG-3.
+- `reviewer: Reviewer de sécurité` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (instructions exécutables, frontières de délégation, contrôle de sécurité) — plancher SG-3. Exception : un stage producteur de Construction (`walking-skeleton`, `detailed-deliverables`) vaut `reviewer: null` quand `security-consistency-check` porte la revue du lot. Ce stage déclare `reviewer: Reviewer de sécurité` et place le Reviewer de cohérence en `support_agents` (deux tâches de revue, [`plateforme.md`](plateforme.md)).
 - `sensors:` ne référence que des manifestes existants sous `core/sensors/sensors/` (pull-authoring, aucun id orphelin).
 
 ## Corps de la fiche — trois compartiments (ordre fixe)

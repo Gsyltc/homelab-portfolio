@@ -144,6 +144,7 @@ L'overlay d'équipe (standards maison par persona) reste possible ultérieuremen
 ## Historique des amendements
 
 - 2026-12-14 : les définitions `notification-agent` et `archiving-agent` vivent dans `common/agents/`, plus dans `core/agents/`. Le contrat de front-matter reste inchangé ([ADR-0113](0113-agents-communs-a-la-racine-common-agents.md)).
+- 2026-12-17 : `walking-skeleton` et `detailed-deliverables` n'ont plus de reviewer. `security-consistency-check` porte la revue de cohérence (Reviewer de cohérence, rôle QA) et la revue de sécurité du lot. Les ADR sont relues par les deux reviewers, sans gate (voir [ADR-0117](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)).
 
 ## Références
 

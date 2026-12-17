@@ -1,10 +1,10 @@
 ---
 slug: security-consistency-check
 phase: construction
-execution: ALWAYS
-condition: "Always executes"
+execution: CONDITIONAL
+condition: "Hors express et poc : toujours. Sous express et poc : seulement si le travail comporte un déploiement ou une action à impact"
 lead_agent: Architecture Solution & Intégration
-support_agents: [Architecte Cybersécurité]
+support_agents: [Reviewer de cohérence]
 mode: inline
 summary_confirmation: required
 reviewer: Reviewer de sécurité
@@ -15,34 +15,59 @@ produces: [controle_securite_coherence]
 consumes: [{artifact: livrables_detailles, required: true}]
 requires_stage: [detailed-deliverables]
 sensors: [required-sections-adr, required-sections-architecture]
-scopes: [standard, feature, infra, security-patch, mvp, enterprise]
-inputs: "Livrables détaillés"
-outputs: "Contrôle sécurité + cohérence documentation ↔ décisions structurantes, corrections demandées le cas échéant"
+scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
+inputs: "Livrables détaillés (sous express et poc : fichiers modifiés par le travail)"
+outputs: "Contrôle final unique : synthèse des revues de cohérence et de sécurité du lot, corrections demandées le cas échéant"
 ---
 
-# Contrôle cohérence et sécurité
+# Contrôle final : cohérence et sécurité
 
 ## Objectif
 
-Vérifier la cohérence et la sécurité des livrables avant consolidation.
+Contrôler, une seule fois et juste avant le gate unique de [`consolidation-handoff`](consolidation-handoff.md), la cohérence et la sécurité du lot complet. Aucune revue par livrable en Construction.
 
 ## Steps
 
-Les revues sont **séquentielles** (**cohérence puis sécurité**) et transitent par le spécialiste auteur du livrable (mécanique OK/RENVOI : [`../../protocols/reviewer.md`](../../protocols/reviewer.md), encadré « Le reviewer retourne toujours au spécialiste »).
+### Step 1 — Ouverture des deux revues
 
-### Step 1 — Revue de cohérence
+Toutes les productions du lot sont closes. Le coordinateur ouvre, **dans le même tour**, deux tâches de revue sur le même lot (mêmes artefacts), une par reviewer. Jointure d'étape et correspondance de plateforme : [`plateforme.md`](../../protocols/plateforme.md). Chaque tâche porte :
 
-Le **Reviewer de cohérence** vérifie structure, complétude, qualité, format et cohérence des livrables avec les décisions structurantes.
+- la liste des artefacts du lot (sous `express` et `poc` : les fichiers modifiés par le travail) ;
+- les impacts de sécurité du lot et les notes d'implémentation (`IMP-nnn` de sécurité et de cohérence) de l'ADR, quand il y en a une ;
+- le message `delegation` ([`governance-security.md`](../../protocols/governance-security.md)).
 
-### Step 2 — Revue de sécurité (revue adversariale)
+### Step 2 — Revue de cohérence (rôle QA)
 
-Pour tout livrable modifiant l'architecture (mêmes règles que `design-and-decisions`), le **Reviewer de sécurité** mène l'analyse de posture ; l'Architecte cybersécurité (voix adoptée `inline`) la pilote. Plancher SG-3 : aucun gate / sensor advisory, aucune revue de cohérence ne remplace ce contrôle adversarial.
+Le **Reviewer de cohérence** vérifie structure, complétude, correspondance documentation ↔ ADR, conflits, artefacts orphelins, conventions, prose. Il contrôle aussi le suivi des notes d'implémentation de cohérence.
+
+### Step 3 — Revue de sécurité (adversariale)
+
+Le **Reviewer de sécurité** analyse le lot (OWASP / STRIDE ; autres normes sur demande explicite de l'humain seulement) et :
+
+- vérifie que chaque impact de sécurité du lot est couvert ;
+- vérifie le suivi des notes d'implémentation de sécurité de l'ADR ;
+- cherche activement ce qui n'a pas été vu en amont.
+
+Plancher SG-3 : aucun script, sensor ou gate advisory, ni la revue de cohérence, ne remplace ce contrôle.
+
+### Step 4 — Retour et jointure
+
+Chaque reviewer joint son rapport (`rapport-verification`, [`reviewer.md`](../../protocols/reviewer.md)) à sa tâche et la clôt, **sans mention ni commentaire**. Un retour partiel ne déclenche rien. Le coordinateur est réveillé **une seule fois**, quand les deux tâches sont closes. Il contrôle l'état des deux tâches à chaque réveil.
+
+### Step 5 — Synthèse et suite
+
+Le coordinateur rédige `controle-securite-coherence.md` : synthèse unique, écarts dédoublonnés et classés, points à décision humaine isolés.
+
+- **Aucun écart** : produire `controle_securite_coherence`.
+- **Écarts** : un seul lot de correctifs par spécialiste (délégation A2A avec la liste des points). Après correctifs, une **seule** re-revue, mêmes deux tâches, limitée aux éléments listés et à leurs effets directs ; tout effet de bord nouveau ou toute modification hors liste est signalé comme nouveau point.
+- **Faille de conception sur une ADR acceptée** : ADR amendée ou remplacée, arrêt (halt-and-ask) avec mention de l'humain.
+- Écart de sécurité non levé : présenté à l'humain au gate de [`consolidation-handoff`](consolidation-handoff.md).
 
 ## Sensors
 
-Outputs: contrôle sécurité + cohérence consignés.
+Outputs: synthèse du contrôle final consignée.
 Imports: `required-sections-adr` (documents de décision), `required-sections-architecture`.
-Review artifact: `controle-securite-coherence.md` porte la section `## Review` ajoutée par le Reviewer de sécurité.
+Review artifact: `controle-securite-coherence.md` est la synthèse du coordinateur ; les verdicts des reviewers sont dans leurs rapports joints, qu'il ne modifie pas.
 
 ## Learn
 

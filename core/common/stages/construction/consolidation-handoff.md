@@ -29,7 +29,7 @@ Valider granulairement, en **un seul gate**, tous les livrables de la Constructi
 
 ### Step 1 — Gate unique de Construction (validation granulaire humaine)
 
-C'est le **seul** gate humain de la Construction : `walking-skeleton`, `detailed-deliverables` et `delivery-handoff` ne sollicitent pas l'humain. Le coordinateur poste un **message unique** (format : [`output-format.md`](../../protocols/output-format.md)) précédé du rapport de vérification de la frontière et des verdicts de sensors, dont `checklist-progress` (avancement de la checklist). Il porte des **lignes distinctes**, chacune validée par la boucle Keep / Modify / Redo, **choix par choix** (jamais « tout ou rien ») :
+C'est le **seul** gate humain de la Construction : `walking-skeleton`, `detailed-deliverables` et `delivery-handoff` ne sollicitent pas l'humain. Le coordinateur poste un **message unique** (format : [`output-format.md`](../../protocols/output-format.md)) précédé du rapport de vérification de la frontière, des verdicts de sensors, dont `checklist-progress` (avancement de la checklist), et de la synthèse du contrôle final ([`security-consistency-check`](security-consistency-check.md)) : les écarts résiduels y figurent en `## Points bloquants`. Il porte des **lignes distinctes**, chacune validée par la boucle Keep / Modify / Redo, **choix par choix** (jamais « tout ou rien ») :
 
 1. **Une ligne par livrable et par choix restant à approuver**, walking skeleton compris (choix, justification, alternative).
 2. **Les candidats-règles** de la boucle d'apprentissage, un par ligne.
@@ -42,7 +42,7 @@ Règles :
 - **Acceptation de la checklist** : le +10 % d'acceptation humaine d'un élément ([`architecture-checklist.md`](../../protocols/architecture-checklist.md)) ne se donne qu'à ce gate, sur annonce explicite.
 - **Halt-and-ask** inchangé à tout moment : échec d'un livrable, écart ou contrôle de sécurité requis, sensor en écart ou `⛔ indisponible`, décision structurante non cadrée, action à impact.
 
-Aucune revue indépendante n'est déclarée à ce stage (`review_class: none`) : le contrôle sécurité a eu lieu au stage précédent. Une fois les livrables validés, la **mise à disposition** (archivage par dossier ou commit + PR) et la **notification de fin de réalisation** sont portées par le stage suivant [`delivery-handoff`](delivery-handoff.md).
+Aucune revue indépendante n'est déclarée à ce stage (`review_class: none`) : le contrôle final de cohérence et de sécurité a eu lieu au stage précédent. Une fois les livrables validés, la **mise à disposition** (archivage par dossier ou commit + PR) et la **notification de fin de réalisation** sont portées par le stage suivant [`delivery-handoff`](delivery-handoff.md).
 
 ### Step 2 — Attestation OpenSpec (approbation = validation, pas archivage)
 
