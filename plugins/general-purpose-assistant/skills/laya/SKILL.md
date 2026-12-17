@@ -1,6 +1,6 @@
 ---
 name: laya
-description: "Utilise le service d'inférence `laya-serve` : le démarre s'il est injoignable (jamais deux fois), attend sa disponibilité, appelle `/v1/systemone` avec un contrat de questions fourni, mesure (extrait ciblé, garde de preuve, règle `premier_oui`, `plus_fort_score` ou `etapes` du contrat, échec fermé, artefact), tient le journal des passages et la boucle d'amélioration du scoring, puis arrête le serveur. Utiliser dès qu'un workflow demande une réponse ou une décision de Laya, ou pour démarrer, vérifier ou arrêter le serveur. Déclencheurs : laya, laya-serve, systemone, mesure laya, journal laya, scoring, données privées, premier_oui, plus_fort_score, etapes, garde de preuve, démarrer laya, arrêter laya, /health, contrat de questions."
+description: "Utilise le service d'inférence `laya-serve` : le démarre s'il est injoignable (jamais deux fois), attend sa disponibilité, appelle `/v1/systemone` avec un contrat de questions fourni, mesure (extrait ciblé, garde de preuve, règle `premier_oui`, `plus_fort_score`, `etapes` ou `tous_les_oui` du contrat, échec fermé, artefact), tient le journal des passages et la boucle d'amélioration du scoring, puis arrête le serveur. Utiliser dès qu'un workflow demande une réponse ou une décision de Laya, ou pour démarrer, vérifier ou arrêter le serveur. Déclencheurs : laya, laya-serve, systemone, mesure laya, journal laya, scoring, données privées, premier_oui, plus_fort_score, etapes, tous_les_oui, multi-étiquettes, garde de preuve, démarrer laya, arrêter laya, /health, contrat de questions."
 license: MIT
 compatibility: "Python >= 3.9 (stdlib), POSIX. `laya-serve` installé (venv `~/.venv`, paquet `laya`, checkpoint `multilingual` en cache)."
 metadata:
@@ -9,7 +9,7 @@ metadata:
 
 # Laya : démarrer, appeler, mesurer, consigner, arrêter
 
-La skill porte des **évaluateurs de règle** génériques (`premier_oui`, `plus_fort_score`, `etapes`), jamais leurs paramètres ni leurs valeurs. Le contrat de l'appelant fournit questions, seuil, termes de preuve, règle et valeurs ; elle ne dépend d'aucun workflow.
+La skill porte des **évaluateurs de règle** génériques (`premier_oui`, `plus_fort_score`, `etapes`, `tous_les_oui`), jamais leurs paramètres ni leurs valeurs. Le contrat de l'appelant fournit questions, seuil, termes de preuve, règle et valeurs ; elle ne dépend d'aucun workflow.
 
 Scripts dans `scripts/` (chemins relatifs à cette skill), stdlib uniquement.
 
@@ -79,11 +79,11 @@ JSON ; les questions sont ordonnées (l'ordre compte pour la règle).
 
 | Champ | Rôle |
 | --- | --- |
-| `type` | `premier_oui` ou `plus_fort_score` |
+| `type` | `premier_oui`, `plus_fort_score`, `etapes` ou `tous_les_oui` |
 | `artefact` | Nom de l'artefact produit |
 | `cle` | Nom de la clé de valeur dans `decision` |
-| `valeurs` | `premier_oui` et `plus_fort_score` : question → valeur émise. Mêmes noms et même ordre que `questions` ; `humain` est réservé |
-| `motif_aucun` | Motif quand aucune question ne donne de « oui » (inutile si `etapes` a un `defaut`) |
+| `valeurs` | `premier_oui`, `plus_fort_score` et `tous_les_oui` : question → valeur émise. Mêmes noms et même ordre que `questions` ; `humain` est réservé |
+| `motif_aucun` | Motif quand aucune question ne donne de « oui » (inutile si `etapes` a un `defaut`). `tous_les_oui` : motif de la décision `auto` à liste vide |
 | `etapes` | Type `etapes` : liste ordonnée. Par étape : `questions` (une ou plusieurs), `valeur`, `renvoi` (facultatif : motif d'un renvoi à l'humain au lieu de `valeur`), `exclusion` (facultatif : mode de `exclusion_payante.termes`), `affinage` (facultatif : `question` et `valeur`). Les questions, dans l'ordre des étapes (`affinage` après les questions de son étape), sont exactement celles du contrat |
 | `defaut` | `etapes`, facultatif : `valeur` et `motif` émis en `auto` quand aucune étape ne tranche |
 | `sans_information` | `valeur` et `motif` émis en `auto` quand `information_minimale` est absente de l'extrait. Va avec `information_minimale` |
@@ -95,8 +95,11 @@ JSON ; les questions sont ordonnées (l'ordre compte pour la règle).
 | `premier_oui` | Questions dans l'ordre du contrat. Le premier « oui » donne la valeur. Un doute avant lui renvoie à l'humain (`abstention_laya:<question>`) ; après lui, aucun effet. |
 | `plus_fort_score` | Le « oui » de plus fort score donne la valeur ; à moins de `marge` du meilleur score, la question la plus haute dans le contrat l'emporte. Un doute est écarté tant qu'un « oui » existe, sinon renvoi à l'humain. `secondaires` : les autres « oui », du meilleur score au plus faible (vide si renvoi à l'humain). |
 | `etapes` | Étapes dans l'ordre. Le premier « oui » d'une étape donne sa `valeur` (ou le `renvoi` à l'humain) ; avec `affinage`, un « oui » à la question d'affinage donne la valeur d'affinage. Si le mode `exclusion` de l'étape est signalé, l'étape est écartée, l'exclusion consignée (`decision.exclusions`, `<mode>_edition_payante`) et l'étape suivante décide. Un doute avant la décision renvoie à l'humain. Sans décision : `defaut`. |
+| `tous_les_oui` | Multi-étiquettes. Chaque « oui » confiant ajoute sa valeur à la liste `<cle>` (ordre du contrat, sans doublon). Une question en doute n'est jamais un « oui » : elle va dans `decision.doutes` (ordre du contrat), la route est `review` et le motif `abstention_laya:<première question en doute>`. Sans doute : route `auto`, motif = questions « oui » jointes par `,`, ou `motif_aucun` si la liste est vide. Refusés : `sans_information` et `information_minimale`, `secondaires`, `marge`, `defaut`, `etapes`, et une `cle` égale à `doutes`, `route`, `motif` ou `exclusions`. |
 
-Sans « oui » (hors `defaut`) : `humain` / `review`, motif `motif_aucun`.
+Sans « oui » (hors `defaut` et `tous_les_oui`) : `humain` / `review`, motif `motif_aucun`.
+
+`tous_les_oui` : `decision.<cle>` est une **liste** (`[]` si aucun « oui »), sauf en échec de canal, contrat ou réponses invalides où elle vaut `"humain"` comme pour les autres types. Tester `route` avant de lire la liste.
 
 Exemple minimal :
 
@@ -120,7 +123,7 @@ JSON, `stdout` ou `--out`.
 | `source` | `sha256`, `caracteres`, `tronquee` de l'extrait lu |
 | `contrat` | `id`, `version`, `empreinte` (16 caractères, contrat sans `regle` ni `model`) |
 | `base_url` | Service appelé |
-| `decision` | `<cle>` : valeur ou `humain` (`valeur` si le contrat est inutilisable) ; `route` : `auto` ou `review` ; `motif` : question retenue, motif d'étape ou de `defaut`, `abstention_laya:<question>`, `motif_aucun` ou `echec_canal_laya` ; `<secondaires>` si défini ; `exclusions` (`etapes`) si une étape est écartée |
+| `decision` | `<cle>` : valeur ou `humain` (`valeur` si le contrat est inutilisable) ; `route` : `auto` ou `review` ; `motif` : question retenue, motif d'étape ou de `defaut`, `abstention_laya:<question>`, `motif_aucun` ou `echec_canal_laya` ; `<secondaires>` si défini ; `exclusions` (`etapes`) si une étape est écartée ; `doutes` (`tous_les_oui`) : liste des questions en doute |
 | `preuve` | Sans échec : `min_confidence`, `max_len`, `information_minimale` (si le contrat la définit : `false` sans appel, `reponses` vide), `edition_payante` (modes signalés, si le contrat définit `exclusion_payante`), `reponses.<question>` (`noul`, `abstention`, `low_confidence`, `answer_confidence`, `preuve_trouvee`), `routing_model`, `usage` |
 | `erreur` | En cas d'échec fermé : cause. Jamais de clé ni de secret. |
 
@@ -133,7 +136,7 @@ python3 scripts/laya_journal.py report  [--min-verdicts 20] [--json]
 ```
 
 - `record` après chaque mesure, `verdict` après la réponse humaine, `report` quand le journal compte assez de verdicts (20 par décision).
-- Le rapport propose des seuils et des gardes de preuve à revoir ; il ne modifie rien. Détail : [`references/boucle-amelioration.md`](references/boucle-amelioration.md).
+- Le rapport propose des seuils et des gardes de preuve à revoir ; il ne modifie rien. Les passages `tous_les_oui` (valeur liste) sont comptés à part (`multi_etiquettes`), sans seuil ni garde. Détail : [`references/boucle-amelioration.md`](references/boucle-amelioration.md).
 - Une erreur d'écriture n'arrête pas l'appelant : la tracer et poursuivre.
 
 ## 5. Données privées

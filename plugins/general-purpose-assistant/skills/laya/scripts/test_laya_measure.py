@@ -159,6 +159,42 @@ class ArtefactTests(unittest.TestCase):
         self.assertEqual(result["decision"], {"valeur": "VA", "route": "auto", "motif": "a", "autres": ["VC"]})
 
 
+class TousLesOuiTests(unittest.TestCase):
+    RULE = {"type": "tous_les_oui", "artefact": "etiquettes_laya", "cle": "etiquettes", "motif_aucun": "rien",
+            "valeurs": {"a": "VA", "b": "VB", "c": "VC"}}
+
+    def run_all(self, payload_answers: dict, doc: str = "alpha beta") -> dict:
+        return FakeServer({"answers": payload_answers, "routing": {}, "usage": {}}).run(doc, contract(regle=self.RULE))
+
+    def test_artefact_liste_des_oui_et_doutes(self):
+        result = self.run_all(answers(a=0.97, c=0.99))
+        self.assertEqual(result["artefact"], "etiquettes_laya")
+        self.assertEqual(result["decision"], {"etiquettes": ["VA", "VC"], "doutes": [], "route": "auto", "motif": "a,c"})
+        self.assertEqual(set(result["preuve"]["reponses"]), set(NAMES))
+        self.assertNotIn("erreur", result)
+
+    def test_doute_renvoie_a_l_humain_avec_les_oui(self):
+        data = answers(a=0.97, c=0.99)
+        data["c"]["abstention"] = "abstained"
+        result = self.run_all(data)
+        self.assertEqual(result["decision"], {"etiquettes": ["VA"], "doutes": ["c"], "route": "review", "motif": "abstention_laya:c"})
+
+    def test_garde_de_preuve_applicable(self):
+        result = self.run_all(answers(a=0.99, b=0.99), doc="beta seulement")
+        self.assertEqual(result["decision"]["etiquettes"], ["VB"])
+
+    def test_echec_de_canal_cle_humain_et_route_review(self):
+        result = FakeServer(error=urllib.error.URLError("x")).run("doc", contract(regle=self.RULE))
+        self.assertEqual(result["decision"], {"etiquettes": "humain", "route": "review", "motif": "echec_canal_laya"})
+        self.assertIn("erreur", result)
+
+    def test_contrat_invalide_echec_ferme(self):
+        bad = {**self.RULE, "marge": 0.1}
+        result = FakeServer().run("doc", contract(regle=bad))
+        self.assertEqual((result["decision"]["route"], result["decision"]["motif"]), ("review", "echec_canal_laya"))
+        self.assertIn("erreur", result)
+
+
 class FailClosedTests(unittest.TestCase):
     def assertRefused(self, result: dict, **expected) -> None:
         self.assertEqual(result["decision"]["route"], "review")

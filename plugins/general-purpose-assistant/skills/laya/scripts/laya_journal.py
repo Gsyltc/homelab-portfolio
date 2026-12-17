@@ -153,7 +153,14 @@ def final_value(item: dict[str, Any]) -> str | None:
 
 
 def proposals(rows: list[dict[str, Any]], min_verdicts: int) -> dict[str, Any]:
-    """Statistiques et propositions pour une décision."""
+    """Statistiques et propositions pour une décision.
+
+    Un passage dont la valeur est une liste (règle ``tous_les_oui``, multi-étiquettes) n'entre ni dans les seuils ni dans
+    les gardes : le scoring d'une valeur unique ne s'y applique pas. Il est compté à part (``multi_etiquettes``).
+    """
+    total = len(rows)
+    multi = [r for r in rows if isinstance(r["passage"]["resultat"]["valeur"], list)]
+    rows = [r for r in rows if r not in multi]
     judged = [r for r in rows if r["verdict"] is not None]
     auto = [r for r in judged if r["passage"]["resultat"]["route"] == "auto"]
     review = [r for r in judged if r["passage"]["resultat"]["route"] != "auto"]
@@ -184,7 +191,7 @@ def proposals(rows: list[dict[str, Any]], min_verdicts: int) -> dict[str, Any]:
             if value and answer.get("preuve_trouvee") is False:
                 strict[question].append(item["passage"]["stack"])
     return {
-        "passages": len(rows), "verdicts": len(judged),
+        "passages": total, "multi_etiquettes": len(multi), "verdicts": len(judged),
         "auto": len(auto), "auto_corriges": sum(1 for r in auto if final_value(r) != r["passage"]["resultat"]["valeur"]),
         "renvois_humain": len(review), "seuils": thresholds,
         "gardes_a_revoir": {name: sorted(set(stacks)) for name, stacks in sorted(strict.items())},
@@ -196,6 +203,8 @@ def render(summary: dict[str, dict[str, Any]]) -> str:
     for decision, s in summary.items():
         out += [f"## {decision}", "",
                 f"- Passages : {s['passages']} ; validés : {s['verdicts']} ; `auto` : {s['auto']} dont corrigés : {s['auto_corriges']} ; renvoyés à l'humain : {s['renvois_humain']}."]
+        if s.get("multi_etiquettes"):
+            out.append(f"- {s['multi_etiquettes']} passage(s) multi-étiquettes (`tous_les_oui`) hors scoring : seuils et gardes ne s'y appliquent pas.")
         if s.get("autres_contrats"):
             out.append(f"- {s['autres_contrats']} passage(s) d'un autre contrat ou modèle ignoré(s) : un seuil ne vaut que pour le contrat courant.")
         for motif, t in s["seuils"].items():

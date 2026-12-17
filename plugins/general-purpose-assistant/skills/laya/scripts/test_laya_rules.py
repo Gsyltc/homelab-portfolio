@@ -206,6 +206,150 @@ class CheckRuleTests(unittest.TestCase):
                 self.check(rule)
 
 
+def all_yes(**extra) -> dict:
+    return {**chain(), "type": "tous_les_oui", "cle": "etiquettes", **extra}
+
+
+class TousLesOuiTests(unittest.TestCase):
+    rule = all_yes()
+
+    def d(self, rule=None, evidence=None, min_confidence=None, **scores) -> dict:
+        return rules.decide(rule or self.rule, answers(**scores), evidence, min_confidence)
+
+    def test_tous_les_oui_dans_l_ordre_du_contrat(self):
+        decision = self.d(c=0.9, a=0.8)
+        self.assertEqual(decision, {"etiquettes": ["VA", "VC"], "doutes": [], "route": "auto", "motif": "a,c"})
+
+    def test_un_seul_oui(self):
+        self.assertEqual(self.d(b=0.9)["etiquettes"], ["VB"])
+
+    def test_aucun_oui_liste_vide_automatique(self):
+        self.assertEqual(self.d(), {"etiquettes": [], "doutes": [], "route": "auto", "motif": "rien"})
+
+    def test_seuil_de_oui_a_un_demi(self):
+        self.assertEqual(self.d(a=0.5, b=0.49)["etiquettes"], ["VA"])
+
+    def test_valeur_en_double_emise_une_fois(self):
+        rule = all_yes(valeurs={"a": "V", "b": "W", "c": "V"})
+        decision = self.d(rule, a=0.9, b=0.9, c=0.9)
+        self.assertEqual(decision["etiquettes"], ["V", "W"])
+        self.assertEqual(decision["motif"], "a,b,c")
+
+    def doubt(self, name: str, **fields) -> dict:
+        data = answers(a=0.9, b=0.9, c=0.9)
+        data[name].update(fields)
+        return rules.decide(self.rule, data, None, 0.8)
+
+    def test_abstention_est_un_doute(self):
+        for state in ("abstained", "unevaluated"):
+            with self.subTest(state=state):
+                decision = self.doubt("b", abstention=state)
+                self.assertEqual(decision, {"etiquettes": ["VA", "VC"], "doutes": ["b"], "route": "review",
+                                            "motif": "abstention_laya:b"})
+
+    def test_low_confidence_est_un_doute(self):
+        self.assertEqual(self.doubt("a", low_confidence=True)["doutes"], ["a"])
+
+    def test_answer_confidence_sous_le_seuil_est_un_doute(self):
+        decision = self.doubt("c", answer_confidence=0.79)
+        self.assertEqual((decision["doutes"], decision["route"], decision["etiquettes"]), (["c"], "review", ["VA", "VB"]))
+        self.assertEqual(self.doubt("c", answer_confidence=0.8)["route"], "auto")
+        self.assertEqual(self.doubt("c", confidence=0.1)["route"], "auto")  # jamais `confidence`
+
+    def test_doutes_dans_l_ordre_du_contrat_et_motif_du_premier(self):
+        data = answers(a=0.9)
+        data["c"]["low_confidence"] = True
+        data["b"]["abstention"] = "abstained"
+        decision = rules.decide(self.rule, data, None, None)
+        self.assertEqual((decision["doutes"], decision["motif"], decision["etiquettes"]), (["b", "c"], "abstention_laya:b", ["VA"]))
+
+    def test_doute_sans_aucun_oui_liste_vide_et_renvoi(self):
+        data = answers()
+        data["a"]["abstention"] = "abstained"
+        decision = rules.decide(self.rule, data, None, None)
+        self.assertEqual((decision["etiquettes"], decision["route"]), ([], "review"))
+
+    def test_une_question_en_doute_n_est_jamais_un_oui(self):
+        data = answers(a=0.99)
+        data["a"]["low_confidence"] = True
+        self.assertEqual(rules.decide(self.rule, data, None, None)["etiquettes"], [])
+
+    def test_terme_de_preuve_absent_vaut_non_sans_doute(self):
+        data = answers(a=0.9, b=0.9)
+        data["a"]["abstention"] = "abstained"
+        decision = rules.decide(self.rule, data, {"a": False, "b": False}, None)
+        self.assertEqual(decision, {"etiquettes": [], "doutes": [], "route": "auto", "motif": "rien"})
+        self.assertEqual(rules.decide(self.rule, answers(a=0.9, b=0.9), {"a": True, "b": False}, None)["etiquettes"], ["VA"])
+
+    def test_probabilite_invalide_echec_ferme(self):
+        for bad in (None, "0.9", 1.2, -0.1):
+            with self.subTest(bad=bad), self.assertRaises(rules.LayaError):
+                self.d(a=bad)
+
+    def test_probabilite_invalide_meme_en_doute(self):
+        data = answers()
+        data["b"].update(noul=2, abstention="abstained")
+        with self.assertRaises(rules.LayaError):
+            rules.decide(self.rule, data, None, None)
+
+    def test_reponses_incompletes_echec_ferme(self):
+        data = answers(a=0.9)
+        del data["c"]
+        with self.assertRaises(rules.LayaError):
+            rules.decide(self.rule, data)
+
+    def test_cle_de_decision_vient_de_la_regle(self):
+        self.assertIn("valeur", self.d(all_yes(cle="valeur"), a=0.9))
+
+    def test_autres_evaluateurs_inchanges(self):
+        self.assertEqual(self.d(chain(), a=0.9, c=0.9), {"valeur": "VA", "route": "auto", "motif": "a"})
+        self.assertNotIn("doutes", self.d(best(), a=0.9))
+
+
+class TousLesOuiContractTests(unittest.TestCase):
+    def check(self, rule: dict, **extra) -> dict:
+        return rules.check_rule({**contract(rule), **extra})
+
+    def test_regle_valide_normalisee(self):
+        self.assertEqual(self.check(all_yes())["type"], "tous_les_oui")
+
+    def test_champs_obligatoires(self):
+        for key in ("artefact", "cle", "motif_aucun", "valeurs"):
+            rule = all_yes()
+            del rule[key]
+            with self.subTest(key=key), self.assertRaises(rules.LayaError):
+                self.check(rule)
+
+    def test_valeurs_derivent_des_questions(self):
+        for rule in (all_yes(valeurs={"a": "VA", "b": "VB"}), all_yes(valeurs={"c": "VC", "b": "VB", "a": "VA"}),
+                     all_yes(valeurs={"a": "VA", "b": "VB", "d": "VD"})):
+            with self.subTest(rule=rule), self.assertRaises(rules.LayaError):
+                self.check(rule)
+
+    def test_valeur_humain_reservee(self):
+        with self.assertRaises(rules.LayaError):
+            self.check(all_yes(valeurs={"a": "humain", "b": "VB", "c": "VC"}))
+
+    def test_cle_reservee(self):
+        for key in rules.RESERVED_KEYS:
+            with self.subTest(key=key), self.assertRaises(rules.LayaError):
+                self.check(all_yes(cle=key))
+
+    def test_options_des_autres_types_refusees(self):
+        for extra in ({"secondaires": "autres"}, {"marge": 0.1}, {"defaut": {"valeur": "Z", "motif": "m"}},
+                      {"etapes": []}, {"sans_information": {"valeur": "Z", "motif": "m"}}):
+            with self.subTest(extra=extra), self.assertRaises(rules.LayaError):
+                self.check(all_yes(**extra))
+
+    def test_information_minimale_refusee(self):
+        with self.assertRaises(rules.LayaError):
+            self.check(all_yes(), information_minimale="mot")
+
+    def test_type_inconnu_refuse(self):
+        with self.assertRaises(rules.LayaError):
+            self.check({**all_yes(), "type": "inconnu"})
+
+
 class EvidenceTests(unittest.TestCase):
     def test_preuve_cherchee_sans_casse(self):
         self.assertTrue(rules.evidence_found("Supports PostgreSQL 15", {"preuve": "postgres|pgsql"}))
