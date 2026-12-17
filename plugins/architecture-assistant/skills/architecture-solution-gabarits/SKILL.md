@@ -1,6 +1,6 @@
 ---
 name: architecture-solution-gabarits
-description: Gabarits de documentation d'architecture de solution et d'intégration (DAS découpée en fichiers Markdown par thème, répertoire gabarits/) et catalogue de 45 patrons d'architecture cloud agnostiques (patron-architecture/). Utiliser pour créer ou mettre à jour la documentation d'architecture d'un projet, en modifiant toujours les mêmes fichiers.
+description: Gabarits de documentation d'architecture de solution et d'intégration (DAS découpée en fichiers Markdown par thème, répertoire gabarits/) et catalogue de 45 patrons d'architecture cloud agnostiques (patron-architecture/). Utiliser pour créer ou mettre à jour la documentation d'architecture d'un projet, en modifiant toujours les mêmes fichiers. Contient aussi le gabarit d'architecture d'entreprise du client (TOGAF léger), hors DAS.
 ---
 
 # Gabarits de documentation d'architecture de solution et d'intégration
@@ -151,6 +151,21 @@ documentation/<Software System>#<ancre-de-section>
 16. **Aucune référence de commit ni de tâche de suivi** (SHA, `ORIG-NNN`, `mention://issue`, numéros de tickets) dans la DAS **comme dans les ADR** : retirer et neutraliser les liens en texte simple, sans changement sémantique. **Conservés** : tags de version (`v2.10.0`) et références OpenSpec (`REF-04`…).
 17. **`16-questions-decisions.md` toujours en dernier.** Un seul fichier, deux sections (*Questions en attente*, *Décisions attendues*), chacune par domaine (*Logiciel*, *Sécurité*, *Données*, *Infrastructure*). Précédé d'une section « Invariants hérités » rappelant les invariants non contournables (gouvernance, plancher sécurité, ADR acceptés — source `core/common/protocols/governance-security.md`) : aucune question ni décision ne peut les affaiblir ; en tension, l'invariant prime et l'humain arbitre. Porte toujours le numéro le plus élevé : un nouveau fichier DAS le fait renommer (ex. `17-…`), avec mise à jour de `ordre_presentation` et des références. Identifiants `INV-NNN`, `Q-NNN`, `DEC-NNN` ; une question tranchée est close avec renvoi, une décision tranchée devient un ADR référencé.
 18. **Feuille de route sans date → J + 7 jours** à compter du jour.
+
+## Architecture d'entreprise du client (hors DAS)
+
+Gabarit : `gabarits-entreprise/architecture-entreprise.md`. Document **d'entreprise**, distinct du DAS et du projet : un fichier par client, `<client>/architecture-entreprise.md`, à côté du `README.md` du client. Depuis un projet : `../architecture-entreprise.md`.
+
+- **Création** : copier le gabarit à cet emplacement **seulement s'il est absent** (jamais d'écrasement, jamais dans `documentation/`, jamais en lot avec la DAS). Renseigner `client` (nom du répertoire du client), `revue`, `version`. Le contenu vient de la réponse brute de l'humain, validé **ligne par ligne**.
+- **Neuf rubriques**, identifiants stables jamais réutilisés : `EA-V` vision et objectifs, `EA-H` parties prenantes et viewpoints, `EA-P` principes, `EA-C` standards et conformité, `EA-S` sécurité d'entreprise, `EA-K` catalogue des composants et services, `EA-T` cible par couche (situation actuelle, cible, écart), `EA-R` plan d'évolution et obsolescence, `EA-G` gouvernance. Diagrammes : `EA-D`. Dérogations : `DER`.
+- **Lecture ciblée** : relire d'office `EA-V`, `EA-P`, `EA-C`, `EA-S`, `EA-G` ; `EA-H`, `EA-K`, `EA-T`, `EA-R` par sujet ou par couche (`business`, `data`, `application`, `technology`). Le chargement et sa preuve sont produits par le workflow, pas à la main.
+- **Objectifs** : chaque entrée de `EA-P`, `EA-T`, `EA-R`, `EA-G` cite un `EA-V` ou un `EA-C`. La traçabilité du projet reste dans le projet ; il se relie à l'AE par la colonne `EA-…` de sa matrice.
+- **Réutilisation** : chercher la capacité, puis les services du catalogue `EA-K`. Verdict : **réutilise / étend / crée (justifié)**. Un composant créé et validé entre au catalogue au changement suivant.
+- **Enfermement** : niveau faible, moyen ou élevé selon la grille du fichier. Moyen ou élevé : stratégie de sortie obligatoire (remplaçant, déclencheur, délai, coût).
+- **Conformité** : verdict par entrée applicable, **conforme**, **non conforme** ou **dérogation**. Une dérogation est une décision humaine tracée (issue, approbateur, échéance, registre `DER`), jamais décidée par un agent. Elle ne dispense jamais du contrôle de sécurité ; sur une `EA-S`, elle exige une mesure compensatoire.
+- **Changement** : toute modification est un changement validé ligne par ligne. Affaiblir un `EA-C` ou un `EA-S` passe d'abord par le contrôle de sécurité. Mettre à jour `version`, `revue`, `Historique` et la liste des projets qui citent l'entrée.
+- **Diagrammes** : HTML autoportants dynamiques produits avec Archify (`project-defaults/references/archify.md`), sous `architecture-entreprise/diagrammes/`, avec l'empreinte du fichier relevée à la finalisation.
+- **08-contraintes.md** cite les `EA-C-nnn` applicables au lieu de les recopier.
 
 ## Arrimage avec les autres skills
 

@@ -233,6 +233,14 @@ Le coordinateur est **responsable de la tenue à jour de la checklist du DAS** (
 - **Traçabilité** : chaque changement de % (et sa composante) est tracé sur l'issue ; le fichier d'état reste sans note de méta-production ([décision 0040](../../decisions/0040-aucune-note-de-generation-dans-les-livrables.md)).
 - **Garde-fous** : la checklist ne remplace ni la validation humaine granulaire ni le contrôle sécurité ; les sensors qui l'assistent restent advisory.
 
+## Architecture d'entreprise du client (chargée à la demande)
+
+Source amont des contraintes, de la vision et des cibles : `<client>/architecture-entreprise.md`, à côté du `README.md` du client (`../architecture-entreprise.md` depuis le projet). Document d'entreprise, distinct du DAS et du projet. Règles : [`architecture-entreprise`](protocols/architecture-entreprise.md).
+
+- **Chargement** : au stage [`feasibility-constraints`](stages/ideation/feasibility-constraints.md), actif sous **tous** les scopes. Le chargeur écrit la preuve `contexte-charge.yaml`, jointe à l'issue ; le sensor `ea-sujets-relus` la contrôle à la frontière Entrée → Inception.
+- **Absent ou vide** : halt-and-ask avec mention humaine, issue `blocked`. L'humain valide le contenu ligne par ligne.
+- **Dérogation** : décision humaine explicite, jamais décidée par un agent ; elle ne dispense jamais du contrôle sécurité.
+
 ---
 
 ## OBLIGATOIRE : langue et format
@@ -353,6 +361,7 @@ Récapitulatif vérifiable à chaque tour (pas une règle neuve — les sources 
 - [`protocols/reviewer.md`](protocols/reviewer.md) — protocole de revue (cohérence des décisions + revue sécurité).
 - [`protocols/output-format.md`](protocols/output-format.md) — format de retour d'un agent : prose réduite + sections fixes (résumé, sensors si déclarés, points bloquants, décisions à prendre avec proposition par défaut).
 - [`protocols/document-style.md`](protocols/document-style.md) — style des documents livrables : concision, puces multi-niveaux, texte aéré, tableaux des gabarits.
+- [`protocols/architecture-entreprise.md`](protocols/architecture-entreprise.md) — architecture d'entreprise du client : rubriques, chargement et preuve, réutilisation, enfermement, conformité, dérogations, changement.
 - [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md) — checklist d'architecture : état d'avancement (`documentation/00-checklist-architecture.md`), structure imposée, barème 80/10/10, calcul du % par élément, écriture sur faits vérifiés, gate planification / réalisation (≥ 80 %), lecture en % sur demande.
 - [`protocols/scopes-and-axes.md`](protocols/scopes-and-axes.md) — scopes, axes Depth / vérification, matrice stage × scope.
 - [`stages/`](stages/) — fiches de stage des 5 phases.

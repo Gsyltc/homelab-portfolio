@@ -23,7 +23,9 @@ boundaries:
       - demande_brute_consignee
       - repertoire_projet_confirme
       - scope_confirme
+      - contexte_charge
     checks: [artefacts-presents]
+    sensors: [ea-sujets-relus]   # ea-sujets-relus : l'architecture d'entreprise du client est relue (empreintes), cohérente et ses diagrammes autoportants ; ⛔ si contexte-charge.yaml ou le fichier du client est absent
 
   - id: inception-construction
     frontiere: "Inception → Construction"
