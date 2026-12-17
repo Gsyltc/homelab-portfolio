@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rh-assistant",
-  "version": "0.1.0",
-  "description": "Plugin RH regroupant les compétences du workflow Matching : analyse/extraction de CV (livrables versionnés, MIFI, localisation, disponibilité, sélection d'éligibilité), gestion du référentiel des contextes clients (compétence dédiée contexte-client — clients/<nom-client>.json : contexte des sociétés + mandats réalisés), génération/mise à jour du CV livrable au format DOCX par défaut à partir des gabarits fournis (CV long / CV court / format client spécifique) — Markdown sur demande explicite —, analyse d'AO avec évaluation d'expertise de firme (non bloquante, gate humaine légère) et croisement/scoring des profils (pondération immuable, fraîcheur des compétences, conformité des études, classement).",
+  "version": "0.2.0",
+  "description": "Plugin RH regroupant les compétences du workflow Matching : analyse/extraction de CV (livrables versionnés, MIFI, localisation, disponibilité, sélection d'éligibilité), gestion du référentiel des contextes clients (compétence dédiée contexte-client — clients/<nom-client>.json : contexte des sociétés + mandats réalisés), production du CV livrable en PDF ou DOCX depuis les gabarits fournis (cv-entretien par défaut, cv-long, cv-<client>) avec réutilisation, contrôle ATS et règles de rédaction — Markdown sur demande explicite —, mise à jour des données CV, analyse d'AO avec évaluation d'expertise de firme (non bloquante, gate humaine légère) et croisement/scoring des profils (pondération immuable, fraîcheur des compétences, conformité des études, classement).",
   "author": {
     "name": "Sylvain Goubaud",
     "url": "https://github.com/Gsyltc"

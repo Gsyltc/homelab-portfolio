@@ -35,13 +35,13 @@ La pondération immuable (critères, poids, calcul, schéma) est définie dans l
 | Gabarits CV fournis | `${ROOT_DIRECTORY}/gabarits/cv/` — **jamais inventés**. |
 | Analyses CV (dernière à la racine, archives dans `cv/archives/`) | `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/` |
 | Contextes clients (1 fichier par client) | `${ROOT_DIRECTORY}/clients/<nom-client>.yaml` — maintenu par le Gestionnaire CV, lu par l'Analyste RFP. |
-| CV livrable | `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/<YYYY-mm-dd>-<nom>-<type-gabarit>.docx` (ou `.md` sur demande explicite). |
+| CV livrable | `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/<YYYY-mm-dd>-<nom>-<type-gabarit>.{docx,pdf}` (ou `-cv.md` sur demande explicite). |
 | Résumés AO | `${ROOT_DIRECTORY}/ao/<client>/<titre-ao>` |
 | Grille d'évaluation | Fournie par l'humain — **ne jamais inventer**. |
 
 > **Enracinement `${ROOT_DIRECTORY}` (obligatoire).** `${ROOT_DIRECTORY}` est la racine **persistante** du workspace (variable d'environnement). Avant toute écriture : la **résoudre en absolu**, vérifier qu'elle est définie, absolue et existante — si absente, vide, relative ou dans un répertoire de run éphémère (`/workdir/`, `/task-`, `/expe-…-<hash>/`) ⇒ **halt-and-ask**. Écrire **uniquement** sous cette racine, jamais dans le workdir du run ; re-vérifier l'emplacement après écriture.
 
-> **CV livrable — DOCX par défaut, Markdown sur demande explicite.** Produit depuis un **gabarit fourni** (CV long / court / client), jamais inventé ; gabarit absent ⇒ halt-and-ask, pas de repli Markdown automatique. La fiche d'analyse Markdown et le YAML restent la mémoire interne.
+> **CV livrable — PDF ou DOCX, gabarit `cv-entretien` par défaut, Markdown sur demande explicite.** Produit par le stage `export-cv` (scope `export-cv`, sans gate) depuis le dernier YAML et un **gabarit fourni** (`cv-entretien`, `cv-long`, `cv-<client>`), jamais inventé ; gabarit absent ⇒ halt-and-ask, pas de repli Markdown automatique. Un livrable de moins de 7 jours et à jour est réutilisé. La fiche d'analyse Markdown et le YAML restent la mémoire interne.
 
 ## Les 5 phases et leurs stages
 
@@ -61,7 +61,7 @@ flowchart TD
 | **Analyse** | 1 | [`parse-ao`](stages/analyse/parse-ao.md) · [`extraction-cv`](stages/analyse/extraction-cv.md) | Léger |
 | **Matching** | 2 | [`croisement-profils`](stages/matching/croisement-profils.md) · [`classement-profils`](stages/matching/classement-profils.md) | Non (le rapport de scores est en Phase 3) |
 | **Validation** | 3 | [`presentation-resultats`](stages/validation/presentation-resultats.md) · [`remplissage-grille`](stages/validation/remplissage-grille.md) | Granulaire |
-| **Clôture** | 4 | [`livraison`](stages/cloture/livraison.md) · [`mise-a-jour-cv`](stages/cloture/mise-a-jour-cv.md) | Explicite |
+| **Clôture** | 4 | [`livraison`](stages/cloture/livraison.md) · [`mise-a-jour-cv`](stages/cloture/mise-a-jour-cv.md) (données) · [`export-cv`](stages/cloture/export-cv.md) (scope `export-cv`) | Explicite (`export-cv` : aucune) |
 
 > `human_gate` (blocage humain) ≠ nature d'une revue/sensor. « Advisory » qualifie une revue ou un sensor, jamais un niveau de gate.
 

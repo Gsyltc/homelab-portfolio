@@ -36,4 +36,6 @@ skeleton: on|off              # optionnel
 
 Défaut : **`standard`** en l'absence de mot-clé détecté.
 
-Le scope `format-cv` est un parcours **CV seul** (chargement + extraction/formatage/archivage + mise à jour, sans AO ni matching) : il est retenu quand des mots-clés de traitement CV sont détectés sans intention d'AO / matching, sinon l'ordre ci-dessus s'applique et la confirmation humaine tranche.
+Le scope `export-cv` est un parcours **production seule** (export d'un CV livrable PDF ou DOCX depuis le dernier YAML, sans acquisition ni matching) : il est retenu quand des mots-clés d'export de CV sont détectés.
+
+Le scope `format-cv` est un parcours **acquisition CV seule** (chargement + extraction/formatage/archivage + mise à jour des données, sans AO ni matching ni export) : il est retenu quand des mots-clés de traitement CV sont détectés sans intention d'AO / matching, sinon l'ordre ci-dessus s'applique et la confirmation humaine tranche.
