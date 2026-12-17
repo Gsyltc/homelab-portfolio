@@ -30,7 +30,7 @@ Produire la conception cible et les décisions structurantes, contrôlées en s�
 
 > **ADR obligatoire sur impact structurant (non contournable).**
 > - Verdict d'impact structurant = **`Oui`** ([`intake-framing`](intake-framing.md), Step 5) ⇒ l'**issue ADR existe déjà** : créée au découpage ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3), **avant** tout livrable, comme **issue parente** de la décision.
-> - Si OpenSpec est activé : la phase OpenSpec préalable (OpenSpec Expert) et sa gate légère d'intention (`human_gate: light`) ont eu lieu **en amont** de l'ADR ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3.0). Ce stage ne les conduit pas ; la gate légère ne remplace jamais la gate granulaire de l'ADR (Step 4).
+> - Si OpenSpec est actif : la phase OpenSpec préalable (OpenSpec Expert) a eu lieu **en amont** de l'ADR ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3.0). Ce stage ne la conduit pas ; son intention est validée à la **première ligne** du gate granulaire (Step 4).
 > - Ce stage conduit l'issue ADR : production mob → revues → `ADR Proposée` → décision humaine granulaire.
 > - L'orchestration des issues (blocage de l'origine, gate, sous-issues de livrable, clôture) appartient à [`deliverables-breakdown`](deliverables-breakdown.md).
 > - Garde-fou ([`conductor`](../../conductor.md), [`governance-security`](../../protocols/governance-security.md)) : pas d'impact structurant sans ADR ; OpenSpec toujours en amont de l'ADR. Verdict `Oui` sans issue ADR ⇒ **halt-and-ask** du coordinateur.
@@ -80,11 +80,18 @@ Le Reviewer de cohérence vérifie la correspondance documentation ↔ décision
 
 Évaluer le potentiel de réduction de dette et consigner des recommandations justifiées avec la décision (ou un registre de dette en annexe si aucune décision).
 
-> Si OpenSpec est activé : cette phase prend la forme d'une **proposition OpenSpec** créée par l'OpenSpec Expert, qui notifie le coordinateur à `in_review`.
+> Si OpenSpec est actif : cette phase prend la forme d'une **proposition OpenSpec** créée par l'OpenSpec Expert, qui notifie le coordinateur à `in_review`.
 
 ### Step 4 — Validation granulaire humaine
 
 Présenter **chaque choix séparément** (choix, justification, alternative) ; boucle Keep / Modify / Redo. Ne pas avancer sur un élément non validé.
+
+**Ligne 1 — intention OpenSpec** (si OpenSpec est actif et que la phase préalable a eu lieu) :
+
+- Question : la proposition OpenSpec reflète-t-elle fidèlement le besoin exprimé ?
+- Keep / Modify / Redo, comme les autres lignes. Aucune gate légère distincte.
+- Modify ou Redo : l'OpenSpec Expert ajuste la proposition ; le lead réexamine l'ADR si elle s'appuie sur la partie modifiée ; la ligne est re-soumise au même gate.
+- L'ADR ne passe pas `Accepted` tant que cette ligne n'est pas Keep.
 
 ## Flux ADR — impact structurant = Oui
 

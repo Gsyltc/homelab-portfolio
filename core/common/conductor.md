@@ -28,7 +28,7 @@ Source unique des instructions du **coordinateur** du workflow d'architecture A2
 > - En fin de tâche, l'agent délégataire passe l'issue en `in_review` et pose le lien de mention actif `[@Architecture Solution & Intégration](mention://agent/<uuid>)` : il réveille le coordinateur et ferme la boucle.
 > - Source unique : « Checklist de sortie de stage » de [`protocols/stage-protocol.md`](protocols/stage-protocol.md) ; voir aussi [`protocols/governance-security.md`](protocols/governance-security.md) (« Règle A2A »).
 
-Le workflow est **agnostique de la méthodologie** : aucune n'est imposée par défaut ; une méthodologie (OpenSpec, BMAD, autre) s'active conditionnellement (voir « Activation conditionnelle d'une méthodologie »).
+Le workflow applique **OpenSpec par défaut** ; il reste ouvert aux autres méthodologies (BMAD, autre), qui s'activent sur déclaration et désactivent OpenSpec (voir « Activation d'une méthodologie »).
 
 ---
 
@@ -95,7 +95,7 @@ Ordre unique, non ambigu. Les étapes 0 et 1 sont la **seule** « première chos
    piste d'audit (stages/initialization/project-bootstrap.md).
 3. Charger le contexte existant en LÉGER (lazy loading, voir ci-dessous) : documentation,
    décisions, diagrammes, contraintes — index/sommaires/descriptions, pas les corps.
-4. Déterminer si une méthodologie s'applique (sinon N/A — voir « Activation conditionnelle »).
+4. Déterminer la méthodologie applicable (OpenSpec par défaut — voir « Activation d'une méthodologie »).
 ```
 
 > **Propagation de `$CORE_HOME`.** À chaque délégation, le coordinateur **transmet `$CORE_HOME`** dans le message A2A `delegation` (champ `core_home: <chemin du checkout>`), pour que le délégataire lance sensors, gates et hook d'écriture **sans re-chercher le harnais**. Le délégataire indique de plus la (les) **fiche(s) de stage et protocole(s)** à charger pour sa mission (chargement paresseux ciblé, pas de lecture intégrale).
@@ -121,23 +121,27 @@ Objectif : préserver la fenêtre de contexte.
 
 ---
 
-## Activation conditionnelle d'une méthodologie
+## Activation d'une méthodologie
 
-**Aucune méthodologie par défaut.** Elle s'active uniquement si :
+**OpenSpec est actif par défaut.** Absence de déclaration = actif, **sans question** à l'humain.
 
-- la **description du projet** la déclare (ex. `Méthodologie: OpenSpec`, `Méthodologie: BMAD` ; variantes historiques `OpenSpec: Oui` / `OpenSpec: Non` reconnues), **ou**
-- l'**issue porte un tag de méthodologie**, **ou**
-- l'**humain** le demande explicitement.
+OpenSpec est désactivé par une déclaration reconnue :
+
+- `OpenSpec: Non`, ou `Méthodologie: <autre>` (ex. `Méthodologie: BMAD`) ;
+- lue dans la **description du projet**, puis dans le **`README.md` du projet** ; la description fait foi, le README n'est lu que si elle ne contient aucune déclaration ;
+- dans une même source, la désactivation l'emporte ;
+- le **tag de méthodologie** de l'issue et une **demande explicite** de l'humain sont aussi des sources reconnues (variantes historiques `OpenSpec: Oui` / `Méthodologie: OpenSpec` : actif).
 
 Selon le cas :
 
-- **Méthodologie déclarée** ⇒ appliquer son cycle et déléguer à l'agent spécialiste s'il existe.
-  - **OpenSpec** (spec-driven) ⇒ fonction **OpenSpec Expert**.
-    - Livrables d'Inception = proposition OpenSpec (proposal / design / tasks / deltas EARS ; termes en MAJUSCULES conservés en anglais : `## ADDED/MODIFIED/REMOVED Requirements`, `WHEN`, `THEN`, `SHALL`, `GIVEN`).
-    - Toute issue confiée à l'OpenSpec Expert est taguée `OpenSpec` (contexte Multica uniquement). Détail et mise en œuvre : [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), « Mission déléguée ».
-  - **BMAD / autre** ⇒ appliquer le cycle demandé ; déléguer s'il existe un spécialiste, sinon le signaler à l'humain.
-- **Méthodologie non déclarée ou ambiguë** ⇒ demander à l'humain s'il faut en activer une (laquelle), puis l'inscrire dans la description du projet.
-- **Aucune méthodologie** ⇒ parcours d'architecture standard (documentation + décisions structurantes + diagrammes produits par les architectes).
+- **OpenSpec actif** (défaut) ⇒ fonction **OpenSpec Expert**.
+  - Livrables d'Inception = proposition OpenSpec (proposal / design / tasks / deltas EARS ; termes en MAJUSCULES conservés en anglais : `## ADDED/MODIFIED/REMOVED Requirements`, `WHEN`, `THEN`, `SHALL`, `GIVEN`).
+  - Sous `express` et `poc` : proposition **minimale** (Depth `minimal`), sans exemption.
+  - Toute issue confiée à l'OpenSpec Expert est taguée `OpenSpec` (contexte Multica uniquement). Détail et mise en œuvre : [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), « Mission déléguée ».
+- **Autre méthodologie déclarée (BMAD…)** ⇒ appliquer le cycle demandé ; déléguer s'il existe un spécialiste, sinon le signaler à l'humain.
+- **OpenSpec désactivé, aucune autre méthodologie** ⇒ parcours d'architecture standard (documentation + décisions structurantes + diagrammes produits par les architectes).
+
+Le verdict est tracé sur l'issue (piste d'audit), au cadrage ([`intake-framing`](stages/inception/intake-framing.md), Step 3). Il n'est pas inscrit dans la description du projet.
 
 > La **gouvernance A2A reste identique** quelle que soit la méthodologie : coordination par le coordinateur, contrôle sécurité systématique, décisions structurantes obligatoires, validation humaine granulaire, mise à disposition par l'Experte d'archivage, notification par l'Agent de notifications ([`protocols/governance-security.md`](protocols/governance-security.md)).
 
@@ -252,7 +256,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut désact
 - **ADR obligatoire sur impact structurant (ADR d'abord)** :
   - Verdict d'impact structurant = `Oui` ([`intake-framing`](stages/inception/intake-framing.md), Step 5) ⇒ le flux ADR est **obligatoire**.
   - Le découpage crée l'**issue ADR en premier**, comme issue parente, **avant tout livrable** ; elle est conduite par [`design-and-decisions`](stages/inception/design-and-decisions.md).
-  - OpenSpec activé ⇒ une phase OpenSpec préalable (OpenSpec Expert) et sa gate humaine légère d'intention précèdent l'ADR, **toujours en amont, jamais après**. La gate légère ne remplace jamais la gate granulaire de l'ADR.
+  - OpenSpec actif ⇒ une phase OpenSpec préalable (OpenSpec Expert) précède l'ADR, **toujours en amont, jamais après**. Pas de gate propre : l'intention OpenSpec est la **première ligne** du gate granulaire de l'ADR, qui n'est pas acceptée tant que cette ligne n'est pas Keep ([`design-and-decisions`](stages/inception/design-and-decisions.md), Step 4).
   - Gate de l'ADR :
     - **acceptée** ⇒ sous-issues de livrable créées puis lancées ;
     - **refusée** ⇒ ADR et **issue d'origine** `cancelled` en cascade, aucun livrable, specs OpenSpec préalables archivées sans fusion des deltas.

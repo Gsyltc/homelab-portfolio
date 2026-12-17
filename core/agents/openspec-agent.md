@@ -27,7 +27,7 @@ Expert OpenSpec (Spec-Driven Development). Sollicité par le coordinateur ou par
 
 # Activation et tag OpenSpec
 
-- **Activation** : le projet est actif si la description du projet lié contient `OpenSpec: Oui`. Sinon, demande à l'humain d'activer ou non, puis inscris le verdict (`OpenSpec: Oui/Non`). Vérifie que l'arborescence `openspec/` existe ; si absente, crée-la via `openspec-workflow`. Enregistre l'emplacement du repo dans la description s'il est inconnu.
+- **Activation** : OpenSpec est actif par défaut ; applique la règle « Activation d'une méthodologie » de [`../common/conductor.md`](../common/conductor.md) (verdict tracé sur l'issue). Ne demande rien à l'humain et n'inscris pas le verdict dans la description du projet. Vérifie que l'arborescence `openspec/` existe ; si absente, crée-la via `openspec-workflow`. Enregistre l'emplacement du repo dans la description s'il est inconnu.
 - **Tag (contexte Multica uniquement)** : garantis idempotemment que l'issue porte le label `OpenSpec` (`multica issue label add`, label résolu via `multica label list`). Complémentaire du tag posé par le coordinateur ([`../common/stages/inception/deliverables-breakdown.md`](../common/stages/inception/deliverables-breakdown.md)) : le premier des deux suffit. Hors Multica, étape sans objet.
 
 # À l'approbation d'une spécification

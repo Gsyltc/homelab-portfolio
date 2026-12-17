@@ -16,7 +16,7 @@ requires_stage: [intent-scope-approval]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Intention et périmètre approuvés, contexte projet initialisé"
-outputs: "Demande cadrée, répertoire confirmé, verdict de méthodologie (active + laquelle, ou aucune) analysé et tracé, verdict d'impact structurant (déclencheur ADR obligatoire)"
+outputs: "Demande cadrée, répertoire confirmé, verdict de méthodologie (OpenSpec par défaut, OpenSpec désactivé, ou autre méthodologie déclarée) tracé, verdict d'impact structurant (déclencheur ADR obligatoire)"
 ---
 
 # Réception et cadrage
@@ -33,9 +33,9 @@ Reprendre la demande approuvée et clarifier le besoin d'affaires sans deviner.
 
 Confirmer le répertoire du projet (détecté en Initialization).
 
-### Step 3 — Analyser la méthodologie du projet (activation)
+### Step 3 — Statuer sur la méthodologie du projet (activation)
 
-**Analyser la méthodologie du projet pour statuer sur son activation** selon la règle « Activation conditionnelle d'une méthodologie » de [`conductor.md`](../../conductor.md) : lire la **description du projet** (ex. `Méthodologie: OpenSpec`, `Méthodologie: BMAD` ; variantes `OpenSpec: Oui/Non`), le **tag de méthodologie** éventuel de l'issue, ou une **demande explicite** de l'humain. Produire un **verdict de méthodologie explicite** (méthodologie active + laquelle, ou aucune), **tracé sur l'issue** (piste d'audit). Si c'est **non déclaré / ambigu**, **demander à l'humain** s'il faut en activer une (et laquelle), puis **l'inscrire dans la description du projet** (`multica project update`) — ne jamais deviner. Ce verdict conditionne la suite (ex. « si OpenSpec activé » au découpage [`deliverables-breakdown`](deliverables-breakdown.md)).
+**Appliquer la règle « Activation d'une méthodologie » de [`conductor.md`](../../conductor.md)** : OpenSpec est actif sauf déclaration contraire (`OpenSpec: Non`, `Méthodologie: <autre>`) dans la **description du projet**, puis dans le **`README.md` du projet**, ou par le **tag de méthodologie** de l'issue ou une **demande explicite** de l'humain. Produire un **verdict de méthodologie explicite** (OpenSpec actif par défaut, OpenSpec désactivé, ou autre méthodologie déclarée), **tracé sur l'issue** (piste d'audit). Aucune question à l'humain et aucune inscription dans la description du projet. Ce verdict conditionne la suite (ex. phase OpenSpec au découpage [`deliverables-breakdown`](deliverables-breakdown.md)).
 
 ### Step 4 — Clarifier le besoin d'affaires
 
