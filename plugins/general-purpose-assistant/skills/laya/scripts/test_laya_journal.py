@@ -202,6 +202,29 @@ class JournalTests(unittest.TestCase):
         code, out, _ = run("--journal", self.journal, "report", "--json")
         self.assertEqual((code, json.loads(out)["auth"]["gardes_a_revoir"]), (0, {}))
 
+    def test_passage_multi_etiquettes_hors_scoring_sans_plantage(self):
+        values = {"q_oidc": "A", "q_saml": "B"}
+        multi = artefact(value=["A"], route="review", motif="abstention_laya:q_saml", name="etiq_laya", key="etiq", proof=False)
+        multi["decision"]["doutes"] = ["q_saml"]
+        self.record("T", "multi", multi, decision="etiq", key="etiq", artefact="etiq_laya", values=values, rule_type="tous_les_oui")
+        self.verdict("T", "multi", "keep", decision="etiq")
+        failed = artefact(value="humain", route="review", motif="echec_canal_laya", name="etiq_laya", key="etiq", proof=False)
+        self.record("T", "simple", failed, decision="etiq", key="etiq", artefact="etiq_laya", values=values, rule_type="tous_les_oui")
+        self.verdict("T", "simple", "keep", decision="etiq")
+        code, out, _ = run("--journal", self.journal, "report", "--json")
+        summary = json.loads(out)["etiq"]
+        self.assertEqual((code, summary["passages"], summary["multi_etiquettes"], summary["verdicts"], summary["renvois_humain"]),
+                         (0, 2, 1, 1, 1))
+        self.assertEqual((summary["seuils"], summary["gardes_a_revoir"]), ({}, {}))
+        code, text, _ = run("--journal", self.journal, "report")
+        self.assertIn("multi-étiquettes", text)
+
+    def test_rapport_sans_multi_etiquettes_compte_zero(self):
+        self.record("T", "s", artefact())
+        self.verdict("T", "s", "keep")
+        _, out, _ = run("--journal", self.journal, "report", "--json")
+        self.assertEqual(json.loads(out)["auth"]["multi_etiquettes"], 0)
+
     def test_journal_corrompu_signale(self):
         Path(self.journal).parent.mkdir(parents=True)
         Path(self.journal).write_text("pas du json\n", encoding="utf-8")

@@ -112,4 +112,5 @@ Notes pondérées (référence : trois scripts = 0 sur chaque critère ; CRI-002
 
 ## Historique des amendements
 
+- 2026-12-16 : quatrième évaluateur `tous_les_oui` (usage multi-étiquettes) ajouté à la liste des évaluateurs de `laya_rules.py` : liste de tous les « oui » confiants, liste des questions en doute, route `review` s'il y en a. Additif : les trois évaluateurs, la garde de preuve, l'échec fermé, l'artefact et l'empreinte de contrat ne changent pas ; le moteur reste sans connaissance du workflow.
 - 2026-12-11 : décision acceptée sans la revue de l'Architecte de sécurité Homelab mentionnée en NEG-006, à la demande du responsable de la plateforme. La revue reste à planifier ; la décision ne relâche aucune règle de sélection (décisions identiques mesurées avant et après).

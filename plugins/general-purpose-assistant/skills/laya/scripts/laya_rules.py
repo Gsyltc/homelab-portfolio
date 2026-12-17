@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Évaluateurs de règle : réponses normalisées de Laya + bloc `regle` du contrat -> décision.
 
-Trois évaluateurs, paramétrés par le contrat de l'appelant (jamais par ce module) :
+Quatre évaluateurs, paramétrés par le contrat de l'appelant (jamais par ce module) :
 
 - ``premier_oui`` : chaîne ordonnée (ordre des questions du contrat) ; le premier « oui » donne la valeur.
   Une question en doute (abstention, confiance basse) bloque seulement si elle précède le premier « oui ».
@@ -13,7 +13,12 @@ Trois évaluateurs, paramétrés par le contrat de l'appelant (jamais par ce mod
   est présent près du terme de son mode, ou affinée (``affinage``) par une question de plus. Aucune étape ne tranche :
   ``defaut`` (valeur automatique) s'il existe, sinon ``humain``.
 
-Sans ``defaut``, aucun « oui » : ``humain`` / ``review`` (échec fermé). Laya ne choisit jamais.
+- ``tous_les_oui`` : usage multi-étiquettes. Tous les « oui » confiants donnent la liste des valeurs (ordre du contrat,
+  sans doublon) ; ``doutes`` liste les questions en doute (ordre du contrat). Route ``auto`` sans doute, ``review`` sinon.
+  Aucun « oui » ni doute : liste vide, ``auto``, motif ``motif_aucun``.
+
+Sans ``defaut``, aucun « oui » : ``humain`` / ``review`` (échec fermé), sauf ``tous_les_oui`` (liste vide, ``auto``).
+Laya ne choisit jamais.
 Le seuil de confiance porte sur ``answer_confidence``, jamais sur ``confidence``.
 
 Python >= 3.9, stdlib uniquement.
@@ -27,6 +32,9 @@ from typing import Any, Callable
 HUMAIN = "humain"
 YES_THRESHOLD = 0.5
 DOUBT_STATES = ("abstained", "unevaluated")
+DOUBTS_KEY = "doutes"
+RESERVED_KEYS = (DOUBTS_KEY, "route", "motif", "exclusions")  # clés de décision que ``cle`` ne peut pas prendre (tous_les_oui)
+ALL_YES_FORBIDDEN = ("sans_information", "secondaires", "marge", "defaut", "etapes")
 
 
 class LayaError(RuntimeError):
@@ -184,8 +192,30 @@ def etapes(rule: dict[str, Any], answers: dict[str, dict[str, Any]], evidence: d
         return done(refuse(rule, f"abstention_laya:{doubt.name}"))
 
 
+def tous_les_oui(rule: dict[str, Any], answers: dict[str, dict[str, Any]], evidence: dict[str, bool] | None,
+                 min_confidence: float | None, paid: dict[str, bool] | None = None) -> dict[str, Any]:
+    """Tous les « oui » confiants (liste des valeurs) et les questions en doute ; ``review`` s'il y a un doute."""
+    values: list[str] = []
+    yes: list[str] = []
+    doubts: list[str] = []
+    for name, value in rule["valeurs"].items():
+        if _skipped(evidence, name):
+            continue
+        answer = answers[name]
+        score = _probability(answer, name)
+        if _in_doubt(answer, min_confidence):
+            doubts.append(name)
+        elif score >= YES_THRESHOLD:
+            yes.append(name)
+            if value not in values:
+                values.append(value)
+    if doubts:
+        return {rule["cle"]: values, DOUBTS_KEY: doubts, "route": "review", "motif": f"abstention_laya:{doubts[0]}"}
+    return {rule["cle"]: values, DOUBTS_KEY: [], "route": "auto", "motif": ",".join(yes) if yes else rule["motif_aucun"]}
+
+
 EVALUATORS: dict[str, Callable[..., dict[str, Any]]] = {
-    "premier_oui": premier_oui, "plus_fort_score": plus_fort_score, "etapes": etapes}
+    "premier_oui": premier_oui, "plus_fort_score": plus_fort_score, "etapes": etapes, "tous_les_oui": tous_les_oui}
 
 
 def _text(value: Any) -> bool:
@@ -273,6 +303,12 @@ def check_rule(contract: dict[str, Any]) -> dict[str, Any]:
             raise LayaError(f"contrat invalide: valeur réservée « {HUMAIN} »")
         if "defaut" in rule or "etapes" in rule:
             raise LayaError("contrat invalide: regle.defaut et etapes sont propres au type etapes")
+    if rule["type"] == "tous_les_oui":
+        if rule["cle"] in RESERVED_KEYS:
+            raise LayaError(f"contrat invalide: regle.cle ne peut pas être {rule['cle']}")
+        if any(key in rule for key in ALL_YES_FORBIDDEN) or contract.get("information_minimale"):
+            raise LayaError("contrat invalide: tous_les_oui n'accepte ni sans_information, secondaires, marge, defaut, "
+                            "etapes ni information_minimale")
     if _flat_questions(rule) != list(contract["questions"]):
         raise LayaError("contrat invalide: la règle diffère des questions (noms ou ordre)")
     secondaires = rule.get("secondaires")
