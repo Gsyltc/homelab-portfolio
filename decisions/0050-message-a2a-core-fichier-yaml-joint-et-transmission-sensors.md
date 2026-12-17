@@ -82,6 +82,10 @@ Un artefact de sensors distinct du message A2A.
 - **IMP-004** : aucun secret dans le YAML ; validité YAML vérifiée (règle de quoting en notation *flow*).
 - **IMP-005** : entrée `CHANGELOG.md` (`[Non publié] → Changed`).
 
+## Historique des amendements
+
+- 2026-12-16 — Champ `contexte_charge` ajouté au schéma du message A2A : fichier `contexte-charge.yaml` joint, preuve de chargement de l'architecture d'entreprise du client, produite par un script et non rédigée par l'agent (voir [ADR-0116](0116-architecture-entreprise-togaf-legere-par-client-chargee-a-la-demande.md)).
+
 ## Références
 
 - **REF-001** : [ADR-0033 - Format YAML compact pour l'enveloppe du message A2A](0033-format-yaml-compact-message-a2a.md) — modèle transposé.

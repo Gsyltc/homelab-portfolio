@@ -56,6 +56,7 @@ Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renfor
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `project-bootstrap` (Initialization, 0.x) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Ideation (1.x) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| `feasibility-constraints` (chargement de l'architecture d'entreprise) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `intake-framing` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `existing-context-loading` | ➖ | ✅ | ✅ | ✅ | ➖ | ❌ | ➖ | ✅ |
 | `requirements-analysis` | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |

@@ -48,10 +48,12 @@ Matrice de décision rendant le choix **auditable** : chaque **critère de déci
 | Critère de décision                         |   Poids   | SOL-001 (recommandée) | SOL-002 (alternative 1) | SOL-003 (alternative 2) |
 | ------------------------------------------- | :-------: | :-------------------: | :---------------------: | :---------------------: |
 | Exemple : adéquation aux besoins d'affaires |   25 %    |           4           |            3            |            2            |
-| Exemple : coût total de possession          |   25 %    |           3           |            4            |            3            |
+| Exemple : coût total de possession          |   20 %    |           3           |            4            |            3            |
 | Exemple : faisabilité / délais              |   20 %    |           5           |            3            |            4            |
 | Exemple : risques                           |   15 %    |           4           |            3            |            2            |
-| Exemple : évolutivité                       |   15 %    |           4           |            4            |            3            |
+| Exemple : évolutivité                       |   10 %    |           4           |            4            |            3            |
+| Exemple : enfermement propriétaire          |    5 %    |           3           |            4            |            2            |
+| Exemple : réutilisation (catalogue EA-K)    |    5 %    |           4           |            3            |            2            |
 | **Total pondéré**                           | **100 %** |                       |                         |                         |
 
 **Tableau 28. Matrice de décision pondérée**

@@ -99,7 +99,7 @@ class OneScriptPerSensorTests(unittest.TestCase):
         manifests = set(sensor.load_manifests())
         scripts = {p.stem.replace("_", "-") for p in sensor.SCRIPTS_DIR.glob("*.py") if p.stem != "__init__"}
         self.assertEqual(manifests, scripts, "chaque manifeste a un script et réciproquement")
-        self.assertEqual(len(scripts), 11)
+        self.assertEqual(len(scripts), 12)
 
     def test_each_script_exposes_run_and_id(self) -> None:
         for sid in sensor.load_manifests():
@@ -303,9 +303,11 @@ class GateAndHookTests(unittest.TestCase):
         verdict, report = sensor.run_gate("entree-inception", self.p.root, set(), "t")
         self.assertEqual(verdict, UNAVAILABLE)
         self.assertIn("demande_brute_consignee", report)
-        verdict, _ = sensor.run_gate("entree-inception", self.p.root,
-                                     {"demande_brute_consignee", "repertoire_projet_confirme", "scope_confirme"}, "t")
-        self.assertEqual(verdict, OK)
+        verdict, report = sensor.run_gate("entree-inception", self.p.root,
+                                          {"demande_brute_consignee", "repertoire_projet_confirme", "scope_confirme",
+                                           "contexte_charge"}, "t")
+        self.assertEqual(verdict, UNAVAILABLE)  # sans contexte-charge.yaml, `ea-sujets-relus` est indisponible (SG-2)
+        self.assertIn("ea-sujets-relus", report)
 
     def test_gate_all_boundaries_parse(self) -> None:
         self.assertEqual(set(sensor.parse_boundaries()), {"entree-inception", "inception-construction", "construction-operation", "operation-fin"})
