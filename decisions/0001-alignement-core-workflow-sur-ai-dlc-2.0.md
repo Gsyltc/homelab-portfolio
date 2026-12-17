@@ -87,6 +87,10 @@ Ne pas aligner sur AI-DLC 2.0 et conserver le workflow actuel.
 - **IMP-002** : La compatibilité ascendante et la terminologie sont traitées dans [ADR-0002 - Stratégie de compatibilité et terminologie](0002-strategie-compatibilite-et-terminologie.md).
 - **IMP-003** : Critère de réussite : `core-workflow.md` révisé et validé par l'humain, ADR correspondants tracés, aucune régression de la gouvernance A2A ni de la validation humaine granulaire.
 
+## Historique des amendements
+
+- 2026-12-16 : la règle « OpenSpec/BMAD restent conditionnels, déclarés au niveau du projet ou de l'issue » est remplacée par l'[ADR-0115](0115-openspec-actif-par-defaut-et-intention-validee-au-gate-granulaire.md) : OpenSpec est actif par défaut, désactivable par déclaration du projet ; les autres méthodologies restent déclarées. L'alignement sur AI-DLC 2.0 reste en vigueur.
+
 ## Références
 
 - **REF-001** : [ADR-0002 - Stratégie de compatibilité et terminologie](0002-strategie-compatibilite-et-terminologie.md)

@@ -79,7 +79,7 @@ Toute modification de workflow suit la skill [`workflow-modification`](plugins/g
 Toute évolution d'un workflow doit :
 
 - respecter les **invariants** communs (coordination sur l'issue, délégation A2A par mention valide, validation humaine granulaire, chargement de contexte optimisé, aucun secret dans les livrables) ;
-- rester **agnostique de la méthodologie** (OpenSpec/BMAD restent conditionnels) ;
+- rester **ouvert aux méthodologies** (OpenSpec actif par défaut et désactivable ; BMAD et autres sur déclaration) ;
 - ne **jamais créer de passerelle** entre les deux workflows ;
 - pour une fiche de stage, porter un **front-matter conforme** à [`core/common/protocols/stage-definition.md`](core/common/protocols/stage-definition.md).
 

@@ -16,7 +16,7 @@ requires_stage: [requirements-analysis]
 sensors: []
 scopes: [standard, feature, infra, mvp, enterprise]
 inputs: "Besoins tracés + verdict d'impact structurant"
-outputs: "Impact structurant Oui ⇒ si OpenSpec activé, une phase OpenSpec préalable conditionnelle (sous-issue déléguée à l'OpenSpec Expert, tag OpenSpec) précède la création de l'ADR, close par une gate humaine légère (human_gate: light) de confirmation d'intention avant le retour au coordinateur ; puis issue ADR parente créée en premier (déléguée à l'Architecte de solution), issue d'origine passée en blocked ; ses sous-issues de livrable (une par spécialiste/architecte, hors revues, agent assigné, backlog) ne sont créées qu'après acceptation humaine de l'ADR, puis l'ADR passe en blocked. ADR refusée ⇒ ADR et issue d'origine annulées (cancelled) en cascade ; si OpenSpec activé, les specs de la phase préalable sont archivées (change déplacé vers openspec/changes/archive/, sans fusion des deltas dans les specs vivantes). Toutes les sous-issues done ⇒ mise à disposition via [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », Experte d'archivage, notification), puis ADR `ADR Acceptée` (`adr_accept_e`, catégorie `done`) et issue d'origine done (dérivé). Impact structurant Non ⇒ issues de livrable créées directement en backlog ; si enfants de l'issue d'origine, celle-ci est blocked jusqu'à leur achèvement."
+outputs: "Impact structurant Oui ⇒ si OpenSpec actif (par défaut), une phase OpenSpec préalable (sous-issue déléguée à l'OpenSpec Expert, tag OpenSpec) précède la création de l'ADR, sans gate humaine propre (l'intention est la première ligne du gate granulaire de l'ADR) ; puis issue ADR parente créée en premier (déléguée à l'Architecte de solution), issue d'origine passée en blocked ; ses sous-issues de livrable (une par spécialiste/architecte, hors revues, agent assigné, backlog) ne sont créées qu'après acceptation humaine de l'ADR, puis l'ADR passe en blocked. ADR refusée ⇒ ADR et issue d'origine annulées (cancelled) en cascade ; si OpenSpec actif, les specs de la phase préalable sont archivées (change déplacé vers openspec/changes/archive/, sans fusion des deltas dans les specs vivantes). Toutes les sous-issues done ⇒ mise à disposition via [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », Experte d'archivage, notification), puis ADR `ADR Acceptée` (`adr_accept_e`, catégorie `done`) et issue d'origine done (dérivé). Impact structurant Non ⇒ issues de livrable créées directement en backlog ; si enfants de l'issue d'origine, celle-ci est blocked jusqu'à leur achèvement."
 ---
 
 # Planification et découpage en livrables
@@ -53,9 +53,9 @@ Répartition :
 - **OpenSpec Expert** (uniquement si OpenSpec activé) : cycle spec-driven.
 
 > **Pré-requis — verdict de méthodologie.**
-> - Toute condition « si OpenSpec activé » de ce stage (Step 3.0, Steps 3.3 et 4, délégation à l'OpenSpec Expert) s'appuie sur le **verdict de méthodologie** tracé au cadrage ([`intake-framing`](intake-framing.md), Step 3 ; règle « Activation conditionnelle d'une méthodologie » de [`conductor`](../../conductor.md)).
+> - Toute condition « si OpenSpec actif » de ce stage (Step 3.0, Steps 3.3 et 4, délégation à l'OpenSpec Expert) s'appuie sur le **verdict de méthodologie** tracé au cadrage ([`intake-framing`](intake-framing.md), Step 3 ; règle « Activation d'une méthodologie » de [`conductor`](../../conductor.md)).
 > - Le coordinateur **lit ce verdict** avant de découper.
-> - Verdict absent ou ambigu ⇒ **halt-and-ask** : faire statuer l'humain, puis l'inscrire dans la description du projet. Ne jamais traiter OpenSpec comme inactif par défaut.
+> - Verdict absent ⇒ appliquer la règle du conducteur (OpenSpec actif par défaut) ; aucune question à l'humain.
 > - Même principe pour toute autre méthodologie déclarée.
 
 ### Step 3 — Flux impact structurant (ADR d'abord, livrables en sous-issues)
@@ -67,28 +67,27 @@ Verdict d'impact structurant = **`Oui`** ([`intake-framing`](intake-framing.md),
 - Plusieurs décisions structurantes ⇒ ce flux s'applique **une fois par ADR**.
 - Doute sur le verdict ⇒ halt-and-ask.
 
-> **Phase OpenSpec préalable — conditionnelle, toujours en amont de l'ADR.**
-> - OpenSpec activé ⇒ une phase OpenSpec précède la création de l'issue ADR (Step 3.0).
+> **Phase OpenSpec préalable — OpenSpec actif par défaut, toujours en amont de l'ADR.**
+> - OpenSpec actif ⇒ une phase OpenSpec précède la création de l'issue ADR (Step 3.0).
 > - L'analyse est réalisée par l'**OpenSpec Expert** dans son cycle spec-driven : aucune analyse préalable distincte n'est menée par le coordinateur ou un architecte.
-> - Elle est close par une **gate humaine légère** (`human_gate: light`) de confirmation d'intention, **avant** tout retour au coordinateur.
-> - Ensuite seulement, le coordinateur lance le flux ADR (Step 3.1).
-> - OpenSpec non activé ⇒ le flux démarre directement à la création de l'issue ADR, sans gate légère.
-> - La phase OpenSpec ne remplace jamais l'ADR ni sa gate **granulaire** (Step 3.4) : la gate légère porte sur l'intention OpenSpec, la gate granulaire sur la décision ADR.
+> - Elle n'a **pas de gate humaine propre** : l'intention OpenSpec est la **première ligne** du gate granulaire de l'ADR ([`design-and-decisions`](design-and-decisions.md), Step 4).
+> - Le coordinateur lance le flux ADR (Step 3.1) dès le retour de l'OpenSpec Expert.
+> - OpenSpec désactivé ⇒ le flux démarre directement à la création de l'issue ADR.
+> - La phase OpenSpec ne remplace jamais l'ADR ni sa gate **granulaire** (Step 3.4).
+> - Sous `express` et `poc` : proposition **minimale** (règle du [`conductor`](../../conductor.md)).
 
 ```mermaid
 flowchart TD
-    Start([Impact structurant = Oui]) --> Meth{"OpenSpec activé ?<br/>(verdict de méthodologie)"}
+    Start([Impact structurant = Oui]) --> Meth{"OpenSpec actif ?<br/>(verdict de méthodologie, défaut : oui)"}
     Meth -->|Oui| OS["0 · Phase OpenSpec préalable<br/>sous-issue déléguée à l'OpenSpec Expert (tag OpenSpec)<br/>analyse spec-driven = travail de l'OpenSpec Expert<br/>(aucune analyse préalable distincte)"]
-    OS --> LGate{"0.bis · Gate humaine légère<br/>intention captée ?"}
-    LGate -->|Écart signalé| OS
-    LGate -->|Intention confirmée| Ret["Retour au coordinateur (A2A)<br/>in_review + lien de mention actif"]
+    OS --> Ret["Retour au coordinateur (A2A)<br/>in_review + lien de mention actif<br/>(sans gate humaine)"]
     Ret --> A1
     Meth -->|Non| A1
     A1["1 · Création de l'issue ADR<br/>par l'Architecte de solution — issue parente<br/>issue d'origine → blocked"] --> A2
     A2["2 · Revue de cohérence"] --> A3
     A3["3 · Revue de sécurité"] --> Prop["ADR Proposée"]
-    Prop --> Gate{"4 · Gate humaine granulaire"}
-    Gate -->|Refusée| KO["ADR → cancelled<br/>issue d'origine → cancelled (cascade)<br/>si OpenSpec activé : archivage des specs<br/>(change → openspec/changes/archive/, sans fusion des deltas)<br/>flux clôturé — aucun livrable"]
+    Prop --> Gate{"4 · Gate humaine granulaire<br/>ligne 1 : intention OpenSpec"}
+    Gate -->|Refusée| KO["ADR → cancelled<br/>issue d'origine → cancelled (cascade)<br/>si OpenSpec actif : archivage des specs<br/>(change → openspec/changes/archive/, sans fusion des deltas)<br/>flux clôturé — aucun livrable"]
     Gate -->|Acceptée| Issues["Création des sous-issues de livrables<br/>enfants de l'ADR · 1 spécialiste / architecte par issue<br/>backlog · agent assigné · puis lancées<br/>ADR (parente) → blocked"]
     Issues --> Run["Sous-issues : cycle de livrable a 3 stages<br/>(statut todo → in_progress → done)"]
     Run --> Check{"Toutes les sous-issues done ?"}
@@ -98,21 +97,20 @@ flowchart TD
 ```
 
 
-#### Step 3.0 — Phase OpenSpec préalable (conditionnelle : uniquement si OpenSpec activé)
+#### Step 3.0 — Phase OpenSpec préalable (OpenSpec actif par défaut)
 
-OpenSpec non activé ⇒ step **sauté** : passer au Step 3.1.
+OpenSpec désactivé ⇒ step **sauté** : passer au Step 3.1.
 
-OpenSpec activé (verdict tracé au cadrage ; absent ou ambigu ⇒ halt-and-ask, voir le pré-requis du Step 2) ⇒ le coordinateur crée **d'abord**, avant l'issue ADR, une **sous-issue OpenSpec** déléguée à l'OpenSpec Expert et taguée `OpenSpec` (voir « Mission déléguée », tag de méthodologie).
+OpenSpec actif (verdict tracé au cadrage ; voir le pré-requis du Step 2) ⇒ le coordinateur crée **d'abord**, avant l'issue ADR, une **sous-issue OpenSpec** déléguée à l'OpenSpec Expert et taguée `OpenSpec` (voir « Mission déléguée », tag de méthodologie).
 
 - **L'analyse est le travail de l'OpenSpec Expert** :
   - Il la réalise dans son cycle spec-driven (proposal / design / deltas EARS).
+  - Sous `express` et `poc` : proposition minimale (Depth `minimal`, règle du [`conductor`](../../conductor.md)).
   - Le coordinateur ne la produit pas.
-- **Gate humaine légère (`human_gate: light`) — avant tout retour au coordinateur** :
-  - L'humain confirme que l'analyse reflète fidèlement le besoin exprimé (Keep / Modify / Redo), comme au gate léger d'Ideation ([`intent-scope-approval`](../ideation/intent-scope-approval.md)).
-  - Elle ne remplace jamais la gate granulaire de l'ADR (Step 3.4).
-  - Tant que l'humain n'a pas confirmé, l'OpenSpec Expert ne retourne pas au coordinateur.
-  - Écart signalé ⇒ analyse ajustée, puis re-soumise à la même gate.
-- **Retour au coordinateur — seulement après validation légère** :
+- **Pas de gate humaine propre** :
+  - L'intention OpenSpec est la première ligne du gate granulaire de l'ADR ([`design-and-decisions`](design-and-decisions.md), Step 4).
+  - Elle ne remplace jamais les lignes de l'ADR.
+- **Retour au coordinateur** :
   - Retour A2A (`in_review` + lien de mention actif) selon la « Checklist de sortie de stage » ([`stage-protocol`](../../protocols/stage-protocol.md)).
   - Le coordinateur lance alors le flux ADR (Step 3.1).
 

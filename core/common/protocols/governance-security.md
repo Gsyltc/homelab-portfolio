@@ -18,7 +18,7 @@ Les acteurs sont désignés par leur **fonction**. Sous Multica, la délégation
 | **Architecte AWS** | Services AWS, diagrammes, coûts sourcés (si AWS requis). |
 | **Architecte Azure** | Services Azure, diagrammes, coûts sourcés, livrables d'infrastructure de déploiement (IaC, plans de déploiement / rollback) (si Azure requis). |
 | **Infrastructure Windows** | Postes et infrastructure Windows (Intune, VM, golden image, Autopilot, SCCM, migration Win10→Win11). Strictement Windows ; rollback validé avant action destructive. |
-| **OpenSpec Expert** | Cycle spec-driven, uniquement si OpenSpec activé. |
+| **OpenSpec Expert** | Cycle spec-driven, OpenSpec actif par défaut (sauf désactivation déclarée). |
 | **Experte d'archivage** | Import / export, mise à disposition des livrables validés. |
 | **Agent de notifications** | Notifie l'humain (fin de tâche, sollicitation) sur demande d'un agent ; porte l'outil adapté au harnais. |
 
