@@ -10,8 +10,8 @@ Les acteurs sont désignés par leur **fonction**. Sous Multica, la délégation
 | --- | --- |
 | **Humain (demandeur / valideur)** | Exprime le besoin, arbitre, valide **chaque** décision (granulaire), autorise les actions à impact. |
 | **Architecture Solution & Intégration (coordinateur)** | Lance, supervise, sollicite les reviewers, demande les validations, orchestre la livraison. Ne produit pas les livrables ni la revue de cohérence. |
-| **Reviewer de cohérence** | *Review-only* : cohérence documentation ↔ décisions, conflits, orphelins, complétude, conventions. Aucun livrable. Voir [`reviewer.md`](reviewer.md). |
-| **Reviewer de sécurité** | *Review-only* : risques OWASP / STRIDE (+ NIST / COBIT si docs risques ; PCI DSS / GDPR / Loi 25 / LPRPDE sur demande explicite). **Obligatoire et non substituable** dès qu'une surface de sécurité est produite ou modifiée (SG-3). Voir [`reviewer.md`](reviewer.md). |
+| **Reviewer de cohérence (rôle QA)** | *Review-only* : cohérence documentation ↔ décisions, conflits, orphelins, complétude, conventions. Relit les ADR et participe au contrôle final. Aucun livrable. Voir [`reviewer.md`](reviewer.md). |
+| **Reviewer de sécurité** | *Review-only* : risques OWASP / STRIDE (+ NIST / COBIT si docs risques ; PCI DSS / GDPR / Loi 25 / LPRPDE sur demande explicite). Relit les ADR (adaptée, complète sous `security-patch` et `enterprise`) et participe au contrôle final. **Obligatoire et non substituable** dès qu'une surface de sécurité est produite ou modifiée (SG-3). Voir [`reviewer.md`](reviewer.md). |
 | **Architecte de solution** | DAS, décisions structurantes, diagrammes (C4 / Archimate / PlantUML / CALM). Pas de cybersécurité. Délègue les tâches données à l'Architecte de données et **valide** son travail (appui : sensor `data-lifecycle`). |
 | **Architecte de données** | Modélisation, plateformes analytiques, analyse des données (cycle de vie, gouvernance, classification) ; produit `documentation/10-cycle_vie_donnees.md`. Travaille sur délégation de l'Architecte de solution. Pas de cybersécurité (renvoi à l'Architecte cybersécurité). |
 | **Architecte cybersécurité** | Analyse cybersécurité (production) : OWASP / STRIDE (+ NIST / COBIT ; normes sur demande explicite). Sollicité pour concevoir ou renforcer une posture de sécurité. Distinct du Reviewer de sécurité, qui rend le verdict de revue. |
@@ -70,6 +70,8 @@ sensors_resultats:                                 # retour / rapport-vérificat
   - {sensor: <id>, verdict: conforme | ecart | indisponible, detail: "<ligne factuelle>", source: "<manifeste @ commit>"}
 artefacts:
   - {role: produit | consomme, nom: <fichier>, chemin: "${ROOT_DIRECTORY}/..."}
+impacts_securite: [<impact>, ...]                  # délégation : impacts de sécurité à intégrer (vide admise) ; retour : impacts émergents
+notes_implementation: [<IMP-nnn>, ...]            # délégation : notes d'implémentation (sécurité, cohérence) de l'ADR à suivre
 contexte_charge: <contexte-charge.yaml>              # preuve de chargement de l'architecture d'entreprise, produite par le chargeur, jamais rédigée par l'agent
 resultat: {statut: ok | ecart | halt, detail: <optionnel>}
 gate_humaine: aucune | legere | granulaire | explicite
@@ -80,6 +82,7 @@ reference_audit: <id de commentaire ou d'artefact>
 - **`retour`** : `resultat` + `sensors_resultats` renseignés ; `artefacts` liste les livrables produits.
 - **`rapport-verification`** : `resultat.statut` + `sensors_resultats` structurés (voir [`../../sensors/gates.md`](../../sensors/gates.md), qui ne redéfinit pas ce schéma). Pour un **retour de reviewer**, le bloc `revue` (verdict, écarts, vérifications) est défini dans [`reviewer.md`](reviewer.md), § « Forme de la revue — retour YAML sans prose ».
 - **Sensors (garde-fous SG-1..6 reconduits, non contournables)** : le `verdict` est celui rendu par `sensor.py`, **jamais réinterprété** ; `indisponible ≠ conforme` ; un sensor présent dans `sensors_a_executer` mais **absent de `sensors_resultats` est un écart** (silence interdit) ; le message A2A reste **advisory** — il ne remplace ni la validation humaine granulaire ni le contrôle sécurité systématique.
+- **`impacts_securite`, `notes_implementation`** : la mission d'un producteur les porte. Les notes viennent des revues de l'ADR (`IMP-nnn` marquées `[sécurité]` ou `[cohérence]`) ; le contrôle final vérifie leur suivi. Un impact émergent est listé au retour, sans sous-tâche.
 - **`contexte_charge`** : fichier `contexte-charge.yaml` joint à l'issue (sujet ou identifiant et empreinte du contenu au chargement), produit par `core/scripts/ea_charger.py` au stage `feasibility-constraints`. Règles de lecture, de conformité et de changement : [`architecture-entreprise.md`](architecture-entreprise.md).
 - Champs non pertinents omis. **Aucun secret** dans le YAML. La langue des valeurs libres suit celle de l'humain (français par défaut).
 - **Règle de validité YAML (obligatoire)** : en notation *flow* (`[...]` / `{...}`), **mettre entre guillemets** toute valeur contenant `${...}`, `{`, `}`, `:` suivi d'un espace, ou une **virgule** (ex. `chemin: "${ROOT_DIRECTORY}/..."`, `detail: "2 écarts, 1 indisponible"`). Un doute ⇒ guillemeter. Le fichier reste **YAML valide** de bout en bout (piste d'audit lisible).
@@ -90,7 +93,7 @@ reference_audit: <id de commentaire ou d'artefact>
 > - Le lien de retour est toujours construit par l'agent délégataire (UUID résolu, jamais recopié ni codé en dur).
 
 > **Fenêtre de pose du lien de retour vers le coordinateur.**
-> - Un spécialiste ne pose un lien actif vers le coordinateur qu'au **Stage 3**, une fois le portail de revues du Stage 2 clos.
+> - Un spécialiste ne pose un lien actif vers le coordinateur qu'au **Stage 3**, une fois les revues d'ADR du Stage 2 closes (livrable de Construction : dès la production achevée).
 > - Pendant les Stages 1-2, le coordinateur est désigné en texte clair uniquement.
 > - Lien posé trop tôt = réveil parasite et écart de flux A2A.
 > - Source unique : « Fenêtre de pose du lien de retour vers le coordinateur » de [`stage-protocol.md`](stage-protocol.md).
@@ -102,16 +105,16 @@ reference_audit: <id de commentaire ou d'artefact>
 
 ## Contrôle sécurité systématique (Reviewer de sécurité)
 
-À **chaque modification d'architecture**, le coordinateur :
+Deux points de contrôle, tous deux **avant** une validation humaine :
 
-- lit le résumé des modifications ;
-- poste un commentaire mentionnant le **Reviewer de sécurité**, avec le contexte ;
-- **attend** son analyse et intègre ses recommandations **avant toute validation**.
+- **ADR** : revue de sécurité de l'ADR avant le gate d'Inception. Adaptée par défaut ; **complète** sous `security-patch` et `enterprise`. Elle ajoute des notes d'implémentation de sécurité à l'ADR.
+- **Lot de Construction** : contrôle final unique avant le gate unique, avec la revue de cohérence ([`reviewer.md`](reviewer.md), « Contrôle final »). Il vérifie aussi que les impacts et notes de sécurité ont été suivis.
 
 Précisions :
 
+- Une revue de sécurité ne bloque pas par boucle de renvoi pour l'ADR : un écart grave non levé est présenté à l'humain au gate.
 - Toute norme spécifique (PCI DSS / GDPR / Loi 25 / LPRPDE) est demandée explicitement ; sinon seules OWASP / STRIDE (+ NIST / COBIT si documentation des risques) sont actives.
-- Contrôle **hors du périmètre automatisable** (SG-3) : aucun gate / sensor advisory ne peut le porter, le remplacer, le conditionner ni le court-circuiter.
+- Contrôle **hors du périmètre automatisable** (SG-3) : aucun gate / sensor advisory, aucun script ne peut le porter, le remplacer, le conditionner ni le court-circuiter.
 
 ## Invariants non contournables
 
@@ -201,9 +204,9 @@ Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute 
 
 ## Garde-fous des scopes (plancher sécurité)
 
-- **`security-patch`** : analyse d'impact obligatoire ; Architecte cybersécurité pilote ; vérification `renforcé`.
-- **`enterprise`** : classification des données et applicabilité des normes tracées dans le registre de décisions (y compris « aucune norme requise ») ; Depth ≥ `standard`.
-- **`express`** : aucun allègement sur action à impact ; dès déploiement, `security-consistency-check` = ✅ et vérification ≥ `standard`.
+- **`security-patch`** : analyse d'impact obligatoire ; Architecte cybersécurité pilote ; vérification `renforcé` ; revue de sécurité de l'ADR **complète**.
+- **`enterprise`** : classification des données et applicabilité des normes tracées dans le registre de décisions (y compris « aucune norme requise ») ; Depth ≥ `standard` ; revue de sécurité de l'ADR **complète**.
+- **`express`** : aucun allègement sur action à impact ; dès déploiement, `security-consistency-check` s'exécute et la vérification est ≥ `standard`.
 - **`poc`** : jetable, **non promouvable** tel quel ; toute reprise re-déclenche le contrôle sécurité complet du scope cible.
 - **Re-scoping abaissant le contrôle** d'un travail sécuritaire ⇒ validation humaine explicite tracée (STRIDE : Elevation of Privilege / Tampering sur le routage). L'auto-détection est un plancher, jamais un plafond.
 - Détail : [`scopes-and-axes.md`](scopes-and-axes.md).

@@ -31,7 +31,7 @@ Mettre à disposition les livrables validés — par archivage ou par Git (commi
 
 > **La logique de ce stage est portée par le workflow** : le **coordinateur** lit l'autorisation de livraison, résout la branche cible et déclenche la notification. L'**Experte d'archivage** ne porte **aucune** de ces décisions — elle **exécute** la tâche technique confiée (archivage par dossier, ou commit + PR). L'**Agent de notifications** porte seulement le canal, sur sollicitation du coordinateur.
 
-> **Précondition de séquencement — mettre à disposition seulement après la réalisation ET la revue.** La mise à disposition n'intervient **jamais** avant que les livrables aient été **réalisés** (`detailed-deliverables`) **et revus** — revue de cohérence (`detailed-deliverables`, `review_class: advisory`) puis revue de sécurité (`security-consistency-check`, `review_class: adversarial`) — **et validés par l'humain** (gate unique de [`consolidation-handoff`](consolidation-handoff.md)). C'est un **acte de fin de cycle** : il ne porte que sur des livrables produits, revus et validés — pas sur un travail en cours ni non revu.
+> **Précondition de séquencement — mettre à disposition seulement après la réalisation ET le contrôle.** La mise à disposition n'intervient **jamais** avant que les livrables aient été **réalisés** (`detailed-deliverables`) **et contrôlés** — contrôle final de cohérence et de sécurité ([`security-consistency-check`](security-consistency-check.md)) — **et validés par l'humain** (gate unique de [`consolidation-handoff`](consolidation-handoff.md)). C'est un **acte de fin de cycle** : il ne porte que sur des livrables produits, contrôlés et validés — pas sur un travail en cours ni non contrôlé.
 
 ### Step 1 — Lire l'autorisation de livraison (aucune question)
 
@@ -63,7 +63,7 @@ Pas de commit ni de PR. Le coordinateur confie à l'**Experte d'archivage** le t
 
 **Dès que la mise à disposition est effectuée** (Step 2 ou Step 3), le coordinateur sollicite l'**Agent de notifications** (il **ne notifie pas lui-même** — le workflow porte le déclenchement, l'Agent porte le canal). Le message informe que **l'issue a été réalisée** et que des **fichiers (archive) ou une PR sont en attente** :
 
-- **l'issue a été réalisée et revue** ;
+- **l'issue a été réalisée et contrôlée** ;
 - **ce qui est en attente** : une **PR** (fournir le lien si disponible) ou des **fichiers / une archive** mis à disposition ;
 - identifiant de l'issue et lien si possible ; **aucun secret** dans la notification.
 

@@ -60,9 +60,9 @@ flowchart TD
     P3 --> P4[PHASE 4 - OPERATION]
     P0 -.->|bootstrap deterministe - sans gate humain| P0
     P1 -.->|approbation intention + perimetre| P1
-    P2 -.->|securite Architecte cybersecurite + validation granulaire humaine| P2
+    P2 -.->|revues ADR coherence puis securite, sans gate + validation granulaire humaine| P2
     P3 -.->|halt-and-ask sur echec| P3
-    P3 -.->|securite Architecte cybersecurite + gate granulaire unique en fin de phase| P3
+    P3 -.->|controle final coherence + securite, puis gate granulaire unique en fin de phase| P3
     P4 -.->|validation humaine explicite + rollback si destructif| P4
 ```
 
@@ -309,8 +309,8 @@ sequenceDiagram
     S->>A: Délègue l'ADR, ou les livrables si impact non structurant (mention + mission)
     A->>D: Délègue les tâches données au besoin
     D-->>A: Cycle de vie des données + modèles
-    A->>R: Sollicite les revues, cohérence puis sécurité
-    R-->>A: Verdict OK ou RENVOI
+    A->>R: ADR : revue de cohérence puis de sécurité (sans gate)
+    R-->>A: Rapport et notes d'implémentation
     A-->>S: Livrable ou ADR proposée (retour A2A)
     S->>S: Verification gate (alerte humaine si écart, non bloquant)
     S->>H: Validation granulaire, choix par choix
@@ -318,9 +318,9 @@ sequenceDiagram
     S->>A: Sous-issues de livrable puis walking skeleton
     A-->>S: Walking skeleton (sans gate humain)
     S->>A: Production détaillée (Construction)
-    A->>R: Revues cohérence puis sécurité
-    R-->>A: Verdict OK ou RENVOI
     A-->>S: Livrables détaillés (halt-and-ask sur échec)
+    S->>R: Contrôle final : deux tâches de revue (cohérence, sécurité)
+    R-->>S: Rapports joints, tâches closes (un seul réveil)
     S->>H: Gate unique : validation granulaire + ligne distincte « commit + PR : oui/non ? »
     H-->>S: Keep / Modify / Redo par élément + autorisation de livraison
     S->>N: Mise à disposition des livrables validés (archivage ou commit + PR)
@@ -358,7 +358,8 @@ Récapitulatif vérifiable à chaque tour (pas une règle neuve — les sources 
 - [`protocols/stage-definition.md`](protocols/stage-definition.md) — schéma du front-matter d'une fiche de stage.
 - [`protocols/stage-protocol.md`](protocols/stage-protocol.md) — cycle générique d'exécution d'un stage.
 - [`protocols/governance-security.md`](protocols/governance-security.md) — gouvernance A2A, contrôle sécurité, invariants, garde-fous.
-- [`protocols/reviewer.md`](protocols/reviewer.md) — protocole de revue (cohérence des décisions + revue sécurité).
+- [`protocols/reviewer.md`](protocols/reviewer.md) — protocole de revue (revues d'ADR sans gate, contrôle final unique cohérence + sécurité).
+- [`protocols/plateforme.md`](protocols/plateforme.md) — primitives de plateforme : jointure d'étape.
 - [`protocols/output-format.md`](protocols/output-format.md) — format de retour d'un agent : prose réduite + sections fixes (résumé, sensors si déclarés, points bloquants, décisions à prendre avec proposition par défaut).
 - [`protocols/document-style.md`](protocols/document-style.md) — style des documents livrables : concision, puces multi-niveaux, texte aéré, tableaux des gabarits.
 - [`protocols/architecture-entreprise.md`](protocols/architecture-entreprise.md) — architecture d'entreprise du client : rubriques, chargement et preuve, réutilisation, enfermement, conformité, dérogations, changement.

@@ -17,14 +17,14 @@ requires_stage: [deliverables-breakdown]
 sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, data-lifecycle, claim-sources, style-concision, sujets-a-jour]
 scopes: [standard, feature, infra, security-patch, mvp, enterprise]
 inputs: "Besoins tracés + découpage en livrables"
-outputs: "Conception cible + décisions structurantes validées granulairement par l'humain, après contrôle sécurité"
+outputs: "Conception cible + décisions structurantes relues (cohérence, sécurité) puis validées granulairement par l'humain"
 ---
 
-# Conception d'architecture, décisions structurantes et contrôle sécurité
+# Conception d'architecture, décisions structurantes et revues de l'ADR
 
 ## Objectif
 
-Produire la conception cible et les décisions structurantes, contrôlées en sécurité et validées granulairement.
+Produire la conception cible et les décisions structurantes, relues (cohérence, sécurité) et validées granulairement.
 
 > **Style du livrable.** Tout document produit par ce stage suit le style concis (information strictement nécessaire, puces multi-niveaux, texte aéré ; tableaux des gabarits conservés) — source unique [`document-style`](../../protocols/document-style.md) (règle `RULE-WS-007`).
 
@@ -43,38 +43,36 @@ Les `support_agents` travaillent **en parallèle contre le brouillon du lead** (
 
 Chaque décision structurante est **tracée** dans `decisions/`.
 
+Le lead trace sur l'issue ADR les **impacts de sécurité** de la décision (liste vide admise) : ils bornent la revue de sécurité (Step 2.2) et alimentent la mission des producteurs.
+
 > **Données**
 > - Le lead délègue au besoin les tâches données à l'Architecte de données.
 > - L'Architecte de données produit le document **Cycle de vie des données** (`documentation/10-cycle_vie_donnees.md`) : cycle de vie, gouvernance, classification, selon les données du projet.
 > - L'Architecte de solution **valide** ce livrable ; il est seul juge et peut exiger une correction.
 > - Le sensor `data-lifecycle` (advisory) factualise la présence et le renseignement du document, sans jamais bloquer.
 
-### Step 2 — Revues (cohérence puis sécurité)
+### Step 2 — Revues de l'ADR (cohérence puis sécurité, sans gate)
 
-Les deux revues sont **séquentielles** (cohérence puis sécurité) et transitent par le lead, auteur de l'ADR.
-
-Mécanique OK / RENVOI : [`reviewer`](../../protocols/reviewer.md) (encadré « Le reviewer retourne toujours au spécialiste ») et [`stage-protocol`](../../protocols/stage-protocol.md) (« Cycle de livrable d'un spécialiste »).
+Deux revues, **l'une après l'autre, dans la même tâche** (l'issue ADR). Aucune tâche de revue séparée, aucune jointure. Chaque reviewer retourne son rapport à l'auteur de l'ADR (le lead), qui lance la suivante (mécanique : [`reviewer`](../../protocols/reviewer.md) et [`stage-protocol`](../../protocols/stage-protocol.md)).
 
 Communs aux deux revues :
 
-- **Où** : issue portant l'artefact revu — issue du livrable (modification documentaire standard) ou issue ADR dédiée (impact structurant) ; **jamais** l'issue d'origine ([`reviewer`](../../protocols/reviewer.md), encadré d'ouverture).
-- **Qui** :
-  - Tout spécialiste ou architecte peut solliciter le reviewer par mention A2A, pas seulement le coordinateur.
-  - Le reviewer analyse et **poste lui-même** son verdict.
-  - L'auteur de l'artefact n'est jamais son relecteur ([`reviewer`](../../protocols/reviewer.md), « Qui peut solliciter une revue » et « Séparation des rôles »).
-- **Conduite** :
-  - Intégrer les recommandations **avant** la validation humaine.
-  - Revue requise manquante ⇒ la solliciter auprès du reviewer ; l'auteur ne la supplée jamais.
+- **Où** : l'issue ADR dédiée ; **jamais** l'issue d'origine ([`reviewer`](../../protocols/reviewer.md), encadré d'ouverture).
+- **Qui** : le reviewer analyse et **poste lui-même** son rapport ; l'auteur de l'ADR n'est jamais son relecteur ([`reviewer`](../../protocols/reviewer.md), « Séparation des rôles »). Revue requise manquante ⇒ la solliciter ; l'auteur ne la supplée jamais.
+- **Sans gate** : aucun renvoi, aucune boucle de correction, aucune nouvelle revue. Chaque rapport porte `revue.notes_implementation` (`{nature, note, cible}`).
+- **Notes d'implémentation** : l'auteur les reporte **telles quelles** dans `## Notes d'implémentation` de l'ADR (`IMP-nnn` marquées `[sécurité]` ou `[cohérence]`) **avant** `ADR Proposée`. Il peut corriger le texte de l'ADR ; un désaccord avec une note est signalé au reviewer, pas tranché seul. Elles sont reprises dans la mission de chaque producteur (`notes_implementation`) et le contrôle final vérifie leur suivi.
 
-#### Step 2.1 — Revue de cohérence
+#### Step 2.1 — Revue de cohérence (rôle QA)
 
-Le Reviewer de cohérence vérifie la correspondance documentation ↔ décisions structurantes, l'absence de conflits et d'artefact orphelin.
+Le Reviewer de cohérence vérifie la correspondance de l'ADR avec les ADR existantes, l'absence de conflits, la complétude et les conventions.
 
 #### Step 2.2 — Revue de sécurité (obligatoire, non substituable)
 
-- Déclenchée à **chaque modification d'architecture**.
-- Le Reviewer de sécurité analyse les risques (OWASP / STRIDE ; autres normes uniquement si explicitement demandées).
-- Revue **adversariale**, plancher SG-3 : aucun autre contrôle ne peut la porter, la remplacer ni la court-circuiter.
+- Déclenchée à **chaque ADR**.
+- Revue **adaptée** par défaut : l'ADR (décision, alternatives, conséquences) et les impacts de sécurité identifiés par le lead sur l'issue ADR ; chaque impact doit avoir une réponse dans la décision. OWASP / STRIDE ; autres normes uniquement si explicitement demandées.
+- Revue **complète** sous `security-patch` et `enterprise` : analyse adversariale libre, même profondeur que le contrôle final, sur l'ADR et ce qu'elle engage.
+- Plancher SG-3 : aucun autre contrôle ne peut la porter, la remplacer ni la court-circuiter. Elle précède toujours la validation humaine.
+- Un écart grave de sécurité que l'auteur ne lève pas est présenté à l'humain au gate (Step 4), avec le rapport.
 
 ### Step 3 — Analyse de dette technique (Architecte de solution)
 
@@ -101,9 +99,9 @@ Ce stage conduit, sur l'**issue ADR** :
 
 - **Production** (Step 1 — mob) par le lead ; issue en `in_progress`.
 - **Revues** de cohérence puis de sécurité (Step 2), postées sur l'issue ADR ; issue en `in_review`.
-  - Chaque reviewer retourne son verdict au **lead** (OK comme RENVOI), jamais à l'autre reviewer ni au coordinateur ([`reviewer`](../../protocols/reviewer.md)).
-  - Sur **RENVOI** : le lead corrige, re-sollicite le même reviewer ; issue en `in_progress`.
-- **Proposition** : après la revue de sécurité et sous le garde-fou de séparation des rôles, passage en `ADR Proposée`, puis gate humaine (section suivante et [`deliverables-breakdown`](deliverables-breakdown.md)).
+  - Chaque reviewer retourne son rapport au **lead**, jamais à l'autre reviewer ni au coordinateur ([`reviewer`](../../protocols/reviewer.md)).
+  - Sans gate : le lead intègre les notes d'implémentation, sans renvoi ni nouvelle revue ; issue en `in_progress` le temps de l'intégration.
+- **Proposition** : après les deux revues et sous le garde-fou de séparation des rôles, passage en `ADR Proposée`, puis gate humaine (section suivante et [`deliverables-breakdown`](deliverables-breakdown.md)).
 
 ### Reflet du cycle de vie de l'ADR sur le statut d'issue (contexte Multica uniquement)
 
@@ -117,8 +115,8 @@ Sous Multica, le statut de l'issue ADR **reflète la phase du flux**. L'agent qu
 | Phase du flux | `## Status` de l'ADR | Statut de l'issue | Déclencheur |
 | --- | --- | --- | --- |
 | Production (mob) | `Proposed` | `in_progress` | Le lead et les `support_agents` produisent ou corrigent l'ADR. |
-| Revues (cohérence puis sécurité) | `Proposed` | `in_review` | L'ADR est remise aux reviewers. |
-| Proposée à l'humain | `Proposed` | `ADR Proposée` (`adr_propos_e`, catégorie `in_progress`) | Revue de sécurité intégrée ; décision humaine attendue. |
+| Revues (cohérence puis sécurité) | `Proposed` | `in_review` | L'ADR est remise aux reviewers, l'un après l'autre. |
+| Proposée à l'humain | `Proposed` | `ADR Proposée` (`adr_propos_e`, catégorie `in_progress`) | Notes d'implémentation des deux revues intégrées ; décision humaine attendue. |
 | Acceptation (Keep) | `Accepted` | `blocked` (parente) | Le coordinateur crée et lance les sous-issues de livrable, puis passe l'ADR en `blocked`. Elle reste ouverte jusqu'à la fin des sous-issues. |
 | Rejet | `Rejected` | `cancelled` + issue d'origine `cancelled` (cascade) | Aucun livrable créé. Si OpenSpec était activé : specs préalables archivées (change → `openspec/changes/archive/`, sans fusion des deltas ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). |
 | Tous les livrables terminés | `Accepted` | `ADR Acceptée` (`adr_accept_e`, catégorie `done`), puis issue d'origine `done` | Quand toutes les sous-issues sont `done` : (1) livrables validés acheminés vers [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », mise à disposition, notification ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.4) ; (2) ADR → `ADR Acceptée` ; (3) issue d'origine débloquée → `done`. Aucun acte humain au-delà du gate PR. |
@@ -126,15 +124,15 @@ Sous Multica, le statut de l'issue ADR **reflète la phase du flux**. L'agent qu
 **Règles d'application**
 
 - **Séparation des rôles au passage en `ADR Proposée` (non contournable)** :
-  - Le coordinateur ne pose `ADR Proposée` (ni ne ferme la boucle A2A) que si l'issue ADR porte **deux commentaires de revue distincts** : cohérence, postée par le Reviewer de cohérence ; sécurité, postée par le Reviewer de sécurité.
+  - Le coordinateur ne pose `ADR Proposée` (ni ne ferme la boucle A2A) que si l'issue ADR porte **deux rapports de revue distincts** : cohérence, par le Reviewer de cohérence ; sécurité, par le Reviewer de sécurité.
   - Aucun des deux n'est rédigé par le lead, auteur de l'ADR.
-  - Revue du lead, ou intégrée seulement dans `## Review` de l'ADR sans commentaire indépendant du reviewer ⇒ condition non satisfaite : **halt-and-ask** et sollicitation du reviewer manquant.
+  - Revue du lead, ou intégrée seulement dans `## Review` de l'ADR sans rapport indépendant du reviewer ⇒ condition non satisfaite : **halt-and-ask** et sollicitation du reviewer manquant.
   - Ce garde-fou complète le plancher SG-3, sans le remplacer.
 - **Décision humaine** :
   - `ADR Proposée` **signale** qu'une décision est attendue, sans l'anticiper ; l'acceptation reste un acte humain.
   - `## Status` passe à `Accepted` ou `Rejected` uniquement après l'arbitrage humain de l'étape 4 (Keep / Modify / Redo).
   - L'acceptation ne passe **jamais** l'issue ADR à `done` : `ADR Acceptée` est dérivé (tous les livrables `done`) ; `cancelled` suit un rejet.
-- **Boucles de correction** (revue de cohérence, Redo / Modify, recommandations de sécurité) : l'issue repasse en `in_progress`.
+- **Boucles de correction** (Redo / Modify humain) : l'issue repasse en `in_progress`. Les revues n'ouvrent pas de boucle.
 - **Filiation** : l'issue ADR est parente des sous-issues de livrable ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) et enfant de l'issue d'origine, bloquée dès la création de l'ADR (Step 3.1). Les issues de la gate sont décrites dans le tableau.
 - **Invariants intacts** : décision tracée dans `decisions/`, piste d'audit sur l'issue, mention humaine obligatoire sur blocage ([`governance-security`](../../protocols/governance-security.md)).
 
@@ -145,12 +143,12 @@ Sous Multica, le statut de l'issue ADR **reflète la phase du flux**. L'agent qu
 - **Imports** : `required-sections-adr`, `required-sections-architecture`, `upstream-coverage`, `diagram-validity`, `data-lifecycle`, `claim-sources`, `style-concision`.
 - **Upstream targets** : `besoins_traces` (required), `decoupage_livrables` (required) — couverture amont vérifiée à l'écriture de la décision / conception.
 - **Données** : `data-lifecycle` vérifie `documentation/10-cycle_vie_donnees.md` (présent + renseigné). Advisory pour tous : il assiste la revue Architecte de solution → Architecte de données et alerte le coordinateur au verification gate, sans jamais bloquer.
-- **Review artifact** : la décision structurante (`decisions/<NNNN>-<titre>.md`) porte la section `## Review` ajoutée par le Reviewer de sécurité.
+- **Review artifact** : la décision structurante (`decisions/<NNNN>-<titre>.md`) porte les notes d'implémentation des deux revues, reportées par l'auteur.
 
 ## Learn
 
 Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) :
 
-- Tracer sur l'issue les candidats-règles (motifs de conception, arbitrages récurrents, recommandations de sécurité).
+- Tracer sur l'issue les candidats-règles (motifs de conception, arbitrages récurrents, notes d'implémentation).
 - Les remonter au **gate humain granulaire**.
 - Persister les apprentissages **confirmés** dans `core/rules/` : capture → confirmation humaine → contrôle de conflit (toute règle `workspace` repasse au contrôle sécurité).

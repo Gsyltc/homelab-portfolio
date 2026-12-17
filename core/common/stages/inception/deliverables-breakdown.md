@@ -49,7 +49,7 @@ Répartition :
   - Périmètre strictement Windows ; le cloud Azure relève de l'Architecte Azure.
 - **Architecte Cybersécurité** (si une surface de sécurité est produite ou modifiée) : menaces, conformité (OWASP, STRIDE, ISO 27001, NIST…).
   - Le livrable couvre l'**analyse de sécurité ET la mise à jour de la documentation d'architecture de sécurité** (`documentation/architecture-securite/`).
-  - Même règle qu'à l'émergence en cours de production ([`detailed-deliverables`](../construction/detailed-deliverables.md), Step 1.1).
+  - Un impact de sécurité émergent en production n'ouvre pas de sous-tâche : voir [`detailed-deliverables`](../construction/detailed-deliverables.md), Step 2.
 - **OpenSpec Expert** (uniquement si OpenSpec activé) : cycle spec-driven.
 
 > **Pré-requis — verdict de méthodologie.**
@@ -84,12 +84,12 @@ flowchart TD
     Ret --> A1
     Meth -->|Non| A1
     A1["1 · Création de l'issue ADR<br/>par l'Architecte de solution — issue parente<br/>issue d'origine → blocked"] --> A2
-    A2["2 · Revue de cohérence"] --> A3
-    A3["3 · Revue de sécurité"] --> Prop["ADR Proposée"]
+    A2["2 · Revue de cohérence<br/>(sans gate, notes)"] --> A3
+    A3["3 · Revue de sécurité<br/>adaptée ou complète (sans gate, notes)"] --> Prop["ADR Proposée"]
     Prop --> Gate{"4 · Gate humaine granulaire<br/>ligne 1 : intention OpenSpec"}
     Gate -->|Refusée| KO["ADR → cancelled<br/>issue d'origine → cancelled (cascade)<br/>si OpenSpec actif : archivage des specs<br/>(change → openspec/changes/archive/, sans fusion des deltas)<br/>flux clôturé — aucun livrable"]
     Gate -->|Acceptée| Issues["Création des sous-issues de livrables<br/>enfants de l'ADR · 1 spécialiste / architecte par issue<br/>backlog · agent assigné · puis lancées<br/>ADR (parente) → blocked"]
-    Issues --> Run["Sous-issues : cycle de livrable a 3 stages<br/>(statut todo → in_progress → done)"]
+    Issues --> Run["Sous-issues : cycle de livrable (production, finalisation)<br/>(statut todo → in_progress → done)"]
     Run --> Check{"Toutes les sous-issues done ?"}
     Check -->|Non| Run
     Check -->|Oui| DH["consolidation-handoff : gate unique, ligne « commit + PR : oui/non ? »<br/>puis delivery-handoff : mise à disposition (Experte d'archivage)<br/>notification de fin de réalisation (Agent de notifications)"]
@@ -118,7 +118,7 @@ OpenSpec actif (verdict tracé au cadrage ; voir le pré-requis du Step 2) ⇒ l
 
 #### Step 3.1 — Créer l'issue ADR (parente), déléguée à l'Architecte de solution
 
-Le coordinateur crée l'issue ADR, déléguée à l'**Architecte de solution**. Celui-ci la conduit au stage [`design-and-decisions`](design-and-decisions.md) (production, revues cohérence puis sécurité, `ADR Proposée`, décision humaine).
+Le coordinateur crée l'issue ADR, déléguée à l'**Architecte de solution**. Celui-ci la conduit au stage [`design-and-decisions`](design-and-decisions.md) (production, revues cohérence puis sécurité sans gate, `ADR Proposée`, décision humaine).
 
 Garde-fou non contournable ([`conductor`](../../conductor.md), « Garde-fous ») : un impact structurant ne peut jamais être traité sans issue ADR.
 
@@ -158,8 +158,8 @@ Règle « une sous-issue par agent » : voir plus bas.
 > - Contenu requis : [« Mission déléguée — contenu obligatoire »](#mission-déléguée--contenu-obligatoire).
 > - Information manquante dans l'ADR ⇒ halt-and-ask, jamais deviner.
 
-> **Cycle de livrable à 3 stages.**
-> - Toute sous-issue lancée suit le cycle d'un livrable de spécialiste : Production (expert de méthodologie optionnel, puis spécialiste) → Review (cohérence puis sécurité, via le spécialiste) → Finalisation (compte rendu, clôture).
+> **Cycle de livrable.**
+> - Toute sous-issue lancée suit le cycle d'un livrable de spécialiste : Production (expert de méthodologie optionnel, puis spécialiste) → Finalisation (compte rendu, clôture). Aucune revue par livrable : le lot est contrôlé une seule fois par [`security-consistency-check`](../construction/security-consistency-check.md).
 > - Source unique : [`stage-protocol`](../../protocols/stage-protocol.md), « Cycle de livrable d'un spécialiste ».
 > - `todo → in_progress → done` n'est que le reflet de statut de ce cycle, jamais un raccourci.
 
@@ -191,7 +191,7 @@ Pas d'ADR. Le coordinateur :
 - les promeut selon le séquencement du stage ;
 - ajoute, uniquement si OpenSpec est activé, l'issue du cycle spec-driven.
 
-Comme sur le flux ADR, chaque issue de livrable suit le **cycle à 3 stages** ([`stage-protocol`](../../protocols/stage-protocol.md), « Cycle de livrable d'un spécialiste »).
+Comme sur le flux ADR, chaque issue de livrable suit le **cycle de livrable** ([`stage-protocol`](../../protocols/stage-protocol.md), « Cycle de livrable d'un spécialiste »).
 
 > **Issue d'origine bloquée tant que ses livrables tournent.**
 > - Livrables créés comme sous-issues de l'issue d'origine ⇒ elle passe en `blocked` une fois les livrables lancés.
@@ -204,10 +204,10 @@ Chaque délégation de livrable donne **une issue dédiée par agent** (Architec
 
 Chaque issue porte un périmètre, des critères d'acceptation et l'agent de retour (le coordinateur, en texte clair) propres à son délégataire.
 
-**Les revues ne sont pas des issues.**
-- Les Reviewers de cohérence et de sécurité sont des fonctions *review-only*, sollicitées en place par le coordinateur.
-- Elles interviennent sur l'issue qui porte l'artefact revu : issue ADR dédiée sur impact structurant (jamais l'issue d'origine), issue du livrable sinon ([`reviewer`](../../protocols/reviewer.md)).
-- Elles y postent leurs conclusions, sans issue dédiée.
+**Les revues ne sont pas des issues**, sauf au contrôle final.
+- Les Reviewers de cohérence et de sécurité sont des fonctions *review-only*, sollicitées en place.
+- Revue d'ADR : sur l'issue ADR dédiée (jamais l'issue d'origine), l'une après l'autre ([`reviewer`](../../protocols/reviewer.md)). Elles y postent leurs rapports, sans issue dédiée.
+- Exception : le contrôle final ([`security-consistency-check`](../construction/security-consistency-check.md)) ouvre deux tâches de revue d'une même étape, pour la jointure ([`plateforme`](../../protocols/plateforme.md)).
 - La règle « une issue par agent » ne vaut donc que pour la production de livrable.
 
 > **Parent d'une sous-issue de livrable = l'ADR (ou l'issue d'origine), jamais une autre sous-issue de livrable.**
@@ -229,6 +229,7 @@ Chaque mission déléguée inclut **obligatoirement** :
   - référence à l'ADR parente (lien / numéro).
   - Objectif : l'agent exécute sans redemander ni deviner.
   - Hors impact structurant (Step 4) : reporter de même les décisions de cadrage pertinentes.
+- **Impacts et notes de sécurité** : `impacts_securite` (impacts à intégrer, vide admise) et `notes_implementation` (`IMP-nnn` de sécurité et de cohérence de l'ADR), champs du message `delegation` ([`governance-security`](../../protocols/governance-security.md)).
 - **Nom de l'agent de retour en texte clair** (le coordinateur), **sans lien de mention actif vers lui-même** :
   - La pose du lien de retour actif et le passage en `in_review` reviennent au délégataire en fin de tâche.
   - Source unique de l'obligation de retour A2A : « Checklist de sortie de stage » de [`stage-protocol`](../../protocols/stage-protocol.md) (voir aussi [`governance-security`](../../protocols/governance-security.md), « Règle A2A »).

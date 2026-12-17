@@ -2,43 +2,44 @@
 
 Cycle standard qu'un stage suit, quel que soit sa phase. Il ne se substitue jamais aux instructions propres de la fiche de stage ; il en fixe l'ossature commune, adaptée au moteur A2A Multica (mentions UUID, statut d'issue, piste d'audit sur l'issue).
 
-## Cycle de livrable d'un spécialiste — 3 stages (cadre macro)
+## Cycle de livrable d'un spécialiste (cadre macro)
 
-Tout livrable confié à un spécialiste (architecte ou expert de domaine) suit **trois stages**, le **spécialiste étant le pivot unique** qui fait avancer son artefact d'un stage/step au suivant par mention A2A. Ce cadre macro structure la production d'un livrable ; le « Cycle en 6 temps » ci-dessous reste la mécanique interne d'exécution d'un stage délégué.
+Tout livrable confié à un spécialiste (architecte ou expert de domaine) suit **deux stages**, plus un stage de revue **réservé à l'ADR**. Le **spécialiste est le pivot unique** qui fait avancer son artefact par mention A2A. Ce cadre macro structure la production d'un livrable ; le « Cycle en 6 temps » ci-dessous reste la mécanique interne d'exécution d'un stage délégué.
 
 ```mermaid
 flowchart TB
     subgraph S1["Stage 1 - Production"]
-        M["Step 1 - Expert de méthodologie<br/>(OpenSpec / BMAD...) - OPTIONNEL"] --> SP["Step 2 - Spécialiste produit, le livrable"]
+        M["Step 1 - Expert de méthodologie<br/>(OpenSpec / BMAD...) - OPTIONNEL"] --> SP["Step 2 - Spécialiste produit le livrable"]
     end
-    subgraph S2["Stage 2 - Review séquentiel"]
-        RC["Step 1 - Revue de cohérence"]
-        RS["Step 2 - Revue de sécurité"]
+    subgraph S2["Stage 2 - Revues de l'ADR seulement (sans gate)"]
+        RC["Step 1 - Revue de cohérence"] --> RS["Step 2 - Revue de sécurité"]
     end
     subgraph S3["Stage 3 - Finalisation par le spécialiste"]
         CR["Step 1 - Compte rendu<br/>prose réduite - sections fixes"] --> FI["Step 2 - Finalisation de l'issue, gate si requis"]
     end
-    SP -->|"mention"| RC
-    RC -->|"verdict au spécialiste"| SP
-    RS -->|"verdict au spécialiste"| SP
-    SP -->|"cohérence OK : sollicite sécurité"| RS
-    SP -->|"sécurité OK"| CR
+    SP -->|"livrable de Construction"| CR
+    SP -->|"ADR : mention"| RC
+    RC -->|"rapport à l'auteur"| SP
+    RS -->|"rapport à l'auteur"| SP
+    SP -->|"revues closes"| CR
     FI -->|"mention"| CO["Coordinateur"]
 ```
 
 - **Stage 1 — Production.**
   - *Step 1 (optionnel)* : l'**Expert de méthodologie** (OpenSpec, BMAD, etc.) intervient **selon la méthodologie active** (OpenSpec par défaut) ; **sauté** si OpenSpec est désactivé et qu'aucune autre méthodologie n'est déclarée.
-  - *Step 2* : le **spécialiste** produit le livrable. En fin de stage, il mentionne le **Reviewer de cohérence** puis **termine son tour** (il n'attend pas la revue dans son run) ; aucun lien actif vers le coordinateur (encadré « Fenêtre de pose » ci-dessous) — c'est le **verdict du reviewer** qui le réveille.
-- **Stage 2 — Review (séquentiel).** Les deux revues transitent **toutes par le spécialiste** (voir [`reviewer.md`](reviewer.md), encadré « Le reviewer retourne toujours au spécialiste »).
-  - *Step 1 — Revue de cohérence* : le reviewer mentionne le spécialiste. **OK** ⇒ le spécialiste enchaîne le Step 2 (sollicite le reviewer de sécurité). **RENVOI** ⇒ le spécialiste corrige puis re-sollicite le reviewer de cohérence.
-  - *Step 2 — Revue de sécurité* : le reviewer mentionne le spécialiste. **OK** ⇒ le spécialiste passe au Stage 3. **RENVOI** ⇒ le spécialiste corrige puis re-sollicite le reviewer de sécurité.
+  - *Step 2* : le **spécialiste** produit le livrable. Pour un livrable de Construction : aucune revue, il passe au Stage 3. Pour une ADR : il mentionne le **Reviewer de cohérence** puis **termine son tour** (il n'attend pas la revue dans son run) ; aucun lien actif vers le coordinateur (encadré « Fenêtre de pose » ci-dessous).
+- **Stage 2 — Revues de l'ADR (successives, sans gate).** Les deux revues transitent par l'auteur de l'ADR (voir [`reviewer.md`](reviewer.md), encadré « Le reviewer d'ADR retourne toujours à l'auteur »).
+  - *Step 1 — Revue de cohérence* : le reviewer mentionne l'auteur, qui sollicite le Step 2.
+  - *Step 2 — Revue de sécurité* : le reviewer mentionne l'auteur, qui passe au Stage 3.
+  - Aucun RENVOI : les notes d'implémentation sont reportées dans l'ADR, sans nouvelle revue.
+  - Les livrables de Construction sont contrôlés une seule fois par le contrôle final ([`security-consistency-check`](../stages/construction/security-consistency-check.md)).
 - **Stage 3 — Finalisation (par le spécialiste).**
   - *Step 1* : compte rendu en **prose réduite et sections fixes** (`## Résumé` · `## Sensors` *(si sensors déclarés dans le stage)* · `## Points bloquants` *(si blocage)* · `## Décisions à prendre` *(uniquement si l'humain doit intervenir, avec mention humaine active — jamais sur un retour A2A vers un agent)*) — forme imposée par [`output-format.md`](output-format.md), source unique.
   - *Step 2* : finalisation de l'issue (gate humain si requis), puis mention du coordinateur (lien de retour actif).
 
-> **Fenêtre de pose du lien de retour vers le coordinateur (invariant, durcissement anti-wake parasite).** Un spécialiste (auteur du livrable) ne pose un **lien de mention actif** vers le coordinateur (`[@<Nom coordinateur>](mention://agent/<uuid>)`) qu'au **Stage 3**, une fois le **portail de revues du Stage 2 clos** — tous les verdicts requis au vert (cohérence puis sécurité) et réserves intégrées. Pendant les **Stages 1 et 2**, le coordinateur est désigné **en texte clair uniquement** (« reviens vers moi, Architecture Solution & Intégration »), **jamais par un lien actif**. Un lien actif vers le coordinateur posé **avant** la clôture des revues est un **réveil parasite** et constitue un **écart de flux A2A** (observé sur ORIG-176 et ORIG-177, où le commentaire de mise en revue réveillait prématurément le coordinateur). Cette fenêtre **prolonge** la règle « anti-wake parasite » (aucune auto-mention active ; lien de retour posé par l'agent délégataire, UUID résolu dynamiquement — voir [`governance-security.md`](governance-security.md), « Règle A2A ») : elle fixe le ***quand*** du lien de retour, sans en relâcher aucune autre condition.
+> **Fenêtre de pose du lien de retour vers le coordinateur (invariant, durcissement anti-wake parasite).** Un spécialiste (auteur du livrable) ne pose un **lien de mention actif** vers le coordinateur (`[@<Nom coordinateur>](mention://agent/<uuid>)`) qu'au **Stage 3**, une fois les revues requises closes — pour une ADR, les deux revues du Stage 2 ; pour un livrable de Construction, dès la production achevée. Pendant les **Stages 1 et 2**, le coordinateur est désigné **en texte clair uniquement** (« reviens vers moi, Architecture Solution & Intégration »), **jamais par un lien actif**. Un lien actif vers le coordinateur posé **avant** la clôture des revues d'une ADR est un **réveil parasite** et constitue un **écart de flux A2A**. Cette fenêtre **prolonge** la règle « anti-wake parasite » (aucune auto-mention active ; lien de retour posé par l'agent délégataire, UUID résolu dynamiquement — voir [`governance-security.md`](governance-security.md), « Règle A2A ») : elle fixe le ***quand*** du lien de retour, sans en relâcher aucune autre condition.
 
-> **Décision structurante : ADR d'abord (garde-fou inchangé).** Sur impact **structurant**, le flux **ADR d'abord** s'applique en premier (ADR produite → revue de cohérence → revue de sécurité → `ADR Proposée` → gate humaine — voir [`../stages/inception/design-and-decisions.md`](../stages/inception/design-and-decisions.md), « Flux ADR — impact structurant = Oui », et l'orchestration des issues dans [`../stages/inception/deliverables-breakdown.md`](../stages/inception/deliverables-breakdown.md)). Les livrables aval ne suivent le présent cycle à 3 stages qu'**après acceptation de l'ADR**.
+> **Décision structurante : ADR d'abord (garde-fou inchangé).** Sur impact **structurant**, le flux **ADR d'abord** s'applique en premier (ADR produite → revue de cohérence → revue de sécurité → `ADR Proposée` → gate humaine — voir [`../stages/inception/design-and-decisions.md`](../stages/inception/design-and-decisions.md), « Flux ADR — impact structurant = Oui », et l'orchestration des issues dans [`../stages/inception/deliverables-breakdown.md`](../stages/inception/deliverables-breakdown.md)). Les livrables aval ne suivent le présent cycle qu'**après acceptation de l'ADR**.
 
 ## Cycle en 6 temps
 
@@ -122,7 +123,7 @@ Un écart est signalé, jamais bloquant ; `⛔ indisponible ≠ conforme` (SG-2)
 - Boucle **Keep / Modify / Redo** par élément (voir `conductor.md`). Sur `Modify` / `Redo`, retour au temps 3 pour l'élément concerné uniquement.
 
 ## Contrôle sécurité — non contournable
-Dès qu'un stage **produit ou modifie une architecture** (ou une surface de sécurité), le coordinateur sollicite le **Reviewer de sécurité** **avant** la validation humaine et intègre ses recommandations. L'absence de gate intermédiaire en Construction ne court-circuite ni ne diffère jamais ce contrôle : il précède le gate unique de `consolidation-handoff`. Voir [`governance-security.md`](governance-security.md) et [`reviewer.md`](reviewer.md).
+Toute ADR est relue par le **Reviewer de sécurité** avant le gate d'Inception ; tout lot de Construction est contrôlé par le **Reviewer de sécurité** au contrôle final, avant le gate unique de `consolidation-handoff`. Dans les deux cas, le contrôle précède la validation humaine et ses notes d'implémentation sont intégrées. L'absence de gate intermédiaire en Construction ne court-circuite jamais ce contrôle. Voir [`governance-security.md`](governance-security.md) et [`reviewer.md`](reviewer.md).
 
 ## Checklist de sortie de stage (`mode: subagent | pipeline | mob`) — non contournable
 Un stage délégué n'est considéré **terminé** QUE lorsque les trois cases sont cochées, **dans cet ordre** — c'est le **point de passage unique** que tout agent délégué franchit, quelle que soit sa fonction :
@@ -131,7 +132,7 @@ Un stage délégué n'est considéré **terminé** QUE lorsque les trois cases s
    - **Handoff A2A pur (vers un agent)** : mission / livrable / verdicts de sensors portés par le **fichier YAML joint (message A2A)** — `resultat` + `sensors_resultats` — ; le commentaire est réduit à la mention active + le nom du fichier joint, **sans prose ni section `## Sensors`** dans le fil.
    - **Commentaire destiné à l'humain (gate, présentation)** : rédigé en **prose réduite et sections fixes** (`## Résumé` ; `## Sensors` si sensors déclarés ; `## Points bloquants` si blocage ; `## Décisions à prendre` **uniquement si l'humain doit réellement intervenir**, et alors **toujours** avec un lien de mention actif de l'humain) — forme imposée par [`output-format.md`](output-format.md) (source unique), sans affaiblir aucune norme de gating.
    **Un retour A2A vers un agent (coordinateur, spécialiste) n'est pas une sollicitation humaine : il ne porte jamais la section `## Décisions à prendre` ni de mention de l'humain** (voir `output-format.md`, § `## Décisions à prendre`, et [`governance-security.md`](governance-security.md), « Réciproque (exclusivité) »).
-2. ☑ **Issue en `in_review` + lien de retour ACTIF posé** — le commentaire de retour se termine par `[@<Nom assigneur>](mention://agent/<uuid>)`, UUID résolu via `multica agent list --output json` (jamais copié / codé en dur), jamais une auto-mention. C'est ce lien qui enqueue le run de reprise. **Cible du retour** : le coordinateur pour un agent de production délégué ; le **spécialiste** (auteur du livrable) pour un **reviewer** — jamais un autre reviewer ni le coordinateur (voir [`reviewer.md`](reviewer.md), encadré « Le reviewer retourne toujours au spécialiste »). **Fenêtre de pose** : pour un spécialiste, le lien actif vers le **coordinateur** ne se pose qu'au **Stage 3**, portail de revues du Stage 2 clos — jamais à la mise en revue des Stages 1-2 (voir l'encadré « Fenêtre de pose du lien de retour vers le coordinateur » ci-dessus) ; pendant les revues, le spécialiste met l'issue en `in_review` et sollicite le reviewer suivant **sans** poser de lien actif vers le coordinateur.
+2. ☑ **Issue en `in_review` + lien de retour ACTIF posé** — (exception : un reviewer du contrôle final clôt sa tâche sans mention, voir [`plateforme.md`](plateforme.md)) le commentaire de retour se termine par `[@<Nom assigneur>](mention://agent/<uuid>)`, UUID résolu via `multica agent list --output json` (jamais copié / codé en dur), jamais une auto-mention. C'est ce lien qui enqueue le run de reprise. **Cible du retour** : le coordinateur pour un agent de production délégué ; l'**auteur de l'ADR** pour un **reviewer d'ADR** — jamais un autre reviewer ni le coordinateur (voir [`reviewer.md`](reviewer.md), encadré « Le reviewer d'ADR retourne toujours à l'auteur »). **Fenêtre de pose** : pour un spécialiste, le lien actif vers le **coordinateur** ne se pose qu'au **Stage 3**, revues d'ADR closes — jamais à la mise en revue des Stages 1-2 (voir l'encadré « Fenêtre de pose du lien de retour vers le coordinateur » ci-dessus) ; pendant les revues d'ADR, l'auteur met l'issue en `in_review` et sollicite le reviewer suivant **sans** poser de lien actif vers le coordinateur.
 3. ☑ **`trigger_outcomes` vérifié** — la mention a bien déclenché le run attendu ; sinon (`blocked` / `coalesced` / `deferred`) → **halt-and-ask** sur l'issue, ne pas conclure.
 
 Tant que 2 ou 3 manque, la tâche est **incomplète** : ne jamais rendre la main comme si le stage était clos. Cette checklist est l'**unique endroit non contournable** de l'obligation de retour A2A ; les fiches d'agent ne la répètent pas, elles s'y réfèrent.

@@ -7,9 +7,8 @@ lead_agent: Architecte de solution
 support_agents: [Architecte AWS, Architecte Azure, Infrastructure Windows, OpenSpec Expert]
 mode: mob
 summary_confirmation: required
-reviewer: Reviewer de sécurité
-review_class: adversarial
-review_artifact: walking-skeleton.md
+reviewer: null
+review_class: none
 human_gate: none
 produces: [walking_skeleton_valide]
 consumes: [{artifact: conception_cible_validee, required: true}, {artifact: decision_conception, required: true}]
@@ -17,7 +16,7 @@ requires_stage: [design-and-decisions]
 sensors: [required-sections-adr, required-sections-architecture, diagram-validity, claim-sources]
 scopes: [standard, feature, infra, security-patch, mvp, enterprise]
 inputs: "Conception cible et décisions structurantes validées"
-outputs: "Première tranche de bout en bout produite, revue et soumise au gate unique de consolidation-handoff"
+outputs: "Première tranche de bout en bout produite, contrôlée au contrôle final puis soumise au gate unique de consolidation-handoff"
 ---
 
 # Walking skeleton
@@ -30,13 +29,12 @@ Produire la plus petite tranche de bout en bout, qui prouve que l'ossature tient
 
 ### Step 1 — Produire le walking skeleton (mob)
 
-Plus petit livrable **de bout en bout** prouvant que l'ossature tient (dans notre contexte documentaire : première vue d'architecture + sa décision de conception, ou premier module IaC / spec OpenSpec) ; les `support_agents` travaillent en `mob` contre le brouillon du lead. Il passe **obligatoirement** par le **contrôle sécurité adversarial**. Aucune sollicitation humaine à ce stage : le walking skeleton est validé, choix par choix, au **gate unique** de [`consolidation-handoff`](consolidation-handoff.md). Le halt-and-ask reste actif (voir [`stage-protocol.md`](../../protocols/stage-protocol.md)).
+Plus petit livrable **de bout en bout** prouvant que l'ossature tient (dans notre contexte documentaire : première vue d'architecture + sa décision de conception, ou premier module IaC / spec OpenSpec) ; les `support_agents` travaillent en `mob` contre le brouillon du lead. Aucune revue à ce stage : il est contrôlé avec le lot, une seule fois, par [`security-consistency-check`](security-consistency-check.md). Aucune sollicitation humaine à ce stage : le walking skeleton est validé, choix par choix, au **gate unique** de [`consolidation-handoff`](consolidation-handoff.md). Le halt-and-ask reste actif (voir [`stage-protocol.md`](../../protocols/stage-protocol.md)).
 
 ## Sensors
 
-Outputs: walking skeleton produit et revu ; validation humaine au gate unique de `consolidation-handoff`. Aucun gate humain à ce stage.
+Outputs: walking skeleton produit ; contrôle au contrôle final ; validation humaine au gate unique de `consolidation-handoff`. Aucun gate humain à ce stage.
 Imports: `required-sections-adr`, `required-sections-architecture`, `diagram-validity`, `claim-sources`.
-Review artifact: `walking-skeleton.md` porte la section `## Review` ajoutée par le Reviewer de sécurité.
 
 ## Learn
 

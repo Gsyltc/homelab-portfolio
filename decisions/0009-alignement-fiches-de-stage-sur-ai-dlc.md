@@ -110,6 +110,10 @@ Les `sensors:` existants sont conservés et ne référencent que les trois manif
 - **IMP-005** : Contrôle sécurité (Reviewer de sécurité) sollicité sur la nouvelle surface (vocabulaire de délégation `mob`, revue adversariale, `review_artifact` portant `## Review`) **avant** validation humaine et passage à *Accepted*.
 - **IMP-006** : Liaison fine de sensors **différée** au Stage 5 (ALI-198) ; l'état courant (3 manifestes) est reflété fidèlement dans `## Sensors`.
 
+## Historique des amendements
+
+- 2026-12-17 : mapping `review_class` : `walking-skeleton` passe de `adversarial` à `none`, `detailed-deliverables` de `advisory` à `none`. `security-consistency-check` reste `adversarial`, la revue de cohérence y étant portée en appui (voir [ADR-0117](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)).
+
 ## Références
 
 - **REF-001** : [ADR-0004 - Boucle d'apprentissage et règles persistantes](0004-boucle-apprentissage-et-regles-persistantes.md)

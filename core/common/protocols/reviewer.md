@@ -1,23 +1,24 @@
 # Protocole — revue (reviewer)
 
-Deux natures de revue coexistent dans le workflow, distinctes et non substituables.
+Deux natures de revue coexistent dans le workflow, distinctes et non substituables. Elles s'exercent à **deux moments** : l'**ADR** (revues successives, sans gate) et le **contrôle final** du lot de Construction (une seule fois, avant le gate unique). Aucune revue par livrable.
 
-> **Où se tient la revue : dans l'issue qui porte l'artefact revu — l'issue ADR quand il s'agit d'une ADR.** Une revue se tient **toujours sur l'issue qui porte l'artefact revu**, jamais sur une autre issue du flux. Sur impact structurant, l'artefact revu est l'**ADR** : les deux revues (cohérence puis sécurité) se tiennent donc **dans l'issue ADR dédiée** (l'issue parente de la décision créée au découpage — [`../stages/inception/deliverables-breakdown.md`](../stages/inception/deliverables-breakdown.md), Step 3.1), **et jamais dans l'issue d'origine** qui a déclenché le flux. La sollicitation se fait par mention A2A **sur l'issue ADR**, et les reviewers y postent leurs conclusions. Poster une revue d'ADR ailleurs que sur l'issue ADR est une **faute de flux** : la piste d'audit de la décision doit rester entière sur l'issue qui la porte. Hors impact structurant, la revue se tient sur l'issue qui porte le livrable concerné.
+> **Où se tient la revue : dans l'issue qui porte l'artefact revu — l'issue ADR quand il s'agit d'une ADR.** Une revue se tient **toujours sur l'issue qui porte l'artefact revu**, jamais sur une autre issue du flux. Sur impact structurant, l'artefact revu est l'**ADR** : les deux revues (cohérence puis sécurité) se tiennent donc **dans l'issue ADR dédiée** (l'issue parente de la décision créée au découpage — [`../stages/inception/deliverables-breakdown.md`](../stages/inception/deliverables-breakdown.md), Step 3.1), **et jamais dans l'issue d'origine** qui a déclenché le flux. La sollicitation se fait par mention A2A **sur l'issue ADR**, et les reviewers y postent leurs conclusions. Poster une revue d'ADR ailleurs que sur l'issue ADR est une **faute de flux** : la piste d'audit de la décision doit rester entière sur l'issue qui la porte. Hors impact structurant, il n'y a pas d'ADR et donc pas de revue d'ADR : le lot est contrôlé au contrôle final.
 
 > **Qui peut solliciter une revue (source unique).** **Tout spécialiste ou architecte** peut solliciter une revue par mention A2A, pas uniquement le coordinateur — qui en reste le demandeur usuel au fil du stage. Les mentions « le coordinateur sollicite » des stages désignent le cas courant, elles ne restreignent pas ce droit. Reste au seul **coordinateur** ce qui relève de la coordination : passages de statut d'issue et fermeture de la boucle A2A. L'invariant de rôle est posé ci-dessous.
 
 > **Séparation des rôles (non contournable).** L'**auteur d'un artefact n'en est jamais le relecteur**. Une revue (cohérence, sécurité ou autre) signée de l'auteur de l'artefact revu — pour une ADR, y compris via sa section `## Review` — est **nulle** : l'indépendance est perdue. Si une revue requise manque, elle est sollicitée auprès du reviewer dédié ; l'auteur ne la supplée jamais.
 
-> **Le reviewer retourne toujours au spécialiste (pivot unique, non contournable).** Quel que soit son verdict — **OK comme RENVOI** —, un reviewer **mentionne toujours le spécialiste** (auteur du livrable revu) par lien de mention actif, et **jamais** un autre reviewer ni le coordinateur en remontée de verdict. Le spécialiste est le pivot : lui seul fait avancer l'artefact d'une revue à la suivante (sur OK) ou corrige puis re-sollicite le même reviewer (sur RENVOI). Enchaînement complet des stages : [`stage-protocol.md`](stage-protocol.md), « Cycle de livrable d'un spécialiste ».
+> **Le reviewer d'ADR retourne toujours à l'auteur (pivot unique, non contournable).** Exception unique : au **contrôle final**, le reviewer ne mentionne personne et clôt sa tâche (§ « Contrôle final »). Pour une revue d'ADR, quel que soit son verdict, un reviewer **mentionne toujours le spécialiste** (auteur du livrable revu) par lien de mention actif, et **jamais** un autre reviewer ni le coordinateur en remontée de verdict. Le spécialiste est le pivot : lui seul fait avancer l'artefact d'une revue à la suivante Les revues d'ADR n'ont pas de RENVOI (elles n'ouvrent aucune boucle). Enchaînement complet des stages : [`stage-protocol.md`](stage-protocol.md), « Cycle de livrable d'un spécialiste ».
 
-## 1. Revue de cohérence (Reviewer de cohérence)
+## 1. Revue de cohérence (Reviewer de cohérence, rôle QA)
 
-Portée : cohérence **documentation ↔ décisions structurantes**, absence de conflits entre décisions, complétude / structure / format des livrables.
+Portée : cohérence **documentation ↔ décisions structurantes**, absence de conflits entre décisions, complétude / structure / format.
 
-- **Portée par une fonction « review-only » distincte** : le **Reviewer de cohérence** (persona `consistency-reviewer-agent`), sollicité par mention A2A (par le coordinateur ou tout spécialiste/architecte — voir « Qui peut solliciter une revue ») à réception d'un livrable d'un agent spécialiste (temps 5-6 du [`stage-protocol.md`](stage-protocol.md)). Sur impact structurant, cette sollicitation et le post de la revue se font **sur l'issue ADR dédiée** (voir l'encadré d'ouverture), jamais sur l'issue d'origine.
-- Vérifie : correspondance documentation ↔ décisions, absence de décision structurante non tracée, absence d'artefact orphelin, respect des conventions (langue, diagrammes en code, aucun secret). Sur une DAS, vérifie aussi les conventions de la skill `architecture-solution-gabarits` : renvois vers l'architecture détaillée au **format d'ancre Structurizr** (`documentation/<Software System>#<ancre>`, **jamais** par chemin de fichier ; libellé = nom de section, pas de colonne « Fichier »), **pas de suffixe de nom de système** ni de préfixe dans les titres du détail, page `00` présente par dossier détaillé, et historique du `001` consolidé (une ligne = un livrable). Le sensor `detailed-arch-refs` (advisory) factualise les deux premiers points sans s'y substituer.
-- **Longueur de prose du livrable revu** : le reviewer l'évalue et, si elle peut être réduite sans nuire au contenu (verbosité, redites, remplissage), consigne les éléments exacts à réduire dans `revue.reductions_prose` de son YAML de retour. Ce point porte sur le **livrable** ; la **forme du retour** est toujours YAML sans prose. Voir « Forme de la revue — retour YAML sans prose ».
-- Verdict : **retour systématique au spécialiste** par lien de mention actif, OK comme RENVOI — jamais au reviewer de sécurité, au coordinateur ou à l'humain (voir l'encadré « Le reviewer retourne toujours au spécialiste »).
+- **Portée par une fonction « review-only » distincte** : le **Reviewer de cohérence** (persona `consistency-reviewer-agent`). Il tient le rôle **QA** du workflow : il n'existe pas d'autre agent QA.
+- **Revue d'ADR** : correspondance avec les ADR existantes, conflits, complétude, conventions. Notes d'implémentation de nature `coherence`.
+- **Contrôle final** : correspondance documentation ↔ ADR, absence de décision structurante non tracée, absence d'artefact orphelin, conventions (langue, diagrammes en code, aucun secret), suivi des notes d'implémentation de cohérence. Sur une DAS, vérifie aussi les conventions de la skill `architecture-solution-gabarits` : renvois vers l'architecture détaillée au **format d'ancre Structurizr** (`documentation/<Software System>#<ancre>`, **jamais** par chemin de fichier ; libellé = nom de section, pas de colonne « Fichier »), **pas de suffixe de nom de système** ni de préfixe dans les titres du détail, page `00` présente par dossier détaillé, et historique du `001` consolidé (une ligne = un livrable). Le sensor `detailed-arch-refs` (advisory) factualise les deux premiers points sans s'y substituer.
+- **Longueur de prose du livrable revu** : le reviewer l'évalue et, si elle peut être réduite sans nuire au contenu (verbosité, redites, remplissage), consigne les éléments exacts à réduire dans `revue.reductions_prose` de son YAML. Ce point porte sur le **livrable** ; la **forme du retour** est toujours YAML sans prose.
+- Retour : à l'auteur de l'ADR par lien de mention actif (revue d'ADR) ; par clôture de tâche au contrôle final.
 - **Classe** `review_class: advisory` ou `granular` selon le stage. La revue de cohérence **ne remplace jamais** le contrôle sécurité ni la validation humaine.
 
 ## 2. Revue de sécurité (Reviewer de sécurité) — obligatoire, non substituable
@@ -25,52 +26,77 @@ Portée : cohérence **documentation ↔ décisions structurantes**, absence de 
 Portée : analyse des risques (OWASP / STRIDE toujours actifs ; NIST / COBIT si documentation des risques ; PCI DSS / GDPR / Loi 25 / LPRPDE **sur demande explicite uniquement**).
 
 - **Portée par une fonction « review-only » distincte** : le **Reviewer de sécurité** (persona `security-reviewer-agent`).
-- **Déclenchée systématiquement** dès qu'un stage produit ou modifie une architecture ou une **surface de sécurité** (instructions exécutables, frontières de délégation, contrôle de sécurité).
-- Procédure : un demandeur (le coordinateur, ou tout spécialiste/architecte — voir « Qui peut solliciter une revue ») poste un commentaire mentionnant le **Reviewer de sécurité** (UUID résolu via `multica agent list --output json`) avec le contexte et le résumé des modifications ; **attend l'analyse** ; intègre les recommandations **avant** la validation humaine.
-- Le Reviewer de sécurité **poste ses conclusions et recommandations directement dans la tâche qui porte l'artefact revu** — **l'issue ADR dédiée** sur impact structurant (voir l'encadré d'ouverture), l'issue du livrable sinon —, sans créer d'issue dédiée, puis **retourne son verdict au spécialiste** (OK comme RENVOI — voir l'encadré « Le reviewer retourne toujours au spécialiste »).
-- **Plancher SG-3** : aucune revue de cohérence, aucun gate / sensor advisory ne peut porter, remplacer, conditionner ni court-circuiter la revue de sécurité. Un « vert » de gate ne dispense jamais de la revue de sécurité.
+- **Deux moments** :
+  - **Revue d'ADR** (avant le gate d'Inception). **Adaptée** par défaut : l'ADR (décision, alternatives, conséquences) et les impacts de sécurité identifiés par le lead sur l'issue ADR ; chaque impact doit avoir une réponse dans la décision ; pas d'exploration hors de cette portée. **Complète** sous `security-patch` et `enterprise` : analyse adversariale libre, même profondeur que le contrôle final, sur l'ADR et ce qu'elle engage.
+  - **Contrôle final** (avant le gate unique de Construction) : analyse adversariale du lot, couverture de chaque impact de sécurité, suivi des notes d'implémentation de sécurité, recherche active de ce qui n'a pas été vu en amont.
+- **Déclenchée systématiquement** : toute ADR, et tout lot qui produit ou modifie une architecture ou une **surface de sécurité** (instructions exécutables, frontières de délégation, contrôle de sécurité).
+- **Notes d'implémentation de sécurité** : la revue d'ADR les porte dans `revue.notes_implementation` (nature `securite`). Le reviewer ne modifie aucun fichier ; l'auteur de l'ADR les reporte.
+- **Plancher SG-3** : aucune revue de cohérence, aucun gate / sensor advisory, aucun script ne peut porter, remplacer, conditionner ni court-circuiter la revue de sécurité. Un « vert » de gate ne dispense jamais de la revue de sécurité.
 
-## Articulation des deux revues et du gate humain
+## Revues d'ADR : successives, sans gate
+
+Dans la même tâche (l'issue ADR) : revue de cohérence, puis revue de sécurité. Chaque reviewer retourne son rapport à l'auteur de l'ADR, qui lance la suivante.
+
+- **Sans gate** : aucun renvoi, aucune boucle de correction, aucune nouvelle revue.
+- **Notes d'implémentation** : l'auteur les reporte telles quelles dans `## Notes d'implémentation` de l'ADR (`IMP-nnn` marquées `[sécurité]` ou `[cohérence]`) avant `ADR Proposée`. Elles sont reprises dans la mission de chaque producteur ; le contrôle final vérifie leur suivi.
+- **Écart grave de sécurité** que l'auteur ne lève pas : présenté à l'humain au gate d'Inception avec le rapport.
+- **Faille de conception trouvée au contrôle final sur une ADR acceptée** : ADR amendée ou remplacée, arrêt, mention de l'humain.
+
+## Contrôle final : parcours de revue unique (source unique)
+
+Une seule passe cohérence + sécurité, sur le lot complet, avant le gate unique de Construction ([`security-consistency-check`](../stages/construction/security-consistency-check.md)). Les autres textes renvoient ici.
+
+1. **Production** : aucun reviewer. Les producteurs lancent leurs sensors, joignent leur retour et rendent la main.
+2. **Ouverture** : toutes les productions closes, le coordinateur ouvre **dans le même tour** deux tâches de revue d'une même étape, une par reviewer, sur le même lot, avec un message `delegation` chacune ([`plateforme.md`](plateforme.md)).
+3. **Revue** : chaque reviewer analyse le lot **une seule fois**, rédige tous ses points d'un coup, joint son rapport `rapport-verification` et clôt sa tâche.
+   - **Aucune mention ni aucun commentaire de retour**, quel que soit le verdict.
+   - Un retour partiel (une seule tâche close) ne déclenche rien.
+4. **Jointure** : le coordinateur est réveillé **une seule fois**, quand les deux tâches sont closes. Il lit les deux rapports et rend **une synthèse unique** : écarts dédoublonnés, classés, points à décision humaine isolés.
+5. **Suite** :
+   - Aucun écart : `controle_securite_coherence` est produit.
+   - Écarts : **un seul lot de correctifs** par spécialiste (délégation A2A listant les points).
+   - Après correctifs : **une seule** nouvelle revue (nouvelle étape, mêmes deux tâches), limitée aux éléments listés et à leurs effets directs. Tout effet de bord nouveau est un nouveau point ; toute modification hors liste est signalée.
+6. **Interventions humaines** : un écart de sécurité non levé est présenté au gate unique ; aucun reviewer ne s'adresse à l'humain.
 
 ```mermaid
 flowchart LR
-    S[Specialiste produit le livrable] --> RC[Revue coherence - Reviewer de coherence]
-    RC -->|verdict| S2[Specialiste]
-    S2 -->|OK : sollicite| RS[Revue securite - Reviewer de securite si archi/securite]
-    S2 -.->|RENVOI : corrige puis re-sollicite| RC
-    RS -->|verdict| S3[Specialiste]
-    S3 -->|OK : compte rendu puis mention| CO[Coordinateur]
-    S3 -.->|RENVOI : corrige puis re-sollicite| RS
-    CO --> VH[Validation humaine granulaire si requise]
-    VH -.->|Redo / Modify| S
+    P[Production - sensors seuls] --> O[Ouverture - deux taches]
+    O --> QA[Revue coherence - QA]
+    O --> DS[Revue securite - adversariale]
+    QA --> J[Jointure - un seul reveil]
+    DS --> J
+    J --> SY[Synthese unique du coordinateur]
+    SY --> VH[Gate unique de Construction]
+    SY -.->|lot de correctifs| P
 ```
 
-- Les deux revues sont **séquentielles** (cohérence puis sécurité) et transitent par le spécialiste (encadré « Le reviewer retourne toujours au spécialiste »).
-- La revue de cohérence **prépare** la revue de sécurité et le gate humain ; elle ne les remplace pas.
+- Les deux revues sont **indépendantes** : aucune ne conditionne l'autre.
 - La revue de sécurité **précède toujours** la validation humaine sur toute modification d'architecture.
 - La **validation humaine granulaire** reste l'unique gate décisionnel contraignant (invariant).
 
 ## Forme de la revue — retour YAML sans prose (obligatoire)
 
-> **Règle.** Tout retour de revue (cohérence, sécurité, ou tout autre reviewer du `core`) adressé à un agent est un **message A2A YAML joint** (`type: rapport-verification`, schéma : « Schéma du message A2A » de [`governance-security.md`](governance-security.md)). **Le verdict, les écarts et les vérifications sont portés par le YAML, jamais par de la prose dans le fil.** Le commentaire se limite à la **mention active du spécialiste + le nom du fichier YAML joint**. Une revue en prose Markdown (« Verdict : RENVOI », « Vérifié, sans écart »…) vers un agent est un **écart de flux A2A**.
+> **Règle.** Tout retour de revue (cohérence, sécurité, ou tout autre reviewer du `core`) adressé à un agent est un **message A2A YAML joint** (`type: rapport-verification`, schéma : « Schéma du message A2A » de [`governance-security.md`](governance-security.md)). **Le verdict, les écarts et les vérifications sont portés par le YAML, jamais par de la prose dans le fil.** Le commentaire se limite à la **mention active de l'auteur + le nom du fichier YAML joint** (au contrôle final : aucun commentaire, le rapport est joint à la tâche close). Une revue en prose Markdown (« Verdict : RENVOI », « Vérifié, sans écart »…) vers un agent est un **écart de flux A2A**.
 >
 > **Exception unique.** Une présentation destinée à l'**humain** (gate humaine) reste en Markdown détaillé — [`output-format.md`](output-format.md) et [`governance-security.md`](governance-security.md), « Deux formes de commentaire ».
 
-Le message de revue suit le schéma A2A (`de`, `vers` = spécialiste auteur, `stage`, `objet`, `sensors_resultats`, `artefacts` consultés, `resultat`, `gate_humaine`, `reference_audit`) et porte en plus le bloc `revue` ci-dessous, propre au retour de reviewer :
+Le message de revue suit le schéma A2A (`de`, `vers` = auteur de l'ADR ou coordinateur, `stage`, `objet`, `sensors_resultats`, `artefacts` consultés, `resultat`, `gate_humaine`, `reference_audit`) et porte en plus le bloc `revue` ci-dessous, propre au retour de reviewer :
 
 ```yaml
 type: rapport-verification
 de: <Reviewer de cohérence | Reviewer de sécurité | ...>
-vers: <spécialiste auteur du livrable>
+vers: <auteur de l'ADR ; au contrôle final : coordinateur, sans mention>
 stage: <slug>
 objet: "revue <cohérence|sécurité> de <artefact>"
 revue:
   nature: coherence | securite
-  verdict: ok | renvoi
+  verdict: ok | renvoi                     # revue d'ADR : renvoi = écart grave présenté à l'humain, sans boucle
   ecarts:                                  # vide si verdict ok
     - {id: E1, localisation: "<fichier § section / paragraphe>", motif: "<écart, norme OWASP/STRIDE le cas échéant>", correction: "<action attendue / condition de levée>", gravite: bloquant | mineur}
   reductions_prose:                        # éléments exacts à réduire, vide si aucun
     - {localisation: "<section / paragraphe / tableau>", motif: redite | remplissage | verbosite}
+  notes_implementation:                    # revue d'ADR : notes à suivre par les producteurs, vide si aucune
+    - {nature: securite | coherence, note: "<note actionnable>", cible: "<producteur ou livrable concerné>"}
   verifications:                           # ce qui a été contrôlé
     - {controle: "<point vérifié>", resultat: conforme | ecart | non_verifie, detail: "<ligne factuelle>"}
   fichiers_modifies: []                    # toujours vide : un reviewer ne modifie rien
@@ -99,4 +125,7 @@ S'applique à **toute revue** (cohérence comme sécurité), sur n'importe quel 
 
 ## Fin de revue
 
-Une revue n'est jamais close sans un **retour A2A par lien de mention actif vers le spécialiste** (auteur du livrable revu) — jamais directement vers un autre reviewer, le coordinateur ou l'humain (encadré « Le reviewer retourne toujours au spécialiste »). Les conclusions (verdict OK / RENVOI, écarts, éléments à réduire, vérifications, condition de levée) voyagent **exclusivement** dans le YAML `rapport-verification` joint à l'issue ; le commentaire est réduit à la mention active + le nom du fichier joint. Les mécanismes de ce retour (passage de statut, lien actif posé par l'agent lui-même, vérification `trigger_outcomes`, anti-wake parasite) sont définis **une seule fois** dans la « Checklist de sortie de stage » de [`stage-protocol.md`](stage-protocol.md) et la « Règle A2A » / « Schéma du message A2A » de [`governance-security.md`](governance-security.md) — non redéfinis ici.
+Une **revue d'ADR** n'est jamais close sans un **retour A2A par lien de mention actif vers l'auteur de l'ADR** — jamais directement vers un autre reviewer, le coordinateur ou l'humain (encadré « Le reviewer d'ADR retourne toujours à l'auteur »). Les conclusions (verdict OK / RENVOI, écarts, éléments à réduire, vérifications, condition de levée) voyagent **exclusivement** dans le YAML `rapport-verification` joint à l'issue ; le commentaire est réduit à la mention active + le nom du fichier joint. Les mécanismes de ce retour (passage de statut, lien actif posé par l'agent lui-même, vérification `trigger_outcomes`, anti-wake parasite) sont définis **une seule fois** dans la « Checklist de sortie de stage » de [`stage-protocol.md`](stage-protocol.md) et la « Règle A2A » / « Schéma du message A2A » de [`governance-security.md`](governance-security.md) — non redéfinis ici.
+
+**Contrôle final** : le reviewer joint son rapport à sa tâche et la clôt, sans mention ni commentaire de retour ; la clôture déclenche la jointure ([`plateforme.md`](plateforme.md)).
+
