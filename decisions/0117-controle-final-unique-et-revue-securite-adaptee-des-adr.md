@@ -142,6 +142,7 @@ Le gate d'Inception valide l'ADR sur la seule vue des impacts.
 ## Historique des amendements
 
 - 2026-12-17 : décision 1, le contrôle final porte aussi le sensor `openspec-valide` (advisory, il remplace l'attestation manuelle de l'OpenSpec Expert) ; l'OpenSpec Expert est en appui du contrôle et corrige le change dans le lot de correctifs unique ; la revue de cohérence vérifie que les livrables couvrent les deltas et les tâches du change. Le plancher SG-3 est inchangé. Voir [ADR-0121](0121-cycle-openspec-rattache-aux-phases-et-archivage-dans-la-livraison.md).
+- 2026-12-18 : décision 7, les impacts de sécurité sur lesquels porte la revue adaptée de l'ADR proviennent d'un fichier `impacts_securite.json`, produit par un script combiné à Laya, complété par l'auteur de l'ADR ; le contrôle final vérifie que chaque impact a son exigence et son suivi. Le plancher SG-3 est inchangé : ce traitement ne remplace aucune revue. Voir [ADR-0123](0123-impacts-securite-identifies-par-script-combine-a-laya.md).
 
 ## Références
 

@@ -162,6 +162,8 @@ Pondération : must = 3, should = 2, nice-to-have = 1. Référence : ALT-001.
 
 ## Historique des amendements
 
+- 2026-12-18 : les exigences de domaine `securite` naissent aussi des impacts de sécurité identifiés par script (`SI-nnn` cité dans l'énoncé), chacune validée séparément comme tout ajout au registre. Voir [ADR-0123](0123-impacts-securite-identifies-par-script-combine-a-laya.md).
+
 ## Références
 
 - **REF-001** : [ADR-0043 - Checklist d'architecture, avancement en pourcentage](0043-checklist-architecture-avancement-en-pourcentage-bareme-80-10-10.md)
