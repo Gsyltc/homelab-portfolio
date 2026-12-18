@@ -137,7 +137,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 7. **Notification obligatoire sur sollicitation humaine** :
    - Le même agent demande aussi à l'**Agent de notifications** d'envoyer une notification, en plus de la mention sur l'issue.
    - La mention seule ne satisfait pas cet invariant.
-   - Canal agnostique du harnais ; no-op tracé si aucun outil (ADR 0038).
+   - Canal agnostique du harnais ; no-op tracé si aucun outil.
    - Détail : section dédiée ci-dessous.
 
 ## Mention humaine obligatoire dès qu'une action humaine est requise
@@ -193,7 +193,7 @@ Un **retour A2A** (agent → coordinateur ou spécialiste, voir « Retour A2A »
 
 ## Notification obligatoire lors d'une sollicitation humaine
 
-Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute sollicitation explicite de son attention), il **délègue aussi** à l'**Agent de notifications** (`DELEGATE(fonction, mission)`, ADR 0038) l'envoi d'une notification. Mention et notification sont complémentaires.
+Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute sollicitation explicite de son attention), il **délègue aussi** à l'**Agent de notifications** (`DELEGATE(fonction, mission)`) l'envoi d'une notification. Mention et notification sont complémentaires.
 
 - Délégation selon la mécanique du harnais courant. Sous Multica : mention A2A `[@<Label>](mention://agent/<uuid>)`, UUID résolu via `multica agent list --output json` pour la fonction « Agent de notifications », jamais deviné.
 - Contenu, au format de la consigne de [`notification-agent.md`](../../../common/agents/notification-agent.md) :

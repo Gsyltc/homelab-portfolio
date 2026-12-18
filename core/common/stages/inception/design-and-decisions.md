@@ -11,9 +11,9 @@ reviewer: Reviewer de sécurité
 review_class: adversarial
 review_artifact: decisions/<NNNN>-<titre>.md
 human_gate: granular
-produces: [couverture_solution, impacts_securite, decision_conception, diagramme_principal, conception_cible_validee]
+produces: [couverture_solution, impacts_securite, decision_conception, adr_conception, diagramme_principal, conception_cible_validee]
 consumes: [{artifact: besoins_traces, required: true}, {artifact: decoupage_livrables, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: proposition_openspec, required: false}]
-requires_stage: [deliverables-breakdown, openspec-proposal]
+requires_stage: [requirements-analysis, scope-definition, deliverables-breakdown, openspec-proposal]
 sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, data-lifecycle, claim-sources, style-concision, sujets-a-jour, contexte-solution]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Besoins tracés + découpage en livrables + proposition OpenSpec validée (si OpenSpec actif)"
@@ -80,7 +80,7 @@ Actif sous **tous** les scopes, à l'identique sous `express` et `poc`. Un outil
 
 Les `support_agents` travaillent **en parallèle contre le brouillon du lead** (Architecte de solution), en une ronde d'objection bornée (`mode: mob`) : vues fonctionnelle / technique, choix, alternatives, risques.
 
-Chaque décision structurante est **tracée** dans `decisions/`.
+Chaque décision structurante est **tracée** dans `decisions/` : artefact `adr_conception`.
 
 Le lead part des `SI-nnn` du Step 1b et trace sur l'issue ADR les **impacts de sécurité** que la décision ajoute (liste vide admise) : ils bornent la revue de sécurité (Step 3.2) et alimentent la mission des producteurs.
 

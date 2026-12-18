@@ -12,7 +12,7 @@ review_class: none
 human_gate: none
 produces: [decoupage_livrables]
 consumes: [{artifact: besoins_traces, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: proposition_openspec, required: false}]
-requires_stage: [requirements-analysis, openspec-proposal]
+requires_stage: [requirements-analysis, scope-definition, openspec-proposal]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Besoins tracés + verdict d'impact structurant + proposition OpenSpec validée (si OpenSpec actif)"

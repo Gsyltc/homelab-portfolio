@@ -11,7 +11,7 @@ reviewer: Reviewer de sécurité
 review_class: adversarial
 review_artifact: controle-securite-coherence.md
 human_gate: none
-produces: [controle_securite_coherence]
+produces: [controle_securite_coherence, adr_a_jour, coherence_doc_adr]
 consumes: [{artifact: livrables_detailles, required: true}, {artifact: impacts_securite, required: false}]
 requires_stage: [detailed-deliverables, design-and-decisions]
 sensors: [required-sections-adr, required-sections-architecture, openspec-valide]
@@ -62,7 +62,7 @@ Chaque reviewer joint son rapport (`rapport-verification`, [`reviewer.md`](../..
 
 Le coordinateur rédige `controle-securite-coherence.md` : synthèse unique, écarts dédoublonnés et classés, points à décision humaine isolés.
 
-- **Aucun écart** : produire `controle_securite_coherence`.
+- **Aucun écart** : produire `controle_securite_coherence`, `adr_a_jour` (ADR à jour des livrables) et `coherence_doc_adr` (correspondance documentation ↔ ADR vérifiée par le Reviewer de cohérence).
 - **Écarts** : un seul lot de correctifs par spécialiste (délégation A2A avec la liste des points). Après correctifs, une **seule** re-revue, mêmes deux tâches, limitée aux éléments listés et à leurs effets directs ; tout effet de bord nouveau ou toute modification hors liste est signalé comme nouveau point.
 - **Faille de conception sur une ADR acceptée** : ADR amendée ou remplacée, arrêt (halt-and-ask) avec mention de l'humain.
 - Écart de sécurité non levé : présenté à l'humain au gate de [`consolidation-handoff`](consolidation-handoff.md).

@@ -306,7 +306,7 @@ class GateAndHookTests(unittest.TestCase):
         self.assertEqual(verdict, UNAVAILABLE)
         self.assertIn("demande_brute_consignee", report)
         verdict, report = sensor.run_gate("entree-inception", self.p.root,
-                                          {"demande_brute_consignee", "repertoire_projet_confirme", "scope_confirme",
+                                          {"demande_brute_consignee", "repertoire_projet_confirme", "intention_perimetre_approuves",
                                            "contexte_charge"}, "t")
         self.assertEqual(verdict, UNAVAILABLE)  # sans contexte-charge.yaml, `ea-sujets-relus` est indisponible (SG-2)
         self.assertIn("ea-sujets-relus", report)

@@ -8,7 +8,7 @@
 
 - L'**état** est un **livrable versionné** du projet : `documentation/00-checklist-architecture.md`, initialisé (copie idempotente du **gabarit d'état**, tous éléments à `0 %`). Ce protocole **reste la source unique du processus** (logique, barème 80/10/10).
 - Chaque **changement de %** (et la composante qui l'a produit : sections conformes, revue pair, acceptation humaine) est **aussi tracé sur l'issue** (piste d'audit — source unique [`conductor.md`](../conductor.md), « OBLIGATOIRE : piste d'audit sur l'issue ») : objet, ancien % → nouveau %, composante modifiée, référence du ou des documents, verdict de conformité.
-- Le fichier d'état est un **livrable** : il est soumis à l'invariant **« aucune note de génération / méta-production »** (réf. décision [`0040`](../../../decisions/0040-aucune-note-de-generation-dans-les-livrables.md)). La traçabilité (qui a accepté, quand, via quelle issue) vit **sur l'issue**, pas dans le fichier.
+- Le fichier d'état est un **livrable** : il est soumis à l'invariant **« aucune note de génération / méta-production »**. La traçabilité (qui a accepté, quand, via quelle issue) vit **sur l'issue**, pas dans le fichier.
 
 ## 2. Structure imposée (sections et éléments)
 
@@ -127,7 +127,7 @@ La lecture est une **restitution d'état** : elle ne modifie aucun % et ne vaut 
 Pour établir la **part 80 %** d'un élément (proportion `sections conformes / total sections mandatory`), le coordinateur vérifie que :
 
 - le ou les **documents attendus existent** et sont **au bon format** ;
-- ils sont **clairs**, **sans note de génération d'agent** (réf. décision [`0040`](../../../decisions/0040-aucune-note-de-generation-dans-les-livrables.md)), **sans doublon**, **sans incohérence** ;
+- ils sont **clairs**, **sans note de génération d'agent**, **sans doublon**, **sans incohérence** ;
 - pour la section **Livrables**, **chaque section requise** est comptée **conforme** uniquement si elle est **présente et non vide**, selon le sensor [`required-sections-architecture`](../../sensors/sensors/required-sections-architecture.md) (**source unique** du contrat et du **total** servant de dénominateur — ne pas le redupliquer ici ; le sensor reste **advisory** et **n'autorise jamais** à se passer de la validation humaine). Pour l'**architecture de sécurité détaillée**, le décompte porte sur les sections des volets `das:` (fichier `11`) et `securite:` ; la section « Frontières de confiance » n'est conforme que si son **diagramme** est présent et valide ;
 - pour l'élément **Arrimages** (section Projets), **chaque rôle mandatory** (section 2.1) est compté **conforme** uniquement s'il est **présent et nommé** (colonne « Nom » renseignée) dans la matrice RACI du DAS `001` ; le couple « Architecte de solution / intégrateur » est conforme dès que **l'un** des deux est nommé ; le **Responsable Légal** n'entre au dénominateur **que si la Loi 25 est activée**.
 - pour les éléments de la section **Besoins (MoSCoW)**, la part 80 % est le décompte `couverts / total` du domaine (section 3, « Décompte des Besoins »), lu dans le registre et sa matrice ; une chaîne **incomplète** (exigence sans besoin, ligne de matrice incomplète, ADR non `Accepted`, renvoi qui ne se résout pas) **ne compte pas** (recoupe le sensor [`traceability`](../../sensors/sensors/traceability.md)).
@@ -153,7 +153,7 @@ Le **détail des sections requises** (et le **total** servant de dénominateur) 
 ## 7. Ce que ce protocole ne change pas (garde-fous)
 
 - **Validation humaine granulaire** — la part **+10 % acceptation** d'un élément n'est ajoutée que sur annonce humaine explicite, et reste le **seul** chemin vers **100 %** ; aucun scope, aucune règle apprise, aucun sensor advisory ne peut l'y substituer (invariants [`../conductor.md`](../conductor.md), [`governance-security.md`](governance-security.md)).
-- **Piste d'audit sur l'issue** — chaque changement de % (et la composante qui l'a produit) y est tracé ; le fichier d'état ne porte aucune méta-production (décision [`0040`](../../../decisions/0040-aucune-note-de-generation-dans-les-livrables.md)).
+- **Piste d'audit sur l'issue** — chaque changement de % (et la composante qui l'a produit) y est tracé ; le fichier d'état ne porte aucune méta-production.
 - **Sensors advisory** — `required-sections-architecture` et `data-lifecycle` **assistent** le décompte de la part 80 % sans jamais bloquer ni remplacer la validation humaine (SG-1..6).
 - **Gate ≥ 80 % non suffisant** — le seuil de déblocage planification / réalisation est une condition nécessaire, jamais une validation automatique : le lancement reste une décision humaine.
 - **Ne jamais deviner** — doute sur la conformité d'une section ou l'intention humaine ⇒ informer l'humain, ne pas compter la part concernée.

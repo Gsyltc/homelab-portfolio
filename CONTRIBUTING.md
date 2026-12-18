@@ -85,7 +85,7 @@ Toute évolution d'un workflow doit :
 
 ### Fiches de stage
 
-Le linter `scripts/stage_lint.py` contrôle les fiches `<workflow>/common/stages/<phase>/*.md` de **tous** les workflows (un contrôle isolé par workflow, sans agent). Il est exécuté par le hook `pre-commit` (`git config core.hooksPath .githooks`) quand un commit touche une fiche, un `stage-definition.md`, un `stage-lint.json` ou le linter, et par la CI GitHub Actions (`validate-stages`).
+Le linter `scripts/stage_lint.py` contrôle les fiches `<workflow>/common/stages/<phase>/*.md` de **tous** les workflows (un contrôle isolé par workflow, sans agent). Il est exécuté par le hook `pre-commit` (`git config core.hooksPath .githooks`) quand un commit touche une fiche, un `stage-definition.md`, un `stage-lint.json`, le linter ou un fichier contrôlé par une règle facultative (`scopes-and-axes.md`, `sensors/gates.md`, manifestes de sensors, agents), et par la CI GitHub Actions (`validate-stages`).
 
 ```bash
 python3 scripts/stage_lint.py [--workflow <w> ...] [--phase <phase>] [--format text|json] [--strict]
@@ -95,6 +95,7 @@ python3 -m unittest discover -s scripts/tests
 - **Phases** : l'ordre est lu dans la ligne `phase: <a|b|c>` de `<workflow>/common/protocols/stage-definition.md`.
 - **Phase d'observation** (facultatif) : `<workflow>/common/stage-lint.json` (`{"observer_phase": "<phase>"}`) active les règles `observer-*`. Sans ce fichier, elles ne s'appliquent pas.
 - **Règles de scopes et de gates** (facultatif) : `stage-lint.json` porte `route_scopes` ({voie: [scope]}), `gate_ceilings` ({phase: gate}), `gate_exceptions` ({stage: gate}) et `tolerated` ([{rule, stage, reason}], écart connu non bloquant). Sans clé, la règle associée est inactive. `scope-prerequis`, `imports-miroir` et `tolerance` s'appliquent à tout workflow dont les fiches déclarent `scopes` ou `sensors`.
+- **Règles facultatives** : `stage-lint.json` les active une à une dans `enabled_rules` ; sans cette clé, aucune ne s'applique (`homelab` et `matching-cv-ao` ne changent pas). `scope_matrix` donne le chemin, relatif au workflow, de la matrice stage × scope. Activées pour `core`, avec `gate_ceilings` et un `tolerated` motivé.
 - **Modes** : advisory par défaut (code 0, écarts listés). Bloquant (code 1 en cas d'écart ou de `⛔`) : option `--strict`, hook `STAGE_LINT_STRICT=1`, ou clé `"strict": true` de `stage-lint.json` (limitée à son workflow, lue par le hook et la CI sans option). Le workflow `homelab` est en mode bloquant (`"strict": true`).
 
 | Règle | Écart signalé |
@@ -116,6 +117,10 @@ python3 -m unittest discover -s scripts/tests
 | `gate-plafond` | `human_gate` au-dessus du plafond de la phase (`gate_ceilings`, `gate_exceptions`) : abaisser ou déclarer l'exception |
 | `imports-miroir` | `Imports:` différent de `sensors:` : ajouter ou supprimer l'id |
 | `tolerance` | entrée de `tolerated` mal formée ou sans écart : compléter ou supprimer |
+| `matrice-scopes` *(facultative)* | matrice stage × scope (`scope_matrix`) en désaccord avec les `scopes` de la fiche (❌ sur un stage actif, ✅ ou ➖ sur un stage inactif), ligne illisible, stage à scopes restreints sans ligne nommée : la fiche fait foi |
+| `gate-artefact` *(facultative)* | artefact de `artefacts_requis` (`<workflow>/sensors/gates.md`) sans stage producteur : l'ajouter au `produces` du stage ou le retirer de la frontière |
+| `agent-inconnu` *(facultative)* | `lead_agent`, `reviewer` ou `support_agents` absent des `display_name` de `<workflow>/agents/` et `common/agents/` |
+| `adr-dans-workflow` *(facultative)* | numéro ou lien d'ADR dans un `.md` ou `.json` du workflow, hors `README.md` et `scripts/` : le lien composant → ADR vit dans `decisions/` |
 
 Les listes de mots des règles textuelles (`QUESTION_RE`, `GUARD_RE`, `ACTION_RE`) sont en tête du script ; les modifier relève de SG-1 et SG-6.
 
