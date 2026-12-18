@@ -1,0 +1,103 @@
+{
+  "id": "pci-dss",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "impacts_securite_pci_dss_laya",
+    "cle": "exigences",
+    "motif_aucun": "aucun_impact_possible",
+    "valeurs": {
+      "r01_reseau": "PCI-R01",
+      "r02_configurations": "PCI-R02",
+      "r03_donnees_stockees": "PCI-R03",
+      "r04_transmission": "PCI-R04",
+      "r05_malveillants": "PCI-R05",
+      "r06_developpement": "PCI-R06",
+      "r07_acces_besoin": "PCI-R07",
+      "r08_authentification": "PCI-R08",
+      "r09_acces_physique": "PCI-R09",
+      "r10_journalisation": "PCI-R10",
+      "r11_tests": "PCI-R11",
+      "r12_politiques": "PCI-R12"
+    }
+  },
+  "intitules": {
+    "r01_reseau": "Contrôles de sécurité réseau",
+    "r02_configurations": "Configurations sécurisées",
+    "r03_donnees_stockees": "Protection des données de compte stockées",
+    "r04_transmission": "Chiffrement de la transmission",
+    "r05_malveillants": "Protection contre les logiciels malveillants",
+    "r06_developpement": "Développement et maintenance sécurisés",
+    "r07_acces_besoin": "Accès selon le besoin d'en connaître",
+    "r08_authentification": "Identification et authentification des accès",
+    "r09_acces_physique": "Accès physique",
+    "r10_journalisation": "Journalisation et surveillance",
+    "r11_tests": "Tests de sécurité réguliers",
+    "r12_politiques": "Politiques de sécurité de l'information"
+  },
+  "questions": {
+    "r01_reseau": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les contrôles de sécurité réseau protègent-ils mal l'environnement de données de cartes ?",
+      "preuve": "r[ée]seau|pare-feu|segment|flux|firewall|carte|paiement"
+    },
+    "r02_configurations": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des configurations par défaut ou non sécurisées peuvent-elles subsister dans l'environnement de cartes ?",
+      "preuve": "configuration|d[ée]faut|durcissement|param[èe]tr|carte|paiement"
+    },
+    "r03_donnees_stockees": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des données de compte de carte stockées peuvent-elles être insuffisamment protégées ?",
+      "preuve": "carte|pan|titulaire|paiement|stock|cvv|cvc|pci|bancaire"
+    },
+    "r04_transmission": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des données de titulaires de cartes peuvent-elles circuler non chiffrées sur un réseau ouvert ?",
+      "preuve": "carte|pan|titulaire|paiement|transmission|chiffr|tls|transaction|bancaire"
+    },
+    "r05_malveillants": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : l'environnement de cartes est-il insuffisamment protégé contre les logiciels malveillants ?",
+      "preuve": "malware|antivirus|logiciel malveillant|carte|paiement"
+    },
+    "r06_developpement": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : le développement ou la maintenance des systèmes de paiement peut-il introduire des failles ?",
+      "preuve": "d[ée]veloppement|code|correctif|patch|vuln|carte|paiement|application"
+    },
+    "r07_acces_besoin": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : l'accès aux données de cartes peut-il dépasser le besoin d'en connaître ?",
+      "preuve": "acc[eè]s|r[ôo]le|droit|privil|carte|paiement"
+    },
+    "r08_authentification": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les utilisateurs de l'environnement de cartes peuvent-ils être mal identifiés ou authentifiés ?",
+      "preuve": "authentifi|identifi|mot de passe|mfa|compte|carte|paiement"
+    },
+    "r09_acces_physique": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : l'accès physique aux systèmes de cartes est-il insuffisamment restreint ?",
+      "preuve": "physique|salle|centre de donn[ée]es|datacenter|badge|carte|paiement"
+    },
+    "r10_journalisation": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les accès aux données de cartes peuvent-ils ne pas être journalisés ni surveillés ?",
+      "preuve": "journal|log|audit|surveillance|trace|carte|paiement"
+    },
+    "r11_tests": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les tests de sécurité réguliers de l'environnement de cartes sont-ils insuffisants ?",
+      "preuve": "test|scan|pentest|intrusion|vuln|carte|paiement"
+    },
+    "r12_politiques": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les politiques et responsabilités de sécurité de l'information sont-elles insuffisantes pour les cartes ?",
+      "preuve": "politique|responsab|sensibilisation|proc[ée]dure|carte|paiement"
+    }
+  }
+}

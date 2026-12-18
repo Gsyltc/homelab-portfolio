@@ -1,0 +1,55 @@
+{
+  "id": "stride",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "impacts_securite_stride_laya",
+    "cle": "categories",
+    "motif_aucun": "aucun_impact_possible",
+    "valeurs": {
+      "usurpation_identite": "STRIDE-S",
+      "alteration_donnees": "STRIDE-T",
+      "repudiation": "STRIDE-R",
+      "divulgation_information": "STRIDE-I",
+      "deni_service": "STRIDE-D",
+      "elevation_privileges": "STRIDE-E"
+    }
+  },
+  "intitules": {
+    "usurpation_identite": "Usurpation d'identité",
+    "alteration_donnees": "Altération de données ou de code",
+    "repudiation": "Répudiation",
+    "divulgation_information": "Divulgation d'information",
+    "deni_service": "Déni de service",
+    "elevation_privileges": "Élévation de privilèges"
+  },
+  "questions": {
+    "usurpation_identite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : quelqu'un peut-il se faire passer pour un utilisateur, un service ou un système ?"
+    },
+    "alteration_donnees": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des données ou du code peuvent-ils être modifiés sans autorisation, en transit, au repos ou pendant le traitement ?"
+    },
+    "repudiation": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : une action peut-elle être contestée faute de trace fiable ?"
+    },
+    "divulgation_information": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des informations confidentielles ou personnelles peuvent-elles être divulguées à une personne non autorisée ?"
+    },
+    "deni_service": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : le service peut-il devenir indisponible ou saturé ?"
+    },
+    "elevation_privileges": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : quelqu'un peut-il obtenir des droits supérieurs à ceux prévus ?"
+    }
+  }
+}

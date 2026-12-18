@@ -1,0 +1,54 @@
+{
+  "id": "cobit",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "impacts_securite_cobit_laya",
+    "cle": "processus",
+    "motif_aucun": "aucun_impact_possible",
+    "valeurs": {
+      "risques": "COBIT-APO12",
+      "securite": "COBIT-APO13",
+      "services_securite": "COBIT-DSS05",
+      "changements": "COBIT-BAI06",
+      "conformite": "COBIT-MEA03"
+    }
+  },
+  "intitules": {
+    "risques": "Gestion des risques (APO12)",
+    "securite": "Gestion de la sécurité (APO13)",
+    "services_securite": "Gestion des services de sécurité (DSS05)",
+    "changements": "Gestion des changements (BAI06)",
+    "conformite": "Conformité aux exigences externes (MEA03)"
+  },
+  "questions": {
+    "risques": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les risques liés à cette demande peuvent-ils ne pas être gérés ?",
+      "preuve": "risque|menace|vuln|mitigation|registre"
+    },
+    "securite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : le système de gestion de la sécurité couvre-t-il mal cette demande ?",
+      "preuve": "s[ée]curit|politique|isms|iso 27001|contr[ôo]le"
+    },
+    "services_securite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les services de sécurité opérationnels (accès, protection des terminaux et du réseau) sont-ils insuffisants ?",
+      "preuve": "acc[eè]s|r[ée]seau|pare-feu|antivirus|terminal|poste|protection|identit"
+    },
+    "changements": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : un changement peut-il introduire une faiblesse de sécurité faute de contrôle de changement ?",
+      "preuve": "changement|modification|version|d[ée]ploiement|mise [àa] jour|release|livraison"
+    },
+    "conformite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : une exigence légale, réglementaire ou contractuelle de sécurité peut-elle ne pas être respectée ?",
+      "preuve": "conformit|loi|r[èe]glement|norme|contrat|exigence|audit"
+    }
+  }
+}
