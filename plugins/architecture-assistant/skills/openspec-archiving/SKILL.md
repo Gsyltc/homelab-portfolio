@@ -1,6 +1,6 @@
 ---
 name: openspec-archiving
-description: Archives completed changes and merges specification deltas into living documentation. Use when changes are deployed, ready to archive, or specs need updating after implementation. Triggers include "openspec archive", "archive change", "merge specs", "complete proposal", "update documentation", "finalize spec", "mark as done".
+description: Archives completed changes and merges specification deltas into living documentation. Use when changes are deployed (or, without deployment, delivered), ready to archive, or specs need updating after implementation. Triggers include "openspec archive", "archive change", "merge specs", "complete proposal", "update documentation", "finalize spec", "mark as done".
 ---
 
 # Specification Archiving
@@ -13,7 +13,7 @@ Archiving involves two main operations:
 1. **Move change folder** to archive with timestamp
 2. **Merge spec deltas** into living specs (ADDED/MODIFIED/REMOVED operations)
 
-**Critical rule**: Verify all tasks are complete before archiving. Archiving signifies deployment and completion.
+**Critical rule**: Verify all tasks are complete before archiving. Archiving signifies completion: after deployment when there is one, otherwise at delivery (the archive is the last commit). Approving a proposal never archives it.
 
 ## Workflow
 
@@ -36,8 +36,8 @@ Archive Progress:
 Before archiving, confirm all work is done:
 
 ```bash
-# Check for IMPLEMENTED marker
-test -f openspec/changes/{change-id}/IMPLEMENTED && echo "✓ Implemented" || echo "✗ Not implemented"
+# Unchecked tasks (none expected; an IMPLEMENTED marker, if used, also counts)
+grep -n '^[[:space:]]*[-*] \[ \]' openspec/changes/{change-id}/tasks.md || echo "✓ All tasks checked"
 
 # Review tasks
 cat openspec/changes/{change-id}/tasks.md
@@ -49,7 +49,7 @@ git status
 **Ask the user**:
 ```markdown
 Are all tasks complete and tested?
-Has this change been deployed to production?
+Has this change been deployed to production, or, with no deployment, is it being delivered (archive as the last commit)?
 Should I proceed with archiving?
 ```
 

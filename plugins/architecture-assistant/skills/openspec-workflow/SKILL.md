@@ -190,47 +190,21 @@ The system SHALL <autre comportement>.
 
 ## Template : tasks.md
 
-> **Approbation ≠ archivage.** L'approbation d'une proposition correspond à l'**achèvement de la Phase 2** (specs relues et validées) : elle n'archive rien. Les phases d'implémentation sont **conditionnées à l'approbation humaine**. L'**archivage** est la **toute dernière tâche** de la phase finale « Validation et archivage » et n'intervient qu'une fois le changement **réellement implémenté ET déployé**.
+> **Approbation ≠ archivage.** La validation de la proposition n'archive rien. `tasks.md` ne liste que les **travaux nécessaires** : rédiger, valider et archiver la proposition sont des temps du workflow, pas des tâches. L'archivage a lieu à la livraison (sans déploiement) ou après le déploiement validé.
 >
-> Dès la **création** de la proposition, le `tasks.md` contient **au minimum les Phases 1 et 2** (ce qui doit être réalisé pour rédiger la spec, puis ce qui doit être contrôlé pour la valider). Les phases d'implémentation et la phase finale sont ajoutées selon la nature du changement.
+> Les tâches sont rangées en **groupes de tâches liées d'un même spécialiste** (même capacité ou même document, tâches qui s'enchaînent). Un groupe donne une unité de travail ; chaque tâche est numérotée et se coche en fin de travail.
 
 ```markdown
-# Tasks: <nom-du-changement>
+# Tâches : <nom-du-changement>
 
-> Aucune implémentation n'est entreprise avant **validation** de la proposition (gate OpenSpec = fin de Phase 2). Les phases d'implémentation (3+) sont conditionnées à l'approbation humaine.
+## <Nature du spécialiste : ex. Architecte de solution>
 
-## Phase 1 : Proposition et deltas de specs
+- [ ] 1.1 <Tâche concrète et vérifiable> (requirement : <Nom du requirement>)
+- [ ] 1.2 <Tâche concrète et vérifiable> (requirement : <Nom du requirement>)
 
-> Ce qui doit être **réalisé** pour rédiger la spécification.
+## <Nature du spécialiste : ex. Architecte AWS>
 
-- [ ] 1.1 Rédiger `proposal.md` (Summary / Motivation / Scope / Impact / Open Questions)
-- [ ] 1.2 Rédiger `design.md` (approche, alternatives, décisions techniques, dépendances, risques)
-- [ ] 1.3 Rédiger les deltas `specs/<capability>/spec.md` (`ADDED` / `MODIFIED` / `REMOVED Requirements`)
-- [ ] 1.4 Rédiger `tasks.md` (le présent découpage par phases)
-
-## Phase 2 : Revues et validation de la proposition (gate OpenSpec)
-
-> Ce qui doit être **contrôlé et vérifié** pour valider la spécification. **L'achèvement de cette phase vaut approbation** — aucun archivage ici.
-
-- [ ] 2.1 Vérifier la structure OpenSpec (présence `proposal.md` + `design.md` + `tasks.md` + `specs/<capability>/spec.md` ; EARS en MAJUSCULES ; `#### Scenario:` ; `MODIFIED` strictement cohérent)
-- [ ] 2.2 Revue de cohérence (correspondance deltas ↔ décisions amont, absence de conflit avec les specs vivantes et les autres changements)
-- [ ] 2.3 Revue de sécurité (aucun invariant abaissé, surface d'impact maîtrisée)
-- [ ] 2.4 Validation humaine granulaire (acceptation du gate OpenSpec) — **approbation = fin de Phase 2**
-
-## Phase 3 : Implémentation (post-approbation)
-
-> Entreprise **uniquement après** l'approbation de la Phase 2.
-
-- [ ] 3.1 <Tâche d'implémentation>
-- [ ] 3.2 <Tâche d'implémentation>
-
-## Phase 4 : Validation et archivage
-
-> **Dernière phase.** L'archivage (dernière tâche) est **explicitement conditionné à l'implémentation ET au déploiement effectifs** du changement.
-
-- [ ] 4.1 Vérifier que l'implémentation respecte les specs approuvées
-- [ ] 4.2 Mettre à jour les specs principales si des ajustements ont été nécessaires en cours d'implémentation
-- [ ] 4.3 **Archiver le changement** — **uniquement après implémentation ET déploiement effectifs** : fusionner les deltas dans `openspec/specs/<capability>/spec.md` et déplacer le change vers `openspec/changes/archive/AAAA-MM-JJ-<nom>/`
+- [ ] 2.1 <Tâche concrète et vérifiable> (requirement : <Nom du requirement>)
 ```
 
 ## Procédures
@@ -251,25 +225,27 @@ The system SHALL <autre comportement>.
 3. Rédiger `proposal.md` — décrire le pourquoi et le quoi
 4. Identifier les capacités impactées et créer `specs/<capability>/spec.md` dans le dossier du changement
 5. Rédiger `design.md` — documenter l'approche technique
-6. Rédiger `tasks.md` — **avec au minimum les Phases 1 et 2** (Proposition et deltas de specs ; Revues et validation de la proposition), puis les phases d'implémentation et la phase finale « Validation et archivage » selon la nature du changement
-7. **Faire relire et valider la proposition avant toute implémentation** — l'**approbation correspond à l'achèvement de la Phase 2** (specs relues/validées, fichiers présents et conformes) ; **elle n'archive rien**
+6. Rédiger `tasks.md` : les travaux nécessaires, rangés en groupes de tâches liées par spécialiste
+7. **Faire relire et valider la proposition avant toute implémentation** : la validation n'archive rien
 
 ### Appliquer un changement
 
-1. **Précondition : la proposition est approuvée** (Phase 2 achevée). L'implémentation n'est entreprise qu'après ce feu vert.
-2. Suivre les tâches de `tasks.md` dans l'ordre des phases
+1. **Précondition : la proposition est validée.** Rien n'est réalisé avant ce feu vert.
+2. Chaque groupe de tâches est réalisé par le spécialiste concerné, dans l'ordre des dépendances
 3. Cocher chaque tâche au fur et à mesure (`- [x]`)
-4. Mettre à jour les specs si des ajustements sont nécessaires en cours de route
-5. **Ne pas archiver à ce stade** : l'archivage relève de la phase finale, après implémentation **et** déploiement effectifs
+4. Mettre à jour les deltas si des ajustements sont nécessaires en cours de route
+5. **Ne pas archiver à ce stade** : l'archivage relève de la livraison ou du déploiement
 
 ### Archiver un changement terminé
 
-> **L'archivage est découplé de l'approbation.** Il n'intervient qu'une fois le changement **réellement implémenté ET déployé** (dernière tâche de la phase finale « Validation et archivage »). Approuver une proposition ne déclenche **jamais** l'archivage.
+> **L'archivage est découplé de l'approbation.** Approuver une proposition ne déclenche **jamais** l'archivage.
 
-1. **Vérifier les préconditions** : le changement a été **implémenté** et **déployé** effectivement
+1. **Vérifier les préconditions** : tâches cochées, contrôle final passé ; avec déploiement, le changement est aussi **déployé** effectivement
 2. Fusionner les deltas de specs dans les specs principales (`openspec/specs/<capability>/spec.md`)
 3. Déplacer le dossier du changement vers `openspec/changes/archive/YYYY-MM-DD-<nom>/`
 4. Vérifier la cohérence globale des specs
+
+Moment : **avec déploiement**, après le déploiement validé ; **sans déploiement**, à la livraison, dans le dernier commit.
 
 ## Conventions de nommage
 

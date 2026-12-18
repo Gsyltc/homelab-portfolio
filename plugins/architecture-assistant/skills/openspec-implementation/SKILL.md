@@ -17,6 +17,8 @@ Implementation follows a read → execute → test → validate cycle for each t
 
 **Critical rule**: Use TodoWrite to track progress. Never skip tasks or mark incomplete work as done.
 
+Tasks are grouped by specialist in `tasks.md`; each group is carried out by the specialist concerned, who ticks the tasks (`- [x]`) as they are verified.
+
 ## Workflow
 
 Copy this checklist and track progress:

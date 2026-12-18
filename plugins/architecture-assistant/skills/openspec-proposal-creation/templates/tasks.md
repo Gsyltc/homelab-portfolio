@@ -1,40 +1,23 @@
-# Tâches de mise en œuvre
+# Tâches : <nom-du-changement>
 
-## Phase 1 : Fondation
+> Ne lister que les **travaux nécessaires**. Rédiger, valider et archiver la proposition ne sont pas des tâches : ce sont des temps du workflow.
 
-1. [Tâche de configuration - schéma de la base de données, dépendances, etc.]
-2. [Tâche d’infrastructure centrale]
+## <Nature du spécialiste : ex. Architecte de solution>
 
-## Phase 2 : Mise en œuvre de base
+> Un groupe = tâches liées d'un même spécialiste (même capacité ou même document, tâches qui s'enchaînent). Un groupe donne une unité de travail.
 
-1. [Tâche principale de la fonctionnalité 1]
-2. [Tâche principale de la fonctionnalité 2]
-3. [Tâche principale de la fonctionnalité 3]
+- [ ] 1.1 [Tâche concrète et vérifiable] (requirement : <Nom du requirement>)
+- [ ] 1.2 [Tâche concrète et vérifiable] (requirement : <Nom du requirement>)
 
-## Phase 3 : Intégration
+## <Nature du spécialiste : ex. Architecte AWS>
 
-1. [tâche d’intégration API]
-2. [tâche d’intégration de l’interface utilisateur]
-
-## Phase 4 : Qualité et documentation
-
-1. [Tests unitaires pour X]
-2. [Tests d’intégration pour Y]
-3. [Mettre à jour la documentation API]
-4. [Mettre à jour la documentation utilisateur]
-
-## Phase 5 : Déploiement
-
- 1. [Migration de base de données]
- 2. [Déployer à l’étape]
- 3. [Test de validation]
- 4. [Déployer en production]
+- [ ] 2.1 [Tâche concrète et vérifiable] (requirement : <Nom du requirement>)
+- [ ] 2.2 [Tâche de test ou de validation du groupe]
 
 ---
 
-**Notes** :
+**Notes** :
 
-- Chaque tâche doit pouvoir être accomplie indépendamment
-- Inclure des tâches de test pour chaque composant majeur
-- Organiser les tâches par dépendances
-- Gardez les tâches concrètes et vérifiables
+- Chaque tâche est numérotée et se coche (`- [x]`) en fin de travail.
+- Chaque tâche renvoie à ses requirements ; les groupes se nomment par la nature du spécialiste.
+- Ordonner les tâches par dépendances ; garder chaque tâche concrète et vérifiable.
