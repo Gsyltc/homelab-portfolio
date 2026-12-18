@@ -18,6 +18,15 @@ Context loading helps answer:
 
 **Basic pattern**: Search → Read → Summarize
 
+## Read-only context for a request: touched capabilities
+
+To know whether a request touches existing specs, without writing anything:
+
+1. **Index only**: list `openspec/specs/*/` and read, per capability, the title and the `Purpose` section of `spec.md`.
+2. **Retain** the capabilities whose name or purpose overlaps the request; open **only** those specs in full.
+3. **Report** one line per capability: `modifiée` (spec read), `nouvelle` (no spec covers it), or "à confirmer" when unsure.
+4. No `openspec/` directory: every capability is new; create nothing.
+
 ## Discovery Commands
 
 ### List All Specifications

@@ -4,7 +4,7 @@ phase: inception
 execution: ALWAYS
 condition: "Always executes"
 lead_agent: Architecte de solution
-support_agents: [Architecte de données, Architecte AWS, Architecte Azure, Infrastructure Windows, OpenSpec Expert]
+support_agents: [Architecte de données, Architecte AWS, Architecte Azure, Infrastructure Windows]
 mode: mob
 summary_confirmation: required
 reviewer: Reviewer de sécurité
@@ -12,12 +12,12 @@ review_class: adversarial
 review_artifact: decisions/<NNNN>-<titre>.md
 human_gate: granular
 produces: [decision_conception, diagramme_principal, conception_cible_validee]
-consumes: [{artifact: besoins_traces, required: true}, {artifact: decoupage_livrables, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: verdict_methodologie, required: false}]
-requires_stage: [deliverables-breakdown]
+consumes: [{artifact: besoins_traces, required: true}, {artifact: decoupage_livrables, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: proposition_openspec, required: false}]
+requires_stage: [deliverables-breakdown, openspec-proposal]
 sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, data-lifecycle, claim-sources, style-concision, sujets-a-jour]
 scopes: [standard, feature, infra, security-patch, mvp, enterprise]
-inputs: "Besoins tracés + découpage en livrables"
-outputs: "Conception cible + décisions structurantes relues (cohérence, sécurité) puis validées granulairement par l'humain"
+inputs: "Besoins tracés + découpage en livrables + proposition OpenSpec validée (si OpenSpec actif)"
+outputs: "Conception cible + décisions structurantes relues (cohérence, sécurité) puis validées granulairement par l'humain ; sans ADR, seulement les choix de conception non couverts par la spécification, et aucun gate s'il n'y en a pas"
 ---
 
 # Conception d'architecture, décisions structurantes et revues de l'ADR
@@ -29,9 +29,9 @@ Produire la conception cible et les décisions structurantes, relues (cohérence
 > **Style du livrable.** Tout document produit par ce stage suit le style concis (information strictement nécessaire, puces multi-niveaux, texte aéré ; tableaux des gabarits conservés) — source unique [`document-style`](../../protocols/document-style.md) (règle `RULE-WS-007`).
 
 > **ADR obligatoire sur impact structurant (non contournable).**
-> - Verdict d'impact structurant = **`Oui`** ([`intake-framing`](intake-framing.md), Step 5) ⇒ l'**issue ADR existe déjà** : créée au découpage ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3), **avant** tout livrable, comme **issue parente** de la décision.
-> - Si OpenSpec est actif : la phase OpenSpec préalable (OpenSpec Expert) a eu lieu **en amont** de l'ADR ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3.0). Ce stage ne la conduit pas ; son intention est validée à la **première ligne** du gate granulaire (Step 4).
-> - Ce stage conduit l'issue ADR : production mob → revues → `ADR Proposée` → décision humaine granulaire.
+> - Verdict d'impact structurant = **`Oui`** ([`scope-definition`](../ideation/scope-definition.md), détail au [`intake-framing`](intake-framing.md), Step 4) ⇒ l'**issue ADR existe déjà** : créée au découpage ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3), **avant** tout livrable, comme **issue parente** de la décision.
+> - Si OpenSpec est actif : la proposition OpenSpec a été rédigée et **validée en amont** de l'ADR ([`openspec-proposal`](openspec-proposal.md)). Ce stage ne la conduit pas et ne la revalide pas.
+> - Ce stage conduit l'issue ADR, créée en `Proposed` : production mob → revues → `ADR Proposée` → acceptation, gate humain granulaire.
 > - L'orchestration des issues (blocage de l'origine, gate, sous-issues de livrable, clôture) appartient à [`deliverables-breakdown`](deliverables-breakdown.md).
 > - Garde-fou ([`conductor`](../../conductor.md), [`governance-security`](../../protocols/governance-security.md)) : pas d'impact structurant sans ADR ; OpenSpec toujours en amont de l'ADR. Verdict `Oui` sans issue ADR ⇒ **halt-and-ask** du coordinateur.
 
@@ -78,18 +78,13 @@ Le Reviewer de cohérence vérifie la correspondance de l'ADR avec les ADR exist
 
 Évaluer le potentiel de réduction de dette et consigner des recommandations justifiées avec la décision (ou un registre de dette en annexe si aucune décision).
 
-> Si OpenSpec est actif : cette phase prend la forme d'une **proposition OpenSpec** créée par l'OpenSpec Expert, qui notifie le coordinateur à `in_review`.
-
 ### Step 4 — Validation granulaire humaine
 
-Présenter **chaque choix séparément** (choix, justification, alternative) ; boucle Keep / Modify / Redo. Ne pas avancer sur un élément non validé.
+Le cadrage porte tous les choix de conception, avec ou sans OpenSpec, et il est gaté avant la Construction. Présenter **chaque choix séparément** (choix, justification, alternative) ; boucle Keep / Modify / Redo. Ne pas avancer sur un élément non validé.
 
-**Ligne 1 — intention OpenSpec** (si OpenSpec est actif et que la phase préalable a eu lieu) :
-
-- Question : la proposition OpenSpec reflète-t-elle fidèlement le besoin exprimé ?
-- Keep / Modify / Redo, comme les autres lignes. Aucune gate légère distincte.
-- Modify ou Redo : l'OpenSpec Expert ajuste la proposition ; le lead réexamine l'ADR si elle s'appuie sur la partie modifiée ; la ligne est re-soumise au même gate.
-- L'ADR ne passe pas `Accepted` tant que cette ligne n'est pas Keep.
+- **Impact structurant = Oui** : une ligne par choix de l'ADR (décision, alternatives, conséquences, notes d'implémentation), avec les rapports des deux revues. Keep sur l'ADR ⇒ `Accepted`. L'acceptation est ce gate, jamais une tâche.
+- **Impact structurant = Non, OpenSpec actif** : seulement les choix de conception que la spécification validée ([`openspec-proposal`](openspec-proposal.md), `design.md`) ne couvre pas. **Aucun choix restant ⇒ aucun gate** : la validation de la spécification est la seule d'Inception.
+- **OpenSpec désactivé** : toutes les lignes de conception, comme avant.
 
 ## Flux ADR — impact structurant = Oui
 
@@ -118,7 +113,7 @@ Sous Multica, le statut de l'issue ADR **reflète la phase du flux**. L'agent qu
 | Revues (cohérence puis sécurité) | `Proposed` | `in_review` | L'ADR est remise aux reviewers, l'un après l'autre. |
 | Proposée à l'humain | `Proposed` | `ADR Proposée` (`adr_propos_e`, catégorie `in_progress`) | Notes d'implémentation des deux revues intégrées ; décision humaine attendue. |
 | Acceptation (Keep) | `Accepted` | `blocked` (parente) | Le coordinateur crée et lance les sous-issues de livrable, puis passe l'ADR en `blocked`. Elle reste ouverte jusqu'à la fin des sous-issues. |
-| Rejet | `Rejected` | `cancelled` + issue d'origine `cancelled` (cascade) | Aucun livrable créé. Si OpenSpec était activé : specs préalables archivées (change → `openspec/changes/archive/`, sans fusion des deltas ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). |
+| Rejet | `Rejected` | `cancelled` + issue d'origine `cancelled` (cascade) | Aucun livrable créé. Si OpenSpec était actif : spécification archivée (change → `openspec/changes/archive/`, sans fusion des deltas ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). |
 | Tous les livrables terminés | `Accepted` | `ADR Acceptée` (`adr_accept_e`, catégorie `done`), puis issue d'origine `done` | Quand toutes les sous-issues sont `done` : (1) livrables validés acheminés vers [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », mise à disposition, notification ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.4) ; (2) ADR → `ADR Acceptée` ; (3) issue d'origine débloquée → `done`. Aucun acte humain au-delà du gate PR. |
 
 **Règles d'application**

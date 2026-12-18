@@ -15,6 +15,17 @@ Règles :
 - Re-revue après correctifs : nouvelle étape, mêmes deux tâches.
 - Plateforme sans cette primitive : halt-and-ask, jamais de contournement par mentions successives.
 
+## Étiquette
+
+| Primitive | Définition | Usage |
+| --- | --- | --- |
+| **Étiquette** | Marque nommée posée sur une issue, visible dans les listes. Facultative : sans cette primitive, ne rien poser | Étiquette `OpenSpec` : toute issue confiée à l'OpenSpec Expert |
+
+Règles :
+
+- Posée par le premier qui agit, le coordinateur à la délégation ou l'OpenSpec Expert en première action. Idempotente : une étiquette déjà posée n'est pas reposée.
+- Plateforme sans cette primitive : ne rien poser, sans halt-and-ask.
+
 ## Multica : uniquement si la plateforme d'exécution est Multica
 
 - **Étape** : option `--stage <N>` de `multica issue create`. Production = étape 1, revues = étape suivante, re-revue = étape d'après.
@@ -22,3 +33,4 @@ Règles :
 - **Clôture** : le titulaire passe sa tâche à `done` (`multica issue status <id> done`). `in_review` ne clôt pas et ne réveille personne.
 - **Réveil** : natif, à la clôture de la dernière tâche de l'étape. Ne pas ajouter de règle `multica issue wakeup create --until-children-done` pour le même réveil.
 - **Pièce jointe du rapport** : `multica issue comment add <sous-issue-id> --attachment <fichier> --content-file <ligne.md>`, sans lien de mention.
+- **Étiquette** : `multica issue label add <issue-id> <label-id>`. Identifiant résolu par `multica label list --output json`, jamais deviné ; étiquette absente : `multica label create`.

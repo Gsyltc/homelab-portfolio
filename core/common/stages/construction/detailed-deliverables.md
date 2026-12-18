@@ -4,7 +4,7 @@ phase: construction
 execution: ALWAYS
 condition: "Always executes"
 lead_agent: Architecte de solution
-support_agents: [Architecte AWS, Architecte Azure, Infrastructure Windows, OpenSpec Expert, Architecte Cybersécurité]
+support_agents: [Architecte AWS, Architecte Azure, Infrastructure Windows, Architecte Cybersécurité]
 mode: mob
 for_each: unit-of-work
 summary_confirmation: required
@@ -12,12 +12,12 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [livrables_detailles]
-consumes: [{artifact: walking_skeleton_valide, required: true}]
-requires_stage: [walking-skeleton]
+consumes: [{artifact: walking_skeleton_valide, required: true}, {artifact: proposition_openspec, required: false}]
+requires_stage: [walking-skeleton, openspec-proposal]
 sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, claim-sources, style-concision, sujets-a-jour]
 scopes: [standard, feature, infra, security-patch, mvp, enterprise]
-inputs: "Walking skeleton produit"
-outputs: "Livrables détaillés (documentation, diagrammes définitifs, coûts AWS / Azure, config infra, ou implémentation OpenSpec)"
+inputs: "Walking skeleton produit + proposition OpenSpec validée (si OpenSpec actif)"
+outputs: "Livrables détaillés (documentation, diagrammes définitifs, coûts AWS / Azure, config infra), un par groupe de tâches de `tasks.md` quand OpenSpec est actif"
 ---
 
 # Production des livrables détaillés
@@ -32,7 +32,7 @@ Produire les livrables du lot cadré — **une exécution par unité de travail*
 
 ### Step 1 — Produire par livrable / agent (une fois par unité)
 
-Le stage s'exécute **une fois par unité de travail** (`for_each: unit-of-work`). Chaque agent exécute son livrable (les `support_agents` travaillent en `mob` contre le brouillon du lead) ; en fin de travail, mentionne le coordinateur (retour A2A). Documenter sur l'issue. L'agrégation des unités se déduit du graphe.
+Le stage s'exécute **une fois par unité de travail** (`for_each: unit-of-work`). OpenSpec actif : une unité = un groupe de tâches liées de `tasks.md` (une issue, désignée au découpage) ; le spécialiste suit les notes d'implémentation de l'ADR quand il y en a une et **coche les tâches du groupe** en fin de travail. OpenSpec désactivé : une unité = un élément de `decoupage_livrables`. Chaque agent exécute son livrable (les `support_agents` travaillent en `mob` contre le brouillon du lead) ; en fin de travail, mentionne le coordinateur (retour A2A). Documenter sur l'issue. L'agrégation des unités se déduit du graphe.
 
 ### Step 2 — Impacts de sécurité et notes d'implémentation
 

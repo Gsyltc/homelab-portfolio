@@ -17,6 +17,13 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
   (HOM-278).
 
 ### Changed
+- **Skills `openspec-*` : tâches par groupes, archivage sans déploiement, contexte en lecture seule** (HOM-509).
+  `openspec-workflow` et le gabarit `tasks.md` de `openspec-proposal-creation` : `tasks.md` ne liste que les
+  travaux nécessaires, rangés en groupes de tâches liées par spécialiste, tâches numérotées et cochables (plus
+  de phases de rédaction, de validation ni d'archivage). `openspec-archiving` : archivage après déploiement, ou
+  à la livraison quand il n'y a pas de déploiement ; contrôle des tâches cochées ; approuver n'archive jamais.
+  `openspec-context-loading` : lecture seule des capacités touchées (index, puis specs recoupées).
+  `openspec-implementation` : une tâche se coche par le spécialiste du groupe.
 - **`git-delivery` : script du mode « dépôt externe », forges forcées, gabarits** (HOM-487). `scripts/push_files.py` exécute le mode 2 (base et branche contrôlées, clone jetable, pas d'écrasement, chemins validés, `sha256`, index limité au périmètre, commit avec l'identité fournie, push sans force, contrôle facultatif de l'empreinte SSH, `--dry-run`) et imprime un JSON de remontée ; `references/depot-externe.md` s'y réduit. `detect_forge.py` : forge forcée par `GIT_DELIVERY_FORGE` ou `git config git-delivery.forge` (instances auto-hébergées). `references/gabarits.md` : message de commit, titre et description de PR/MR. `SKILL.md` : lien vers le workflow retiré (inexistant hors dépôt), chemins relatifs au répertoire de la skill, identité du commit parmi les prérequis. Tests : `test_push_files.py` (dépôt distant local), `test_detect_forge.py`.
 - **`git-delivery` : GitHub et GitLab, aiguillage automatique, mode « dépôt externe »** (HOM-487). `scripts/detect_forge.py` lit `remote.origin.url` (`.git/config`) et renvoie `github`, `gitlab`, `bitbucket` ou `unknown`. Procédures déplacées dans `references/github.md` (`gh`, procédure existante inchangée) et `references/gitlab.md` (`glab`, MR, jeton hors dépôt, repli sur le lien « nouvelle MR »). Nouveau mode 2, `references/depot-externe.md` : clone isolé quand le checkout cible est partagé ou sans branche d'issue, branche de base vérifiée (jamais remplacée en silence), pas d'écrasement, contrôle `sha256`, identité du commit passée par `-c`, clé d'hôte SSH contrôlée contre l'empreinte publiée sans toucher à `~/.ssh/known_hosts`, livraison `pr` ou `push-seul`. Tests : `scripts/test_detect_forge.py`.
 - **`architecture-solution-gabarits` et `architecture-securite-gabarits`** : nouvelle sous-section

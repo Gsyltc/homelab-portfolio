@@ -43,10 +43,10 @@ Chaque **besoin d'affaires** retenu porte :
 
 Cette classification est la **source amont** de la traçabilité **spec ↔ besoin d'affaires ↔ exigence** :
 
-- lorsqu'une **méthodologie OpenSpec est active** (verdict d'[`intake-framing`](intake-framing.md), Step 3), les besoins et leur priorité MoSCoW alimentent la **matrice de traçabilité MoSCoW** du `proposal.md` (skill `openspec-proposal-creation`, Step 6b) : chaque scénario / cas d'utilisation d'une spec renvoie à son besoin `BA-…` et à sa priorité ;
+- lorsqu'une **méthodologie OpenSpec est active** (verdict de [`project-bootstrap`](../initialization/project-bootstrap.md), Step 3b), les besoins et leur priorité MoSCoW alimentent la **matrice de traçabilité MoSCoW** du `proposal.md` rédigé par [`openspec-proposal`](openspec-proposal.md) (skill `openspec-proposal-creation`, Step 6b) : chaque scénario / cas d'utilisation d'une spec renvoie à son besoin `BA-…` et à sa priorité ;
 - la **matrice de traçabilité MoSCoW** est l'**élément récapitulatif** qui alimente l'élément **Besoins (MoSCoW)** de la checklist d'architecture ([`../../protocols/architecture-checklist.md`](../../protocols/architecture-checklist.md)).
 
-**Ne jamais deviner** : si la priorité MoSCoW d'un besoin n'est pas claire, la **demander à l'humain** au gate granulaire d'Inception plutôt que de l'inventer. La priorité MoSCoW (priorité de livraison) est **distincte** du mot-clé EARS `SHALL`/`SHOULD`/`MAY` (caractère contraignant de la formulation) porté par l'exigence.
+**Ne jamais deviner** : si la priorité MoSCoW d'un besoin n'est pas claire, la **demander à l'humain** au gate granulaire d'Inception (celui de la spécification quand OpenSpec est actif) plutôt que de l'inventer. La priorité MoSCoW (priorité de livraison) est **distincte** du mot-clé EARS `SHALL`/`SHOULD`/`MAY` (caractère contraignant de la formulation) porté par l'exigence.
 
 ### Step 2 — Renforcement sécurité conditionnel
 

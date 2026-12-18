@@ -11,11 +11,11 @@ reviewer: null
 review_class: none
 human_gate: light
 produces: [intention_perimetre_approuves]
-consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}]
-requires_stage: [scope-definition]
+consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: capacites_touchees, required: false}]
+requires_stage: [scope-definition, openspec-context]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
-inputs: "Intention reformulée, scope + axes proposés"
+inputs: "Intention reformulée, scope + axes proposés, capacités OpenSpec touchées, verdict d'impact structurant"
 outputs: "Intention + périmètre approuvés par l'humain (gate léger)"
 ---
 
@@ -29,7 +29,12 @@ Valider *qu'on part dans la bonne direction*, avant d'engager la conception dét
 
 ### Step 1 — Présenter à l'humain
 
-Présenter : l'**intention** reformulée, le **scope** proposé, ses **axes** (Depth / vérification).
+Présenter, une ligne chacun :
+
+1. l'**intention** reformulée ;
+2. le **scope** proposé et ses **axes** (Depth / vérification) ;
+3. les **capacités touchées**, `modifiée` ou `nouvelle` (si OpenSpec est actif) ;
+4. le **verdict d'impact structurant** : ADR nécessaire, Oui ou Non.
 
 ### Step 2 — Gate léger (Keep / Modify / Redo)
 

@@ -99,7 +99,7 @@ class OneScriptPerSensorTests(unittest.TestCase):
         manifests = set(sensor.load_manifests())
         scripts = {p.stem.replace("_", "-") for p in sensor.SCRIPTS_DIR.glob("*.py") if p.stem != "__init__"}
         self.assertEqual(manifests, scripts, "chaque manifeste a un script et réciproquement")
-        self.assertEqual(len(scripts), 12)
+        self.assertEqual(len(scripts), 13)
 
     def test_each_script_exposes_run_and_id(self) -> None:
         for sid in sensor.load_manifests():

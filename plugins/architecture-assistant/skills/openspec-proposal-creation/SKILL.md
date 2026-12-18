@@ -30,7 +30,7 @@ Proposal Progress:
 - [ ] Step 6: Write spec deltas with EARS format
 - [ ] Step 6b: Build the MoSCoW traceability matrix (specs ↔ business needs ↔ requirements)
 - [ ] Step 7: Validate proposal structure
-- [ ] Step 8: Present for user approval
+- [ ] Step 8: Hand over for validation
 ```
 
 ### Step 1: Review existing specifications
@@ -95,21 +95,21 @@ Use the template at [templates/proposal.md](templates/proposal.md) as starting p
 
 Break implementation into concrete, testable tasks. Use the template at [templates/tasks.md](templates/tasks.md).
 
-**Format**:
+**Format**: tasks are grouped by specialist, each task numbered and checkable.
 ```markdown
-# Implementation Tasks
+# Tâches : {change-id}
 
-1. [First concrete task]
-2. [Second concrete task]
-3. [Test task]
-4. [Documentation task]
+## {Nature du spécialiste}
+
+- [ ] 1.1 [First concrete task] (requirement : {Requirement name})
+- [ ] 1.2 [Test task]
 ```
 
 **Best practices**:
-- Each task is independently completable
-- Include testing and validation tasks
+- List only the work needed: writing, validating and archiving the proposal are not tasks
+- Group related tasks of one specialist (same capability or document, tasks that follow each other); one group is one unit of work
+- Each task is independently completable and links to its requirements
 - Order by dependencies (database before API, etc.)
-- 5-15 tasks is typical; split if more needed
 - Use French Language for writing tasks
 
 ### Step 6: Write spec deltas with EARS format
@@ -194,7 +194,7 @@ grep -n "#### Scenario:" openspec/changes/{change-id}/specs/**/*.md
 grep -n "### Requirement:" openspec/changes/{change-id}/specs/**/*.md
 ```
 
-### Step 8: Present for user approval
+### Step 8: Hand over for validation
 
 Summarize the proposal clearly:
 
@@ -210,7 +210,7 @@ Summarize the proposal clearly:
 - openspec/changes/{change-id}/specs/{capability}/spec-delta.md
 
 **Next steps**:
-Review the proposal. If approved, say "openspec implement" or "apply the change" to begin implementation.
+Review the proposal. Nothing is implemented before it is validated; once it is, the task groups are carried out by their specialists.
 ```
 
 ## Advanced Topics

@@ -46,7 +46,7 @@ Pour toute action destructive ou de migration (Infrastructure Windows), publier 
 
 ### Step 5 — Archivage OpenSpec post-déploiement (conditionnel)
 
-> **Exécuté uniquement si OpenSpec est actif** (verdict de méthodologie tracé au cadrage) **et** après que le changement a été **réellement implémenté ET déployé** (déploiement validé par l'humain, Steps 1-4). C'est le découplage approbation ≠ archivage : l'approbation de la spec (achevée en Construction, [`../construction/consolidation-handoff.md`](../construction/consolidation-handoff.md), Step 2) **n'a rien archivé** ; l'archivage n'a lieu qu'ici.
+> **Exécuté uniquement si OpenSpec est actif** (verdict de méthodologie tracé à l'Initialization) **et** après que le changement a été **réellement implémenté ET déployé** (déploiement validé par l'humain, Steps 1-4). C'est le découplage approbation ≠ archivage : la validation de la spec (gate d'Inception, [`../inception/openspec-proposal.md`](../inception/openspec-proposal.md)) **n'a rien archivé** ; avec déploiement, l'archivage n'a lieu qu'ici. Sans déploiement, il a lieu à la livraison ([`../construction/delivery-handoff.md`](../construction/delivery-handoff.md), Step 1b).
 
 Une fois le déploiement effectif et validé, le coordinateur sollicite l'**OpenSpec Expert** (délégué en `subagent`). Celui-ci **vérifie les préconditions** (implémentation et déploiement effectifs), puis **archive le changement** : fusion des deltas dans les specs vivantes (`openspec/specs/<capability>/spec.md`) et déplacement du change vers `openspec/changes/archive/AAAA-MM-JJ-<nom>/` (procédure : « Archivage post-déploiement » de la fiche de l'OpenSpec Expert). Il remonte le résultat sur l'issue. Si le projet n'applique pas OpenSpec, ce step est N/A.
 

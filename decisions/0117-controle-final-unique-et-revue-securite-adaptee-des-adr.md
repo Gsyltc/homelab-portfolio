@@ -141,6 +141,8 @@ Le gate d'Inception valide l'ADR sur la seule vue des impacts.
 
 ## Historique des amendements
 
+- 2026-12-17 : décision 1, le contrôle final porte aussi le sensor `openspec-valide` (advisory, il remplace l'attestation manuelle de l'OpenSpec Expert) ; l'OpenSpec Expert est en appui du contrôle et corrige le change dans le lot de correctifs unique ; la revue de cohérence vérifie que les livrables couvrent les deltas et les tâches du change. Le plancher SG-3 est inchangé. Voir [ADR-0121](0121-cycle-openspec-rattache-aux-phases-et-archivage-dans-la-livraison.md).
+
 ## Références
 
 - **REF-001** : [ADR-0005 - Verification gates et Sensors déterministes advisory](0005-verification-gates-et-sensors.md)
