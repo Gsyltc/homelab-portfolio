@@ -100,7 +100,7 @@ Les résultats vivent **sur l'issue** (piste d'audit existante), jamais dans un 
 
 ## Sensors définis
 
-Douze sensors, alignés sur le contrat amont « Sensors » (schéma de manifeste `id` / `kind` / `command` / `default_severity` / `description` + `category` / `fire_on` / `matches`). Les `id` sont importés **par id nu** dans le champ `sensors:` des fiches de stage (pull-authoring).
+Treize sensors, alignés sur le contrat amont « Sensors » (schéma de manifeste `id` / `kind` / `command` / `default_severity` / `description` + `category` / `fire_on` / `matches`). Les `id` sont importés **par id nu** dans le champ `sensors:` des fiches de stage (pull-authoring).
 
 | Sensor | Manifeste | `category` | `fire_on` | `default_severity` | Objet |
 | --- | --- | --- | --- | --- | --- |
@@ -116,6 +116,7 @@ Douze sensors, alignés sur le contrat amont « Sensors » (schéma de manifeste
 | `traceability` | [`sensors/traceability.md`](sensors/traceability.md) | traceability | gate | advisory | Chaîne besoin (BA-…, MoSCoW) → exigence → scénario → ADR → livrable cohérente, sans orphelin dérivé |
 | `checklist-progress` | [`sensors/checklist-progress.md`](sensors/checklist-progress.md) | progress | gate | advisory | **Restitue** l'avancement de la checklist d'architecture (`00-checklist-architecture.md`) — % global de la **solution**, du **cadrage**, des **besoins (MoSCoW)** et des **livrables** — lu par l'Architecte de solution intégrateur **avant le gate granulaire unique de la Construction** (`consolidation-handoff`). Il **constate**, ne calcule ni n'écrit rien (barème 80/10/10 = source unique du protocole) ; aucun auto-accept (origine HOM-273) |
 | `ea-sujets-relus` | [`sensors/ea-sujets-relus.md`](sensors/ea-sujets-relus.md) | provenance | gate | advisory | Architecture d'entreprise du client relue (empreintes de `contexte-charge.yaml` égales au contenu actuel), structure cohérente (objectifs, enfermement et sortie, écarts, obsolescence, dérogations, revue), diagrammes HTML autoportants |
+| `openspec-valide` | [`sensors/openspec-valide.md`](sensors/openspec-valide.md) | document-shape | gate | advisory | Change OpenSpec actif complet et cohérent : `proposal`, `design`, `tasks`, deltas ; `SHALL` ou `MUST`, `#### Scenario:`, renvoi `BA-…` ; requirements `ADDED` / `MODIFIED` / `REMOVED` / `RENAMED` cohérents avec les specs vivantes. Remplace l'attestation manuelle de l'OpenSpec Expert (origine HOM-509) |
 
 > `linter` et `type-check` (sensors AI-DLC de qualité de code) restent **N/A** tant que le dépôt ne produit ni code ni IaC ; ils seront ajoutés le jour où un livrable exécutable apparaît (repli « stratégie de tests » de l'axe de vérification.
 
