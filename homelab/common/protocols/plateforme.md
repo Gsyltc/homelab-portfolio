@@ -16,6 +16,7 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | **Marqueur d'issue** | Paire clé / valeur portée par l'issue, lisible depuis une autre issue | Verrou de concurrence ([`governance-security.md`](governance-security.md) § Concurrence) |
 | **Étiquette** | Marque nommée posée sur l'issue et ses sous-issues. Facultative : sans cette primitive, ne rien poser | Domaine, cible déployée |
 | **Pièce jointe** | Fichier attaché au fil, récupéré par un accès authentifié | Livrables et preuves |
+| **Attestation du serveur d'outils** | Preuve de lecture du guide de bonnes pratiques qu'un serveur d'outils exige avant un appel d'écriture. Publiée par le serveur, renouvelée à intervalle régulier, ce n'est pas un secret | Appels d'écriture Home Assistant ([`home-assistant-produce`](../stages/production/home-assistant-produce.md), [`home-assistant-application`](../stages/deploiement/home-assistant-application.md)) |
 | **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes. Le coordinateur est réveillé **une seule fois**, quand la dernière tâche de l'étape est close | Production (étape 1), revue unique (étape 2) : [`reviewer.md`](reviewer.md) |
 
 **Règle** : aucun texte du workflow ne code en dur un nom d'outil, une syntaxe de lien ou une commande. Si la plateforme ne fournit pas une primitive, l'agent s'arrête et demande (halt-and-ask) au lieu de contourner.
@@ -62,3 +63,14 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
   - `Docker Swarm` ou `Proxmox` : une fois la cible validée, au gate léger ou, s'il n'est pas posté, au premier message du Cadrage. Jamais avant.
 - **Auto-mention interdite** : un agent ne se mentionne jamais lui-même avec un lien actif.
 - **Notification** : optionnelle, via la compétence `ntfy-notifications` du workspace.
+
+## Serveur d'outils Home Assistant (MCP officiel)
+
+Mécanismes concrets de la primitive « Attestation du serveur d'outils » et de la sauvegarde. Le mode strict du serveur reste actif.
+
+- **Attestation** : paramètre `BestPracticeKey` des outils d'écriture de configuration (`ha_config_set_automation`, activation comprise).
+  - Valeur : phrase publiée en tête du guide lu par `ha_get_skill_guide`. Elle change toutes les heures.
+  - Lue juste avant chaque appel qui l'exige. Jamais consignée dans un livrable, une proposition ou une liste autorisée.
+- **Refus** : erreur `BPS_ACKNOWLEDGMENT_REQUIRED`, avant toute écriture. C'est un échec de l'appel.
+- **Appels sans attestation observés** : `ha_manage_backup` et `ha_set_entity`. Un refus le signale : la liste d'appels indique pour chaque appel s'il l'exige.
+- **Sauvegarde** : `ha_manage_backup(scope="edits", ...)` prend l'identifiant de configuration de l'automatisation (champ `id`) ou son entity_id complet, jamais le nom court.

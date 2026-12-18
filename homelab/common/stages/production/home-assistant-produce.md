@@ -24,7 +24,7 @@ outputs: "Écriture : modifications, diagramme et appels prévus avec leur annul
 
 ## Objectif
 
-Produire la proposition Home Assistant, **sans lecture MCP** ni appel en écriture : la documentation de l'élément est la seule source. Le Tech Lead confirme le résumé du stage, ce qui remplace sa vérification.
+Produire la proposition Home Assistant, **sans lecture MCP de l'élément** ni appel en écriture : la documentation de l'élément est la seule source. Seule lecture admise : le guide du serveur d'outils, pour le contrôle du YAML. Le Tech Lead confirme le résumé du stage, ce qui remplace sa vérification.
 
 ## Steps
 
@@ -34,7 +34,7 @@ Produire la proposition Home Assistant, **sans lecture MCP** ni appel en écritu
 - Scope `home-assistant-ecriture` : ajouter `cadrage_home_assistant`. Aller au Step 2.
 - Scope `home-assistant-lecture` : aller au Step 3.
 
-### Step 2 — Écriture : proposition en trois parties
+### Step 2 — Écriture : proposition en quatre parties
 
 Produire `proposition_home_assistant`, sans secret (ni jeton, ni URL interne) :
 
@@ -43,6 +43,8 @@ Produire `proposition_home_assistant`, sans secret (ni jeton, ni URL interne) :
 3. **Appels prévus** : liste ordonnée des appels MCP d'écriture. Une ligne par appel : opération, élément cible, contenu du changement, **appel d'annulation**. Un appel sans annulation fiable est signalé.
    - Automatisation existante modifiée : la pose de l'étiquette `IA Optimized` y figure, avec son annulation.
    - Activation d'une automatisation créée ou modifiée : appel distinct, retirable de la liste à la Validation.
+   - Chaque appel indique s'il exige l'attestation du serveur d'outils ([`plateforme`](../../protocols/plateforme.md) § Serveur d'outils Home Assistant). La valeur de la clé n'est jamais consignée.
+4. **Contrôle du YAML** : le YAML proposé est contrôlé contre le guide du serveur avant présentation (lecture sans effet). Écarts classés par gravité, présentés avec la proposition. Le YAML validé n'est jamais modifié sans accord.
 
 Aucun appel n'est exécuté ici. La liste est celle que la Validation présente et que le Déploiement exécute.
 
@@ -56,7 +58,7 @@ Joindre la proposition, et sous écriture le diagramme, puis appliquer le geste 
 
 ## Sensors
 
-Outputs: `proposition_home_assistant` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<élément>/` ; diagramme joint sous écriture. Gate humain : aucun. Aucun appel MCP.
+Outputs: `proposition_home_assistant` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<élément>/` ; diagramme joint sous écriture. Gate humain : aucun. Aucune lecture de l'élément ni appel en écriture.
 Imports: none.
 Upstream targets: `documentation_home_assistant` (`home-assistant-documentation`), `cadrage_home_assistant` (`home-assistant-proposal`), `scope_propose` (`scope-detection`).
 

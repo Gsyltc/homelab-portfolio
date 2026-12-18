@@ -38,12 +38,13 @@ Exécuter exactement la liste d'appels autorisée par l'humain, sans nouvelle so
 Pour chaque appel, dans l'ordre de la liste :
 
 1. Relire l'état de l'élément cible. Tout écart avec l'état attendu de la proposition compte comme un échec.
-2. Exécuter l'appel via le serveur MCP officiel Home Assistant.
-3. Consigner l'appel : numéro `home-assistant-appel-<n>`, opération, élément cible, résultat. Aucun secret : ni jeton, ni URL interne.
+2. Appel qui exige l'attestation du serveur d'outils : relire le guide du serveur et fournir l'attestation juste avant l'appel ([`plateforme`](../../protocols/plateforme.md) § Serveur d'outils Home Assistant). Une valeur lue plus tôt n'est jamais réutilisée.
+3. Exécuter l'appel via le serveur MCP officiel Home Assistant.
+4. Consigner l'appel : numéro `home-assistant-appel-<n>`, opération, élément cible, résultat. Aucun secret : ni jeton, ni URL interne.
 
 ### Step 3 — Premier échec : annuler
 
-Au premier échec (appel refusé, erreur, état différent de l'attendu) :
+Au premier échec (appel refusé, y compris avant écriture pour attestation absente ou périmée, erreur, état différent de l'attendu) :
 
 1. Ne plus exécuter aucun appel.
 2. Annuler **tous les appels déjà passés**, par leurs appels d'annulation autorisés, dans l'ordre inverse.
