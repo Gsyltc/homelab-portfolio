@@ -162,6 +162,8 @@ Document de vision, spécification des exigences d'architecture, feuille de rout
 
 ## Historique des amendements
 
+- 2026-12-18 : suite de l'IMP-008, livrée par [ADR-0122](0122-registre-besoins-exigences-couverture-de-la-solution-et-matrice-de-tracabilite.md) : colonne `EA-…` de la matrice de traçabilité, verdicts de conformité, de réutilisation, d'enfermement et d'obsolescence dans la couverture de la solution. Point 9 : `contexte-charge.yaml` est écrit dans le répertoire de relecture `<projet>/.a-valider/<issue>/` et non plus à la racine du projet ; le sensor `ea-sujets-relus` le lit à cet emplacement.
+
 ## Références
 
 - **REF-001** : [ADR-0047 - Gabarit d'état de la checklist porté par la skill architecture-solution-gabarits](0047-checklist-gabarit-porte-par-la-skill-sans-couplage-core-plugin.md)
