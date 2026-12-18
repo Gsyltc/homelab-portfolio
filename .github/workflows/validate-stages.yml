@@ -11,6 +11,11 @@ on:
       - "*/common/stages/**"
       - "*/common/stage-lint.json"
       - "*/common/protocols/stage-definition.md"
+      - "*/common/protocols/scopes-and-axes.md"
+      - "*/sensors/gates.md"
+      - "*/sensors/sensors/*.md"
+      - "*/agents/*.md"
+      - "common/agents/*.md"
       - "scripts/stage_lint.py"
       - ".github/workflows/validate-stages.yml"
   pull_request:
@@ -18,6 +23,11 @@ on:
       - "*/common/stages/**"
       - "*/common/stage-lint.json"
       - "*/common/protocols/stage-definition.md"
+      - "*/common/protocols/scopes-and-axes.md"
+      - "*/sensors/gates.md"
+      - "*/sensors/sensors/*.md"
+      - "*/agents/*.md"
+      - "common/agents/*.md"
       - "scripts/stage_lint.py"
       - ".github/workflows/validate-stages.yml"
   workflow_dispatch:

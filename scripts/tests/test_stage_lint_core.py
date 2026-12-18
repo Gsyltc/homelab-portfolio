@@ -1,0 +1,280 @@
+"""Tests des règles facultatives de stage_lint.py (`enabled_rules`) : matrice, gates, agents, ADR."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import stage_lint  # noqa: E402
+from test_stage_lint import BASE, LintCase, WF  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[2]
+MATRIX = "common/protocols/scopes-and-axes.md"
+ALL_RULES = ["matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow"]
+
+
+def with_front(text: str, **fields) -> str:
+    """Ajoute des lignes de front-matter à une fiche produite par `card`."""
+    extra = "".join(f"{k}: {v}\n" for k, v in fields.items())
+    return text.replace("\nsensors:", f"\n{extra}sensors:", 1)
+
+
+def matrix(rows: list, scopes=("s1", "s2")) -> str:
+    head = "| Stage | " + " | ".join(f"`{s}`" for s in scopes) + " |\n| --- | " + " | ".join("---" for _ in scopes) + " |\n"
+    return "## Matrice stage × scope\n\n" + head + "".join(f"| {r} |\n" for r in rows)
+
+
+GATES = """```yaml
+boundaries:
+  - id: sortie
+    artefacts_requis:
+      - fait
+      - perimetre
+    checks: [artefacts-presents]
+```
+"""
+
+
+class CoreRulesCase(LintCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.files = dict(BASE)
+
+    def setup_wf(self, rules=None, files=None, **config) -> None:
+        self.write(files if files is not None else self.files)
+        cfg = {"observer_phase": "initialisation", "deployment_phase": "deploiement", "scope_matrix": MATRIX, **config}
+        if rules is not None:
+            cfg["enabled_rules"] = rules
+        self.put(WF, "common/stage-lint.json", json.dumps(cfg))
+
+    def run_lint(self) -> tuple:
+        _, devs, unavailable = stage_lint.lint(self.root)
+        return devs, unavailable
+
+    def of(self, devs: list, rule: str) -> list:
+        return [d for d in devs if d.rule == rule]
+
+
+class ActivationTest(CoreRulesCase):
+    def test_sans_cle_aucune_regle_facultative(self) -> None:
+        self.put(WF, "common/protocols/README.md", "ADR-0001")
+        self.put(WF, "common/protocols/regles.md", "voir ADR-0042 et decisions/0042-x.md")
+        self.setup_wf()
+        devs, unavailable = self.run_lint()
+        self.assertEqual((devs, unavailable), ([], []))
+
+    def test_regle_inconnue_indisponible(self) -> None:
+        self.setup_wf(rules=["matrice-scopes", "inventee"])
+        _, unavailable = self.run_lint()
+        self.assertTrue(any("« inventee » inconnue" in u for u in unavailable))
+
+    def test_enabled_rules_mal_forme(self) -> None:
+        self.setup_wf(rules="matrice-scopes")
+        _, unavailable = self.run_lint()
+        self.assertTrue(any("`enabled_rules` attend une liste" in u for u in unavailable))
+
+
+class MatriceScopesTest(CoreRulesCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.files = {k: v.replace("\nsensors:", "\nscopes: [s1, s2]\nsensors:", 1) for k, v in BASE.items()}
+
+    def lint_matrix(self, rows: list) -> tuple:
+        return self._with(rows, self.files["ideation/decide.md"])
+
+    ROWS_OK = ["`observe` | ✅ | ✅", "`decide` | ✅ | ➖", "`params` | ✅ | ✅", "`build` | ✅ | ✅", "`close` | ✅ | ✅"]
+
+    def test_conforme(self) -> None:
+        devs, unavailable = self.lint_matrix(self.ROWS_OK)
+        self.assertEqual((self.of(devs, "matrice-scopes"), unavailable), ([], []))
+
+    def test_croix_sur_stage_actif(self) -> None:
+        devs, _ = self.lint_matrix(["`observe` | ✅ | ❌"] + self.ROWS_OK[1:])
+        found = self.of(devs, "matrice-scopes")
+        self.assertEqual(len(found), 1)
+        self.assertIn("« observe » ❌ sous « s2 » mais actif", found[0].message)
+
+    def test_coche_sur_stage_inactif(self) -> None:
+        narrow = self.files["ideation/decide.md"].replace("scopes: [s1, s2]", "scopes: [s1]")
+        devs, _ = self._with(self.ROWS_OK, narrow)
+        found = self.of(devs, "matrice-scopes")
+        self.assertTrue(any("« decide » ➖ sous « s2 » mais inactif" in d.message for d in found))
+
+    def _with(self, rows: list, decide: str) -> tuple:
+        files = dict(self.files)
+        files["ideation/decide.md"] = decide
+        self.setup_wf(rules=["matrice-scopes"], files=files)
+        self.put(WF, MATRIX, matrix(rows))
+        return self.run_lint()
+
+    def test_stage_restreint_sans_ligne(self) -> None:
+        narrow = self.files["ideation/decide.md"].replace("scopes: [s1, s2]", "scopes: [s1]")
+        rows = [r for r in self.ROWS_OK if not r.startswith("`decide`")]
+        devs, _ = self._with(rows, narrow)
+        found = self.of(devs, "matrice-scopes")
+        self.assertEqual(len(found), 1)
+        self.assertIn("« decide » a des `scopes` restreints sans ligne nommée", found[0].message)
+
+    def test_stage_sur_tous_les_scopes_sans_ligne_toleré(self) -> None:
+        devs, _ = self.lint_matrix([r for r in self.ROWS_OK if not r.startswith("`decide`")])
+        self.assertEqual(self.of(devs, "matrice-scopes"), [])
+
+    def test_ligne_illisible(self) -> None:
+        devs, _ = self.lint_matrix(["`observe` | ✅"] + self.ROWS_OK[1:])
+        self.assertTrue(any("illisible" in d.message for d in self.of(devs, "matrice-scopes")))
+
+    def test_conditionnel_et_ligne_de_groupe_ignores(self) -> None:
+        devs, _ = self.lint_matrix(["Groupe (1.x) | ❌ | ❌", "`observe` | *cond.* | *cond.*"] + self.ROWS_OK[1:])
+        self.assertEqual(self.of(devs, "matrice-scopes"), [])
+
+    def test_matrice_introuvable_indisponible(self) -> None:
+        self.setup_wf(rules=["matrice-scopes"], files=self.files)
+        _, unavailable = self.run_lint()
+        self.assertTrue(any("`scope_matrix` absent ou introuvable" in u for u in unavailable))
+
+
+class GateArtefactTest(CoreRulesCase):
+    def test_artefacts_produits(self) -> None:
+        self.setup_wf(rules=["gate-artefact"])
+        self.put(WF, "sensors/gates.md", GATES)
+        devs, _ = self.run_lint()
+        self.assertEqual(self.of(devs, "gate-artefact"), [])
+
+    def test_artefact_sans_producteur(self) -> None:
+        self.setup_wf(rules=["gate-artefact"])
+        self.put(WF, "sensors/gates.md", GATES.replace("- perimetre", "- perimetre\n      - fantome"))
+        devs, _ = self.run_lint()
+        found = self.of(devs, "gate-artefact")
+        self.assertEqual(len(found), 1)
+        self.assertIn("`fantome` exigé par la frontière « sortie » sans stage producteur", found[0].message)
+        self.assertEqual((found[0].file, found[0].line), (f"{WF}/sensors/gates.md", 7))
+
+    def test_sans_gates_md(self) -> None:
+        self.setup_wf(rules=["gate-artefact"])
+        devs, unavailable = self.run_lint()
+        self.assertEqual((self.of(devs, "gate-artefact"), unavailable), ([], []))
+
+
+class AgentInconnuTest(CoreRulesCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.put(WF, "agents/alpha-agent.md", '---\nname: alpha-agent\ndisplay_name: "Alpha"\n---\n')
+        self.put(WF, "agents/README.md", "display_name: \"Fantome\"\n")
+        self.put("common", "agents/beta-agent.md", "---\nname: beta-agent\ndisplay_name: Beta\n---\n")
+
+    def lint_agents(self, **fields) -> list:
+        files = dict(self.files)
+        files["ideation/decide.md"] = with_front(files["ideation/decide.md"], **fields)
+        self.setup_wf(rules=["agent-inconnu"], files=files)
+        devs, unavailable = self.run_lint()
+        self.assertEqual(unavailable, [])
+        return self.of(devs, "agent-inconnu")
+
+    def test_agents_connus(self) -> None:
+        self.assertEqual(self.lint_agents(lead_agent="Alpha", reviewer="none", support_agents='"Beta, Alpha"'), [])
+
+    def test_liste_en_front_matter(self) -> None:
+        self.assertEqual(self.lint_agents(lead_agent="Alpha", support_agents="[Beta, Alpha]"), [])
+
+    def test_agent_inconnu(self) -> None:
+        found = self.lint_agents(lead_agent="Alpha", support_agents='"Beta, Gamma"', reviewer="Fantome")
+        self.assertEqual(sorted(d.message.split("« ")[1].split(" »")[0] for d in found), ["Fantome", "Gamma"])
+
+    def test_aucun_agent_defini_indisponible(self) -> None:
+        for p in list((self.root / WF / "agents").glob("*.md")) + list((self.root / "common" / "agents").glob("*.md")):
+            p.unlink()
+        self.setup_wf(rules=["agent-inconnu"])
+        _, unavailable = self.run_lint()
+        self.assertTrue(any("aucun `display_name`" in u for u in unavailable))
+
+
+class AdrDansWorkflowTest(CoreRulesCase):
+    def lint_adr(self, rel: str, text: str) -> list:
+        self.setup_wf(rules=["adr-dans-workflow"])
+        self.put(WF, rel, text)
+        devs, _ = self.run_lint()
+        return self.of(devs, "adr-dans-workflow")
+
+    def test_formes_detectees(self) -> None:
+        for text in ("voir ADR-0012", "voir ADR 0038", "(décision 0040)", "[décision `0040`](x)",
+                     "[l](../../decisions/0040-aucune-note.md)"):
+            with self.subTest(text=text):
+                self.assertEqual(len(self.lint_adr("common/protocols/regle.md", text)), 1)
+
+    def test_readme_et_scripts_exclus(self) -> None:
+        self.setup_wf(rules=["adr-dans-workflow"])
+        self.put(WF, "README.md", "ADR-0001")
+        self.put(WF, "agents/README.md", "ADR-0002")
+        self.put(WF, "scripts/outil.md", "ADR-0003")
+        devs, _ = self.run_lint()
+        self.assertEqual(self.of(devs, "adr-dans-workflow"), [])
+
+    def test_manifeste_json_et_ligne(self) -> None:
+        found = self.lint_adr("sensors/sensors/x.md", "a\nb\nOption A, ADR-0025\n")
+        self.assertEqual([(d.file, d.line) for d in found], [(f"{WF}/sensors/sensors/x.md", 3)])
+        self.setup_wf(rules=["adr-dans-workflow"])
+        self.put(WF, "sensors/x.json", '{"note": "ADR-0025"}')
+        devs, _ = self.run_lint()
+        self.assertEqual(sorted(d.file for d in self.of(devs, "adr-dans-workflow")),
+                         [f"{WF}/sensors/sensors/x.md", f"{WF}/sensors/x.json"])
+
+    def test_mot_adr_sans_numero(self) -> None:
+        self.assertEqual(self.lint_adr("common/protocols/regle.md", "Une ADR Proposed ; ADR-nnnn ; ADR-1"), [])
+
+
+class AutresWorkflowsTest(unittest.TestCase):
+    """`homelab` et `matching-cv-ao` n'activent aucune règle facultative : leur contrôle ne change pas."""
+
+    def test_aucune_cle_enabled_rules_hors_core(self) -> None:
+        for wf in ("homelab", "matching-cv-ao"):
+            cfg = REPO / wf / "common" / "stage-lint.json"
+            if cfg.is_file():
+                self.assertNotIn("enabled_rules", json.loads(cfg.read_text(encoding="utf-8")), wf)
+
+    def test_core_conforme_et_strict(self) -> None:
+        self.assertTrue(stage_lint.strict_workflow(REPO, "core"))
+        _, devs, unavailable = stage_lint.lint(REPO, ["core"])
+        self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []))
+
+    def test_homelab_conforme(self) -> None:
+        _, devs, unavailable = stage_lint.lint(REPO, ["homelab"])
+        self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []))
+
+    def test_matching_cv_ao_sans_regle_facultative(self) -> None:
+        _, devs, unavailable = stage_lint.lint(REPO, ["matching-cv-ao"])
+        optional = set(stage_lint.OPTIONAL_RULES)
+        self.assertEqual(unavailable, [])
+        self.assertFalse([d for d in devs if d.rule in optional])
+
+    def test_core_sortie_zero_sans_ecart(self) -> None:
+        code = subprocess.run([sys.executable, str(REPO / "scripts" / "stage_lint.py"), "--workflow", "core"],
+                              capture_output=True, text=True).returncode
+        self.assertEqual(code, 0)
+
+
+class StrictTest(CoreRulesCase):
+    def test_strict_bloque_sur_une_regle_facultative(self) -> None:
+        self.setup_wf(rules=["adr-dans-workflow"], strict=True)
+        self.put(WF, "common/protocols/regle.md", "voir ADR-0012")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(stage_lint.main(["--root", str(self.root)]), 1)
+
+    def test_tolerated_retire_un_ecart_de_regle_facultative(self) -> None:
+        self.setup_wf(rules=["agent-inconnu"], tolerated=[
+            {"rule": "agent-inconnu", "stage": "decide", "reason": "agent externe"}])
+        self.put(WF, "agents/alpha-agent.md", '---\ndisplay_name: "Alpha"\n---\n')
+        decide = with_front(self.files["ideation/decide.md"], lead_agent="Inconnu")
+        self.put(WF, "common/stages/ideation/decide.md", decide)
+        devs, unavailable = self.run_lint()
+        self.assertEqual((devs, unavailable), ([], []))
+
+
+if __name__ == "__main__":
+    unittest.main()

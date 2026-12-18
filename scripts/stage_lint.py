@@ -31,6 +31,16 @@ font alors échouer le contrôle sans passer `--strict` (hook, CI).
   imports-miroir         `Imports:` différent de `sensors:`
   tolerance              écart toléré périmé ou entrée de `tolerated` mal formée
 
+Règles facultatives, actives seulement si `<workflow>/common/stage-lint.json` les liste dans
+`enabled_rules` (aucune clé : aucune de ces règles, comportement inchangé pour les autres workflows) :
+
+  matrice-scopes         matrice stage × scope (`scope_matrix`, chemin relatif au workflow) : ❌ sur un stage actif,
+                         ✅ ou ➖ sur un stage inactif, ligne illisible, stage à scopes restreints sans ligne nommée
+  gate-artefact          artefact de `artefacts_requis` de `<workflow>/sensors/gates.md` sans stage producteur
+  agent-inconnu          `lead_agent`, `reviewer` ou `support_agents` absent des `display_name` de
+                         `<workflow>/agents/` et `common/agents/`
+  adr-dans-workflow      numéro ou lien d'ADR dans un `.md` ou `.json` du workflow (hors `README.md` et `scripts/`)
+
 Configuration facultative de `<workflow>/common/stage-lint.json` pour les règles de scopes et de gates :
 `route_scopes` ({voie: [scope, ...]}, active `voie-scope` et le contrôle des voies de `scope-prerequis`),
 `gate_ceilings` ({phase: gate}, active `gate-plafond`), `gate_exceptions` ({slug: gate}, plafond propre à un
@@ -71,7 +81,9 @@ RULES = (
     "observer-gate", "observer-question", "observer-learn",
     "garde-fou-ordre", "voie-invalide", "renvoi-invalide",
     "scope-prerequis", "voie-scope", "voie-artefact", "gate-plafond", "imports-miroir", "tolerance",
+    "matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow",
 )
+OPTIONAL_RULES = ("matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow")
 GATES = ("none", "light", "granular", "explicit")
 
 # Heuristiques de texte (listes fermées, à enrichir par PR revue : SG-1, SG-6).
@@ -89,6 +101,9 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 IMPORTS_RE = re.compile(r"^Imports:\s*(.*)$")
 SENSOR_TOKEN_RE = re.compile(r"`([a-z0-9][a-z0-9-]*)`")
+ADR_REF_RE = re.compile(r"\bADR[- ]?\d{2,4}\b|\bdécisions?\s+`?\[?`?\d{4}\b|decisions/\d{4}-", re.IGNORECASE)
+MATRIX_SYMBOLS = ("❌", "✅", "➖")
+NO_AGENT = ("", "none", "null", "-")
 
 
 @dataclass
@@ -387,21 +402,29 @@ def sensor_ids(root: Path, wf: str) -> set:
     return ids
 
 
-def gate_artifacts(root: Path, wf: str) -> set:
-    """Artefacts exigés par les frontières de `<wf>/sensors/gates.md` (listes `artefacts_requis`)."""
+def gate_artifact_lines(root: Path, wf: str) -> dict:
+    """{artefact: (n° de ligne, id de frontière)} des listes `artefacts_requis` de `<wf>/sensors/gates.md`."""
     path = root / wf / "sensors" / "gates.md"
-    found: set = set()
-    active = False
-    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+    found: dict = {}
+    active, boundary = False, ""
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines() if path.is_file() else [], 1):
+        ident = re.match(r"^\s*-\s+id:\s*(\S+)", line)
+        if ident:
+            boundary = ident.group(1)
         if line.strip().startswith("artefacts_requis:"):
             active = True
             continue
         item = re.match(r"^\s+-\s+([A-Za-z0-9_-]+)\s*(#.*)?$", line)
         if active and item:
-            found.add(item.group(1))
+            found.setdefault(item.group(1), (n, boundary))
         elif active and line.strip() and not line.strip().startswith("#"):
             active = False
     return found
+
+
+def gate_artifacts(root: Path, wf: str) -> set:
+    """Artefacts exigés par les frontières de `<wf>/sensors/gates.md` (listes `artefacts_requis`)."""
+    return set(gate_artifact_lines(root, wf))
 
 
 def lint(root: Path, workflows: list | None = None) -> tuple:
@@ -528,8 +551,158 @@ def lint_workflow(root: Path, wf: str) -> tuple:
         _check_guards(st, secs.get("Steps", []), add)
         _check_links(st, anchor_cache, root, add)
 
+    enabled = _enabled_rules(root, wf, unavailable)
+    devs += _workflow_rules(root, wf, stages, producers, enabled, unavailable)
     devs = _apply_tolerated(root, wf, devs)
     return stages, devs, unavailable
+
+
+def _enabled_rules(root: Path, wf: str, unavailable: list) -> list:
+    """Règles facultatives listées par `enabled_rules` ; une valeur mal formée ou inconnue est indisponible."""
+    raw = _config(root, wf, "enabled_rules")
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or not all(isinstance(r, str) for r in raw):
+        unavailable.append(f"{wf} : `enabled_rules` attend une liste de noms de règles ({', '.join(OPTIONAL_RULES)})")
+        return []
+    unknown = [r for r in raw if r not in OPTIONAL_RULES]
+    for rule in unknown:
+        unavailable.append(f"{wf} : règle « {rule} » inconnue dans `enabled_rules` ({', '.join(OPTIONAL_RULES)})")
+    return [r for r in raw if r in OPTIONAL_RULES]
+
+
+def _workflow_rules(root: Path, wf: str, stages: list, producers: dict, enabled: list, unavailable: list) -> list:
+    """Écarts des règles facultatives du workflow (matrice, gates, agents, ADR)."""
+    devs: list = []
+    valid = [s for s in stages if not s.errors]
+    if "matrice-scopes" in enabled:
+        devs += _check_matrix(root, wf, valid, unavailable)
+    if "gate-artefact" in enabled:
+        devs += _check_gate_artifacts(root, wf, producers)
+    if "agent-inconnu" in enabled:
+        devs += _check_agents(root, wf, valid, unavailable)
+    if "adr-dans-workflow" in enabled:
+        devs += _check_adr_refs(root, wf)
+    return devs
+
+
+def _check_matrix(root: Path, wf: str, stages: list, unavailable: list) -> list:
+    """Matrice stage × scope du protocole `scope_matrix` confrontée aux `scopes:` des fiches."""
+    rel = _config(root, wf, "scope_matrix")
+    path = root / wf / rel if isinstance(rel, str) and rel else None
+    if path is None or not path.is_file():
+        unavailable.append(f"{wf} : `scope_matrix` absent ou introuvable (chemin relatif au workflow)")
+        return []
+    file = path.relative_to(root).as_posix()
+    by_slug = {s.slug: s for s in stages}
+    devs: list = []
+    header: list = []
+    named: set = set()
+    for n, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not text.startswith("|"):
+            if header and text.strip():
+                break  # fin du tableau
+            continue
+        cells = [c.strip() for c in text.strip().strip("|").split("|")]
+        if not header:
+            if cells and cells[0].lower().startswith("stage"):
+                header = [c.strip("` ") for c in cells[1:]]
+            continue
+        if set(cells[0]) <= set("-: "):
+            continue
+        first = re.search(r"`([a-z0-9][a-z0-9-]*)`", cells[0])
+        stage = by_slug.get(first.group(1)) if first else None
+        if stage is None:
+            continue
+        named.add(stage.slug)
+        if len(cells) - 1 != len(header):
+            devs.append(Deviation("matrice-scopes", file, n,
+                                  f"ligne de « {stage.slug} » illisible : {len(cells) - 1} colonne(s) pour {len(header)} scope(s) : "
+                                  "corriger la ligne", wf))
+            continue
+        for scope, cell in zip(header, cells[1:]):
+            symbol = next((x for x in MATRIX_SYMBOLS if x in cell), None)
+            active = stage.active_under(scope)
+            if symbol == "❌" and active:
+                devs.append(Deviation("matrice-scopes", file, n,
+                                      f"« {stage.slug} » ❌ sous « {scope} » mais actif dans ses `scopes` : "
+                                      f"ajouter ✅ ou ➖ à la matrice, ou retirer « {scope} » des `scopes` du stage", wf))
+            elif symbol in ("✅", "➖") and not active:
+                devs.append(Deviation("matrice-scopes", file, n,
+                                      f"« {stage.slug} » {symbol} sous « {scope} » mais inactif dans ses `scopes` : "
+                                      f"mettre ❌ à la matrice, ou ajouter « {scope} » aux `scopes` du stage", wf))
+    for st in stages:
+        scopes = st.scopes()
+        if header and scopes is not None and set(header) - set(scopes) and st.slug not in named:
+            devs.append(Deviation("matrice-scopes", st.rel, st.meta_lines.get("scopes", 1),
+                                  f"« {st.slug} » a des `scopes` restreints sans ligne nommée dans la matrice : "
+                                  f"ajouter une ligne `{st.slug}` à {file}", wf, st.folder))
+    return devs
+
+
+def _check_gate_artifacts(root: Path, wf: str, producers: dict) -> list:
+    """Chaque artefact de `artefacts_requis` est produit par au moins un stage."""
+    gates = (root / wf / "sensors" / "gates.md")
+    if not gates.is_file():
+        return []
+    rel = gates.relative_to(root).as_posix()
+    return [Deviation("gate-artefact", rel, line,
+                      f"`{art}` exigé par la frontière « {boundary} » sans stage producteur : "
+                      "ajouter l'artefact au `produces` du stage qui le produit, ou le retirer de `artefacts_requis`", wf)
+            for art, (line, boundary) in gate_artifact_lines(root, wf).items() if art not in producers]
+
+
+def _agent_names(root: Path, wf: str) -> set:
+    names: set = set()
+    for folder in (root / wf / "agents", root / "common" / "agents"):
+        for p in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+            if p.name.lower() == "readme.md":
+                continue
+            head = "\n".join(p.read_text(encoding="utf-8").splitlines()[:20])
+            m = re.search(r'^display_name:\s*"?([^"\n]+?)"?\s*$', head, re.MULTILINE)
+            if m:
+                names.add(m.group(1).strip())
+    return names
+
+
+def _check_agents(root: Path, wf: str, stages: list, unavailable: list) -> list:
+    """`lead_agent`, `reviewer` et `support_agents` désignent un agent défini (`display_name`)."""
+    names = _agent_names(root, wf)
+    if not names:
+        unavailable.append(f"{wf} : aucun `display_name` sous {wf}/agents/ ni common/agents/")
+        return []
+    devs: list = []
+    for st in stages:
+        refs: list = []
+        for key in ("lead_agent", "reviewer", "support_agents"):
+            raw = st.meta.get(key)
+            for item in raw if isinstance(raw, list) else [raw]:
+                if isinstance(item, str):
+                    refs += [(key, part.strip()) for part in item.split(",")]
+        for key, name in refs:
+            if name.lower() not in NO_AGENT and name not in names:
+                devs.append(Deviation("agent-inconnu", st.rel, st.meta_lines.get(key, 1),
+                                      f"`{key}` : agent « {name} » inconnu : corriger le nom ou ajouter l'agent à {wf}/agents/",
+                                      wf, st.folder))
+    return devs
+
+
+def _check_adr_refs(root: Path, wf: str) -> list:
+    """Aucun numéro ni lien d'ADR dans les fichiers du workflow (le lien vit dans `decisions/`)."""
+    base = root / wf
+    devs: list = []
+    for p in sorted(base.rglob("*")):
+        rel_parts = p.relative_to(base).parts
+        if (not p.is_file() or p.suffix not in (".md", ".json") or p.name.lower() == "readme.md"
+                or rel_parts[0] in ("scripts", "__pycache__")):
+            continue
+        for n, text in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            hit = ADR_REF_RE.search(text)
+            if hit:
+                devs.append(Deviation("adr-dans-workflow", p.relative_to(root).as_posix(), n,
+                                      f"numéro ou lien d'ADR « {hit.group(0)} » : retirer la référence "
+                                      "(le lien composant → ADR vit dans `decisions/`)", wf))
+    return devs
 
 
 def _check_route_producers(st: Stage, art: str, required: bool, prods: list, line: int, add) -> None:

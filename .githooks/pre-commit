@@ -52,14 +52,21 @@ fi
 # "strict": true dans <workflow>/common/stage-lint.json (activé pour `homelab`).
 mapfile -t stage_files < <(
   git diff --cached --name-only --diff-filter=ACMR \
-    | grep -E '^([^/]+/common/(stages/[^/]+/[^/]+\.md|stage-lint\.json|protocols/stage-definition\.md)|scripts/stage_lint\.py)$' \
+    | grep -E '^([^/]+/common/(stages/[^/]+/[^/]+\.md|stage-lint\.json|protocols/(stage-definition|scopes-and-axes)\.md)|[^/]+/sensors/(gates|sensors/[^/]+)\.md|[^/]+/agents/[^/]+\.md|common/agents/[^/]+\.md|scripts/stage_lint\.py)$' \
     | sort -u
 )
 
+# Ne garder que les chemins d'un workflow (dossier portant common/stages/), le linter et les agents communs.
+kept_files=()
+for f in ${stage_files[@]+"${stage_files[@]}"}; do
+  if [[ "$f" == scripts/* || "$f" == common/agents/* || -d "${f%%/*}/common/stages" ]]; then kept_files+=("$f"); fi
+done
+stage_files=(${kept_files[@]+"${kept_files[@]}"})
+
 if [[ ${#stage_files[@]} -gt 0 ]]; then
   lint_args=()
-  if printf '%s\n' "${stage_files[@]}" | grep -qx 'scripts/stage_lint\.py'; then
-    :  # le linter lui-même a changé : tous les workflows
+  if printf '%s\n' "${stage_files[@]}" | grep -qE '^(scripts/stage_lint\.py|common/agents/.*)$'; then
+    :  # le linter ou un agent commun a changé : tous les workflows
   else
     while IFS= read -r wf; do lint_args+=(--workflow "$wf"); done \
       < <(printf '%s\n' "${stage_files[@]}" | cut -d/ -f1 | sort -u)
