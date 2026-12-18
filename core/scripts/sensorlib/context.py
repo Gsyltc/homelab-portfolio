@@ -10,7 +10,7 @@ from .common import GAP, OK, UNAVAILABLE, Result, read_text
 
 ISSUE_RE = re.compile(r"\b(?:ALI|HOM|ORIG)-\d+\b")
 BA_RE = re.compile(r"\bBA-\d+\b")
-REQ_RE = re.compile(r"\b(?:N?FR)-\d+\b")
+REQ_RE = re.compile(r"\bEX-\d+\b")
 ADR_PATH = re.compile(r"^decisions/\d{4}-[^/]+\.md$")
 MOSCOW = re.compile(r"\b(?:must|should|could|won'?t)\b", re.I)
 

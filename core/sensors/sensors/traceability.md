@@ -3,54 +3,48 @@ id: traceability
 kind: deterministic
 command: "python3 core/scripts/sensors/traceability.py"
 default_severity: advisory
-description: "Vérifie la traçabilité amont↔aval : chaque besoin d'affaires BA-… est priorisé MoSCoW et relié à ses exigences, chaque exigence est reliée à un ADR / livrable, chaque scénario renvoie à son besoin / exigence, et chaque décision structurante est tracée, sans cible orpheline."
+description: "Vérifie le registre des besoins et exigences et sa matrice de traçabilité : identifiants uniques, MoSCoW et domaine, besoin ↔ exigence, lignes de matrice complètes, renvois (ADR, EA-…, spécifications, chapitres) qui se résolvent, comptes couverts / total par domaine."
 category: traceability
 fire_on: gate
 matches: "{documentation/*.md,decisions/[0-9][0-9][0-9][0-9]-*.md,livrables/**/*.md}"
 origine: ALI-198
 ---
 
-# Sensor `traceability` — traçabilité amont ↔ aval *(prioritaire, doc-first)*
+# Sensor `traceability` : traçabilité besoins ↔ exigences ↔ solution *(prioritaire, doc-first)*
 
-Check déterministe déclenché **au gate de phase** (`fire_on: gate`) : valide la **chaîne de traçabilité** entre besoins d'affaires, exigences, scénarios, décisions (ADR) et livrables — identifiants amont stables, cibles déterministes reliées, et **absence d'orphelin dérivé** (une décision structurante sans exigence amont, une exigence sans ADR / livrable, un scénario sans besoin ni exigence). Inclut le maillon **MoSCoW** : chaque besoin d'affaires `BA-…` est priorisé (`Must` / `Should` / `Could` / `Won't`) et relié à au moins une exigence, et chaque scénario / cas d'utilisation d'une spec renvoie à son besoin et à son exigence. **Advisory** (`default_severity: advisory`).
+Check déterministe déclenché **au gate de phase** (`fire_on: gate`). Il lit le registre `documentation/03-besoins_affaires_exigences.md` (un tableau, une ligne par entrée `BA-nnn` / `EX-nnn`) et sa matrice de traçabilité (une ligne par exigence), et recoupe le contrôle `liaison-tracabilite` du verification gate (`gates.md`). **Advisory** (`default_severity: advisory`).
 
-Adaptation doc-first du sensor amont `traceability` (qui valide un `traceability.json`) : ce dépôt n'a pas de fichier de matrice compilé (le contrôle est exécuté par `core/scripts/sensor.py`). La traçabilité est portée par les **références croisées** entre `documentation/`, `decisions/` et `livrables/` (issue d'origine, ADR liés, exigences), et recoupe le contrôle `liaison-tracabilite` du verification gate (`gates.md`). Complémentaire de `upstream-coverage` : là où ce dernier vérifie qu'un livrable **cite** son amont, `traceability` vérifie la **cohérence de la chaîne complète** exigence → décision → livrable.
-
-> **Maillon MoSCoW (spec ↔ besoin d'affaires ↔ exigence).** Lorsqu'une méthodologie OpenSpec est active, la
-> **matrice de traçabilité MoSCoW** du `proposal.md` (skill `openspec-proposal-creation`, Step 6b) est le support
-> de ce maillon : elle relie chaque besoin d'affaires `BA-…` (priorisé MoSCoW au stage
-> [`requirements-analysis`](../../common/stages/inception/requirements-analysis.md)) à ses exigences, et chaque
-> scénario / cas d'utilisation d'une spec à son besoin et à son exigence (ligne « Tracé vers »). Cette matrice est
-> l'**élément récapitulatif** qui alimente la section **Besoins (MoSCoW)** de la checklist d'architecture
-> ([`../../common/protocols/architecture-checklist.md`](../../common/protocols/architecture-checklist.md),
-> sections 2 et 6). Le sensor **recoupe** cette chaîne sans la redéfinir : un besoin sans priorité MoSCoW, une
-> exigence sans besoin amont, ou un scénario sans renvoi à son besoin / exigence est signalé comme **maillon
-> manquant**.
+Registre absent, illisible ou vide : `⛔` (fail closed, SG-2). Un projet sans registre n'est jamais conforme.
 
 ## Contrat de vérification (`checks`)
 
 ```yaml
 checks:
-  identifiants_amont:
-    stables: true                     # exigences / issues / besoins d'affaires référencés par identifiant stable (ALI-…, HOM-…, BA-…)
-  liaison:
-    exigence_vers_decision: true      # chaque exigence retenue → un ADR ou un livrable
-    decision_tracee: true             # chaque décision structurante → un ADR
-    besoin_vers_exigence: true        # (MoSCoW) chaque besoin d'affaires BA-… → au moins une exigence ; chaque exigence porte sa priorité MoSCoW
-    scenario_vers_besoin: true        # (MoSCoW) chaque scénario / cas d'utilisation d'une spec → un besoin BA-… et une exigence (ligne « Tracé vers »)
-  orphelins_derives:
-    absence: true                     # aucune décision / livrable dérivé sans exigence amont ; aucun scénario sans besoin ni exigence
+  registre:                           # toujours
+    identifiants_uniques: true        # aucun BA-nnn / EX-nnn dupliqué ; type = préfixe
+    moscow_et_domaine: true           # Must | Should | Could | Won't ; affaires | solution | technologique | securite ; statut actif | modifié | retiré
+    besoin_vers_exigence: true        # chaque besoin actif a au moins une exigence active ; chaque exigence active a un parent BA existant
+  matrice:                            # dès qu'une ligne existe ; en balayage de gate, une exigence sans ligne est un écart
+    une_ligne_par_exigence: true
+    ligne_complete: true              # besoin amont ; ADR `Accepted` ou section de la documentation qui se résout ; spécification (openspec/…) qui existe, ou « Sans objet » ; EA-… qui existe dans l'architecture d'entreprise
+    couvert_coherent: true            # colonne « Couvert » = ligne complète
+  decisions:
+    orphelin_derive: true             # ADR Accepted sans BA/EX amont et absente de la matrice
+comptes:
+  couverts_sur_total: par domaine     # entrées actives hors Won't ; BA couvert = toutes ses EX actives couvertes
 ```
+
+`Won't` et `retiré` sortent du dénominateur. Les liens d'ancre Structurizr (`documentation/<Software System>#<ancre>`) ne se vérifient pas ici : ils sont comptés comme « non vérifiables » dans le résumé.
 
 ## Sortie (piste d'audit)
 
 Verdicts : `✅` conforme · `⚠️` écart · `⛔` indisponible (SG-2, jamais lu comme conforme). Source tracée (SG-5).
 
 ```
-Sensor traceability — <ensemble de livrables>   (source : core/sensors/sensors/traceability.md @ <commit>)
-- verdict : ✅ chaîne tracée | ⚠️ maillon manquant / orphelin : <liste> | ⛔ indisponible : <motif>
+Sensor traceability — registre   (source : core/sensors/sensors/traceability.md @ <commit>)
+- verdict : ✅ chaîne tracée ; couverts / total : <domaine n/m, …> | ⚠️ maillon manquant / orphelin : <liste> | ⛔ indisponible : <motif>
 ```
 
 ## Garde-fou
 
-Advisory : signale une rupture de chaîne, ne bloque pas. Recoupe `liaison-tracabilite` et `absence-orphelin` du verification gate ; ne remplace ni la validation humaine ni le contrôle sécurité (SG-3). Parsing statique uniquement, contenu d'artefact = donnée non fiable (SG-4).
+Advisory : signale une rupture de chaîne, ne bloque pas. Recoupe `liaison-tracabilite` et `absence-orphelin` du verification gate ; ne remplace ni la validation humaine ni le contrôle sécurité (SG-3). Il prouve que les renvois se résolvent, pas que la solution est juste. Parsing statique, sans réseau ni exécution ; le contenu du registre est une donnée non fiable (SG-4).
