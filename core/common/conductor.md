@@ -243,6 +243,7 @@ Chaîne : architecture d'entreprise → besoins et exigences → solution → sp
 
 - **Impact de la demande** : [`requirements-analysis`](stages/inception/requirements-analysis.md), Steps 1b et 1c ; chaque ajout est une ligne du premier gate granulaire d'Inception.
 - **Couverture de la solution** : [`design-and-decisions`](stages/inception/design-and-decisions.md), Step 1, sous tous les scopes (minimale sous `express` et `poc`). Artefact `couverture_solution`, sensor `contexte-solution`.
+- **Impacts de sécurité** : [`design-and-decisions`](stages/inception/design-and-decisions.md), Step 1b, sous tous les scopes. Un script combine Laya et des règles déterministes ; chaque impact tracé devient une exigence `EX-nnn` de domaine `securite`, validée ligne par ligne. Artefact `impacts_securite`. Ne remplace ni la revue de sécurité de l'ADR ni le contrôle final.
 - **Matrice** : dernier step de [`detailed-deliverables`](stages/construction/detailed-deliverables.md) ; sous `express` et `poc`, [`consolidation-handoff`](stages/construction/consolidation-handoff.md), Step 1. Présentée au gate unique de Construction.
 - **Chargement à la demande** : le chargeur lit l'index, puis les entrées touchées et leurs voisines, et écrit `contexte-registre.yaml` dans `<projet>/.a-valider/<issue>/`.
 - **Entrée non couverte** : bloque seulement la clôture de l'issue d'origine, jamais la livraison. Seule sortie : reclassement `Won't`, décision séparée, validée et tracée.

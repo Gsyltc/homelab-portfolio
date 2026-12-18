@@ -1,0 +1,89 @@
+{
+  "id": "owasp-top10",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "impacts_securite_owasp_top10_laya",
+    "cle": "categories",
+    "motif_aucun": "aucun_impact_possible",
+    "valeurs": {
+      "controle_acces": "OWASP-A01",
+      "cryptographie": "OWASP-A02",
+      "injection": "OWASP-A03",
+      "conception": "OWASP-A04",
+      "configuration": "OWASP-A05",
+      "composants": "OWASP-A06",
+      "authentification": "OWASP-A07",
+      "integrite": "OWASP-A08",
+      "journalisation": "OWASP-A09",
+      "ssrf": "OWASP-A10"
+    }
+  },
+  "intitules": {
+    "controle_acces": "Contrôle d'accès défaillant",
+    "cryptographie": "Défaillances cryptographiques",
+    "injection": "Injection",
+    "conception": "Conception non sécurisée",
+    "configuration": "Mauvaise configuration de sécurité",
+    "composants": "Composants vulnérables ou obsolètes",
+    "authentification": "Identification et authentification défaillantes",
+    "integrite": "Défaillances d'intégrité des logiciels et des données",
+    "journalisation": "Journalisation et surveillance insuffisantes",
+    "ssrf": "Falsification de requête côté serveur (SSRF)"
+  },
+  "questions": {
+    "controle_acces": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : un contrôle d'accès peut-il être contourné ou manquant ?",
+      "preuve": "acc[eè]s|droit|permission|r[ôo]le|autoris|privil|access|authori|profil"
+    },
+    "cryptographie": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des données sensibles peuvent-elles être exposées faute de chiffrement ou de gestion des clés ?",
+      "preuve": "chiffr|crypt|tls|ssl|https|secret|cl[ée]|mot de passe|sensible|personnel|confidenti|password|key|certificat"
+    },
+    "injection": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : une entrée non fiable peut-elle être interprétée comme une commande ou une requête ?",
+      "preuve": "injection|sql|requ[êe]te|saisie|entr[ée]e|formulaire|input|script|commande|api|param[èe]tre|upload|fichier"
+    },
+    "conception": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : la conception omet-elle un contrôle de sécurité ou une limite de confiance ?",
+      "preuve": "conception|architecture|mod[eè]le|menace|exigence|flux|design|confiance|s[ée]curit|fronti[èe]re|zone"
+    },
+    "configuration": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : une configuration par défaut ou incomplète peut-elle exposer le système ?",
+      "preuve": "configuration|param[èe]tr|d[ée]faut|cloud|conteneur|docker|serveur|h[ée]bergement|d[ée]ploiement|config|iac|terraform|kubernetes|r[ée]seau"
+    },
+    "composants": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : un composant, une bibliothèque ou une image peuvent-ils être vulnérables ou obsolètes ?",
+      "preuve": "biblioth[èe]que|d[ée]pendance|composant|version|paquet|package|framework|logiciel|image|obsol|mise [àa] jour|patch|sbom|npm|pip|maven"
+    },
+    "authentification": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : l'identification ou l'authentification peut-elle être contournée ou affaiblie ?",
+      "preuve": "authentifi|connexion|identifi|mot de passe|session|jeton|token|sso|oidc|oauth|saml|mfa|login|identit"
+    },
+    "integrite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : du code, une mise à jour ou des données peuvent-ils être altérés sans vérification d'intégrité ?",
+      "preuve": "mise [àa] jour|pipeline|ci/cd|int[ée]grit|signature|d[ée]pendance|artefact|s[ée]rialis|d[ée]ploiement|build|livraison|supply|cha[iî]ne"
+    },
+    "journalisation": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : un incident peut-il passer inaperçu faute de journalisation ou de surveillance ?",
+      "preuve": "journal|log|trace|audit|supervision|surveillance|alerte|monitoring|incident|observabilit"
+    },
+    "ssrf": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : le serveur peut-il être amené à appeler une adresse choisie par un tiers ?",
+      "preuve": "url|requ[êe]te sortante|appel externe|webhook|api externe|service externe|serveur distant|http|fetch|proxy|import|ssrf|flux externe|tiers"
+    }
+  }
+}

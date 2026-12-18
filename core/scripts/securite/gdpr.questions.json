@@ -1,0 +1,68 @@
+{
+  "id": "gdpr",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "impacts_securite_gdpr_laya",
+    "cle": "principes",
+    "motif_aucun": "aucun_impact_possible",
+    "valeurs": {
+      "liceite": "GDPR-LICEITE",
+      "finalite": "GDPR-FINALITE",
+      "minimisation": "GDPR-MINIMISATION",
+      "exactitude": "GDPR-EXACTITUDE",
+      "conservation": "GDPR-CONSERVATION",
+      "securite": "GDPR-SECURITE",
+      "responsabilite": "GDPR-RESPONSABILITE"
+    }
+  },
+  "intitules": {
+    "liceite": "Licéité, loyauté, transparence",
+    "finalite": "Limitation des finalités",
+    "minimisation": "Minimisation des données",
+    "exactitude": "Exactitude",
+    "conservation": "Limitation de la conservation",
+    "securite": "Intégrité et confidentialité",
+    "responsabilite": "Responsabilité (accountability)"
+  },
+  "questions": {
+    "liceite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : un traitement de données personnelles peut-il manquer de base légale ou de transparence ?",
+      "preuve": "personnel|consentement|base l[ée]gale|transparence|rgpd|gdpr|donn[ée]es"
+    },
+    "finalite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des données personnelles peuvent-elles servir à des fins non déterminées au départ ?",
+      "preuve": "personnel|finalit|usage|utilisation|rgpd|gdpr|donn[ée]es"
+    },
+    "minimisation": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : plus de données personnelles que nécessaire peuvent-elles être collectées ?",
+      "preuve": "personnel|collecte|minimis|champ|rgpd|gdpr|donn[ée]es"
+    },
+    "exactitude": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des données personnelles inexactes ou périmées peuvent-elles subsister ?",
+      "preuve": "personnel|exact|mise [àa] jour|rectification|rgpd|gdpr|donn[ée]es"
+    },
+    "conservation": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des données personnelles peuvent-elles être conservées plus longtemps que nécessaire ?",
+      "preuve": "personnel|conservation|r[ée]tention|suppression|archiv|purge|rgpd|gdpr|donn[ée]es"
+    },
+    "securite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des données personnelles peuvent-elles être perdues, altérées ou divulguées ?",
+      "preuve": "personnel|s[ée]curit|chiffr|acc[eè]s|fuite|rgpd|gdpr|donn[ée]es"
+    },
+    "responsabilite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : la preuve de conformité au traitement des données personnelles peut-elle manquer ?",
+      "preuve": "personnel|registre|dpia|aipd|dpo|d[ée]l[ée]gu[ée]|rgpd|gdpr|donn[ée]es"
+    }
+  }
+}

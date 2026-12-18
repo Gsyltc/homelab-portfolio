@@ -1,0 +1,82 @@
+{
+  "id": "loi-25",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "impacts_securite_loi_25_laya",
+    "cle": "obligations",
+    "motif_aucun": "aucun_impact_possible",
+    "valeurs": {
+      "consentement": "LOI25-CONSENTEMENT",
+      "collecte_finalite": "LOI25-COLLECTE",
+      "conservation": "LOI25-CONSERVATION",
+      "efvp": "LOI25-EFVP",
+      "incident": "LOI25-INCIDENT",
+      "transfert": "LOI25-TRANSFERT",
+      "droits": "LOI25-DROITS",
+      "decision_automatisee": "LOI25-DECISION-AUTO",
+      "responsable": "LOI25-RESPONSABLE"
+    }
+  },
+  "intitules": {
+    "consentement": "Consentement",
+    "collecte_finalite": "Collecte limitée et finalité",
+    "conservation": "Conservation et destruction",
+    "efvp": "Évaluation des facteurs relatifs à la vie privée",
+    "incident": "Incident de confidentialité",
+    "transfert": "Communication ou transfert hors Québec",
+    "droits": "Droits des personnes",
+    "decision_automatisee": "Décision fondée sur un traitement automatisé",
+    "responsable": "Responsable de la protection des renseignements personnels"
+  },
+  "questions": {
+    "consentement": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des renseignements personnels peuvent-ils être traités sans consentement valide ?",
+      "preuve": "personnel|consentement|renseignement|loi 25|vie priv[ée]e"
+    },
+    "collecte_finalite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : plus de renseignements personnels que nécessaire peuvent-ils être collectés ou utilisés pour une autre fin ?",
+      "preuve": "personnel|collecte|finalit|renseignement|loi 25|vie priv[ée]e"
+    },
+    "conservation": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des renseignements personnels peuvent-ils être conservés après l'atteinte de leur fin ?",
+      "preuve": "personnel|conservation|destruction|anonymis|suppression|renseignement|loi 25"
+    },
+    "efvp": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : une évaluation des facteurs relatifs à la vie privée peut-elle être requise et manquer ?",
+      "preuve": "personnel|efvp|vie priv[ée]e|renseignement|loi 25|projet"
+    },
+    "incident": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : un incident de confidentialité peut-il survenir sans détection, registre ou avis ?",
+      "preuve": "incident|confidentialit|fuite|avis|registre|renseignement|loi 25"
+    },
+    "transfert": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des renseignements personnels peuvent-ils être communiqués ou hébergés hors Québec ?",
+      "preuve": "hors qu[ée]bec|transfert|h[ée]bergement|cloud|[ée]tranger|renseignement|loi 25"
+    },
+    "droits": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les droits d'accès, de rectification ou de portabilité peuvent-ils ne pas être exercés ?",
+      "preuve": "acc[eè]s|rectification|portabilit|droit|renseignement|personnel|loi 25"
+    },
+    "decision_automatisee": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : une décision visant une personne peut-elle reposer sur un traitement automatisé sans information ?",
+      "preuve": "automatis|algorithme|profilage|ia|intelligence artificielle|d[ée]cision|personnel"
+    },
+    "responsable": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : la responsabilité de la protection des renseignements personnels peut-elle ne pas être assignée ?",
+      "preuve": "responsable|protection des renseignements|gouvernance|politique|personnel|loi 25"
+    }
+  }
+}

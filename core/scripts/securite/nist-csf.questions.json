@@ -1,0 +1,61 @@
+{
+  "id": "nist-csf",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "impacts_securite_nist_csf_laya",
+    "cle": "fonctions",
+    "motif_aucun": "aucun_impact_possible",
+    "valeurs": {
+      "gouverner": "NIST-GV",
+      "identifier": "NIST-ID",
+      "proteger": "NIST-PR",
+      "detecter": "NIST-DE",
+      "repondre": "NIST-RS",
+      "retablir": "NIST-RC"
+    }
+  },
+  "intitules": {
+    "gouverner": "Gouverner (stratégie, rôles, politiques)",
+    "identifier": "Identifier (actifs, risques)",
+    "proteger": "Protéger (contrôles, formation, durcissement)",
+    "detecter": "Détecter (surveillance, anomalies)",
+    "repondre": "Répondre (incidents)",
+    "retablir": "Rétablir (reprise)"
+  },
+  "questions": {
+    "gouverner": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : la gouvernance de la sécurité (rôles, politiques, conformité) est-elle insuffisante pour cette demande ?",
+      "preuve": "gouvern|politique|r[ôo]le|responsab|conformit|norme|gouvernance"
+    },
+    "identifier": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des actifs ou des risques liés à cette demande peuvent-ils ne pas être identifiés ?",
+      "preuve": "inventaire|actif|risque|vuln|identif|cartograph|classification"
+    },
+    "proteger": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les protections (accès, chiffrement, durcissement, sauvegarde) sont-elles insuffisantes ?",
+      "preuve": "prot[ée]g|contr[ôo]le d'acc|chiffr|sauvegarde|formation|durcissement|acc[eè]s"
+    },
+    "detecter": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : un événement de sécurité peut-il ne pas être détecté ?",
+      "preuve": "d[ée]tect|surveill|supervis|journal|alerte|monitor|anomalie"
+    },
+    "repondre": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : la réponse à un incident de sécurité est-elle insuffisamment prévue ?",
+      "preuve": "incident|r[ée]ponse|r[ée]action|escalad|crise|notification|alerte"
+    },
+    "retablir": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : le rétablissement après un incident est-il insuffisamment prévu ?",
+      "preuve": "reprise|r[ée]tablis|restaur|sauvegarde|continuit|pra|pca|rto|rpo"
+    }
+  }
+}

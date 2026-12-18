@@ -1,0 +1,89 @@
+{
+  "id": "lprpde",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "impacts_securite_lprpde_laya",
+    "cle": "principes",
+    "motif_aucun": "aucun_impact_possible",
+    "valeurs": {
+      "responsabilite": "LPRPDE-P1",
+      "determination_fins": "LPRPDE-P2",
+      "consentement": "LPRPDE-P3",
+      "limitation_collecte": "LPRPDE-P4",
+      "limitation_utilisation": "LPRPDE-P5",
+      "exactitude": "LPRPDE-P6",
+      "mesures_securite": "LPRPDE-P7",
+      "transparence": "LPRPDE-P8",
+      "acces_individuel": "LPRPDE-P9",
+      "plaintes": "LPRPDE-P10"
+    }
+  },
+  "intitules": {
+    "responsabilite": "Responsabilité",
+    "determination_fins": "Détermination des fins de la collecte",
+    "consentement": "Consentement",
+    "limitation_collecte": "Limitation de la collecte",
+    "limitation_utilisation": "Limitation de l'utilisation, de la communication et de la conservation",
+    "exactitude": "Exactitude",
+    "mesures_securite": "Mesures de sécurité",
+    "transparence": "Transparence",
+    "acces_individuel": "Accès aux renseignements personnels",
+    "plaintes": "Possibilité de porter plainte"
+  },
+  "questions": {
+    "responsabilite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : la responsabilité des renseignements personnels peut-elle ne pas être assignée ?",
+      "preuve": "responsab|personnel|renseignement|lprpde|pipeda"
+    },
+    "determination_fins": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les fins de la collecte de renseignements personnels peuvent-elles ne pas être déterminées ?",
+      "preuve": "fin|finalit|collecte|personnel|renseignement|lprpde"
+    },
+    "consentement": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des renseignements personnels peuvent-ils être traités sans consentement ?",
+      "preuve": "consentement|personnel|renseignement|lprpde"
+    },
+    "limitation_collecte": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : plus de renseignements que nécessaire peuvent-ils être collectés ?",
+      "preuve": "collecte|minimis|personnel|renseignement|lprpde"
+    },
+    "limitation_utilisation": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des renseignements peuvent-ils être utilisés, communiqués ou conservés au-delà de leur fin ?",
+      "preuve": "utilisation|communication|conservation|personnel|renseignement|lprpde"
+    },
+    "exactitude": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : des renseignements personnels inexacts peuvent-ils subsister ?",
+      "preuve": "exact|mise [àa] jour|personnel|renseignement|lprpde"
+    },
+    "mesures_securite": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les mesures de sécurité des renseignements personnels peuvent-elles être insuffisantes ?",
+      "preuve": "s[ée]curit|chiffr|acc[eè]s|personnel|renseignement|lprpde"
+    },
+    "transparence": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : les politiques de traitement des renseignements personnels peuvent-elles ne pas être accessibles ?",
+      "preuve": "transparence|politique|personnel|renseignement|lprpde"
+    },
+    "acces_individuel": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : une personne peut-elle ne pas pouvoir accéder à ses renseignements ou les faire corriger ?",
+      "preuve": "acc[eè]s|rectification|droit|personnel|renseignement|lprpde"
+    },
+    "plaintes": {
+      "type": "noul",
+      "instructions": "Un impact de sécurité est-il possible : une personne peut-elle ne pas disposer d'un moyen de porter plainte ?",
+      "preuve": "plainte|recours|contestation|personnel|renseignement|lprpde"
+    }
+  }
+}
