@@ -22,7 +22,7 @@ boundaries:
     artefacts_requis:
       - demande_brute_consignee
       - repertoire_projet_confirme
-      - scope_confirme
+      - intention_perimetre_approuves
       - contexte_charge
     checks: [artefacts-presents]
     sensors: [ea-sujets-relus]   # ea-sujets-relus : l'architecture d'entreprise du client est relue (empreintes), cohérente et ses diagrammes autoportants ; ⛔ si contexte-charge.yaml ou le fichier du client est absent
@@ -33,7 +33,7 @@ boundaries:
       - besoins_traces
       - adr_conception
       - diagramme_principal
-      - scope_et_axes_confirmes
+      - intention_perimetre_approuves
       - couverture_solution
       - impacts_securite
     checks: [artefacts-presents, liaison-tracabilite, absence-orphelin]

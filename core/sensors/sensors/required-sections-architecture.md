@@ -20,7 +20,7 @@ Issu de la scission du sensor unique `required-sections` (HOM-285) : deux manife
 
 ```yaml
 checks:
-  das:                                         # fichiers DAS mandatory portés en propre (Option A, ADR-0025) — indépendants des gabarits (ADR-0012, NEG-004)
+  das:                                         # fichiers DAS mandatory portés en propre (Option A) — indépendants des gabarits
     fichiers_mandatory:                        # présents ET non vides dans le répertoire documentation/ du projet, au gate
       - fichier: "001-document-architecture-solution.md"    # page de garde
         sections:
@@ -99,7 +99,7 @@ Ce volet porte les **trois sections du chapitre d'architecture de sécurité** q
 
 Les fichiers sont attendus dans le **répertoire `architecture-securite/`** du répertoire `documentation/` du projet, **où qu'il soit niché** (par exemple `documentation/architecture-securite/` ou `documentation/architecture-detaillee/<système>/architecture-securite/`) : le contrat porte sur le nom du répertoire et le nom du fichier, pas sur sa profondeur. Un fichier absent, vide ou réduit au contenu du gabarit est un écart.
 
-### Règle de cohérence gabarit ↔ manifeste (matérialisation NEG-004, ADR-0012)
+### Règle de cohérence gabarit ↔ manifeste (matérialisation)
 
 En **Option A**, la liste des fichiers et sections mandatory est portée **en propre par ce manifeste**, indépendamment des gabarits des skills `architecture-solution-gabarits` et `architecture-securite-gabarits` (aucun couplage `core → plugin`). La contrepartie est une **cohérence à maintenir à deux endroits** : toute évolution du découpage ou du titre d'une section dans un gabarit mandatory (`gabarits/001`, `01`, `02`, `06`, `08`, `10`, `11` de la DAS ; `gabarits/01-surfaces-et-actifs`, `02-menaces-stride`, `03-risques-owasp` du chapitre sécurité) **doit être répercutée ici** dans la même PR. Cette synchronisation est une modification de la surface de gouvernance : elle relève de SG-1 / SG-6 (versionnée, tracée, sous contrôle sécurité si elle affaiblit le check).
 

@@ -12,7 +12,7 @@ review_class: none
 human_gate: none
 produces: [synthese_contexte_existant]
 consumes: [{artifact: contexte_brownfield_greenfield_consigne, required: true}, {artifact: cadrage_confirme, required: true}]
-requires_stage: [intake-framing]
+requires_stage: [project-bootstrap, intake-framing]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, enterprise]
 inputs: "Contexte brownfield détecté"

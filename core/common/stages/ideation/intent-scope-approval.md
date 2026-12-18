@@ -12,7 +12,7 @@ review_class: none
 human_gate: light
 produces: [intention_perimetre_approuves]
 consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: capacites_touchees, required: false}]
-requires_stage: [scope-definition, openspec-context]
+requires_stage: [intent-capture, scope-definition, openspec-context]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Intention reformulée, scope + axes proposés, capacités OpenSpec touchées, verdict d'impact structurant"

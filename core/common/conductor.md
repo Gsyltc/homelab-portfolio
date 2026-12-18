@@ -234,7 +234,7 @@ Le coordinateur est **responsable de la tenue à jour de la checklist du DAS** (
   - `< 80 %` ⇒ bloqué.
   - `≥ 80 %` ⇒ déblocage possible, soumis à décision humaine (seuil nécessaire, non suffisant).
   - Détail : [`architecture-checklist`](protocols/architecture-checklist.md), section 3.
-- **Traçabilité** : chaque changement de % (et sa composante) est tracé sur l'issue ; le fichier d'état reste sans note de méta-production ([décision 0040](../../decisions/0040-aucune-note-de-generation-dans-les-livrables.md)).
+- **Traçabilité** : chaque changement de % (et sa composante) est tracé sur l'issue ; le fichier d'état reste sans note de méta-production.
 - **Garde-fous** : la checklist ne remplace ni la validation humaine granulaire ni le contrôle sécurité ; les sensors qui l'assistent restent advisory.
 
 ## Registre des besoins et exigences, couverture de la solution

@@ -12,7 +12,7 @@ review_class: none
 human_gate: none
 produces: [scope_propose, axes_proposes, verdict_impact_structurant]
 consumes: [{artifact: intention_capturee, required: true}, {artifact: faisabilite_contraintes_evaluees, required: false}, {artifact: capacites_touchees, required: false}]
-requires_stage: [intent-capture, openspec-context]
+requires_stage: [intent-capture, feasibility-constraints, openspec-context]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Intention capturée + contraintes + capacités OpenSpec touchées"

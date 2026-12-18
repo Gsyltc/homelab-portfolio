@@ -29,7 +29,7 @@ Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** a
 
 - **Axe 1 — Depth** : `minimal` / `standard` / `comprehensive` (détail des artefacts).
 - **Axe 2 — Vérification** : `advisory` / `standard` / `renforcé` (rigueur du contrôle ; remplace l'axe « test strategy » pour la documentation, mais **inclut une stratégie de tests dès qu'il y a du code / IaC**).
-- **Axe 2 — Vérification** : `advisory` / `standard` / `renforcé` (rigueur du contrôle ; remplace l'axe « test strategy » pour la documentation, mais **inclut une stratégie de tests dès qu'il y a du code / IaC**). Divergence assumée tracée en [ADR-0010](../../../decisions/0010-scopes-fichiers-par-scope-et-axes-review-cap.md).
+- **Axe 2 — Vérification** : `advisory` / `standard` / `renforcé` (rigueur du contrôle ; remplace l'axe « test strategy » pour la documentation, mais **inclut une stratégie de tests dès qu'il y a du code / IaC**).
 
 Les valeurs par défaut ci-dessous sont la **projection lisible** des champs `depth` / `verification` (→ `review_cap`) des fichiers de scope. **Le fichier `core/scopes/<name>.md` fait foi.**
 
@@ -56,20 +56,24 @@ Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renfor
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `project-bootstrap` (Initialization, 0.x) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Ideation (1.x) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| `mockups` (UI uniquement) | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ |
 | `feasibility-constraints` (chargement de l'architecture d'entreprise) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `openspec-context` (OpenSpec actif ; index seul sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `intake-framing` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `existing-context-loading` | ➖ | ✅ | ✅ | ✅ | ➖ | ❌ | ➖ | ✅ |
+| `existing-context-loading` | ➖ | ✅ | ✅ | ✅ | ➖ | ❌ | ❌ | ✅ |
 | `requirements-analysis` | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |
+| `cdae-ai-eligibility` (sur demande de l'humain) | ✅ *cond.* | ✅ *cond.* | ✅ *cond.* | ❌ | ✅ *cond.* | ❌ | ❌ | ✅ *cond.* |
 | `openspec-proposal` (OpenSpec actif ; minimale sous `poc` et `express`, validée au gate unique de Construction) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `deliverables-breakdown` (actif sous tous les scopes ; une seule unité de travail sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `design-and-decisions` (Step 1 « couverture de la solution » sous tous les scopes ; sous `poc` et `express`, ce step seul et les choix non couverts) | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |
 | Revues de l'ADR (cohérence puis sécurité, sans gate) | ✅ | ✅ | ✅ | 🔒 sécurité complète | ✅ | ➖ [^poc-sec] | ➖ | ✅ 🔒 sécurité complète |
-| `detailed-deliverables` | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| `walking-skeleton` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
+| `detailed-deliverables` (sous `poc` et `express`, le contrôle final porte sur les fichiers modifiés) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
 | `security-consistency-check` (contrôle final) | ✅ | ✅ | ✅ | 🔒 | ✅ | ➖ [^ctrl-final] | ➖ [^ctrl-final] | ✅ 🔒 |
 | `consolidation-handoff` (Step 1 : matrice minimale sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ |
 | `delivery-handoff` | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ |
-| Operation (4.x) | *cond.* | *cond.* | ✅ | *cond.* | *cond.* | ❌ | *cond.* | ✅ |
+| `deployment-under-validation` (Operation, 4.x) | *cond.* | *cond.* | ✅ | *cond.* | *cond.* | ❌ | *cond.* | ✅ |
+| `completion-notification` (Operation, 4.x) | *cond.* | *cond.* | ✅ | *cond.* | *cond.* | ❌ | *cond.* | ✅ |
 | Validation humaine granulaire | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 [^poc-sec]: `poc` — `➖` ne signifie **jamais** un contrôle sécurité nul : le **plancher OWASP / STRIDE reste actif** (invariant non désactivable par aucun scope). Seules la **profondeur** de l'analyse et la **rigueur de vérification** sont allégées, cohérent avec le caractère jetable du PoC. Un PoC est **non promouvable tel quel** : toute reprise en `feature` / `mvp` / `enterprise` **re-déclenche le contrôle sécurité complet** du scope cible (voir [`governance-security.md`](governance-security.md), garde-fous des scopes).

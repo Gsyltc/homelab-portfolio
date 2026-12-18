@@ -1,0 +1,54 @@
+{
+  "enabled_rules": [
+    "matrice-scopes",
+    "gate-artefact",
+    "agent-inconnu",
+    "adr-dans-workflow"
+  ],
+  "scope_matrix": "common/protocols/scopes-and-axes.md",
+  "gate_ceilings": {
+    "initialization": "none",
+    "ideation": "light",
+    "inception": "granular",
+    "construction": "granular",
+    "operation": "explicit"
+  },
+  "strict": true,
+  "tolerated": [
+    {
+      "rule": "consumes-requires",
+      "stage": "requirements-analysis",
+      "reason": "`existing-context-loading` est conditionnel (brownfield) et inactif sous `poc` et `express` : l'artefact `synthese_contexte_existant` reste facultatif, sans `requires_stage`"
+    },
+    {
+      "rule": "artefact-orphelin",
+      "stage": "mockups",
+      "reason": "`maquettes` est un livrable remis à l'humain, sans stage consommateur"
+    },
+    {
+      "rule": "artefact-orphelin",
+      "stage": "cdae-ai-eligibility",
+      "reason": "`verdict_cdae_ai` et `estimation_credit_cdae_ai` sont des livrables remis à l'humain, sans stage consommateur"
+    },
+    {
+      "rule": "artefact-orphelin",
+      "stage": "project-bootstrap",
+      "reason": "`checklist_architecture_verifiee` et `regles_toujours_actives_chargees` sont des constats d'amorçage, consignés sur l'issue et lus par tous les stages sans dépendance déclarée"
+    },
+    {
+      "rule": "artefact-orphelin",
+      "stage": "completion-notification",
+      "reason": "`notification_fin` est le dernier artefact du workflow : aucun stage ne suit"
+    },
+    {
+      "rule": "artefact-orphelin",
+      "stage": "deployment-under-validation",
+      "reason": "`archivage_openspec_si_active` est consigné sur l'issue (archivage OpenSpec après déploiement validé), sans consommateur en aval"
+    },
+    {
+      "rule": "scope-prerequis",
+      "stage": "security-consistency-check",
+      "reason": "sous `poc` et `express`, `detailed-deliverables` est inactif et le contrôle final porte sur les fichiers modifiés (déploiement ou action à impact) : voie à décider (sous-issue de suivi)"
+    }
+  ]
+}

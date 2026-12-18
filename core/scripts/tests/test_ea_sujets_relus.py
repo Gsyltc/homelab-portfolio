@@ -169,7 +169,7 @@ class NominalTests(Base):
 
 
 class GateTests(Base):
-    ATTESTED = {"demande_brute_consignee", "repertoire_projet_confirme", "scope_confirme", "contexte_charge"}
+    ATTESTED = {"demande_brute_consignee", "repertoire_projet_confirme", "intention_perimetre_approuves", "contexte_charge"}
 
     def test_entry_gate_runs_the_sensor(self) -> None:
         self.e.charge()

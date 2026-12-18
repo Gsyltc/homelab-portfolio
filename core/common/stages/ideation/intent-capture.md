@@ -10,7 +10,7 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: none
-produces: [intention_capturee]
+produces: [intention_capturee, demande_brute_consignee]
 consumes: [{artifact: piste_audit_ouverte, required: true}]
 requires_stage: [project-bootstrap]
 sensors: []
@@ -29,7 +29,7 @@ Consigner l'entrée brute et reformuler l'intention en une phrase vérifiable.
 
 ### Step 1 — Consigner la demande brute
 
-Consigner l'**entrée non résumée** sur l'issue (piste d'audit).
+Consigner l'**entrée non résumée** sur l'issue (piste d'audit) : artefact `demande_brute_consignee`.
 
 ### Step 2 — Reformuler
 
@@ -37,7 +37,7 @@ Reformuler l'intention en une phrase vérifiable (« ce travail vise à… ») e
 
 ## Sensors
 
-Outputs: intention capturée sur l'issue. Le gate humain léger a lieu plus tard (`intent-scope-approval`).
+Outputs: demande brute consignée et intention capturée sur l'issue. Le gate humain léger a lieu plus tard (`intent-scope-approval`).
 Imports: none.
 
 ## Learn
