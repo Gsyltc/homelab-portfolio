@@ -14,7 +14,7 @@ produces: [decoupage_livrables]
 consumes: [{artifact: besoins_traces, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: proposition_openspec, required: false}]
 requires_stage: [requirements-analysis, openspec-proposal]
 sensors: []
-scopes: [standard, feature, infra, mvp, enterprise]
+scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Besoins tracés + verdict d'impact structurant + proposition OpenSpec validée (si OpenSpec actif)"
 outputs: "Unités de travail désignées (OpenSpec actif : un groupe de tâches liées de `tasks.md` par unité, un agent par groupe). Impact structurant Oui ⇒ la proposition OpenSpec est déjà validée ([`openspec-proposal`](openspec-proposal.md)) ; issue ADR parente créée en premier, en `Proposed` (déléguée à l'Architecte de solution), issue d'origine passée en blocked ; ses sous-issues de livrable (une par spécialiste/architecte, hors revues, agent assigné, backlog) ne sont créées qu'après acceptation humaine de l'ADR (gate de `design-and-decisions`), puis l'ADR passe en blocked. ADR refusée ⇒ ADR et issue d'origine annulées (cancelled) en cascade ; si OpenSpec actif, les specs de la proposition sont archivées (change déplacé vers openspec/changes/archive/, sans fusion des deltas dans les specs vivantes). Toutes les sous-issues done ⇒ mise à disposition via [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », Experte d'archivage, notification), puis ADR `ADR Acceptée` (`adr_accept_e`, catégorie `done`) et issue d'origine done (dérivé). Impact structurant Non ⇒ issues de livrable créées directement en backlog ; si enfants de l'issue d'origine, celle-ci est blocked jusqu'à leur achèvement."
 ---
@@ -38,6 +38,7 @@ Le coordinateur **identifie la nature de chaque travail** (architecture solution
 - Un même lot peut relever de plusieurs natures, donc de plusieurs délégations parallèles.
 - **OpenSpec actif** : les travaux sont les tâches de `tasks.md`, déjà rangées en groupes de tâches liées par l'OpenSpec Expert et validées au gate de la spécification. Une unité de travail = un groupe ; le coordinateur désigne l'agent de chaque groupe selon sa nature et ne redécoupe pas.
 - **OpenSpec désactivé** : découpage par nature, comme ci-dessous.
+- **Sous `express` et `poc`** : une seule unité de travail, sans sous-issue par spécialiste. Un impact structurant garde son flux ADR (Step 3), inchangé.
 
 Répartition :
 
@@ -147,7 +148,7 @@ Une fois `delivery-handoff` effectué (mise à disposition faite, notification e
 - Le coordinateur passe l'issue ADR à **`ADR Acceptée`** (`adr_accept_e`, catégorie `done`).
   - Clôture dérivée, sans acte humain au-delà du gate unique.
   - Le statut marque une ADR acceptée et menée à terme.
-- La clôture **débloque l'issue d'origine** (restée `blocked` depuis le Step 3.1) : le coordinateur la passe à `done`.
+- La clôture **débloque l'issue d'origine** (restée `blocked` depuis le Step 3.1) : le coordinateur la passe à `done`, sauf si une entrée du registre dont elle est l'origine n'est pas couverte (voir « Clôture et couverture » ci-dessous).
   - Le flux ne reprend sur l'issue d'origine qu'après la fin complète du flux ADR et de ses livrables.
 
 ### Step 4 — Sans décision structurante (`verdict Non`) : livrables directs en backlog
@@ -161,7 +162,7 @@ Comme sur le flux ADR, chaque issue de livrable suit le **cycle de livrable** ([
 
 > **Issue d'origine bloquée tant que ses livrables tournent.**
 > - Livrables créés comme sous-issues de l'issue d'origine ⇒ elle passe en `blocked` une fois les livrables lancés.
-> - Elle repasse à `done` seulement quand **tous** sont `done` (déblocage dérivé, sans acte humain).
+> - Elle repasse à `done` seulement quand **tous** sont `done` et qu'aucune entrée du registre dont elle est l'origine n'est non couverte (déblocage dérivé, sans acte humain).
 > - Même garde-fou que sur le flux ADR ([`conductor`](../../conductor.md), « Garde-fous »).
 
 #### Une issue par spécialiste / architecte (hors revues) — règle de délégation
@@ -200,6 +201,13 @@ Chaque mission déléguée inclut **obligatoirement** :
   - Source unique de l'obligation de retour A2A : « Checklist de sortie de stage » de [`stage-protocol`](../../protocols/stage-protocol.md) (voir aussi [`governance-security`](../../protocols/governance-security.md), « Règle A2A »).
 - **Tâches du groupe** (OpenSpec actif) : identifiants des tâches de `tasks.md` portées par l'issue, à cocher à la fin.
 - **Étiquette de méthodologie** sur l'issue déléguée à l'OpenSpec Expert : primitive « Étiquette » de [`plateforme.md`](../../protocols/plateforme.md), facultative.
+
+## Clôture et couverture
+
+Une entrée non couverte du registre (`BA-nnn` / `EX-nnn` dont l'issue d'origine est cette issue, statut actif, hors `Won't`) bloque **seulement la clôture de l'issue d'origine** : elle reste ouverte, jamais fermée en `done`. Elle ne bloque ni le gate unique de Construction ni la livraison.
+
+- Sorties : la couverture de l'entrée (matrice complète, [`detailed-deliverables`](../construction/detailed-deliverables.md)), ou son reclassement `Won't` par une décision séparée, validée et tracée (ligne distincte du gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md)).
+- Aucun statut « reporté ». Le sensor [`traceability`](../../../sensors/sensors/traceability.md) restitue les non-couverts et les comptes `couverts / total`.
 
 ## Sensors
 

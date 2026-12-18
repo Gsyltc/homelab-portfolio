@@ -12,12 +12,12 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [livrables_detailles]
-consumes: [{artifact: walking_skeleton_valide, required: true}, {artifact: proposition_openspec, required: false}]
-requires_stage: [walking-skeleton, openspec-proposal]
-sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, claim-sources, style-concision, sujets-a-jour]
+consumes: [{artifact: walking_skeleton_valide, required: true}, {artifact: couverture_solution, required: true}, {artifact: proposition_openspec, required: false}]
+requires_stage: [walking-skeleton, design-and-decisions, openspec-proposal]
+sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, claim-sources, style-concision, sujets-a-jour, traceability]
 scopes: [standard, feature, infra, security-patch, mvp, enterprise]
-inputs: "Walking skeleton produit + proposition OpenSpec validée (si OpenSpec actif)"
-outputs: "Livrables détaillés (documentation, diagrammes définitifs, coûts AWS / Azure, config infra), un par groupe de tâches de `tasks.md` quand OpenSpec est actif"
+inputs: "Walking skeleton produit + couverture de la solution + proposition OpenSpec validée (si OpenSpec actif)"
+outputs: "Livrables détaillés (documentation, diagrammes définitifs, coûts AWS / Azure, config infra), un par groupe de tâches de `tasks.md` quand OpenSpec est actif ; matrice de traçabilité du registre complétée"
 ---
 
 # Production des livrables détaillés
@@ -48,10 +48,27 @@ Aucune revue à ce stage : le lot est contrôlé une seule fois, avant le gate u
 
 S'arrêter et interroger l'humain sur : échec / impossibilité d'un livrable ; écart ou contrôle de sécurité requis ; gate / sensor en écart ou `⛔ indisponible` ; décision structurante nouvelle non cadrée ; action à impact / destructive (jamais sans validation explicite). L'absence de gate à ce stage ne court-circuite jamais le contrôle sécurité ni les actions à impact.
 
+### Step 4 — Matrice de traçabilité (une fois, après la dernière unité)
+
+Tenue par l'**Architecte de solution**. Elle complète la section « Matrice de traçabilité » de `documentation/03-besoins_affaires_exigences.md` : **une ligne par exigence** touchée par la demande (les lignes inchangées et couvertes ne sont pas rouvertes).
+
+| Colonne | Contenu |
+| --- | --- |
+| Besoin / exigence | `BA-nnn` / `EX-nnn` du registre |
+| Spécifications liées | chemins `openspec/specs/…` et change de la proposition ; `Sans objet` si OpenSpec est désactivé |
+| Solution et ADR liés | résumé en une ligne, ADR `Accepted` liés |
+| Chapitres et paragraphes | liens vers les sections de la documentation qui traitent l'exigence (fichier et section, ancre Structurizr pour le détaillé, composants `SYS-xxx`, vues) |
+| Architecture d'entreprise | `EA-…` applicables ; vide si sans objet |
+| Couvert | `oui` seulement si la ligne est complète |
+
+**Couvert à 100 %** : ligne complète : besoin ↔ exigence, solution reliée à un ADR `Accepted` ou à une section validée de la documentation, spécification liée, `EA-…` si applicable. Une entrée non couverte n'est pas terminée ; la décision de la clore (couverture ou reclassement `Won't`) appartient à l'humain ([`deliverables-breakdown`](../inception/deliverables-breakdown.md), « Clôture et couverture »).
+
+Lancer le sensor [`traceability`](../../../sensors/sensors/traceability.md) ; corriger les écarts, citer le verdict et les comptes couverts / total au retour. La matrice est présentée au gate unique de [`consolidation-handoff`](consolidation-handoff.md). Sous `express` et `poc`, ce stage n'est pas actif : la matrice minimale est établie par `consolidation-handoff` (Step 1).
+
 ## Sensors
 
-Outputs: livrables détaillés (une fois par unité).
-Imports: `required-sections-adr`, `required-sections-architecture`, `upstream-coverage`, `diagram-validity`, `claim-sources`, `style-concision`.
+Outputs: livrables détaillés (une fois par unité) ; matrice de traçabilité du registre complétée.
+Imports: `required-sections-adr`, `required-sections-architecture`, `upstream-coverage`, `diagram-validity`, `claim-sources`, `style-concision`, `sujets-a-jour`, `traceability`.
 Upstream targets: `walking_skeleton_valide` (required) — couverture amont vérifiée à l'écriture de chaque livrable.
 
 ## Learn
