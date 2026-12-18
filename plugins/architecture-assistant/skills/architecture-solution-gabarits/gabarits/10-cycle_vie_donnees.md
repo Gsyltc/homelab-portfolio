@@ -34,7 +34,7 @@ Elle décline les contraintes du `08-contraintes.md` (Loi 25, normes `NOR-001`�
 | ------- | ---------------------------------------- | -------------- | ------ | --------------- | ------------------------- |
 | DON-000 | A définir durant la conception détaillée |                |        | (voir `13`)     | DON-001, …                |
 
-**Tableau 49. Inventaire / référentiel des données**
+**Tableau 48. Inventaire / référentiel des données**
 
 #### Intégration des données
 
@@ -71,7 +71,7 @@ En arrimage avec l'obligation de **consentement** de la Loi 25 (déclinée au `0
 | ------- | ---------------------------------------- | --------- | -------------------- | ----- | ---------- | -------------------------- |
 | CON-001 | A définir durant la conception détaillée |           |                      |       |            |                            |
 
-**Tableau 50. Gestion du consentement sur l'utilisation des données**
+**Tableau 49. Gestion du consentement sur l'utilisation des données**
 
 ### Classification des données
 
@@ -85,7 +85,7 @@ La colonne **Taxonomie** s'aligne sur la taxonomie d'entreprise : **public / int
 | ------- | ---------------------------------------- | ----------- | ---------------------------------------------- | ----------------------- | --------------- | ------------------------- | ---------------------- | ---------- |
 | DON-001 | A définir durant la conception détaillée |             |                                                |                         |                 |                           |                        |            |
 
-**Tableau 51. Classification des données**
+**Tableau 50. Classification des données**
 
 ### Règles de conservation des données
 
@@ -98,7 +98,7 @@ Toute règle de conservation doit être cohérente avec la durée de vie des don
 | ------- | ---------------------------------------- | ------------------------------- | --------------------- | ----------- | ------------------------------- |
 | CON-002 | A définir durant la conception détaillée |                                 |                       |             |                                 |
 
-**Tableau 52. Règles de conservation des données**
+**Tableau 51. Règles de conservation des données**
 
 ### Règles d'épuration des données
 
@@ -111,7 +111,7 @@ Cette section permet de s'assurer que l'ensemble des normes, lois et réglementa
 | ------- | ---------------------------------------- | ------------- | ----------------- | ---------------- | ----------- | ------------------------------- |
 | EPU-001 | A définir durant la conception détaillée |               |                   |                  |             |                                 |
 
-**Tableau 53. Règles d'épuration des données**
+**Tableau 52. Règles d'épuration des données**
 
 ### Règles d'archivage des données
 
@@ -124,7 +124,7 @@ Préciser les **exigences techniques d'archivage** : stockage **WORM** (write on
 | ------- | ---------------------------------------- | ------------------ | ---------------- | ----------------- | ------------------------------- | ----------- | ------------------------------- | ---------------------------------------- |
 | ARC-001 | A définir durant la conception détaillée |                    |                  |                   |                                 |             |                                 |                                          |
 
-**Tableau 54. Règles d'archivage des données**
+**Tableau 53. Règles d'archivage des données**
 
 ### Modèle d'information de la solution
 
@@ -137,6 +137,6 @@ Cette section décrit le **modèle d'information de la solution** à haut niveau
 | ------- | ---------------------------------------- | ----------- | --------------------- | -------------------------- | ----------------------------- | ---------------------- |
 | ENT-001 | A définir durant la conception détaillée |             |                       |                            |                               |                        |
 
-**Tableau 55. Entités du modèle d'information**
+**Tableau 54. Entités du modèle d'information**
 
 <!-- Décrire les **flux de données** entre entités et systèmes (origine, destination, transformation) — à arrimer avec la vue d'exécution du `06-architecture-solutions.md` et la traçabilité des données du `10`. -->

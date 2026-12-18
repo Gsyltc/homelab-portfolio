@@ -37,7 +37,7 @@ Chaque choix de solution fait l'objet d'un **ADR** (skill `create-architecture-d
 | Nom et description de la solution préférentielle      | Nom et description de la solution alternative 1      | Nom et description de la solution alternative 2      |
 | Éléments de comparaison de la solution préférentielle | Éléments de comparaison de la solution alternative 1 | Éléments de comparaison de la solution alternative 2 |
 
-**Tableau 27. Récapitulatif des solutions recommandées**
+**Tableau 26. Récapitulatif des solutions recommandées**
 
 ### Matrice de décision pondérée
 
@@ -56,7 +56,7 @@ Matrice de décision rendant le choix **auditable** : chaque **critère de déci
 | Exemple : réutilisation (catalogue EA-K)    |    5 %    |           4           |            3            |            2            |
 | **Total pondéré**                           | **100 %** |                       |                         |                         |
 
-**Tableau 28. Matrice de décision pondérée**
+**Tableau 27. Matrice de décision pondérée**
 
 ### Comparaison des coûts
 
@@ -68,7 +68,7 @@ Matrice de décision rendant le choix **auditable** : chaque **critère de déci
 | SOL-002 (alternative 1) |                     |                       | `09-deploiement.md` |
 | SOL-003 (alternative 2) |                     |                       | `09-deploiement.md` |
 
-**Tableau 29. Comparaison des coûts**
+**Tableau 28. Comparaison des coûts**
 
 ### Décision formelle
 
@@ -83,7 +83,7 @@ Matrice de décision rendant le choix **auditable** : chaque **critère de déci
 | Alternatives rejetées et raisons (SOL-002, SOL-003) |            |
 | **Lien ADR**                                        |            |
 
-**Tableau 30. Décision formelle**
+**Tableau 29. Décision formelle**
 
 ### Solution recommandée (SOL-001)
 
@@ -99,7 +99,7 @@ Matrice de décision rendant le choix **auditable** : chaque **critère de déci
 | ---------- | ------------ |
 | AVANTAGE 1 | LIMITATION 1 |
 
-**Tableau 31. Avantages et limitations (SOL-001)**
+**Tableau 30. Avantages et limitations (SOL-001)**
 
 #### Analyse de faisabilité (SOL-001)
 
@@ -121,7 +121,7 @@ Matrice de décision rendant le choix **auditable** : chaque **critère de déci
 | ---------- | ------------ |
 | AVANTAGE 1 | LIMITATION 1 |
 
-**Tableau 32. Avantages et limitations (SOL-002)**
+**Tableau 31. Avantages et limitations (SOL-002)**
 
 #### Analyse de faisabilité (SOL-002)
 
@@ -143,7 +143,7 @@ Matrice de décision rendant le choix **auditable** : chaque **critère de déci
 | ---------- | ------------ |
 | AVANTAGE 1 | LIMITATION 1 |
 
-**Tableau 33. Avantages et limitations (SOL-003)**
+**Tableau 32. Avantages et limitations (SOL-003)**
 
 #### Analyse de faisabilité (SOL-003)
 

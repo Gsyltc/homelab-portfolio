@@ -18,7 +18,7 @@ ordre_presentation: 2
 ## Objectifs
 
 <!--
-Cette section liste les objectifs d'affaires et d'architecture, les exigences non-fonctionnelles (NFRs), les patrons d'architecture selon les piliers du Well-Architected Framework, la matrice de traçabilité et les critères de qualification.
+Cette section liste les objectifs d'affaires et d'architecture, les patrons d'architecture selon les piliers du Well-Architected Framework, la matrice de suivi et les critères de qualification. Les exigences, dont les exigences non-fonctionnelles mesurables et testables, ne sont pas listées ici : elles vivent dans le registre du `03-besoins_affaires_exigences.md` (`EX-nnn`) ; les citer par identifiant.
 **Chaque section décrit les BESOINS, et non les solutions préconisées** (les solutions sont décrites dans `06-architecture-solutions.md` et tracées dans des ADR).
 -->
 
@@ -32,19 +32,6 @@ Cette section liste les objectifs d'affaires et d'architecture, les exigences no
 | OBJ-ARC-001 | Architecture |          |          |                   |             |
 
 **Tableau 11. Objectifs**
-
-### Exigences non-fonctionnelles (NFRs)
-
-<!-- 
-Les NFRs doivent être **mesurables et testables** (sans métrique, elles ne sont pas vérifiables). 
-Elles sont validées par les tests non-fonctionnels du plan de qualité (`13-plan-qualite.md`). 
--->
-
-| ID      | Exigence non-fonctionnelle | Métrique / Cible | Criticité | Test de vérification | Statut |
-| ------- | -------------------------- | ---------------- | --------- | -------------------- | ------ |
-| NFR-001 |                            |                  |           |                      |        |
-
-**Tableau 12. Exigences non-fonctionnelles**
 
 ### Framework d'architecture
 
@@ -106,11 +93,11 @@ Exemple : **Patron** : besoin couvert, lien avec le pilier.
 Matrice de **traçabilité** : lie chaque patron d'architecture aux piliers du Well-Architected Framework (Azure et AWS), aux exigences couvertes, aux ADR et aux tests de vérification. Une ligne par patron. Les fiches des patrons sont disponibles dans le répertoire `patron-architecture/` de la skill `architecture-solution-gabarits`.
 -->
 
-| Patron | Piliers (WAF) | Exigences / besoins couverts | ADR | Test de vérification |
+| Patron | Piliers (WAF) | Exigences / besoins couverts (`EX-nnn` / `BA-nnn`) | ADR | Test de vérification |
 | ------ | ------------- | ---------------------------- | --- | -------------------- |
 |        |               |                              |     |                      |
 
-**Tableau 13. Matrice de suivi (traçabilité patrons ↔ piliers ↔ exigences)**
+**Tableau 12. Matrice de suivi (traçabilité patrons ↔ piliers ↔ exigences)**
 
 ### Critères de qualification
 
@@ -122,7 +109,7 @@ Les critères de qualification valident la réussite de l'initiative. **Les crit
 | --------- | --- | ----------- | -------- | ----------------------- | ---------------------------- | ----------------- | -------------------- | ------ |
 | QUALIF_01 |     |             |          |                         |                              |                   |                      |        |
 
-**Tableau 14. Critères de qualification**
+**Tableau 13. Critères de qualification**
 
 ### Non-objectifs
 

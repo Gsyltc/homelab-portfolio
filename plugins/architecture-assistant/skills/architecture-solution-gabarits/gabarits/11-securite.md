@@ -54,7 +54,7 @@ Règles de remplissage :
 | D (Denial of service)  | COMPOSANT / FLUX 1 | Disponibilité        |                   |                    |                  |               |                   | - VUL-xxx                      | - RISQ-xxx                       |        |
 | E (Elev. of privilege) | COMPOSANT / FLUX 1 | Autorisation         |                   |                    |                  |               |                   | - VUL-xxx                      | - RISQ-xxx                       |        |
 
-**Tableau 55. Matrice de traçabilité STRIDE**
+**Tableau 54. Matrice de traçabilité STRIDE**
 
 ### Frontières de confiance
 
@@ -71,7 +71,7 @@ Une **frontière de confiance** sépare deux zones dont les hypothèses de confi
 | --- | --- | --- | --- |
 | **FR-001 — FRONTIERE 1** | Zone / composant / propriétaire | ACTIF-xxx | Ce qui est tenu pour vrai de part et d'autre de la frontière ; ce que l'application ne décide **pas** elle-même |
 
-**Tableau 55-bis. Frontières de confiance et actifs protégés**
+**Tableau 54-bis. Frontières de confiance et actifs protégés**
 
 #### Flux inter-frontières et points de contrôle
 
@@ -79,7 +79,7 @@ Une **frontière de confiance** sépare deux zones dont les hypothèses de confi
 | --- | --- | --- |
 | Composant A → Composant B | FR-001 → FR-002 | Protocole, authentification, autorisation, chiffrement et journalisation appliqués au point de passage |
 
-**Tableau 55-ter. Flux inter-frontières et points de contrôle**
+**Tableau 54-ter. Flux inter-frontières et points de contrôle**
 
 #### Diagramme — frontières de confiance
 
@@ -97,7 +97,7 @@ Le **diagramme des frontières de confiance est obligatoire** : une zone par niv
 | ------- | --------------- | ------------------------- | ----------------------------------------------------------------------------------- | ------------- | ----------------- | ---------------------- | ------------ | -------- | ------ | -------------------------------- |
 | VUL-001 | VULNERABILITE 1 | Renseignements personnels | Fuite de données contenant des renseignements personnels (collaborateurs, pigistes) | HAUT          | CRITIQUE          |                        |              |          |        | RISQ-xxx                         |
 
-**Tableau 56. Vulnérabilités applicatives**
+**Tableau 55. Vulnérabilités applicatives**
 
 #### Vulnérabilité 1 – Plan de traitement
 
@@ -118,7 +118,7 @@ Le plan de traitement doit identifier les points suivants :
 | ------- | --------------- | ---------------- | ----------------- | ------------- | ----------------- | ---------------------- | ------------ | -------- | ------ | -------------------------------- |
 | VUL-101 | VULNERABILITE 1 |                  |                   |               |                   |                        |              |          |        | RISQ-xxx                         |
 
-**Tableau 57. Vulnérabilités Infrastructure**
+**Tableau 56. Vulnérabilités Infrastructure**
 
 #### Vulnérabilité 1 – Plan de traitement
 
@@ -166,7 +166,7 @@ Décrire les mesures de sécurisation de la chaîne d'approvisionnement logiciel
 | ------- | ------------ | ----------------- | ---------------------- | ------------------ |
 | GIA-001 | Type d'accès |                   |                        |                    |
 
-**Tableau 58. Types d'accès – GIA**
+**Tableau 57. Types d'accès – GIA**
 
 #### Modèle d'authentification
 

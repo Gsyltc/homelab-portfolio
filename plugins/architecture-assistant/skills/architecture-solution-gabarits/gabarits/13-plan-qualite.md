@@ -35,7 +35,7 @@ Cette section n'a pas pour objectif de décrire l'ensemble des tests mais d'y ad
 | Tests système             | Valider le système complet dans un environnement représentatif                 | Scénarios de bout en bout     | À définir                               | Avant promotion d'environnement |
 | Tests d'acceptation (UAT) | Validation par le client (critères d'acceptation du `03`)                      | Critères d'acceptation des UC | À définir avec le client                | Porte de mise en production     |
 
-**Tableau 63. Pyramide de tests**
+**Tableau 62. Pyramide de tests**
 
 ### Test à la charge du développeur
 
@@ -47,7 +47,7 @@ Pour chacun des tests, il est nécessaire de définir des critères d'acceptatio
 | --------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Tests unitaires | Le but de ces tests de niveau unitaire est d'isoler chaque module du système et de les tester séparément. | A définir en conception détaillée |
 
-**Tableau 64. Test de développement**
+**Tableau 63. Test de développement**
 
 ### Plan assurance qualité
 
@@ -60,7 +60,7 @@ Pour chacun des tests, il est nécessaire de définir des critères d'acceptatio
 | TEST01                | Tests d'intégration     | A définir en conception détaillée |
 | TEST02                | Tests système           | A définir en conception détaillée |
 
-**Tableau 65. Plan d'assurance qualité**
+**Tableau 64. Plan d'assurance qualité**
 
 ### Tests non-fonctionnels
 
@@ -72,7 +72,7 @@ Pour chacun des tests, il est nécessaire de définir des critères d'acceptatio
 | Sécurité             | Valider les contrôles du `11-securite.md` (OWASP/ASVS, STRIDE, chiffrement, GIA)                  | `11-securite.md`, `08-contraintes.md`  | Aucune vulnérabilité critique ; conformité `NOR-001` |
 | Résilience           | Valider la reprise et la résilience du `14-preventions-et-resilience.md` (failover, reprise)      | `14-preventions-et-resilience.md`      | Respect des RTO/RPO                                  |
 
-**Tableau 66. Tests non-fonctionnels**
+**Tableau 65. Tests non-fonctionnels**
 
 ### Environnements et données de test
 
@@ -82,14 +82,14 @@ Pour chacun des tests, il est nécessaire de définir des critères d'acceptatio
 | ------------------------------ | -------- | -------------- | ----------------------------------------- |
 | A définir (dev / QA / staging) |          |                | À définir (données personnelles masquées) |
 
-**Tableau 67. Environnements et données de test**
+**Tableau 66. Environnements et données de test**
 
 ### Traçabilité exigences / cas d'utilisation → tests
 
 <!-- Chaque **exigence / cas d'utilisation** du `03-besoins_affaires_exigences.md` doit être tracé vers son ou ses tests (règle d'or de la couverture des exigences).-->
 
-| Exigence / UC (`03`) | Test associé | Niveau de test | Résultat attendu |
+| Exigence `EX-nnn` / UC (`03`) | Test associé | Niveau de test | Résultat attendu |
 | -------------------- | ------------ | -------------- | ---------------- |
-| UC-001 / EXI-xxx     | A définir    | A définir      | A définir        |
+| EX-nnn / UC-nnn      | A définir    | A définir      | A définir        |
 
-**Tableau 68. Traçabilité exigences / cas d'utilisation → tests**
+**Tableau 67. Traçabilité exigences / cas d'utilisation → tests**

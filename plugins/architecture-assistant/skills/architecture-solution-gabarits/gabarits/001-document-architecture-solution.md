@@ -95,7 +95,9 @@ Toute nouvelle définition doit y être ajoutée et tout terme employé dans un 
 | PR                    | Pull Request                                                               |
 | MR                    | Merge Request – Demande de fusion de code source                           |
 | IaC                   | Infrastructure as Code                                                     |
-| NFR                   | Exigence non-fonctionnelle (performance, sécurité, fiabilité, etc.)        |
+| BA                    | Besoin d'affaires (`BA-nnn`) du registre du `03`                            |
+| EX                    | Exigence (`EX-nnn`) du registre du `03`, fonctionnelle ou non                |
+| NFR                   | Exigence non-fonctionnelle (performance, sécurité, fiabilité, etc.) : une `EX` |
 | WAF                   | Well-Architected Framework                                                 |
 | RTO                   | Recovery Time Objective – objectif de temps de reprise après sinistre      |
 | RPO                   | Recovery Point Objective – point de reprise maximal acceptable des données |
@@ -135,7 +137,7 @@ La documentation d'architecture de solution est découpée en fichiers Markdown 
 | `001-document-architecture-solution.md` | Page de garde, historique, arrimages, lexique, références, index                                                             |
 | `01-introduction.md`                    | Contexte, vision, périmètre, parties prenantes, hypothèses                                                                   |
 | `02-objectifs.md`                       | Objectifs, piliers Well-Architected (Azure et AWS), matrice de suivi, critères de qualification                              |
-| `03-besoins_affaires_exigences.md`      | Processus d'affaires, cas d'utilisation, critères d'acceptation                                                              |
+| `03-besoins_affaires_exigences.md`      | Registre des besoins et exigences, matrice de traçabilité, processus d'affaires, cas d'utilisation, critères d'acceptation  |
 | `04-risques.md`                         | Analyse des risques                                                                                                          |
 | `05-planification.md`                   | Planification, efforts, coûts                                                                                                |
 | `06-architecture-solutions.md`          | Architectures de solution, diagrammes, acteurs, systèmes, défauts d'architecture                                             |
@@ -191,70 +193,67 @@ Index des tableaux de la documentation, groupé par fichier. **Numérotation glo
 | `01`    | Parties prenantes                                 | 9          | Parties prenantes                                 |
 | `01`    | Hypothèses                                        | 10         | Hypothèses                                        |
 | `02`    | Objectifs                                         | 11         | Objectifs d'affaires et d'architecture            |
-| `02`    | Exigences non-fonctionnelles (NFRs)               | 12         | Exigences non-fonctionnelles                      |
-| `02`    | Matrice de suivi                                  | 13         | Matrice Well-Architected (Azure et AWS)           |
-| `02`    | Critères de qualification                         | 14         | Critères de qualification                         |
-| `03`    | Liste des processus de la solution                | 15         | Liste des processus d'affaires                    |
-| `03`    | Liste des cas d'utilisation                       | 16         | Liste des cas d'utilisation                       |
-| `03`    | Cas d'utilisation (UC-001)                        | 17         | Détail du cas d'utilisation                       |
-| `05`    | Récapitulatif des efforts                         | 18         | Efforts par rôle (estimation en trois points)     |
-| `05`    | Efforts de développement                          | 19         | Efforts de développement (écart type)             |
-| `05`    | Estimation des coûts                              | 20         | Estimation des coûts du projet                    |
-| `05`    | Analyse CAPEX / OPEX                              | 75         | Analyse CAPEX / OPEX (investissement / exploitation) |
-| `06`    | Liste des diagrammes d'architecture               | 21         | Liste des diagrammes                              |
-| `06`    | Liste des acteurs                                 | 22         | Liste des acteurs                                 |
-| `06`    | Liste des systèmes                                | 23         | Liste des systèmes applicatifs                    |
-| `06`    | Défauts d'architecture                            | 24         | Liste des défauts d'architecture                  |
-| `06`    | Défaut d'architecture (DEF-001)                   | 25         | Détail du défaut d'architecture                   |
-| `07`    | Récapitulatif des solutions étudiées              | 26         | Solutions recommandées                            |
-| `07`    | Matrice de décision pondérée                      | 27         | Matrice de décision pondérée                      |
-| `07`    | Comparaison des coûts                             | 28         | Comparaison des coûts                             |
-| `07`    | Décision formelle                                 | 29         | Décision formelle (ADR)                           |
-| `07`    | Solution recommandée (SOL-001)                    | 30         | Avantages et limitations                          |
-| `07`    | Solution alternative 1 (SOL-002)                  | 31         | Avantages et limitations                          |
-| `07`    | Solution alternative 2 (SOL-003)                  | 32         | Avantages et limitations                          |
-| `08`    | Lois et règlementations                           | 33         | Lois et réglementations                           |
-| `08`    | Référentiels et normes                            | 34         | Référentiels et normes                            |
-| `08`    | Conformités                                       | 35         | Contraintes de conformité                         |
-| `08`    | Persistance des données                           | 36         | Contraintes technologiques                        |
-| `08`    | Portabilité                                       | 37         | Contraintes technologiques                        |
-| `08`    | Contraintes serveur                               | 38         | Contraintes technologiques                        |
-| `08`    | Contraintes clients                               | 39         | Contraintes technologiques                        |
-| `08`    | Intégration / interopérabilité                    | 40         | Contraintes technologiques                        |
-| `08`    | Licences / obsolescence                           | 41         | Contraintes technologiques                        |
-| `08`    | Performance                                       | 42         | Contraintes technologiques                        |
-| `08`    | Accessibilité                                     | 43         | Contraintes technologiques                        |
-| `09`    | Implantation du système                           | 44         | Liste des systèmes infrastructure                 |
-| `09`    | Coûts récurrents (licences et hébergement)        | 45         | Coûts récurrents – source de vérité               |
-| `09`    | Environnements                                    | 46         | Environnements (dev/QA/staging/prod)              |
-| `09`    | Chaîne CI/CD                                      | 47         | Portes de validation (gates) DevSecOps            |
-| `10`    | Inventaire / référentiel des données              | 48         | Inventaire des données                            |
-| `10`    | Gestion du consentement                           | 49         | Registre des consentements                        |
-| `10`    | Classification des données                        | 50         | Classification des données                        |
-| `10`    | Règles de conservation des données                | 51         | Règles de conservation                            |
-| `10`    | Règles d'épuration des données                    | 52         | Règles d'épuration                                |
-| `10`    | Règles d'archivage des données                    | 53         | Règles d'archivage                                |
-| `10`    | Modèle d'information                              | 54         | Entités du modèle d'information                   |
-| `06`    | Registre des interfaces externes / contrats d'API | 26         | Registre des interfaces externes / contrats d'API |
-| `06`    | Matrice de satisfaction exigences → composants/vues | 73       | Matrice de satisfaction exigences → composants/vues |
-| `06`    | Traçabilité inverse — composant → exigences satisfaites | 74    | Traçabilité inverse (composant → exigences)         |
-| `11`    | Sécurité applicative                              | 56         | Vulnérabilités applicatives                       |
-| `11`    | Sécurité Infrastructure                           | 57         | Vulnérabilités Infrastructure                     |
-| `11`    | Gestion des identités et des accès                | 58         | Types d'accès – GIA                               |
-| `12`    | Volumétrie d'affaires                             | 59         | Volumétrie d'affaires                             |
-| `12`    | Volumétrie des données                            | 60         | Volumétrie des données                            |
-| `12`    | Volumétrie infrastructure                         | 61         | Volumétrie infrastructure                         |
-| `12`    | Volumétries applicatives                          | 62         | Volumétrie applicatives                           |
-| `13`    | Pyramide de tests                                 | 63         | Pyramide de tests (couverture, outils, gates)     |
-| `13`    | Test à la charge du développeur                   | 64         | Test de développement                             |
-| `13`    | Plan assurance qualité                            | 65         | Plan d'assurance qualité                          |
-| `13`    | Tests non-fonctionnels                            | 66         | Tests performance, sécurité, résilience           |
-| `13`    | Environnements et données de test                 | 67         | Masquage / anonymisation                          |
-| `13`    | Traçabilité exigences / UC → tests                | 68         | Traçabilité exigences / cas d'utilisation         |
-| `14`    | Criticité par système / processus                 | 69         | Criticité (RTO/RPO)                               |
-| `14`    | Indicateurs clés                                  | 70         | RTOs et RPOs                                      |
-| `14`    | Niveau de services                                | 71         | SLO – objectifs de niveau de service              |
-| `15`    | Concepts transverses                              | 72         | Concepts transverses                              |
+| `02`    | Matrice de suivi                                  | 12         | Matrice Well-Architected (Azure et AWS)           |
+| `02`    | Critères de qualification                         | 13         | Critères de qualification                         |
+| `03`    | Liste des processus de la solution                | 14         | Liste des processus d'affaires                    |
+| `03`    | Liste des cas d'utilisation                       | 15         | Liste des cas d'utilisation                       |
+| `03`    | Cas d'utilisation (UC-001)                        | 16         | Détail du cas d'utilisation                       |
+| `05`    | Récapitulatif des efforts                         | 17         | Efforts par rôle (estimation en trois points)     |
+| `05`    | Efforts de développement                          | 18         | Efforts de développement (écart type)             |
+| `05`    | Estimation des coûts                              | 19         | Estimation des coûts du projet                    |
+| `05`    | Analyse CAPEX / OPEX                              | 72         | Analyse CAPEX / OPEX (investissement / exploitation) |
+| `06`    | Liste des diagrammes d'architecture               | 20         | Liste des diagrammes                              |
+| `06`    | Liste des acteurs                                 | 21         | Liste des acteurs                                 |
+| `06`    | Liste des systèmes                                | 22         | Liste des systèmes applicatifs                    |
+| `06`    | Défauts d'architecture                            | 23         | Liste des défauts d'architecture                  |
+| `06`    | Défaut d'architecture (DEF-001)                   | 24         | Détail du défaut d'architecture                   |
+| `07`    | Récapitulatif des solutions étudiées              | 25         | Solutions recommandées                            |
+| `07`    | Matrice de décision pondérée                      | 26         | Matrice de décision pondérée                      |
+| `07`    | Comparaison des coûts                             | 27         | Comparaison des coûts                             |
+| `07`    | Décision formelle                                 | 28         | Décision formelle (ADR)                           |
+| `07`    | Solution recommandée (SOL-001)                    | 29         | Avantages et limitations                          |
+| `07`    | Solution alternative 1 (SOL-002)                  | 30         | Avantages et limitations                          |
+| `07`    | Solution alternative 2 (SOL-003)                  | 31         | Avantages et limitations                          |
+| `08`    | Lois et règlementations                           | 32         | Lois et réglementations                           |
+| `08`    | Référentiels et normes                            | 33         | Référentiels et normes                            |
+| `08`    | Conformités                                       | 34         | Contraintes de conformité                         |
+| `08`    | Persistance des données                           | 35         | Contraintes technologiques                        |
+| `08`    | Portabilité                                       | 36         | Contraintes technologiques                        |
+| `08`    | Contraintes serveur                               | 37         | Contraintes technologiques                        |
+| `08`    | Contraintes clients                               | 38         | Contraintes technologiques                        |
+| `08`    | Intégration / interopérabilité                    | 39         | Contraintes technologiques                        |
+| `08`    | Licences / obsolescence                           | 40         | Contraintes technologiques                        |
+| `08`    | Performance                                       | 41         | Contraintes technologiques                        |
+| `08`    | Accessibilité                                     | 42         | Contraintes technologiques                        |
+| `09`    | Implantation du système                           | 43         | Liste des systèmes infrastructure                 |
+| `09`    | Coûts récurrents (licences et hébergement)        | 44         | Coûts récurrents – source de vérité               |
+| `09`    | Environnements                                    | 45         | Environnements (dev/QA/staging/prod)              |
+| `09`    | Chaîne CI/CD                                      | 46         | Portes de validation (gates) DevSecOps            |
+| `10`    | Inventaire / référentiel des données              | 47         | Inventaire des données                            |
+| `10`    | Gestion du consentement                           | 48         | Registre des consentements                        |
+| `10`    | Classification des données                        | 49         | Classification des données                        |
+| `10`    | Règles de conservation des données                | 50         | Règles de conservation                            |
+| `10`    | Règles d'épuration des données                    | 51         | Règles d'épuration                                |
+| `10`    | Règles d'archivage des données                    | 52         | Règles d'archivage                                |
+| `10`    | Modèle d'information                              | 53         | Entités du modèle d'information                   |
+| `06`    | Registre des interfaces externes / contrats d'API | 25         | Registre des interfaces externes / contrats d'API |
+| `11`    | Sécurité applicative                              | 55         | Vulnérabilités applicatives                       |
+| `11`    | Sécurité Infrastructure                           | 56         | Vulnérabilités Infrastructure                     |
+| `11`    | Gestion des identités et des accès                | 57         | Types d'accès – GIA                               |
+| `12`    | Volumétrie d'affaires                             | 58         | Volumétrie d'affaires                             |
+| `12`    | Volumétrie des données                            | 59         | Volumétrie des données                            |
+| `12`    | Volumétrie infrastructure                         | 60         | Volumétrie infrastructure                         |
+| `12`    | Volumétries applicatives                          | 61         | Volumétrie applicatives                           |
+| `13`    | Pyramide de tests                                 | 62         | Pyramide de tests (couverture, outils, gates)     |
+| `13`    | Test à la charge du développeur                   | 63         | Test de développement                             |
+| `13`    | Plan assurance qualité                            | 64         | Plan d'assurance qualité                          |
+| `13`    | Tests non-fonctionnels                            | 65         | Tests performance, sécurité, résilience           |
+| `13`    | Environnements et données de test                 | 66         | Masquage / anonymisation                          |
+| `13`    | Traçabilité exigences / UC → tests                | 67         | Traçabilité exigences / cas d'utilisation         |
+| `14`    | Criticité par système / processus                 | 68         | Criticité (RTO/RPO)                               |
+| `14`    | Indicateurs clés                                  | 69         | RTOs et RPOs                                      |
+| `14`    | Niveau de services                                | 70         | SLO – objectifs de niveau de service              |
+| `15`    | Concepts transverses                              | 71         | Concepts transverses                              |
 
 **Tableau 8. Index des tableaux**
 
