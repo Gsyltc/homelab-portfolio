@@ -60,7 +60,7 @@ flowchart TD
     P3 --> P4[PHASE 4 - OPERATION]
     P0 -.->|bootstrap deterministe - sans gate humain| P0
     P1 -.->|approbation intention + perimetre| P1
-    P2 -.->|revues ADR coherence puis securite, sans gate + validation granulaire humaine| P2
+    P2 -.->|validation granulaire de la specification, puis ADR (revues coherence et securite sans gate) et acceptation| P2
     P3 -.->|halt-and-ask sur echec| P3
     P3 -.->|controle final coherence + securite, puis gate granulaire unique en fin de phase| P3
     P4 -.->|validation humaine explicite + rollback si destructif| P4
@@ -70,8 +70,8 @@ flowchart TD
 | Phase | N° | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- |
 | **Initialization** | 0 | [`project-bootstrap`](stages/initialization/project-bootstrap.md) | Non (bootstrap déterministe) |
-| **Ideation** | 1 | [`intent-capture`](stages/ideation/intent-capture.md) · [`feasibility-constraints`](stages/ideation/feasibility-constraints.md) · [`scope-definition`](stages/ideation/scope-definition.md) · [`mockups`](stages/ideation/mockups.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Approbation intention + périmètre (léger) |
-| **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`cdae-ai-eligibility`](stages/inception/cdae-ai-eligibility.md) *(à la demande)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine |
+| **Ideation** | 1 | [`intent-capture`](stages/ideation/intent-capture.md) · [`feasibility-constraints`](stages/ideation/feasibility-constraints.md) · [`openspec-context`](stages/ideation/openspec-context.md) *(OpenSpec actif)* · [`scope-definition`](stages/ideation/scope-definition.md) · [`mockups`](stages/ideation/mockups.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Approbation intention + périmètre (léger) |
+| **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`cdae-ai-eligibility`](stages/inception/cdae-ai-eligibility.md) *(à la demande)* · [`openspec-proposal`](stages/inception/openspec-proposal.md) *(OpenSpec actif)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine : spécification OpenSpec, puis ADR ou choix de conception |
 | **Construction** | 3 | [`walking-skeleton`](stages/construction/walking-skeleton.md) · [`detailed-deliverables`](stages/construction/detailed-deliverables.md) · [`security-consistency-check`](stages/construction/security-consistency-check.md) · [`consolidation-handoff`](stages/construction/consolidation-handoff.md) · [`delivery-handoff`](stages/construction/delivery-handoff.md) | Gate granulaire unique, porté par `consolidation-handoff` (`walking-skeleton`, `detailed-deliverables` et `delivery-handoff` sans gate) |
 | **Operation** | 4 | [`deployment-under-validation`](stages/operation/deployment-under-validation.md) · [`completion-notification`](stages/operation/completion-notification.md) | Validation humaine explicite |
 
@@ -91,11 +91,11 @@ Ordre unique, non ambigu. Les étapes 0 et 1 sont la **seule** « première chos
    de l'hygiène de dépôt et les invariants sont déjà dans conductor.md / protocols/.
 2. project-bootstrap : répertoire officiel du projet (absent ou doute ⇒ confirmation
    humaine avant de lancer les travaux), contexte Git (indicateur « Git : Oui/Non » de la
-   description, sinon détection d'un .git/ et enrichissement), brownfield / greenfield,
-   piste d'audit (stages/initialization/project-bootstrap.md).
+   description, sinon détection d'un .git/ et enrichissement), verdict de méthodologie,
+   brownfield / greenfield, piste d'audit (stages/initialization/project-bootstrap.md).
 3. Charger le contexte existant en LÉGER (lazy loading, voir ci-dessous) : documentation,
    décisions, diagrammes, contraintes — index/sommaires/descriptions, pas les corps.
-4. Déterminer la méthodologie applicable (OpenSpec par défaut — voir « Activation d'une méthodologie »).
+4. Reprendre le verdict de méthodologie tracé par project-bootstrap (OpenSpec par défaut — voir « Activation d'une méthodologie »).
 ```
 
 > **Propagation de `$CORE_HOME`.** À chaque délégation, le coordinateur **transmet `$CORE_HOME`** dans le message A2A `delegation` (champ `core_home: <chemin du checkout>`), pour que le délégataire lance sensors, gates et hook d'écriture **sans re-chercher le harnais**. Le délégataire indique de plus la (les) **fiche(s) de stage et protocole(s)** à charger pour sa mission (chargement paresseux ciblé, pas de lecture intégrale).
@@ -128,20 +128,23 @@ Objectif : préserver la fenêtre de contexte.
 OpenSpec est désactivé par une déclaration reconnue :
 
 - `OpenSpec: Non`, ou `Méthodologie: <autre>` (ex. `Méthodologie: BMAD`) ;
-- lue dans la **description du projet**, puis dans le **`README.md` du projet** ; la description fait foi, le README n'est lu que si elle ne contient aucune déclaration ;
+- lue dans la **description du projet** ; le `README.md` du projet n'est pas une source ;
 - dans une même source, la désactivation l'emporte ;
-- le **tag de méthodologie** de l'issue et une **demande explicite** de l'humain sont aussi des sources reconnues (variantes historiques `OpenSpec: Oui` / `Méthodologie: OpenSpec` : actif).
+- l'**étiquette de méthodologie** de l'issue et une **demande explicite** de l'humain sont aussi des sources reconnues (variantes historiques `OpenSpec: Oui` / `Méthodologie: OpenSpec` : actif).
 
 Selon le cas :
 
-- **OpenSpec actif** (défaut) ⇒ fonction **OpenSpec Expert**.
-  - Livrables d'Inception = proposition OpenSpec (proposal / design / tasks / deltas EARS ; termes en MAJUSCULES conservés en anglais : `## ADDED/MODIFIED/REMOVED Requirements`, `WHEN`, `THEN`, `SHALL`, `GIVEN`).
+- **OpenSpec actif** (défaut) ⇒ fonction **OpenSpec Expert** : tout ce qui touche OpenSpec est fait par lui.
+  - Ideation : contexte, capacités touchées, lecture seule ([`openspec-context`](stages/ideation/openspec-context.md)).
+  - Inception : proposition OpenSpec (proposal / design / tasks rangées en groupes / deltas EARS ; termes en MAJUSCULES conservés en anglais : `## ADDED/MODIFIED/REMOVED Requirements`, `WHEN`, `THEN`, `SHALL`, `GIVEN`), validée par l'humain **avant** l'ADR ([`openspec-proposal`](stages/inception/openspec-proposal.md)).
+  - Construction : sensor `openspec-valide` et correctifs au contrôle final ; archivage à la livraison quand il n'y a pas de déploiement ([`delivery-handoff`](stages/construction/delivery-handoff.md), Step 1b).
+  - Operation : archivage après déploiement validé ([`deployment-under-validation`](stages/operation/deployment-under-validation.md), Step 5).
   - Sous `express` et `poc` : proposition **minimale** (Depth `minimal`), sans exemption.
-  - Toute issue confiée à l'OpenSpec Expert est taguée `OpenSpec` (contexte Multica uniquement). Détail et mise en œuvre : [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), « Mission déléguée ».
+  - Toute issue confiée à l'OpenSpec Expert porte l'étiquette `OpenSpec` si la plateforme en fournit ([`protocols/plateforme.md`](protocols/plateforme.md), primitive « Étiquette »).
 - **Autre méthodologie déclarée (BMAD…)** ⇒ appliquer le cycle demandé ; déléguer s'il existe un spécialiste, sinon le signaler à l'humain.
 - **OpenSpec désactivé, aucune autre méthodologie** ⇒ parcours d'architecture standard (documentation + décisions structurantes + diagrammes produits par les architectes).
 
-Le verdict est tracé sur l'issue (piste d'audit), au cadrage ([`intake-framing`](stages/inception/intake-framing.md), Step 3). Il n'est pas inscrit dans la description du projet.
+Le verdict est lu et tracé sur l'issue (piste d'audit) à l'Initialization ([`project-bootstrap`](stages/initialization/project-bootstrap.md), Step 3b). Il n'est pas inscrit dans la description du projet.
 
 > La **gouvernance A2A reste identique** quelle que soit la méthodologie : coordination par le coordinateur, contrôle sécurité systématique, décisions structurantes obligatoires, validation humaine granulaire, mise à disposition par l'Experte d'archivage, notification par l'Agent de notifications ([`protocols/governance-security.md`](protocols/governance-security.md)).
 
@@ -262,12 +265,12 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut désact
 - **Validation humaine granulaire** : chaque choix validé / rejeté séparément.
 - **Décision structurante tracée** dans le registre de décisions du projet.
 - **ADR obligatoire sur impact structurant (ADR d'abord)** :
-  - Verdict d'impact structurant = `Oui` ([`intake-framing`](stages/inception/intake-framing.md), Step 5) ⇒ le flux ADR est **obligatoire**.
+  - Verdict d'impact structurant = `Oui` (posé par [`scope-definition`](stages/ideation/scope-definition.md), détaillé au [`intake-framing`](stages/inception/intake-framing.md), Step 4) ⇒ le flux ADR est **obligatoire**.
   - Le découpage crée l'**issue ADR en premier**, comme issue parente, **avant tout livrable** ; elle est conduite par [`design-and-decisions`](stages/inception/design-and-decisions.md).
-  - OpenSpec actif ⇒ une phase OpenSpec préalable (OpenSpec Expert) précède l'ADR, **toujours en amont, jamais après**. Pas de gate propre : l'intention OpenSpec est la **première ligne** du gate granulaire de l'ADR, qui n'est pas acceptée tant que cette ligne n'est pas Keep ([`design-and-decisions`](stages/inception/design-and-decisions.md), Step 4).
+  - OpenSpec actif ⇒ la proposition OpenSpec (OpenSpec Expert) est validée ligne par ligne au gate de [`openspec-proposal`](stages/inception/openspec-proposal.md) **avant** l'ADR, **toujours en amont, jamais après**.
   - Gate de l'ADR :
-    - **acceptée** ⇒ sous-issues de livrable créées puis lancées ;
-    - **refusée** ⇒ ADR et **issue d'origine** `cancelled` en cascade, aucun livrable, specs OpenSpec préalables archivées sans fusion des deltas.
+    - **acceptée** (l'ADR est créée en `Proposed` ; l'acceptation est ce gate) ⇒ sous-issues de livrable créées puis lancées ;
+    - **refusée** ⇒ ADR et **issue d'origine** `cancelled` en cascade, aucun livrable, spécification OpenSpec archivée sans fusion des deltas.
   - Tous les livrables `done` ⇒ mise à disposition via [`delivery-handoff`](stages/construction/delivery-handoff.md), **puis** `ADR Acceptée` (`adr_accept_e`, catégorie `done`), dérivé.
   - Orchestration complète : [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), Step 3.
   - Impact structurant jamais traité sans ADR ; doute ⇒ traiter comme structurant (plancher, jamais plafond).
@@ -303,9 +306,16 @@ sequenceDiagram
 
     H->>S: Demande (issue)
     S->>S: Initialisation déterministe (répertoire, Git, brownfield/greenfield)
-    S->>H: Approbation intention + périmètre (Ideation)
+    S->>A: Contexte OpenSpec, capacités touchées (lecture seule)
+    A-->>S: Capacités nouvelles ou modifiées
+    S->>H: Approbation intention + périmètre, capacités, verdict ADR Oui / Non (Ideation)
     H-->>S: Intention et scope approuvés
-    S->>S: Cadrage, besoins, découpage (Inception)
+    S->>S: Cadrage, besoins (Inception)
+    S->>A: Proposition OpenSpec (OpenSpec Expert)
+    A-->>S: Spécification, verdict du sensor
+    S->>H: Validation granulaire de la spécification
+    H-->>S: Keep / Modify / Redo par ligne
+    S->>S: Découpage en groupes de tâches
     S->>A: Délègue l'ADR, ou les livrables si impact non structurant (mention + mission)
     A->>D: Délègue les tâches données au besoin
     D-->>A: Cycle de vie des données + modèles

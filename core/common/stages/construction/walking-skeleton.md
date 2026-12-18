@@ -4,7 +4,7 @@ phase: construction
 execution: ALWAYS
 condition: "Always executes — premier jalon de bout en bout"
 lead_agent: Architecte de solution
-support_agents: [Architecte AWS, Architecte Azure, Infrastructure Windows, OpenSpec Expert]
+support_agents: [Architecte AWS, Architecte Azure, Infrastructure Windows]
 mode: mob
 summary_confirmation: required
 reviewer: null
@@ -29,7 +29,7 @@ Produire la plus petite tranche de bout en bout, qui prouve que l'ossature tient
 
 ### Step 1 — Produire le walking skeleton (mob)
 
-Plus petit livrable **de bout en bout** prouvant que l'ossature tient (dans notre contexte documentaire : première vue d'architecture + sa décision de conception, ou premier module IaC / spec OpenSpec) ; les `support_agents` travaillent en `mob` contre le brouillon du lead. Aucune revue à ce stage : il est contrôlé avec le lot, une seule fois, par [`security-consistency-check`](security-consistency-check.md). Aucune sollicitation humaine à ce stage : le walking skeleton est validé, choix par choix, au **gate unique** de [`consolidation-handoff`](consolidation-handoff.md). Le halt-and-ask reste actif (voir [`stage-protocol.md`](../../protocols/stage-protocol.md)).
+Plus petit livrable **de bout en bout** prouvant que l'ossature tient (dans notre contexte documentaire : première vue d'architecture + sa décision de conception, ou premier module IaC ; OpenSpec actif : le premier groupe de tâches de `tasks.md`) ; les `support_agents` travaillent en `mob` contre le brouillon du lead. Aucune revue à ce stage : il est contrôlé avec le lot, une seule fois, par [`security-consistency-check`](security-consistency-check.md). Aucune sollicitation humaine à ce stage : le walking skeleton est validé, choix par choix, au **gate unique** de [`consolidation-handoff`](consolidation-handoff.md). Le halt-and-ask reste actif (voir [`stage-protocol.md`](../../protocols/stage-protocol.md)).
 
 ## Sensors
 

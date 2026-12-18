@@ -4,7 +4,7 @@ phase: construction
 execution: CONDITIONAL
 condition: "Hors express et poc : toujours. Sous express et poc : seulement si le travail comporte un déploiement ou une action à impact"
 lead_agent: Architecture Solution & Intégration
-support_agents: [Reviewer de cohérence]
+support_agents: [Reviewer de cohérence, OpenSpec Expert]
 mode: inline
 summary_confirmation: required
 reviewer: Reviewer de sécurité
@@ -14,7 +14,7 @@ human_gate: none
 produces: [controle_securite_coherence]
 consumes: [{artifact: livrables_detailles, required: true}]
 requires_stage: [detailed-deliverables]
-sensors: [required-sections-adr, required-sections-architecture]
+sensors: [required-sections-adr, required-sections-architecture, openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Livrables détaillés (sous express et poc : fichiers modifiés par le travail)"
 outputs: "Contrôle final unique : synthèse des revues de cohérence et de sécurité du lot, corrections demandées le cas échéant"
@@ -32,13 +32,17 @@ Contrôler, une seule fois et juste avant le gate unique de [`consolidation-hand
 
 Toutes les productions du lot sont closes. Le coordinateur ouvre, **dans le même tour**, deux tâches de revue sur le même lot (mêmes artefacts), une par reviewer. Jointure d'étape et correspondance de plateforme : [`plateforme.md`](../../protocols/plateforme.md). Chaque tâche porte :
 
-- la liste des artefacts du lot (sous `express` et `poc` : les fichiers modifiés par le travail) ;
+- la liste des artefacts du lot (sous `express` et `poc` : les fichiers modifiés par le travail) ; OpenSpec actif : le change (`openspec/changes/<change>/`) ;
 - les impacts de sécurité du lot et les notes d'implémentation (`IMP-nnn` de sécurité et de cohérence) de l'ADR, quand il y en a une ;
 - le message `delegation` ([`governance-security.md`](../../protocols/governance-security.md)).
 
+### Step 1b — Sensor OpenSpec (OpenSpec actif)
+
+Avant les revues, l'**OpenSpec Expert** lance `openspec-valide` sur le change et joint le verdict aux deux tâches de revue. Les écarts entrent dans le lot de correctifs unique du Step 5, corrigés par lui.
+
 ### Step 2 — Revue de cohérence (rôle QA)
 
-Le **Reviewer de cohérence** vérifie structure, complétude, correspondance documentation ↔ ADR, conflits, artefacts orphelins, conventions, prose. Il contrôle aussi le suivi des notes d'implémentation de cohérence.
+Le **Reviewer de cohérence** vérifie structure, complétude, correspondance documentation ↔ ADR, conflits, artefacts orphelins, conventions, prose. Il contrôle aussi le suivi des notes d'implémentation de cohérence. OpenSpec actif : il vérifie que les livrables couvrent les deltas et les tâches du change, et que les tâches sont cochées.
 
 ### Step 3 — Revue de sécurité (adversariale)
 
@@ -66,7 +70,7 @@ Le coordinateur rédige `controle-securite-coherence.md` : synthèse unique, éc
 ## Sensors
 
 Outputs: synthèse du contrôle final consignée.
-Imports: `required-sections-adr` (documents de décision), `required-sections-architecture`.
+Imports: `required-sections-adr` (documents de décision), `required-sections-architecture`, `openspec-valide`.
 Review artifact: `controle-securite-coherence.md` est la synthèse du coordinateur ; les verdicts des reviewers sont dans leurs rapports joints, qu'il ne modifie pas.
 
 ## Learn

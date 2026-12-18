@@ -11,12 +11,12 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [decoupage_livrables]
-consumes: [{artifact: besoins_traces, required: true}, {artifact: verdict_impact_structurant, required: true}]
-requires_stage: [requirements-analysis]
+consumes: [{artifact: besoins_traces, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: proposition_openspec, required: false}]
+requires_stage: [requirements-analysis, openspec-proposal]
 sensors: []
 scopes: [standard, feature, infra, mvp, enterprise]
-inputs: "Besoins tracés + verdict d'impact structurant"
-outputs: "Impact structurant Oui ⇒ si OpenSpec actif (par défaut), une phase OpenSpec préalable (sous-issue déléguée à l'OpenSpec Expert, tag OpenSpec) précède la création de l'ADR, sans gate humaine propre (l'intention est la première ligne du gate granulaire de l'ADR) ; puis issue ADR parente créée en premier (déléguée à l'Architecte de solution), issue d'origine passée en blocked ; ses sous-issues de livrable (une par spécialiste/architecte, hors revues, agent assigné, backlog) ne sont créées qu'après acceptation humaine de l'ADR, puis l'ADR passe en blocked. ADR refusée ⇒ ADR et issue d'origine annulées (cancelled) en cascade ; si OpenSpec actif, les specs de la phase préalable sont archivées (change déplacé vers openspec/changes/archive/, sans fusion des deltas dans les specs vivantes). Toutes les sous-issues done ⇒ mise à disposition via [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », Experte d'archivage, notification), puis ADR `ADR Acceptée` (`adr_accept_e`, catégorie `done`) et issue d'origine done (dérivé). Impact structurant Non ⇒ issues de livrable créées directement en backlog ; si enfants de l'issue d'origine, celle-ci est blocked jusqu'à leur achèvement."
+inputs: "Besoins tracés + verdict d'impact structurant + proposition OpenSpec validée (si OpenSpec actif)"
+outputs: "Unités de travail désignées (OpenSpec actif : un groupe de tâches liées de `tasks.md` par unité, un agent par groupe). Impact structurant Oui ⇒ la proposition OpenSpec est déjà validée ([`openspec-proposal`](openspec-proposal.md)) ; issue ADR parente créée en premier, en `Proposed` (déléguée à l'Architecte de solution), issue d'origine passée en blocked ; ses sous-issues de livrable (une par spécialiste/architecte, hors revues, agent assigné, backlog) ne sont créées qu'après acceptation humaine de l'ADR (gate de `design-and-decisions`), puis l'ADR passe en blocked. ADR refusée ⇒ ADR et issue d'origine annulées (cancelled) en cascade ; si OpenSpec actif, les specs de la proposition sont archivées (change déplacé vers openspec/changes/archive/, sans fusion des deltas dans les specs vivantes). Toutes les sous-issues done ⇒ mise à disposition via [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », Experte d'archivage, notification), puis ADR `ADR Acceptée` (`adr_accept_e`, catégorie `done`) et issue d'origine done (dérivé). Impact structurant Non ⇒ issues de livrable créées directement en backlog ; si enfants de l'issue d'origine, celle-ci est blocked jusqu'à leur achèvement."
 ---
 
 # Planification et découpage en livrables
@@ -36,7 +36,8 @@ Découper le travail en livrables et désigner l'agent responsable de chacun.
 Le coordinateur **identifie la nature de chaque travail** (architecture solution / logicielle, infrastructure, sécurité, données, AWS, Azure…) et effectue **une délégation par spécialiste concerné**.
 
 - Un même lot peut relever de plusieurs natures, donc de plusieurs délégations parallèles.
-- Cela vaut aussi pour les travaux issus d'une passation amont (ex. passation remontée par l'OpenSpec Expert après approbation d'une spécification).
+- **OpenSpec actif** : les travaux sont les tâches de `tasks.md`, déjà rangées en groupes de tâches liées par l'OpenSpec Expert et validées au gate de la spécification. Une unité de travail = un groupe ; le coordinateur désigne l'agent de chaque groupe selon sa nature et ne redécoupe pas.
+- **OpenSpec désactivé** : découpage par nature, comme ci-dessous.
 
 Répartition :
 
@@ -50,43 +51,30 @@ Répartition :
 - **Architecte Cybersécurité** (si une surface de sécurité est produite ou modifiée) : menaces, conformité (OWASP, STRIDE, ISO 27001, NIST…).
   - Le livrable couvre l'**analyse de sécurité ET la mise à jour de la documentation d'architecture de sécurité** (`documentation/architecture-securite/`).
   - Un impact de sécurité émergent en production n'ouvre pas de sous-tâche : voir [`detailed-deliverables`](../construction/detailed-deliverables.md), Step 2.
-- **OpenSpec Expert** (uniquement si OpenSpec activé) : cycle spec-driven.
 
-> **Pré-requis — verdict de méthodologie.**
-> - Toute condition « si OpenSpec actif » de ce stage (Step 3.0, Steps 3.3 et 4, délégation à l'OpenSpec Expert) s'appuie sur le **verdict de méthodologie** tracé au cadrage ([`intake-framing`](intake-framing.md), Step 3 ; règle « Activation d'une méthodologie » de [`conductor`](../../conductor.md)).
-> - Le coordinateur **lit ce verdict** avant de découper.
-> - Verdict absent ⇒ appliquer la règle du conducteur (OpenSpec actif par défaut) ; aucune question à l'humain.
-> - Même principe pour toute autre méthodologie déclarée.
+> **Pré-requis — verdict de méthodologie.** Le coordinateur lit le verdict tracé à l'Initialization ([`project-bootstrap`](../initialization/project-bootstrap.md), Step 3b) avant de découper. Il ne pose aucune question à l'humain.
 
 ### Step 3 — Flux impact structurant (ADR d'abord, livrables en sous-issues)
 
-Verdict d'impact structurant = **`Oui`** ([`intake-framing`](intake-framing.md), Step 5) ⇒ l'ordre est **inversé** : **rien n'est créé avant l'ADR**.
+Verdict d'impact structurant = **`Oui`** ([`scope-definition`](../ideation/scope-definition.md), détail au [`intake-framing`](intake-framing.md), Step 4) ⇒ l'ordre est **inversé** : **rien n'est créé avant l'ADR**.
 
 - L'**issue ADR** est créée en premier ; elle devient l'**issue parente** de la décision.
 - Les livrables n'existent qu'**après acceptation humaine**, en **sous-issues (enfants)** de l'ADR.
 - Plusieurs décisions structurantes ⇒ ce flux s'applique **une fois par ADR**.
 - Doute sur le verdict ⇒ halt-and-ask.
 
-> **Phase OpenSpec préalable — OpenSpec actif par défaut, toujours en amont de l'ADR.**
-> - OpenSpec actif ⇒ une phase OpenSpec précède la création de l'issue ADR (Step 3.0).
-> - L'analyse est réalisée par l'**OpenSpec Expert** dans son cycle spec-driven : aucune analyse préalable distincte n'est menée par le coordinateur ou un architecte.
-> - Elle n'a **pas de gate humaine propre** : l'intention OpenSpec est la **première ligne** du gate granulaire de l'ADR ([`design-and-decisions`](design-and-decisions.md), Step 4).
-> - Le coordinateur lance le flux ADR (Step 3.1) dès le retour de l'OpenSpec Expert.
-> - OpenSpec désactivé ⇒ le flux démarre directement à la création de l'issue ADR.
-> - La phase OpenSpec ne remplace jamais l'ADR ni sa gate **granulaire** (Step 3.4).
-> - Sous `express` et `poc` : proposition **minimale** (règle du [`conductor`](../../conductor.md)).
+> **Ordre invariant : OpenSpec (le cas échéant) → ADR, jamais l'inverse.**
+> - La proposition est rédigée et validée ligne par ligne **avant** la création de l'ADR ([`openspec-proposal`](openspec-proposal.md)).
+> - Elle ne remplace jamais l'ADR ni son gate granulaire (Step 3.2).
 
 ```mermaid
 flowchart TD
-    Start([Impact structurant = Oui]) --> Meth{"OpenSpec actif ?<br/>(verdict de méthodologie, défaut : oui)"}
-    Meth -->|Oui| OS["0 · Phase OpenSpec préalable<br/>sous-issue déléguée à l'OpenSpec Expert (tag OpenSpec)<br/>analyse spec-driven = travail de l'OpenSpec Expert<br/>(aucune analyse préalable distincte)"]
-    OS --> Ret["Retour au coordinateur (A2A)<br/>in_review + lien de mention actif<br/>(sans gate humaine)"]
-    Ret --> A1
-    Meth -->|Non| A1
-    A1["1 · Création de l'issue ADR<br/>par l'Architecte de solution — issue parente<br/>issue d'origine → blocked"] --> A2
+    Start([Impact structurant = Oui]) --> OSOK["Proposition OpenSpec validée<br/>(openspec-proposal, si OpenSpec actif)"]
+    OSOK --> A1
+    A1["1 · Création de l'issue ADR<br/>par l'Architecte de solution — issue parente, ADR Proposed<br/>issue d'origine → blocked"] --> A2
     A2["2 · Revue de cohérence<br/>(sans gate, notes)"] --> A3
     A3["3 · Revue de sécurité<br/>adaptée ou complète (sans gate, notes)"] --> Prop["ADR Proposée"]
-    Prop --> Gate{"4 · Gate humaine granulaire<br/>ligne 1 : intention OpenSpec"}
+    Prop --> Gate{"4 · Gate humaine granulaire<br/>acceptation de l'ADR"}
     Gate -->|Refusée| KO["ADR → cancelled<br/>issue d'origine → cancelled (cascade)<br/>si OpenSpec actif : archivage des specs<br/>(change → openspec/changes/archive/, sans fusion des deltas)<br/>flux clôturé — aucun livrable"]
     Gate -->|Acceptée| Issues["Création des sous-issues de livrables<br/>enfants de l'ADR · 1 spécialiste / architecte par issue<br/>backlog · agent assigné · puis lancées<br/>ADR (parente) → blocked"]
     Issues --> Run["Sous-issues : cycle de livrable (production, finalisation)<br/>(statut todo → in_progress → done)"]
@@ -97,28 +85,9 @@ flowchart TD
 ```
 
 
-#### Step 3.0 — Phase OpenSpec préalable (OpenSpec actif par défaut)
-
-OpenSpec désactivé ⇒ step **sauté** : passer au Step 3.1.
-
-OpenSpec actif (verdict tracé au cadrage ; voir le pré-requis du Step 2) ⇒ le coordinateur crée **d'abord**, avant l'issue ADR, une **sous-issue OpenSpec** déléguée à l'OpenSpec Expert et taguée `OpenSpec` (voir « Mission déléguée », tag de méthodologie).
-
-- **L'analyse est le travail de l'OpenSpec Expert** :
-  - Il la réalise dans son cycle spec-driven (proposal / design / deltas EARS).
-  - Sous `express` et `poc` : proposition minimale (Depth `minimal`, règle du [`conductor`](../../conductor.md)).
-  - Le coordinateur ne la produit pas.
-- **Pas de gate humaine propre** :
-  - L'intention OpenSpec est la première ligne du gate granulaire de l'ADR ([`design-and-decisions`](design-and-decisions.md), Step 4).
-  - Elle ne remplace jamais les lignes de l'ADR.
-- **Retour au coordinateur** :
-  - Retour A2A (`in_review` + lien de mention actif) selon la « Checklist de sortie de stage » ([`stage-protocol`](../../protocols/stage-protocol.md)).
-  - Le coordinateur lance alors le flux ADR (Step 3.1).
-
-> **Ordre invariant : OpenSpec (le cas échéant) → ADR, jamais l'inverse.** L'ADR reste obligatoire et non contournable ; la phase OpenSpec la précède, ne la remplace pas.
-
 #### Step 3.1 — Créer l'issue ADR (parente), déléguée à l'Architecte de solution
 
-Le coordinateur crée l'issue ADR, déléguée à l'**Architecte de solution**. Celui-ci la conduit au stage [`design-and-decisions`](design-and-decisions.md) (production, revues cohérence puis sécurité sans gate, `ADR Proposée`, décision humaine).
+Le coordinateur crée l'issue ADR, en `Proposed`, déléguée à l'**Architecte de solution**. Son acceptation est le gate humain de [`design-and-decisions`](design-and-decisions.md), jamais une tâche. L'Architecte de solution la conduit au stage [`design-and-decisions`](design-and-decisions.md) (production, revues cohérence puis sécurité sans gate, `ADR Proposée`, décision humaine).
 
 Garde-fou non contournable ([`conductor`](../../conductor.md), « Garde-fous ») : un impact structurant ne peut jamais être traité sans issue ADR.
 
@@ -136,7 +105,7 @@ Garde-fou non contournable ([`conductor`](../../conductor.md), « Garde-fous »)
 - **ADR refusée** :
   - L'issue ADR passe à `cancelled` ; aucun livrable n'est créé.
   - L'issue d'origine est **annulée en cascade** (`cancelled`) : un refus ne la laisse jamais ouverte ni bloquée.
-  - Si OpenSpec était activé (phase du Step 3.0) : le coordinateur sollicite l'OpenSpec Expert pour **archiver les spécifications** de cette phase.
+  - Si OpenSpec était actif (proposition validée à `openspec-proposal`) : le coordinateur sollicite l'OpenSpec Expert pour **archiver les spécifications** de cette proposition.
     - Le change est déplacé vers `openspec/changes/archive/AAAA-MM-JJ-<nom>/`.
     - **Archivage de change abandonné, SANS fusion des deltas** dans les specs vivantes (`openspec/specs/<capability>/spec.md`) : rien n'est déployé.
     - Différence avec l'archivage post-déploiement, qui fusionne les deltas ([`deployment-under-validation`](../operation/deployment-under-validation.md), Step 5).
@@ -159,11 +128,9 @@ Règle « une sous-issue par agent » : voir plus bas.
 > - Information manquante dans l'ADR ⇒ halt-and-ask, jamais deviner.
 
 > **Cycle de livrable.**
-> - Toute sous-issue lancée suit le cycle d'un livrable de spécialiste : Production (expert de méthodologie optionnel, puis spécialiste) → Finalisation (compte rendu, clôture). Aucune revue par livrable : le lot est contrôlé une seule fois par [`security-consistency-check`](../construction/security-consistency-check.md).
+> - Toute sous-issue lancée suit le cycle d'un livrable de spécialiste : Production (spécialiste) → Finalisation (compte rendu, clôture). Aucune revue par livrable : le lot est contrôlé une seule fois par [`security-consistency-check`](../construction/security-consistency-check.md).
 > - Source unique : [`stage-protocol`](../../protocols/stage-protocol.md), « Cycle de livrable d'un spécialiste ».
 > - `todo → in_progress → done` n'est que le reflet de statut de ce cycle, jamais un raccourci.
-
-**Uniquement si OpenSpec activé** : ajouter une sous-issue dédiée au cycle spec-driven (création / modification / suppression de spécifications), déléguée à l'OpenSpec Expert.
 
 #### Step 3.4 — Mise à disposition puis clôture de l'ADR quand tous les livrables sont terminés
 
@@ -189,7 +156,6 @@ Pas d'ADR. Le coordinateur :
 
 - crée directement les **issues de livrable** (une par spécialiste / architecte), en `backlog`, agent assigné (identifiant résolu), **sans parent ADR** ;
 - les promeut selon le séquencement du stage ;
-- ajoute, uniquement si OpenSpec est activé, l'issue du cycle spec-driven.
 
 Comme sur le flux ADR, chaque issue de livrable suit le **cycle de livrable** ([`stage-protocol`](../../protocols/stage-protocol.md), « Cycle de livrable d'un spécialiste »).
 
@@ -200,7 +166,7 @@ Comme sur le flux ADR, chaque issue de livrable suit le **cycle de livrable** ([
 
 #### Une issue par spécialiste / architecte (hors revues) — règle de délégation
 
-Chaque délégation de livrable donne **une issue dédiée par agent** (Architecte de solution, Architecte de données, Architecte AWS, Architecte Azure, Infrastructure Windows, OpenSpec Expert), jamais une issue fourre-tout partagée.
+Chaque délégation de livrable donne **une issue dédiée par agent** (Architecte de solution, Architecte de données, Architecte AWS, Architecte Azure, Infrastructure Windows), jamais une issue fourre-tout partagée. OpenSpec actif : une issue par groupe de tâches liées de `tasks.md`, citant les identifiants des tâches qu'elle porte.
 
 Chaque issue porte un périmètre, des critères d'acceptation et l'agent de retour (le coordinateur, en texte clair) propres à son délégataire.
 
@@ -213,7 +179,6 @@ Chaque issue porte un périmètre, des critères d'acceptation et l'agent de ret
 > **Parent d'une sous-issue de livrable = l'ADR (ou l'issue d'origine), jamais une autre sous-issue de livrable.**
 > - Parent : l'issue ADR sur impact structurant, sinon l'issue d'origine.
 > - Les sous-issues de livrable sont **sœurs**, au même niveau.
-> - Travaux issus de la passation de l'OpenSpec Expert ([`consolidation-handoff`](../construction/consolidation-handoff.md), Steps 4-5) : rattachés à l'ADR ou à l'issue d'origine, **jamais à l'issue OpenSpec** (sous-issue de livrable terminale, `done`).
 > - Risque d'un mauvais parent : hiérarchie incorrecte et réouverture indue via le garde-fou « issue parente bloquée » ([`conductor`](../../conductor.md)).
 
 #### Mission déléguée — contenu obligatoire
@@ -233,11 +198,8 @@ Chaque mission déléguée inclut **obligatoirement** :
 - **Nom de l'agent de retour en texte clair** (le coordinateur), **sans lien de mention actif vers lui-même** :
   - La pose du lien de retour actif et le passage en `in_review` reviennent au délégataire en fin de tâche.
   - Source unique de l'obligation de retour A2A : « Checklist de sortie de stage » de [`stage-protocol`](../../protocols/stage-protocol.md) (voir aussi [`governance-security`](../../protocols/governance-security.md), « Règle A2A »).
-- **Tag de méthodologie** sur l'issue déléguée (**contexte Multica uniquement**) :
-  - Toute issue confiée à l'OpenSpec Expert (OpenSpec activé) est taguée `OpenSpec`, ce qui rend visible dès le découpage les issues relevant de cette méthode.
-  - Mise en œuvre : `multica issue label add <issue-id> <label-id>` ; id résolu via `multica label list --output json` ; label créé via `multica label create` s'il n'existe pas.
-  - Étape sautée hors Multica (labels propres à ce harnais).
-  - L'OpenSpec Expert pose aussi ce tag en première action sur une issue Multica : le premier qui agit suffit, l'autre est idempotent.
+- **Tâches du groupe** (OpenSpec actif) : identifiants des tâches de `tasks.md` portées par l'issue, à cocher à la fin.
+- **Étiquette de méthodologie** sur l'issue déléguée à l'OpenSpec Expert : primitive « Étiquette » de [`plateforme.md`](../../protocols/plateforme.md), facultative.
 
 ## Sensors
 

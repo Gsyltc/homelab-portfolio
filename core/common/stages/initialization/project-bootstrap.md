@@ -10,13 +10,13 @@ summary_confirmation: none
 reviewer: null
 review_class: none
 human_gate: none
-produces: [repertoire_projet_confirme, checklist_architecture_verifiee, contexte_brownfield_greenfield_consigne, piste_audit_ouverte, regles_toujours_actives_chargees]
+produces: [repertoire_projet_confirme, checklist_architecture_verifiee, contexte_brownfield_greenfield_consigne, verdict_methodologie, piste_audit_ouverte, regles_toujours_actives_chargees]
 consumes: []
 requires_stage: []
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Demande brute, contexte du workspace, description du projet"
-outputs: "Répertoire projet confirmé, checklist d'architecture présente, contexte Git et brownfield / greenfield consignés, piste d'audit ouverte, règles toujours actives chargées"
+outputs: "Répertoire projet confirmé, checklist d'architecture présente, contexte Git et brownfield / greenfield consignés, verdict de méthodologie (OpenSpec par défaut, désactivé, ou autre méthodologie déclarée) tracé, piste d'audit ouverte, règles toujours actives chargées"
 ---
 
 # Amorçage du projet
@@ -52,6 +52,14 @@ Lire la description du projet (champ description du projet du harnais ; sous Mul
 
 L'écriture dans la description est un simple enrichissement de fait détecté (même pattern que l'inscription d'une méthodologie) ; elle n'écrase pas la description existante et n'appelle pas de gate humain.
 
+### Step 3b — Statuer sur la méthodologie (activation)
+
+Appliquer la règle « Activation d'une méthodologie » de [`conductor.md`](../../conductor.md), source unique, à la description du projet lue au Step 3, à l'étiquette de méthodologie de l'issue et à la demande explicite de l'humain. Le `README.md` du projet n'est pas une source.
+
+- Produire un **verdict explicite** : OpenSpec actif (défaut), OpenSpec désactivé, ou autre méthodologie déclarée.
+- Le tracer sur l'issue (piste d'audit).
+- Aucune question à l'humain, aucune écriture dans la description du projet.
+
 ### Step 4 — Détecter brownfield / greenfield
 
 - **Brownfield** : documentation d'architecture, décisions structurantes, diagrammes ou infrastructure préexistants → l'Inception activera `existing-context-loading` et le contrôle d'orphelins s'appuie sur l'existant.
@@ -71,7 +79,7 @@ Consigner le contexte détecté (répertoire, Git, brownfield / greenfield). Auc
 
 Outputs:
 
-- répertoire confirmé, contexte Git et brownfield / greenfield consignés sur l'issue ;
+- répertoire confirmé, contexte Git, verdict de méthodologie et brownfield / greenfield consignés sur l'issue ;
 - présence de la checklist d'architecture (`documentation/00-checklist-architecture.md`) vérifiée et, **si absente**, initialisée par délégation ;
 - piste d'audit ouverte, règles actives chargées.
 

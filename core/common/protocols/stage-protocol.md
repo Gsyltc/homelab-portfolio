@@ -9,7 +9,7 @@ Tout livrable confié à un spécialiste (architecte ou expert de domaine) suit 
 ```mermaid
 flowchart TB
     subgraph S1["Stage 1 - Production"]
-        M["Step 1 - Expert de méthodologie<br/>(OpenSpec / BMAD...) - OPTIONNEL"] --> SP["Step 2 - Spécialiste produit le livrable"]
+        SP["Step 1 - Spécialiste produit le livrable"]
     end
     subgraph S2["Stage 2 - Revues de l'ADR seulement (sans gate)"]
         RC["Step 1 - Revue de cohérence"] --> RS["Step 2 - Revue de sécurité"]
@@ -26,8 +26,7 @@ flowchart TB
 ```
 
 - **Stage 1 — Production.**
-  - *Step 1 (optionnel)* : l'**Expert de méthodologie** (OpenSpec, BMAD, etc.) intervient **selon la méthodologie active** (OpenSpec par défaut) ; **sauté** si OpenSpec est désactivé et qu'aucune autre méthodologie n'est déclarée.
-  - *Step 2* : le **spécialiste** produit le livrable. Pour un livrable de Construction : aucune revue, il passe au Stage 3. Pour une ADR : il mentionne le **Reviewer de cohérence** puis **termine son tour** (il n'attend pas la revue dans son run) ; aucun lien actif vers le coordinateur (encadré « Fenêtre de pose » ci-dessous).
+  - *Step 1* : le **spécialiste** produit le livrable. L'expert de méthodologie (OpenSpec Expert) n'intervient pas ici : il a rédigé la spécification au stage de proposition, et son rangement des tâches désigne le travail du spécialiste. Pour un livrable de Construction : aucune revue, il passe au Stage 3. Pour une ADR : il mentionne le **Reviewer de cohérence** puis **termine son tour** (il n'attend pas la revue dans son run) ; aucun lien actif vers le coordinateur (encadré « Fenêtre de pose » ci-dessous).
 - **Stage 2 — Revues de l'ADR (successives, sans gate).** Les deux revues transitent par l'auteur de l'ADR (voir [`reviewer.md`](reviewer.md), encadré « Le reviewer d'ADR retourne toujours à l'auteur »).
   - *Step 1 — Revue de cohérence* : le reviewer mentionne l'auteur, qui sollicite le Step 2.
   - *Step 2 — Revue de sécurité* : le reviewer mentionne l'auteur, qui passe au Stage 3.
@@ -60,7 +59,7 @@ flowchart LR
 
 ### 2. Délégation A2A (si `mode: subagent | pipeline | mob`)
 - Le coordinateur **téléverse un fichier YAML (message A2A, type `delegation`)** via `multica attachment`, puis poste un **commentaire minimal** : une **mention valide** `[@Label](mention://agent/<uuid>)` + le **nom du fichier joint**, sans prose de mission. Le YAML joint porte la **mission claire** : objectif, périmètre, critères d'acceptation et **`sensors_a_executer`** (la liste des sensors que l'agent délégataire devra lancer, reprise du champ `sensors:` de la fiche de stage), ainsi que **`core_home`** (racine du checkout du harnais) et la **fiche de stage + protocoles à recharger** (temps 1). La mission est **autosuffisante** : l'agent délégataire démarre sans le contexte du coordinateur, le YAML **reporte donc explicitement les décisions amont** qui cadrent le livrable (option retenue, contraintes, exclusions, dépendances) — en particulier, sur impact structurant, les directives tirées de l'**ADR acceptée** (voir [`../stages/inception/deliverables-breakdown.md`](../stages/inception/deliverables-breakdown.md), « Mission déléguée — contenu obligatoire »). Le coordinateur **nomme en texte clair** l'agent vers qui revenir en fin de tâche (lui-même, « reviens vers moi, Architecture Solution & Intégration ») **sans poser de lien de mention actif vers lui-même** (anti-wake parasite — voir [`governance-security.md`](governance-security.md), « Règle A2A »). La **pose du lien de retour actif revient à l'agent délégataire** (temps 3 + checklist de sortie). Schéma du message A2A : source unique dans [`governance-security.md`](governance-security.md), « Schéma du message A2A ».
-- **Tag de méthodologie (contexte Multica uniquement)** : lorsque la mission relève d'une méthodologie activée **et que l'on opère sous Multica**, l'issue déléguée porte le label correspondant — en particulier, toute issue confiée à l'**OpenSpec Expert** est taguée **`OpenSpec`** (`multica issue label add <issue-id> <label-id>`, l'id du label résolu via `multica label list --output json` ; créer le label via `multica label create` s'il n'existe pas). Les labels d'issue étant **propres à Multica**, cette étape n'a aucun sens hors Multica et est alors sautée. Le tag est posé par le premier des deux qui agit — le coordinateur à la délégation **ou** l'OpenSpec Expert en première action (idempotent). Voir `deliverables-breakdown.md`, `conductor.md` et [`openspec-agent.md`](../../agents/openspec-agent.md).
+- **Étiquette de méthodologie** : l'issue confiée à l'**OpenSpec Expert** porte l'étiquette `OpenSpec` si la plateforme fournit la primitive « Étiquette » ([`plateforme.md`](plateforme.md)). Posée par le premier des deux qui agit (le coordinateur ou l'OpenSpec Expert), de façon idempotente.
 - **Ne jamais deviner un UUID** : le résoudre via `multica agent list --output json` (champ `id`). Vérifier `trigger_outcomes` après chaque mention.
 - La **topologie** dépend du `mode` (voir [`stage-definition.md`](stage-definition.md)) : `subagent` = hub-and-spoke (chaque support en rayon aveugle) ; `pipeline` = supports chaînés dans l'ordre déclaré ; `mob` = supports en parallèle contre le brouillon du lead, une ronde d'objection bornée. `pipeline` / `mob` exigent `support_agents` non vide.
 - Si `mode: inline`, le coordinateur (ou l'agent porteur) exécute directement (supports = voix adoptées).
