@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sensorlib import ea  # noqa: E402
+from sensorlib import ea, review  # noqa: E402
 from sensorlib.common import UNAVAILABLE, Result, norm  # noqa: E402
 from sensorlib.context import Ctx, res  # noqa: E402
 
@@ -236,15 +236,24 @@ def diagrams(doc: ea.Ae, client_dir: Path, charge: dict) -> list[str]:
 def run(ctx: Ctx) -> list[Result]:
     root = ctx.root.resolve()
     client_dir = root.parent
-    if ea.CHARGE_NAME not in ctx.targets:
-        return [Result(ID, ea.CHARGE_NAME, UNAVAILABLE, f"indisponible : {ea.CHARGE_NAME} absent, aucun chargement prouvé")]
+    proofs = [t for t in ctx.targets if t.endswith("/" + ea.CHARGE_NAME)]
+    if not proofs:
+        where = f"{review.REVIEW_DIR}/<issue>/{ea.CHARGE_NAME}"
+        return [Result(ID, where, UNAVAILABLE, f"indisponible : {where} absent, aucun chargement prouvé")]
     try:
         doc = ea.read_ae(client_dir)
-        charge = ea.parse_charge(ctx.text(ea.CHARGE_NAME))
     except ea.EaError as exc:
-        return [Result(ID, ea.CHARGE_NAME, UNAVAILABLE, f"indisponible : {exc}")]
-    gaps = reading(doc, charge) + structure(doc) + diagrams(doc, client_dir.resolve(), charge)
-    return [res(ID, ea.CHARGE_NAME, gaps, "conforme", "écart de lecture, de structure ou de diagramme")]
+        return [Result(ID, p, UNAVAILABLE, f"indisponible : {exc}") for p in proofs]
+    results: list[Result] = []
+    for proof in proofs:
+        try:
+            charge = ea.parse_charge(ctx.text(proof))
+        except ea.EaError as exc:
+            results.append(Result(ID, proof, UNAVAILABLE, f"indisponible : {exc}"))
+            continue
+        gaps = reading(doc, charge) + structure(doc) + diagrams(doc, client_dir.resolve(), charge)
+        results.append(res(ID, proof, gaps, "conforme", "écart de lecture, de structure ou de diagramme"))
+    return results
 
 
 if __name__ == "__main__":

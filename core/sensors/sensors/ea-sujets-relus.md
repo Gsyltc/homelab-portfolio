@@ -6,13 +6,13 @@ default_severity: advisory
 description: "Vérifie que l'architecture d'entreprise du client a été relue (empreintes de contexte-charge.yaml égales au contenu actuel), que sa structure est cohérente (objectifs, enfermement et sortie, écarts, obsolescence, dérogations, revue périodique) et que ses diagrammes HTML sont autoportants."
 category: provenance
 fire_on: gate
-matches: "contexte-charge.yaml"
+matches: ".a-valider/*/contexte-charge.yaml"
 origine: HOM-499
 ---
 
 # Sensor `ea-sujets-relus` : architecture d'entreprise relue et cohérente
 
-Check déterministe au gate de phase. Il lit `contexte-charge.yaml` du projet (produit par `core/scripts/ea_charger.py`) et l'AE du client à **`<projet>/../architecture-entreprise.md`**, jamais à un chemin fourni par les données. Protocole des règles : [`architecture-entreprise.md`](../../common/protocols/architecture-entreprise.md). **Advisory.**
+Check déterministe au gate de phase. Il lit `.a-valider/<issue>/contexte-charge.yaml` du projet (produit par `core/scripts/ea_charger.py`) et l'AE du client à **`<projet>/../architecture-entreprise.md`**, jamais à un chemin fourni par les données. Protocole des règles : [`architecture-entreprise.md`](../../common/protocols/architecture-entreprise.md). **Advisory.**
 
 ## Contrat de vérification (`checks`)
 

@@ -3,10 +3,11 @@
 
 Lit `<client>/architecture-entreprise.md` (le répertoire du client est le parent du projet), affiche
 les rubriques et entrées chargées sur la sortie standard et écrit `contexte-charge.yaml` dans le
-projet : l'agent ne rédige jamais ce fichier, les empreintes sont calculées ici.
+répertoire de relecture `<projet>/.a-valider/<issue>/` : l'agent ne rédige jamais ce fichier, les
+empreintes sont calculées ici.
 
-  python3 core/scripts/ea_charger.py --projet <dir> [--couches business,application]
-                                     [--rubriques EA-H,EA-R] [--sortie <fichier>]
+  python3 core/scripts/ea_charger.py --projet <dir> [--issue <id>] [--couches business,application]
+                                     [--rubriques EA-H,EA-R] [--sortie <fichier de .a-valider/>]
 
 Toujours chargées : EA-V, EA-P, EA-C, EA-S, EA-G. Par couche déclarée : les entrées EA-T et EA-K de
 cette couche. `--rubriques` ajoute des rubriques entières (EA-H, EA-K, EA-T, EA-R).
@@ -23,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from sensorlib import ea  # noqa: E402
+from sensorlib import ea, review  # noqa: E402
 from sensorlib.common import sections  # noqa: E402
 
 
@@ -81,17 +82,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--projet", required=True, help="répertoire du projet (le client est son parent)")
     ap.add_argument("--couches", default="", help="couches touchées par la demande : business,data,application,technology")
     ap.add_argument("--rubriques", default="", help="rubriques à charger en entier : EA-H,EA-K,EA-T,EA-R")
-    ap.add_argument("--sortie", help=f"fichier de preuve (défaut : <projet>/{ea.CHARGE_NAME})")
+    ap.add_argument("--issue", default=review.DEFAULT_ISSUE, help="identifiant de l'issue (répertoire de relecture)")
+    ap.add_argument("--sortie", help=f"fichier de preuve, sous <projet>/{review.REVIEW_DIR}/ (défaut : <projet>/{review.REVIEW_DIR}/<issue>/{ea.CHARGE_NAME})")
     args = ap.parse_args(argv)
     split = lambda v: [x.strip() for x in v.split(",") if x.strip()]  # noqa: E731
     projet = Path(args.projet)
     try:
         content, shown = charger(projet, split(args.couches), split(args.rubriques))
-        out = Path(args.sortie) if args.sortie else projet / ea.CHARGE_NAME
-        base = projet.resolve()
-        if out.is_symlink() or out.resolve().parent != base:
-            raise ea.EaError(f"sortie refusée : {out} doit être un fichier du projet, sans lien symbolique")
-    except ea.EaError as exc:
+        out = review.output_path(projet, ea.CHARGE_NAME, args.issue, Path(args.sortie) if args.sortie else None)
+    except (ea.EaError, review.ReviewError) as exc:
         print(f"ea_charger : {exc}", file=sys.stderr)
         return 2
     out.write_text(content, encoding="utf-8")

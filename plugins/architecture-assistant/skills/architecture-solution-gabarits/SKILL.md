@@ -20,7 +20,7 @@ description: Gabarits de documentation d'architecture de solution et d'intégrat
 | `001-document-architecture-solution.md` | Page de garde : métadonnées, historique, arrimages (RACI), lexique, références, index des tableaux et diagrammes |
 | `01-introduction.md` | Contexte, vision, périmètre, parties prenantes, hypothèses |
 | `02-objectifs.md` | Objectifs, piliers Well-Architected (Azure, AWS), matrice de suivi (patrons ↔ piliers ↔ exigences), critères de qualification |
-| `03-besoins_affaires_exigences.md` | Processus d'affaires, cas d'utilisation, critères d'acceptation |
+| `03-besoins_affaires_exigences.md` | **Registre unique** des besoins et exigences (`BA-nnn`, `EX-nnn`), matrice de traçabilité, processus d'affaires, cas d'utilisation, critères d'acceptation |
 | `04-risques.md` | Analyse des risques |
 | `05-planification.md` | Planification, efforts, coûts |
 | `06-architecture-solutions.md` | Architecture de solution haut niveau (C4 N1/N2), diagrammes, acteurs, table des conteneurs (pont vers le détaillé), renvois, défauts |
@@ -109,7 +109,7 @@ documentation/<Software System>#<ancre-de-section>
 
 ## Règles d'or
 
-1. **Modifier dans les mêmes fichiers.** Lire, analyser, puis modifier les fichiers existants ; jamais recréer ni restructurer le découpage, les noms de fichiers ou la structure des sections.
+1. **Modifier dans les mêmes fichiers.** Lire, analyser, puis modifier les fichiers existants ; jamais recréer ni restructurer le découpage, les noms de fichiers ou la structure des sections. Exception : les sections « Registre des besoins et exigences » et « Matrice de traçabilité » s'ajoutent à un `03` existant qui ne les porte pas (ajout, jamais réécriture du reste).
 2. **Cycle de modification.**
    - Lire et analyser les fichiers existants (contexte, décisions prises) avant toute modification.
    - Appliquer à la bonne section du bon fichier.
@@ -129,7 +129,7 @@ documentation/<Software System>#<ancre-de-section>
    - zéro doublon ; traçabilité (IDs) préservée.
    - **une ligne = un livrable accepté** : un lot en revue met à jour **la même ligne** (statut `Revue en cours`) ; nouvelle ligne seulement pour un nouveau lot.
    - Statut : à chaque mise à jour, la dernière version passe `Revue en cours`, les précédentes `Revue` ; `Approuvé` seulement après validation humaine explicite.
-8. **Identifiants codés** cohérents (`RISQ-001`, `UC-001`, `CT-001`).
+8. **Identifiants codés** cohérents (`RISQ-001`, `UC-001`, `CT-001`). Besoins et exigences : `BA-nnn` et `EX-nnn` du registre du `03` (règle 19) ; `NFR-nnn` n'existe plus.
 9. **Diagrammes.**
    - Générés **en code** (PlantUML, Mermaid, Structurizr, BPMN, C4), validés (DSL), indexés dans le `001` (Tab. 7).
    - Embarqués via Structurizr : vue `image` + kroki + référence `embed:` (`![…](embed:<clé>)`). Proscrire l'inclusion directe d'un fichier image/source. Renderer kroki selon le type ; réutiliser le thème projet (`theme/`) s'il existe.
@@ -142,7 +142,7 @@ documentation/<Software System>#<ancre-de-section>
     - Numérotation séquentielle libre par sous-répertoire ; l'index du `001` assure la correspondance.
     - **Page d'entrée `00` obligatoire** par dossier (modèle `00-architecture-detaillee.md`) : Portée et objectifs, Socle de conception, Table du chapitre ; sans « Synthèse exécutive » ; tableaux non numérotés ; table du chapitre par ancre (libellé = nom de section, sans colonne « Fichier »).
     - Titres : page `00` en `h2` (`## Architecture logicielle détaillée`), sous-sections en `###` ; **pas de préfixe** de volet ni de **suffixe** de nom de système dans les titres des fichiers de contenu.
-14. **Table des conteneurs = pont unique solution ↔ détaillé** (`06`, Tab. 23) :
+14. **Table des conteneurs = pont unique solution ↔ détaillé** (`06`, Tab. 22) :
     - une ligne par **conteneur de 1er rang** ; composants C4 sous la ligne de leur conteneur, référencés par `SYS-xxx` ; vérifier la complétude.
     - nom d'un conteneur avec doc détaillée = lien par **ancre Structurizr** ; jamais de chemin de fichier ni de colonne « Fichier ».
     - **chapeau de lecture** avant la table ; pas de table-sommaire séparée.
@@ -151,6 +151,13 @@ documentation/<Software System>#<ancre-de-section>
 16. **Aucune référence de commit ni de tâche de suivi** (SHA, `ORIG-NNN`, `mention://issue`, numéros de tickets) dans la DAS **comme dans les ADR** : retirer et neutraliser les liens en texte simple, sans changement sémantique. **Conservés** : tags de version (`v2.10.0`) et références OpenSpec (`REF-04`…).
 17. **`16-questions-decisions.md` toujours en dernier.** Un seul fichier, deux sections (*Questions en attente*, *Décisions attendues*), chacune par domaine (*Logiciel*, *Sécurité*, *Données*, *Infrastructure*). Précédé d'une section « Invariants hérités » rappelant les invariants non contournables (gouvernance, plancher sécurité, ADR acceptés — source `core/common/protocols/governance-security.md`) : aucune question ni décision ne peut les affaiblir ; en tension, l'invariant prime et l'humain arbitre. Porte toujours le numéro le plus élevé : un nouveau fichier DAS le fait renommer (ex. `17-…`), avec mise à jour de `ordre_presentation` et des références. Identifiants `INV-NNN`, `Q-NNN`, `DEC-NNN` ; une question tranchée est close avec renvoi, une décision tranchée devient un ADR référencé.
 18. **Feuille de route sans date → J + 7 jours** à compter du jour.
+19. **Registre des besoins et exigences (`03`).** Seul lieu des énoncés : aucun autre fichier ne les recopie (renvoi par identifiant).
+    - Un tableau, une ligne par entrée : `ID`, `Type`, `Intitulé`, `Énoncé`, `Parent`, `MoSCoW`, `Domaine`, `Statut`, `Issue d'origine`. Identifiants `BA-nnn` (besoin) et `EX-nnn` (exigence, rattachée à son `BA-nnn`), jamais réutilisés ; une entrée n'est jamais supprimée (`retiré`).
+    - `MoSCoW` : `Must`, `Should`, `Could`, `Won't` ; `Domaine` : `affaires`, `solution`, `technologique`, `securite`. Priorité non claire : la demander à l'humain.
+    - **Matrice** (même fichier), une ligne par exigence : spécifications liées, solution et ADR liés, chapitres et paragraphes (liens au format Structurizr ci-dessus pour le détaillé), architecture d'entreprise (`EA-…`), couvert. **Couvert à 100 %** : ligne complète (besoin ↔ exigence, ADR `Accepted` ou section validée de la documentation, spécification liée, `EA-…` si applicable).
+    - Lecture ciblée : index d'abord (`ID`, `Type`, `Intitulé`, `MoSCoW`, `Domaine`, `Statut`), puis les entrées touchées et leurs voisines ; le chargement et sa preuve sont produits par le workflow, pas à la main.
+    - Tableaux du registre et de la matrice non numérotés. Les scénarios (EARS) vivent dans OpenSpec et citent `BA-nnn` / `EX-nnn`.
+    - La checklist déduit l'avancement des Besoins du décompte `couverts / total` (entrées actives hors `Won't` et `retiré`).
 
 ## Architecture d'entreprise du client (hors DAS)
 

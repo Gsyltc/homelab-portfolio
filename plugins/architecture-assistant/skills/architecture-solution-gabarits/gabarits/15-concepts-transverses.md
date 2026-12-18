@@ -32,7 +32,7 @@ ordre_presentation: 15
 | TRV-007 | Gestion de la configuration            | Sources de configuration, variables d'environnement, secrets                           | `patron-architecture/…` | ADR-xxx           |
 | TRV-008 | Accessibilité et internationalisation  | Règles d'accessibilité, langues, localisation                                          | —                       | ADR-xxx           |
 
-**Tableau 72. Concepts transverses**
+**Tableau 71. Concepts transverses**
 
 ### TRV-001 — Communication et intégration
 

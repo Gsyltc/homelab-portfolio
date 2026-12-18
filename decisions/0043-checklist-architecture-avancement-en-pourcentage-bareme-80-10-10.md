@@ -102,6 +102,7 @@ Appliquer le % par sections aux seuls livrables, garder un statut discret pour C
 ## Historique des amendements
 
 - 2026-12-16 : les liens vers le sensor `required-sections` (scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285) et vers le gabarit `00-checklist-architecture.md` (déplacé dans la skill `architecture-solution-gabarits`, [ADR-0047](0047-checklist-gabarit-porte-par-la-skill-sans-couplage-core-plugin.md)) visent les cibles actuelles. Sans changement de décision (HOM-507).
+- 2026-12-18 : décompte des éléments Besoins (MoSCoW). La part 80 % n'est plus binaire : elle est le décompte « couverts / total » des entrées actives du domaine du registre des besoins et exigences (`Won't` et `retiré` hors dénominateur, dénominateur dynamique ; un domaine sans entrée active reste à 0 tant que « Sans objet » n'est pas validé). Le barème 80/10/10 des Livrables, du Cadrage et des Projets, la revue pair, l'acceptation humaine et le gate à 80 % sont inchangés. Voir [ADR-0122](0122-registre-besoins-exigences-couverture-de-la-solution-et-matrice-de-tracabilite.md).
 
 ## Références
 

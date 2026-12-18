@@ -29,7 +29,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ----------------------- | --------------------------------------------------------- | ------------------------------------------- | --------- |
 | CT-001 | Loi 25                | La loi 25 vise à mieux protéger les données personnelles des citoyens et à renforcer leurs droits face aux entreprises qui les collectent et les traitent | Loi 25 (Québec), CAPRP | Responsable légal / DPD | Chiffrement, accès, cycle de vie des données (`10`, `11`) | Déclinée ci-dessous (obligations concrètes) | Imposable |
 
-**Tableau 34. Lois et règlementations**
+**Tableau 33. Lois et règlementations**
 
 #### (exemple) Loi 25 (CT-001)
 
@@ -57,7 +57,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | NOR-003 | SOC 2                        | Contrôles internes / sécurité           | Confiance, confidentialité, disponibilité, intégrité | Hébergement, fournisseurs SaaS |
 | NOR-004 | Normes internes (à préciser) | Référentiel d'entreprise                | À préciser selon le référentiel de l'organisation    | Solution                       |
 
-**Tableau 35. Référentiels et normes**
+**Tableau 34. Référentiels et normes**
 
 ### Conformités
 
@@ -67,7 +67,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | ------------------------ | ------ | ------ | ----------- | -------------------- | -------------------- | ----- |
 | CT-002 |                          |        |        |             |                      |                      |       |
 
-**Tableau 36. Conformités**
+**Tableau 35. Conformités**
 
 ### Contraintes technologiques
 
@@ -81,7 +81,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | ---------- | ------ | ----------- | -------------------- | -------------------- | ----- |
 | CT-003 |            |        |             |                      |                      |       |
 
-**Tableau 37. Contraintes technologiques – Persistance des données**
+**Tableau 36. Contraintes technologiques – Persistance des données**
 
 #### Portabilité
 
@@ -91,7 +91,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | ---------- | ------ | ----------- | -------------------- | -------------------- | ----- |
 | CT-004 |            |        |             |                      |                      |       |
 
-**Tableau 38. Contraintes technologiques – Portabilité**
+**Tableau 37. Contraintes technologiques – Portabilité**
 
 #### Contraintes serveur
 
@@ -101,7 +101,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | ---------- | ------ | ----------- | -------------------- | -------------------- | ----- |
 | CT-005 |            |        |             |                      |                      |       |
 
-**Tableau 39. Contraintes technologiques – Serveur**
+**Tableau 38. Contraintes technologiques – Serveur**
 
 #### Contraintes clients
 
@@ -111,7 +111,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | ---------- | ------ | ----------- | -------------------- | -------------------- | ----- |
 | CT-006 |            |        |             |                      |                      |       |
 
-**Tableau 40. Contraintes technologiques – Clients**
+**Tableau 39. Contraintes technologiques – Clients**
 
 #### Intégration / interopérabilité
 
@@ -121,7 +121,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | ---------- | ------ | ----------- | -------------------- | -------------------- | ----- |
 | CT-007 |            |        |             |                      |                      |       |
 
-**Tableau 41. Contraintes technologiques – Intégration / interopérabilité**
+**Tableau 40. Contraintes technologiques – Intégration / interopérabilité**
 
 #### Licences / obsolescence
 
@@ -131,7 +131,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | ---------- | ------ | ----------- | -------------------- | -------------------- | ----- |
 | CT-008 |            |        |             |                      |                      |       |
 
-**Tableau 42. Contraintes technologiques – Licences / obsolescence**
+**Tableau 41. Contraintes technologiques – Licences / obsolescence**
 
 #### Performance
 
@@ -141,7 +141,7 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | ---------- | ------ | ----------- | -------------------- | -------------------- | ----- |
 | CT-009 |            |        |             |                      |                      |       |
 
-**Tableau 43. Contraintes technologiques – Performance**
+**Tableau 42. Contraintes technologiques – Performance**
 
 #### Accessibilité
 
@@ -151,4 +151,4 @@ Toute contrainte qui **force un choix d'architecture** est tracée dans un **ADR
 | ------ | ---------- | ------ | ----------- | -------------------- | -------------------- | ----- |
 | CT-010 |            |        |             |                      |                      |       |
 
-**Tableau 44. Contraintes technologiques – Accessibilité**
+**Tableau 43. Contraintes technologiques – Accessibilité**

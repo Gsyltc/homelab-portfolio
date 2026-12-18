@@ -189,6 +189,7 @@ def artefact_status(name: str, root: Path, attested: set[str]) -> tuple[str, str
         "adr_a_jour": lambda: bool(list_files(root, "decisions/[0-9][0-9][0-9][0-9]-*.md")),
         "livrables_detailles": lambda: bool(list_files(root, "documentation/*.md")),
         "diagramme_principal": lambda: _has_diagram(root),
+        "couverture_solution": lambda: bool(list_files(root, ".a-valider/*/couverture-solution.yaml")),
     }
     if name in probes:
         return (OK, "présent") if probes[name]() else (GAP, "absent du projet")

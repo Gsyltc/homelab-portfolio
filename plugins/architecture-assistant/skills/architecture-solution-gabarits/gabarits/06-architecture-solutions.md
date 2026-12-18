@@ -49,7 +49,7 @@ Les diagrammes de cette section restent **à haut niveau** ; les diagrammes dét
 | DIA-004 | Diagramme de séquence         | Détaillé | Séquence du scénario SC-001 — **niveau composant, en architecture détaillée** (`architecture-detaillee/<software_system>/architecture-logicielle/`) ; renvoi depuis le `06` |
 | DIA-005 | Diagramme de séquence         | Détaillé | Séquence du scénario SC-002 — **niveau composant, en architecture détaillée** (`architecture-detaillee/<software_system>/architecture-logicielle/`) ; renvoi depuis le `06` |
 
-**Tableau 21. Liste des diagrammes d'architecture**
+**Tableau 20. Liste des diagrammes d'architecture**
 
 ### Diagramme système (DIA-001)
 
@@ -67,7 +67,7 @@ Les diagrammes de cette section restent **à haut niveau** ; les diagrammes dét
 | ------- | --------------- | -------------------------------------- |
 | ACT-001 | Utilisateurs    | Représente l'ensemble des utilisateurs |
 
-**Tableau 22. Liste des acteurs**
+**Tableau 21. Liste des acteurs**
 
 #### Liste des systèmes / conteneurs logiques
 
@@ -96,7 +96,7 @@ Format de renvoi : voir la skill `architecture-solution-gabarits`, « Renvois ve
 Vérifier la **complétude** : chaque conteneur de 1er rang présent ; aucun composant promu en ligne de 1er rang.
 -->
 
-**Tableau 23. Liste des systèmes / conteneurs logiques**
+**Tableau 22. Liste des systèmes / conteneurs logiques**
 
 #### Architecture détaillée — renvois
 
@@ -124,7 +124,7 @@ Section **compacte** de renvois vers l'architecture détaillée **logicielle**, 
 #### Architecture détaillée — Software System 1 (SYS-001)
 
 <!-- 
-**Renvoi uniquement (règle d'or 5-bis).** Cette sous-section du `06` (vue solution haut niveau, C4 N1/N2) ne contient **que le renvoi** vers l'architecture détaillée logicielle du Software System 1 — **ni description détaillée, ni image embarquée**. Le contenu de niveau composant (C4 N3/N4) vit sous `architecture-detaillee/software_system_1/architecture-logicielle/` (page d'entrée `00-architecture-detaillee.md`), et dans les trois autres volets `architecture-infra/`, `architecture-donnees/`, `architecture-securite/`. Le **nom** du conteneur dans la table « Liste des systèmes / conteneurs logiques » (Tab. 23) est le **lien de nom** (ancre Structurizr) vers la doc logicielle détaillée. Les diagrammes détaillés sont ajoutés à la demande dans ces documents et indexés dans le `001`. Rappel : l'architecture détaillée est portée dans le modèle C4/Structurizr (`models/`, `views/`), source de vérité.
+**Renvoi uniquement (règle d'or 5-bis).** Cette sous-section du `06` (vue solution haut niveau, C4 N1/N2) ne contient **que le renvoi** vers l'architecture détaillée logicielle du Software System 1 — **ni description détaillée, ni image embarquée**. Le contenu de niveau composant (C4 N3/N4) vit sous `architecture-detaillee/software_system_1/architecture-logicielle/` (page d'entrée `00-architecture-detaillee.md`), et dans les trois autres volets `architecture-infra/`, `architecture-donnees/`, `architecture-securite/`. Le **nom** du conteneur dans la table « Liste des systèmes / conteneurs logiques » (Tab. 22) est le **lien de nom** (ancre Structurizr) vers la doc logicielle détaillée. Les diagrammes détaillés sont ajoutés à la demande dans ces documents et indexés dans le `001`. Rappel : l'architecture détaillée est portée dans le modèle C4/Structurizr (`models/`, `views/`), source de vérité.
 
 - [Architecture logicielle détaillée](documentation/Software%20System%201#architecture-logicielle-detaillee) — composants, séquences au niveau composant, défauts logiciels
 -->
@@ -142,7 +142,7 @@ Section **compacte** de renvois vers l'architecture détaillée **logicielle**, 
 #### Architecture détaillée — Software System 2 (SYS-002)
 
 <!-- 
-**Renvoi uniquement (règle d'or 5-bis).** Cette sous-section du `06` (vue solution haut niveau, C4 N1/N2) ne contient **que le renvoi** vers l'architecture détaillée logicielle du Software System 2 — **ni description détaillée, ni image embarquée**. Le contenu de niveau composant (C4 N3/N4) vit sous `architecture-detaillee/software_system_2/architecture-logicielle/` (page d'entrée `00-architecture-detaillee.md`), et dans les trois autres volets `architecture-infra/`, `architecture-donnees/`, `architecture-securite/`. Le **nom** du conteneur dans la table « Liste des systèmes / conteneurs logiques » (Tab. 23) est le **lien de nom** (ancre Structurizr) vers la doc logicielle détaillée. Les diagrammes détaillés sont ajoutés à la demande dans ces documents et indexés dans le `001`. Rappel : l'architecture détaillée est portée dans le modèle C4/Structurizr (`models/`, `views/`), source de vérité.
+**Renvoi uniquement (règle d'or 5-bis).** Cette sous-section du `06` (vue solution haut niveau, C4 N1/N2) ne contient **que le renvoi** vers l'architecture détaillée logicielle du Software System 2 — **ni description détaillée, ni image embarquée**. Le contenu de niveau composant (C4 N3/N4) vit sous `architecture-detaillee/software_system_2/architecture-logicielle/` (page d'entrée `00-architecture-detaillee.md`), et dans les trois autres volets `architecture-infra/`, `architecture-donnees/`, `architecture-securite/`. Le **nom** du conteneur dans la table « Liste des systèmes / conteneurs logiques » (Tab. 22) est le **lien de nom** (ancre Structurizr) vers la doc logicielle détaillée. Les diagrammes détaillés sont ajoutés à la demande dans ces documents et indexés dans le `001`. Rappel : l'architecture détaillée est portée dans le modèle C4/Structurizr (`models/`, `views/`), source de vérité.
 
 - [Architecture logicielle détaillée](documentation/Software%20System%202#architecture-logicielle-detaillee) — composants, séquences au niveau composant, défauts logiciels
 -->
@@ -166,7 +166,7 @@ Section **compacte** de renvois vers l'architecture détaillée **logicielle**, 
 | ------- | ----------------- | ----------- |
 | DEF-001 |                   | Description |
 
-**Tableau 24. Liste des défauts d'architecture**
+**Tableau 23. Liste des défauts d'architecture**
 
 #### DEF-001
 
@@ -182,7 +182,7 @@ Section **compacte** de renvois vers l'architecture détaillée **logicielle**, 
 | Date limite        | Indiquer la date limite pour la résolution ou la mise en œuvre des recommandations                                        |
 | Suivi              | Indiquer les mesures de suivi pour s'assurer que le défaut a été résolu ou que les recommandations ont été mises en œuvre |
 
-**Tableau 25. Détail du défaut d'architecture (DEF-001)**
+**Tableau 24. Détail du défaut d'architecture (DEF-001)**
 
 ### Registre des interfaces externes / contrats d'API
 
@@ -194,7 +194,7 @@ Cette section décrit le **registre des interfaces externes et des contrats d'AP
 | ------- | ---------------------------------------- | ----------- | --------------- | --------- | ---------------- | ----------------- | -------------------------- | -------- | ------ |
 | API-001 | A définir durant la conception détaillée |             |                 |           |                  |                   |                            |          |        |
 
-**Tableau 26. Registre des interfaces externes / contrats d'API**
+**Tableau 25. Registre des interfaces externes / contrats d'API**
 
 <!-- Décrire la **politique de versioning** des interfaces (compatibilité ascendante, dépréciation, coexistence de versions) et référencer les **contrats** (OpenAPI, AsyncAPI, schémas) dans le répertoire de référence du projet.-->
 
@@ -212,11 +212,11 @@ Cette section documente l'**évaluation de l'architecture de la solution** (conf
 
 | ID       | Critère | Source (exigence/NFR/critère) | Description | Priorité |
 | -------- | ------- | ----------------------------- | ----------- | -------- |
-| EVAL-001 | ...     | OBJ-ARC-001 / NFR-PERF-001    | ...         | Haute    |
-| EVAL-002 | ...     | OBJ-ARC-002 / NFR-SEC-001     | ...         | Haute    |
+| EVAL-001 | ...     | OBJ-ARC-001 / EX-001         | ...         | Haute    |
+| EVAL-002 | ...     | OBJ-ARC-002 / EX-002          | ...         | Haute    |
 | ...      | ...     | ...                           | ...         | ...      |
 
-**Tableau 29. Critères d'évaluation de l'architecture**
+**Tableau 28. Critères d'évaluation de l'architecture**
 
 #### Résultats de l'évaluation
 
@@ -226,7 +226,7 @@ Cette section documente l'**évaluation de l'architecture de la solution** (conf
 | EVAL-002 | ...     | ...                                                                 | ...              | ADR-xxx                   | ...    |
 | ...      | ...     | ...                                                                 | ...              | ...                       | ...    |
 
-**Tableau 30. Résultats de l'évaluation**
+**Tableau 29. Résultats de l'évaluation**
 
 #### Statut global de conformité
 
@@ -235,39 +235,3 @@ Cette section documente l'**évaluation de l'architecture de la solution** (conf
 ---
 
 <!-- Lier l'évaluation aux **tests non-fonctionnels** (`13-plan-qualite.md`), aux **défauts d'architecture** (`DEF-xxx` du `06`), et aux **ADR** tracés dans la skill `create-architecture-decision-record`. -->
-
-### Satisfaction exigences → composants/vues
-
-<!-- 
-Cette section établit la **matrice de satisfaction** des exigences par l'architecture : pour chaque exigence fonctionnelle (`UC-xxx` du `03-besoins_affaires_exigences.md`) et non-fonctionnelle (`NFR-xxx` du `02-objectifs.md`), identifier le ou les **composants** (`SYS-xxx` du `06` et composants d'`architecture-detaillee/<software_system>/architecture-logicielle/`) et les **vues** où elle est traitée, avec un **statut de couverture**. Elle complète la matrice de suivi du `02-objectifs.md` (patrons ↔ exigences), la traçabilité exigences/UC → tests du `13-plan-qualite.md` et le mappage préoccupations → vues du `001`. La traçabilité est **bidirectionnelle** (exigence → composant/vue, et composant → exigences satisfaites).
--->
-
-#### Matrice de satisfaction exigences → composants/vues
-
-<!-- 
-Une ligne par exigence. Le **composant** est référencé par son système (`SYS-xxx`) et/ou son composant détaillé (`architecture-detaillee/<software_system>/architecture-logicielle/`). La **vue** précise où l'exigence est traitée (vue contexte `DIA-xxx`, vue composants d'`architecture-logicielle/`, vue exécution `SC-xxx`, vue sécurité `architecture-securite/` ou `11-securite.md`, vue données `architecture-donnees/` ou `10-cycle_vie_donnees.md`, vue infrastructure `architecture-infra/` ou `09-deploiement.md`). Statut : **Couvert / Partiel / Non couvert**.
--->
-| Exigence | Composant(s) satisfaisant(s) | Vue(s) où traitée | Statut de couverture |
-| ---------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------- |
-| UC-001 | SYS-001 — Application 1 (composants détaillés sous `architecture-detaillee/software_system_1/architecture-logicielle/`) | Vue contexte (DIA-002) ; vue composants (`architecture-logicielle/`) | Couvert |
-| NFR-001 | SYS-001 — `09-deploiement.md` (INF-001) ; `11-securite.md` | Vue infrastructure (`architecture-detaillee/software_system_1/architecture-infra/`) ; vue sécurité (`architecture-securite/`, `11-securite.md`) | Partiel |
-| ... | ... | ... | ... |
-
-**Tableau 73. Matrice de satisfaction exigences → composants/vues**
-
-#### Traçabilité inverse — composant → exigences satisfaites
-
-<!-- 
-Vue inversée : pour chaque composant (`SYS-xxx` / composant d'`architecture-detaillee/<software_system>/architecture-logicielle/`), lister les exigences (`UC-xxx` / `NFR-xxx`) qu'il satisfait. Toute exigence en statut **Non couvert** (aucun composant, aucune vue) constitue un **écart** à traiter dans l'évaluation de l'architecture (`06`) et le plan de qualité (`13-plan-qualite.md`).
--->
-
-| Composant                                              | Exigences satisfaites | Statut de couverture |
-| ------------------------------------------------------ | --------------------- | -------------------- |
-| SYS-001 — Application 1 (composants détaillés sous `architecture-detaillee/software_system_1/architecture-logicielle/`) | UC-001, NFR-001       | Couvert              |
-| ...                                                    | ...                   | ...                  |
-
-**Tableau 74. Traçabilité inverse — composant → exigences satisfaites**
-
-<!-- 
-Maintenir cette matrice à chaque évolution des exigences (`02`, `03`), de l'architecture (`06`, `architecture-detaillee/<software_system>/`) ou du plan de qualité (`13`). Référencer les écarts de couverture dans les critères d'évaluation (`EVAL-xxx` du `06`) et les ADR concernés.
--->

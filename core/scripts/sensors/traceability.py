@@ -1,74 +1,112 @@
 #!/usr/bin/env python3
 """Sensor `traceability` — applique le bloc `checks` de `core/sensors/sensors/traceability.md`.
 
+Lit le registre des besoins et exigences (`documentation/03-besoins_affaires_exigences.md`) et sa
+matrice de traçabilité : identifiants uniques, MoSCoW et domaine, besoin ↔ exigence, lignes de matrice
+complètes, renvois (ADR, `EA-…`, spécifications, chapitres) qui se résolvent, comptes couverts / total.
+
 Exécution seule : `python3 core/scripts/sensors/traceability.py --root <projet> [--path <fichier>...] [--format json]`
 (advisory : code retour 0 ; `--strict` renvoie 1 en cas d'écart ou de ⛔, usage CI).
 """
 
 from __future__ import annotations
 
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sensorlib.common import UNAVAILABLE, Result, code_mask, strip_comments, strip_front_matter  # noqa: E402
-from sensorlib.context import Ctx, BA_RE, REQ_RE, ADR_PATH, MOSCOW, res  # noqa: E402
+from sensorlib import registre  # noqa: E402
+from sensorlib.common import GAP, OK, UNAVAILABLE, Result  # noqa: E402
+from sensorlib.context import Ctx, ADR_PATH  # noqa: E402
 
 
 ID = "traceability"
 
+_MOSCOW_TXT = "Must, Should, Could ou Won't"
 
-_SCENARIO = re.compile(r"^#{2,6}\s+(?:Scenario|Scénario)\b", re.I)
+
+def _registre_gaps(reg: registre.Registre) -> list[str]:
+    gaps = [f"{d} : identifiant dupliqué" for d in reg.duplicates]
+    for e in reg.entries.values():
+        where = f"{e.id} (ligne {e.line})"
+        if e.type != e.kind:
+            gaps.append(f"{where} : type « {e.type or 'absent'} » ≠ {e.kind}")
+        if not e.title:
+            gaps.append(f"{where} : intitulé absent")
+        if not e.moscow:
+            gaps.append(f"{where} : priorité MoSCoW absente ou invalide ({_MOSCOW_TXT})")
+        if e.domaine not in registre.DOMAINES:
+            gaps.append(f"{where} : domaine absent ou invalide ({', '.join(registre.DOMAINES)})")
+        if not e.statut:
+            gaps.append(f"{where} : statut absent ou invalide ({', '.join(registre.STATUTS)})")
+        if not e.active:
+            continue
+        if e.kind == "EX":
+            if not e.parents:
+                gaps.append(f"{where} : exigence sans besoin amont (colonne Parent)")
+            for p in e.parents:
+                parent = reg.entries.get(p)
+                if parent is None or parent.kind != "BA":
+                    gaps.append(f"{where} : parent {p} inconnu ou n'est pas un besoin")
+                elif not parent.active:
+                    gaps.append(f"{where} : parent {p} retiré")
+        elif not any(c.active for c in reg.children(e.id)):
+            gaps.append(f"{where} : besoin sans exigence active")
+    return gaps
+
+
+def _matrix_gaps(root: Path, reg: registre.Registre, cov: registre.Coverage, sweep: bool) -> list[str]:
+    gaps: list[str] = []
+    seen: dict[str, int] = {}
+    for row in reg.matrix:
+        unknown = [i for i in row.ids if i not in reg.entries]
+        if unknown:
+            gaps.append(f"matrice ligne {row.line} : identifiant inconnu du registre : {', '.join(unknown)}")
+        ex = [i for i in row.ids if i.startswith("EX-") and i in reg.entries]
+        if not ex:
+            gaps.append(f"matrice ligne {row.line} : aucune exigence (une ligne par exigence)")
+        for i in ex:
+            seen[i] = seen.get(i, 0) + 1
+    gaps += [f"{i} : {n} lignes de matrice (une ligne par exigence)" for i, n in sorted(seen.items()) if n > 1]
+    for ident, reasons in sorted(cov.uncovered.items()):
+        if reg.entries[ident].kind != "EX":
+            continue
+        if reasons == ["aucune ligne de matrice"]:
+            if sweep:
+                gaps.append(f"{ident} : aucune ligne de matrice (exigence non couverte)")
+        else:
+            gaps += [f"{ident} : ligne de matrice incomplète : {r}" for r in reasons]
+    gaps += cov.declared_mismatch
+    return gaps
+
+
+def _adr_gaps(root: Path, reg: registre.Registre, ctx: Ctx) -> list[str]:
+    cited = {n for r in reg.matrix for m in registre.ADR_RE.finditer(r.get("Solution")) for n in [m.group(1) or m.group(2)]}
+    gaps = []
+    for rel in (t for t in ctx.targets if ADR_PATH.match(t)):
+        number = Path(rel).name[:4]
+        if registre.adr_status(root, number) != "Accepted" or number in cited:
+            continue
+        if not registre.FIND_RE.search(ctx.text(rel)):
+            gaps.append(f"{rel} : décision sans besoin ni exigence amont, absente de la matrice (orphelin dérivé)")
+    return gaps
 
 
 def run(ctx: Ctx) -> list[Result]:
-    sid = ID
-    texts = {r: strip_comments(strip_front_matter(ctx.text(r))) for r in ctx.targets}
-    gaps: list[str] = []
-    ba_defs: dict[str, tuple[str, int, str]] = {}  # BA -> (fichier, ligne, texte)
-    req_ids: dict[str, str] = {}  # exigence -> 1er fichier où elle apparaît
-    pairs: set[tuple[str, str]] = set()
-    for rel, text in texts.items():
-        lines = text.splitlines()
-        mask = code_mask(lines)
-        for i, line in enumerate(lines, 1):
-            if mask[i - 1] or re.search(r"\b(?:BA|N?FR)-(?:xxx|…|\.\.\.)", line, re.I):
-                continue
-            bas, reqs = set(BA_RE.findall(line)), set(REQ_RE.findall(line))
-            for b in bas:
-                if b not in ba_defs or (MOSCOW.search(line) and not MOSCOW.search(ba_defs[b][2])):
-                    ba_defs[b] = (rel, i, line)
-                pairs.update((b, r) for r in reqs)
-            for r in reqs:
-                req_ids.setdefault(r, rel)
-    if not ba_defs and not req_ids:
-        return [Result(sid, "(périmètre)", UNAVAILABLE,
-                       "indisponible : aucun identifiant amont BA-…/FR-…/NFR-… trouvé (fail closed)")]
-    linked_ba = {b for b, _ in pairs}
-    for b, (rel, i, line) in sorted(ba_defs.items()):
-        if not MOSCOW.search(line):
-            gaps.append(f"{b} ({rel}:{i}) : priorité MoSCoW absente")
-        if b not in linked_ba:
-            gaps.append(f"{b} ({rel}:{i}) : aucune exigence liée (FR-/NFR- sur la même ligne)")
-    downstream = [r for r in ctx.targets if r.startswith(("decisions/", "livrables/"))]
-    for r, src in sorted(req_ids.items()):
-        if not any(re.search(rf"\b{re.escape(r)}\b", texts[d]) for d in downstream):
-            gaps.append(f"{r} ({src}) : exigence sans ADR ni livrable aval")
-    all_ids = set(ba_defs) | set(req_ids)
-    for rel in (d for d in downstream if ADR_PATH.match(d)):
-        if not (set(BA_RE.findall(texts[rel])) | set(REQ_RE.findall(texts[rel]))) & all_ids:
-            gaps.append(f"{rel} : décision sans exigence ni besoin amont (orphelin dérivé)")
-    for rel, text in texts.items():  # scénarios de spec : « Tracé vers » avec BA-… et exigence
-        lines = text.splitlines()
-        for idx, line in enumerate(lines):
-            if _SCENARIO.match(line):
-                nxt = "\n".join(lines[idx + 1: idx + 15])
-                trace = re.search(r"Tracé vers\s*:(.*)", nxt)
-                if not trace or not BA_RE.search(trace.group(1)):
-                    gaps.append(f"{rel}:{idx + 1} : scénario sans « Tracé vers » vers un besoin BA-…")
-    return [res(sid, f"ensemble ({len(ctx.targets)} fichier(s))", gaps, "chaîne tracée", "maillon manquant / orphelin")]
+    try:
+        reg = registre.read_registre(ctx.root)
+    except registre.RegistreError as exc:
+        return [Result(ID, registre.REGISTRE_REL, UNAVAILABLE, f"indisponible : {exc} (fail closed)")]
+    if not reg.entries:
+        return [Result(ID, registre.REGISTRE_REL, UNAVAILABLE, "indisponible : aucune entrée BA-… / EX-… dans le registre (fail closed)")]
+    cov = registre.coverage(ctx.root, reg)
+    gaps = _registre_gaps(reg) + _matrix_gaps(ctx.root, reg, cov, sweep=not ctx.explicit) + _adr_gaps(ctx.root, reg, ctx)
+    totals = registre.counts_text(cov)
+    note = f" ; {cov.opaque_links} lien(s) Structurizr non vérifiable(s)" if cov.opaque_links else ""
+    if gaps:
+        return [Result(ID, registre.REGISTRE_REL, GAP, f"maillon manquant / orphelin : {len(gaps)} point(s) ; couverts / total : {totals}{note}", gaps)]
+    return [Result(ID, registre.REGISTRE_REL, OK, f"chaîne tracée ; couverts / total : {totals}{note}")]
 
 
 if __name__ == "__main__":

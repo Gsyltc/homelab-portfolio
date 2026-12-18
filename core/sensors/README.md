@@ -38,8 +38,8 @@ Le dispatcher applique les clauses de sécurité dans le code :
 Les contrôles sont des **faits de forme**, pas des jugements :
 
 - `diagram-validity` vérifie la structure (type de diagramme, délimiteurs, parenthésage), sans rendu.
-- `claim-sources` et `traceability` reposent sur des motifs : `ALI-/HOM-/ORIG-<n>`, `BA-<n>`, `FR-/NFR-<n>`, liens Markdown, ADR cités.
-- `traceability` échoue fermé (`⛔`) s'il ne trouve aucun identifiant amont.
+- `claim-sources` repose sur des motifs : `ALI-/HOM-/ORIG-<n>`, liens Markdown, ADR cités.
+- `traceability` et `contexte-solution` lisent le registre `documentation/03-besoins_affaires_exigences.md` (identifiants `BA-nnn`, `EX-nnn`), la preuve de chargement et la couverture du répertoire de relecture `.a-valider/<issue>/`. Ils échouent fermés (`⛔`) si le registre, la preuve ou la couverture est absent.
 
 ### Hooks
 
@@ -100,7 +100,7 @@ Les résultats vivent **sur l'issue** (piste d'audit existante), jamais dans un 
 
 ## Sensors définis
 
-Treize sensors, alignés sur le contrat amont « Sensors » (schéma de manifeste `id` / `kind` / `command` / `default_severity` / `description` + `category` / `fire_on` / `matches`). Les `id` sont importés **par id nu** dans le champ `sensors:` des fiches de stage (pull-authoring).
+Quatorze sensors, alignés sur le contrat amont « Sensors » (schéma de manifeste `id` / `kind` / `command` / `default_severity` / `description` + `category` / `fire_on` / `matches`). Les `id` sont importés **par id nu** dans le champ `sensors:` des fiches de stage (pull-authoring).
 
 | Sensor | Manifeste | `category` | `fire_on` | `default_severity` | Objet |
 | --- | --- | --- | --- | --- | --- |
@@ -113,9 +113,10 @@ Treize sensors, alignés sur le contrat amont « Sensors » (schéma de manifest
 | `detailed-arch-refs` | [`sensors/detailed-arch-refs.md`](sensors/detailed-arch-refs.md) | document-shape | write | advisory | Renvois vers l'architecture détaillée au format d'ancre Structurizr (`documentation/<SS>#<ancre>`, pas de chemin de fichier) et absence de suffixe de nom de système dans les titres du détail (origine ORIG-261) |
 | `claim-sources` | [`sensors/claim-sources.md`](sensors/claim-sources.md) | provenance | gate | advisory | Chaque affirmation retenue porte une source résoluble ; hypothèses = confirmation humaine explicite |
 | `style-concision` | [`sensors/style-concision.md`](sensors/style-concision.md) | document-shape | write | advisory | Style concis des documents livrables : paragraphes et phrases courts, puces limitées en profondeur, tableaux hors gabarit sobres (`RULE-WS-007`) |
-| `traceability` | [`sensors/traceability.md`](sensors/traceability.md) | traceability | gate | advisory | Chaîne besoin (BA-…, MoSCoW) → exigence → scénario → ADR → livrable cohérente, sans orphelin dérivé |
+| `traceability` | [`sensors/traceability.md`](sensors/traceability.md) | traceability | gate | advisory | Registre des besoins et exigences (BA-nnn, EX-nnn) et matrice de traçabilité : identifiants uniques, MoSCoW, domaine, besoin ↔ exigence, lignes complètes, renvois qui se résolvent, comptes couverts / total |
 | `checklist-progress` | [`sensors/checklist-progress.md`](sensors/checklist-progress.md) | progress | gate | advisory | **Restitue** l'avancement de la checklist d'architecture (`00-checklist-architecture.md`) — % global de la **solution**, du **cadrage**, des **besoins (MoSCoW)** et des **livrables** — lu par l'Architecte de solution intégrateur **avant le gate granulaire unique de la Construction** (`consolidation-handoff`). Il **constate**, ne calcule ni n'écrit rien (barème 80/10/10 = source unique du protocole) ; aucun auto-accept (origine HOM-273) |
-| `ea-sujets-relus` | [`sensors/ea-sujets-relus.md`](sensors/ea-sujets-relus.md) | provenance | gate | advisory | Architecture d'entreprise du client relue (empreintes de `contexte-charge.yaml` égales au contenu actuel), structure cohérente (objectifs, enfermement et sortie, écarts, obsolescence, dérogations, revue), diagrammes HTML autoportants |
+| `ea-sujets-relus` | [`sensors/ea-sujets-relus.md`](sensors/ea-sujets-relus.md) | provenance | gate | advisory | Architecture d'entreprise du client relue (empreintes de `.a-valider/<issue>/contexte-charge.yaml` égales au contenu actuel), structure cohérente (objectifs, enfermement et sortie, écarts, obsolescence, dérogations, revue), diagrammes HTML autoportants |
+| `contexte-solution` | [`sensors/contexte-solution.md`](sensors/contexte-solution.md) | provenance | gate | advisory | Couverture de la solution : contexte du registre chargé et à jour (entrées touchées et voisines), identifiants existants et chargés, issue de chaque entrée chargée, verdict de chaque `EA-P` et `EA-C` imposable |
 | `openspec-valide` | [`sensors/openspec-valide.md`](sensors/openspec-valide.md) | document-shape | gate | advisory | Change OpenSpec actif complet et cohérent : `proposal`, `design`, `tasks`, deltas ; `SHALL` ou `MUST`, `#### Scenario:`, renvoi `BA-…` ; requirements `ADDED` / `MODIFIED` / `REMOVED` / `RENAMED` cohérents avec les specs vivantes. Remplace l'attestation manuelle de l'OpenSpec Expert (origine HOM-509) |
 
 > `linter` et `type-check` (sensors AI-DLC de qualité de code) restent **N/A** tant que le dépôt ne produit ni code ni IaC ; ils seront ajoutés le jour où un livrable exécutable apparaît (repli « stratégie de tests » de l'axe de vérification.

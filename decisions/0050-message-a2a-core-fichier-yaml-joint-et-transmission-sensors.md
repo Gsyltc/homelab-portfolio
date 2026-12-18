@@ -86,6 +86,7 @@ Un artefact de sensors distinct du message A2A.
 
 - 2026-12-16 — Champ `contexte_charge` ajouté au schéma du message A2A : fichier `contexte-charge.yaml` joint, preuve de chargement de l'architecture d'entreprise du client, produite par un script et non rédigée par l'agent (voir [ADR-0116](0116-architecture-entreprise-togaf-legere-par-client-chargee-a-la-demande.md)).
 - 2026-12-17 — Champs `impacts_securite` et `notes_implementation` ajoutés au schéma du message A2A. Le premier liste les impacts de sécurité à intégrer (délégation) ou émergents (retour). Le second référence les `IMP-nnn` de sécurité et de cohérence de l'ADR à suivre par le producteur (voir [ADR-0117](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)).
+- 2026-12-18 — Champs `contexte_registre` (preuve de chargement du registre des besoins et exigences, produite par un script) et `couverture_solution` (couverture de la solution) ajoutés au schéma du message A2A. Les fichiers générés (`contexte-charge.yaml`, `contexte-registre.yaml`, `couverture-solution.yaml`) sont écrits dans le répertoire de relecture `<projet>/.a-valider/<issue>/`, jamais livrés ; `contexte_charge` désigne désormais le fichier de ce répertoire. Voir [ADR-0122](0122-registre-besoins-exigences-couverture-de-la-solution-et-matrice-de-tracabilite.md).
 
 ## Références
 

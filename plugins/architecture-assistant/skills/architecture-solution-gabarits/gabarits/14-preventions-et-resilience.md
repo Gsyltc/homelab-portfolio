@@ -39,7 +39,7 @@ Il se compose de processus à mettre en œuvre après la survenue d'un incident 
 | ------- | ---------------------------------- | ----------------------------------- | -------------------------------------------------------------- | ------------------- |
 | RES-001 | A définir (ex. PROC-001 / SYS-001) | Critique / Élevée / Moyenne / Basse | Perte de chiffre d'affaires, image de marque, impact juridique | RTO / RPO associés  |
 
-**Tableau 69. Criticité par système / processus**
+**Tableau 68. Criticité par système / processus**
 
 ### Indicateurs clés (RTO / RPO)
 
@@ -52,7 +52,7 @@ RPO (Recovery Point Objective) : période des données non récupérables, c'est
 | -------------------- | --------- | ------------------------------------------ | --------------------------- | --------------------------- | ------------------------------------ | ----------------------------------------------------- | -------------------- | ----------- | ------- |
 | A définir            |           | Perte de DC, perte de région, cyberattaque |                             |                             |                                      |                                                       |                      |             |         |
 
-**Tableau 70. RTOs et RPOs**
+**Tableau 69. RTOs et RPOs**
 
 ### Niveau de services
 
@@ -73,7 +73,7 @@ Les SLO doivent être **concrets** : cible, méthode de mesure, alerte et budget
 | ------- | --------------------------- | ----------------------------------------- | ------------------------------------ | --------------- | ----------------------- |
 | SLO-001 | Ex. disponibilité ≥ 99,95 % | Ex. sondes de santé sur le point d'entrée | Ex. sous 95 % sur 30 jours glissants | Ex. 4,4 h/mois  | Ex. SLA 99,9 %          |
 
-**Tableau 71. SLO – objectifs de niveau de service**
+**Tableau 70. SLO – objectifs de niveau de service**
 
 #### Indicateurs de niveau de service (SLI)
 

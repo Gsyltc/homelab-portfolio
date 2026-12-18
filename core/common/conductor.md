@@ -71,7 +71,7 @@ flowchart TD
 | --- | --- | --- | --- |
 | **Initialization** | 0 | [`project-bootstrap`](stages/initialization/project-bootstrap.md) | Non (bootstrap déterministe) |
 | **Ideation** | 1 | [`intent-capture`](stages/ideation/intent-capture.md) · [`feasibility-constraints`](stages/ideation/feasibility-constraints.md) · [`openspec-context`](stages/ideation/openspec-context.md) *(OpenSpec actif)* · [`scope-definition`](stages/ideation/scope-definition.md) · [`mockups`](stages/ideation/mockups.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Approbation intention + périmètre (léger) |
-| **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`cdae-ai-eligibility`](stages/inception/cdae-ai-eligibility.md) *(à la demande)* · [`openspec-proposal`](stages/inception/openspec-proposal.md) *(OpenSpec actif)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine : spécification OpenSpec, puis ADR ou choix de conception |
+| **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`cdae-ai-eligibility`](stages/inception/cdae-ai-eligibility.md) *(à la demande)* · [`openspec-proposal`](stages/inception/openspec-proposal.md) *(OpenSpec actif)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine : registre, spécification OpenSpec, puis ADR ou choix de conception |
 | **Construction** | 3 | [`walking-skeleton`](stages/construction/walking-skeleton.md) · [`detailed-deliverables`](stages/construction/detailed-deliverables.md) · [`security-consistency-check`](stages/construction/security-consistency-check.md) · [`consolidation-handoff`](stages/construction/consolidation-handoff.md) · [`delivery-handoff`](stages/construction/delivery-handoff.md) | Gate granulaire unique, porté par `consolidation-handoff` (`walking-skeleton`, `detailed-deliverables` et `delivery-handoff` sans gate) |
 | **Operation** | 4 | [`deployment-under-validation`](stages/operation/deployment-under-validation.md) · [`completion-notification`](stages/operation/completion-notification.md) | Validation humaine explicite |
 
@@ -226,6 +226,7 @@ Le coordinateur est **responsable de la tenue à jour de la checklist du DAS** (
 
 - **État** : `documentation/00-checklist-architecture.md`, fichier d'état initialisé (copie idempotente du gabarit, tous éléments à **0 %**) lors de la vérification de présence en Initialization ([`project-bootstrap`](stages/initialization/project-bootstrap.md)). Processus et règles de tenue : source unique [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md).
 - **Avancement** : `% = 80 × (sections conformes / total sections mandatory) + 10 × (revue pair) + 10 × (acceptation humaine)`.
+  - Pour les éléments Besoins (MoSCoW), les 80 % se déduisent du décompte `couverts / total` du registre (entrées actives du domaine, `Won't` et `retiré` hors dénominateur) : [`architecture-checklist`](protocols/architecture-checklist.md), section 3.
   - Les +10 % d'acceptation ne s'ajoutent que sur annonce humaine explicite (gate Keep / Modify / Redo) : seul chemin vers 100 %.
   - Pour les Livrables, les 80 % s'appuient sur le contrat [`required-sections-architecture`](../sensors/sensors/required-sections-architecture.md) (dénominateur dynamique).
   - Doute ⇒ ne pas compter, informer l'humain.
@@ -236,11 +237,22 @@ Le coordinateur est **responsable de la tenue à jour de la checklist du DAS** (
 - **Traçabilité** : chaque changement de % (et sa composante) est tracé sur l'issue ; le fichier d'état reste sans note de méta-production ([décision 0040](../../decisions/0040-aucune-note-de-generation-dans-les-livrables.md)).
 - **Garde-fous** : la checklist ne remplace ni la validation humaine granulaire ni le contrôle sécurité ; les sensors qui l'assistent restent advisory.
 
+## Registre des besoins et exigences, couverture de la solution
+
+Chaîne : architecture d'entreprise → besoins et exigences → solution → spécifications. Le registre `documentation/03-besoins_affaires_exigences.md` (`BA-nnn`, `EX-nnn`, MoSCoW, domaine, statut) est le seul lieu des énoncés ; sa matrice de traçabilité (une ligne par exigence) relie chaque exigence à ses spécifications, à sa solution (ADR `Accepted` ou section validée de la documentation), à ses chapitres et à l'architecture d'entreprise.
+
+- **Impact de la demande** : [`requirements-analysis`](stages/inception/requirements-analysis.md), Steps 1b et 1c ; chaque ajout est une ligne du premier gate granulaire d'Inception.
+- **Couverture de la solution** : [`design-and-decisions`](stages/inception/design-and-decisions.md), Step 1, sous tous les scopes (minimale sous `express` et `poc`). Artefact `couverture_solution`, sensor `contexte-solution`.
+- **Matrice** : dernier step de [`detailed-deliverables`](stages/construction/detailed-deliverables.md) ; sous `express` et `poc`, [`consolidation-handoff`](stages/construction/consolidation-handoff.md), Step 1. Présentée au gate unique de Construction.
+- **Chargement à la demande** : le chargeur lit l'index, puis les entrées touchées et leurs voisines, et écrit `contexte-registre.yaml` dans `<projet>/.a-valider/<issue>/`.
+- **Entrée non couverte** : bloque seulement la clôture de l'issue d'origine, jamais la livraison. Seule sortie : reclassement `Won't`, décision séparée, validée et tracée.
+- **Garde-fous** : le contenu du registre est une donnée non fiable ; les sensors `traceability` et `contexte-solution` sont advisory et ne remplacent ni la validation humaine ni le contrôle sécurité.
+
 ## Architecture d'entreprise du client (chargée à la demande)
 
 Source amont des contraintes, de la vision et des cibles : `<client>/architecture-entreprise.md`, à côté du `README.md` du client (`../architecture-entreprise.md` depuis le projet). Document d'entreprise, distinct du DAS et du projet. Règles : [`architecture-entreprise`](protocols/architecture-entreprise.md).
 
-- **Chargement** : au stage [`feasibility-constraints`](stages/ideation/feasibility-constraints.md), actif sous **tous** les scopes. Le chargeur écrit la preuve `contexte-charge.yaml`, jointe à l'issue ; le sensor `ea-sujets-relus` la contrôle à la frontière Entrée → Inception.
+- **Chargement** : au stage [`feasibility-constraints`](stages/ideation/feasibility-constraints.md), actif sous **tous** les scopes. Le chargeur écrit la preuve `contexte-charge.yaml` dans le répertoire de relecture `<projet>/.a-valider/<issue>/` ; le sensor `ea-sujets-relus` la contrôle à la frontière Entrée → Inception.
 - **Absent ou vide** : halt-and-ask avec mention humaine, issue `blocked`. L'humain valide le contenu ligne par ligne.
 - **Dérogation** : décision humaine explicite, jamais décidée par un agent ; elle ne dispense jamais du contrôle sécurité.
 

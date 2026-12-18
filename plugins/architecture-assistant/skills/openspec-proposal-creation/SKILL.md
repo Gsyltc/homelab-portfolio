@@ -28,7 +28,7 @@ Proposal Progress:
 - [ ] Step 4: Draft proposal.md (Why/What/Impact)
 - [ ] Step 5: Create tasks.md implementation checklist
 - [ ] Step 6: Write spec deltas with EARS format
-- [ ] Step 6b: Build the MoSCoW traceability matrix (specs ↔ business needs ↔ requirements)
+- [ ] Step 6b: Cite the registry identifiers (specs ↔ business needs ↔ requirements)
 - [ ] Step 7: Validate proposal structure
 - [ ] Step 8: Hand over for validation
 ```
@@ -140,26 +140,24 @@ AND redirects to the dashboard
 
 **For validation patterns**, see [reference/VALIDATION_PATTERNS.md](reference/VALIDATION_PATTERNS.md)
 
-### Step 6b: Build the MoSCoW traceability matrix (specs ↔ business needs ↔ requirements)
+### Step 6b: Cite the registry identifiers (specs ↔ business needs ↔ requirements)
 
-Each scenario / use case MUST be traceable to a **business need** and prioritised with **MoSCoW**.
-This makes the chain **spec ↔ business need ↔ requirement** auditable and feeds the architecture
-checklist recap element.
+Each requirement and scenario MUST be traceable to the **registry** `documentation/03-besoins_affaires_exigences.md`
+(business needs `BA-nnn`, requirements `EX-nnn`, MoSCoW priority, domain). The registry and its traceability matrix
+are the **only** matrix: do not build a second one in `proposal.md`.
 
 1. On every requirement of the spec deltas, fill the annotations introduced by the
    [spec-delta template](templates/spec-delta.md):
-   - **Priorité MoSCoW** : `Must` / `Should` / `Could` / `Won't`
-   - **Besoin d'affaires amont** : stable identifier `BA-…` + short label (from the business needs
-     traced in the inception stage `requirements-analysis` — `besoins_traces`)
-   - **Exigence amont** : upstream requirement identifier when applicable
-2. On every scenario, fill the `> Tracé vers : {BA-… / Exigence : …}` line.
-3. Consolidate everything into the **« Matrice de traçabilité MoSCoW »** section of `proposal.md`
-   (one row per scenario / use case): `Besoin d'affaires | Priorité MoSCoW | Exigence | Scénario | Capacité`.
+   - **Priorité MoSCoW** : `Must` / `Should` / `Could` / `Won't`, as recorded in the registry
+   - **Besoin d'affaires amont** : the `BA-nnn` identifier of the registry
+   - **Exigence** : the `EX-nnn` identifier of the registry
+2. On every scenario, fill the `> Tracé vers : {BA-nnn / EX-nnn}` line.
+3. Never invent an identifier: a business need or requirement missing from the registry is first added to it
+   (stage `requirements-analysis`, validated by the human), then cited.
 
-> This matrix is the **recap element** read by the coordinator to keep the **Besoins (MoSCoW)** element of
-> the architecture checklist up to date (`core/common/protocols/architecture-checklist.md`), and it is cross-checked
-> by the `traceability` sensor (`core/sensors/sensors/traceability.md`). Keep the business-need identifiers (`BA-…`)
-> and requirement identifiers stable so the chain stays resolvable.
+> The architecture coordinator reads the registry matrix (not the proposal) for the **Besoins (MoSCoW)** element of the
+> checklist; the `traceability` sensor cross-checks it. The `Spécifications liées` column of the matrix points to the specs
+> you write (`openspec/specs/<capability>/spec.md`, or the change under `openspec/changes/`).
 
 **Rule — no orphans**: every scenario traces to a requirement; every requirement traces to a business need
 and carries a MoSCoW priority. A scenario without a `Tracé vers` line, or a requirement without a MoSCoW
@@ -173,13 +171,12 @@ Run these checks before presenting to user:
 Structure Checklist:
 - [ ] Directory exists: `openspec/changes/{change-id}/`
 - [ ] proposal.md has Why/What/Impact sections
-- [ ] proposal.md has a « Matrice de traçabilité MoSCoW » section (specs ↔ business needs ↔ requirements)
 - [ ] tasks.md has numbered task list (5-15 items)
 - [ ] Spec deltas have operation headers (ADDED/MODIFIED/REMOVED)
 - [ ] Requirements follow `### Requirement: <name>` format
-- [ ] Each requirement carries a MoSCoW priority + an upstream business need (`BA-…`)
+- [ ] Each requirement carries a MoSCoW priority + its registry identifiers (`BA-nnn`, `EX-nnn`)
 - [ ] Scenarios use `#### Scenario:` format (4 hashtags)
-- [ ] Each scenario carries a `Tracé vers` line (business need / requirement)
+- [ ] Each scenario carries a `Tracé vers` line (`BA-nnn` / `EX-nnn`)
 ```
 
 **Automated checks**:

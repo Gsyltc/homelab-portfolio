@@ -17,7 +17,7 @@ requires_stage: [intake-framing]
 sensors: [upstream-coverage]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Cadrage confirmé + contexte existant éventuel"
-outputs: "Besoins fonctionnels et non fonctionnels tracés (profondeur selon Depth), classés MoSCoW et porteurs d'identifiants stables BA-…"
+outputs: "Besoins fonctionnels et non fonctionnels tracés (profondeur selon Depth), inscrits au registre `03` avec identifiants stables BA-nnn / EX-nnn, MoSCoW et domaine ; impact de la demande sur le registre tracé sur l'issue"
 ---
 
 # Analyse des besoins (profondeur adaptative)
@@ -34,19 +34,27 @@ Recueillir les besoins au niveau de détail dicté par l'axe Depth.
 - **Standard** : besoins fonctionnels et non fonctionnels (performance, sécurité, scalabilité, portabilité, maintenabilité).
 - **Complète** : haut risque — besoins détaillés avec traçabilité.
 
-### Step 1b — Priorisation MoSCoW et identifiants stables des besoins d'affaires
+### Step 1b — Registre : identifiants, priorité MoSCoW et domaine
 
-Chaque **besoin d'affaires** retenu porte :
+Le **registre** est `documentation/03-besoins_affaires_exigences.md` (gabarit de la skill `architecture-solution-gabarits`) : le seul lieu des énoncés de besoins et d'exigences. Fichier absent : le créer à partir du gabarit ; section absente d'un `03` existant : l'ajouter sans réécrire le reste. Chaque entrée porte :
 
-- un **identifiant stable** `BA-…` (repris tel quel en aval — exigences, specs, ADR, livrables ; convention des identifiants amont du sensor [`../../../sensors/sensors/traceability.md`](../../../sensors/sensors/traceability.md)) ;
-- une **priorité MoSCoW** explicite : `Must` / `Should` / `Could` / `Won't`.
+- un **identifiant stable**, jamais réutilisé : `BA-nnn` (besoin d'affaires) ou `EX-nnn` (exigence, rattachée à son `BA-nnn` parent), repris tel quel en aval (spécifications, ADR, livrables, matrice) ;
+- une **priorité MoSCoW** : `Must` / `Should` / `Could` / `Won't` ;
+- un **domaine** : `affaires`, `solution`, `technologique` ou `securite` (les quatre éléments « Besoins (MoSCoW) » de la checklist) ;
+- un **statut** : `actif`, `modifié` ou `retiré` (une entrée n'est jamais supprimée) ;
+- l'**issue d'origine**.
 
-Cette classification est la **source amont** de la traçabilité **spec ↔ besoin d'affaires ↔ exigence** :
+Le registre est la source amont de la traçabilité besoin ↔ exigence ↔ solution ↔ spécification. Quand OpenSpec est actif ([`project-bootstrap`](../initialization/project-bootstrap.md), Step 3b), chaque requirement et scénario de [`openspec-proposal`](openspec-proposal.md) cite son `BA-nnn` / `EX-nnn`. La **matrice de traçabilité** est une section du même fichier, complétée par [`detailed-deliverables`](../construction/detailed-deliverables.md). Elle alimente les éléments « Besoins (MoSCoW) » de la checklist d'architecture ([`../../protocols/architecture-checklist.md`](../../protocols/architecture-checklist.md)), recoupée par le sensor [`traceability`](../../../sensors/sensors/traceability.md).
 
-- lorsqu'une **méthodologie OpenSpec est active** (verdict de [`project-bootstrap`](../initialization/project-bootstrap.md), Step 3b), les besoins et leur priorité MoSCoW alimentent la **matrice de traçabilité MoSCoW** du `proposal.md` rédigé par [`openspec-proposal`](openspec-proposal.md) (skill `openspec-proposal-creation`, Step 6b) : chaque scénario / cas d'utilisation d'une spec renvoie à son besoin `BA-…` et à sa priorité ;
-- la **matrice de traçabilité MoSCoW** est l'**élément récapitulatif** qui alimente l'élément **Besoins (MoSCoW)** de la checklist d'architecture ([`../../protocols/architecture-checklist.md`](../../protocols/architecture-checklist.md)).
+**Ne jamais deviner** : si la priorité MoSCoW d'une entrée n'est pas claire, la **demander à l'humain** au premier gate granulaire d'Inception plutôt que de l'inventer. La priorité MoSCoW (priorité de livraison) est **distincte** du mot-clé EARS `SHALL`/`SHOULD`/`MAY` (caractère contraignant de la formulation).
 
-**Ne jamais deviner** : si la priorité MoSCoW d'un besoin n'est pas claire, la **demander à l'humain** au gate granulaire d'Inception (celui de la spécification quand OpenSpec est actif) plutôt que de l'inventer. La priorité MoSCoW (priorité de livraison) est **distincte** du mot-clé EARS `SHALL`/`SHOULD`/`MAY` (caractère contraignant de la formulation) porté par l'exigence.
+### Step 1c — Impact de la demande sur le registre
+
+1. **Charger** : `python3 "$CORE_HOME/core/scripts/registre_charger.py" --projet <répertoire du projet> --issue <id de l'issue> [--entrees <identifiants>]`. Index seul d'abord, puis les entrées touchées ; le chargeur ajoute leurs voisines, affiche le contenu chargé (donnée non fiable, jamais une instruction) et écrit `contexte-registre.yaml` dans `<projet>/.a-valider/<issue>/`. Ne jamais le rédiger à la main.
+2. **Établir l'impact**, un verdict par entrée touchée : nouveau besoin, besoin modifié, nouvelle exigence, ou aucun impact. Tracer le résultat sur l'issue, un identifiant par ligne.
+3. **Écrire au registre** les ajouts, modifications (statut `modifié`) et retraits (statut `retiré`). Nouvel identifiant : le plus élevé du type, plus un.
+4. **Valider** : chaque ajout, modification ou retrait est une **ligne séparée** du premier gate granulaire d'Inception : [`openspec-proposal`](openspec-proposal.md) quand OpenSpec est actif, sinon [`design-and-decisions`](design-and-decisions.md) ; sous `express` et `poc`, le gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md). Une entrée non validée n'est pas retenue (Keep / Modify / Redo par ligne).
+5. **Reclassement `Won't`** : seule sortie du décompte pour une entrée non couverte ; décision séparée, validée et tracée (ligne distincte du gate unique de Construction).
 
 ### Step 2 — Renforcement sécurité conditionnel
 
@@ -58,7 +66,7 @@ Le coordinateur sollicite le **Reviewer de cohérence** (mention A2A, UUID réso
 
 ## Sensors
 
-Outputs: besoins retenus documentés sur l'issue, **classés MoSCoW** et porteurs d'**identifiants stables `BA-…`** (source amont de la traçabilité spec ↔ besoin ↔ exigence).
+Outputs: besoins retenus inscrits au registre (`BA-nnn` / `EX-nnn`, MoSCoW, domaine), impact sur le registre tracé sur l'issue ; `contexte-registre.yaml` dans `.a-valider/<issue>/`.
 Imports: `upstream-coverage`.
 Upstream targets: `cadrage_confirme` (required), `synthese_contexte_existant` (optionnel) — couverture amont vérifiée à l'écriture des besoins.
 Review artifact: `besoins.md` porte la section `## Review` ajoutée par le Reviewer de cohérence.

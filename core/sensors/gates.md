@@ -34,8 +34,9 @@ boundaries:
       - adr_conception
       - diagramme_principal
       - scope_et_axes_confirmes
+      - couverture_solution
     checks: [artefacts-presents, liaison-tracabilite, absence-orphelin]
-    sensors: [diagram-validity, data-lifecycle, claim-sources, style-concision, openspec-valide]   # openspec-valide : le change OpenSpec validé au gate de la spécification est complet et cohérent avec les specs vivantes ; data-lifecycle : advisory pour tous (assiste l'Architecte de solution, alerte le coordinateur — jamais bloquant) ; claim-sources : chaque affirmation de la conception porte une source résoluble
+    sensors: [diagram-validity, data-lifecycle, claim-sources, style-concision, openspec-valide, contexte-solution]   # openspec-valide : le change OpenSpec validé au gate de la spécification est complet et cohérent avec les specs vivantes ; data-lifecycle : advisory pour tous (assiste l'Architecte de solution, alerte le coordinateur — jamais bloquant) ; claim-sources : chaque affirmation de la conception porte une source résoluble ; contexte-solution : le contexte du registre est chargé et à jour, les identifiants cités existent, chaque entrée chargée reçoit une issue, chaque EA-P et EA-C imposable un verdict (⛔ si la preuve ou la couverture est absente)
 
   - id: construction-operation
     frontiere: "Construction → Operation"
@@ -64,7 +65,7 @@ python3 "$CORE_HOME/core/scripts/sensor.py" --root <projet> gate <id-frontière>
 
 Le script produit le « Rapport de vérification » ci-dessous.
 
-- **`artefacts-presents`** — vérifié par fichier pour `adr_conception`, `adr_a_jour`, `livrables_detailles` et `diagramme_principal`. Les autres artefacts (ex. `demande_brute_consignee`) vivent sur l'issue : ils restent `⛔` tant que le coordinateur ne les atteste pas avec `--attest`.
+- **`artefacts-presents`** — vérifié par fichier pour `adr_conception`, `adr_a_jour`, `livrables_detailles`, `diagramme_principal` et `couverture_solution` (`.a-valider/<issue>/couverture-solution.yaml`). Les autres artefacts (ex. `demande_brute_consignee`) vivent sur l'issue : ils restent `⛔` tant que le coordinateur ne les atteste pas avec `--attest`.
 - **`liaison-tracabilite`** — verdict du sensor [`traceability`](sensors/traceability.md).
 - **`absence-orphelin`** — verdict du sensor [`upstream-coverage`](sensors/upstream-coverage.md).
 - **`sensors`** — chaque sensor listé pour la frontière est exécuté en balayage de gate.

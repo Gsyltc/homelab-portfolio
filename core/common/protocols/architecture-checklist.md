@@ -19,14 +19,11 @@ Quatre sections, éléments **fixes** ; aucun ajout / retrait sans décision tra
 - **Livrables** — Architecture de solution (DAS) · Architecture Logicielle détaillée · Architecture de données détaillée · Architecture de sécurité détaillée · Architecture infrastructure détaillée
 - **Projets** — Planification · Coûts · Risques · Exploitation · **Arrimages** (élément décomposé par **rôles mandatory**, section 2.1)
 
-> **Élément récapitulatif de la section Besoins (MoSCoW).** La priorisation MoSCoW des besoins d'affaires est
-> **tracée en amont** par le stage [`../stages/inception/requirements-analysis.md`](../stages/inception/requirements-analysis.md)
-> (Step 1b : besoins classés MoSCoW, identifiants stables `BA-…`). Lorsqu'une **méthodologie OpenSpec** est active,
-> elle est consolidée dans la **matrice de traçabilité MoSCoW** du `proposal.md` (Step 6b), reliant
-> **spec ↔ besoin ↔ exigence** (chaque scénario renvoie à son besoin `BA-…` et à sa priorité). Cette matrice est
-> l'**élément récapitulatif** que le coordinateur lit pour suivre la conformité de la section (section 6), recoupé
-> par le sensor [`traceability`](../../sensors/sensors/traceability.md). Elle n'**établit** la conformité des quatre
-> éléments que de façon traçable ; elle ne les **redéfinit pas**.
+> **Registre et matrice : source des éléments Besoins (MoSCoW).**
+> - Les quatre éléments de la section sont les quatre **domaines** du registre `documentation/03-besoins_affaires_exigences.md` : `affaires`, `solution`, `technologique`, `securite`.
+> - Chaque besoin `BA-nnn` et chaque exigence `EX-nnn` y porte son domaine, sa priorité MoSCoW et son statut (stage [`../stages/inception/requirements-analysis.md`](../stages/inception/requirements-analysis.md), Steps 1b et 1c).
+> - La **matrice de traçabilité** du même fichier (une ligne par exigence, tenue par [`../stages/construction/detailed-deliverables.md`](../stages/construction/detailed-deliverables.md), Step 4) établit la couverture.
+> - Le sensor [`traceability`](../../sensors/sensors/traceability.md) recoupe le décompte `couverts / total` de chaque domaine ; le coordinateur le lit pour tenir la checklist.
 
 Chaque élément est suivi **en pourcentage** selon le **barème 80/10/10** de la section 3. Un élément n'atteint **100 %** que lorsque sa part « sections conformes » est complète **et** que sa **revue par un pair** et son **acceptation humaine** sont réalisées.
 
@@ -66,7 +63,8 @@ où `revue pair réalisée` et `acceptation humaine` valent `0` ou `1`. Résulta
 - **Part 80 % — conformité des sections.** `sections conformes / total sections mandatory` est la proportion des **sous-éléments mandatory** présents et conformes (section 6) :
   - pour un **livrable** (section Livrables) : ses **sections mandatory** d'après le contrat **source unique** [`required-sections-architecture`](../../sensors/sensors/required-sections-architecture.md) ;
   - pour **Arrimages** (section Projets) : ses **rôles mandatory** d'après la matrice RACI du DAS `001` (section 2.1), avec dénominateur **5** (ou **6** si Loi 25 activée) ;
-  - pour les éléments **sans sous-éléments mandatory décomptés** (Cadrage, Besoins MoSCoW, et Projets **sauf Arrimages**), la part 80 % est **binaire** : `0` tant que l'élément n'est pas présent et conforme, `80` dès qu'il l'est — l'élément est traité comme une **unité suivie**.
+  - pour les quatre éléments **Besoins (MoSCoW)** (un par domaine du registre), la part 80 % est `80 × (entrées couvertes / entrées actives du domaine)` : voir « Décompte des Besoins » ci-dessous ;
+  - pour les éléments **sans sous-éléments mandatory décomptés** (Cadrage, et Projets **sauf Arrimages**), la part 80 % est **binaire** : `0` tant que l'élément n'est pas présent et conforme, `80` dès qu'il l'est — l'élément est traité comme une **unité suivie**.
 - **Part +10 % — revue par un pair.** Ajoutée **une fois** qu'une **revue par un pair** (peer review) de l'élément a été réalisée et tracée sur l'issue.
 - **Part +10 % — acceptation humaine.** Ajoutée **une fois** que l'humain a **explicitement accepté** l'élément (gate de validation humaine granulaire — source unique [`../conductor.md`](../conductor.md), « La boucle aux gates : Keep / Modify / Redo » ; en Construction, ce gate est le gate unique de [`consolidation-handoff`](../stages/construction/consolidation-handoff.md)). Aucun agent ne s'auto-accepte.
 
@@ -75,6 +73,17 @@ Les trois parts sont **indépendantes** : la revue pair et l'acceptation peuvent
 ### Dénominateur dynamique
 
 Le `total sections mandatory` d'un livrable est celui du contrat `required-sections-architecture` **au moment du calcul**. Toute **section ou fichier mandatory ajouté au fil de l'eau** s'ajoute au **dénominateur total** ; la part 80 % se **recalcule** sur le nouveau total (une section nouvellement requise non encore produite **abaisse** mécaniquement le %). La checklist ne redéfinit **aucun** contrat de sections : `required-sections-architecture` fait foi. Le même principe vaut pour **Arrimages** : l'**activation de la Loi 25** fait entrer le **Responsable Légal** au dénominateur (5 → 6 rôles mandatory), recalculant d'autant la part 80 %.
+
+### Décompte des Besoins (couverts / total)
+
+- **Dénominateur** : entrées du domaine au statut `actif` ou `modifié`, `BA-nnn` et `EX-nnn` comptés chacun. `Won't` et `retiré` sortent du dénominateur, qui se recalcule à chaque ajout (dénominateur dynamique).
+- **Entrée couverte** :
+  - une exigence est couverte quand sa ligne de matrice est complète : besoin ↔ exigence, solution reliée à un ADR `Accepted` ou à une section validée de la documentation, spécification liée (`Sans objet` si OpenSpec est désactivé), `EA-…` si applicable ;
+  - un besoin est couvert quand il a au moins une exigence active et que toutes le sont.
+- **Statut déduit du décompte** : l'élément est affiché `couverts / total` (ex. `3 / 5`). Une entrée non couverte n'est pas terminée ; aucun statut « reporté ».
+- **Domaine sans entrée active** : part 80 % à 0 tant que l'humain n'a pas validé « Sans objet » pour ce domaine (jamais présumé conforme).
+- **Seule sortie** pour une entrée non couverte : reclassement `Won't`, par une décision séparée, validée et tracée (ligne distincte du gate unique de [`consolidation-handoff`](../stages/construction/consolidation-handoff.md)). Une entrée non couverte bloque la clôture de l'issue d'origine, jamais la livraison.
+- Les parts +10 % (revue pair, acceptation humaine) restent indépendantes du décompte.
 
 ### Agrégation (section et global)
 
@@ -121,7 +130,7 @@ Pour établir la **part 80 %** d'un élément (proportion `sections conformes / 
 - ils sont **clairs**, **sans note de génération d'agent** (réf. décision [`0040`](../../../decisions/0040-aucune-note-de-generation-dans-les-livrables.md)), **sans doublon**, **sans incohérence** ;
 - pour la section **Livrables**, **chaque section requise** est comptée **conforme** uniquement si elle est **présente et non vide**, selon le sensor [`required-sections-architecture`](../../sensors/sensors/required-sections-architecture.md) (**source unique** du contrat et du **total** servant de dénominateur — ne pas le redupliquer ici ; le sensor reste **advisory** et **n'autorise jamais** à se passer de la validation humaine). Pour l'**architecture de sécurité détaillée**, le décompte porte sur les sections des volets `das:` (fichier `11`) et `securite:` ; la section « Frontières de confiance » n'est conforme que si son **diagramme** est présent et valide ;
 - pour l'élément **Arrimages** (section Projets), **chaque rôle mandatory** (section 2.1) est compté **conforme** uniquement s'il est **présent et nommé** (colonne « Nom » renseignée) dans la matrice RACI du DAS `001` ; le couple « Architecte de solution / intégrateur » est conforme dès que **l'un** des deux est nommé ; le **Responsable Légal** n'entre au dénominateur **que si la Loi 25 est activée**.
-- pour les éléments de la section **Besoins (MoSCoW)**, la part 80 % (binaire) n'est comptée **conforme** que si le besoin est **tracé et priorisé MoSCoW** en amont (mécanisme : section 2, identifiants `BA-…`, matrice de traçabilité du `proposal.md` si OpenSpec actif). Une chaîne de traçabilité **incomplète** (besoin sans priorité, scénario sans renvoi à son `BA-…`) **ne compte pas** (recoupe le sensor [`traceability`](../../sensors/sensors/traceability.md)).
+- pour les éléments de la section **Besoins (MoSCoW)**, la part 80 % est le décompte `couverts / total` du domaine (section 3, « Décompte des Besoins »), lu dans le registre et sa matrice ; une chaîne **incomplète** (exigence sans besoin, ligne de matrice incomplète, ADR non `Accepted`, renvoi qui ne se résout pas) **ne compte pas** (recoupe le sensor [`traceability`](../../sensors/sensors/traceability.md)).
 
 Le **total** de sections mandatory (dénominateur) suit le **dénominateur dynamique** (section 3). Toute section en échec de vérification ou ambiguë **ne compte pas** ⇒ elle **abaisse** la part 80 % ; en cas de doute, **ne pas compter** et informer l'humain (section 4).
 

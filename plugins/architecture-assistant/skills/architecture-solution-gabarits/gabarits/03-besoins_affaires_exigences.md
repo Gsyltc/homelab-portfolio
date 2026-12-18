@@ -4,6 +4,8 @@ theme: Besoins d'affaires, BAE, cas d'usage
 domaine: [affaires]
 sujets:
   - Besoins d'affaires et exigences
+  - Registre des besoins et exigences
+  - Matrice de traçabilité
   - Processus d'affaires
   - Cas d'utilisation
 types_presentation: [entreprise]
@@ -14,8 +16,45 @@ ordre_presentation: 3
 ## Besoins d'affaires et exigences
 
 <!-- 
-Cette section décrit les **processus d'affaires significatifs pour la solution** et les **cas d'utilisation au niveau de la solution**. Les cas d'utilisation détaillés sont à renseigner dans la partie « Architecture logicielle » (`06-architecture-solutions.md`).
+Cette section porte le **registre unique** des besoins d'affaires et des exigences du projet, la **matrice de traçabilité**, les **processus d'affaires significatifs pour la solution** et les **cas d'utilisation au niveau de la solution**. Les cas d'utilisation détaillés sont à renseigner dans la partie « Architecture logicielle » (`06-architecture-solutions.md`).
 -->
+
+### Registre des besoins et exigences
+
+<!--
+Seul lieu des énoncés de besoins et d'exigences du projet : aucun autre document ne les recopie (renvoyer par identifiant).
+
+- Une ligne par entrée. Identifiants `BA-nnn` (besoin d'affaires) et `EX-nnn` (exigence, rattachée à son `BA-nnn` parent), 3 chiffres, **jamais réutilisés**. Les exigences non fonctionnelles (performance, sécurité, disponibilité…) sont des `EX` à cible mesurable dans l'énoncé.
+- `Type` : `BA` ou `EX`. `Parent` : `BA-nnn` d'une exigence (vide pour un besoin).
+- `MoSCoW` : `Must`, `Should`, `Could` ou `Won't`. À défaut de priorité claire, la demander à l'humain, ne jamais l'inventer.
+- `Domaine` : `affaires`, `solution`, `technologique` ou `securite`.
+- `Statut` : `actif`, `modifié` ou `retiré`. Une entrée n'est jamais supprimée : `retiré`. `modifié` compte comme actif.
+- `Issue d'origine` : la demande qui a introduit l'entrée.
+- `Won't` et `retiré` sortent du décompte « couverts / total » de la checklist. Une entrée non couverte n'a qu'une sortie : un reclassement `Won't`, par une décision séparée, validée et tracée.
+- Les scénarios (EARS) vivent dans les spécifications OpenSpec ; ils citent `BA-nnn` / `EX-nnn`.
+- Chargement à la demande : l'index (`ID`, `Type`, `Intitulé`, `MoSCoW`, `Domaine`, `Statut`), puis les entrées touchées et leurs voisines. Ne pas recharger tout le tableau.
+-->
+
+| ID | Type | Intitulé | Énoncé | Parent | MoSCoW | Domaine | Statut | Issue d'origine |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BA-nnn | BA | <intitulé du besoin> | <énoncé> | | Must | affaires | actif | <issue> |
+| EX-nnn | EX | <intitulé de l'exigence> | <énoncé, cible mesurable si non fonctionnelle> | BA-nnn | Must | solution | actif | <issue> |
+
+### Matrice de traçabilité
+
+<!--
+Une ligne par exigence (`EX-nnn`), complétée à la production des livrables. Le besoin parent est lisible par la colonne `Parent` du registre ; citer `BA-nnn / EX-nnn` en première colonne.
+
+- `Spécifications liées` : chemins des spécifications OpenSpec (`openspec/specs/…`, ou le change de la proposition) ; `Sans objet` si OpenSpec est désactivé.
+- `Solution (une ligne) et ADR liés` : résumé de la solution en une ligne et ADR `Accepted` (`ADR-nnnn`).
+- `Chapitres et paragraphes` : liens vers les sections de la documentation qui traitent l'exigence, au format du `SKILL.md` (fichier `NN-….md#ancre`, ancre Structurizr `documentation/<Software System>#<ancre>` pour le détaillé ; composants `SYS-xxx` et vues). Vide si sans objet.
+- `Architecture d'entreprise (EA-…)` : `EA-…` applicables (principes, standards, composants du catalogue) ; vide si sans objet.
+- `Couvert` : `oui` seulement si la ligne est complète : besoin ↔ exigence, solution reliée à un ADR `Accepted` ou à une section validée de la documentation, spécification liée, `EA-…` si applicable.
+-->
+
+| Besoin / exigence | Spécifications liées | Solution (une ligne) et ADR liés | Chapitres et paragraphes | Architecture d'entreprise (EA-…) | Couvert |
+| --- | --- | --- | --- | --- | --- |
+| BA-nnn / EX-nnn | `openspec/specs/<capacité>/spec.md` | <solution en une ligne> ; ADR-nnnn | [<section>](NN-<fichier>.md#<ancre>) | EA-C-nnn | non |
 
 ### Processus d'affaires
 
@@ -27,7 +66,7 @@ Cette section décrit les **processus d'affaires significatifs pour la solution*
 | -------- | ---------------- | ------------------ | ---------------------- | ------------------------ |
 | PROC-001 |                  |                    | MAJEURE                |                          |
 
-**Tableau 15. Liste des processus d'affaires**
+**Tableau 14. Liste des processus d'affaires**
 
 <!-- Criticité : MAJEURE / MOYENNE / MINEURE. Un processus critique pour l'atteinte des objectifs d'affaires (OBJ du `02`) est détaillé dans une sous-section. -->
 
@@ -51,7 +90,7 @@ Cette section décrit les **processus d'affaires significatifs pour la solution*
 | ------ | ---------------- | ------------ | --- | ----------- | -------------- |
 | UC-001 |                  |              |     |             |                |
 
-**Tableau 16. Liste des cas d'utilisation**
+**Tableau 15. Liste des cas d'utilisation**
 
 ##### Critères d'acceptation
 
@@ -71,4 +110,4 @@ Cette section décrit les **processus d'affaires significatifs pour la solution*
 | Contraintes            |                                                   |
 | Critères d'acceptation |                                                   |
 
-**Tableau 17. Détail du cas d'utilisation (UC-001)**
+**Tableau 16. Détail du cas d'utilisation (UC-001)**

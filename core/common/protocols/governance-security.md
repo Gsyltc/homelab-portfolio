@@ -73,6 +73,8 @@ artefacts:
 impacts_securite: [<impact>, ...]                  # délégation : impacts de sécurité à intégrer (vide admise) ; retour : impacts émergents
 notes_implementation: [<IMP-nnn>, ...]            # délégation : notes d'implémentation (sécurité, cohérence) de l'ADR à suivre
 contexte_charge: <contexte-charge.yaml>              # preuve de chargement de l'architecture d'entreprise, produite par le chargeur, jamais rédigée par l'agent
+contexte_registre: <contexte-registre.yaml>          # preuve de chargement du registre des besoins et exigences, produite par le chargeur, jamais rédigée par l'agent
+couverture_solution: <couverture-solution.yaml>      # couverture de la solution (issue par entrée chargée, verdicts d'architecture d'entreprise, solution)
 resultat: {statut: ok | ecart | halt, detail: <optionnel>}
 gate_humaine: aucune | legere | granulaire | explicite
 reference_audit: <id de commentaire ou d'artefact>
@@ -83,7 +85,10 @@ reference_audit: <id de commentaire ou d'artefact>
 - **`rapport-verification`** : `resultat.statut` + `sensors_resultats` structurés (voir [`../../sensors/gates.md`](../../sensors/gates.md), qui ne redéfinit pas ce schéma). Pour un **retour de reviewer**, le bloc `revue` (verdict, écarts, vérifications) est défini dans [`reviewer.md`](reviewer.md), § « Forme de la revue — retour YAML sans prose ».
 - **Sensors (garde-fous SG-1..6 reconduits, non contournables)** : le `verdict` est celui rendu par `sensor.py`, **jamais réinterprété** ; `indisponible ≠ conforme` ; un sensor présent dans `sensors_a_executer` mais **absent de `sensors_resultats` est un écart** (silence interdit) ; le message A2A reste **advisory** — il ne remplace ni la validation humaine granulaire ni le contrôle sécurité systématique.
 - **`impacts_securite`, `notes_implementation`** : la mission d'un producteur les porte. Les notes viennent des revues de l'ADR (`IMP-nnn` marquées `[sécurité]` ou `[cohérence]`) ; le contrôle final vérifie leur suivi. Un impact émergent est listé au retour, sans sous-tâche.
-- **`contexte_charge`** : fichier `contexte-charge.yaml` joint à l'issue (sujet ou identifiant et empreinte du contenu au chargement), produit par `core/scripts/ea_charger.py` au stage `feasibility-constraints`. Règles de lecture, de conformité et de changement : [`architecture-entreprise.md`](architecture-entreprise.md).
+- **Répertoire de relecture** : `<projet>/.a-valider/<issue>/`. Il reçoit les fichiers générés cités ci-dessous ; ils ne sont jamais livrés ni commités, et les champs du message A2A les désignent par leur nom.
+- **`contexte_charge`** : fichier `contexte-charge.yaml` du répertoire de relecture (sujet ou identifiant et empreinte du contenu au chargement), produit par `core/scripts/ea_charger.py` au stage `feasibility-constraints`. Règles de lecture, de conformité et de changement : [`architecture-entreprise.md`](architecture-entreprise.md).
+- **`contexte_registre`** : fichier `contexte-registre.yaml` du répertoire de relecture (entrées chargées et empreintes), produit par `core/scripts/registre_charger.py` aux stages `requirements-analysis` et `design-and-decisions`.
+- **`couverture_solution`** : fichier `couverture-solution.yaml` du répertoire de relecture, écrit au Step 1 de `design-and-decisions` et contrôlé par le sensor `contexte-solution`. Règles : [`architecture-entreprise.md`](architecture-entreprise.md) pour les verdicts, `design-and-decisions` pour le contenu.
 - Champs non pertinents omis. **Aucun secret** dans le YAML. La langue des valeurs libres suit celle de l'humain (français par défaut).
 - **Règle de validité YAML (obligatoire)** : en notation *flow* (`[...]` / `{...}`), **mettre entre guillemets** toute valeur contenant `${...}`, `{`, `}`, `:` suivi d'un espace, ou une **virgule** (ex. `chemin: "${ROOT_DIRECTORY}/..."`, `detail: "2 écarts, 1 indisponible"`). Un doute ⇒ guillemeter. Le fichier reste **YAML valide** de bout en bout (piste d'audit lisible).
 

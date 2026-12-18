@@ -15,10 +15,11 @@ os.environ.setdefault("SENSORS_SOURCE_COMMIT", "test")
 
 import ea_charger  # noqa: E402
 import sensor  # noqa: E402
-from sensorlib import common, ea  # noqa: E402
+from sensorlib import common, ea, review  # noqa: E402
 from sensorlib.common import GAP, OK, UNAVAILABLE  # noqa: E402
 
 SID = "ea-sujets-relus"
+PROOF = review.review_rel(ea.CHARGE_NAME)
 DIAGRAM_REL = "architecture-entreprise/diagrammes/data.html"
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><script>document.title = "x";</script></svg>'
 
@@ -104,7 +105,8 @@ class Env:
 
     def charge(self, couches: list[str] | None = None, rubriques: list[str] | None = None) -> int:
         content, _ = ea_charger.charger(self.projet, ["data"] if couches is None else couches, rubriques or [])
-        (self.projet / ea.CHARGE_NAME).write_text(content, encoding="utf-8")
+        (self.projet / PROOF).parent.mkdir(parents=True, exist_ok=True)
+        (self.projet / PROOF).write_text(content, encoding="utf-8")
         return 0
 
     def fire(self) -> list[common.Result]:
@@ -143,7 +145,7 @@ class NominalTests(Base):
         self.assertEqual(rc, 0, err.getvalue())
         self.assertIn("DONNÉES NON FIABLES", out.getvalue())
         self.assertIn("EA-P-001", out.getvalue())
-        self.assertTrue((self.e.projet / ea.CHARGE_NAME).is_file())
+        self.assertTrue((self.e.projet / PROOF).is_file())
 
     def test_roundtrip_and_unsafe_value(self) -> None:
         data = {"fichier": "a.md", "client": "acme", "charge_le": "2026-01-01T00:00:00Z", "empreinte_fichier": "ab",
@@ -198,7 +200,7 @@ class ReadingTests(Base):
 
     def test_subject_not_read(self) -> None:
         self.e.charge()
-        path = self.e.projet / ea.CHARGE_NAME
+        path = self.e.projet / PROOF
         path.write_text("\n".join(ln for ln in path.read_text().splitlines() if "EA-S," not in ln) + "\n")
         self.assertEqual(self.e.verdict(), GAP)
         self.assertIn("sujet non relu : EA-S", self.e.findings())
@@ -244,8 +246,9 @@ class ConfinementTests(Base):
         rc, msg = self.run_main()
         self.assertEqual(rc, 2)
         self.assertIn("lien symbolique", msg)
-        self.assertFalse((self.e.projet / ea.CHARGE_NAME).exists())
-        (self.e.projet / ea.CHARGE_NAME).write_text("type: contexte-charge\n")
+        self.assertFalse((self.e.projet / PROOF).exists())
+        (self.e.projet / PROOF).parent.mkdir(parents=True, exist_ok=True)
+        (self.e.projet / PROOF).write_text("type: contexte-charge\n")
         self.assertEqual(self.e.verdict(), UNAVAILABLE)
 
     def test_other_client_refused(self) -> None:
@@ -277,7 +280,8 @@ class ConfinementTests(Base):
     def test_output_symlink_refused(self) -> None:
         target = self.e.client / "cible.yaml"
         target.write_text("x")
-        (self.e.projet / ea.CHARGE_NAME).symlink_to(target)
+        (self.e.projet / PROOF).parent.mkdir(parents=True, exist_ok=True)
+        (self.e.projet / PROOF).symlink_to(target)
         rc, _ = self.run_main()
         self.assertEqual(rc, 2)
         self.assertEqual(target.read_text(), "x")
@@ -448,7 +452,7 @@ class DiagramTests(Base):
 
     def test_fingerprint_missing_from_proof(self) -> None:
         self.e.charge()
-        path = self.e.projet / ea.CHARGE_NAME
+        path = self.e.projet / PROOF
         path.write_text("\n".join(ln for ln in path.read_text().splitlines() if "data.html" not in ln) + "\n")
         self.assertIn("absente de la preuve de chargement", self.e.findings())
 

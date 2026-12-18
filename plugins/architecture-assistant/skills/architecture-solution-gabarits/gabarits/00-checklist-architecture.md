@@ -38,15 +38,15 @@ Usage du fichier : présenter l'ÉTAT, jamais le calcul — ni formule, ni opér
 
 ## Besoins (MoSCoW) — 0 %
 
-| Élément | Conformité | Revue pair | Acceptation humaine | % |
+| Élément | Couverts / total | Revue pair | Acceptation humaine | % |
 | --- | --- | --- | --- | --- |
-| Entreprises et affaires | non conforme | non | non | 0 % |
-| Solutions | non conforme | non | non | 0 % |
-| Technologique | non conforme | non | non | 0 % |
-| Sécurité | non conforme | non | non | 0 % |
+| Entreprises et affaires | 0 / 0 | non | non | 0 % |
+| Solutions | 0 / 0 | non | non | 0 % |
+| Technologique | 0 / 0 | non | non | 0 % |
+| Sécurité | 0 / 0 | non | non | 0 % |
 
 <!--
-Conformité MoSCoW constatée via la priorisation amont (BA-…) et, si OpenSpec actif, la matrice de traçabilité du proposal.md. Processus et règles : source unique dans core/common/protocols/architecture-checklist.md (sections 2 et 6). Ce gabarit constate le résultat, il ne redéfinit pas la matrice.
+Un élément = un domaine du registre `documentation/03-besoins_affaires_exigences.md` (affaires, solution, technologique, securite). « Couverts / total » : entrées actives du domaine (`Won't` et `retiré` exclus), lu dans le registre et sa matrice ; une entrée non couverte n'est pas terminée. Processus et règles : source unique dans core/common/protocols/architecture-checklist.md (sections 2, 3 et 6). Ce gabarit constate le résultat, il ne redéfinit pas la matrice.
 -->
 
 ## Livrables — 0 %

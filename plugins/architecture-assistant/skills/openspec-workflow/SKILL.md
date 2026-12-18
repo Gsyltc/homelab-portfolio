@@ -61,21 +61,21 @@ openspec/
 
 ## Requirements
 
-> Chaque requirement porte sa **priorité MoSCoW** et le **besoin d'affaires amont** qu'il couvre ;
-> chaque scénario renvoie au besoin et à l'exigence tracés. Cette chaîne
-> **spec ↔ besoin d'affaires ↔ exigence** alimente la matrice de traçabilité MoSCoW du changement.
+> Chaque requirement porte sa **priorité MoSCoW** et ses identifiants du registre du projet
+> (`documentation/03-besoins_affaires_exigences.md`) : `BA-nnn` du besoin d'affaires amont, `EX-nnn` de l'exigence ;
+> chaque scénario renvoie au besoin et à l'exigence tracés. Le registre et sa matrice sont la seule matrice.
 
 ### Requirement: <Nom du requirement>
 
 - **Priorité MoSCoW** : <Must | Should | Could | Won't>
-- **Besoin d'affaires amont** : <BA-… — libellé court du besoin d'affaires couvert>
+- **Besoin d'affaires amont** : <BA-nnn — libellé court du besoin d'affaires couvert>
 - **Exigence amont** : <identifiant d'exigence amont le cas échéant, sinon « — »>
 
 The system SHALL <comportement attendu décrit de manière précise>.
 
 #### Scenario: <Nom du scénario>
 
-> Tracé vers : <BA-… / Requirement : Nom du requirement>
+> Tracé vers : <BA-nnn / EX-nnn>
 
 - **GIVEN** <contexte initial / état du système>
 - **WHEN** <action ou événement déclencheur>
@@ -85,14 +85,14 @@ The system SHALL <comportement attendu décrit de manière précise>.
 ### Requirement: <Autre requirement>
 
 - **Priorité MoSCoW** : <Must | Should | Could | Won't>
-- **Besoin d'affaires amont** : <BA-… — libellé court du besoin d'affaires couvert>
+- **Besoin d'affaires amont** : <BA-nnn — libellé court du besoin d'affaires couvert>
 - **Exigence amont** : <identifiant d'exigence amont le cas échéant, sinon « — »>
 
 The system SHALL <autre comportement>.
 
 #### Scenario: <Cas nominal>
 
-> Tracé vers : <BA-… / Requirement : Autre requirement>
+> Tracé vers : <BA-nnn / EX-nnn>
 
 - **GIVEN** <contexte>
 - **WHEN** <action>
@@ -100,7 +100,7 @@ The system SHALL <autre comportement>.
 
 #### Scenario: <Cas d'erreur>
 
-> Tracé vers : <BA-… / Requirement : Autre requirement>
+> Tracé vers : <BA-nnn / EX-nnn>
 
 - **GIVEN** <contexte>
 - **WHEN** <action invalide>
@@ -139,16 +139,6 @@ The system SHALL <autre comportement>.
 ### Components affected
 
 - <Fichiers/modules/services impactés>
-
-## Matrice de traçabilité MoSCoW
-
-> **Élément récapitulatif** reliant **specs ↔ besoins d'affaires ↔ exigences**, priorisé MoSCoW.
-> Une ligne par scénario / cas d'utilisation de la spec. Alimente l'élément **Besoins (MoSCoW)**
-> de la checklist d'architecture (`documentation/00-checklist-architecture.md`).
-
-| Besoin d'affaires (amont) | Priorité MoSCoW | Exigence (spec) | Scénario / cas d'utilisation | Capacité (spec.md) |
-| --- | --- | --- | --- | --- |
-| BA-… — <libellé du besoin> | Must / Should / Could / Won't | <Nom de l'exigence> | <Nom du scénario> | `openspec/specs/<capability>/spec.md` |
 
 ## Open Questions
 

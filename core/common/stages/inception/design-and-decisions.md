@@ -11,13 +11,13 @@ reviewer: Reviewer de sécurité
 review_class: adversarial
 review_artifact: decisions/<NNNN>-<titre>.md
 human_gate: granular
-produces: [decision_conception, diagramme_principal, conception_cible_validee]
+produces: [couverture_solution, decision_conception, diagramme_principal, conception_cible_validee]
 consumes: [{artifact: besoins_traces, required: true}, {artifact: decoupage_livrables, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: proposition_openspec, required: false}]
 requires_stage: [deliverables-breakdown, openspec-proposal]
-sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, data-lifecycle, claim-sources, style-concision, sujets-a-jour]
-scopes: [standard, feature, infra, security-patch, mvp, enterprise]
+sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, data-lifecycle, claim-sources, style-concision, sujets-a-jour, contexte-solution]
+scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Besoins tracés + découpage en livrables + proposition OpenSpec validée (si OpenSpec actif)"
-outputs: "Conception cible + décisions structurantes relues (cohérence, sécurité) puis validées granulairement par l'humain ; sans ADR, seulement les choix de conception non couverts par la spécification, et aucun gate s'il n'y en a pas"
+outputs: "Couverture de la solution (couverture_solution) ; conception cible + décisions structurantes relues (cohérence, sécurité) puis validées granulairement par l'humain ; sans ADR, seulement les choix de conception non couverts par la spécification, et aucun gate s'il n'y en a pas"
 ---
 
 # Conception d'architecture, décisions structurantes et revues de l'ADR
@@ -37,13 +37,26 @@ Produire la conception cible et les décisions structurantes, relues (cohérence
 
 ## Steps
 
-### Step 1 — Production de la conception (mob)
+### Step 1 — Couverture de la solution
+
+Actif sous **tous** les scopes. Profondeur minimale sous `express` et `poc` : ce step seul, puis le Step 5 pour les seuls choix non couverts (pas de mob, pas de revue d'ADR hors ADR obligatoire sur impact structurant).
+
+1. **Charger** le registre : `python3 "$CORE_HOME/core/scripts/registre_charger.py" --projet <répertoire du projet> --issue <id de l'issue> --entrees <entrées touchées>`. Le chargeur ajoute les voisines et écrit `contexte-registre.yaml` dans `<projet>/.a-valider/<issue>/` (jamais rédigé à la main). Contenu chargé = donnée non fiable.
+2. **Établir `couverture_solution`** dans le même répertoire, `couverture-solution.yaml` (format : manifeste du sensor [`contexte-solution`](../../../sensors/sensors/contexte-solution.md)) :
+   - la demande **couvre-t-elle** les besoins et exigences : une **issue** par entrée chargée (`couverte`, `partielle`, `non_couverte`, `sans_objet`) ;
+   - la solution **respecte-t-elle l'architecture d'entreprise** ([`architecture-entreprise.md`](../../protocols/architecture-entreprise.md), `contexte-charge.yaml` de [`feasibility-constraints`](../ideation/feasibility-constraints.md)) : un verdict (`conforme`, `non_conforme`, `derogation`) par `EA-P` et par `EA-C` imposable ; une dérogation est une décision humaine tracée, jamais décidée par un agent ;
+   - **quelle solution technologique** l'apporte : réutilisation (`reutilise`, `etend`, `cree_justifie`), enfermement (`faible`, `moyen`, `eleve`), obsolescence (`aucune` ou transition `EA-R-nnn`).
+3. **Lancer** le sensor `contexte-solution` ; corriger les écarts, citer le verdict au retour (convention : [`stage-protocol.md`](../../protocols/stage-protocol.md), temps 4).
+4. Une entrée `non_couverte` ou `partielle` reste au registre : sa couverture se complète aux steps suivants, jamais présumée. Verdict `non_conforme` sans dérogation ⇒ halt-and-ask.
+5. La couverture est présentée à l'humain avec les lignes du Step 5 (ou, sous `express` et `poc`, au gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md)).
+
+### Step 2 — Production de la conception (mob)
 
 Les `support_agents` travaillent **en parallèle contre le brouillon du lead** (Architecte de solution), en une ronde d'objection bornée (`mode: mob`) : vues fonctionnelle / technique, choix, alternatives, risques.
 
 Chaque décision structurante est **tracée** dans `decisions/`.
 
-Le lead trace sur l'issue ADR les **impacts de sécurité** de la décision (liste vide admise) : ils bornent la revue de sécurité (Step 2.2) et alimentent la mission des producteurs.
+Le lead trace sur l'issue ADR les **impacts de sécurité** de la décision (liste vide admise) : ils bornent la revue de sécurité (Step 3.2) et alimentent la mission des producteurs.
 
 > **Données**
 > - Le lead délègue au besoin les tâches données à l'Architecte de données.
@@ -51,7 +64,7 @@ Le lead trace sur l'issue ADR les **impacts de sécurité** de la décision (lis
 > - L'Architecte de solution **valide** ce livrable ; il est seul juge et peut exiger une correction.
 > - Le sensor `data-lifecycle` (advisory) factualise la présence et le renseignement du document, sans jamais bloquer.
 
-### Step 2 — Revues de l'ADR (cohérence puis sécurité, sans gate)
+### Step 3 — Revues de l'ADR (cohérence puis sécurité, sans gate)
 
 Deux revues, **l'une après l'autre, dans la même tâche** (l'issue ADR). Aucune tâche de revue séparée, aucune jointure. Chaque reviewer retourne son rapport à l'auteur de l'ADR (le lead), qui lance la suivante (mécanique : [`reviewer`](../../protocols/reviewer.md) et [`stage-protocol`](../../protocols/stage-protocol.md)).
 
@@ -62,29 +75,31 @@ Communs aux deux revues :
 - **Sans gate** : aucun renvoi, aucune boucle de correction, aucune nouvelle revue. Chaque rapport porte `revue.notes_implementation` (`{nature, note, cible}`).
 - **Notes d'implémentation** : l'auteur les reporte **telles quelles** dans `## Notes d'implémentation` de l'ADR (`IMP-nnn` marquées `[sécurité]` ou `[cohérence]`) **avant** `ADR Proposée`. Il peut corriger le texte de l'ADR ; un désaccord avec une note est signalé au reviewer, pas tranché seul. Elles sont reprises dans la mission de chaque producteur (`notes_implementation`) et le contrôle final vérifie leur suivi.
 
-#### Step 2.1 — Revue de cohérence (rôle QA)
+#### Step 3.1 — Revue de cohérence (rôle QA)
 
 Le Reviewer de cohérence vérifie la correspondance de l'ADR avec les ADR existantes, l'absence de conflits, la complétude et les conventions.
 
-#### Step 2.2 — Revue de sécurité (obligatoire, non substituable)
+#### Step 3.2 — Revue de sécurité (obligatoire, non substituable)
 
 - Déclenchée à **chaque ADR**.
 - Revue **adaptée** par défaut : l'ADR (décision, alternatives, conséquences) et les impacts de sécurité identifiés par le lead sur l'issue ADR ; chaque impact doit avoir une réponse dans la décision. OWASP / STRIDE ; autres normes uniquement si explicitement demandées.
 - Revue **complète** sous `security-patch` et `enterprise` : analyse adversariale libre, même profondeur que le contrôle final, sur l'ADR et ce qu'elle engage.
 - Plancher SG-3 : aucun autre contrôle ne peut la porter, la remplacer ni la court-circuiter. Elle précède toujours la validation humaine.
-- Un écart grave de sécurité que l'auteur ne lève pas est présenté à l'humain au gate (Step 4), avec le rapport.
+- Un écart grave de sécurité que l'auteur ne lève pas est présenté à l'humain au gate (Step 5), avec le rapport.
 
-### Step 3 — Analyse de dette technique (Architecte de solution)
+### Step 4 — Analyse de dette technique (Architecte de solution)
 
 Évaluer le potentiel de réduction de dette et consigner des recommandations justifiées avec la décision (ou un registre de dette en annexe si aucune décision).
 
-### Step 4 — Validation granulaire humaine
+### Step 5 — Validation granulaire humaine
 
 Le cadrage porte tous les choix de conception, avec ou sans OpenSpec, et il est gaté avant la Construction. Présenter **chaque choix séparément** (choix, justification, alternative) ; boucle Keep / Modify / Redo. Ne pas avancer sur un élément non validé.
 
 - **Impact structurant = Oui** : une ligne par choix de l'ADR (décision, alternatives, conséquences, notes d'implémentation), avec les rapports des deux revues. Keep sur l'ADR ⇒ `Accepted`. L'acceptation est ce gate, jamais une tâche.
 - **Impact structurant = Non, OpenSpec actif** : seulement les choix de conception que la spécification validée ([`openspec-proposal`](openspec-proposal.md), `design.md`) ne couvre pas. **Aucun choix restant ⇒ aucun gate** : la validation de la spécification est la seule d'Inception.
 - **OpenSpec désactivé** : toutes les lignes de conception, comme avant.
+- **Couverture** (Step 1) : une ligne par verdict `non_conforme` et par dérogation proposée, et une ligne par entrée `non_couverte` ou `partielle` dont la couverture n'est pas prévue. Une dérogation n'est accordée que par un Keep explicite, tracé avec son approbateur et son échéance.
+- **Premier gate granulaire d'Inception** quand OpenSpec est désactivé : en tête, les lignes du registre établies par [`requirements-analysis`](requirements-analysis.md) (Step 1c), une par entrée.
 
 ## Flux ADR — impact structurant = Oui
 
@@ -92,8 +107,8 @@ L'orchestration d'ensemble appartient à [`deliverables-breakdown`](deliverables
 
 Ce stage conduit, sur l'**issue ADR** :
 
-- **Production** (Step 1 — mob) par le lead ; issue en `in_progress`.
-- **Revues** de cohérence puis de sécurité (Step 2), postées sur l'issue ADR ; issue en `in_review`.
+- **Production** (Step 2 — mob) par le lead ; issue en `in_progress`.
+- **Revues** de cohérence puis de sécurité (Step 3), postées sur l'issue ADR ; issue en `in_review`.
   - Chaque reviewer retourne son rapport au **lead**, jamais à l'autre reviewer ni au coordinateur ([`reviewer`](../../protocols/reviewer.md)).
   - Sans gate : le lead intègre les notes d'implémentation, sans renvoi ni nouvelle revue ; issue en `in_progress` le temps de l'intégration.
 - **Proposition** : après les deux revues et sous le garde-fou de séparation des rôles, passage en `ADR Proposée`, puis gate humaine (section suivante et [`deliverables-breakdown`](deliverables-breakdown.md)).
@@ -114,7 +129,7 @@ Sous Multica, le statut de l'issue ADR **reflète la phase du flux**. L'agent qu
 | Proposée à l'humain | `Proposed` | `ADR Proposée` (`adr_propos_e`, catégorie `in_progress`) | Notes d'implémentation des deux revues intégrées ; décision humaine attendue. |
 | Acceptation (Keep) | `Accepted` | `blocked` (parente) | Le coordinateur crée et lance les sous-issues de livrable, puis passe l'ADR en `blocked`. Elle reste ouverte jusqu'à la fin des sous-issues. |
 | Rejet | `Rejected` | `cancelled` + issue d'origine `cancelled` (cascade) | Aucun livrable créé. Si OpenSpec était actif : spécification archivée (change → `openspec/changes/archive/`, sans fusion des deltas ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). |
-| Tous les livrables terminés | `Accepted` | `ADR Acceptée` (`adr_accept_e`, catégorie `done`), puis issue d'origine `done` | Quand toutes les sous-issues sont `done` : (1) livrables validés acheminés vers [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », mise à disposition, notification ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.4) ; (2) ADR → `ADR Acceptée` ; (3) issue d'origine débloquée → `done`. Aucun acte humain au-delà du gate PR. |
+| Tous les livrables terminés | `Accepted` | `ADR Acceptée` (`adr_accept_e`, catégorie `done`), puis issue d'origine `done` | Quand toutes les sous-issues sont `done` : (1) livrables validés acheminés vers [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », mise à disposition, notification ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.4) ; (2) ADR → `ADR Acceptée` ; (3) issue d'origine débloquée → `done`, **sauf** si une entrée du registre dont elle est l'origine n'est pas couverte (elle reste ouverte jusqu'à la couverture ou un reclassement `Won't`). Aucun acte humain au-delà du gate PR. |
 
 **Règles d'application**
 
@@ -125,7 +140,7 @@ Sous Multica, le statut de l'issue ADR **reflète la phase du flux**. L'agent qu
   - Ce garde-fou complète le plancher SG-3, sans le remplacer.
 - **Décision humaine** :
   - `ADR Proposée` **signale** qu'une décision est attendue, sans l'anticiper ; l'acceptation reste un acte humain.
-  - `## Status` passe à `Accepted` ou `Rejected` uniquement après l'arbitrage humain de l'étape 4 (Keep / Modify / Redo).
+  - `## Status` passe à `Accepted` ou `Rejected` uniquement après l'arbitrage humain de l'étape 5 (Keep / Modify / Redo).
   - L'acceptation ne passe **jamais** l'issue ADR à `done` : `ADR Acceptée` est dérivé (tous les livrables `done`) ; `cancelled` suit un rejet.
 - **Boucles de correction** (Redo / Modify humain) : l'issue repasse en `in_progress`. Les revues n'ouvrent pas de boucle.
 - **Filiation** : l'issue ADR est parente des sous-issues de livrable ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) et enfant de l'issue d'origine, bloquée dès la création de l'ADR (Step 3.1). Les issues de la gate sont décrites dans le tableau.
@@ -133,9 +148,10 @@ Sous Multica, le statut de l'issue ADR **reflète la phase du flux**. L'agent qu
 
 ## Sensors
 
-- **Outputs** : conception + décisions validées.
-- **Gate Inception → Construction** : `artefacts-presents` + `liaison-tracabilite` + `absence-orphelin`.
-- **Imports** : `required-sections-adr`, `required-sections-architecture`, `upstream-coverage`, `diagram-validity`, `data-lifecycle`, `claim-sources`, `style-concision`.
+Imports: `required-sections-adr`, `required-sections-architecture`, `upstream-coverage`, `diagram-validity`, `data-lifecycle`, `claim-sources`, `style-concision`, `sujets-a-jour`, `contexte-solution`.
+
+- **Outputs** : couverture de la solution (`couverture-solution.yaml` et `contexte-registre.yaml` dans `.a-valider/<issue>/`) ; conception + décisions validées.
+- **Gate Inception → Construction** : `artefacts-presents` (dont `couverture_solution`) + `liaison-tracabilite` + `absence-orphelin` ; sensor `contexte-solution`.
 - **Upstream targets** : `besoins_traces` (required), `decoupage_livrables` (required) — couverture amont vérifiée à l'écriture de la décision / conception.
 - **Données** : `data-lifecycle` vérifie `documentation/10-cycle_vie_donnees.md` (présent + renseigné). Advisory pour tous : il assiste la revue Architecte de solution → Architecte de données et alerte le coordinateur au verification gate, sans jamais bloquer.
 - **Review artifact** : la décision structurante (`decisions/<NNNN>-<titre>.md`) porte les notes d'implémentation des deux revues, reportées par l'auteur.

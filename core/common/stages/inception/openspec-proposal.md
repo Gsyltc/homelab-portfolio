@@ -39,7 +39,7 @@ Skill `openspec-proposal-creation`.
 
 - `proposal.md` : pourquoi, périmètre, impact.
 - `design.md` : approche et choix de conception de la spécification.
-- Deltas `specs/<capacité>/spec.md` : requirements EARS (`ADDED` / `MODIFIED` / `REMOVED`), chacun avec sa priorité MoSCoW et son `BA-…` / `EX-…` ; chaque scénario renvoie à son besoin.
+- Deltas `specs/<capacité>/spec.md` : requirements EARS (`ADDED` / `MODIFIED` / `REMOVED`), chacun avec sa priorité MoSCoW et son `BA-nnn` / `EX-nnn` du registre ; chaque scénario renvoie à son besoin. La spécification ne porte pas de matrice de traçabilité : le registre `03` est la seule matrice.
 - Sous `express` et `poc` : minimal (Depth `minimal`).
 
 ### Step 3 — Ranger `tasks.md`
@@ -58,6 +58,7 @@ Lancer `openspec-valide` sur le change, corriger les écarts, joindre le verdict
 
 Le coordinateur présente le gate (format : [`output-format.md`](../../protocols/output-format.md)), **une ligne par élément**, Keep / Modify / Redo par ligne :
 
+- **en premier**, chaque ajout, modification ou retrait du registre établi par [`requirements-analysis`](requirements-analysis.md) (Step 1c), une ligne par entrée ;
 - le pourquoi et le périmètre (`proposal.md`) ;
 - chaque choix de `design.md` (choix, justification, alternative) ;
 - chaque groupe de tâches et ses tâches ;
@@ -68,7 +69,7 @@ Règles :
 - Priorité MoSCoW non claire : la demander ici, jamais l'inventer.
 - Modify ou Redo : l'OpenSpec Expert ajuste ; la ligne revient au même gate.
 - Rien n'est créé en aval tant qu'une ligne n'est pas Keep : l'ADR ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) et les livrables suivent.
-- **Sous `express` et `poc`** : pas de gate d'Inception. La spécification est la première ligne du gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md).
+- **Sous `express` et `poc`** : pas de gate d'Inception. Les lignes du registre, puis la spécification, sont les premières lignes du gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md).
 - **Ordre invariant** : OpenSpec, puis ADR. La spécification ne remplace jamais l'ADR.
 
 ## Sensors

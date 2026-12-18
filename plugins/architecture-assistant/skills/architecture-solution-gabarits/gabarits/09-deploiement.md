@@ -38,7 +38,7 @@ Une **décision humaine explicite** sur l'hébergement **prime** sur toute hypot
 | ------- | ---------- | ------------------------- | ---------------- |
 | INF-001 | Amazon AWS | Service de stockage Objet | Utilisé pour ... |
 
-**Tableau 45. Liste des systèmes infrastructure**
+**Tableau 44. Liste des systèmes infrastructure**
 
 #### Coûts récurrents (licences et hébergement)
 
@@ -49,7 +49,7 @@ Une **décision humaine explicite** sur l'hébergement **prime** sur toute hypot
 | LIC-001 | Licence     | Licence A (3 ans)                                                                                                                                                                 | $ 00.00        |
 | HEB-001 | Hébergement | Ex. Networking — Application Gateway, Canada East : Basic V1 tier, Small Instance size : 1 Gateway hours instance(s) × 730 Hours, 50 GB Data processed unit(s), 5 GB Zone unit(s) | $ 20,84 / mois |
 
-**Tableau 46. Coûts récurrents (licences et hébergement) — source de vérité**
+**Tableau 45. Coûts récurrents (licences et hébergement) — source de vérité**
 
 #### Environnements
 
@@ -62,7 +62,7 @@ Une **décision humaine explicite** sur l'hébergement **prime** sur toute hypot
 | ENV-003 | Recette / staging      |          |                      |                         |
 | ENV-004 | Production             |          |                      |                         |
 
-**Tableau 47. Environnements**
+**Tableau 46. Environnements**
 
 #### Répartition des zones réseaux
 
@@ -161,7 +161,7 @@ Décrire les outils et référentiels nécessaires au développement, par exempl
 | Déploiement                      |       |                |                            |
 | Surveillance / observabilité     |       |                |                            |
 
-**Tableau 48. Chaîne CI/CD – portes de validation (gates)**
+**Tableau 47. Chaîne CI/CD – portes de validation (gates)**
 
 #### Observabilité
 

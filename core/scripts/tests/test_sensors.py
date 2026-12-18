@@ -99,7 +99,7 @@ class OneScriptPerSensorTests(unittest.TestCase):
         manifests = set(sensor.load_manifests())
         scripts = {p.stem.replace("_", "-") for p in sensor.SCRIPTS_DIR.glob("*.py") if p.stem != "__init__"}
         self.assertEqual(manifests, scripts, "chaque manifeste a un script et réciproquement")
-        self.assertEqual(len(scripts), 13)
+        self.assertEqual(len(scripts), 14)
 
     def test_each_script_exposes_run_and_id(self) -> None:
         for sid in sensor.load_manifests():
@@ -271,16 +271,18 @@ class SensorTests(unittest.TestCase):
         self.assertEqual(len(r.findings), 3)
 
     def test_traceability(self) -> None:
-        self.assertEqual(self.p.verdict("traceability"), UNAVAILABLE)  # fail closed
-        self.p.write("documentation/02.md", "| BA-1 | Must | FR-001 |\n| BA-2 | pas de priorité | FR-002 |\n| BA-3 | Should | - |\n")
-        self.p.write("decisions/0001-x.md", ADR.replace("FR-001", "FR-001 BA-1"))
+        self.assertEqual(self.p.verdict("traceability"), UNAVAILABLE)  # fail closed : registre absent
+        self.p.write("documentation/03-besoins_affaires_exigences.md",
+                     "| ID | Type | Intitulé | Énoncé | Parent | MoSCoW | Domaine | Statut | Issue d'origine |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
+                     "| BA-001 | BA | Commander | x | | Must | affaires | actif | HOM-1 |\n"
+                     "| BA-002 | BA | Payer | x | | | affaires | actif | HOM-1 |\n"
+                     "| EX-001 | EX | Chiffrer | x | BA-001 | Must | securite | actif | HOM-1 |\n")
         r = self.p.fire("traceability")[0]
         self.assertEqual(r.verdict, GAP)
         joined = "\n".join(r.findings)
-        self.assertIn("BA-2", joined)
-        self.assertIn("BA-3", joined)
-        self.assertIn("FR-002", joined)
-        self.assertNotIn("BA-1 (", joined)
+        self.assertIn("BA-002 (ligne 4) : priorité MoSCoW absente", joined)
+        self.assertIn("BA-002 (ligne 4) : besoin sans exigence active", joined)
+        self.assertIn("EX-001 : aucune ligne de matrice", joined)
 
     def test_invalid_manifest_is_unavailable(self) -> None:
         m = sensor.load_manifests()
