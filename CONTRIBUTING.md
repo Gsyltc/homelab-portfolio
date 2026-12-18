@@ -119,6 +119,10 @@ python3 -m unittest discover -s scripts/tests
 
 Les listes de mots des règles textuelles (`QUESTION_RE`, `GUARD_RE`, `ACTION_RE`) sont en tête du script ; les modifier relève de SG-1 et SG-6.
 
+### Impacts de sécurité (`core`)
+
+Le script `core/scripts/security_impact.py` (stage `design-and-decisions`, Step 1b) appelle le service Laya : il lit `$LAYA_SCRIPTS_DIR` (répertoire `scripts/` de la skill `laya`) ou `--laya-dir`. Les contrats de questions sont dans `core/scripts/securite/` (un fichier par pack, règle `tous_les_oui`). Journal et corpus Laya restent hors du dépôt (`$LAYA_DATA_DIR`). Tests : `python3 -m unittest discover -s core/scripts/tests` (faux scripts de la skill et faux serveur, aucun réseau).
+
 ### Décisions structurantes
 
 Toute décision d'architecture significative est tracée dans [`decisions/`](decisions/) sous forme d'un enregistrement court et numéroté (`NNNN-titre-court.md`), en cohérence avec les enregistrements existants (`0001`…`0012`). Ne modifiez pas rétroactivement un enregistrement accepté : ajoutez-en un nouveau qui le supersède si besoin.

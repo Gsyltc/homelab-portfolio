@@ -12,8 +12,8 @@ review_class: adversarial
 review_artifact: controle-securite-coherence.md
 human_gate: none
 produces: [controle_securite_coherence]
-consumes: [{artifact: livrables_detailles, required: true}]
-requires_stage: [detailed-deliverables]
+consumes: [{artifact: livrables_detailles, required: true}, {artifact: impacts_securite, required: false}]
+requires_stage: [detailed-deliverables, design-and-decisions]
 sensors: [required-sections-adr, required-sections-architecture, openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Livrables détaillés (sous express et poc : fichiers modifiés par le travail)"
@@ -48,7 +48,7 @@ Le **Reviewer de cohérence** vérifie structure, complétude, correspondance do
 
 Le **Reviewer de sécurité** analyse le lot (OWASP / STRIDE ; autres normes sur demande explicite de l'humain seulement) et :
 
-- vérifie que chaque impact de sécurité du lot est couvert ;
+- vérifie que chaque impact de sécurité du lot est couvert (`impacts_securite.json` : chaque `SI-nnn` a son exigence `EX-nnn` et son suivi dans les livrables) ;
 - vérifie le suivi des notes d'implémentation de sécurité de l'ADR ;
 - cherche activement ce qui n'a pas été vu en amont.
 
