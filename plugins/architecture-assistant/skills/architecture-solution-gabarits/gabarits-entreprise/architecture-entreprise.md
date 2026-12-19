@@ -67,7 +67,7 @@ Règles de tenue :
 | EA-P-002 | Interopérabilité et standards ouverts | Privilégier les standards ouverts et les interfaces documentées. | Évite l'enfermement propriétaire et préserve la continuité. | Ouverture évaluée dans EA-C et EA-K ; stratégie de sortie pour tout enfermement moyen ou élevé. | <EA-V ou EA-C> |
 | EA-P-003 | Simplicité et réutilisation | Réutiliser avant de créer : construire une fois, utiliser plusieurs fois. | Évite la redondance et réduit le coût de possession. | Chercher d'abord la capacité, puis le service du catalogue EA-K ; verdict réutilise, étend ou crée (justifié). | <EA-V ou EA-C> |
 | EA-P-004 | Flexibilité et évolutivité | Concevoir pour le changement, pas seulement pour le besoin immédiat. | L'architecture évolue par itérations successives. | Plan d'évolution EA-R, obsolescence gérée, revue périodique de ce fichier. | <EA-V ou EA-C> |
-| EA-P-005 | Sécurité et conformité dès la conception | La sécurité et la conformité sont intégrées dès la conception, jamais ajoutées après coup. | Corriger après coup coûte plus cher et laisse des angles morts. | EA-S et les EA-C imposables alimentent l'analyse des impacts de sécurité ; une dérogation ne dispense jamais du contrôle de sécurité. | <EA-V ou EA-C> |
+| EA-P-005 | Security First : sécurité et conformité dès la conception | La sécurité et la conformité sont intégrées dès la conception, jamais ajoutées après coup. | Corriger après coup coûte plus cher et laisse des angles morts. | EA-S et les EA-C imposables alimentent l'analyse des impacts de sécurité ; une dérogation ne dispense jamais du contrôle de sécurité. | <EA-V ou EA-C> |
 
 ## Standards et conformité (EA-C)
 

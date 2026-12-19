@@ -52,4 +52,4 @@ Sensor required-sections-adr — <fichier>   (source : core/sensors/sensors/requ
 
 ## Garde-fou
 
-Advisory : n'empêche pas l'écriture, ne remplace pas la validation humaine ni le contrôle sécurité. Le passage à bloquant est une décision ADR + contrôle sécurité (Architecte cybersécurité).
+Advisory : n'empêche pas l'écriture, ne remplace pas la validation humaine ni le contrôle sécurité. Le passage à bloquant est une décision ADR + contrôle sécurité (Reviewer de sécurité).

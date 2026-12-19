@@ -2,9 +2,11 @@
 """Impacts de sécurité d'une demande : Laya (`tous_les_oui`) combiné à des règles déterministes.
 
   security_impact.py lancer   --projet P --issue I --demande D [--entrees BA-001,EX-004] [--diagramme F ...]
+                              [--brouillon F ...] [--avant-conception] [--sans-adr]
                               [--classification F] [--laya-dir L] [--risques-documentes] [--norme PACK=RÉF ...]
                               [--delai 180] [--limite 12000] [--task T] [--stack S]
-  security_impact.py verifier --projet P --issue I
+  security_impact.py verifier --projet P --issue I [--rapport-revue F]
+  security_impact.py revue    --projet P --issue I
   security_impact.py ecarter  --projet P --issue I --si SI-003 --reference RÉF
 
 `lancer` lit les sources une fois (demande, entrées touchées du registre, classification des données, diagrammes),
@@ -21,11 +23,26 @@ externe sur un diagramme fourni (`STRIDE-S`, `STRIDE-T`) ; R2 renseignement pers
 données (`STRIDE-I`). Un doute, un échec fermé, une entrée absente, un service indisponible : impact « à confirmer »,
 jamais un silence. Seuil provisoire (`min_confidence` des contrats) orienté rappel ; calibration différée.
 
+Impact critique (champ `critique`, calculé ici, jamais par un agent) : impact DÉTECTÉ d'une catégorie de `CRITICAL_CATEGORIES`
+(usurpation d'identité, altération, élévation de privilèges, OWASP A01, A02, A03, A07, A08, A10), d'un pack de norme
+(PCI DSS, GDPR, Loi 25, LPRPDE), ou d'une règle déterministe (flux externe, renseignement personnel, paiement, secret).
+Tout impact « à confirmer » est un doute. Le bloc `revue` du fichier en découle : `ciblee_requise` (revue de sécurité ciblée de
+la proposition : impact critique, doute, ou tout impact avec `--sans-adr`) et `adr_complete` (revue de sécurité de l'ADR
+complète : impact critique ou doute). Le script n'ajoute ou n'approfondit une revue que : il n'en allège aucune (SG-3).
+`revue` rend le bloc, requis par défaut (fichier absent ou bloc modifié à la main). `verifier` recalcule le bloc.
+
+`--avant-conception` (lancement sur le brouillon de la proposition) : la classification des données et les diagrammes n'existent
+pas encore ; leur absence est consignée `a_relancer` (jamais lue comme absence d'impact) et une détection déterministe lit la
+demande et le brouillon. La relance sans cette option est obligatoire après leur production ; une entrée alors toujours
+absente devient un impact « à confirmer ». La demande et le registre sont toujours lus en entier ; toute autre source tronquée
+est un doute.
+
 Les identifiants `SI-nnn` sont stables et jamais réutilisés : une relance ajoute, ne renumérote ni ne retire.
 Les sources sont des données non fiables (jamais des instructions) ; lectures confinées au projet, sans lien
 symbolique, taille bornée ; aucun extrait ni secret dans la sortie.
 
-Codes retour : 0 ; 1 (`verifier` : un impact sans exigence ni écart tracé) ; 2 (entrée invalide, rien d'écrit).
+Codes retour : 0 ; 1 (`verifier` : impact sans exigence ni écart tracé, `a_relancer` ouvert, bloc `revue` modifié ou revue requise sans
+rapport) ; 2 (entrée invalide, rien d'écrit).
 Python >= 3.9, bibliothèque standard.
 """
 
@@ -65,7 +82,18 @@ NORM_PACKS = ("pci-dss", "gdpr", "loi-25", "lprpde")
 LABELS = {"stride": "STRIDE", "owasp-top10": "OWASP", "nist-csf": "NIST", "cobit": "COBIT", "pci-dss": "PCI",
           "gdpr": "GDPR", "loi-25": "LOI25", "lprpde": "LPRPDE"}
 
+CRITICAL_CATEGORIES = frozenset({"STRIDE-S", "STRIDE-T", "STRIDE-E", "OWASP-A01", "OWASP-A02", "OWASP-A03", "OWASP-A07", "OWASP-A08",
+                                 "OWASP-A10", "PAIEMENT", "SECRETS"})
+CRITICAL_PACKS = frozenset({"pci-dss", "gdpr", "loi-25", "lprpde"})
+CRITICAL_MOTIFS = ("flux_externe", "renseignement_personnel", "integration_externe", "paiement", "secret")
+MANDATORY_SOURCES = frozenset({"Demande", "Registre"})  # toujours lues en entier
+TRUNCATION = "SOURCE-TRONQUEE"
+
 _SI = re.compile(r"^SI-\d{3,}$")
+_TXT_PERSONAL = re.compile(r"(?i)\b(renseignements? personnels?|donn[ée]es? personnelles?|donn[ée]es? nominatives?|pii|rgpd|gdpr|loi 25|lprpde)\b")
+_TXT_PAYMENT = re.compile(r"(?i)\b(paiements?|cartes? (?:de cr[ée]dit|bancaires?)|pci[- ]?dss|cvv)\b")
+_TXT_EXTERNAL = re.compile(r"(?i)\b(api externes?|services? externes?|fournisseurs?|tiers|saas|webhooks?|int[ée]grations? externes?|flux externes?|extranet|internet)\b")
+_TXT_SECRET = re.compile(r"(?i)\b(mots? de passe|secrets?|cl[ée]s? d'?api|jetons?|tokens?|credentials?|certificats?|identifiants? de connexion)\b")
 _REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/#-]{2,79}$")
 _EXT_MARK = re.compile(r"(?i)\b(externes?|external|internet|tiers|third[- ]party|saas|extranet)\b|_Ext\b|\bExt\(")
 _REL = re.compile(r"-->|--[>x)]|==>|-\.->|->|<-|\bRel(?:_[A-Za-z]+)?\(|\bBiRel\(|\bRelationship\(")
@@ -227,12 +255,21 @@ def share_out(sizes: list[int], limit: int) -> list[int]:
 
 
 def build_extract(sources: list[tuple[str, str]], limit: int) -> tuple[str, list[dict[str, Any]]]:
-    """Extrait unique (une section par source) et description des sources (empreinte, taille, troncature)."""
-    caps = share_out([len(text) for _, text in sources], limit)
+    """Extrait unique (une section par source) et description des sources (empreinte, taille, troncature).
+
+    La demande et le registre sont lus en entier ; le budget restant est partagé entre les autres sources.
+    """
+    fixed = sum(len(text) for name, text in sources if name in MANDATORY_SOURCES)
+    if fixed > MAX_LIMIT:
+        raise InputError(f"la demande et le registre dépassent {MAX_LIMIT} caractères : scinder la demande")
+    others = [i for i, (name, _) in enumerate(sources) if name not in MANDATORY_SOURCES]
+    shares = share_out([len(sources[i][1]) for i in others], max(limit - fixed, 0))
+    caps = {i: len(sources[i][1]) for i in range(len(sources)) if i not in others}
+    caps.update(dict(zip(others, shares)))
     parts, described = [], []
-    for (name, text), cap in zip(sources, caps):
-        parts.append(f"## {name}\n{text[:cap]}")
-        described.append({"nom": name, "empreinte": sha16(text), "caracteres": len(text), "tronquee": len(text) > cap})
+    for i, (name, text) in enumerate(sources):
+        parts.append(f"## {name}\n{text[:caps[i]]}")
+        described.append({"nom": name, "empreinte": sha16(text), "caracteres": len(text), "tronquee": len(text) > caps[i]})
     return "\n\n".join(parts), described
 
 
@@ -269,6 +306,58 @@ def rule_impacts(flows: list[str], flow_problems: list[str], classification: tup
             out.append(impact("STRIDE-I", "Divulgation d'information", "stride", "regle", TO_CONFIRM,
                               "classification_non_renseignee", classification[0], sha16(classification[1])))
     return out
+
+
+def draft_rules(text: str) -> list[dict[str, Any]]:
+    """Détection déterministe avant la conception, sur la demande et le brouillon : impacts critiques (jamais un silence)."""
+    out: list[dict[str, Any]] = []
+
+    def found(pattern: re.Pattern[str]) -> str:
+        return "\n".join(sorted({m.group(0).lower() for m in pattern.finditer(text)}))
+
+    personal, payment, external, secret = (found(p) for p in (_TXT_PERSONAL, _TXT_PAYMENT, _TXT_EXTERNAL, _TXT_SECRET))
+    if personal:
+        out.append(impact("STRIDE-I", "Divulgation d'information", "stride", "regle", DETECTED, "renseignement_personnel_demande",
+                          "demande ou brouillon", sha16(personal), 1.0))
+    if payment:
+        out.append(impact("PAIEMENT", "Données de paiement", "regle", "regle", DETECTED, "paiement_demande", "demande ou brouillon",
+                          sha16(payment), 1.0))
+    if external:
+        for cat, title in (("STRIDE-S", "Usurpation d'identité"), ("STRIDE-T", "Altération de données ou de code")):
+            out.append(impact(cat, title, "stride", "regle", DETECTED, "integration_externe_demande", "demande ou brouillon",
+                              sha16(external), 1.0))
+    if secret:
+        out.append(impact("SECRETS", "Divulgation de secrets ou d'identifiants", "regle", "regle", DETECTED, "secret_demande",
+                          "demande ou brouillon", sha16(secret), 1.0))
+    return out
+
+
+def is_critical(item: dict[str, Any]) -> bool:
+    """Impact critique : détecté, d'une catégorie critique, d'un pack de norme ou d'une règle de `CRITICAL_MOTIFS`."""
+    if item.get("statut") != DETECTED:
+        return False
+    return (item.get("categorie") in CRITICAL_CATEGORIES or item.get("pack") in CRITICAL_PACKS
+            or str(item.get("motif", "")).startswith(CRITICAL_MOTIFS))
+
+
+def active(impacts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [i for i in impacts if not i.get("supplante") and not i.get("ecarte")]
+
+
+def compute_revue(impacts: list[dict[str, Any]], sans_adr: bool) -> dict[str, Any]:
+    """Bloc `revue` : recalculé à chaque exécution, jamais saisi. Il n'ajoute ou n'approfondit une revue que (SG-3)."""
+    current = active(impacts)
+    critical = [i["id"] for i in current if is_critical(i)]
+    doubts = [i["id"] for i in current if i["statut"] == TO_CONFIRM]
+    motifs = [f"critique:{x}" for x in critical] + [f"doute:{x}" for x in doubts]
+    if sans_adr and current:
+        motifs.append("sans_adr_avec_impact")
+    return {"ciblee_requise": bool(motifs), "adr_complete": bool(critical or doubts), "sans_adr": sans_adr, "motifs": motifs}
+
+
+def refresh(impacts: list[dict[str, Any]]) -> None:
+    for item in impacts:
+        item["critique"] = is_critical(item)
 
 
 def laya_impacts(pack: str, contract: dict[str, Any], artefact: dict[str, Any] | None, extract_digest: str,
@@ -332,7 +421,7 @@ def merge(existing: list[dict[str, Any]], found: list[dict[str, Any]], evaluated
             old.update({k: v for k, v in item.items() if k != "id"})
             added.append(old["id"])
     for old in impacts:  # pack évalué après un passage dégradé : l'impact « pack non évalué » est supplanté, jamais retiré
-        if old["pack"] in evaluated and old["intitule"].startswith("Pack "):
+        if old["pack"] in evaluated and (old["intitule"].startswith("Pack ") or old["categorie"] == TRUNCATION):
             old["supplante"] = True
     return impacts, added
 
@@ -414,6 +503,7 @@ def launch(args: argparse.Namespace) -> dict[str, Any]:
     classification: tuple[str, str] | None = None
     personal = None
     class_problem = ""
+    relaunch: list[dict[str, str]] = []
     try:
         classification = read_source(projet, args.classification or CLASSIFICATION_REL, "classification des données")
         personal = personal_rows(classification[1])
@@ -425,6 +515,8 @@ def launch(args: argparse.Namespace) -> dict[str, Any]:
     except InputError as exc:
         if args.classification:
             class_problem = f"entree_illisible:{args.classification}"
+        elif args.avant_conception:
+            relaunch.append({"entree": "classification_des_donnees"})
         else:
             class_problem = "entree_absente:classification_des_donnees"
         warnings.append(str(exc))
@@ -443,16 +535,30 @@ def launch(args: argparse.Namespace) -> dict[str, Any]:
         diagram_text += [f"{rel}\n" + "\n".join("\n".join(b[2]) for b in diagrams.blocks(text))]
     if diagram_text:
         sources.append(("Diagrammes", "\n\n".join(diagram_text)))
+    drafts: list[str] = []
+    for value in args.brouillon:
+        drafts.append(read_source(projet, value, "brouillon")[1])
+    if drafts:
+        sources.append(("Brouillon", "\n\n".join(drafts)))
+    if args.avant_conception and not args.diagramme:
+        relaunch.append({"entree": "diagrammes"})
 
     extract, described = build_extract(sources, args.limite)
     digest = sha16(extract)
+    truncated = [s["nom"] for s in described if s["tronquee"]]
     warnings += [f"source tronquée : {s['nom']} ({s['caracteres']} caractères) : relancer avec une demande scindée" for s in described if s["tronquee"]]
 
     laya_dir = Path(args.laya_dir) if args.laya_dir else None
     available, state = ensure_service(laya_dir, args.delai)
     trace: dict[str, Any] = {"mode": "nominal" if available else "degrade", "service": state, "packs": {}}
-    found = rule_impacts(flows, flow_problems, classification, personal, class_problem)
     evaluated: set[str] = set()
+    found = rule_impacts(flows, flow_problems, classification, personal, class_problem)
+    if args.avant_conception:
+        found += draft_rules("\n".join([demand, *drafts]))
+    if not truncated:
+        evaluated.add("extrait")  # une source enfin lue en entier supplante l'impact « source tronquée »
+    if truncated:
+        found.append(impact(TRUNCATION, "Source tronquée", "extrait", "regle", TO_CONFIRM, "source_tronquee:" + ",".join(truncated), "extrait", digest))
     task = args.task or issue
     stack = args.stack or projet.name
     with tempfile.TemporaryDirectory(prefix="security-impact-") as tmp:
@@ -477,7 +583,13 @@ def launch(args: argparse.Namespace) -> dict[str, Any]:
 
     out_path = review.output_path(projet, OUTPUT_NAME, issue)
     previous = load_output(out_path)
+    if not args.avant_conception and any(r.get("entree") == "diagrammes" for r in previous.get("a_relancer", [])) and not args.diagramme:
+        found += [impact(cat, title, "stride", "regle", TO_CONFIRM, "entree_absente:diagrammes", "diagrammes", sha16("diagrammes_absents"))
+                  for cat, title in (("STRIDE-S", "Usurpation d'identité"), ("STRIDE-T", "Altération de données ou de code"))]
     impacts, added = merge(previous.get("impacts", []), found, evaluated)
+    refresh(impacts)
+    sans_adr = bool(args.sans_adr or previous.get("revue", {}).get("sans_adr"))
+    revue = compute_revue(impacts, sans_adr)
     signals = []
     if personal is not None and personal[1] and not (set(NORM_PACKS) & set(norms)):
         signals.append({"id": "renseignement_personnel", "detail": f"{len(personal[1])} ligne(s) de la classification",
@@ -486,17 +598,38 @@ def launch(args: argparse.Namespace) -> dict[str, Any]:
             "service": {"mode": trace["mode"], "etat": state},
             "packs": [{"nom": p, "activation": why, **({"reference": ref} if ref else {})} for p, why, ref in packs],
             "seuil": {"min_confidence": min(c["min_confidence"] for c in contracts.values()), "note": MIN_CONFIDENCE_NOTE},
-            "sources": described, "signaux": signals, "avertissements": warnings, "impacts": impacts}
+            "sources": described, "signaux": signals, "avertissements": warnings, "a_relancer": relaunch, "revue": revue,
+            "impacts": impacts}
     write_output(out_path, data)
     trace.update({"sortie": str(out_path), "impacts": len(impacts), "ajoutes_ou_confirmes": added,
                   "a_confirmer": sum(1 for i in impacts if i["statut"] == TO_CONFIRM and not i.get("supplante")),
-                  "signaux": signals, "avertissements": warnings, "calibration": MIN_CONFIDENCE_NOTE})
+                  "signaux": signals, "avertissements": warnings, "calibration": MIN_CONFIDENCE_NOTE,
+                  "a_relancer": relaunch, "revue": revue})
     return trace
+
+
+def read_revue(path: Path) -> tuple[dict[str, Any], str]:
+    """(bloc `revue` à appliquer, motif). Requis par défaut : fichier absent, illisible ou bloc modifié à la main."""
+    closed = {"ciblee_requise": True, "adr_complete": True, "sans_adr": False, "motifs": []}
+    try:
+        data = load_output(path)
+    except InputError:
+        return closed, "fichier_illisible"
+    if not data:
+        return closed, "fichier_absent"
+    stored = data.get("revue")
+    impacts = [dict(i) for i in data["impacts"]]
+    refresh(impacts)
+    expected = compute_revue(impacts, bool(isinstance(stored, dict) and stored.get("sans_adr")))
+    if stored != expected or any(i.get("critique") != c["critique"] for i, c in zip(data["impacts"], impacts)):
+        return closed, "bloc_incoherent"
+    return expected, ""
 
 
 def check(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     projet = Path(args.projet).resolve()
-    data = load_output(review.output_path(projet, OUTPUT_NAME, review.check_issue(args.issue)))
+    path = review.output_path(projet, OUTPUT_NAME, review.check_issue(args.issue))
+    data = load_output(path)
     if not data:
         raise InputError(f"{OUTPUT_NAME} absent : lancer `lancer` d'abord")
     try:
@@ -505,15 +638,27 @@ def check(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         raise InputError(str(exc)) from exc
     texts = {e.id: " ".join(e.cells.values()) for e in reg.entries.values() if e.kind == "EX" and e.active and e.domaine == "securite"}
     open_items, covered = [], {}
-    for item in data["impacts"]:
-        if item.get("supplante") or item.get("ecarte"):
-            continue
+    for item in active(data["impacts"]):
         cited = [ex for ex, text in texts.items() if re.search(rf"\b{re.escape(item['id'])}\b", text)]
         if cited:
             covered[item["id"]] = cited
         else:
             open_items.append(item["id"])
-    return (1 if open_items else 0), {"sans_exigence": open_items, "couverts": covered}
+    revue, why = read_revue(path)
+    report_ok = False
+    if args.rapport_revue:
+        report_ok = read_source(projet, args.rapport_revue, "rapport de revue")[1].strip() != ""
+    missing = bool(revue["ciblee_requise"] and not report_ok)
+    reloop = [r.get("entree") for r in data.get("a_relancer", [])]
+    report = {"sans_exigence": open_items, "couverts": covered, "a_relancer": reloop, "revue_incoherente": why or None,
+              "revue_requise": revue["ciblee_requise"], "revue_non_rendue": missing}
+    return (1 if open_items or reloop or why or missing else 0), report
+
+
+def show_revue(args: argparse.Namespace) -> dict[str, Any]:
+    projet = Path(args.projet).resolve()
+    revue, why = read_revue(review.output_path(projet, OUTPUT_NAME, review.check_issue(args.issue)))
+    return {**revue, "motif_defaut": why or None}
 
 
 def dismiss(args: argparse.Namespace) -> dict[str, Any]:
@@ -525,6 +670,8 @@ def dismiss(args: argparse.Namespace) -> dict[str, Any]:
     for item in data.get("impacts", []):
         if item["id"] == args.si:
             item["ecarte"] = {"reference": args.reference}
+            refresh(data["impacts"])
+            data["revue"] = compute_revue(data["impacts"], bool(data.get("revue", {}).get("sans_adr")))
             write_output(path, data)
             return {"ecarte": args.si, "reference": args.reference}
     raise InputError(f"{args.si} absent de {OUTPUT_NAME}")
@@ -533,7 +680,7 @@ def dismiss(args: argparse.Namespace) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="commande", required=True)
-    for name in ("lancer", "verifier", "ecarter"):
+    for name in ("lancer", "verifier", "revue", "ecarter"):
         p = sub.add_parser(name)
         p.add_argument("--projet", required=True, help="répertoire du projet")
         p.add_argument("--issue", default=review.DEFAULT_ISSUE, help="identifiant de l'issue (répertoire de relecture)")
@@ -549,6 +696,10 @@ def main(argv: list[str] | None = None) -> int:
     run_p.add_argument("--limite", type=int, default=DEFAULT_LIMIT, help="taille de l'extrait lu par Laya, en caractères")
     run_p.add_argument("--task", help="identifiant de la tâche (journal ; défaut : l'issue)")
     run_p.add_argument("--stack", help="nom du projet (journal)")
+    run_p.add_argument("--brouillon", action="append", default=[], help="fichier du brouillon de la proposition, sous le projet (répétable)")
+    run_p.add_argument("--avant-conception", action="store_true", help="classification et diagrammes pas encore produits : `a_relancer`, détection déterministe")
+    run_p.add_argument("--sans-adr", action="store_true", help="aucune décision d'architecture écrite : tout impact exige la revue ciblée")
+    sub.choices["verifier"].add_argument("--rapport-revue", help="rapport de la revue ciblée (fichier sous le projet), requis si `revue.ciblee_requise`")
     dismiss_p = sub.choices["ecarter"]
     dismiss_p.add_argument("--si", required=True)
     dismiss_p.add_argument("--reference", required=True, help="commentaire de l'humain qui écarte l'impact")
@@ -558,6 +709,8 @@ def main(argv: list[str] | None = None) -> int:
             report, code = launch(args), 0
         elif args.commande == "verifier":
             code, report = check(args)
+        elif args.commande == "revue":
+            report, code = show_revue(args), 0
         else:
             report, code = dismiss(args), 0
     except (InputError, review.ReviewError) as exc:

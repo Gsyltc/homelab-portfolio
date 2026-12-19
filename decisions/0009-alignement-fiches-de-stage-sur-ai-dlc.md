@@ -113,6 +113,7 @@ Les `sensors:` existants sont conservés et ne référencent que les trois manif
 ## Historique des amendements
 
 - 2026-12-17 : mapping `review_class` : `walking-skeleton` passe de `adversarial` à `none`, `detailed-deliverables` de `advisory` à `none`. `security-consistency-check` reste `adversarial`, la revue de cohérence y étant portée en appui (voir [ADR-0117](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)).
+- 2026-12-19 : mapping `review_class` : `requirements-analysis` et `mockups` passent de `advisory` à `none` (plus de reviewer). `design-and-decisions` garde `adversarial` (Reviewer de sécurité) et déclare le Reviewer de cohérence en appui. Voir [ADR-0129](0129-revues-de-securite-fondees-sur-limpact-critique-et-impacts-avant-la-proposition.md).
 
 ## Références
 

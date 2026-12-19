@@ -31,6 +31,7 @@ flowchart TB
   - *Step 1 — Revue de cohérence* : le reviewer mentionne l'auteur, qui sollicite le Step 2.
   - *Step 2 — Revue de sécurité* : le reviewer mentionne l'auteur, qui passe au Stage 3.
   - Aucun RENVOI : les notes d'implémentation sont reportées dans l'ADR, sans nouvelle revue.
+  - La revue de sécurité **ciblée de la proposition** (conditionnelle, avant le gate de la proposition) ne passe pas par ce cycle : elle suit le parcours du contrôle final (tâche close sans mention, un seul réveil du coordinateur) — [`reviewer.md`](reviewer.md), § 2, et [`openspec-proposal`](../stages/inception/openspec-proposal.md), Step 5.
   - Les livrables de Construction sont contrôlés une seule fois par le contrôle final ([`security-consistency-check`](../stages/construction/security-consistency-check.md)).
 - **Stage 3 — Finalisation (par le spécialiste).**
   - *Step 1* : compte rendu en **prose réduite et sections fixes** (`## Résumé` · `## Sensors` *(si sensors déclarés dans le stage)* · `## Points bloquants` *(si blocage)* · `## Décisions à prendre` *(uniquement si l'humain doit intervenir, avec mention humaine active — jamais sur un retour A2A vers un agent)*) — forme imposée par [`output-format.md`](output-format.md), source unique.

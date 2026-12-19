@@ -457,9 +457,11 @@ class VerifyTests(Base):
     def test_exigence_qui_cite_l_impact(self):
         self.set_registre("| EX-002 | EX | Confidentialité | SHALL chiffrer (SI-001) | BA-001 | Must | securite | actif | HOM-1 |\n"
                           "| EX-003 | EX | Droits | SHALL limiter les droits (SI-002) | BA-001 | Must | securite | actif | HOM-1 |\n")
-        code, report, _ = self.run_cmd("verifier")
+        self.write(".a-valider/HOM-1/rapport-revue.yaml", "type: rapport-verification\n")
+        code, report, _ = self.run_cmd("verifier", "--rapport-revue", ".a-valider/HOM-1/rapport-revue.yaml")
         self.assertEqual((code, report["sans_exigence"]), (0, []))
         self.assertEqual(report["couverts"], {"SI-001": ["EX-002"], "SI-002": ["EX-003"]})
+        self.assertFalse(report["revue_non_rendue"])
 
     def test_exigence_retiree_ne_couvre_pas(self):
         self.set_registre("| EX-002 | EX | Confidentialité | SHALL chiffrer (SI-001) | BA-001 | Must | securite | retiré | HOM-1 |\n")
@@ -571,11 +573,36 @@ class ExtractTests(Base):
         self.assertEqual({s["nom"] for s in self.output()["sources"]}, {"Demande", "Classification des données"})
         self.assertTrue(all(set(s) == {"nom", "empreinte", "caracteres", "tronquee"} for s in self.output()["sources"]))
 
-    def test_source_tronquee_signalee(self):
+    def test_demande_et_registre_toujours_lus_en_entier(self):
+        self.write(".a-valider/HOM-1/demande.txt", "x" * 5000)
+        self.launch("--limite", "1000", "--entrees", "EX-001")
+        sources = {s["nom"]: s for s in self.output()["sources"]}
+        self.assertFalse(sources["Demande"]["tronquee"])
+        self.assertFalse(sources["Registre"]["tronquee"])
+        doc = next(c["doc"] for c in self.calls() if c["cmd"] == "measure")
+        self.assertIn("x" * 5000, doc)
+
+    def test_source_tronquee_devient_un_doute(self):
         self.write(".a-valider/HOM-1/demande.txt", "x" * 5000)
         _, trace, _ = self.launch("--limite", "1000")
         self.assertTrue(any("tronquée" in w for w in trace["avertissements"]))
-        self.assertTrue(next(s for s in self.output()["sources"] if s["nom"] == "Demande")["tronquee"])
+        self.assertTrue(next(s for s in self.output()["sources"] if s["nom"] == "Classification des données")["tronquee"])
+        impact = self.impacts()[si.TRUNCATION]
+        self.assertEqual(impact["statut"], si.TO_CONFIRM)
+        self.assertTrue(impact["motif"].startswith("source_tronquee:"))
+        self.assertTrue(self.output()["revue"]["ciblee_requise"])
+
+    def test_source_relue_en_entier_supplante_le_doute(self):
+        self.write(".a-valider/HOM-1/demande.txt", "x" * 5000)
+        self.launch("--limite", "1000")
+        self.write(".a-valider/HOM-1/demande.txt", DEMANDE)
+        self.launch()
+        self.assertTrue(self.impacts()[si.TRUNCATION]["supplante"])
+        self.assertFalse(self.output()["revue"]["ciblee_requise"])
+
+    def test_demande_et_registre_trop_gros(self):
+        self.write(".a-valider/HOM-1/demande.txt", "x" * (si.MAX_LIMIT + 1))
+        self.assertEqual(self.launch()[0], 2)
 
     def test_partage_du_budget(self):
         self.assertEqual(si.share_out([100, 5000, 5000], 3000), [100, 1450, 1450])
@@ -594,6 +621,194 @@ class ExtractTests(Base):
         code, trace, _ = self.launch()
         self.assertEqual(code, 0)
         self.assertEqual(trace["packs"]["stride"]["journal"], "code 1")
+
+
+class RevueTests(Base):
+    """Impact critique, bloc `revue` et parcours avant la conception (ADR sur les revues fondées sur l'impact critique)."""
+
+    def revue(self) -> dict:
+        return self.output()["revue"]
+
+    def test_critique_par_categorie(self):
+        for value, pack in (("STRIDE-S", "stride"), ("STRIDE-T", "stride"), ("STRIDE-E", "stride"), ("OWASP-A01", "owasp-top10"),
+                            ("OWASP-A02", "owasp-top10"), ("OWASP-A03", "owasp-top10"), ("OWASP-A07", "owasp-top10"),
+                            ("OWASP-A08", "owasp-top10"), ("OWASP-A10", "owasp-top10")):
+            self.scenario({pack: artefact(pack, yes=(value,))})
+            self.launch(issue="HOM-1")
+            self.assertTrue(self.impacts()[value]["critique"], value)
+            (self.projet / ".a-valider" / "HOM-1" / si.OUTPUT_NAME).unlink()
+
+    def test_non_critique_sans_decision_sans_revue(self):
+        for value, pack in (("STRIDE-R", "stride"), ("STRIDE-D", "stride"), ("STRIDE-I", "stride"), ("OWASP-A05", "owasp-top10"),
+                            ("OWASP-A09", "owasp-top10")):
+            self.scenario({pack: artefact(pack, yes=(value,))})
+            self.launch()
+            self.assertFalse(self.impacts()[value]["critique"], value)
+            self.assertEqual(self.revue(), {"ciblee_requise": False, "adr_complete": False, "sans_adr": False, "motifs": []}, value)
+            (self.projet / ".a-valider" / "HOM-1" / si.OUTPUT_NAME).unlink()
+
+    def test_impact_critique_declenche_les_deux_revues(self):
+        self.scenario({"stride": artefact("stride", yes=("STRIDE-E",))})
+        self.launch()
+        self.assertEqual(self.revue(), {"ciblee_requise": True, "adr_complete": True, "sans_adr": False, "motifs": ["critique:SI-001"]})
+
+    def test_aucun_impact_aucune_revue(self):
+        self.launch()
+        self.assertEqual(self.output()["impacts"], [])
+        self.assertFalse(self.revue()["ciblee_requise"])
+
+    def test_doute_abstention_declenche_les_deux_revues(self):
+        self.scenario({"stride": artefact("stride", doubts=("STRIDE-R",))})
+        self.launch()
+        self.assertEqual(self.revue()["motifs"], ["doute:SI-001"])
+        self.assertTrue(self.revue()["adr_complete"])
+
+    def test_service_indisponible_est_un_doute(self):
+        self.scenario({}, code=3, etat="indisponible")
+        self.launch()
+        self.assertTrue(self.revue()["ciblee_requise"] and self.revue()["adr_complete"])
+
+    def test_norme_detectee_est_critique(self):
+        self.scenario({"gdpr": artefact("gdpr", yes=(list(contract("gdpr")["regle"]["valeurs"].values())[0],))})
+        self.launch("--norme", "gdpr=COM-1")
+        self.assertTrue(self.output()["impacts"][0]["critique"])
+
+    def test_sans_adr_tout_impact_exige_la_revue_ciblee_seulement(self):
+        self.scenario({"stride": artefact("stride", yes=("STRIDE-R",))})
+        self.launch("--sans-adr")
+        self.assertEqual(self.revue(), {"ciblee_requise": True, "adr_complete": False, "sans_adr": True, "motifs": ["sans_adr_avec_impact"]})
+
+    def test_sans_adr_se_conserve_a_la_relance(self):
+        self.scenario({"stride": artefact("stride", yes=("STRIDE-R",))})
+        self.launch("--sans-adr")
+        self.launch()
+        self.assertTrue(self.revue()["sans_adr"])
+
+    def test_critique_ne_redescend_pas_a_la_relance(self):
+        self.scenario({"stride": artefact("stride", yes=("STRIDE-E",))})
+        self.launch()
+        self.scenario({})
+        self.launch()
+        self.assertTrue(self.revue()["ciblee_requise"])
+
+    def test_impact_ecarte_met_a_jour_le_bloc(self):
+        self.scenario({"stride": artefact("stride", yes=("STRIDE-E",))})
+        self.launch()
+        self.run_cmd("ecarter", "--si", "SI-001", "--reference", "COM-77")
+        self.assertFalse(self.revue()["ciblee_requise"])
+        self.assertEqual(self.run_cmd("revue")[1]["motif_defaut"], None)
+
+    # --- avant la conception ---------------------------------------------------------------------------------
+
+    def test_avant_conception_classification_et_diagrammes_a_relancer(self):
+        (self.projet / "documentation/10-cycle_vie_donnees.md").unlink()
+        self.launch("--avant-conception")
+        self.assertEqual(self.output()["a_relancer"], [{"entree": "classification_des_donnees"}, {"entree": "diagrammes"}])
+        self.assertNotIn("STRIDE-I", self.impacts())
+        self.assertFalse(self.revue()["ciblee_requise"])
+
+    def test_sans_option_classification_absente_reste_a_confirmer(self):
+        (self.projet / "documentation/10-cycle_vie_donnees.md").unlink()
+        self.launch()
+        self.assertEqual(self.impacts()["STRIDE-I"]["statut"], si.TO_CONFIRM)
+        self.assertEqual(self.output()["a_relancer"], [])
+
+    def test_verifier_en_echec_tant_que_a_relancer_ouvert(self):
+        self.launch("--avant-conception")
+        code, report, _ = self.run_cmd("verifier")
+        self.assertEqual(code, 1)
+        self.assertEqual(report["a_relancer"], ["diagrammes"])
+        self.launch()
+        self.assertEqual(self.run_cmd("verifier")[1]["a_relancer"], [])
+
+    def test_relance_sans_diagramme_devient_a_confirmer(self):
+        self.launch("--avant-conception")
+        self.launch()
+        impacts = self.impacts()
+        self.assertEqual((impacts["STRIDE-S"]["statut"], impacts["STRIDE-S"]["motif"]), (si.TO_CONFIRM, "entree_absente:diagrammes"))
+        self.assertTrue(self.revue()["adr_complete"])
+
+    def test_relance_avec_diagramme_interne_sans_impact_ajoute(self):
+        self.launch("--avant-conception")
+        self.launch("--diagramme", "documentation/06-vues.md")
+        self.assertNotIn("STRIDE-S", self.impacts())
+        self.assertFalse(self.revue()["ciblee_requise"])
+
+    def test_avant_conception_detection_sur_la_demande_et_le_brouillon(self):
+        self.write(".a-valider/HOM-1/demande.txt", "Collecter des données personnelles et appeler une API externe avec un jeton.")
+        self.write(".a-valider/HOM-1/brouillon.md", "Paiement par carte de crédit.")
+        self.launch("--avant-conception", "--brouillon", ".a-valider/HOM-1/brouillon.md")
+        impacts = self.impacts()
+        for cat in ("STRIDE-I", "STRIDE-S", "STRIDE-T", "PAIEMENT", "SECRETS"):
+            self.assertEqual((impacts[cat]["mode"], impacts[cat]["statut"], impacts[cat]["critique"]), ("regle", si.DETECTED, True), cat)
+        self.assertTrue(self.revue()["ciblee_requise"])
+        self.assertIn("Brouillon", {s["nom"] for s in self.output()["sources"]})
+
+    def test_sans_option_pas_de_detection_textuelle(self):
+        self.write(".a-valider/HOM-1/demande.txt", "Collecter des données personnelles par carte de crédit.")
+        self.launch()
+        self.assertEqual(self.output()["impacts"], [])
+
+    def test_brouillon_hors_projet_refuse(self):
+        self.assertEqual(self.launch("--avant-conception", "--brouillon", "../x.md")[0], 2)
+
+    # --- `revue` et `verifier` : échec fermé -------------------------------------------------------------------
+
+    def test_revue_fichier_absent_requise_par_defaut(self):
+        code, report, _ = self.run_cmd("revue", issue="HOM-9")
+        self.assertEqual(code, 0)
+        self.assertEqual((report["ciblee_requise"], report["adr_complete"], report["motif_defaut"]), (True, True, "fichier_absent"))
+
+    def test_revue_bloc_modifie_a_la_main(self):
+        self.scenario({"stride": artefact("stride", yes=("STRIDE-E",))})
+        self.launch()
+        path = self.projet / ".a-valider" / "HOM-1" / si.OUTPUT_NAME
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["revue"] = {"ciblee_requise": False, "adr_complete": False, "sans_adr": False, "motifs": []}
+        path.write_text(json.dumps(data), encoding="utf-8")
+        report = self.run_cmd("revue")[1]
+        self.assertEqual((report["ciblee_requise"], report["adr_complete"], report["motif_defaut"]), (True, True, "bloc_incoherent"))
+
+    def test_revue_critique_modifie_a_la_main(self):
+        self.scenario({"stride": artefact("stride", yes=("STRIDE-E",))})
+        self.launch()
+        path = self.projet / ".a-valider" / "HOM-1" / si.OUTPUT_NAME
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["impacts"][0]["critique"] = False
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(self.run_cmd("revue")[1]["motif_defaut"], "bloc_incoherent")
+
+    def test_revue_coherente_rendue_telle_quelle(self):
+        self.launch()
+        report = self.run_cmd("revue")[1]
+        self.assertEqual((report["ciblee_requise"], report["motif_defaut"]), (False, None))
+
+    def test_verifier_revue_requise_sans_rapport(self):
+        self.scenario({"stride": artefact("stride", yes=("STRIDE-E",))})
+        self.launch()
+        self.write("documentation/03-besoins_affaires_exigences.md",
+                   REGISTRE + "| EX-002 | EX | Droits | SHALL limiter (SI-001) | BA-001 | Must | securite | actif | HOM-1 |\n")
+        code, report, _ = self.run_cmd("verifier")
+        self.assertEqual((code, report["revue_non_rendue"], report["sans_exigence"]), (1, True, []))
+        self.write(".a-valider/HOM-1/rapport.yaml", "type: rapport-verification\n")
+        self.assertEqual(self.run_cmd("verifier", "--rapport-revue", ".a-valider/HOM-1/rapport.yaml")[0], 0)
+
+    def test_verifier_sans_revue_requise_sans_rapport(self):
+        self.launch()
+        self.assertEqual(self.run_cmd("verifier")[0], 0)
+
+    def test_verifier_bloc_incoherent(self):
+        self.launch()
+        path = self.projet / ".a-valider" / "HOM-1" / si.OUTPUT_NAME
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["revue"]["adr_complete"] = True
+        path.write_text(json.dumps(data), encoding="utf-8")
+        code, report, _ = self.run_cmd("verifier")
+        self.assertEqual((code, report["revue_incoherente"]), (1, "bloc_incoherent"))
+
+    def test_rapport_revue_hors_projet_refuse(self):
+        self.launch()
+        self.assertEqual(self.run_cmd("verifier", "--rapport-revue", "../x.yaml")[0], 2)
 
 
 class GateTests(Base):

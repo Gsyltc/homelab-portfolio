@@ -1,11 +1,11 @@
 # Règles — couche `workspace`
 
-Règles valables pour **tout le workspace**, chargées au démarrage de chaque workflow. Couche de plus forte précédence. Toute règle ajoutée ici passe par un **contrôle sécurité systématique** de l'Architecte cybersécurité à l'admission (voir « Règles & boucle d'apprentissage »).
+Règles valables pour **tout le workspace**, chargées au démarrage de chaque workflow. Couche de plus forte précédence. Toute règle ajoutée ici passe par un **contrôle sécurité systématique** du Reviewer de sécurité à l'admission (voir « Règles & boucle d'apprentissage »).
 
 Ces règles reprennent les **invariants non négociables** déjà en vigueur (elles ne peuvent pas être affaiblies par une couche inférieure ni par un override) :
 
-- **RULE-WS-001** — Toute modification d'architecture passe par le contrôle sécurité de l'Architecte cybersécurité avant la validation humaine.
-  - _portée_ : workspace · _origine_ : core-workflow.md · _ajoutée le_ : 2026-09-02
+- **RULE-WS-001** — Toute modification d'architecture passe par le contrôle sécurité indépendant du Reviewer de sécurité, obligatoire et non substituable, avant la validation humaine.
+  - _portée_ : workspace · _origine_ : core-workflow.md, HOM-520 · _ajoutée le_ : 2026-09-02 · _modifiée le_ : 2026-12-19
 - **RULE-WS-002** — Chaque décision structurante est tracée dans un ADR ; aucune décision acceptée sans validation humaine.
   - _portée_ : workspace · _origine_ : core-workflow.md · _ajoutée le_ : 2026-09-02
 - **RULE-WS-003** — La piste d'audit vit sur l'issue Multica ; on ajoute des commentaires, on n'écrase jamais l'historique.
