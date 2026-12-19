@@ -46,7 +46,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 | `traefik-manager-read` | Spécialiste Docker / Analyste QA / Architecte sécurité — lecture Traefik Manager | — |
 
 La skill de notifications (`ntfy-notifications`) est **mutualisée** : son porteur
-est l'Agent de notifications, dont la définition est partagée (`core/`). Elle
+est l'Agent de notifications, dont la définition est partagée (`common/agents/`). Elle
 reste dans le plugin `general-purpose-assistant` et n'est **pas** dupliquée ici.
 
 Les skills non-homelab de l'espace de travail (les 4 skills `investissement-*`

@@ -46,12 +46,11 @@ cat openspec/changes/{change-id}/tasks.md
 git status
 ```
 
-**Ask the user**:
-```markdown
-Are all tasks complete and tested?
-Has this change been deployed to production, or, with no deployment, is it being delivered (archive as the last commit)?
-Should I proceed with archiving?
-```
+**Check the preconditions** (no question to the user: the workflow archives on the coordinator's delegation, after final validation):
+- every task is checked and tested;
+- the change has been deployed, or, with no deployment, it is being delivered (the archive is the last commit).
+
+If a precondition is missing, archive nothing and report it to whoever delegated the archiving.
 
 ### Step 2: Review spec deltas to merge
 
@@ -78,13 +77,13 @@ done
 ```bash
 # Create archive with today's date
 TIMESTAMP=$(date +%Y-%m-%d)
-mkdir -p openspec/archive/${TIMESTAMP}-{change-id}
+mkdir -p openspec/changes/archive/${TIMESTAMP}-{change-id}
 ```
 
 **Example**:
 ```bash
 # For change "add-user-auth" archived on Oct 26, 2025
-mkdir -p openspec/archive/2025-10-26-add-user-auth
+mkdir -p openspec/changes/archive/2025-10-26-add-user-auth
 ```
 
 ### Step 4: Merge ADDED requirements into living specs
@@ -199,13 +198,13 @@ After all deltas are merged:
 
 ```bash
 # Move entire change folder to archive
-mv openspec/changes/{change-id} openspec/archive/${TIMESTAMP}-{change-id}
+mv openspec/changes/{change-id} openspec/changes/archive/${TIMESTAMP}-{change-id}
 ```
 
 **Verify move succeeded**:
 ```bash
 # Check archive exists
-ls -la openspec/archive/${TIMESTAMP}-{change-id}
+ls -la openspec/changes/archive/${TIMESTAMP}-{change-id}
 
 # Check changes directory is clean
 ls openspec/changes/ | grep "{change-id}"  # Should return nothing
@@ -289,7 +288,7 @@ git add openspec/specs/
 git commit -m "Merge spec deltas from add-user-auth"
 
 # Then archive
-mv openspec/changes/add-user-auth openspec/archive/2025-10-26-add-user-auth
+mv openspec/changes/add-user-auth openspec/changes/archive/2025-10-26-add-user-auth
 ```
 
 ### Pattern 2: Atomic Archiving
@@ -299,13 +298,13 @@ Archive entire changes, not individual files:
 **Good**:
 ```bash
 # Move complete change folder
-mv openspec/changes/add-user-auth openspec/archive/2025-10-26-add-user-auth
+mv openspec/changes/add-user-auth openspec/changes/archive/2025-10-26-add-user-auth
 ```
 
 **Bad**:
 ```bash
 # Don't cherry-pick files
-mv openspec/changes/add-user-auth/proposal.md openspec/archive/
+mv openspec/changes/add-user-auth/proposal.md openspec/changes/archive/
 # (leaves orphaned files)
 ```
 
@@ -314,7 +313,7 @@ mv openspec/changes/add-user-auth/proposal.md openspec/archive/
 The archive is a historical record. Never modify archived files:
 
 ```markdown
-❌ Don't: Edit files in openspec/archive/
+❌ Don't: Edit files in openspec/changes/archive/
 ✓ Do: Treat archive as read-only history
 ```
 
@@ -332,7 +331,7 @@ git commit -m "Merge spec deltas from add-user-auth
 - Removed Legacy Auth requirement"
 
 # Commit 2: Archive change
-git add openspec/archive/ openspec/changes/
+git add openspec/changes/archive/ openspec/changes/
 git commit -m "Archive add-user-auth change"
 ```
 
