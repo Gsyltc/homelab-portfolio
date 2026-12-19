@@ -18,6 +18,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
   (HOM-278).
 
 ### Changed
+- **`README.md`** (HOM-505) : l'Agent de notifications est défini dans `common/agents/`, non plus `core/`.
 - Skill `ntfy-notifications` : envoi en **un seul appel** (`scripts/send.py`, API JSON, sortie `OK <code>` ou
   `ERREUR <cause>` sans secret) ; `SKILL.md` réduit, configuration des identifiants déplacée dans
   `references/configuration.md`. `allowed-tools` : `Bash(python3 *)` (HOM-351).

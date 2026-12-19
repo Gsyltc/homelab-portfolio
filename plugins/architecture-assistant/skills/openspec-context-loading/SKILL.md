@@ -72,13 +72,13 @@ find openspec/changes -maxdepth 1 -type d -not -path "openspec/changes" -not -pa
 
 ```bash
 # Show all archived changes
-ls -1 openspec/archive/
+ls -1 openspec/changes/archive/
 
 # Show with dates
-ls -la openspec/archive/
+ls -la openspec/changes/archive/
 
 # Find recently archived (last 7 days)
-find openspec/archive/ -maxdepth 1 -type d -mtime -7
+find openspec/changes/archive/ -maxdepth 1 -type d -mtime -7
 ```
 
 ### Search for Requirements
@@ -277,7 +277,7 @@ echo ""
 # Changes
 echo "## Changes"
 ACTIVE=$(find openspec/changes -maxdepth 1 -type d -not -path "openspec/changes" -not -path "*/archive" | wc -l)
-ARCHIVED=$(ls -1 openspec/archive/ | wc -l)
+ARCHIVED=$(ls -1 openspec/changes/archive/ | wc -l)
 echo "Active changes: $ACTIVE"
 echo "Archived changes: $ARCHIVED"
 echo ""
@@ -342,10 +342,10 @@ grep -A 5 "#### Scenario:" openspec/specs/**/*.md | grep -v "GIVEN\|WHEN\|THEN"
 ```bash
 # Show evolution over time
 echo "Archive history:"
-ls -1 openspec/archive/ | head -10
+ls -1 openspec/changes/archive/ | head -10
 
 echo "Recent archives (last 30 days):"
-find openspec/archive/ -maxdepth 1 -type d -mtime -30 -exec basename {} \;
+find openspec/changes/archive/ -maxdepth 1 -type d -mtime -30 -exec basename {} \;
 ```
 
 ## Search Patterns
