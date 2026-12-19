@@ -1,0 +1,30 @@
+{
+  "strict": true,
+  "route_scopes": {
+    "ao": [
+      "standard",
+      "complex",
+      "express"
+    ],
+    "cv": [
+      "format-cv"
+    ]
+  },
+  "tolerated": [
+    {
+      "rule": "consumes-requires",
+      "stage": "parse-ao",
+      "reason": "`clients-contextes` est un état persistant (`clients/*.yaml`) laissé par un run antérieur d'`extraction-cv`, qui requiert `parse-ao` : un `requires_stage` inverse créerait un cycle"
+    },
+    {
+      "rule": "artefact-orphelin",
+      "stage": "parse-ao",
+      "reason": "`ao-expertise-firme` est signalé à la gate légère d'Analyse (verdict de l'expertise de firme), sans stage consommateur"
+    },
+    {
+      "rule": "artefact-orphelin",
+      "stage": "mise-a-jour-cv",
+      "reason": "`cv-mis-a-jour` est un livrable de données validé à la gate explicite de Clôture, sans stage consommateur"
+    }
+  ]
+}

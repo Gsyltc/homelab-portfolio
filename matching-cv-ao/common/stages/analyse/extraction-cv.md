@@ -12,8 +12,9 @@ review_class: none
 review_artifact: ""
 human_gate: light
 produces: [cv-profils, cv-eligibilite, clients-contextes]
-consumes: [{artifact: cv-available, required: true}, {artifact: ao-profils-recherches, required: true}]
-requires_stage: [chargement-cv, parse-ao]
+consumes: [{artifact: cv-available, required: true}, {artifact: ao-profils-recherches, required: false, required_on: [ao]}]
+requires_stage: []
+requires_stage_any_of: {ao: [chargement-cv, parse-ao], cv: [chargement-cv]}
 sensors: [disponibilite-complete, equivalence-mifi, localisation-complete]
 scopes: [standard, complex, express, format-cv]
 inputs: "Inventaire des CV disponibles"
@@ -46,7 +47,7 @@ Appliquer la délégation de [stage-protocol](../../protocols/stage-protocol.md)
 - **Versionner** : archiver les versions antérieures Markdown **et** YAML dans `cv/archives/`, écrire le couple du jour `<YYYY-mm-dd>-<nom>.{md,yaml}` à la racine, renseigner `analyse_yaml` et `source_cv` (`provenance: issue-attachment`, `conserve: false`). Journaliser les pièces jointes traitées **avant** suppression. Schéma complet : compétence `cv-analyse`.
 
 ### Step 2 — Filtrer l'éligibilité · Gestionnaire CV
-Appliquer le filtre **avant** le scoring, au regard de `ao-profils-recherches` :
+Voie `ao` seulement (scopes `standard`, `complex`, `express`) : sous `format-cv`, aucun AO, pas de filtre. Appliquer le filtre **avant** le scoring, au regard de `ao-profils-recherches` :
 - **Axes** : `etudes` (strict, éliminatoire), `mifi` (si nécessaire), `experiences`, `localisation` (strict si `sur_site`/`hybride`), `certifications` (strict si `obligatoire`), `disponibilite` (strict si `non_disponible`), + `coherence` / `fraicheur_cv`.
 - **Localisation** : `mode ∈ {sur_site, hybride}` et distance > `rayon_km` (70 par défaut) ⇒ `exclu`. Ville manquante ⇒ `a_verifier` + signalement au Coordinateur (gate). `teletravail`/`non_precise` ⇒ critère non applicable.
 - **Études** : niveau requis non atteint après équivalence MIFI tranchée et compensation prévue par l'AO ⇒ `exclu`. MIFI non tranché ⇒ `a_verifier`. Les certifications ne comptent pas pour le niveau d'études.

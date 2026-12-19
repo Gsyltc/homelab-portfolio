@@ -13,7 +13,7 @@ review_artifact: ""
 human_gate: light
 produces: [ao-exigences, ao-profils-recherches, ao-expertise-firme]
 consumes: [{artifact: ao-pdf-received, required: true}, {artifact: clients-contextes, required: false}]
-requires_stage: [chargement-cv]
+requires_stage: [reception-ao]
 sensors: [expertise-firme]
 scopes: [standard, complex, express]
 inputs: "PDF d'AO + répertoire de travail + référentiel des contextes clients (`${ROOT_DIRECTORY}/clients/*.yaml`, si disponible)"

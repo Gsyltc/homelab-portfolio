@@ -12,8 +12,8 @@ review_class: none
 review_artifact: ""
 human_gate: explicit
 produces: [livraison-finale]
-consumes: [{artifact: resultats-valides, required: true}, {artifact: cv-eligibilite, required: true}]
-requires_stage: [presentation-resultats]
+consumes: [{artifact: resultats-valides, required: true}, {artifact: cv-eligibilite, required: true}, {artifact: grille-remplie, required: false}]
+requires_stage: [presentation-resultats, extraction-cv, remplissage-grille]
 sensors: []
 scopes: [standard, complex, express]
 inputs: "Profils validés"

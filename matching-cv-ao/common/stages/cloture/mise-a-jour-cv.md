@@ -12,8 +12,9 @@ review_class: none
 review_artifact: ""
 human_gate: explicit
 produces: [cv-mis-a-jour]
-consumes: [{artifact: livraison-finale, required: false}, {artifact: cv-profils, required: false}]
-requires_stage: [livraison]
+consumes: [{artifact: livraison-finale, required: false, required_on: [ao]}, {artifact: cv-profils, required: false, required_on: [cv]}]
+requires_stage: []
+requires_stage_any_of: {ao: [livraison], cv: [extraction-cv]}
 sensors: []
 scopes: [standard, complex, express, format-cv]
 inputs: "Demande de mise à jour + livraison (standard) ou CV extraits (format-cv)"
@@ -28,8 +29,8 @@ Mettre à jour les **données** d'un CV si l'humain le demande : nouveau YAML da
 > **Fiche d'analyse ≠ CV livrable.** La fiche Markdown + le YAML sont la mémoire interne ; le livrable est produit par `export-cv` depuis le dernier YAML.
 
 ## Prérequis selon le scope
-- **`standard` / `complex` / `express`** : dépend de `livraison-finale`.
-- **`format-cv`** : [`livraison`](livraison.md) est hors périmètre ; la mise à jour s'appuie sur `cv-profils`. `requires_stage: [livraison]` ne s'applique pas sous ce scope.
+- **Voie `ao`** (`standard`, `complex`, `express`) : dépend de `livraison-finale` ([`livraison`](livraison.md)).
+- **Voie `cv`** (`format-cv`) : `livraison` est hors périmètre ; la mise à jour s'appuie sur `cv-profils` (`extraction-cv`).
 
 ## Steps
 ### Step 1 — Déléguer au Gestionnaire CV · Coordinateur Matching
