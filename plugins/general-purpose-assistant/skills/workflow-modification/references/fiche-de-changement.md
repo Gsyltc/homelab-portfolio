@@ -18,15 +18,9 @@ Document de travail, **non versionné** (jamais ajouté au dépôt). Pas de fich
 ## Composants impactés
 - <chemin> — <nature du changement>
 
-## Carte avant / après
-Deux graphes Mermaid des **seuls éléments touchés** (phases, stages, gates, agents, arêtes), conventions dans [`carte-avant-apres.md`](carte-avant-apres.md).
+## Carte de changement
+Un seul graphe Mermaid, en couleurs, des **seuls éléments touchés** (phases, stages, gates, agents, arêtes) : rouge supprimé, vert nouveau, violet modifié, blanc inchangé. Conventions dans [`carte-de-changement.md`](carte-de-changement.md).
 
-### Avant
-```mermaid
-<graphe>
-```
-
-### Après
 ```mermaid
 <graphe>
 ```
@@ -66,7 +60,7 @@ Non sinon. L'humain tranche à la validation de la fiche.
 
 | Fiche | ADR |
 |---|---|
-| Carte avant / après | `Contexte` (état actuel) et `Décision` (état cible), graphes repris tels quels |
+| Carte de changement | `Contexte` (état actuel) et `Décision` (état cible), graphe repris tel quel |
 | Demande, décisions applicables | `Contexte` (une force par puce), `Critères de décision` |
 | Points forts | Conséquences positives (`POS-NNN`) |
 | Risques, points faibles | Conséquences négatives (`NEG-NNN`) + `Mitigation :` |
