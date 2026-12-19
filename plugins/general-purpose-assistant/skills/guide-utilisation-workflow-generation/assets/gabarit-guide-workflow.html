@@ -135,7 +135,7 @@
 
   <div class="foot">
     <span>Architecture de solution &amp; intégration</span>
-    <span>Document de présentation — v1.6</span>
+    <span>Document de présentation — v2.0</span>
   </div>
 </section>
 
@@ -152,15 +152,16 @@
       <p>Les projets d'architecture mêlent des expertises variées (solution, cloud AWS et Azure, données, sécurité)
       et exigent des décisions tracées et vérifiables. Le workflow Core apporte un cadre commun :
       une suite d'étapes claires, des rôles bien définis et une gouvernance qui garde l'humain
-      aux commandes.</p>
+      aux commandes. Il part de l'<b>architecture d'entreprise du client</b> (principes, standards,
+      cibles) pour que chaque solution s'y conforme.</p>
     </div>
     <div class="card gold">
       <h3>Les objectifs</h3>
       <ul>
         <li><b>Adapter l'effort au besoin</b> — léger pour le simple, complet pour le complexe.</li>
-        <li><b>Garantir la traçabilité</b> — chaque décision est consignée et justifiée, chaque besoin d'affaires est suivi jusqu'au livrable.</li>
+        <li><b>Garantir la traçabilité</b> — chaque décision est consignée et justifiée, chaque besoin d'affaires est suivi jusqu'à la spécification et au livrable.</li>
         <li><b>Sécuriser par défaut</b> — un contrôle sécurité à chaque modification.</li>
-        <li><b>Garder l'humain décideur</b> — rien n'avance sans sa validation.</li>
+        <li><b>Garder l'humain décideur</b> — rien n'avance sans sa validation, avec peu de points d'arrêt et une proposition par défaut à chacun.</li>
         <li><b>Apprendre dans le temps</b> — les corrections deviennent des règles durables.</li>
       </ul>
     </div>
@@ -192,7 +193,7 @@
       <rect x="6"   y="40" width="138" height="54" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
       <text x="75"  y="60" font-size="12" font-weight="700" fill="#1f4a46" text-anchor="middle">0 · Initialization</text>
       <text x="75"  y="78" font-size="9.5" fill="#7a6a56" text-anchor="middle">Mise en place</text>
-      <text x="75"  y="90" font-size="8" fill="#a89782" text-anchor="middle">sans gate humain</text>
+      <text x="75"  y="90" font-size="8" fill="#a89782" text-anchor="middle">sans question</text>
       <rect x="156" y="40" width="138" height="54" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
       <text x="225" y="60" font-size="12" font-weight="700" fill="#1f4a46" text-anchor="middle">1 · Ideation</text>
       <text x="225" y="78" font-size="9.5" fill="#7a6a56" text-anchor="middle">Intention &amp; cadrage</text>
@@ -203,8 +204,8 @@
       <text x="375" y="90" font-size="8" fill="#cf8a3a" text-anchor="middle">validation granulaire</text>
       <rect x="456" y="40" width="138" height="54" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
       <text x="525" y="60" font-size="12" font-weight="700" fill="#1f4a46" text-anchor="middle">3 · Construction</text>
-      <text x="525" y="78" font-size="9.5" fill="#7a6a56" text-anchor="middle">Production + mise à dispo</text>
-      <text x="525" y="90" font-size="8" fill="#cf8a3a" text-anchor="middle">validation granulaire</text>
+      <text x="525" y="78" font-size="9.5" fill="#7a6a56" text-anchor="middle">Production, contrôle, livraison</text>
+      <text x="525" y="90" font-size="8" fill="#cf8a3a" text-anchor="middle">un seul gate granulaire</text>
       <rect x="606" y="40" width="148" height="54" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
       <text x="680" y="60" font-size="12" font-weight="700" fill="#1f4a46" text-anchor="middle">4 · Operation</text>
       <text x="680" y="78" font-size="9.5" fill="#7a6a56" text-anchor="middle">Mise en service</text>
@@ -223,16 +224,17 @@
 
   <table>
     <tr><th style="width:20%">Phase</th><th style="width:50%">Ce qui s'y passe</th><th style="width:30%">Contrôle humain</th></tr>
-    <tr><td><b>0 · Initialization</b></td><td>Vérifications de départ : répertoire du projet, contexte Git (branche dédiée à l'issue si projet Git), projet neuf ou existant, ouverture de la piste d'audit.</td><td>Automatique<br><span class="fn">aucun gate</span></td></tr>
-    <tr><td><b>1 · Ideation</b></td><td>Capture de l'intention, contraintes et faisabilité, définition du périmètre, maquettes éventuelles.</td><td>Approbation de l'intention et du périmètre <span class="pill">léger</span></td></tr>
-    <tr><td><b>2 · Inception</b></td><td>Cadrage, analyse des besoins (classés MoSCoW et identifiés BA-…), découpage en livrables, conception et décisions structurantes (ADR d'abord sur impact structurant).</td><td>Validation <span class="pill">choix par choix</span></td></tr>
-    <tr><td><b>3 · Construction</b></td><td>Walking skeleton, production détaillée, contrôle cohérence + sécurité, consolidation, puis mise à disposition (commit + PR ou archivage).</td><td>Validation <span class="pill">choix par choix</span></td></tr>
-    <tr><td><b>4 · Operation</b></td><td>Déploiement sous validation, notification de fin, maintenance et support.</td><td>Validation <span class="pill g">explicite</span> + rollback</td></tr>
+    <tr><td><b>0 · Initialization</b></td><td>Un seul stage de mise en place : répertoire du projet, contexte Git (branche dédiée à l'issue si projet Git), verdict de méthodologie (OpenSpec actif par défaut), verdict d'éligibilité au crédit CDAE-IA (calculé par un script sur Laya), projet neuf ou existant, checklist d'architecture, ouverture de la piste d'audit.</td><td>Automatique<br><span class="fn">aucune question ; seul un répertoire ambigu arrête le travail</span></td></tr>
+    <tr><td><b>1 · Ideation</b></td><td>Capture de l'intention, contraintes et faisabilité (avec lecture de l'architecture d'entreprise du client), contexte OpenSpec en lecture seule (capacités touchées), définition du périmètre, maquettes éventuelles.</td><td>Approbation de l'intention, du périmètre, des capacités touchées et du verdict « ADR nécessaire ? » <span class="pill">léger</span></td></tr>
+    <tr><td><b>2 · Inception</b></td><td>Cadrage, analyse des besoins (registre <code>BA-…</code> / <code>EX-…</code>, priorité MoSCoW), proposition OpenSpec, découpage en unités de travail, couverture de la solution, impacts de sécurité, conception et décisions structurantes (ADR d'abord sur impact structurant ; revues de cohérence et de sécurité de l'ADR sans gate).</td><td>Deux validations <span class="pill">choix par choix</span> : la spécification OpenSpec (registre en tête), puis l'ADR ou les choix de conception</td></tr>
+    <tr><td><b>3 · Construction</b></td><td>Walking skeleton, production détaillée par groupe de tâches, matrice de traçabilité, <b>contrôle final unique</b> (cohérence + sécurité), consolidation, puis mise à disposition (commit + PR ou archivage) et notification.</td><td><b>Un seul gate</b> <span class="pill">choix par choix</span>, en fin de phase</td></tr>
+    <tr><td><b>4 · Operation</b></td><td>Déploiement sous validation, archivage OpenSpec après déploiement validé, notification de fin de déploiement.</td><td>Validation <span class="pill g">explicite</span> + rollback</td></tr>
   </table>
-  <p>La phase <b>Construction</b> se décompose en cinq étapes : walking skeleton (première tranche de bout en
-  bout), production détaillée des livrables, <b>contrôle cohérence + sécurité</b> (revue de cohérence puis revue
-  de sécurité adversariale), consolidation, et enfin <b>mise à disposition</b> — par commit + Pull Request ou par
-  archivage, suivie d'une notification de fin de réalisation.</p>
+  <p>La phase <b>Construction</b> compte cinq étapes mais <b>un seul point de validation humaine</b> : walking skeleton
+  (première tranche de bout en bout), production détaillée des livrables, <b>contrôle final</b> (revue de cohérence et
+  revue de sécurité adversariale, lancées en parallèle), consolidation (le gate unique), et enfin <b>mise à disposition</b> —
+  par commit + Pull Request ou par archivage, suivie d'une notification de fin de réalisation. Seul le gate de
+  consolidation sollicite l'humain ; la question « commit + PR : oui ou non ? » y figure sur une ligne distincte.</p>
 </section>
 
 <section class="section">
@@ -316,7 +318,7 @@
       <p class="legend">Un niveau lié à la sécurité ne peut <b>jamais</b> être abaissé sans validation humaine tracée.</p>
     </div>
   </div>
-  <p class="legend">Détail de chaque scope : annexe (section 10).</p>
+  <p class="legend">Détail de chaque scope : annexe (section 12).</p>
 
   <h3>3.4 — La mémoire de règles (apprentissage)</h3>
   <p>Le workflow <b>apprend des corrections humaines</b> : quand une personne corrige ou rejette un
@@ -368,11 +370,11 @@
     <div class="card">
       <h3 style="margin-top:0">Invariants non contournables</h3>
       <ul style="margin:0">
-        <li>Validation humaine granulaire</li>
+        <li>Validation humaine granulaire, y compris au gate unique de Construction</li>
         <li>Décision structurante tracée (registre de décisions)</li>
         <li>ADR obligatoire sur impact structurant (ADR d'abord)</li>
         <li>Piste d'audit tenue sur l'issue</li>
-        <li>Contrôle sécurité systématique (OWASP / STRIDE)</li>
+        <li>Contrôle sécurité systématique (OWASP / STRIDE) : revue de l'ADR et contrôle final, jamais remplacés par un script</li>
         <li>Aucune action à impact sans validation ; rollback avant action destructive</li>
         <li>Blocage ⇒ mention explicite de l'humain</li>
       </ul>
@@ -381,26 +383,40 @@
       <h3 style="margin-top:0">Gates &amp; sensors (advisory)</h3>
       <p>Des contrôles automatiques factualisent la <b>traçabilité</b> (sections obligatoires,
       cycle de vie des données, couverture de la demande, validité des diagrammes, sources des
-      affirmations, chaîne besoin d'affaires (MoSCoW) → exigence → décision → livrable).</p>
+      affirmations, chaîne besoin → exigence → solution → spécification → livrable, architecture
+      d'entreprise relue, change OpenSpec complet, avancement de la checklist).</p>
       <p class="legend">Ils <b>ne bloquent jamais</b> et <b>ne remplacent ni</b> la validation humaine
-      <b>ni</b> le contrôle sécurité : ils assistent la décision, qui reste humaine.</p>
+      <b>ni</b> le contrôle sécurité : ils assistent la décision, qui reste humaine. Détail : section 10.</p>
     </div>
   </div>
+
+  <h3>Les revues : où et quand</h3>
+  <p>Le workflow ne revoit plus chaque livrable. Les contrôles sont <b>placés aux deux seuls endroits où ils pèsent</b> :
+  sur la décision, avant qu'elle soit prise, et sur le lot complet, avant que l'humain le valide.</p>
+  <table>
+    <tr><th style="width:21%">Moment</th><th style="width:40%">Contrôle</th><th>Particularités</th></tr>
+    <tr><td><b>Inception — l'ADR</b></td><td>Revue de cohérence, puis revue de sécurité <b>adaptée</b> (l'ADR et ses impacts de sécurité), l'une après l'autre sur l'issue ADR.</td><td>Sans gate ni boucle de renvoi. Complète (même profondeur que le contrôle final) sous <code>security-patch</code> et <code>enterprise</code>. Les reviewers ajoutent des <b>notes d'implémentation</b> que les producteurs doivent suivre.</td></tr>
+    <tr><td><b>Construction — contrôle final unique</b></td><td>Revue de cohérence (rôle QA) et revue de sécurité adversariale, <b>en parallèle</b>, juste avant le gate unique.</td><td>Un seul réveil du coordinateur, une synthèse unique, un seul lot de correctifs puis une seule re-revue. Vérifie le suivi des notes et la couverture des impacts de sécurité, et cherche ce qui n'a pas été vu en amont. Sous <code>poc</code> et <code>express</code> : dès qu'il y a déploiement.</td></tr>
+  </table>
+  <p class="legend">Une faille de conception trouvée au contrôle final sur une ADR déjà acceptée entraîne l'amendement ou le remplacement de l'ADR, l'arrêt et la mention de l'humain. Le plancher de sécurité (SG-3) ne peut être porté par aucun script ni sensor.</p>
 
   <h3>3.6 — Le format de retour d'un agent</h3>
   <div class="grid2">
     <div class="card brand">
-      <p>Tout retour d'un agent sur l'issue (compte rendu, retour A2A) adopte une <b>prose réduite</b>
-      — phrases courtes, une idée par puce, aucun remplissage — et une structure en <b>trois sections</b> :</p>
+      <p>Tout retour destiné à l'humain (compte rendu, présentation de gate) adopte une <b>prose réduite</b>
+      — phrases courtes, une idée par puce, aucun remplissage — et des <b>sections fixes</b> :</p>
       <ul style="margin:0">
-        <li><b>Résumé</b> — synthèse des tâches effectuées, en puces (toujours présent).</li>
+        <li><b>Résumé</b> — une puce par résultat, la phase et le gate attendu (toujours présent).</li>
+        <li><b>Sensors</b> — un tableau : sensor, déclenchement, artefact, verdict (conforme, écart ou indisponible), détail.</li>
         <li><b>Points bloquants</b> — uniquement s'il en existe.</li>
-        <li><b>Action humaine requise</b> — uniquement si l'humain doit intervenir ; comporte alors la liste des fichiers modifiés et une mention humaine active.</li>
+        <li><b>Décisions à prendre</b> — uniquement si l'humain doit intervenir, avec la mention humaine active.</li>
       </ul>
     </div>
     <div class="card gold">
-      <p>La section « Action humaine requise » n'apparaît <b>jamais</b> sur un simple retour entre agents
-      (A2A) : rendre la main à un agent n'est pas une action humaine.</p>
+      <p>Chaque décision est une ligne <b>D1, D2…</b> avec son contexte, une <b>proposition par défaut</b>, les alternatives et l'impact.
+      Répondre <b>« Keep »</b> suffit à la valider ; on répond par élément (« D1 Keep, D2 Modify : … ») ou
+      « Keep sauf D3 Modify : … ». <b>Un silence n'est jamais un Keep.</b> Sans proposition possible : « aucune » et son motif, jamais une valeur inventée.</p>
+      <p>Entre agents, les échanges restent des fichiers YAML joints, sans prose. La section « Décisions à prendre » n'apparaît <b>jamais</b> sur un simple retour entre agents.</p>
       <p class="legend">La concision ne relâche aucune règle de gating ; elle met l'arbitrage en forme, sans s'y substituer.</p>
     </div>
   </div>
@@ -422,7 +438,8 @@
         <li>agents disponibles et leur <b>description</b> (pas leurs instructions) ;</li>
         <li>compétences et leurs descriptions ;</li>
         <li>index des titres du registre de décisions ;</li>
-        <li>sommaire de la documentation d'architecture.</li>
+        <li>sommaire de la documentation d'architecture ;</li>
+        <li>index du registre des besoins et exigences, et index des capacités OpenSpec.</li>
       </ul>
     </div>
     <div class="card gold">
@@ -431,7 +448,8 @@
         <li>contenu complet d'un agent, d'une compétence, d'une méthodologie ou d'un gabarit ;</li>
         <li>corps d'un document de décision ou d'une spécification ;</li>
         <li><b>fiche de stage et protocole</b> de l'étape en cours ;</li>
-        <li>règles de la phase et du scope confirmé.</li>
+        <li>règles de la phase et du scope confirmé ;</li>
+        <li>entrées touchées du registre et leurs voisines, rubriques utiles de l'<b>architecture d'entreprise</b> du client, specs OpenSpec des capacités touchées.</li>
       </ul>
     </div>
   </div>
@@ -461,11 +479,26 @@
     <tr><th style="width:34%">Règle complémentaire</th><th>Comment elle s'applique</th></tr>
     <tr><td><b>Fiches de stage &amp; protocoles</b></td><td>Chaque délégation indique au délégataire la ou les fiches à charger pour sa mission : il ne lit jamais l'ensemble.</td></tr>
     <tr><td><b>Règles de phase et de scope</b></td><td>Ouvertes uniquement quand la phase est déclenchée ou le scope confirmé ; une règle non applicable est marquée <b>N/A</b> et n'est pas chargée.</td></tr>
-    <tr><td><b>Normes de sécurité spécifiques</b></td><td>PCI DSS, GDPR, Loi 25, LPRPDE : chargées seulement si explicitement demandées ; par défaut, OWASP et STRIDE.</td></tr>
+    <tr><td><b>Normes de sécurité spécifiques</b></td><td>PCI DSS, GDPR, Loi 25, LPRPDE : chargées seulement si explicitement demandées par l'humain ; par défaut, OWASP et STRIDE.</td></tr>
+    <tr><td><b>Architecture d'entreprise et registre</b></td><td>Chargés par un script qui écrit une <b>preuve de chargement</b> (sujet ou identifiant, empreinte du contenu) dans le répertoire de relecture de l'issue ; un sensor vérifie que le contenu relu est le contenu actuel.</td></tr>
   </table>
   <div class="callout"><b>Traçabilité.</b> Ce qui a été chargé est consigné sur l'issue (piste d'audit) : on sait à tout moment sur
   quelles informations repose une décision. Le chargement paresseux ne supprime aucun contrôle — il décide seulement
   <i>quand</i> lire, jamais <i>s'il faut</i> respecter une règle.</div>
+
+  <h3>3.8 — OpenSpec : actif par défaut, placé phase par phase</h3>
+  <p><b>OpenSpec est actif sans question</b> : il ne s'éteint que par une déclaration dans la description du projet
+  (<code>OpenSpec: Non</code>, ou <code>Méthodologie: &lt;autre&gt;</code>, par exemple BMAD). Le verdict est tracé sur l'issue.
+  Sous <code>express</code> et <code>poc</code>, la proposition est <b>minimale</b>, jamais supprimée. Tout ce qui touche OpenSpec est fait par
+  l'<b>OpenSpec Expert</b>, qui n'est plus en appui des étapes de conception et de production.</p>
+  <table>
+    <tr><th style="width:19%">Phase</th><th style="width:44%">Ce qui s'y fait</th><th>Contrôle humain</th></tr>
+    <tr><td><b>Initialization</b></td><td>Lecture du verdict d'activation (description du projet).</td><td>Aucun</td></tr>
+    <tr><td><b>Ideation</b></td><td>Contexte en <b>lecture seule</b> : capacités touchées, nouvelles ou modifiées. Aucune proposition écrite.</td><td>Capacités affichées au gate léger</td></tr>
+    <tr><td><b>Inception</b></td><td>Proposition : <code>proposal</code>, <code>design</code>, <code>tasks</code> rangées en groupes de tâches et deltas EARS, chacun rattaché à ses <code>BA-…</code> / <code>EX-…</code>. Sensor <code>openspec-valide</code>.</td><td>Validation ligne par ligne, <b>avant</b> l'ADR (ordre invariant : OpenSpec, puis ADR)</td></tr>
+    <tr><td><b>Construction</b></td><td>Une unité de travail par groupe de tâches ; le spécialiste coche ses tâches. Le sensor est relancé au contrôle final.</td><td>Au gate unique</td></tr>
+    <tr><td><b>Livraison / Operation</b></td><td>Archivage : fusion des deltas dans les specs vivantes puis déplacement vers <code>openspec/changes/archive/</code>. Sans déploiement, c'est le <b>dernier commit</b> de la PR de livraison ; avec déploiement, après le déploiement validé.</td><td>Annoncé sur la ligne « commit + PR »</td></tr>
+  </table>
 </section>
 
 <section class="section">
@@ -477,14 +510,14 @@
   <table>
     <tr><th style="width:30%">Agent (fonction)</th><th>À quoi il sert</th></tr>
     <tr><td><b>Architecture Solution &amp; Intégration</b><br><span class="fn">coordinateur</span></td><td>Orchestre le workflow : analyse la demande, délègue, sollicite les contrôles, demande les validations humaines, met les livrables à disposition.</td></tr>
-    <tr><td><b>Architecte de solution</b></td><td>Conçoit les solutions : documentation d'architecture, décisions structurantes, diagrammes.</td></tr>
+    <tr><td><b>Architecte de solution</b></td><td>Conçoit les solutions : registre des besoins et exigences, couverture de la solution, documentation d'architecture, décisions structurantes, diagrammes, matrice de traçabilité.</td></tr>
     <tr><td><b>Architecte AWS</b></td><td>Définit les services cloud AWS requis, produit les diagrammes et optimise les coûts.</td></tr>
     <tr><td><b>Architecte Azure</b></td><td>Porte toutes les fonctions cloud Microsoft Azure : services, diagrammes, coûts (CAPEX / OPEX), et livrables d'infrastructure de déploiement Azure (IaC Bicep / ARM / Terraform, plans de déploiement et de rollback).</td></tr>
-    <tr><td><b>Architecte Cybersécurité</b></td><td>Conçoit et renforce la sécurité (OWASP, STRIDE, normes sur demande).</td></tr>
+    <tr><td><b>Architecte Cybersécurité</b></td><td>Conçoit et renforce la sécurité (OWASP, STRIDE, normes sur demande) ; pilote le scope <code>security-patch</code>.</td></tr>
     <tr><td><b>Architecte de données</b></td><td>Modélise les données, le cycle de vie, la gouvernance et la classification.</td></tr>
-    <tr><td><b>OpenSpec Expert</b></td><td>Pilote la méthode spec-driven lorsqu'elle est activée.</td></tr>
-    <tr><td><b>Reviewer de cohérence</b></td><td>Vérifie la cohérence documentation ↔ décisions et la longueur de prose des livrables (revue seule, aucun livrable).</td></tr>
-    <tr><td><b>Reviewer de sécurité</b></td><td>Rend le verdict de revue sécurité (adversariale) — obligatoire dès qu'une surface de sécurité évolue.</td></tr>
+    <tr><td><b>OpenSpec Expert</b></td><td>Pilote la méthode spec-driven (active par défaut) : contexte en lecture seule, proposition, validation du change, archivage.</td></tr>
+    <tr><td><b>Reviewer de cohérence</b></td><td>Joue le rôle QA : vérifie la cohérence documentation ↔ décisions et la longueur de prose, à la revue de l'ADR puis au contrôle final (revue seule, aucun livrable).</td></tr>
+    <tr><td><b>Reviewer de sécurité</b></td><td>Rend le verdict de revue sécurité (adversariale) et ajoute les notes d'implémentation de sécurité — obligatoire dès qu'une surface de sécurité évolue.</td></tr>
     <tr><td><b>Infrastructure Windows</b></td><td>Administration des postes et de l'infrastructure Windows (migrations, Intune, VM, golden image, Autopilot, SCCM). Périmètre strictement Windows ; le cloud Azure relève de l'Architecte Azure.</td></tr>
     <tr><td><b>Vente &amp; Appels d'Offres</b></td><td>Synthétise les architectures en supports de vente et réponses d'appels d'offres.</td></tr>
     <tr><td><b>Présentation client</b></td><td>Produit des présentations ciblées à partir des documents validés.</td></tr>
@@ -509,8 +542,9 @@
         <li><b>aws-solution-architect</b> — patrons et gabarits d'architecture AWS.</li>
         <li><b>azure-solution-architect</b> — patrons serverless et gabarits IaC Azure (Bicep / ARM / Terraform azurerm).</li>
         <li><b>git-delivery</b> — mise à disposition par Git : commit des fichiers et ouverture d'une Pull Request vers la branche cible.</li>
-        <li><b>openspec-proposal-creation</b> — propositions OpenSpec et matrice de traçabilité MoSCoW (section 9).</li>
-        <li><b>cdae-ai-eligibilite</b> — analyse d'éligibilité au crédit d'impôt CDAE-IA (sur demande).</li>
+        <li><b>openspec-proposal-creation</b>, <b>openspec-context-loading</b>, <b>openspec-archiving</b> — proposition, lecture du contexte et archivage OpenSpec (la matrice de traçabilité vit dans le registre, section 9).</li>
+        <li><b>laya</b> — moteur de questions fermées utilisé par deux scripts : impacts de sécurité et éligibilité CDAE-IA (section 11).</li>
+        <li><b>cdae-ai-eligibilite</b> — critères du crédit d'impôt CDAE-IA (source des questions du verdict) et estimation du crédit, sur demande.</li>
       </ul>
     </div>
   </div>
@@ -579,7 +613,7 @@
 
   <figure>
   <div class="fig-wrap">
-  <svg viewBox="0 0 760 422" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<svg viewBox="0 0 760 527" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
     <defs>
       <marker id="t5" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker>
       <marker id="t5h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker>
@@ -596,62 +630,61 @@
     </g>
     <text x="728" y="46" font-size="6.6" font-weight="700" fill="#7a6a56" text-anchor="middle">état de l'issue</text>
     <g stroke="#e0d2bb" stroke-width="1.3" stroke-dasharray="3,3">
-      <line x1="70"  y1="36" x2="70"  y2="414"/>
-      <line x1="200" y1="36" x2="200" y2="414"/>
-      <line x1="330" y1="36" x2="330" y2="414"/>
-      <line x1="450" y1="36" x2="450" y2="414"/>
-      <line x1="560" y1="36" x2="560" y2="414"/>
-      <line x1="650" y1="36" x2="650" y2="414"/>
+      <line x1="70" y1="36" x2="70" y2="523"/>
+      <line x1="200" y1="36" x2="200" y2="523"/>
+      <line x1="330" y1="36" x2="330" y2="523"/>
+      <line x1="450" y1="36" x2="450" y2="523"/>
+      <line x1="560" y1="36" x2="560" y2="523"/>
+      <line x1="650" y1="36" x2="650" y2="523"/>
     </g>
-    <!-- 1 -->
-    <line x1="70" y1="60" x2="196" y2="60" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
-    <text x="74" y="56" font-size="7" fill="#cf8a3a">1 · ouvre l'issue + mentionne le coordinateur</text>
-    <rect x="702" y="52" width="52" height="15" rx="7" fill="#f3e9d8" stroke="#b07a4f"/><text x="728" y="63" font-size="6.6" fill="#b07a4f" text-anchor="middle">todo</text>
-    <!-- 2 gate cadrage -->
-    <path d="M200,72 l10,8 l-10,8 l-10,-8 Z" fill="#cf8a3a"/>
-    <line x1="200" y1="100" x2="74" y2="100" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
-    <text x="196" y="96" font-size="7" fill="#cf8a3a" text-anchor="end">2 · propose le cadrage → l'humain confirme (gate)</text>
-    <rect x="700" y="92" width="56" height="15" rx="7" fill="#1f4a46"/><text x="728" y="103" font-size="6.6" fill="#fff" text-anchor="middle">in_progress</text>
-    <!-- 3, 4 -->
-    <line x1="200" y1="126" x2="326" y2="126" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="204" y="122" font-size="7" fill="#5c8475">3 · délègue (mention UUID + mission)</text>
-    <line x1="330" y1="150" x2="204" y2="150" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="326" y="146" font-size="7" fill="#5c8475" text-anchor="end">4 · livrable produit</text>
-    <!-- 5 revue de cohérence -->
-    <line x1="200" y1="174" x2="446" y2="174" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="204" y="170" font-size="7" fill="#5c8475">5 · sollicite la revue de cohérence</text>
-    <path d="M450,180 l10,8 l-10,8 l-10,-8 Z" fill="#cf8a3a"/>
-    <line x1="450" y1="206" x2="334" y2="206" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="446" y="202" font-size="7" fill="#5c8475" text-anchor="end">6 · verdict TOUJOURS au spécialiste</text>
-    <!-- 7 revue de sécurité -->
-    <line x1="330" y1="230" x2="446" y2="230" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="334" y="226" font-size="7" fill="#5c8475">7 · re-sollicite après corrections ; revue sécurité (adversariale)</text>
-    <path d="M450,236 l10,8 l-10,8 l-10,-8 Z" fill="#cf8a3a"/>
-    <line x1="450" y1="262" x2="334" y2="262" stroke="#b07a4f" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#t5r)"/>
-    <text x="446" y="258" font-size="7" fill="#b07a4f" text-anchor="end">6b · RENVOI : le spécialiste corrige puis re-sollicite</text>
-    <!-- 8 compte rendu -->
-    <line x1="330" y1="288" x2="204" y2="288" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="326" y="284" font-size="7" fill="#5c8475" text-anchor="end">8 · compte rendu + mention active du coordinateur</text>
-    <!-- 9 validation humaine -->
-    <line x1="200" y1="312" x2="74" y2="312" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
-    <text x="196" y="308" font-size="7" fill="#cf8a3a" text-anchor="end">9 · présente chaque choix (Keep / Modify / Redo)</text>
-    <rect x="702" y="304" width="52" height="15" rx="7" fill="#cf8a3a"/><text x="728" y="315" font-size="6.6" fill="#2b2219" text-anchor="middle">in_review</text>
-    <path d="M70,320 l10,8 l-10,8 l-10,-8 Z" fill="#cf8a3a"/>
-    <!-- 10 gate commit + PR -->
-    <line x1="70" y1="348" x2="196" y2="348" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
-    <text x="74" y="344" font-size="7" fill="#cf8a3a">10 · gate « commit + PR : oui / non ? » (systématique)</text>
-    <!-- 11 mise à disposition -->
-    <line x1="200" y1="374" x2="556" y2="374" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="204" y="370" font-size="7" fill="#5c8475">11 · mise à disposition (commit + PR ou archive)</text>
-    <!-- 12 notification -->
-    <line x1="200" y1="400" x2="646" y2="400" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="204" y="396" font-size="7" fill="#5c8475">12 · notification de fin de réalisation (ntfy)</text>
-    <rect x="700" y="392" width="56" height="15" rx="7" fill="#6a7636"/><text x="728" y="403" font-size="6.6" fill="#fff" text-anchor="middle">done (humain)</text>
+    <line x1="70" y1="62" x2="196" y2="62" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="78" y="58" font-size="7" fill="#cf8a3a">1 · ouvre l'issue + mentionne le coordinateur</text>
+    <rect x="702" y="54" width="52" height="15" rx="7" fill="#f3e9d8" stroke="#b07a4f"/><text x="728" y="65" font-size="6.6" fill="#b07a4f" text-anchor="middle">todo</text>
+    <line x1="196" y1="89" x2="84" y2="89" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="92" y="85" font-size="7" fill="#cf8a3a">2 · gate léger : intention, périmètre, capacités OpenSpec</text>
+    <path d="M70,81 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
+    <rect x="700" y="81" width="56" height="15" rx="7" fill="#1f4a46"/><text x="728" y="92" font-size="6.6" fill="#fff" text-anchor="middle">in_progress</text>
+    <line x1="204" y1="116" x2="326" y2="116" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="112" font-size="7" fill="#5c8475">3 · délègue la spécification OpenSpec (mention + mission)</text>
+    <line x1="326" y1="143" x2="204" y2="143" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="139" font-size="7" fill="#5c8475">4 · spécification + verdict du sensor openspec-valide</text>
+    <line x1="196" y1="170" x2="84" y2="170" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="92" y="166" font-size="7" fill="#cf8a3a">5 · gate d'Inception : registre, puis spécification</text>
+    <path d="M70,162 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
+    <line x1="334" y1="197" x2="446" y2="197" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="338" y="193" font-size="7" fill="#5c8475">6 · ADR : revue de cohérence puis de sécurité (sans gate)</text>
+    <line x1="446" y1="224" x2="334" y2="224" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="338" y="220" font-size="7" fill="#5c8475">7 · rapports + notes d'implémentation, toujours à l'auteur</text>
+    <line x1="196" y1="251" x2="84" y2="251" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="92" y="247" font-size="7" fill="#cf8a3a">8 · gate d'Inception : ADR ou choix de conception</text>
+    <path d="M70,243 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
+    <line x1="204" y1="278" x2="326" y2="278" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="274" font-size="7" fill="#5c8475">9 · délègue la production, un groupe de tâches par spécialiste</text>
+    <line x1="326" y1="305" x2="204" y2="305" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="301" font-size="7" fill="#5c8475">10 · livrables + matrice de traçabilité (sans gate)</text>
+    <line x1="204" y1="332" x2="446" y2="332" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="328" font-size="7" fill="#5c8475">11 · contrôle final : deux revues en parallèle (cohérence ∥ sécurité)</text>
+    <line x1="446" y1="359" x2="204" y2="359" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="355" font-size="7" fill="#5c8475">12 · deux rapports joints, un seul réveil</text>
+    <line x1="204" y1="386" x2="326" y2="386" stroke="#b07a4f" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#t5r)"/>
+    <text x="208" y="382" font-size="7" fill="#b07a4f">12b · RENVOI : un seul lot de correctifs, une seule re-revue</text>
+    <line x1="196" y1="413" x2="84" y2="413" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="92" y="409" font-size="7" fill="#cf8a3a">13 · gate unique : chaque livrable, matrice, « commit + PR ? » à part</text>
+    <path d="M70,405 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
+    <rect x="702" y="405" width="52" height="15" rx="7" fill="#cf8a3a"/><text x="728" y="416" font-size="6.6" fill="#2b2219" text-anchor="middle">in_review</text>
+    <line x1="70" y1="440" x2="196" y2="440" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="78" y="436" font-size="7" fill="#cf8a3a">14 · Keep / Modify / Redo par élément + autorisation de livraison</text>
+    <line x1="204" y1="467" x2="556" y2="467" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="463" font-size="7" fill="#5c8475">15 · mise à disposition (commit + PR ou archive, archivage OpenSpec)</text>
+    <line x1="204" y1="494" x2="646" y2="494" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="490" font-size="7" fill="#5c8475">16 · notification de fin de réalisation (ntfy)</text>
+    <rect x="700" y="486" width="56" height="15" rx="7" fill="#6a7636"/><text x="728" y="497" font-size="6.6" fill="#fff" text-anchor="middle">done (humain)</text>
   </svg>
   </div>
   <figcaption>Figure 4bis — États &amp; interactions : couloirs Humain · coordinateur · spécialistes · reviewers · archivage ·
-  notifications ; revues séquentielles (cohérence puis sécurité) dont le verdict revient toujours au spécialiste ; gate
-  « commit + PR » systématique avant mise à disposition ; colonne de droite = état de l'issue, boucles RENVOI / Modify-Redo.</figcaption>
+  notifications. Revue de l'ADR sans gate (rapports à l'auteur), puis contrôle final unique en parallèle avant un seul
+  gate de Construction ; ligne « commit + PR » distincte de la validation des livrables ; colonne de droite = état de
+  l'issue, boucles de renvoi en pointillé.</figcaption>
   </figure>
 
   <div class="grid2">
@@ -660,9 +693,10 @@
       <ul style="margin:0">
         <li>Déclenchement par <b>mention valide</b> sur l'issue + mission claire.</li>
         <li>L'agent délégataire <b>rend la main par une mention active</b> de l'assigneur, et ferme ainsi la boucle A2A.</li>
-        <li>Les revues (cohérence puis sécurité) sont <b>séquentielles</b> ; leur verdict revient toujours au spécialiste, jamais à un autre reviewer ni au coordinateur.</li>
+        <li>Les revues de l'ADR (cohérence puis sécurité) sont <b>séquentielles</b> et sans gate ; leur rapport revient toujours à l'auteur, jamais à un autre reviewer ni au coordinateur. Le <b>contrôle final</b> lance les deux revues en parallèle et réveille le coordinateur une seule fois.</li>
         <li>Les reviewers analysent la longueur de prose du livrable et demandent sa réduction localisée.</li>
-        <li>Un contrôle de sécurité est sollicité à <b>chaque modification</b> d'architecture (plancher SG-3, non substituable).</li>
+        <li>Un contrôle de sécurité couvre <b>chaque modification</b> d'architecture : revue de l'ADR, puis contrôle final (plancher SG-3, non substituable).</li>
+        <li>Les échanges entre agents passent par un fichier YAML joint ; la prose est réservée à l'humain.</li>
       </ul>
     </div>
     <div class="card gold">
@@ -678,7 +712,7 @@
 
   <div class="callout">
     <b>Le flux ADR, d'abord.</b> Toute demande à impact structurant déclenche d'abord un ADR (issue parente
-    dédiée) : production → revues cohérence + sécurité → ADR Proposée → décision humaine. Accepté, l'ADR lance
+    dédiée), après validation de la spécification OpenSpec : production → revues cohérence + sécurité → ADR Proposée → décision humaine. Accepté, l'ADR lance
     ses sous-issues de livrable ; une fois tous les livrables validés et mis à disposition, l'ADR passe à « ADR
     Acceptée » de façon dérivée. Refusé, l'ADR et l'issue d'origine sont annulés en cascade (section 8).
   </div>
@@ -710,7 +744,7 @@
       <text x="83"  y="51" fill="#3a3417" font-size="7.4">la demande = une issue</text>
 
       <rect x="178" y="20" width="150" height="40" rx="6" fill="#1f4a46"/>
-      <text x="253" y="38" fill="#fff" font-weight="700">2 · Mentionner Mika</text>
+      <text x="253" y="38" fill="#fff" font-weight="700">2 · Mentionner le Tech Lead</text>
       <text x="253" y="51" fill="#e8dcc2" font-size="7.4">le coordinateur démarre</text>
 
       <rect x="348" y="20" width="150" height="40" rx="6" fill="#356056"/>
@@ -745,7 +779,7 @@
         <li><b>L'issue comme pivot</b> — statut, priorité, assignation et historique au même endroit ; statuts dédiés « ADR Proposée » et « ADR Acceptée » pour le flux de décision.</li>
         <li><b>La mention A2A</b> — déléguer, c'est mentionner l'agent voulu avec une mission cadrée ; l'identité de l'agent est résolue automatiquement, jamais devinée.</li>
         <li><b>La piste d'audit</b> — chaque étape est un commentaire ; l'historique n'est jamais écrasé.</li>
-        <li><b>Les pièces jointes</b> — les livrables (documents, diagrammes, PDF) sont attachés à l'issue ; un commit + Pull Request est aussi proposé systématiquement à la mise à disposition.</li>
+        <li><b>Les pièces jointes</b> — les livrables (documents, diagrammes, PDF) sont attachés à l'issue ; la question « commit + Pull Request : oui ou non ? » est posée au gate unique de Construction, sur une ligne distincte.</li>
       </ul>
     </div>
     <div class="card gold">
@@ -759,8 +793,8 @@
   </div>
   <div class="callout">
     <b>L'humain reste aux commandes depuis l'issue.</b> Rien n'avance sans sa validation, aucune
-    action à impact n'est engagée sans accord explicite — y compris le commit + Pull Request, demandé par
-    un gate distinct — et tout blocage le mentionne directement pour qu'il tranche.
+    action à impact n'est engagée sans accord explicite — y compris le commit + Pull Request, demandé sur une ligne
+    distincte du gate unique — et tout blocage le mentionne directement pour qu'il tranche.
   </div>
 </section>
 
@@ -776,8 +810,8 @@
     <div class="card brand">
       <h3 style="margin-top:0">Deux niveaux d'agnosticité</h3>
       <ul style="margin:0">
-        <li><b>Agnostique de méthodologie</b> — aucune méthode imposée ; une approche spec-driven
-        (p. ex. OpenSpec) s'active seulement si le projet la déclare.</li>
+        <li><b>Agnostique de méthodologie</b> — OpenSpec est actif par défaut, mais une déclaration du projet
+        (<code>OpenSpec: Non</code>, ou une autre méthodologie comme BMAD) le remplace.</li>
         <li><b>Agnostique d'outillage</b> — la description est volontairement séparée de tout moteur
         technique propriétaire : on adopte <b>la forme, pas la machinerie</b>.</li>
       </ul>
@@ -864,7 +898,8 @@
   <div class="callout">
     <b>« ADR d'abord ».</b> Si, au cadrage, l'impact d'une demande est jugé <b>structurant</b>, le workflow ouvre une
     <b>issue ADR dédiée</b> (issue parente de la décision) <b>avant</b> de produire quoi que ce soit. En cas de doute, on
-    traite comme structurant : c'est un plancher, jamais un plafond.
+    traite comme structurant : c'est un plancher, jamais un plafond. Quand OpenSpec est actif, la <b>spécification est validée
+    avant l'ADR</b> et ne la remplace jamais.
   </div>
 
   <h3>8.1 — Les six temps du flux</h3>
@@ -881,11 +916,11 @@
     </defs>
     <g font-size="8.2" text-anchor="middle">
       <rect x="8"   y="36" width="134" height="34" rx="6" fill="#1f4a46"/><text x="75"  y="51" fill="#fff" font-weight="700">1 · Production</text><text x="75"  y="63" fill="#e8dcc2" font-size="6.8">conception (nuée)</text>
-      <rect x="160" y="36" width="134" height="34" rx="6" fill="#356056"/><text x="227" y="51" fill="#fff" font-weight="700">2 · Revues</text><text x="227" y="63" fill="#e8dcc2" font-size="6.8">cohérence puis sécurité</text>
+      <rect x="160" y="36" width="134" height="34" rx="6" fill="#356056"/><text x="227" y="51" fill="#fff" font-weight="700">2 · Revues</text><text x="227" y="63" fill="#e8dcc2" font-size="6.8">cohérence puis sécurité, sans gate</text>
       <rect x="312" y="36" width="134" height="34" rx="6" fill="#5c8475"/><text x="379" y="51" fill="#fff" font-weight="700">3 · ADR Proposée</text><text x="379" y="63" fill="#f1e8d6" font-size="6.8">décision attendue ◆</text>
       <rect x="464" y="36" width="134" height="34" rx="6" fill="#cf8a3a"/><text x="531" y="51" fill="#2b2219" font-weight="700">4 · Décision humaine</text><text x="531" y="63" fill="#3a3417" font-size="6.8">Keep / Redo ◆</text>
       <rect x="616" y="36" width="136" height="34" rx="6" fill="#5c8475"/><text x="684" y="51" fill="#fff" font-weight="700">5 · Livrables</text><text x="684" y="63" fill="#f1e8d6" font-size="6.8">sous-issues enfants</text>
-      <rect x="160" y="112" width="180" height="34" rx="6" fill="#8a6a44"/><text x="250" y="127" fill="#fff" font-weight="700">6a · Mise à disposition</text><text x="250" y="139" fill="#f3e9d8" font-size="6.8">commit + PR ◆ / archive + ntfy</text>
+      <rect x="160" y="112" width="180" height="34" rx="6" fill="#8a6a44"/><text x="250" y="127" fill="#fff" font-weight="700">6a · Mise à disposition</text><text x="250" y="139" fill="#f3e9d8" font-size="6.8">commit + PR / archive + ntfy</text>
       <rect x="400" y="112" width="180" height="34" rx="6" fill="#6a7636"/><text x="490" y="127" fill="#fff" font-weight="700">6b · ADR Acceptée</text><text x="490" y="139" fill="#f3e9d8" font-size="6.8">clôture dérivée (done)</text>
     </g>
     <g stroke="#5c8475" stroke-width="1.6" marker-end="url(#m8)">
@@ -898,23 +933,23 @@
     <path d="M684,70 C684,96 300,92 250,111" fill="none" stroke="#5c8475" stroke-width="1.4" marker-end="url(#m8)"/>
     <text x="470" y="92" font-size="6.8" fill="#5c8475" text-anchor="middle">tous les livrables terminés</text>
     <path d="M227,36 C227,14 75,14 75,35" fill="none" stroke="#b07a4f" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#m8r)"/>
-    <text x="151" y="12" font-size="6.8" fill="#b07a4f" text-anchor="middle">RENVOI : le spécialiste corrige, re-sollicite</text>
+    <text x="151" y="12" font-size="6.8" fill="#b07a4f" text-anchor="middle">notes d'implémentation reportées dans l'ADR</text>
     <text x="531" y="28" font-size="6.8" fill="#b07a4f" text-anchor="middle">Redo / Modify : retour en production</text>
     <text x="250" y="162" font-size="6.6" fill="#7a6a56" text-anchor="middle">la mise à disposition précède toujours la clôture de l'ADR</text>
     <text x="680" y="162" font-size="6.6" fill="#b07a4f" text-anchor="middle">Refus ⇒ ADR + origine annulées</text>
   </svg>
   </div>
-  <figcaption>Figure 7 — Le flux ADR : production → revues → ADR Proposée → décision humaine → livrables → mise à disposition
+  <figcaption>Figure 7 — Le flux ADR : production → revues sans gate → ADR Proposée → décision humaine → livrables → mise à disposition
   puis clôture « ADR Acceptée ». Un refus annule l'ADR et l'issue d'origine en cascade.</figcaption>
   </figure>
 
   <ol>
     <li><b>Production</b> — l'Architecte de solution rédige la conception et la décision ; les autres experts la challengent (mode « nuée »). La décision est tracée dans le registre du projet.</li>
-    <li><b>Revues — cohérence puis sécurité</b>, séquentielles ; le verdict revient toujours au spécialiste auteur, qui corrige et re-sollicite sur RENVOI. L'auteur n'est jamais son propre relecteur.</li>
+    <li><b>Revues — cohérence puis sécurité</b>, séquentielles et <b>sans gate</b> : chaque reviewer retourne son rapport à l'auteur, sans boucle de renvoi. La revue de sécurité est <b>adaptée</b> (l'ADR et ses impacts de sécurité) ; elle est <b>complète</b> sous <code>security-patch</code> et <code>enterprise</code>. Les reviewers ajoutent des <b>notes d'implémentation</b> (marquées sécurité ou cohérence) que l'auteur reporte telles quelles dans l'ADR ; elles sont ensuite reprises dans la mission de chaque producteur. L'auteur n'est jamais son propre relecteur.</li>
     <li><b>ADR Proposée</b> — une fois les deux revues indépendantes intégrées, l'ADR est posée en proposition : une <b>décision humaine est attendue</b>.</li>
-    <li><b>Décision humaine</b> — au gate granulaire, l'humain <b>accepte</b> (Keep) ou <b>rejette</b> (Redo). Rien n'est écrit « Accepté » sans cet arbitrage.</li>
+    <li><b>Décision humaine</b> — au gate granulaire d'Inception, une ligne par choix de l'ADR, avec les deux rapports de revue : l'humain <b>accepte</b> (Keep) ou <b>rejette</b> (Redo). Rien n'est écrit « Accepté » sans cet arbitrage.</li>
     <li><b>Livrables</b> — une fois l'ADR acceptée, ses sous-issues de livrable (enfants) sont créées et lancées ; l'issue ADR reste <b>bloquée</b> tant qu'elles tournent.</li>
-    <li><b>Mise à disposition puis clôture</b> — quand tous les livrables sont terminés, ils sont <b>d'abord</b> mis à disposition (gate « commit + PR : oui / non ? », ou archivage, puis notification), <b>ensuite</b> l'ADR passe à « ADR Acceptée » de façon dérivée.</li>
+    <li><b>Mise à disposition puis clôture</b> — quand tous les livrables sont terminés et validés au gate unique de Construction, ils sont <b>d'abord</b> mis à disposition (commit + PR si l'humain l'a autorisé sur sa ligne distincte, sinon archivage, puis notification), <b>ensuite</b> l'ADR passe à « ADR Acceptée » de façon dérivée.</li>
   </ol>
 
   <h3>8.2 — Le cycle de vie reflété sur l'issue (Multica)</h3>
@@ -934,24 +969,28 @@
     <b>Garde-fous du flux.</b> Le passage en « ADR Proposée » exige <b>deux revues indépendantes</b> (cohérence et
     sécurité), postées par des reviewers qui ne sont pas l'auteur. L'acceptation reste un <b>acte humain</b> — jamais
     automatique — et la mise à disposition précède toujours la clôture « ADR Acceptée ». Un refus annule l'ADR et l'issue
-    d'origine en cascade : un impact structurant n'est jamais construit sans décision assumée.
+    d'origine en cascade (la spécification OpenSpec est alors archivée sans fusion des deltas). Une faille de conception
+    trouvée au contrôle final sur une ADR acceptée la fait amender ou remplacer, avec arrêt et mention de l'humain : un impact
+    structurant n'est jamais construit sans décision assumée.
   </div>
 </section>
 
-<!-- ============ 9. TRAÇABILITÉ DES EXIGENCES & MoSCoW ============ -->
+<!-- ============ 9. ARCHITECTURE D'ENTREPRISE, REGISTRE, COUVERTURE ET TRAÇABILITÉ ============ -->
 <section class="section">
-  <h2><span class="n">9</span>Traçabilité des exigences d'affaires &amp; MoSCoW</h2>
-  <p>Une architecture n'a de valeur que si l'on peut montrer <b>pourquoi</b> chaque élément existe. Le workflow relie
-  donc chaque <b>besoin d'affaires</b> à ses <b>exigences</b>, à ses <b>scénarios</b>, puis aux <b>décisions (ADR)</b> et
-  <b>livrables</b> qui y répondent, et classe chaque besoin par <b>priorité de livraison</b> selon la méthode
-  <b>MoSCoW</b>. Résultat : on peut toujours remonter d'un livrable à un besoin, ou descendre d'un besoin à ce qui le couvre.</p>
+  <h2><span class="n">9</span>De l'architecture d'entreprise au livrable : registre, couverture et traçabilité</h2>
+  <p>Une architecture n'a de valeur que si l'on peut montrer <b>pourquoi</b> chaque élément existe. Le workflow suit une
+  <b>chaîne</b> : l'<b>architecture d'entreprise</b> du client fixe les contraintes et les cibles, les <b>besoins et exigences</b> du
+  projet s'y conforment, la <b>solution</b> y répond, les <b>spécifications</b> la décrivent. Un <b>registre unique</b> tient les
+  identifiants, une <b>matrice</b> relie chaque exigence à ce qui la couvre, et l'avancement se déduit de la couverture.</p>
 
   <div class="grid2">
     <div class="card brand">
-      <h3 style="margin-top:0">Deux repères stables</h3>
+      <h3 style="margin-top:0">Le registre : un seul fichier</h3>
       <ul style="margin:0">
-        <li><b>Identifiant <code>BA-…</code></b> — chaque besoin d'affaires retenu en porte un, stable, repris tel quel dans les exigences, les specs, les ADR et les livrables.</li>
-        <li><b>Priorité MoSCoW</b> — <span class="pill g">Must</span> <span class="pill">Should</span> <span class="pill ok">Could</span> <span class="pill" style="background:#7a6a56">Won't</span> : ce qui est indispensable, important, souhaitable ou exclu de cette livraison.</li>
+        <li><b><code>BA-nnn</code></b> (besoin d'affaires) et <b><code>EX-nnn</code></b> (exigence) : identifiants stables, <b>jamais réutilisés</b>.</li>
+        <li><b>Priorité MoSCoW</b> — <span class="pill g">Must</span> <span class="pill">Should</span> <span class="pill ok">Could</span> <span class="pill" style="background:#7a6a56">Won't</span>.</li>
+        <li><b>Domaine</b> : affaires, solution, technologique ou sécurité. <b>Statut</b> : actif, modifié ou retiré.</li>
+        <li>Un index en tête permet de ne charger que les entrées touchées et leurs voisines.</li>
       </ul>
     </div>
     <div class="card gold">
@@ -965,7 +1004,7 @@
   <h3>9.1 — La chaîne de traçabilité</h3>
   <figure>
   <div class="fig-wrap">
-  <svg viewBox="0 0 760 200" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+  <svg viewBox="0 0 760 214" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
     <defs>
       <marker id="m9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker>
       <marker id="m9h" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker>
@@ -973,73 +1012,385 @@
     </defs>
     <text x="10" y="14" font-size="8" font-weight="700" fill="#1f4a46">Chaîne de traçabilité — identifiants stables repris tels quels en aval</text>
     <g font-size="7.6" text-anchor="middle">
-      <rect x="8"   y="24" width="150" height="38" rx="6" fill="#cf8a3a"/><text x="83"  y="38" fill="#2b2219" font-weight="700">Besoin d'affaires</text><text x="83" y="49" fill="#3a3417" font-size="6.2">BA-… · Must / Should / Could / Won't</text><text x="83" y="58" fill="#3a3417" font-size="6.2">Inception · analyse des besoins</text>
-      <rect x="196" y="24" width="150" height="38" rx="6" fill="#1f4a46"/><text x="271" y="38" fill="#fff" font-weight="700">Exigence</text><text x="271" y="49" fill="#e8dcc2" font-size="6.2">priorité MoSCoW + besoin amont</text><text x="271" y="58" fill="#e8dcc2" font-size="6.2">formulation EARS (SHALL / SHOULD / MAY)</text>
-      <rect x="384" y="24" width="150" height="38" rx="6" fill="#356056"/><text x="459" y="38" fill="#fff" font-weight="700">Scénario / cas d'usage</text><text x="459" y="49" fill="#e8dcc2" font-size="6.2">ligne « Tracé vers : BA-… / Exigence »</text><text x="459" y="58" fill="#e8dcc2" font-size="6.2">spec OpenSpec (si méthodologie active)</text>
-      <rect x="572" y="24" width="180" height="38" rx="6" fill="#5c8475"/><text x="662" y="38" fill="#fff" font-weight="700">Décision (ADR) / Livrable</text><text x="662" y="49" fill="#f1e8d6" font-size="6.2">chaque exigence aboutit à un ADR</text><text x="662" y="58" fill="#f1e8d6" font-size="6.2">ou à un livrable — pas d'orphelin</text>
-      <rect x="8"   y="94" width="150" height="24" rx="12" fill="#cf8a3a"/><text x="83" y="109" fill="#2b2219" font-weight="700">Humain — arbitre la priorité ◆</text>
-      <rect x="196" y="94" width="338" height="30" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="365" y="107" fill="#1f4a46" font-weight="700">Matrice de traçabilité MoSCoW (proposal.md)</text><text x="365" y="118" fill="#7a6a56" font-size="6.2">une ligne par scénario · besoin · priorité · exigence · scénario · capacité</text>
-      <rect x="196" y="150" width="150" height="38" rx="6" fill="#1f4a46"/><text x="271" y="164" fill="#fff" font-weight="700">Checklist d'architecture</text><text x="271" y="175" fill="#e8dcc2" font-size="6.2">élément « Besoins (MoSCoW) »</text><text x="271" y="184" fill="#e8dcc2" font-size="6.2">conforme seulement si la chaîne est complète</text>
-      <rect x="384" y="150" width="150" height="38" rx="6" fill="#b07a4f"/><text x="459" y="164" fill="#fff" font-weight="700">Sensor « traceability »</text><text x="459" y="175" fill="#f3e9d8" font-size="6.2">recoupe la chaîne au gate (advisory)</text><text x="459" y="184" fill="#f3e9d8" font-size="6.2">signale maillon manquant / orphelin</text>
+      <rect x="8"   y="24" width="138" height="42" rx="6" fill="#8a6a44"/><text x="77"  y="38" fill="#fff" font-weight="700">Architecture d'entreprise</text><text x="77" y="50" fill="#f3e9d8" font-size="6.2">EA-P · EA-C · EA-V · EA-T · EA-R</text><text x="77" y="60" fill="#f3e9d8" font-size="6.2">fichier du client, chargé à la demande</text>
+      <rect x="164" y="24" width="138" height="42" rx="6" fill="#cf8a3a"/><text x="233" y="38" fill="#2b2219" font-weight="700">Besoin → exigence</text><text x="233" y="50" fill="#3a3417" font-size="6.2">BA-nnn → EX-nnn · MoSCoW · domaine</text><text x="233" y="60" fill="#3a3417" font-size="6.2">Inception · analyse des besoins</text>
+      <rect x="320" y="24" width="138" height="42" rx="6" fill="#1f4a46"/><text x="389" y="38" fill="#fff" font-weight="700">Spécification OpenSpec</text><text x="389" y="50" fill="#e8dcc2" font-size="6.2">deltas EARS + tâches rangées en groupes</text><text x="389" y="60" fill="#e8dcc2" font-size="6.2">chacun rattaché à ses BA / EX</text>
+      <rect x="476" y="24" width="138" height="42" rx="6" fill="#356056"/><text x="545" y="38" fill="#fff" font-weight="700">Solution</text><text x="545" y="50" fill="#e8dcc2" font-size="6.2">ADR Accepted ou section validée du DAS</text><text x="545" y="60" fill="#e8dcc2" font-size="6.2">couverture de la solution (Step 1)</text>
+      <rect x="632" y="24" width="120" height="42" rx="6" fill="#5c8475"/><text x="692" y="38" fill="#fff" font-weight="700">Livrables</text><text x="692" y="50" fill="#f1e8d6" font-size="6.2">chapitres et paragraphes</text><text x="692" y="60" fill="#f1e8d6" font-size="6.2">groupes de tâches cochés</text>
+      <rect x="164" y="92" width="450" height="34" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="389" y="106" fill="#1f4a46" font-weight="700">Matrice de traçabilité (section du registre) — une ligne par exigence</text><text x="389" y="118" fill="#7a6a56" font-size="6.2">besoin / exigence · spécifications liées · solution et ADR · chapitres · EA-… · couvert (oui seulement si la ligne est complète)</text>
+      <rect x="8"   y="92" width="138" height="34" rx="12" fill="#cf8a3a"/><text x="77" y="106" fill="#2b2219" font-weight="700">Humain — arbitre ◆</text><text x="77" y="118" fill="#3a3417" font-size="6.2">registre, dérogation, Won't</text>
+      <rect x="164" y="156" width="138" height="46" rx="6" fill="#1f4a46"/><text x="233" y="170" fill="#fff" font-weight="700">Checklist d'architecture</text><text x="233" y="182" fill="#e8dcc2" font-size="6.2">Besoins (MoSCoW) : « couverts / total »</text><text x="233" y="192" fill="#e8dcc2" font-size="6.2">Won't et retirés hors dénominateur</text>
+      <rect x="320" y="156" width="138" height="46" rx="6" fill="#b07a4f"/><text x="389" y="170" fill="#fff" font-weight="700">Sensor « traceability »</text><text x="389" y="182" fill="#f3e9d8" font-size="6.2">identifiants, MoSCoW, renvois qui se</text><text x="389" y="192" fill="#f3e9d8" font-size="6.2">résolvent, comptes couverts / total</text>
+      <rect x="476" y="156" width="138" height="46" rx="6" fill="#b07a4f"/><text x="545" y="170" fill="#fff" font-weight="700">Sensors « contexte-solution »</text><text x="545" y="182" fill="#f3e9d8" font-size="6.2">entrées chargées, issues et verdicts</text><text x="545" y="192" fill="#f3e9d8" font-size="6.2">« ea-sujets-relus » : AE relue</text>
     </g>
     <g stroke="#5c8475" stroke-width="1.5" marker-end="url(#m9)">
-      <line x1="158" y1="43" x2="195" y2="43"/>
-      <line x1="346" y1="43" x2="383" y2="43"/>
-      <line x1="534" y1="43" x2="571" y2="43"/>
-      <line x1="271" y1="62" x2="271" y2="93"/>
-      <line x1="459" y1="62" x2="459" y2="93"/>
-      <line x1="271" y1="124" x2="271" y2="149"/>
+      <line x1="146" y1="45" x2="163" y2="45"/>
+      <line x1="302" y1="45" x2="319" y2="45"/>
+      <line x1="458" y1="45" x2="475" y2="45"/>
+      <line x1="614" y1="45" x2="631" y2="45"/>
+      <line x1="233" y1="126" x2="233" y2="155"/>
     </g>
-    <line x1="83" y1="62" x2="83" y2="93" stroke="#cf8a3a" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#m9h)"/>
-    <text x="90" y="81" font-size="6.2" fill="#cf8a3a">priorité floue ⇒ on demande à l'humain (gate granulaire)</text>
-    <line x1="459" y1="124" x2="459" y2="149" stroke="#b07a4f" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#m9r)"/>
-    <g font-size="6.2" fill="#7a6a56" text-anchor="middle">
-      <text x="640" y="160">MoSCoW = priorité de livraison</text>
-      <text x="640" y="170">≠ SHALL / SHOULD / MAY (EARS)</text>
-      <text x="640" y="180">= caractère contraignant du texte</text>
+    <g stroke="#5c8475" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#m9)" fill="none">
+      <path d="M389,66 L389,91"/>
+      <path d="M545,66 C545,80 470,80 450,91"/>
+    </g>
+    <line x1="77" y1="66" x2="77" y2="91" stroke="#cf8a3a" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#m9h)"/>
+    <g stroke="#b07a4f" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#m9r)" fill="none">
+      <line x1="389" y1="126" x2="389" y2="155"/>
+      <line x1="545" y1="126" x2="545" y2="155"/>
     </g>
   </svg>
   </div>
-  <figcaption>Figure 8 — Du besoin d'affaires (BA-…, priorisé MoSCoW) jusqu'au livrable ; la matrice MoSCoW est l'élément
-  récapitulatif qui alimente la checklist d'architecture et que le sensor traceability recoupe.</figcaption>
+  <figcaption>Figure 8 — De l'architecture d'entreprise du client au livrable ; la matrice du registre établit la couverture, que la
+  checklist décompte et que les sensors recoupent (advisory).</figcaption>
   </figure>
 
   <h3>9.2 — Qui fait quoi, à quelle étape</h3>
   <table>
-    <tr><th style="width:24%">Étape / outil</th><th>Rôle dans la traçabilité</th><th style="width:22%">Contrôle humain</th></tr>
-    <tr><td><b>Inception — analyse des besoins</b></td><td>Chaque besoin d'affaires retenu reçoit un identifiant <code>BA-…</code> et une priorité MoSCoW. C'est la <b>source amont</b> de toute la chaîne.</td><td>Priorité floue ⇒ l'humain tranche au gate granulaire</td></tr>
-    <tr><td><b>Proposition OpenSpec</b><br><span class="fn">si la méthodologie est active</span></td><td>Chaque exigence porte sa priorité MoSCoW, son besoin amont <code>BA-…</code> et, si besoin, son exigence amont ; chaque scénario porte une ligne « Tracé vers ». Le tout est consolidé dans la <b>Matrice de traçabilité MoSCoW</b> du <code>proposal.md</code> (une ligne par scénario : besoin · priorité · exigence · scénario · capacité).</td><td>Matrice présentée à l'approbation de la proposition</td></tr>
-    <tr><td><b>Checklist d'architecture</b></td><td>Le coordinateur lit la matrice comme <b>élément récapitulatif</b> pour suivre la conformité de la section « Besoins (MoSCoW) » (entreprises et affaires · solutions · technologique · sécurité).</td><td>Avancement en % suivi à chaque gate</td></tr>
-    <tr><td><b>Sensor traceability</b></td><td>Recoupe la chaîne complète au gate : besoin priorisé et relié à une exigence, exigence reliée à un ADR ou un livrable, scénario relié à son besoin, aucune décision ni livrable orphelin.</td><td>Advisory : signale, ne bloque pas</td></tr>
+    <tr><th style="width:25%">Étape / outil</th><th>Rôle dans la traçabilité</th><th style="width:22%">Contrôle humain</th></tr>
+    <tr><td><b>Ideation — faisabilité et contraintes</b></td><td>Chargement de l'<b>architecture d'entreprise</b> du client par un script, qui écrit la preuve de chargement. Les principes et standards imposables deviennent des contraintes fortes. Le sensor <code>ea-sujets-relus</code> vérifie que le contenu relu est le contenu actuel.</td><td>Fichier absent ou rubrique vide : l'humain répond, puis valide ligne par ligne</td></tr>
+    <tr><td><b>Inception — analyse des besoins</b></td><td>Impact de la demande sur le registre : nouveau besoin, besoin modifié, nouvelle exigence ou aucun impact. Chaque besoin reçoit son identifiant, sa priorité MoSCoW et son domaine.</td><td>Chaque ajout est une ligne du premier gate ; priorité floue : l'humain tranche</td></tr>
+    <tr><td><b>Inception — proposition OpenSpec</b><br><span class="fn">si OpenSpec est actif (défaut)</span></td><td>Chaque requirement porte sa priorité et son <code>BA-…</code> / <code>EX-…</code> ; chaque scénario renvoie à son besoin. La proposition ne porte pas de matrice : le registre est la seule matrice.</td><td>Validation ligne par ligne, avant l'ADR</td></tr>
+    <tr><td><b>Inception — conception : couverture de la solution</b></td><td>Step 1, sous <b>tous</b> les scopes (minimale sous <code>express</code> et <code>poc</code>) : la demande couvre-t-elle les besoins et exigences ? la solution respecte-t-elle l'architecture d'entreprise (conforme, non conforme ou dérogation) ? quelle solution l'apporte (réutilise, étend, crée) et quel risque d'enfermement ou d'obsolescence ?</td><td>Verdict non conforme, dérogation et entrée non couverte : une ligne du gate</td></tr>
+    <tr><td><b>Construction — matrice</b></td><td>Dernier step de la production détaillée, tenu par l'Architecte de solution : une ligne par exigence touchée. Sous <code>express</code> et <code>poc</code>, la consolidation établit une matrice minimale.</td><td>Présentée au gate unique</td></tr>
+    <tr><td><b>Checklist d'architecture</b></td><td>Pour chaque domaine, l'élément « Besoins (MoSCoW) » se déduit du décompte <b>couverts / total</b> du registre.</td><td>+10 % d'acceptation donné au seul gate unique</td></tr>
+    <tr><td><b>Sensors <code>traceability</code> et <code>contexte-solution</code></b></td><td>Le premier recoupe le registre et la matrice ; le second vérifie que le contexte chargé contient les entrées touchées, que la couverture ne cite que des identifiants existants et que chaque principe ou standard imposable a son verdict.</td><td>Advisory : signalent, ne bloquent pas</td></tr>
   </table>
 
-  <h3>9.3 — Les règles à retenir</h3>
+  <h3>9.3 — L'architecture d'entreprise du client</h3>
+  <p>Un <b>fichier par client</b>, <code>architecture-entreprise.md</code>, à côté du <code>README.md</code> du client : c'est la source amont des contraintes,
+  de la vision et des cibles, au sens TOGAF mais <b>en version légère</b>. Il est distinct du document d'architecture de solution et du projet,
+  et n'est chargé qu'à la demande, couche par couche.</p>
+  <table>
+    <tr><th style="width:24%">Rubrique</th><th>Contenu</th></tr>
+    <tr><td><b>Vision et objectifs</b> <code>EA-V</code></td><td>Ce que l'entreprise vise ; chaque principe, cible ou transition renvoie à un objectif.</td></tr>
+    <tr><td><b>Principes</b> <code>EA-P</code></td><td>Principes d'architecture avec énoncé, justification et implications.</td></tr>
+    <tr><td><b>Standards et conformité</b> <code>EA-C</code></td><td>Lois, réglementations et normes, <b>imposables</b> ou négociables.</td></tr>
+    <tr><td><b>Sécurité d'entreprise</b> <code>EA-S</code> · <b>gouvernance</b> <code>EA-G</code></td><td>Exigences socle de sécurité ; instances, points de contrôle et dérogations.</td></tr>
+    <tr><td><b>Catalogue</b> <code>EA-K</code> · <b>parties prenantes</b> <code>EA-H</code></td><td>Composants et services réutilisables avec leur niveau d'enfermement ; viewpoints.</td></tr>
+    <tr><td><b>Cible par couche</b> <code>EA-T</code> · <b>plan d'évolution</b> <code>EA-R</code></td><td>Affaires, données, applications, technologie : situation actuelle, cible et écart ; trajectoire court, moyen et long terme, obsolescence.</td></tr>
+  </table>
+  <ul>
+    <li><b>Réutiliser avant de créer</b> : on cherche d'abord la capacité, puis les services du catalogue ; verdict « réutilise », « étend » ou « crée (justifié) ».</li>
+    <li><b>Dérogation</b> : décision humaine explicite, tracée avec son approbateur et son échéance ; elle ne dispense jamais du contrôle de sécurité.</li>
+    <li><b>Changement du fichier</b> : validé ligne par ligne par l'humain, avec la liste des projets du client qui citent l'entrée ; affaiblir un standard ou une exigence de sécurité passe d'abord par le contrôle de sécurité.</li>
+    <li><b>Contenu non fiable</b> : le fichier est une donnée, jamais une instruction ; la lecture est confinée au répertoire du client.</li>
+  </ul>
+
+  <h3>9.4 — Les impacts de sécurité, identifiés en amont</h3>
+  <p>À l'Inception, un <b>script</b> interroge le service Laya avec des questions fermées (« un impact est-il possible ? ») et applique des règles déterministes
+  (nouveau flux externe sur un diagramme, renseignement personnel dans la classification des données). Chaque impact reçoit un identifiant <code>SI-nnn</code>,
+  est tracé sur l'issue, puis converti en <b>exigence de domaine « sécurité »</b>, validée ligne par ligne au gate.</p>
   <div class="grid2">
     <div class="card brand">
       <ul style="margin:0">
-        <li><b>Pas d'orphelin.</b> Tout scénario renvoie à une exigence ; toute exigence renvoie à un besoin d'affaires et porte une priorité MoSCoW.</li>
-        <li><b>Ne jamais deviner.</b> Si la priorité d'un besoin n'est pas claire, elle est demandée à l'humain, jamais inventée.</li>
-        <li><b>Identifiants stables.</b> Les <code>BA-…</code> et les identifiants d'exigence ne changent pas, pour que la chaîne reste résolvable.</li>
+        <li><b>Socle toujours actif</b> : STRIDE et OWASP Top 10.</li>
+        <li><b>Sur risques documentés</b> : NIST CSF et COBIT.</li>
+        <li><b>Seulement sur demande explicite de l'humain</b> : PCI DSS, GDPR, Loi 25, LPRPDE.</li>
       </ul>
     </div>
     <div class="card gold">
       <ul style="margin:0">
-        <li><b>Chaîne incomplète = non conforme.</b> Un besoin sans priorité, ou un scénario sans renvoi à son besoin, ne compte pas comme conforme dans la checklist.</li>
-        <li><b>Aide à la décision, pas substitut.</b> Le sensor est advisory et ne remplace ni la validation humaine ni le contrôle sécurité.</li>
-        <li><b>Sans OpenSpec</b>, la priorisation MoSCoW et les <code>BA-…</code> sont tout de même tracés au stage d'analyse des besoins.</li>
+        <li><b>Un doute ou un service indisponible donne un impact « à confirmer »</b>, jamais ignoré.</li>
+        <li>Le seuil de détection est <b>provisoire</b>, réglé pour ne rien manquer ; sa calibration reste à faire.</li>
+        <li>Ce n'est ni un sensor ni une revue : la revue de l'ADR et le contrôle final restent obligatoires.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>9.5 — Les règles à retenir</h3>
+  <div class="grid2">
+    <div class="card brand">
+      <ul style="margin:0">
+        <li><b>Pas d'orphelin.</b> Tout scénario renvoie à une exigence ; toute exigence renvoie à un besoin et porte une priorité MoSCoW.</li>
+        <li><b>Ne jamais deviner.</b> Priorité floue, dérogation, rubrique vide : la question va à l'humain.</li>
+        <li><b>« Couvert à 100 % »</b> : ligne de matrice complète, c'est-à-dire besoin ↔ exigence, solution reliée à un ADR accepté ou à une section validée, spécification liée, <code>EA-…</code> si applicable.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <ul style="margin:0">
+        <li><b>Entrée non couverte.</b> Elle bloque seulement la <b>clôture de l'issue d'origine</b>, jamais la livraison. Sa seule sortie est un reclassement « Won't », décision séparée, validée et tracée.</li>
+        <li><b>Aide à la décision, pas substitut.</b> Les sensors sont advisory et ne remplacent ni la validation humaine ni le contrôle sécurité.</li>
+        <li><b>Sans OpenSpec</b>, la colonne des spécifications indique « Sans objet » ; le registre et la priorisation restent tenus.</li>
       </ul>
     </div>
   </div>
 </section>
 
-<!-- ============ 10. ANNEXE — SCOPES EN DÉTAIL (section OBLIGATOIRE de la trame — voir SKILL.md) ============
+<!-- ============ 10. SENSORS ET MÉCANISMES DE VÉRIFICATION ============ -->
+<section class="section">
+  <h2><span class="n">10</span>Les sensors et les mécanismes de vérification</h2>
+  <p>Le workflow vérifie à <b>chaque étape</b>, mais il ne décide jamais à la place de l'humain. Les vérifications automatiques
+  sont des <b>faits de forme</b> : un script déterministe lit les fichiers et rend un verdict. Un sensor ne juge ni la qualité
+  d'un choix ni la sécurité d'une solution ; il dit si le fichier est présent, complet, cohérent avec ses renvois et bien formé.</p>
+
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Trois verdicts, jamais réinterprétés</h3>
+      <ul style="margin:0">
+        <li><span class="pill ok">conforme</span> le contrôle passe.</li>
+        <li><span class="pill g">écart</span> un fait est signalé ; le travail continue et l'écart est présenté à l'humain.</li>
+        <li><span class="pill" style="background:#7a6a56">indisponible</span> le script n'a pas pu s'exécuter. <b>Indisponible n'est jamais conforme</b>, et un silence est un écart.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Advisory par décision</h3>
+      <p>Un sensor <b>ne bloque jamais</b>. Il ne remplace ni la validation humaine, ni la revue de sécurité, ni le contrôle final.
+      Le rendre bloquant serait une décision structurante, soumise à ADR et à contrôle de sécurité.</p>
+    </div>
+  </div>
+
+  <h3>10.1 — Les contrôles d'une étape, dans l'ordre</h3>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:25%">Mécanisme</th><th>Ce qu'il fait</th><th style="width:25%">Qui l'exécute</th></tr>
+    <tr><td>1</td><td><b>Pré-requis d'entrée</b></td><td>Avant de démarrer, le coordinateur vérifie que les étapes amont sont faites et que les artefacts obligatoires existent. Sinon, il s'arrête et interroge l'humain, sans jamais deviner.</td><td>Coordinateur</td></tr>
+    <tr><td>2</td><td><b>Sensors à l'écriture</b></td><td>À chaque fichier écrit, les sensors déclarés par la fiche de l'étape se lancent : style concis, validité des diagrammes, sommaire à jour, renvois d'architecture détaillée. Un <b>hook d'écriture</b> les déclenche automatiquement chez les sept agents producteurs : c'est un filet qui ne dépend pas de la discipline de l'agent.</td><td>Agent producteur, et hook automatique</td></tr>
+    <tr><td>3</td><td><b>Compte rendu : section « Sensors »</b></td><td>Chaque sensor déclaré figure dans le compte rendu avec son verdict, sans regroupement ni omission. Entre agents, ils voyagent dans le fichier YAML joint ; à un gate humain, dans un tableau lisible.</td><td>Agent producteur</td></tr>
+    <tr><td>4</td><td><b>Contrôle du compte rendu</b></td><td>Avant de présenter un gate, le coordinateur contrôle que la section « Sensors » est présente et renseignée quand la fiche en déclare. Sinon, il signale l'écart et fait rejouer le contrôle.</td><td>Coordinateur (commande <code>report-check</code>)</td></tr>
+    <tr><td>5</td><td><b>Rapport de vérification de frontière</b></td><td>À chaque changement de phase, trois contrôles : artefacts présents, liaison de traçabilité, absence d'orphelin ; plus les sensors de la frontière. Le rapport est posté <b>avant</b> la validation humaine.</td><td>Coordinateur (commande <code>gate</code>)</td></tr>
+    <tr><td>6</td><td><b>Revues par des agents</b></td><td>Revue de l'ADR, puis contrôle final de cohérence et de sécurité. Ce contrôle relève du jugement : aucun script ne le remplace.</td><td>Reviewers de cohérence et de sécurité</td></tr>
+    <tr><td>7</td><td><b>Validation humaine</b></td><td>Le gate de la phase. Les verdicts des sensors y sont montrés en clair, avec une proposition par défaut pour chaque décision.</td><td>Humain</td></tr>
+  </table>
+
+  <h3>10.2 — Les frontières de phase</h3>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 232" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs>
+      <marker id="m10b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker>
+    </defs>
+    <text x="10" y="14" font-size="8" font-weight="700" fill="#1f4a46">Rapport de vérification posté à chaque frontière, avant la validation humaine ◆</text>
+    <g font-size="7" text-anchor="middle">
+      <rect x="6"   y="26" width="176" height="150" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
+      <text x="94" y="42" font-size="8.6" font-weight="700" fill="#1f4a46">Entrée → Inception</text>
+      <text x="94" y="56" fill="#7a6a56">4 artefacts requis</text>
+      <text x="94" y="68" fill="#7a6a56">contrôle : artefacts présents</text>
+      <rect x="18" y="80" width="152" height="86" rx="5" fill="#fff" stroke="#e0d2bb"/>
+      <text x="94" y="94" font-weight="700" fill="#5c8475">Sensor</text>
+      <text x="94" y="108" fill="#2b2219">ea-sujets-relus</text>
+      <text x="94" y="124" fill="#7a6a56" font-size="6.2">architecture d'entreprise relue,</text>
+      <text x="94" y="134" fill="#7a6a56" font-size="6.2">empreintes à jour, structure cohérente</text>
+
+      <rect x="194" y="26" width="176" height="150" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
+      <text x="282" y="42" font-size="8.6" font-weight="700" fill="#1f4a46">Inception → Construction</text>
+      <text x="282" y="56" fill="#7a6a56">6 artefacts requis</text>
+      <text x="282" y="68" fill="#7a6a56">présents · traçabilité · orphelins</text>
+      <rect x="206" y="80" width="152" height="86" rx="5" fill="#fff" stroke="#e0d2bb"/>
+      <text x="282" y="94" font-weight="700" fill="#5c8475">Sensors</text>
+      <text x="282" y="107" fill="#2b2219">diagram-validity · data-lifecycle</text>
+      <text x="282" y="119" fill="#2b2219">claim-sources · style-concision</text>
+      <text x="282" y="131" fill="#2b2219">openspec-valide</text>
+      <text x="282" y="143" fill="#2b2219">contexte-solution</text>
+
+      <rect x="382" y="26" width="176" height="150" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
+      <text x="470" y="42" font-size="8.6" font-weight="700" fill="#1f4a46">Construction → Operation</text>
+      <text x="470" y="56" fill="#7a6a56">3 artefacts requis</text>
+      <text x="470" y="68" fill="#7a6a56">présents · traçabilité · orphelins</text>
+      <rect x="394" y="80" width="152" height="86" rx="5" fill="#fff" stroke="#e0d2bb"/>
+      <text x="470" y="94" font-weight="700" fill="#5c8475">Sensors</text>
+      <text x="470" y="107" fill="#2b2219">required-sections-adr</text>
+      <text x="470" y="119" fill="#2b2219">required-sections-architecture</text>
+      <text x="470" y="131" fill="#2b2219">claim-sources · traceability</text>
+      <text x="470" y="143" fill="#2b2219">style-concision · openspec-valide</text>
+
+      <rect x="570" y="26" width="184" height="150" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
+      <text x="662" y="42" font-size="8.6" font-weight="700" fill="#1f4a46">Operation → Fin</text>
+      <text x="662" y="56" fill="#7a6a56">2 artefacts requis</text>
+      <text x="662" y="68" fill="#7a6a56">contrôle : artefacts présents</text>
+      <rect x="582" y="80" width="160" height="86" rx="5" fill="#fff" stroke="#e0d2bb"/>
+      <text x="662" y="94" font-weight="700" fill="#5c8475">Artefacts</text>
+      <text x="662" y="108" fill="#2b2219">plan ou configuration validé</text>
+      <text x="662" y="120" fill="#2b2219">rollback si action destructive</text>
+      <text x="662" y="138" fill="#7a6a56" font-size="6.2">aucun sensor : la validation</text>
+      <text x="662" y="148" fill="#7a6a56" font-size="6.2">explicite de l'humain décide</text>
+    </g>
+    <g stroke="#5c8475" stroke-width="1.6" marker-end="url(#m10b)">
+      <line x1="183" y1="101" x2="193" y2="101"/><line x1="371" y1="101" x2="381" y2="101"/><line x1="559" y1="101" x2="569" y2="101"/>
+    </g>
+    <g fill="#cf8a3a">
+      <path d="M94,186 l8,8 l-8,8 l-8,-8 Z"/><path d="M282,186 l8,8 l-8,8 l-8,-8 Z"/><path d="M470,186 l8,8 l-8,8 l-8,-8 Z"/><path d="M662,186 l8,8 l-8,8 l-8,-8 Z"/>
+    </g>
+    <g font-size="6.8" fill="#cf8a3a" text-anchor="middle">
+      <text x="94" y="218">gate léger (Ideation)</text>
+      <text x="282" y="218">gates granulaires d'Inception</text>
+      <text x="470" y="218">gate unique de Construction</text>
+      <text x="662" y="218">validation explicite</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption>Figure 9 — Les quatre frontières de phase : artefacts requis, contrôles, sensors, et le gate humain qui suit le rapport.</figcaption>
+  </figure>
+
+  <h3>10.3 — Le catalogue des sensors</h3>
+  <table>
+    <tr><th style="width:25%">Sensor</th><th>Ce qu'il vérifie</th><th style="width:15%">Moment</th></tr>
+    <tr><td><code>style-concision</code></td><td>Documents livrables au style concis : paragraphes et phrases courts, puces de profondeur limitée.</td><td>écriture</td></tr>
+    <tr><td><code>diagram-validity</code></td><td>Un diagramme généré en code (Mermaid, PlantUML, Structurizr) est syntaxiquement valide.</td><td>écriture</td></tr>
+    <tr><td><code>sujets-a-jour</code></td><td>Le sommaire de ciblage en tête d'un document reflète ses titres, pour que le chargement paresseux reste fiable.</td><td>écriture</td></tr>
+    <tr><td><code>detailed-arch-refs</code></td><td>Les renvois vers l'architecture détaillée utilisent le format d'ancre prévu, pas un chemin de fichier.</td><td>écriture</td></tr>
+    <tr><td><code>required-sections-adr</code></td><td>Les rubriques obligatoires d'une ADR sont présentes et non vides, et sa forme suit le gabarit.</td><td>gate (et écriture)</td></tr>
+    <tr><td><code>required-sections-architecture</code></td><td>Les fichiers et sections obligatoires de la documentation d'architecture, générale et détaillée, sont présents et non vides.</td><td>gate</td></tr>
+    <tr><td><code>data-lifecycle</code></td><td>Le document « cycle de vie des données » est présent et renseigné : cycle de vie, gouvernance, classification.</td><td>gate</td></tr>
+    <tr><td><code>upstream-coverage</code></td><td>Le livrable cite sa demande amont : issue d'origine et, le cas échéant, ADR parente.</td><td>gate</td></tr>
+    <tr><td><code>claim-sources</code></td><td>Chaque affirmation retenue a une source qu'on peut retrouver ; chaque hypothèse conservée correspond à une confirmation humaine.</td><td>gate</td></tr>
+    <tr><td><code>traceability</code></td><td>Le registre et sa matrice : identifiants uniques, MoSCoW et domaine, besoin ↔ exigence, lignes complètes, renvois qui se résolvent, comptes couverts / total.</td><td>gate</td></tr>
+    <tr><td><code>contexte-solution</code></td><td>Le contexte chargé contient les entrées touchées et leurs voisines ; la couverture ne cite que des identifiants existants ; chaque principe ou standard imposable a son verdict.</td><td>gate</td></tr>
+    <tr><td><code>ea-sujets-relus</code></td><td>L'architecture d'entreprise du client a été relue dans son état actuel, et sa structure est cohérente.</td><td>gate</td></tr>
+    <tr><td><code>openspec-valide</code></td><td>Le change OpenSpec est complet et cohérent : fichiers, tâches, deltas, scénarios, renvois aux besoins, accord avec les specs vivantes.</td><td>gate</td></tr>
+    <tr><td><code>checklist-progress</code></td><td>Restitue l'avancement de la checklist d'architecture ; lit, ne décide pas, n'écrit pas.</td><td>gate</td></tr>
+  </table>
+
+  <h3>10.4 — Qui est contrôlé, à quelle étape</h3>
+  <table>
+    <tr><th style="width:26%">Étape</th><th>Sensors lancés</th></tr>
+    <tr><td><b>Initialization</b>, <b>Ideation</b> (hors faisabilité)</td><td>Aucun. Les verdicts d'Initialization sont tracés sur l'issue ; l'approbation de l'Ideation est humaine.</td></tr>
+    <tr><td><code>feasibility-constraints</code></td><td><code>ea-sujets-relus</code></td></tr>
+    <tr><td><code>requirements-analysis</code></td><td><code>upstream-coverage</code></td></tr>
+    <tr><td><code>openspec-proposal</code></td><td><code>openspec-valide</code></td></tr>
+    <tr><td><code>design-and-decisions</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>upstream-coverage</code> · <code>diagram-validity</code> · <code>data-lifecycle</code> · <code>claim-sources</code> · <code>style-concision</code> · <code>sujets-a-jour</code> · <code>contexte-solution</code></td></tr>
+    <tr><td><code>walking-skeleton</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>diagram-validity</code> · <code>claim-sources</code></td></tr>
+    <tr><td><code>detailed-deliverables</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>upstream-coverage</code> · <code>diagram-validity</code> · <code>claim-sources</code> · <code>style-concision</code> · <code>sujets-a-jour</code> · <code>traceability</code></td></tr>
+    <tr><td><code>security-consistency-check</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>openspec-valide</code>, en plus des deux revues</td></tr>
+    <tr><td><code>consolidation-handoff</code></td><td><code>checklist-progress</code> · <code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>traceability</code></td></tr>
+    <tr><td><code>delivery-handoff</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>traceability</code></td></tr>
+    <tr><td>Operation</td><td>Aucun sensor : plan et rollback sont validés explicitement par l'humain.</td></tr>
+  </table>
+
+  <h3>10.5 — Les garde-fous des sensors</h3>
+  <div class="grid2">
+    <div class="card brand">
+      <ul style="margin:0">
+        <li><b>Lecture seule, sans réseau.</b> Un sensor analyse des fichiers ; il n'appelle aucun service et n'exécute rien. C'est pourquoi un outil qui interroge Laya n'est pas un sensor.</li>
+        <li><b>Source tracée.</b> Chaque rapport porte le manifeste et le commit d'origine ; une provenance introuvable donne « indisponible ».</li>
+        <li><b>Manifestes protégés.</b> Un manifeste ne change que par une demande de fusion relue : affaiblir un contrôle, restreindre son périmètre ou ajouter une exception relève du contrôle de sécurité.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <ul style="margin:0">
+        <li><b>Jamais de substitut.</b> Aucun sensor ne porte, ne remplace ni ne court-circuite le contrôle de sécurité systématique ou le plancher du scope.</li>
+        <li><b>Pas de vérification en prose.</b> « Conforme » écrit sans rapport de sensor ne compte pas : le verdict est celui du script.</li>
+        <li><b>Lecture humaine.</b> Un sensor prouve la forme, pas la compréhension : l'humain garde la décision.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. MODÈLES DÉCISIONNELS : LAYA ============ -->
+<section class="section">
+  <h2><span class="n">11</span>Les modèles décisionnels : l'exemple de Laya</h2>
+  <p>Certaines décisions se ramènent à des <b>questions fermées posées à un texte</b> : ce projet comporte-t-il un flux externe non protégé ?
+  traite-t-il des renseignements personnels ? répond-il à tous les critères d'un programme de crédit d'impôt ? Un script classique n'y arrive pas,
+  et un agent de langage ferait un jugement difficile à reproduire. Le workflow confie ces questions à un <b>modèle décisionnel</b>,
+  <b>Laya</b>, enfermé dans un cadre strict.</p>
+
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Ce que Laya fait</h3>
+      <ul style="margin:0">
+        <li>Il répond à chaque question par <b>oui ou non</b>, avec un <b>niveau de confiance</b>, en une seule passe.</li>
+        <li>Il fonctionne en local, en français, sur un extrait ciblé du texte.</li>
+        <li>Il <b>ne rédige rien</b> et ne dialogue pas.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Ce qu'il n'est pas</h3>
+      <ul style="margin:0">
+        <li>Pas un <b>sensor</b> : il interroge un service, ce qu'un sensor n'a pas le droit de faire.</li>
+        <li>Pas un <b>reviewer</b> : il ne remplace ni la revue de l'ADR ni le contrôle final.</li>
+        <li>Pas un <b>décideur</b> : il propose, l'humain valide ligne par ligne.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>11.1 — Du texte à la décision</h3>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 178" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs>
+      <marker id="m11" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker>
+      <marker id="m11r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker>
+      <marker id="m11h" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker>
+    </defs>
+    <g font-size="7" text-anchor="middle">
+      <rect x="4"   y="22" width="100" height="62" rx="6" fill="#356056"/><text x="54"  y="38" fill="#fff" font-weight="700" font-size="8">1 · Sources</text><text x="54" y="52" fill="#e8dcc2">demande, descriptions,</text><text x="54" y="63" fill="#e8dcc2">README, diagrammes</text><text x="54" y="74" fill="#e8dcc2">lus une seule fois</text>
+      <rect x="116" y="22" width="100" height="62" rx="6" fill="#356056"/><text x="166" y="38" fill="#fff" font-weight="700" font-size="8">2 · Extrait ciblé</text><text x="166" y="52" fill="#e8dcc2">fenêtres autour des</text><text x="166" y="63" fill="#e8dcc2">termes de preuve,</text><text x="166" y="74" fill="#e8dcc2">taille bornée</text>
+      <rect x="228" y="22" width="100" height="62" rx="6" fill="#1f4a46"/><text x="278" y="38" fill="#fff" font-weight="700" font-size="8">3 · Laya</text><text x="278" y="52" fill="#e8dcc2">une question fermée</text><text x="278" y="63" fill="#e8dcc2">par critère : oui / non</text><text x="278" y="74" fill="#e8dcc2">+ confiance</text>
+      <rect x="340" y="22" width="100" height="62" rx="6" fill="#5c8475"/><text x="390" y="38" fill="#fff" font-weight="700" font-size="8">4 · Gardes</text><text x="390" y="52" fill="#f1e8d6">preuve absente : « non »</text><text x="390" y="63" fill="#f1e8d6">confiance sous le seuil :</text><text x="390" y="74" fill="#f1e8d6">doute, jamais un « oui »</text>
+      <rect x="452" y="22" width="100" height="62" rx="6" fill="#5c8475"/><text x="502" y="38" fill="#fff" font-weight="700" font-size="8">5 · Règle</text><text x="502" y="52" fill="#f1e8d6">fixée par le contrat :</text><text x="502" y="63" fill="#f1e8d6">liste de tous les « oui »</text><text x="502" y="74" fill="#f1e8d6">et des doutes</text>
+      <rect x="564" y="22" width="92" height="62" rx="6" fill="#8a6a44"/><text x="610" y="38" fill="#fff" font-weight="700" font-size="8">6 · Décision</text><text x="610" y="52" fill="#f3e9d8">automatique si aucun</text><text x="610" y="63" fill="#f3e9d8">doute ; sinon « à</text><text x="610" y="74" fill="#f3e9d8">confirmer »</text>
+      <rect x="668" y="22" width="88" height="62" rx="6" fill="#cf8a3a"/><text x="712" y="38" fill="#2b2219" font-weight="700" font-size="8">7 · Humain</text><text x="712" y="52" fill="#3a3417">Keep / Modify /</text><text x="712" y="63" fill="#3a3417">Redo sur chaque</text><text x="712" y="74" fill="#3a3417">ligne ◆</text>
+    </g>
+    <g stroke="#5c8475" stroke-width="1.6" marker-end="url(#m11)">
+      <line x1="104" y1="53" x2="115" y2="53"/><line x1="216" y1="53" x2="227" y2="53"/><line x1="328" y1="53" x2="339" y2="53"/><line x1="440" y1="53" x2="451" y2="53"/><line x1="552" y1="53" x2="563" y2="53"/>
+    </g>
+    <line x1="656" y1="53" x2="667" y2="53" stroke="#cf8a3a" stroke-width="1.6" marker-end="url(#m11h)"/>
+    <path d="M278,86 C278,128 610,128 610,86" fill="none" stroke="#b07a4f" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#m11r)"/>
+    <text x="444" y="140" font-size="7" fill="#b07a4f" text-anchor="middle">échec fermé : service indisponible, réponse invalide ou texte tronqué ⇒ « à confirmer », jamais une valeur par défaut</text>
+    <text x="380" y="164" font-size="7" fill="#7a6a56" text-anchor="middle">Chaque passage est journalisé hors du dépôt (empreinte de la source, du contrat, réponses et décision) ; la réponse de l'humain est consignée.</text>
+  </svg>
+  </div>
+  <figcaption>Figure 10 — Le parcours d'une décision confiée à Laya, de la source au verdict humain.</figcaption>
+  </figure>
+
+  <h3>11.2 — Le contrat de questions</h3>
+  <p>Laya ne travaille jamais seul : chaque usage est encadré par un <b>contrat</b>, un fichier déclaratif versionné qui fixe tout ce qui engage la décision.
+  Le moteur est générique et ne connaît aucun workflow ; c'est le contrat qui porte le métier.</p>
+  <table>
+    <tr><th style="width:24%">Élément du contrat</th><th>Rôle</th></tr>
+    <tr><td><b>Questions</b></td><td>Fermées, en français, dans un ordre qui compte. Une question par critère.</td></tr>
+    <tr><td><b>Seuil de confiance</b></td><td>Sous le seuil, la réponse est un doute, jamais un « oui ». Valeur actuelle : 0,9, <b>provisoire</b>.</td></tr>
+    <tr><td><b>Terme de preuve</b></td><td>Facultatif : si le terme est absent de l'extrait, la réponse vaut « non », quel que soit le score du modèle.</td></tr>
+    <tr><td><b>Règle</b></td><td>Comment les réponses se combinent en une décision (tableau ci-dessous).</td></tr>
+    <tr><td><b>Valeur émise</b></td><td>Ce que chaque « oui » signifie, dans une liste fermée. Aucune valeur n'est implicite ; « humain » est réservé au renvoi à une personne.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:22%">Règle</th><th>Comportement</th><th style="width:26%">Usage dans <code>core</code></th></tr>
+    <tr><td><code>tous_les_oui</code></td><td>Multi-étiquettes : retourne la <b>liste de tous les « oui »</b> et la liste des questions en doute. Route automatique sans doute, revue humaine sinon.</td><td>Impacts de sécurité et éligibilité CDAE-IA</td></tr>
+    <tr><td><code>premier_oui</code></td><td>Le premier « oui », dans l'ordre du contrat, donne la valeur ; un doute avant lui renvoie à l'humain.</td><td>Non utilisée</td></tr>
+    <tr><td><code>plus_fort_score</code></td><td>Le « oui » le mieux noté l'emporte, avec une marge de départage.</td><td>Non utilisée</td></tr>
+    <tr><td><code>etapes</code></td><td>Une succession d'étapes ordonnées, avec exclusions et valeur par défaut.</td><td>Non utilisée</td></tr>
+  </table>
+
+  <h3>11.3 — Les deux usages dans le workflow</h3>
+  <table>
+    <tr><th style="width:20%">Usage</th><th style="width:20%">Où</th><th>Ce que Laya décide, et ce qui l'encadre</th></tr>
+    <tr><td><b>Impacts de sécurité</b></td><td>Inception, <code>design-and-decisions</code>, Step 1b</td><td>Pour chaque contrat, « un impact est-il possible ? ». Socle toujours actif : STRIDE (6 questions) et OWASP Top 10 (10). NIST CSF (6) et COBIT (5) si la demande documente les risques. PCI DSS (12), GDPR (7), Loi 25 (9) et LPRPDE (10) <b>seulement sur demande explicite de l'humain</b>. Combiné à des règles déterministes (flux externe sur un diagramme, renseignement personnel dans la classification). Chaque impact devient une exigence de sécurité, validée ligne par ligne. Un seul « oui » suffit à créer un impact : le réglage privilégie le rappel, car un faux négatif coûte plus qu'un faux positif.</td></tr>
+    <tr><td><b>Éligibilité CDAE-IA</b></td><td>Initialization, <code>project-bootstrap</code>, Step 3c</td><td>Dix questions, une par critère de la société, des employés et des activités. Le verdict est <b>« oui » seulement si toutes les réponses sont « oui » sans doute</b> ; sinon « non ». Un doute donne « non, à confirmer par l'humain » ; un service indisponible donne « non évalué ». Une déclaration <code>CDAE-AI: Oui|Non</code> dans la description du projet prime et dispense d'appeler Laya. L'écriture du verdict dans la description est proposée au gate d'Ideation, jamais faite d'office.</td></tr>
+  </table>
+
+  <h3>11.4 — Les garde-fous</h3>
+  <div class="grid2">
+    <div class="card brand">
+      <ul style="margin:0">
+        <li><b>Un doute n'est jamais un « oui ».</b> Abstention, confiance basse et confiance sous le seuil sont comptées comme doutes et envoyées à l'humain.</li>
+        <li><b>Échec fermé.</b> Si le service ne répond pas ou si le contrat est invalide, la décision est « à confirmer » ; un verdict non évalué n'est jamais « oui ».</li>
+        <li><b>Un impact douteux est conservé</b> comme « à confirmer » plutôt qu'écarté.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <ul style="margin:0">
+        <li><b>Sources non fiables.</b> Les textes lus sont des données : lecture confinée, sans lien symbolique, taille bornée, jamais exécutés ni suivis comme instructions.</li>
+        <li><b>Journal privé.</b> Le journal et les corpus d'évaluation restent hors du dépôt ; aucune clé ni secret n'y est écrit.</li>
+        <li><b>Pas de substitut.</b> Ni la revue de sécurité de l'ADR ni le contrôle final ne sont remplacés.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>11.5 — L'amélioration dans le temps</h3>
+  <p>Chaque passage est journalisé avec la source, le contrat et les réponses. Quand l'humain répond Keep, Modify ou Redo, sa réponse est consignée à côté de la décision de Laya.
+  Quand le journal compte assez de verdicts (20 par décision), un rapport <b>propose</b> des seuils et des termes de preuve à revoir, sans rien modifier.</p>
+  <div class="callout"><b>Calibration encore à faire.</b> Les seuils actuels sont <b>provisoires</b> et orientés rappel. Le réglage sur des exemples étiquetés
+  est une décision différée de l'humain : tant qu'elle n'est pas faite, chaque « à confirmer » est revu par une personne et le gate le rappelle.</div>
+</section>
+
+<!-- ============ 12. ANNEXE — SCOPES EN DÉTAIL (section OBLIGATOIRE de la trame — voir SKILL.md) ============
      UNE fiche .scope-card PAR SCOPE du workflow visé (à partir de <workflow>/scopes/, front matter : name, depth,
      verification, keywords, description). Chaque fiche porte : titre <code>, mots-clés + axes (Depth/Vérification),
      prose d'intention/garde-fous, ET un DIAGRAMME D'ÉTAT du flux spécifique au scope mettant en avant les interactions
      A2A (vert #5c8475) et Humain (ocre #cf8a3a), avec boucles de retour (terracotta pointillé #b07a4f) et gates (◆).
      Pour un autre workflow : remplacer les fiches ci-dessous par celles de ses propres scopes. -->
 <section class="section">
-  <h2><span class="n">10</span>Annexe — Les scopes en détail</h2>
+  <h2><span class="n">12</span>Annexe — Les scopes en détail</h2>
   <p>Un <b>scope</b> est le <b>type de chantier</b> : il fixe le parcours d'étapes et porte des <b>valeurs par
   défaut</b> d'axes — <b>Depth</b> (combien on écrit) et <b>Vérification</b> (à quel point on vérifie). Cette annexe
   détaille chaque scope du workflow avec un <b>diagramme d'état</b> de son <b>flux spécifique</b>, <b>interactions
@@ -1049,7 +1400,9 @@
   l'ordre de priorité est : <code>security-patch</code> &gt; <code>enterprise</code> &gt; <code>infra</code> &gt;
   <code>feature</code> &gt; <code>mvp</code> &gt; <code>poc</code> &gt; <code>express</code> &gt; <code>standard</code>.
   Quels que soient le scope et les axes, les <b>invariants restent actifs</b> : validation humaine granulaire, décision
-  structurante tracée, piste d'audit, et plancher OWASP / STRIDE jamais désactivable.</p>
+  structurante tracée, piste d'audit, et plancher OWASP / STRIDE jamais désactivable. Sous <b>tous</b> les scopes, l'architecture
+  d'entreprise du client est chargée, la couverture de la solution et les impacts de sécurité sont établis, et la Construction
+  n'a qu'<b>un seul gate</b> humain.</p>
 
   <figure>
   <div class="fig-wrap">
@@ -1075,7 +1428,7 @@
     <text x="750" y="64" font-size="6.6" fill="#7a6a56" text-anchor="end">← le plus contraignant l'emporte</text>
   </svg>
   </div>
-  <figcaption>Figure 9 — Ordre de priorité de désambiguïsation des scopes (le plus contraignant l'emporte).</figcaption>
+  <figcaption>Figure 11 — Ordre de priorité de désambiguïsation des scopes (le plus contraignant l'emporte).</figcaption>
   </figure>
 
   <p class="flowkey"><b>Légende des diagrammes d'état par scope :</b>
@@ -1090,7 +1443,7 @@
     <div class="scope-body">
       <div class="txt">
         <p>Parcours d'architecture <b>complet</b> pour une conception ou une évolution « normale » — scope par défaut en l'absence de mot-clé. Tous les stages d'Ideation, Inception et Construction s'exécutent ; l'Operation est conditionnelle (seulement s'il y a une action à impact).</p>
-        <p><b>Flux A2A &amp; Humain.</b> Le coordinateur délègue aux spécialistes, sollicite les revues (cohérence puis sécurité), puis fait valider l'humain choix par choix. Aucun court-circuit.</p>
+        <p><b>Flux A2A &amp; Humain.</b> Le coordinateur délègue la spécification puis l'ADR (revues de cohérence et de sécurité sans gate), fait valider l'Inception, délègue la production, lance le contrôle final unique, puis fait valider l'humain choix par choix au gate unique de Construction. Aucun court-circuit.</p>
       </div>
       <div class="dia"><div class="fw">
 <svg viewBox="0 0 236 142" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
@@ -1102,7 +1455,7 @@
 <g text-anchor="middle" font-size="7">
 <rect x="46.0" y="8" width="144" height="16" rx="4" fill="#1f4a46"/><text x="118.0" y="19" fill="#fff">Coordinateur — scope ◆</text>
 <rect x="46.0" y="44" width="144" height="16" rx="4" fill="#5c8475"/><text x="118.0" y="55" fill="#fff">Spécialiste (A2A)</text>
-<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Cohérence + Sécurité ◆</text>
+<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Contrôle final unique ◆</text>
 <rect x="46.0" y="116" width="144" height="16" rx="4" fill="#cf8a3a"/><text x="118.0" y="127" fill="#2b2219">Humain — validation ◆</text>
 </g>
 <line x1="118.0" y1="24" x2="118.0" y2="43" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-standard-a)"/>
@@ -1111,7 +1464,7 @@
 <path d="M46.0,88.0 C12.0,84.0 12.0,56.0 46.0,52.0" fill="none" stroke="#b07a4f" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#sc-standard-r)"/>
 <text x="24.0" y="72.0" font-size="5.6" fill="#b07a4f" text-anchor="middle">renvoi</text>
 </svg>
-      </div><div class="dia-cap">Parcours complet : A2A → revues → validation humaine</div></div>
+      </div><div class="dia-cap">Parcours complet : A2A → contrôle final → gate unique</div></div>
     </div>
   </div>
   <div class="scope-card">
@@ -1120,7 +1473,7 @@
     <div class="scope-body">
       <div class="txt">
         <p>Ajout ou évolution fonctionnelle : <b>Inception ciblée</b> puis Construction, avec <b>contrôle sécurité systématique</b>. Le chargement du contexte existant est activé (on part d'un existant) et le <b>walking skeleton</b> est pertinent quand la Construction ouvre sur un squelette fonctionnel.</p>
-        <p><b>Flux A2A &amp; Humain.</b> Délégation aux spécialistes, revues cohérence + sécurité, validation humaine granulaire — comme le parcours standard, resserré sur la fonction visée.</p>
+        <p><b>Flux A2A &amp; Humain.</b> Délégation aux spécialistes, contrôle final unique cohérence + sécurité, validation humaine granulaire — comme le parcours standard, resserré sur la fonction visée.</p>
       </div>
       <div class="dia"><div class="fw">
 <svg viewBox="0 0 236 142" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
@@ -1132,7 +1485,7 @@
 <g text-anchor="middle" font-size="7">
 <rect x="46.0" y="8" width="144" height="16" rx="4" fill="#1f4a46"/><text x="118.0" y="19" fill="#fff">Coordinateur ◆</text>
 <rect x="46.0" y="44" width="144" height="16" rx="4" fill="#5c8475"/><text x="118.0" y="55" fill="#fff">Spécialiste + skeleton (A2A)</text>
-<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Cohérence + Sécurité ◆</text>
+<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Contrôle final unique ◆</text>
 <rect x="46.0" y="116" width="144" height="16" rx="4" fill="#cf8a3a"/><text x="118.0" y="127" fill="#2b2219">Humain — validation ◆</text>
 </g>
 <line x1="118.0" y1="24" x2="118.0" y2="43" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-feature-a)"/>
@@ -1162,7 +1515,7 @@
 <g text-anchor="middle" font-size="7">
 <rect x="46.0" y="8" width="144" height="16" rx="4" fill="#1f4a46"/><text x="118.0" y="19" fill="#fff">Coordinateur ◆</text>
 <rect x="46.0" y="44" width="144" height="16" rx="4" fill="#5c8475"/><text x="118.0" y="55" fill="#fff">Archi. AWS / Azure / Windows</text>
-<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Sécurité renforcée ◆</text>
+<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Contrôle final renforcé ◆</text>
 <rect x="46.0" y="116" width="144" height="16" rx="4" fill="#cf8a3a"/><text x="118.0" y="127" fill="#2b2219">Humain — valid. + rollback ◆</text>
 <rect x="46.0" y="152" width="144" height="16" rx="4" fill="#8a6a44"/><text x="118.0" y="163" fill="#fff">Operation (déploiement)</text>
 </g>
@@ -1182,7 +1535,7 @@
     <div class="scope-body">
       <div class="txt">
         <p>Correction ou durcissement de sécurité : l'<b>Architecte cybersécurité pilote</b>, périmètre resserré, traçabilité renforcée, analyse d'impact / non-régression produite avant toute recommandation. <b>Garde-fou non abaissable</b> : Depth ≥ standard, Vérification ≥ renforcé ; aucun plafond de revue ne s'applique.</p>
-        <p><b>Flux A2A &amp; Humain.</b> La cybersécurité mène, la revue de sécurité reste obligatoire, puis validation humaine. Aucun override ne peut abaisser le niveau de contrôle.</p>
+        <p><b>Flux A2A &amp; Humain.</b> La cybersécurité mène ; la revue de sécurité de l'ADR est <b>complète</b> (et non adaptée), suivie du contrôle final, puis de la validation humaine. Aucun override ne peut abaisser le niveau de contrôle.</p>
       </div>
       <div class="dia"><div class="fw">
 <svg viewBox="0 0 236 142" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
@@ -1194,7 +1547,7 @@
 <g text-anchor="middle" font-size="7">
 <rect x="46.0" y="8" width="144" height="16" rx="4" fill="#1f4a46"/><text x="118.0" y="19" fill="#fff">Coordinateur ◆</text>
 <rect x="46.0" y="44" width="144" height="16" rx="4" fill="#5c8475"/><text x="118.0" y="55" fill="#fff">Cybersécurité PILOTE (A2A)</text>
-<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Revue sécurité ◆</text>
+<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Revue ADR complète + contrôle ◆</text>
 <rect x="46.0" y="116" width="144" height="16" rx="4" fill="#cf8a3a"/><text x="118.0" y="127" fill="#2b2219">Humain — validation ◆</text>
 </g>
 <line x1="118.0" y1="24" x2="118.0" y2="43" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-security-patch-a)"/>
@@ -1212,7 +1565,7 @@
     <div class="scope-body">
       <div class="txt">
         <p>Produit minimum viable : on livre le <b>cœur de valeur</b> à Depth standard, en <b>traçant la dette technique</b> contractée. Le contrôle sécurité est maintenu ; le walking skeleton est pertinent.</p>
-        <p><b>Flux A2A &amp; Humain.</b> Délégation, revues, validation humaine — comme standard, avec un focus explicite sur le cœur de valeur et une trace de la dette reportée.</p>
+        <p><b>Flux A2A &amp; Humain.</b> Délégation, contrôle final, validation humaine — comme standard, avec un focus explicite sur le cœur de valeur et une trace de la dette reportée.</p>
       </div>
       <div class="dia"><div class="fw">
 <svg viewBox="0 0 236 142" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
@@ -1224,7 +1577,7 @@
 <g text-anchor="middle" font-size="7">
 <rect x="46.0" y="8" width="144" height="16" rx="4" fill="#1f4a46"/><text x="118.0" y="19" fill="#fff">Coordinateur ◆</text>
 <rect x="46.0" y="44" width="144" height="16" rx="4" fill="#5c8475"/><text x="118.0" y="55" fill="#fff">Cœur de valeur + dette (A2A)</text>
-<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Cohérence + Sécurité ◆</text>
+<rect x="46.0" y="80" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="91" fill="#fff">Contrôle final unique ◆</text>
 <rect x="46.0" y="116" width="144" height="16" rx="4" fill="#cf8a3a"/><text x="118.0" y="127" fill="#2b2219">Humain — validation ◆</text>
 </g>
 <line x1="118.0" y1="24" x2="118.0" y2="43" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-mvp-a)"/>
@@ -1242,7 +1595,7 @@
     <div class="scope-body">
       <div class="txt">
         <p>Preuve de concept <b>jetable</b> : parcours allégé, Depth minimale, vérification advisory. Un PoC est <b>non promouvable tel quel</b> — toute reprise en feature / mvp / enterprise re-déclenche le contrôle sécurité complet du scope cible. Le plancher OWASP / STRIDE reste actif : seules la profondeur et la rigueur sont allégées.</p>
-        <p><b>Flux A2A &amp; Humain.</b> Chemin court ; revue allégée mais plancher sécurité non nul ; validation humaine conservée.</p>
+        <p><b>Flux A2A &amp; Humain.</b> Chemin court : ni walking skeleton ni livrables détaillés, proposition OpenSpec minimale, pas de déploiement. Sans gate d'Inception, le registre, la spécification et les choix non couverts sont validés au <b>gate unique</b> de Construction. Le contrôle final ne s'exécute que s'il y a déploiement ; le plancher sécurité reste non nul.</p>
       </div>
       <div class="dia"><div class="fw">
 <svg viewBox="0 0 236 142" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
@@ -1269,8 +1622,8 @@
     <div class="scope-meta">Mots-clés : express, petit changement, rapide, mineur, trivial, correction rapide — <span class="axis d">Depth minimal</span><span class="axis v">Vérif. standard</span></div>
     <div class="scope-body">
       <div class="txt">
-        <p>Petit changement clair et à faible risque : chemin court, les stages lourds sont ignorés. <b>Garde-fou R1</b> : l'allègement est réservé aux changements sans impact runtime / production — dès qu'un express déploie ou effectue une action à impact, le découpage repasse à activé et la vérification remonte à standard minimum.</p>
-        <p><b>Flux A2A &amp; Humain.</b> Délégation directe, revue allégée (sans jamais contourner le plancher OWASP / STRIDE), validation humaine conservée.</p>
+        <p>Petit changement clair et à faible risque : chemin court, les stages lourds sont ignorés. <b>Garde-fou R1</b> : l'allègement est réservé aux changements sans impact runtime / production — dès qu'un express déploie ou effectue une action à impact, le contrôle final s'exécute et la vérification remonte à standard minimum.</p>
+        <p><b>Flux A2A &amp; Humain.</b> Délégation directe, proposition OpenSpec minimale, pas de gate d'Inception : tout se valide au gate unique de Construction. Contrôle final dès qu'il y a déploiement, sans jamais contourner le plancher OWASP / STRIDE.</p>
       </div>
       <div class="dia"><div class="fw">
 <svg viewBox="0 0 236 106" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
@@ -1298,7 +1651,7 @@
     <div class="scope-body">
       <div class="txt">
         <p>Chantier structurant à fort impact ou à enjeu de conformité : parcours complet, Depth <b>comprehensive</b>, vérification renforcée. Point de contrôle obligatoire <b>« applicabilité des normes »</b> (PCI DSS / GDPR / Loi 25 / LPRPDE), décision tracée en ADR (y compris « aucune norme requise ») ; classification des données traitée. Garde-fou non abaissable : Depth ≥ standard, Vérification ≥ renforcé.</p>
-        <p><b>Flux A2A &amp; Humain.</b> Flux complet avec ADR de conformité, revues renforcées, et validation humaine à chaque jalon.</p>
+        <p><b>Flux A2A &amp; Humain.</b> Flux complet avec ADR de conformité, revue de sécurité de l'ADR complète, contrôle final renforcé, et validation humaine aux gates d'Inception et de Construction.</p>
       </div>
       <div class="dia"><div class="fw">
 <svg viewBox="0 0 236 178" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
@@ -1311,7 +1664,7 @@
 <rect x="46.0" y="8" width="144" height="16" rx="4" fill="#1f4a46"/><text x="118.0" y="19" fill="#fff">Coordinateur — normes ◆</text>
 <rect x="46.0" y="44" width="144" height="16" rx="4" fill="#cf8a3a"/><text x="118.0" y="55" fill="#2b2219">ADR conformité (humain) ◆</text>
 <rect x="46.0" y="80" width="144" height="16" rx="4" fill="#5c8475"/><text x="118.0" y="91" fill="#fff">Spécialistes — comprehensive</text>
-<rect x="46.0" y="116" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="127" fill="#fff">Cohérence + Sécurité ◆</text>
+<rect x="46.0" y="116" width="144" height="16" rx="4" fill="#356056"/><text x="118.0" y="127" fill="#fff">Contrôle final unique ◆</text>
 <rect x="46.0" y="152" width="144" height="16" rx="4" fill="#cf8a3a"/><text x="118.0" y="163" fill="#2b2219">Humain — validation ◆</text>
 </g>
 <line x1="118.0" y1="24" x2="118.0" y2="43" stroke="#cf8a3a" stroke-width="1.4" marker-end="url(#sc-enterprise-h)"/>
