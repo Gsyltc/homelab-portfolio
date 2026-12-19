@@ -126,6 +126,10 @@ Remplacer la précédence `workspace > project > phase > scope` par une simple c
 - **IMP-005** : Aucune règle écrite dans `core/rules/` par cet ADR (structure uniquement) ; la boucle d'apprentissage (capture → confirmation → contrôle de conflit) et les clauses SEC-1..5 restent inchangées. L'articulation `SENSOR_PROPOSED` → liaison de sensor est déférée au **Stage 5 (ALI-198)**.
 - **IMP-006** : Aucune modification de la posture de sécurité ni d'un garde-fou de gouvernance. Le renforcement de la promotion `project → workspace` (contrôle sécurité systématique, SEC-4) était déjà en vigueur ; il est seulement **explicité** dans le contexte de la fusion `org`+`team`.
 
+## Historique des amendements
+
+- 2026-12-19 : la note d'alignement sur le contrat amont (IMP-001) reste dans `core/rules/README.md`, explication humaine ; le contrat des couches, de la précédence et du cycle de vie est porté par le protocole `learning-loop.md`. Décision inchangée. Voir [ADR-0128](0128-readme-hors-workflow-contrats-portes-par-des-protocoles.md).
+
 ## Références
 
 - **REF-001** : Issue ALI-197 (Stage 4 — Rules : chaîne de couches, emplacement, précédence) ; issue parente ALI-193 ; analyse ALI-184.

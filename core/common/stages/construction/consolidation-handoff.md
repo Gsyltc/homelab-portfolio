@@ -57,4 +57,4 @@ Imports: `checklist-progress`, `required-sections-adr`, `required-sections-archi
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : ce stage **porte le gate humain granulaire unique de la Construction** — le coordinateur y remonte les candidats-règles capturés en Construction, formulés en règles courtes ; l'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément ; persistance des apprentissages **confirmés** dans `core/rules/` (application au prochain workflow).
+Boucle d'apprentissage maison (voir [`learning-loop`](../../protocols/learning-loop.md)) : ce stage **porte le gate humain granulaire unique de la Construction** — le coordinateur y remonte les candidats-règles capturés en Construction, formulés en règles courtes ; l'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément ; persistance des apprentissages **confirmés** dans `core/rules/` (application au prochain workflow).

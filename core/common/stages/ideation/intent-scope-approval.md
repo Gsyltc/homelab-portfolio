@@ -48,4 +48,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : ce stage **porte le gate humain léger** d'Ideation — c'est le point où le coordinateur remonte les candidats-règles capturés depuis `intent-capture`, formulés en règles courtes (couche + portée proposées). L'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément ; persistance des apprentissages **confirmés** dans `core/rules/` (jamais dans le run courant — application au prochain workflow).
+Boucle d'apprentissage maison (voir [`learning-loop`](../../protocols/learning-loop.md)) : ce stage **porte le gate humain léger** d'Ideation — c'est le point où le coordinateur remonte les candidats-règles capturés depuis `intent-capture`, formulés en règles courtes (couche + portée proposées). L'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément ; persistance des apprentissages **confirmés** dans `core/rules/` (jamais dans le run courant — application au prochain workflow).

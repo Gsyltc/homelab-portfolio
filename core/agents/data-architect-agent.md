@@ -16,7 +16,7 @@ hooks:
     # Chemin ancré sur le checkout du harnais (homelab-portfolio). $CORE_HOME = racine de ce
     # checkout. Le hook se lance DEPUIS ce checkout, jamais via un chemin relatif au projet
     # vérifié (sinon « script introuvable » quand le cwd est le dépôt du projet). Convention :
-    # core/sensors/README.md § Hooks.
+    # core/common/protocols/sensors-execution.md § Hook d'écriture.
     - matcher: fs_write
       command: 'python3 "${CORE_HOME:-.}/core/sensors/hooks/post_write.py"'
 ---

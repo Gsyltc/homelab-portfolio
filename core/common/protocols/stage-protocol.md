@@ -89,7 +89,7 @@ Pour chaque artefact produit ou modifié, l'agent **auteur** exécute, à l'écr
 Règles non contournables :
 
 - **Chaque sensor déclaré figure distinctement** — en entrée `sensors_resultats` (A2A) et/ou en ligne `## Sensors` (gate humaine) — **aucun regroupement ni omission**. Un sensor déclaré mais absent de la restitution = **écart**.
-- **`⛔ indisponible` / `indisponible`** s'applique lorsque le script ne peut pas s'exécuter (Python absent, erreur, périmètre vide — voir `sensors/README.md`) : l'agent reprend le motif donné par le script et le reporte avec ce verdict. Un sensor non exécuté est toujours un verdict `indisponible`, **jamais un silence** ni une vérification en prose. Le verdict reporté est celui du script, jamais réinterprété.
+- **`⛔ indisponible` / `indisponible`** s'applique lorsque le script ne peut pas s'exécuter (Python absent, erreur, périmètre vide — motifs : [`sensors-execution.md`](sensors-execution.md)) : l'agent reprend le motif donné par le script et le reporte avec ce verdict. Un sensor non exécuté est toujours un verdict `indisponible`, **jamais un silence** ni une vérification en prose. Le verdict reporté est celui du script, jamais réinterprété.
 - **`⚠️ écart` / `ecart`** : l'agent décrit l'écart et continue (advisory) ; il **ne devance pas** la décision humaine mais la documente pour la validation humaine granulaire (temps 6).
 - Le rapport est **advisory** — n'autorise aucun raccourci, ne vaut pas validation (SG-1..6).
 - Les sensors `fire_on: write` (ex. `diagram-validity`, `detailed-arch-refs`) sont invoqués **à chaque écriture** de l'artefact concerné, pas seulement en fin de stage.

@@ -78,4 +78,4 @@ Review artifact: `controle-securite-coherence.md` est la synthèse du coordinate
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : tracer sur l'issue les candidats-règles (motifs de non-conformité sécurité / cohérence récurrents) ; les remonter au **gate humain** de Construction ; persistance des apprentissages **confirmés** dans `core/rules/` via le cycle capture → confirmation humaine → contrôle de conflit (toute règle touchant la sécurité repasse au contrôle sécurité).
+Boucle d'apprentissage maison (voir [`learning-loop`](../../protocols/learning-loop.md)) : tracer sur l'issue les candidats-règles (motifs de non-conformité sécurité / cohérence récurrents) ; les remonter au **gate humain** de Construction ; persistance des apprentissages **confirmés** dans `core/rules/` via le cycle capture → confirmation humaine → contrôle de conflit (toute règle touchant la sécurité repasse au contrôle sécurité).

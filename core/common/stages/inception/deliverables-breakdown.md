@@ -216,7 +216,7 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) :
+Boucle d'apprentissage maison (voir [`learning-loop`](../../protocols/learning-loop.md)) :
 
 - Tracer sur l'issue les candidats-règles (motifs de découpage, affectation d'agents récurrente).
 - Les remonter au **gate humain granulaire** d'Inception.

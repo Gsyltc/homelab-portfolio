@@ -97,6 +97,10 @@ N'enregistrer un candidat-règle que lorsque l'humain le demande explicitement.
 - **IMP-003** : Une règle nouvellement écrite s'applique au **prochain** workflow ; l'exécution en cours n'est jamais altérée.
 - **IMP-004** : Contrôle sécurité (Architecte cybersécurité) réalisé sur le mécanisme (commit `c0d8268`, périmètre OWASP / STRIDE) — verdict **approuvé sous réserve**, 5 clauses **SEC-1 à SEC-5 intégrées** avant validation finale (section « Contrôle de conflit à l'admission », README `core/rules/`).
 
+## Historique des amendements
+
+- 2026-12-19 : le contrat de la boucle d'apprentissage et la structure de la mémoire de règles (IMP-001, IMP-002) sont portés par le protocole `learning-loop.md` de `core/common/protocols/`. `core/rules/README.md` ne garde que l'explication humaine. Décision inchangée ; SEC-1..5 restent dans le protocole de gouvernance. Voir [ADR-0128](0128-readme-hors-workflow-contrats-portes-par-des-protocoles.md).
+
 ## Références
 
 - **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)

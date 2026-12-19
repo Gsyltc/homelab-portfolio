@@ -5,7 +5,7 @@ Point d'entrée **unique et agnostique du harnais** (ADR 0038) : lit le JSON de 
 (Claude Code `PostToolUse`, Kiro CLI `postToolUse`, ou tout harnais fournissant
 `tool_input.file_path`), délègue à `core/scripts/sensor.py hook`, et sort **toujours 0**.
 
-Exemples d'enregistrement : `core/sensors/README.md` (§ Hooks).
+Contrat : `core/common/protocols/sensors-execution.md` (§ Hook d'écriture).
 """
 import subprocess
 import sys

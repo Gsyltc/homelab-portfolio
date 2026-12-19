@@ -12,7 +12,7 @@ Sous-commandes (Python ≥ 3.9, bibliothèque standard uniquement) :
                 [--report-file F]       absente alors que la fiche de stage déclare `sensors:` non vide
                                         (⚠️ écart advisory, SG-2 ; stdin si --report-file absent)
 
-Contrat (README.md) : **advisory**, code retour 0 même en écart (⚠️) ou ⛔, sauf erreur
+Contrat (core/common/protocols/sensors-execution.md) : **advisory**, code retour 0 même en écart (⚠️) ou ⛔, sauf erreur
 d'usage (2). `--strict` renvoie 1 s'il y a un écart ou un ⛔ (usage CI uniquement).
 Indisponible ≠ conforme (SG-2) ; source = manifeste @ commit (SG-5) ; parsing statique (SG-4).
 """
