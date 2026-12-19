@@ -247,6 +247,11 @@ class AutresWorkflowsTest(unittest.TestCase):
         _, devs, unavailable = stage_lint.lint(REPO, ["homelab"])
         self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []))
 
+    def test_matching_cv_ao_conforme_et_strict(self) -> None:
+        self.assertTrue(stage_lint.strict_workflow(REPO, "matching-cv-ao"))
+        _, devs, unavailable = stage_lint.lint(REPO, ["matching-cv-ao"])
+        self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []))
+
     def test_matching_cv_ao_sans_regle_facultative(self) -> None:
         _, devs, unavailable = stage_lint.lint(REPO, ["matching-cv-ao"])
         optional = set(stage_lint.OPTIONAL_RULES)

@@ -12,11 +12,11 @@ review_class: none
 review_artifact: ""
 human_gate: none
 produces: [cv-available]
-consumes: [{artifact: ao-pdf-received, required: true}]
-requires_stage: [reception-ao]
+consumes: []
+requires_stage: []
 sensors: []
 scopes: [standard, complex, express, format-cv]
-inputs: "Confirmation de réception AO"
+inputs: "CV sources (pièces jointes de l'issue) et analyses existantes"
 outputs: "Inventaire des CV disponibles (pièces jointes + analyses existantes)"
 ---
 

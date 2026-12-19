@@ -13,7 +13,7 @@ review_artifact: ""
 human_gate: none
 produces: [classement-final]
 consumes: [{artifact: matching-resultats, required: true}, {artifact: cv-eligibilite, required: true}]
-requires_stage: [croisement-profils]
+requires_stage: [croisement-profils, extraction-cv]
 sensors: []
 scopes: [standard, complex, express]
 inputs: "Résultats de matching (scores)"

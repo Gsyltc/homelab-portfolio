@@ -12,7 +12,7 @@ review_class: none
 review_artifact: ""
 human_gate: granular
 produces: [grille-remplie]
-consumes: [{artifact: resultats-valides, required: true}, {artifact: grille-evaluation, required: true}]
+consumes: [{artifact: resultats-valides, required: true}]
 requires_stage: [presentation-resultats]
 sensors: []
 scopes: [standard, complex, express]
