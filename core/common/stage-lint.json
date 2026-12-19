@@ -27,13 +27,8 @@
     },
     {
       "rule": "artefact-orphelin",
-      "stage": "cdae-ai-eligibility",
-      "reason": "`verdict_cdae_ai` et `estimation_credit_cdae_ai` sont des livrables remis à l'humain, sans stage consommateur"
-    },
-    {
-      "rule": "artefact-orphelin",
       "stage": "project-bootstrap",
-      "reason": "`checklist_architecture_verifiee` et `regles_toujours_actives_chargees` sont des constats d'amorçage, consignés sur l'issue et lus par tous les stages sans dépendance déclarée"
+      "reason": "`checklist_architecture_verifiee`, `regles_toujours_actives_chargees` et `estimation_credit_cdae_ai` sont des constats ou livrables d'amorçage, consignés sur l'issue ou remis à l'humain (l'estimation est produite à la demande, par la skill), sans stage consommateur"
     },
     {
       "rule": "artefact-orphelin",

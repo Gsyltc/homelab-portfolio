@@ -10,20 +10,20 @@ summary_confirmation: none
 reviewer: null
 review_class: none
 human_gate: none
-produces: [repertoire_projet_confirme, checklist_architecture_verifiee, contexte_brownfield_greenfield_consigne, verdict_methodologie, piste_audit_ouverte, regles_toujours_actives_chargees]
+produces: [repertoire_projet_confirme, checklist_architecture_verifiee, contexte_brownfield_greenfield_consigne, verdict_methodologie, verdict_cdae_ai, estimation_credit_cdae_ai, piste_audit_ouverte, regles_toujours_actives_chargees]
 consumes: []
 requires_stage: []
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Demande brute, contexte du workspace, description du projet"
-outputs: "Répertoire projet confirmé, checklist d'architecture présente, contexte Git et brownfield / greenfield consignés, verdict de méthodologie (OpenSpec par défaut, désactivé, ou autre méthodologie déclarée) tracé, piste d'audit ouverte, règles toujours actives chargées"
+outputs: "Répertoire projet confirmé, checklist d'architecture présente, contexte Git et brownfield / greenfield consignés, verdict de méthodologie (OpenSpec par défaut, désactivé, ou autre méthodologie déclarée) tracé, verdict d'éligibilité CDAE-IA (`oui` ou `non`) tracé, piste d'audit ouverte, règles toujours actives chargées"
 ---
 
 # Amorçage du projet
 
 ## Objectif
 
-Préparer, de façon déterministe et sans gate humain, le répertoire, le contexte Git, la nature du travail (brownfield / greenfield) et la piste d'audit.
+Préparer, sans question à l'humain et sans gate, le répertoire, le contexte Git, la nature du travail (brownfield / greenfield), le verdict d'éligibilité CDAE-IA et la piste d'audit.
 
 ## Steps
 
@@ -60,6 +60,16 @@ Appliquer la règle « Activation d'une méthodologie » de [`conductor.md`](../
 - Le tracer sur l'issue (piste d'audit).
 - Aucune question à l'humain, aucune écriture dans la description du projet.
 
+### Step 3c — Calculer le verdict d'éligibilité CDAE-IA
+
+Déposer la description du projet lue au Step 3 dans `<projet>/.a-valider/<issue>/description-projet.md`, puis lancer `python3 core/scripts/cdae_eligibility.py evaluer --projet <répertoire> --issue <issue> --description .a-valider/<issue>/description-projet.md --laya-dir <scripts de la skill laya>`. Arrêter ensuite le service (`laya_ensure.py stop`).
+
+- Une déclaration `CDAE-AI: Oui` ou `CDAE-AI: Non` dans la description prime : verdict déclaré, Laya n'est pas appelé.
+- Sinon Laya lit la description, le `README.md` du projet et celui du client, et répond au contrat `core/scripts/cdae/cdae-ia.questions.json` (une question par critère société, employés et activités de la skill `cdae-ai-eligibilite`, source unique). `oui` seulement si toutes les questions sont « oui » sans doute ; sinon `non`.
+- Tracer sur l'issue le verdict, le motif et les questions en cause. Un doute donne `non`, à confirmer par l'humain. Un verdict `non_evalue` (service indisponible, échec, sources absentes, déclaration contradictoire) n'est jamais `oui` et ne bloque pas Initialization.
+- Aucune question à l'humain, aucune écriture dans la description : l'écriture de `CDAE-AI` est proposée au gate d'`intent-scope-approval`.
+- L'estimation du crédit n'est jamais calculée ici. Sur demande explicite de l'humain, par la skill `cdae-ai-eligibilite`, seulement si la description porte `CDAE-AI: Oui` et sous `standard`, `feature`, `infra`, `mvp` ou `enterprise` ; elle est alors consignée dans `documentation/05-planification.md`.
+
 ### Step 4 — Détecter brownfield / greenfield
 
 - **Brownfield** : documentation d'architecture, décisions structurantes, diagrammes ou infrastructure préexistants → l'Inception activera `existing-context-loading` et le contrôle d'orphelins s'appuie sur l'existant.
@@ -79,11 +89,11 @@ Consigner le contexte détecté (répertoire, Git, brownfield / greenfield). Auc
 
 Outputs:
 
-- répertoire confirmé, contexte Git, verdict de méthodologie et brownfield / greenfield consignés sur l'issue ;
+- répertoire confirmé, contexte Git, verdict de méthodologie, verdict CDAE-IA (`verdict_cdae_ai.json`) et brownfield / greenfield consignés sur l'issue ;
 - présence de la checklist d'architecture (`documentation/00-checklist-architecture.md`) vérifiée et, **si absente**, initialisée par délégation ;
 - piste d'audit ouverte, règles actives chargées.
 
-Aucun gate humain (bootstrap déterministe ; Initialization reste sous les invariants : piste d'audit, aucun secret).
+Aucun gate humain (bootstrap sans question ; Initialization reste sous les invariants : piste d'audit, aucun secret).
 Imports: none.
 
 ## Learn

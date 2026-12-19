@@ -102,6 +102,7 @@ Laisser les agents enchaîner librement une fois l'autonomie choisie.
 
 - 2026-12-16 : décision 2 (walking skeleton validé granulairement, question `gated` / `autonome`, validation regroupée en fin de lot) remplacée par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md) : un seul gate granulaire en Construction, `consolidation-handoff`, sans choix de mode. La structure à 5 phases et les garde-fous de la décision 3 restent en vigueur ; l'Initialization compte désormais un seul stage, `project-bootstrap`.
 - 2026-12-17 : le contrôle de sécurité des livrables de Construction n'est plus porté par livrable. Il est porté par un contrôle final unique, juste avant le gate unique, et précède toujours la validation humaine. Le « jamais différé » de la décision 3 s'entend jusqu'à ce gate (voir [ADR-0117](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)).
+- 2026-12-19 : Initialization se qualifie « sans question à l'humain » plutôt que « déterministe » : `project-bootstrap` porte un step de verdict CDAE-IA calculé par Laya, seul appel non déterministe, borné (échec fermé, aucun `oui` par défaut, aucune écriture pendant la phase). Aucun gate n'est ajouté (voir [ADR-0125](0125-eligibilite-cdae-ia-calculee-par-laya-en-initialization.md)).
 
 ## Références
 

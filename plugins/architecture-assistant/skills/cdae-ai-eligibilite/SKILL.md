@@ -1,6 +1,6 @@
 ---
 name: cdae-ai-eligibilite
-description: "Analyse d'éligibilité au crédit d'impôt CDAE-IA (Développement des affaires électroniques intégrant l'intelligence artificielle, Québec) et estimation du crédit. Fournit les conditions d'admissibilité (société et employés), la méthode d'analyse Oui/Non/À déterminer, et la méthode de calcul du crédit. Utiliser lorsque l'humain demande une évaluation d'éligibilité CDAE-IA ou un calcul du crédit possible."
+description: "Éligibilité au crédit d'impôt CDAE-IA (Développement des affaires électroniques intégrant l'intelligence artificielle, Québec) et estimation du crédit. Fournit les conditions d'admissibilité (société et employés), source des questions du verdict Oui/Non calculé par Laya en Initialization, les règles d'écriture du verdict, et la méthode de calcul du crédit. Utiliser lorsque l'humain demande une estimation du crédit CDAE-IA, ou pour relire les critères d'éligibilité."
 ---
 
 # Skill : éligibilité CDAE-IA (crédit d'impôt)
@@ -11,15 +11,15 @@ description: "Analyse d'éligibilité au crédit d'impôt CDAE-IA (Développemen
 
 ## Acteurs
 
-- **Architecte de solution** : porte l'analyse d'éligibilité et, sur demande explicite de l'humain, l'estimation du crédit. Écrit le verdict `CDAE-AI: Oui / Non` dans la description du projet selon les règles ci-dessous.
-- **Architecture Solution & Intégration (coordinateur)** : déclenche l'analyse au bon moment du workflow, sollicite l'Architecte de solution, demande à l'humain les informations manquantes et porte le résultat au gate de validation humaine.
+- **Architecture Solution & Intégration (coordinateur)** : lance le calcul du verdict en Initialization (script du workflow sur contrat Laya), le trace sur l'issue et le porte au gate de validation humaine, qui décide de l'écriture `CDAE-AI: Oui / Non` dans la description du projet.
+- **Architecte de solution** : sur demande explicite de l'humain, estime le crédit (section 3). Ne calcule pas le verdict.
 
 ## Quand utiliser
 
-- L'humain demande d'estimer l'éligibilité CDAE-IA d'un projet.
 - L'humain demande explicitement une **estimation du crédit** possible (voir conditions strictes plus bas).
+- Il faut relire les critères d'éligibilité (section 1), source des questions du verdict.
 
-**Ne jamais** lancer l'analyse ni le calcul de façon spontanée sans demande humaine : c'est un critère exécutif et d'affaires déclenché à la demande.
+Le **verdict** `Oui / Non` n'est pas lancé à la demande : il est calculé systématiquement en Initialization (section 2). **Ne jamais** lancer l'estimation du crédit de façon spontanée : c'est un critère exécutif et d'affaires déclenché à la demande.
 
 ---
 
@@ -50,7 +50,11 @@ description: "Analyse d'éligibilité au crédit d'impôt CDAE-IA (Développemen
 - Soutien TI général sans intégration d'IA.
 - Mises à jour logicielles de routine.
 
-### 1.4 Points importants
+### 1.4 Correspondance avec le contrat Laya
+
+Chaque critère de 1.1 et 1.2 donne une question du contrat Laya du workflow, et les activités non admissibles de 1.3 une dixième question. Un critère modifié ici se répercute dans le contrat : ne les faire diverger sous aucun prétexte.
+
+### 1.5 Points importants
 
 - **Maintien d'effectif** : une interruption temporaire sous le seuil de 6 employés disqualifie l'exercice complet (sauf 2 exceptions strictes).
 - **Cumulabilité** : combinable avec d'autres crédits (RS&DE, IDMTC).
@@ -58,28 +62,25 @@ description: "Analyse d'éligibilité au crédit d'impôt CDAE-IA (Développemen
 
 ---
 
-## 2. Méthode d'analyse d'éligibilité (Oui / Non / À déterminer)
+## 2. Verdict d'éligibilité (Oui / Non)
 
-Évaluer le projet contre les critères de la société (1.1) et des employés (1.2), puis conclure :
+Le verdict est calculé en Initialization, sous tous les scopes, sans question à l'humain, par un script du workflow sur contrat Laya (évaluateur `tous_les_oui`, skill `laya`). Il évalue le projet contre les critères de la société (1.1), des employés (1.2) et des activités (1.3) :
 
-- **Oui** — l'ensemble des critères applicables sont satisfaits (ou raisonnablement démontrés par les informations fournies).
-- **Non** — au moins un critère déterminant n'est pas satisfait.
-- **À déterminer** — il manque des informations pour trancher. Lister précisément les éléments manquants et **les demander à l'humain** ; ne jamais deviner.
+- **Oui** — Laya répond « oui » à **toutes** les questions du contrat, sans doute.
+- **Non** — au moins une question n'est pas « oui ». Un **doute** (abstention, confiance basse) donne `Non`, à confirmer par l'humain. Service indisponible, échec ou sources absentes : `Non` « non évalué », jamais `Oui`.
+
+Une déclaration `CDAE-AI: Oui` ou `CDAE-AI: Non` déjà présente dans la description du projet prime : aucun calcul. Ne jamais deviner une donnée manquante : elle donne `Non`, et le motif désigne les questions en cause.
 
 ### Écriture du verdict dans la description du projet
 
-Après analyse, mettre à jour la **description du projet Multica** selon ces règles :
+Le verdict est tracé sur l'issue en Initialization. L'écriture dans la **description du projet Multica** est proposée à l'humain au premier gate qui suit (gate léger d'approbation de l'intention et du périmètre), en ligne distincte :
 
-1. **Si l'analyse conclut `Oui`** :
-   - Si la description du projet **ne contient aucune** information `CDAE-AI: Oui / Non` → **ajouter `CDAE-AI: Oui`** dans la description du projet.
-2. **Si l'analyse conclut `Non`** :
-   - Si la description du projet **ne contient aucune** information `CDAE-AI: Oui / Non` → **ajouter `CDAE-AI: Non`** dans la description du projet.
-3. **Si l'analyse conclut `À déterminer`** :
-   - **Ne rien écrire** dans la description. Demander à l'humain les informations manquantes et attendre.
+1. **Verdict évalué** (`Oui`, `Non`, y compris `Non` issu d'un doute) et description **sans** information `CDAE-AI: Oui / Non` → proposer d'**ajouter** `CDAE-AI: Oui` ou `CDAE-AI: Non`.
+2. **Verdict non évalué** → ne rien proposer d'écrire.
 
-> **Idempotence** : si la description porte **déjà** une information `CDAE-AI: Oui` ou `CDAE-AI: Non`, **ne pas l'écraser** automatiquement. Un changement de verdict existant passe par le gate de validation humaine granulaire (choix présenté séparément : Keep / Modify / Redo).
+> **Idempotence** : si la description porte **déjà** une information `CDAE-AI: Oui` ou `CDAE-AI: Non`, **ne pas l'écraser**. Un changement de valeur existante passe par la validation humaine (Keep / Modify / Redo).
 >
-> L'écriture dans la description du projet est une action à impact : la soumettre à la **validation humaine granulaire** du workflow (voir `conductor.md`).
+> L'écriture dans la description du projet est une action à impact : jamais sans Keep de l'humain.
 
 ---
 
@@ -87,7 +88,7 @@ Après analyse, mettre à jour la **description du projet Multica** selon ces r�
 
 L'estimation du crédit ne se fait **que si les trois conditions suivantes sont réunies** :
 
-1. **Demande explicite** de l'humain pour le calcul.
+1. **Demande explicite** de l'humain pour le calcul (aucune estimation spontanée).
 2. **Projet éligible** : la description du projet contient `CDAE-AI: Oui`.
 3. **Informations complètes** : l'ensemble des données nécessaires au calcul sont disponibles.
 
@@ -149,10 +150,10 @@ L'estimation du crédit **apparaît avec les informations financières** du proj
 
 ## 5. Garde-fous
 
-- **Déclenchement à la demande uniquement** : jamais d'analyse ni de calcul spontané.
-- **Ne jamais deviner** une donnée manquante : conclure `À déterminer` et demander à l'humain.
+- **Verdict systématique, estimation à la demande uniquement** : jamais d'estimation spontanée.
+- **Jamais `Oui` par défaut** : doute, service indisponible ou donnée manquante donnent `Non`. Pour l'estimation, une donnée manquante est **demandée à l'humain**, jamais devinée.
 - **Idempotence** de l'écriture `CDAE-AI: Oui / Non` : ne pas écraser une valeur existante sans validation humaine.
-- **Validation humaine granulaire** pour toute écriture dans la description du projet et pour l'estimation chiffrée.
+- **Validation humaine** pour toute écriture dans la description du projet (ligne distincte du gate léger) et pour l'estimation chiffrée.
 - **Non contractuel / non conseil fiscal** : estimation informative ; les attestations et le traitement fiscal relèvent d'Investissement Québec et de Revenu Québec.
 - **Aucun secret** ni donnée personnelle sensible d'employé (nominative) dans les livrables : raisonner par rôles / agrégats.
 
