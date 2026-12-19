@@ -77,6 +77,15 @@ Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renfor
 
 [^poc-sec]: `poc` — `➖` ne signifie **jamais** un contrôle sécurité nul : le **plancher OWASP / STRIDE reste actif** (invariant non désactivable par aucun scope). Seules la **profondeur** de l'analyse et la **rigueur de vérification** sont allégées, cohérent avec le caractère jetable du PoC. Un PoC est **non promouvable tel quel** : toute reprise en `feature` / `mvp` / `enterprise` **re-déclenche le contrôle sécurité complet** du scope cible (voir [`governance-security.md`](governance-security.md), garde-fous des scopes).
 
-[^ctrl-final]: `poc`, `express` — le contrôle final s'exécute **dès qu'il y a déploiement ou action à impact** (condition du stage). Sans déploiement, il est sauté ; le plancher OWASP / STRIDE reste actif.
+[^ctrl-final]: `poc`, `express` — le contrôle final s'exécute **dès qu'il y a déploiement ou action à impact** (condition du stage). Sans déploiement, il est sauté ; le plancher OWASP / STRIDE reste actif. Sa voie est `allege` (voir ci-dessous).
 
 Affectation des agents par scope, renforcements sécurité (`security-patch` analyse d'impact, `enterprise` normes tracées, `express` pas d'allègement sur impact, `poc` non promouvable) : voir [`governance-security.md`](governance-security.md).
+
+## Voies du contrôle final
+
+[`security-consistency-check`](../stages/construction/security-consistency-check.md) déclare deux voies exclusives (`requires_stage_any_of`). Source unique du tableau ; `route_scopes` de `stage-lint.json` le reprend.
+
+| Voie | Scopes | Stages requis | Artefact obligatoire |
+| --- | --- | --- | --- |
+| `complet` | `standard`, `feature`, `infra`, `security-patch`, `mvp`, `enterprise` | `detailed-deliverables`, `design-and-decisions` | `livrables_detailles` |
+| `allege` | `poc`, `express` | `design-and-decisions` | `couverture_solution` |
