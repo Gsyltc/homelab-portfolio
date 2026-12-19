@@ -109,6 +109,8 @@ Détection plus précoce d'un défaut d'ossature.
 
 ## Historique des amendements
 
+- 2026-12-19 : le verdict d'éligibilité CDAE-IA devient un step de `project-bootstrap`, calculé par un script sur contrat Laya sans question à l'humain ; le stage `cdae-ai-eligibility` est supprimé (voir [ADR-0125](0125-eligibilite-cdae-ia-calculee-par-laya-en-initialization.md)). La décision 6 (Initialization en un seul stage, sans question en parcours nominal) reste en vigueur.
+
 ## Références
 
 - **REF-001** : [ADR-0006 - Passage à 5 phases et mode d'autonomie en Construction](0006-passage-5-phases-et-mode-autonomie-construction.md)

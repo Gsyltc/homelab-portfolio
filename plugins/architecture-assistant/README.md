@@ -89,7 +89,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 | `presentation-targeting` | Présentation client — ciblage des sections utiles dans la doc d'architecture (réduction des coûts de lecture) | — |
 | `client-presentation-generation` | Présentation client — gabarits par type (Executive, Entreprise/Affaires TOGAF, Technique, Sécurité) + mise en forme | `gabarits/`, `instructions/`, `references/` |
 | `sales-deck-generation` | Avant-vente — supports de vente et réponses d'appels d'offres (Word/PDF/HTML) à partir de livrables d'architecture | — |
-| `cdae-ai-eligibilite` | Conseil — analyse d'éligibilité et estimation du crédit d'impôt CDAE-IA (Québec) | — |
+| `cdae-ai-eligibilite` | Conseil — critères d'éligibilité (source des questions du verdict calculé par Laya), règles d'écriture et estimation du crédit d'impôt CDAE-IA (Québec) | — |
 
 ### Transverse
 

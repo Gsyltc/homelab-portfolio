@@ -54,7 +54,7 @@ Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renfor
 
 | Stage | `standard` | `feature` | `infra` | `security-patch` | `mvp` | `poc` | `express` | `enterprise` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `project-bootstrap` (Initialization, 0.x) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `project-bootstrap` (Initialization, 0.x ; verdict CDAE-IA sous tous les scopes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Ideation (1.x) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `mockups` (UI uniquement) | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ |
 | `feasibility-constraints` (chargement de l'architecture d'entreprise) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
@@ -62,7 +62,6 @@ Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renfor
 | `intake-framing` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `existing-context-loading` | ➖ | ✅ | ✅ | ✅ | ➖ | ❌ | ❌ | ✅ |
 | `requirements-analysis` | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |
-| `cdae-ai-eligibility` (sur demande de l'humain) | ✅ *cond.* | ✅ *cond.* | ✅ *cond.* | ❌ | ✅ *cond.* | ❌ | ❌ | ✅ *cond.* |
 | `openspec-proposal` (OpenSpec actif ; minimale sous `poc` et `express`, validée au gate unique de Construction) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `deliverables-breakdown` (actif sous tous les scopes ; une seule unité de travail sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `design-and-decisions` (Step 1 « couverture de la solution » sous tous les scopes ; sous `poc` et `express`, ce step seul et les choix non couverts) | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |

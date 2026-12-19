@@ -1,0 +1,89 @@
+{
+  "id": "cdae-ia",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "verdict_cdae_ai_laya",
+    "cle": "criteres",
+    "motif_aucun": "aucun_critere_satisfait",
+    "valeurs": {
+      "etablissement_quebec": "etablissement_quebec",
+      "but_lucratif": "but_lucratif",
+      "revenus_ti_75": "revenus_ti_75",
+      "scian_50": "scian_50",
+      "integration_ia": "integration_ia",
+      "attestation_iq": "attestation_iq",
+      "effectif_6": "effectif_6",
+      "temps_ia_75": "temps_ia_75",
+      "salaires_quebec": "salaires_quebec",
+      "au_dela_maintenance": "au_dela_maintenance"
+    }
+  },
+  "intitules": {
+    "etablissement_quebec": "1.1 Établissement",
+    "but_lucratif": "1.1 Type d'entreprise",
+    "revenus_ti_75": "1.1 Revenus TI",
+    "scian_50": "1.1 Codes SCIAN",
+    "integration_ia": "1.1 Intégration IA",
+    "attestation_iq": "1.1 Certification",
+    "effectif_6": "1.2 Effectif minimum",
+    "temps_ia_75": "1.2 Temps consacré à l'IA",
+    "salaires_quebec": "1.2 Lieu de travail",
+    "au_dela_maintenance": "1.3 Activités non admissibles"
+  },
+  "questions": {
+    "etablissement_quebec": {
+      "type": "noul",
+      "instructions": "L'entreprise a-t-elle un établissement actif au Québec ?",
+      "preuve": "qu[ée]bec|\\bQC\\b"
+    },
+    "but_lucratif": {
+      "type": "noul",
+      "instructions": "L'entreprise est-elle une entreprise à but lucratif ?",
+      "preuve": "lucratif|inc\\.|ltée|s\\.e\\.n\\.c|société|compagnie"
+    },
+    "revenus_ti_75": {
+      "type": "noul",
+      "instructions": "Au moins 75 % des revenus bruts de l'entreprise proviennent-ils d'activités du secteur des technologies de l'information ?",
+      "preuve": "75\\s?%|technologies? de l.information|\\bTI\\b|logiciel"
+    },
+    "scian_50": {
+      "type": "noul",
+      "instructions": "Au moins 50 % des revenus sont-ils liés à la conception de systèmes d'information, à l'édition de logiciels, ou au traitement de données et à l'hébergement (codes SCIAN) ?",
+      "preuve": "SCIAN|NAICS|logiciel|hébergement|traitement de données"
+    },
+    "integration_ia": {
+      "type": "noul",
+      "instructions": "Le projet intègre-t-il de façon significative des fonctionnalités d'intelligence artificielle (apprentissage automatique, traitement du langage naturel, vision par ordinateur, analyse prédictive) ?",
+      "preuve": "\\bIA\\b|intelligence artificielle|apprentissage|machine learning|\\bNLP\\b|vision"
+    },
+    "attestation_iq": {
+      "type": "noul",
+      "instructions": "L'entreprise détient-elle l'attestation d'admissibilité d'Investissement Québec pour l'exercice visé ?",
+      "preuve": "Investissement Québec|attestation"
+    },
+    "effectif_6": {
+      "type": "noul",
+      "instructions": "L'entreprise compte-t-elle au moins 6 employés admissibles à temps plein pour toute l'année financière ?",
+      "preuve": "employ|effectif|ETP|équipe"
+    },
+    "temps_ia_75": {
+      "type": "noul",
+      "instructions": "Chacun de ces employés consacre-t-il 75 % ou plus de son temps à des activités liées à l'IA ?",
+      "preuve": "75\\s?%|temps|\\bIA\\b"
+    },
+    "salaires_quebec": {
+      "type": "noul",
+      "instructions": "Les dépenses salariales visées concernent-elles l'établissement québécois ?",
+      "preuve": "salair|masse salariale|qu[ée]bec"
+    },
+    "au_dela_maintenance": {
+      "type": "noul",
+      "instructions": "Les activités du projet vont-elles au-delà de la maintenance de systèmes, du soutien TI général sans IA et des mises à jour logicielles de routine ?",
+      "preuve": "maintenance|soutien|mise à jour|\\bIA\\b|intelligence artificielle"
+    }
+  }
+}

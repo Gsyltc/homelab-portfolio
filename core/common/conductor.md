@@ -58,7 +58,7 @@ flowchart TD
     P1 --> P2[PHASE 2 - INCEPTION]
     P2 --> P3[PHASE 3 - CONSTRUCTION]
     P3 --> P4[PHASE 4 - OPERATION]
-    P0 -.->|bootstrap deterministe - sans gate humain| P0
+    P0 -.->|bootstrap sans question - sans gate humain| P0
     P1 -.->|approbation intention + perimetre| P1
     P2 -.->|validation granulaire de la specification, puis ADR (revues coherence et securite sans gate) et acceptation| P2
     P3 -.->|halt-and-ask sur echec| P3
@@ -69,9 +69,9 @@ flowchart TD
 
 | Phase | N° | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- |
-| **Initialization** | 0 | [`project-bootstrap`](stages/initialization/project-bootstrap.md) | Non (bootstrap déterministe) |
-| **Ideation** | 1 | [`intent-capture`](stages/ideation/intent-capture.md) · [`feasibility-constraints`](stages/ideation/feasibility-constraints.md) · [`openspec-context`](stages/ideation/openspec-context.md) *(OpenSpec actif)* · [`scope-definition`](stages/ideation/scope-definition.md) · [`mockups`](stages/ideation/mockups.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Approbation intention + périmètre (léger) |
-| **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`cdae-ai-eligibility`](stages/inception/cdae-ai-eligibility.md) *(à la demande)* · [`openspec-proposal`](stages/inception/openspec-proposal.md) *(OpenSpec actif)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine : registre, spécification OpenSpec, puis ADR ou choix de conception |
+| **Initialization** | 0 | [`project-bootstrap`](stages/initialization/project-bootstrap.md) | Non (bootstrap sans question) |
+| **Ideation** | 1 | [`intent-capture`](stages/ideation/intent-capture.md) · [`feasibility-constraints`](stages/ideation/feasibility-constraints.md) · [`openspec-context`](stages/ideation/openspec-context.md) *(OpenSpec actif)* · [`scope-definition`](stages/ideation/scope-definition.md) · [`mockups`](stages/ideation/mockups.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Approbation intention + périmètre, puis écriture de `CDAE-AI` (léger) |
+| **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`openspec-proposal`](stages/inception/openspec-proposal.md) *(OpenSpec actif)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine : registre, spécification OpenSpec, puis ADR ou choix de conception |
 | **Construction** | 3 | [`walking-skeleton`](stages/construction/walking-skeleton.md) · [`detailed-deliverables`](stages/construction/detailed-deliverables.md) · [`security-consistency-check`](stages/construction/security-consistency-check.md) · [`consolidation-handoff`](stages/construction/consolidation-handoff.md) · [`delivery-handoff`](stages/construction/delivery-handoff.md) | Gate granulaire unique, porté par `consolidation-handoff` (`walking-skeleton`, `detailed-deliverables` et `delivery-handoff` sans gate) |
 | **Operation** | 4 | [`deployment-under-validation`](stages/operation/deployment-under-validation.md) · [`completion-notification`](stages/operation/completion-notification.md) | Validation humaine explicite |
 
@@ -92,7 +92,7 @@ Ordre unique, non ambigu. Les étapes 0 et 1 sont la **seule** « première chos
 2. project-bootstrap : répertoire officiel du projet (absent ou doute ⇒ confirmation
    humaine avant de lancer les travaux), contexte Git (indicateur « Git : Oui/Non » de la
    description, sinon détection d'un .git/ et enrichissement), verdict de méthodologie,
-   brownfield / greenfield, piste d'audit (stages/initialization/project-bootstrap.md).
+   verdict CDAE-IA, brownfield / greenfield, piste d'audit (stages/initialization/project-bootstrap.md).
 3. Charger le contexte existant en LÉGER (lazy loading, voir ci-dessous) : documentation,
    décisions, diagrammes, contraintes — index/sommaires/descriptions, pas les corps.
 4. Reprendre le verdict de méthodologie tracé par project-bootstrap (OpenSpec par défaut — voir « Activation d'une méthodologie »).
@@ -178,17 +178,15 @@ Question ouverte ou contradiction (entre décisions, besoins ou règles de couch
 
 ---
 
-## Analyse d'éligibilité CDAE-IA (à la demande de l'humain)
+## Éligibilité CDAE-IA (verdict en Initialization)
 
-Sur demande explicite uniquement (sinon `N/A`), le coordinateur confie à l'**Architecte de solution** l'analyse d'éligibilité au crédit d'impôt CDAE-IA (Québec) via [`cdae-ai-eligibility`](stages/inception/cdae-ai-eligibility.md). Conditions et méthode de calcul : skill `cdae-ai-eligibilite` (source unique, non dupliquée).
+Le verdict d'éligibilité au crédit d'impôt CDAE-IA (Québec) est calculé à l'Initialization, sous tous les scopes, sans question à l'humain, par [`project-bootstrap`](stages/initialization/project-bootstrap.md) (Step 3c) : script `core/scripts/cdae_eligibility.py` sur contrat Laya (skill `laya`). Critères et méthode de calcul du crédit : skill `cdae-ai-eligibilite` (source unique, non dupliquée).
 
-**Verdict et description du projet** : `Oui` / `Non` / `À déterminer`.
+**Verdict** : `oui` ou `non`. `oui` seulement si Laya répond « oui » à toutes les questions du contrat, sans doute. Un doute donne `non`, à confirmer par l'humain. Service indisponible, échec ou sources absentes : `non` « non évalué », jamais `oui`, sans blocage. Une déclaration `CDAE-AI: Oui|Non` déjà présente dans la description prime (aucun appel à Laya).
 
-- **`Oui`** ou **`Non`** ⇒ si la description ne contient aucune information `CDAE-AI: Oui / Non`, y ajouter `CDAE-AI: Oui` ou `CDAE-AI: Non`.
-- **`À déterminer`** ⇒ ne rien écrire ; demander les éléments manquants et attendre.
-- L'écriture est **idempotente** (jamais d'écrasement sans validation humaine) et reste une **action à impact** soumise à la validation granulaire.
+**Écriture dans la description du projet** : jamais pendant Initialization. Le verdict est tracé sur l'issue ; [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) propose `CDAE-AI: Oui|Non` en ligne distincte (Keep / Modify / Redo), sauf verdict non évalué ou valeur déjà présente. L'écriture est **idempotente** (jamais d'écrasement) et reste une **action à impact** validée par l'humain.
 
-**Estimation du crédit** : produite uniquement si les trois conditions sont réunies :
+**Estimation du crédit** : hors `project-bootstrap`, par l'**Architecte de solution** avec la skill `cdae-ai-eligibilite`, sous `standard`, `feature`, `infra`, `mvp` et `enterprise`, produite uniquement si les trois conditions sont réunies :
 
 1. demande explicite de l'humain ;
 2. description portant `CDAE-AI: Oui` ;

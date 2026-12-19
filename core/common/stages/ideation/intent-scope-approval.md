@@ -11,11 +11,11 @@ reviewer: null
 review_class: none
 human_gate: light
 produces: [intention_perimetre_approuves]
-consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: capacites_touchees, required: false}]
-requires_stage: [intent-capture, scope-definition, openspec-context]
+consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: capacites_touchees, required: false}, {artifact: verdict_cdae_ai, required: true}]
+requires_stage: [project-bootstrap, intent-capture, scope-definition, openspec-context]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
-inputs: "Intention reformulée, scope + axes proposés, capacités OpenSpec touchées, verdict d'impact structurant"
+inputs: "Intention reformulée, scope + axes proposés, capacités OpenSpec touchées, verdict d'impact structurant, verdict CDAE-IA"
 outputs: "Intention + périmètre approuvés par l'humain (gate léger)"
 ---
 
@@ -34,11 +34,12 @@ Présenter, une ligne chacun :
 1. l'**intention** reformulée ;
 2. le **scope** proposé et ses **axes** (Depth / vérification) ;
 3. les **capacités touchées**, `modifiée` ou `nouvelle` (si OpenSpec est actif) ;
-4. le **verdict d'impact structurant** : ADR nécessaire, Oui ou Non.
+4. le **verdict d'impact structurant** : ADR nécessaire, Oui ou Non ;
+5. l'**écriture de `CDAE-AI: Oui|Non`** dans la description du projet, ligne distincte, jamais fusionnée avec les autres : verdict, motif et questions en cause (`verdict_cdae_ai`). Présentée seulement si le verdict est évalué et si la description ne porte pas déjà `CDAE-AI:`. Un doute est présenté comme `non` à confirmer. Un verdict non évalué est signalé sans proposition d'écriture. Jamais d'écrasement d'une valeur existante.
 
 ### Step 2 — Gate léger (Keep / Modify / Redo)
 
-L'humain approuve ou ajuste. C'est un gate **léger** : il ne valide pas encore les décisions d'architecture (celles-ci sont validées granulairement en Inception). Rien n'engage l'Inception tant que l'intention et le périmètre ne sont pas approuvés.
+L'humain approuve ou ajuste, ligne par ligne ; l'écriture de `CDAE-AI` n'est faite qu'après un Keep (ou la valeur modifiée par l'humain). C'est un gate **léger** : il ne valide pas encore les décisions d'architecture (celles-ci sont validées granulairement en Inception). Rien n'engage l'Inception tant que l'intention et le périmètre ne sont pas approuvés.
 
 ## Sensors
 
