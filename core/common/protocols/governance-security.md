@@ -11,10 +11,10 @@ Les acteurs sont désignés par leur **fonction**. Sous Multica, la délégation
 | **Humain (demandeur / valideur)** | Exprime le besoin, arbitre, valide **chaque** décision (granulaire), autorise les actions à impact. |
 | **Architecture Solution & Intégration (coordinateur)** | Lance, supervise, sollicite les reviewers, demande les validations, orchestre la livraison. Ne produit pas les livrables ni la revue de cohérence. |
 | **Reviewer de cohérence (rôle QA)** | *Review-only* : cohérence documentation ↔ décisions, conflits, orphelins, complétude, conventions. Relit les ADR et participe au contrôle final. Aucun livrable. Voir [`reviewer.md`](reviewer.md). |
-| **Reviewer de sécurité** | *Review-only* : risques OWASP / STRIDE (+ NIST / COBIT si docs risques ; PCI DSS / GDPR / Loi 25 / LPRPDE sur demande explicite). Relit les ADR (adaptée, complète sous `security-patch` et `enterprise`) et participe au contrôle final. **Obligatoire et non substituable** dès qu'une surface de sécurité est produite ou modifiée (SG-3). Voir [`reviewer.md`](reviewer.md). |
+| **Reviewer de sécurité** | *Review-only* : risques OWASP / STRIDE (+ NIST / COBIT si docs risques ; PCI DSS / GDPR / Loi 25 / LPRPDE sur demande explicite). Relit les ADR (adaptée ; complète sous `security-patch`, `enterprise` et sur impact critique ou doute), relit la proposition quand le script d'impacts le requiert, et participe au contrôle final. **Obligatoire et non substituable** dès qu'une surface de sécurité est produite ou modifiée (SG-3). Voir [`reviewer.md`](reviewer.md). |
 | **Architecte de solution** | DAS, décisions structurantes, diagrammes (C4 / Archimate / PlantUML / CALM). Pas de cybersécurité. Délègue les tâches données à l'Architecte de données et **valide** son travail (appui : sensor `data-lifecycle`). |
 | **Architecte de données** | Modélisation, plateformes analytiques, analyse des données (cycle de vie, gouvernance, classification) ; produit `documentation/10-cycle_vie_donnees.md`. Travaille sur délégation de l'Architecte de solution. Pas de cybersécurité (renvoi à l'Architecte cybersécurité). |
-| **Architecte cybersécurité** | Analyse cybersécurité (production) : OWASP / STRIDE (+ NIST / COBIT ; normes sur demande explicite). Sollicité pour concevoir ou renforcer une posture de sécurité. Distinct du Reviewer de sécurité, qui rend le verdict de revue. |
+| **Architecte cybersécurité** | Analyse cybersécurité (production) : OWASP / STRIDE (+ NIST / COBIT ; normes sur demande explicite). Sollicité pour concevoir ou renforcer une posture de sécurité ; en appui de `design-and-decisions`, il co-produit le modèle de menaces et les contrôles de l'ADR. Distinct du Reviewer de sécurité, qui rend le verdict de revue. |
 | **Architecte AWS** | Services AWS, diagrammes, coûts sourcés (si AWS requis). |
 | **Architecte Azure** | Services Azure, diagrammes, coûts sourcés, livrables d'infrastructure de déploiement (IaC, plans de déploiement / rollback) (si Azure requis). |
 | **Infrastructure Windows** | Postes et infrastructure Windows (Intune, VM, golden image, Autopilot, SCCM, migration Win10→Win11). Strictement Windows ; rollback validé avant action destructive. |
@@ -84,7 +84,7 @@ reference_audit: <id de commentaire ou d'artefact>
 - **`retour`** : `resultat` + `sensors_resultats` renseignés ; `artefacts` liste les livrables produits.
 - **`rapport-verification`** : `resultat.statut` + `sensors_resultats` structurés (voir [`../../sensors/gates.md`](../../sensors/gates.md), qui ne redéfinit pas ce schéma). Pour un **retour de reviewer**, le bloc `revue` (verdict, écarts, vérifications) est défini dans [`reviewer.md`](reviewer.md), § « Forme de la revue — retour YAML sans prose ».
 - **Sensors (garde-fous SG-1..6 reconduits, non contournables)** : le `verdict` est celui rendu par `sensor.py`, **jamais réinterprété** ; `indisponible ≠ conforme` ; un sensor présent dans `sensors_a_executer` mais **absent de `sensors_resultats` est un écart** (silence interdit) ; le message A2A reste **advisory** — il ne remplace ni la validation humaine granulaire ni le contrôle sécurité systématique.
-- **`impacts_securite`, `notes_implementation`** : la mission d'un producteur les porte. Les `SI-nnn` viennent du fichier `impacts_securite.json` du répertoire de relecture, produit par `core/scripts/security_impact.py` au Step 1b de `design-and-decisions` (jamais rédigé à la main) ; ce traitement ne remplace pas le contrôle sécurité systématique (SG-3). Les notes viennent des revues de l'ADR (`IMP-nnn` marquées `[sécurité]` ou `[cohérence]`) ; le contrôle final vérifie leur suivi. Un impact émergent est listé au retour, sans sous-tâche.
+- **`impacts_securite`, `notes_implementation`** : la mission d'un producteur les porte. Les `SI-nnn` viennent du fichier `impacts_securite.json` du répertoire de relecture, produit par `core/scripts/security_impact.py` au Step 4 de `openspec-proposal`, avant le gate de la proposition (relancé au Step 1b de `design-and-decisions` ; première exécution là sans OpenSpec ; jamais rédigé à la main). Le fichier porte `critique` par impact et le bloc `revue`, calculés par le script ; ce traitement ne remplace pas le contrôle sécurité systématique (SG-3). Les notes viennent des revues de l'ADR (`IMP-nnn` marquées `[sécurité]` ou `[cohérence]`) ; le contrôle final vérifie leur suivi. Un impact émergent est listé au retour, sans sous-tâche.
 - **Répertoire de relecture** : `<projet>/.a-valider/<issue>/`. Il reçoit les fichiers générés cités ci-dessous ; ils ne sont jamais livrés ni commités, et les champs du message A2A les désignent par leur nom.
 - **`contexte_charge`** : fichier `contexte-charge.yaml` du répertoire de relecture (sujet ou identifiant et empreinte du contenu au chargement), produit par `core/scripts/ea_charger.py` au stage `feasibility-constraints`. Règles de lecture, de conformité et de changement : [`architecture-entreprise.md`](architecture-entreprise.md).
 - **`contexte_registre`** : fichier `contexte-registre.yaml` du répertoire de relecture (entrées chargées et empreintes), produit par `core/scripts/registre_charger.py` aux stages `requirements-analysis` et `design-and-decisions`.
@@ -110,16 +110,17 @@ reference_audit: <id de commentaire ou d'artefact>
 
 ## Contrôle sécurité systématique (Reviewer de sécurité)
 
-Deux points de contrôle, tous deux **avant** une validation humaine :
+Trois points de contrôle (le premier est conditionnel), tous **avant** une validation humaine :
 
-- **ADR** : revue de sécurité de l'ADR avant le gate d'Inception. Adaptée par défaut ; **complète** sous `security-patch` et `enterprise`. Elle ajoute des notes d'implémentation de sécurité à l'ADR.
+- **ADR** : revue de sécurité de l'ADR avant le gate d'Inception. Adaptée par défaut ; **complète** sous `security-patch` et `enterprise`, et dès que le script d'impacts signale un impact critique ou un doute. Elle ajoute des notes d'implémentation de sécurité à l'ADR.
+- **Proposition** (conditionnelle, sans gate propre) : revue de sécurité **ciblée** avant le gate de la proposition, sur impact critique, doute, ou tout impact sans ADR ([`reviewer.md`](reviewer.md), § 2). Son rapport est affiché à ce gate.
 - **Lot de Construction** : contrôle final unique avant le gate unique, avec la revue de cohérence ([`reviewer.md`](reviewer.md), « Contrôle final »). Il vérifie aussi que les impacts et notes de sécurité ont été suivis.
 
 Précisions :
 
 - Une revue de sécurité ne bloque pas par boucle de renvoi pour l'ADR : un écart grave non levé est présenté à l'humain au gate.
 - Toute norme spécifique (PCI DSS / GDPR / Loi 25 / LPRPDE) est demandée explicitement ; sinon seules OWASP / STRIDE (+ NIST / COBIT si documentation des risques) sont actives.
-- Contrôle **hors du périmètre automatisable** (SG-3) : aucun gate / sensor advisory, aucun script ne peut le porter, le remplacer, le conditionner ni le court-circuiter.
+- Contrôle **hors du périmètre automatisable** (SG-3) : aucun gate / sensor advisory, aucun script ne peut porter, remplacer, conditionner ni court-circuiter une revue de sécurité existante ; un script peut seulement **ajouter** une revue ou **augmenter la profondeur** d'une revue (impact critique ou doute). La revue de l'ADR et le contrôle final restent inconditionnels.
 
 ## Invariants non contournables
 
@@ -230,7 +231,7 @@ Les règles apprises s'écrivent dans `core/rules/` **uniquement** via capture �
 
 - **SG-1 — intégrité du canal des manifestes** : aucun manifeste `core/sensors/` modifié hors PR revue ; affaiblir un check = modification de la surface de gouvernance, soumise au contrôle sécurité.
 - **SG-2 — indisponible ≠ conforme** : gate / sensor non exécuté, en erreur ou hors périmètre ⇒ `⛔ indisponible`, tracé comme écart, jamais comme vert.
-- **SG-3 — plancher sécurité** : un gate / sensor ne peut jamais porter, remplacer, conditionner ni court-circuiter le contrôle sécurité systématique ni le plancher des scopes.
+- **SG-3 — plancher sécurité** : un gate / sensor ne peut jamais porter, remplacer, conditionner ni court-circuiter le contrôle sécurité systématique ni le plancher des scopes. Un script peut seulement ajouter une revue ou en augmenter la profondeur ; il n'en allège aucune.
 - **SG-4 — pré-requis de l'exécution différée** (avant tout passage en CI) :
   - parsing statique uniquement (pas de rendu, réseau, exécution de code / directive embarquée) ;
   - contenu d'artefact = donnée non fiable ;

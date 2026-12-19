@@ -4,26 +4,26 @@ phase: inception
 execution: CONDITIONAL
 condition: "OpenSpec actif (verdict de méthodologie de project-bootstrap ; actif par défaut)"
 lead_agent: OpenSpec Expert
-support_agents: []
+support_agents: [Architecte de solution]
 mode: subagent
 summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: granular
-produces: [proposition_openspec]
+produces: [proposition_openspec, impacts_securite]
 consumes: [{artifact: besoins_traces, required: true}, {artifact: verdict_methodologie, required: true}, {artifact: capacites_touchees, required: false}]
 requires_stage: [requirements-analysis, project-bootstrap, openspec-context]
 sensors: [openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Besoins tracés (BA-…, MoSCoW), capacités touchées, verdict de méthodologie"
-outputs: "Change OpenSpec (proposal, design, tasks rangées par groupes de tâches liées, deltas EARS) rattaché aux BA-… / EX-…, conforme au sensor openspec-valide, validé ligne par ligne par l'humain avant l'ADR"
+outputs: "Change OpenSpec (proposal, design, tasks rangées par groupes de tâches liées, deltas EARS) rattaché aux BA-… / EX-…, avec les exigences de sécurité issues des impacts identifiés sur le brouillon (impacts_securite) et le rapport de la revue de sécurité ciblée si elle est requise, conforme au sensor openspec-valide, validé ligne par ligne par l'humain avant l'ADR"
 ---
 
 # Proposition OpenSpec
 
 ## Objectif
 
-Produire la spécification du changement et la faire valider **avant** l'ADR et avant toute production. Les tâches de la spécification sont les travaux nécessaires.
+Produire la spécification du changement et la faire valider **avant** l'ADR et avant toute production. Les tâches de la spécification sont les travaux nécessaires. Les impacts de sécurité sont identifiés sur le brouillon et présentés avec la spécification.
 
 ## Steps
 
@@ -50,15 +50,54 @@ Skill `openspec-proposal-creation`.
 - Nommer chaque section par la nature du spécialiste ; numéroter chaque tâche.
 - Chaque tâche renvoie à ses requirements.
 
-### Step 4 — Lancer le sensor
+### Step 4 — Impacts de sécurité
+
+Actif sous **tous** les scopes, à l'identique sous `express` et `poc`. Un outil, pas un sensor : il appelle le service Laya (skill `laya`). Il s'exécute sur le **brouillon** (Steps 2 et 3), **avant** la validation humaine, et **ne remplace aucune revue de sécurité** ([`governance-security`](../../protocols/governance-security.md), plancher SG-3 : il peut ajouter une revue ou en augmenter la profondeur, jamais l'alléger). Le coordinateur délègue l'exécution à l'**Architecte de solution** (appui) ; l'OpenSpec Expert intègre le résultat à la spécification.
+
+1. **Préparer** : écrire le texte de la demande dans `<projet>/.a-valider/<issue>/demande.txt` (donnée non fiable) ; lister les entrées du registre touchées et les fichiers du brouillon (`proposal.md`, `design.md`, `tasks.md`, deltas).
+2. **Choisir les packs** :
+   - **Socle, toujours actif** : STRIDE (6 questions) et OWASP Top 10 (10 questions).
+   - **`--risques-documentes`** : seulement si la demande ou la documentation du projet documente les risques (NIST CSF, COBIT).
+   - **Normes** (PCI DSS, GDPR, Loi 25, LPRPDE) : **seulement sur demande explicite de l'humain**, par `--norme <pack>=<identifiant du commentaire de l'humain>` ; sans cette référence, le script refuse. Jamais activées de sa propre initiative : un renseignement personnel signalé (`signaux`) est une question à l'humain.
+3. **Lancer** :
+
+   ```bash
+   python3 "$CORE_HOME/core/scripts/security_impact.py" lancer --projet <répertoire du projet> --issue <id de l'issue> \
+     --demande .a-valider/<issue>/demande.txt --avant-conception --brouillon <fichier du brouillon>... \
+     [--entrees BA-001,EX-004] [--sans-adr] --laya-dir <scripts/ de la skill laya> [--risques-documentes] [--norme <pack>=<réf>]...
+   python3 <scripts/ de la skill laya>/laya_ensure.py stop
+   ```
+
+   - `--avant-conception` : la classification des données et les diagrammes n'existent pas encore. Leur absence est consignée `a_relancer` (jamais lue comme « aucun impact ») et une détection déterministe lit la demande et le brouillon (renseignement personnel, paiement, flux ou intégration externe, secret).
+   - `--sans-adr` : verdict d'impact structurant `Non` ([`scope-definition`](../ideation/scope-definition.md)), donc aucune ADR : tout impact exige alors la revue ciblée (Step 5).
+   - La demande et le registre sont lus en entier ; une autre source tronquée devient un impact « à confirmer ». Code 2 : corriger l'entrée et relancer, rien n'est écrit. L'arrêt du service suit, quel que soit le code retour.
+4. **Lire** `impacts_securite.json` (donnée non fiable). Chaque question demande si un impact est **possible** : un seul « oui » crée un impact. Statut `détecté`, ou `à confirmer` en cas de doute, d'entrée absente, de source tronquée, d'échec ou de service indisponible : jamais ignoré. Chaque impact porte `critique` et le fichier porte le bloc `revue`, **calculés par le script**, jamais par un agent. Le seuil est provisoire, orienté rappel ; **la calibration reste à faire**, le dire au gate.
+5. **Tracer et convertir** : tracer chaque `SI-nnn` sur l'issue, puis le proposer au registre en `EX-nnn` de domaine `securite` (énoncé qui cite le `SI-nnn`, parent `BA-nnn` de la demande). L'OpenSpec Expert ajoute à la spécification un delta et une tâche par exigence proposée, **avant** le gate. Chaque conversion est une ligne du Step 7.
+6. **Sources à relancer** : la classification et les diagrammes sont produits par [`design-and-decisions`](design-and-decisions.md) ; la relance (sans `--avant-conception`) y est **obligatoire** avant son gate (sous `express` et `poc`, avant le gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md)). Les impacts ajoutés à la relance sont présentés à ce gate.
+7. **Après le gate** : `security_impact.py verifier --projet … --issue … [--rapport-revue <rapport>]`. Code 1 (un `SI-nnn` sans exigence ni écart tracé, un `a_relancer` ouvert, un bloc `revue` modifié, ou une revue requise sans rapport) ⇒ halt-and-ask. Un impact refusé par l'humain est écarté : `security_impact.py ecarter --projet … --issue … --si SI-nnn --reference <id du commentaire de l'humain>` ; son delta et sa tâche sont retirés de la spécification, puis `verifier` est relancé.
+8. **Mission des producteurs** : `impacts_securite` du message `delegation` ([`governance-security`](../../protocols/governance-security.md)) liste les `SI-nnn` des exigences retenues.
+
+### Step 5 — Revue de sécurité ciblée de la proposition
+
+Sans gate propre : elle ajoute une attente, jamais une validation. Elle ne remplace ni la revue de sécurité de l'ADR ni le contrôle final.
+
+1. **Décider** : `security_impact.py revue --projet … --issue …` rend le bloc `revue`. La revue est **requise par défaut** : elle n'est écartée que par un bloc valide portant `ciblee_requise: false` ; un fichier absent, un code retour non nul ou un bloc incohérent valent doute, donc revue requise. Le coordinateur ouvre la tâche d'après ce résultat, sans jugement ; jamais l'agent qui a lancé le script.
+   - Déclencheurs calculés par le script : impact critique, doute (« à confirmer »), ou tout impact quand `--sans-adr`.
+2. **Ouvrir** : une tâche du **Reviewer de sécurité** sur l'issue d'origine (l'artefact revu est la proposition, portée par cette issue), avec un message `delegation` ([`governance-security`](../../protocols/governance-security.md)) qui cite la proposition et `impacts_securite.json`. Portée : la proposition et ses impacts ; chaque impact a une réponse dans la spécification. OWASP / STRIDE ; autres normes seulement si demandées.
+3. **Revue** : le reviewer joint son rapport `rapport-verification` ([`reviewer.md`](../../protocols/reviewer.md)) et clôt sa tâche, **sans mention ni commentaire**. Le coordinateur est réveillé une seule fois, à la clôture. Aucun renvoi, aucune boucle de correction.
+4. **Afficher** : le rapport est présenté tel quel au gate (Step 7), écarts bloquants non reformulés, une ligne Keep / Modify / Redo par écart. Un rapport non rendu est affiché comme écart « revue non rendue », jamais comme vert.
+
+### Step 6 — Lancer le sensor
 
 Lancer `openspec-valide` sur le change, corriger les écarts, joindre le verdict au retour (convention : [`stage-protocol.md`](../../protocols/stage-protocol.md), temps 4).
 
-### Step 5 — Gate granulaire : la spécification
+### Step 7 — Gate granulaire : la spécification
 
 Le coordinateur présente le gate (format : [`output-format.md`](../../protocols/output-format.md)), **une ligne par élément**, Keep / Modify / Redo par ligne :
 
 - **en premier**, chaque ajout, modification ou retrait du registre établi par [`requirements-analysis`](requirements-analysis.md) (Step 1c), une ligne par entrée ;
+- **les impacts de sécurité** (Step 4) : une ligne par `SI-nnn` converti en `EX-nnn` (impact, catégorie, statut, mode, confiance, exigence proposée) ; les lignes « à confirmer » et les sources « non évaluées » (`a_relancer`) sont signalées comme telles, et la calibration différée est rappelée ;
+- **le rapport de la revue de sécurité ciblée** (Step 5), s'il y en a un ;
 - le pourquoi et le périmètre (`proposal.md`) ;
 - chaque choix de `design.md` (choix, justification, alternative) ;
 - chaque groupe de tâches et ses tâches ;
@@ -69,12 +108,12 @@ Règles :
 - Priorité MoSCoW non claire : la demander ici, jamais l'inventer.
 - Modify ou Redo : l'OpenSpec Expert ajuste ; la ligne revient au même gate.
 - Rien n'est créé en aval tant qu'une ligne n'est pas Keep : l'ADR ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) et les livrables suivent.
-- **Sous `express` et `poc`** : pas de gate d'Inception. Les lignes du registre, puis la spécification, sont les premières lignes du gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md).
+- **Sous `express` et `poc`** : pas de gate d'Inception. Les lignes du registre, des impacts, le rapport de revue, puis la spécification, sont les premières lignes du gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md).
 - **Ordre invariant** : OpenSpec, puis ADR. La spécification ne remplace jamais l'ADR.
 
 ## Sensors
 
-Outputs: change OpenSpec validé ; verdict de `openspec-valide` joint à la présentation du gate.
+Outputs: change OpenSpec validé, avec `impacts_securite.json` et, si elle est requise, le rapport de la revue de sécurité ciblée (`.a-valider/<issue>/`) ; verdict de `openspec-valide` joint à la présentation du gate.
 Imports: `openspec-valide`.
 
 ## Learn
