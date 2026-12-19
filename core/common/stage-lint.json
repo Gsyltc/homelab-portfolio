@@ -39,11 +39,20 @@
       "rule": "artefact-orphelin",
       "stage": "deployment-under-validation",
       "reason": "`archivage_openspec_si_active` est consigné sur l'issue (archivage OpenSpec après déploiement validé), sans consommateur en aval"
-    },
-    {
-      "rule": "scope-prerequis",
-      "stage": "security-consistency-check",
-      "reason": "sous `poc` et `express`, `detailed-deliverables` est inactif et le contrôle final porte sur les fichiers modifiés (déploiement ou action à impact) : voie à décider (sous-issue de suivi)"
     }
-  ]
+  ],
+  "route_scopes": {
+    "complet": [
+      "standard",
+      "feature",
+      "infra",
+      "security-patch",
+      "mvp",
+      "enterprise"
+    ],
+    "allege": [
+      "poc",
+      "express"
+    ]
+  }
 }

@@ -243,6 +243,19 @@ class AutresWorkflowsTest(unittest.TestCase):
         _, devs, unavailable = stage_lint.lint(REPO, ["core"])
         self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []))
 
+    def test_controle_final_voies_sans_tolerance(self) -> None:
+        cfg = json.loads((REPO / "core" / "common" / "stage-lint.json").read_text(encoding="utf-8"))
+        self.assertFalse([t for t in cfg["tolerated"] if t["stage"] == "security-consistency-check"])
+        routes = cfg["route_scopes"]
+        self.assertEqual(sorted(routes), ["allege", "complet"])
+        self.assertEqual(sorted(routes["allege"] + routes["complet"]),
+                         sorted(["standard", "feature", "infra", "security-patch", "mvp", "poc", "express", "enterprise"]))
+        stages, _, _ = stage_lint.lint(REPO, ["core"])
+        card = next(s for s in stages if s.slug == "security-consistency-check")
+        self.assertEqual(card.routes(), {"complet": ["detailed-deliverables", "design-and-decisions"],
+                                         "allege": ["design-and-decisions"]})
+        self.assertEqual(card.required_on(), {"livrables_detailles": ["complet"], "couverture_solution": ["allege"]})
+
     def test_homelab_conforme(self) -> None:
         _, devs, unavailable = stage_lint.lint(REPO, ["homelab"])
         self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []))

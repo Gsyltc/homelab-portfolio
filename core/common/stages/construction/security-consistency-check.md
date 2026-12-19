@@ -12,8 +12,9 @@ review_class: adversarial
 review_artifact: controle-securite-coherence.md
 human_gate: none
 produces: [controle_securite_coherence, adr_a_jour, coherence_doc_adr]
-consumes: [{artifact: livrables_detailles, required: true}, {artifact: impacts_securite, required: false}]
-requires_stage: [detailed-deliverables, design-and-decisions]
+consumes: [{artifact: livrables_detailles, required: false, required_on: [complet]}, {artifact: couverture_solution, required: false, required_on: [allege]}, {artifact: impacts_securite, required: false}]
+requires_stage: []
+requires_stage_any_of: {complet: [detailed-deliverables, design-and-decisions], allege: [design-and-decisions]}
 sensors: [required-sections-adr, required-sections-architecture, openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Livrables détaillés (sous express et poc : fichiers modifiés par le travail)"
@@ -25,6 +26,8 @@ outputs: "Contrôle final unique : synthèse des revues de cohérence et de séc
 ## Objectif
 
 Contrôler, une seule fois et juste avant le gate unique de [`consolidation-handoff`](consolidation-handoff.md), la cohérence et la sécurité du lot complet. Aucune revue par livrable en Construction.
+
+Deux voies exclusives selon le scope ([`scopes-and-axes.md`](../../protocols/scopes-and-axes.md), « Voies du contrôle final ») : `complet` (le lot = les livrables détaillés de [`detailed-deliverables`](detailed-deliverables.md)) et `allege` sous `poc` et `express` (le lot = les fichiers modifiés par le travail ; [`detailed-deliverables`](detailed-deliverables.md) n'est pas actif).
 
 ## Steps
 
