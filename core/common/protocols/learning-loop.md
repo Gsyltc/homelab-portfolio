@@ -34,7 +34,7 @@
 1. **Capture** : toute correction, rejet ou reformulation humaine est un candidat-règle, tracé sur l'issue.
 2. **Remontée** : au point de validation humaine, le coordinateur propose les candidats en règles courtes.
 3. **Confirmation humaine** : l'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément. Rien n'est écrit sans validation explicite.
-4. **Contrôle de conflit** : précédence des couches, invariants non contournables et, pour toute règle `workspace`, contrôle sécurité systématique de l'Architecte cybersécurité (SEC-2 et SEC-4 pour les autres couches).
+4. **Contrôle de conflit** : précédence des couches, invariants non contournables et, pour toute règle `workspace`, contrôle sécurité systématique du Reviewer de sécurité (SEC-2 et SEC-4 pour les autres couches).
 5. **Écriture** : ajout au fichier de la couche, avec identifiant, date et lien vers l'issue d'origine.
 6. **Application** : au démarrage du **prochain** workflow, jamais dans l'exécution en cours.
 
@@ -45,7 +45,7 @@ Un candidat qui contredit un invariant non contournable ou un garde-fou de scope
 Entrée de liste avec identifiant stable `RULE-<COUCHE>-NNN` :
 
 ```md
-- **RULE-WS-001** — Toute modification d'architecture passe par l'Architecte cybersécurité avant validation humaine.
+- **RULE-WS-001** — Toute modification d'architecture passe par le contrôle sécurité indépendant du Reviewer de sécurité, obligatoire et non substituable, avant la validation humaine.
   - _portée_ : workspace · _origine_ : ALI-000 · _ajoutée le_ : AAAA-MM-JJ
 ```
 

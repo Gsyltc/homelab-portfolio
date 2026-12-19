@@ -126,7 +126,7 @@ Les listes de mots des règles textuelles (`QUESTION_RE`, `GUARD_RE`, `ACTION_RE
 
 ### Impacts de sécurité (`core`)
 
-Le script `core/scripts/security_impact.py` (stage `design-and-decisions`, Step 1b) appelle le service Laya : il lit `$LAYA_SCRIPTS_DIR` (répertoire `scripts/` de la skill `laya`) ou `--laya-dir`. Les contrats de questions sont dans `core/scripts/securite/` (un fichier par pack, règle `tous_les_oui`). Journal et corpus Laya restent hors du dépôt (`$LAYA_DATA_DIR`). Tests : `python3 -m unittest discover -s core/scripts/tests` (faux scripts de la skill et faux serveur, aucun réseau).
+Le script `core/scripts/security_impact.py` (stage `openspec-proposal`, Step 4, avant le gate de la proposition ; relancé au Step 1b de `design-and-decisions`) appelle le service Laya : il lit `$LAYA_SCRIPTS_DIR` (répertoire `scripts/` de la skill `laya`) ou `--laya-dir`. Les contrats de questions sont dans `core/scripts/securite/` (un fichier par pack, règle `tous_les_oui`). Journal et corpus Laya restent hors du dépôt (`$LAYA_DATA_DIR`). Tests : `python3 -m unittest discover -s core/scripts/tests` (faux scripts de la skill et faux serveur, aucun réseau).
 
 ### Décisions structurantes
 

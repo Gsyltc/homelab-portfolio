@@ -55,7 +55,7 @@ Sensor checklist-progress — documentation/00-checklist-architecture.md   (sour
 
 ## Garde-fous
 
-- **Advisory, aucun auto-accept.** Le sensor **ne remplace ni ne conditionne** la validation humaine granulaire ni le contrôle sécurité systématique de l'Architecte cybersécurité (SG-3). Il **constate** l'avancement ; le jugement et l'acceptation restent humains (protocole § 7). Aucun % n'est écrit par le sensor.
+- **Advisory, aucun auto-accept.** Le sensor **ne remplace ni ne conditionne** la validation humaine granulaire ni le contrôle sécurité systématique du Reviewer de sécurité (SG-3). Il **constate** l'avancement ; le jugement et l'acceptation restent humains (protocole § 7). Aucun % n'est écrit par le sensor.
 - **SG-1 / SG-6** — manifeste versionné, `origine` traçable (HOM-273) ; tout affaiblissement du check passe par le contrôle sécurité. Le passage de `advisory` à `blocking` resterait une **décision séparée** (ADR + contrôle sécurité), comme pour les autres sensors.
 - **SG-2 — indisponible ≠ conforme** : fichier d'état absent, illisible ou sans avancement lisible ⇒ `⛔`, jamais `✅`.
 - **SG-4** — parsing **statique** seul (lecture Markdown, aucun rendu, aucun réseau, aucune exécution de contenu d'artefact) ; le fichier d'état est une donnée non fiable.

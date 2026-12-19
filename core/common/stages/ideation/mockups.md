@@ -7,9 +7,8 @@ lead_agent: Architecte de solution
 support_agents: []
 mode: subagent
 summary_confirmation: optional
-reviewer: Reviewer de cohérence
-review_class: advisory
-review_artifact: maquettes.md
+reviewer: null
+review_class: none
 human_gate: none
 produces: [maquettes]
 consumes: [{artifact: intention_capturee, required: true}]
@@ -32,14 +31,9 @@ Produire ou référencer des maquettes légères si le travail comporte une UI.
 
 Si le travail comporte une interface utilisateur → produire ou référencer des maquettes légères (déléguées à l'Architecte de solution en `subagent`). Sinon → **marquer N/A** (cas majoritaire du workspace, orienté architecture / infrastructure).
 
-### Step 2 — Revue de cohérence (advisory)
-
-Une fois les maquettes produites, le coordinateur sollicite le **Reviewer de cohérence** (mention A2A, UUID résolu) ; son verdict est **consultatif** (cohérence intention ↔ maquettes, conventions) et n'engage pas de gate. Revue **sautée** si N/A.
-
 ## Sensors
 
 Outputs: maquettes légères (ou N/A consigné). Aucune production détaillée ni décision structurante à ce stade.
-Review artifact: `maquettes.md` porte la section `## Review` ajoutée par le Reviewer de cohérence.
 Imports: none.
 
 ## Learn

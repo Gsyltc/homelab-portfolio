@@ -121,6 +121,8 @@ PCI DSS, GDPR, Loi 25 et LPRPDE évaluées à chaque demande.
 
 ## Historique des amendements
 
+- 2026-12-19 : le script s'exécute sur le brouillon de la proposition, **avant sa validation humaine** (et non pendant la conception) ; sans proposition, avant la validation des choix de conception. L'alternative ALT-004 (lancement dès l'amont) est donc retenue pour le moment du lancement ; NEG-004 est traité (delta et tâche ajoutés avant la validation). Le fichier de sortie porte `critique` par impact et un bloc `revue` ; une source absente avant la conception est consignée `a_relancer`, avec relance obligatoire ; une source tronquée est un doute. Packs, contrats, règles déterministes, doute = à confirmer, conversion en exigences et seuil provisoire sont inchangés. Aucune supersession : le mécanisme d'identification reste la décision. Voir [ADR-0129](0129-revues-de-securite-fondees-sur-limpact-critique-et-impacts-avant-la-proposition.md).
+
 ## Références
 
 - **REF-001** : [ADR-0117 - Contrôle final unique et revues d'ADR](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)
