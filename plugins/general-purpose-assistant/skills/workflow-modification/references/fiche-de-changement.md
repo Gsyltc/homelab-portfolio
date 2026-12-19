@@ -1,6 +1,6 @@
 # Fiche de changement
 
-Document de travail d'une page, **non versionné** (jamais ajouté au dépôt). Pas de fiche pour un correctif de forme (faute, lien, mise en page).
+Document de travail, **non versionné** (jamais ajouté au dépôt). Pas de fiche pour un correctif de forme (faute, lien, mise en page).
 
 ## Gabarit
 
@@ -17,6 +17,13 @@ Document de travail d'une page, **non versionné** (jamais ajouté au dépôt). 
 
 ## Composants impactés
 - <chemin> — <nature du changement>
+
+## Carte de changement
+Un seul graphe Mermaid, en couleurs, des **seuls éléments touchés** (phases, stages, gates, agents, arêtes) : rouge supprimé, vert nouveau, violet modifié, blanc inchangé. Conventions dans [`carte-de-changement.md`](carte-de-changement.md).
+
+```mermaid
+<graphe>
+```
 
 ## Actions
 - ACT-001 : <action>
@@ -53,6 +60,7 @@ Non sinon. L'humain tranche à la validation de la fiche.
 
 | Fiche | ADR |
 |---|---|
+| Carte de changement | `Contexte` (état actuel) et `Décision` (état cible), graphe repris tel quel |
 | Demande, décisions applicables | `Contexte` (une force par puce), `Critères de décision` |
 | Points forts | Conséquences positives (`POS-NNN`) |
 | Risques, points faibles | Conséquences négatives (`NEG-NNN`) + `Mitigation :` |

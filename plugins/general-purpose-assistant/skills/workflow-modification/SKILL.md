@@ -13,7 +13,7 @@ Une demande vise **un seul workflow** (`core`, `homelab`, `matching-cv-ao`). Auc
 
 1. Décisions passées : présélection ciblée (§ Décisions passées).
 2. Connaître le workflow : `python3 scripts/workflow_map.py <workflow>`. La carte (phases, stages, `consumes` / `requires_stage`, agents, gates, sensors, scopes) est générée, jamais stockée. Elle ne porte pas l'intention : celle-ci vient des ADR retenues.
-3. Fiche de changement ([`references/fiche-de-changement.md`](references/fiche-de-changement.md)). **Validation de la fiche** par l'humain.
+3. Fiche de changement ([`references/fiche-de-changement.md`](references/fiche-de-changement.md)), avec la **carte de changement** : un seul graphe Mermaid en couleurs (rouge supprimé, vert nouveau, violet modifié, blanc inchangé) des seuls éléments touchés, avec phases, stages et gates ([`references/carte-de-changement.md`](references/carte-de-changement.md)). **Validation de la fiche** par l'humain.
 4. Verdict de la fiche :
    - non structurant : implémenter depuis les `ACT-NNN`, ajouter une entrée `CHANGELOG`, pas d'ADR ;
    - structurant : rédiger l'ADR `Proposed` à partir de la fiche, puis l'index (§ Index).
