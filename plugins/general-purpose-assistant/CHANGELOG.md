@@ -18,6 +18,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
   (HOM-278).
 
 ### Changed
+- **Skill `workflow-modification`** (HOM-516) : la fiche de changement contient une **carte avant / après** (deux graphes Mermaid des seuls éléments touchés, avec phases, stages et gates) ; conventions dans `references/carte-avant-apres.md`.
 - **`README.md`** (HOM-505) : l'Agent de notifications est défini dans `common/agents/`, non plus `core/`.
 - Skill `ntfy-notifications` : envoi en **un seul appel** (`scripts/send.py`, API JSON, sortie `OK <code>` ou
   `ERREUR <cause>` sans secret) ; `SKILL.md` réduit, configuration des identifiants déplacée dans
