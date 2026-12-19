@@ -52,7 +52,7 @@ fi
 # "strict": true dans <workflow>/common/stage-lint.json (activé pour `homelab`).
 mapfile -t stage_files < <(
   git diff --cached --name-only --diff-filter=ACMR \
-    | grep -E '^([^/]+/common/(stages/[^/]+/[^/]+\.md|stage-lint\.json|protocols/(stage-definition|scopes-and-axes)\.md)|[^/]+/sensors/(gates|sensors/[^/]+)\.md|[^/]+/agents/[^/]+\.md|common/agents/[^/]+\.md|scripts/stage_lint\.py)$' \
+    | grep -E '^([^/]+/common/(stages/[^/]+/[^/]+\.md|stage-lint\.json|protocols/(stage-definition|scopes-and-axes)\.md)|[^/]+/sensors/(gates|sensors/[^/]+)\.md|[^/]+/agents/[^/]+\.md|common/agents/[^/]+\.md|scripts/stage_lint\.py|[^/]+/common/conductor\.md|[^/]+/common/protocols/[^/]+\.md|[^/]+/(rules|scopes)/[^/]+\.md|[^/]+/(scripts|sensors)/.+\.py)$' \
     | sort -u
 )
 

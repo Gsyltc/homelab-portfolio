@@ -17,6 +17,14 @@ on:
       - "*/agents/*.md"
       - "common/agents/*.md"
       - "scripts/stage_lint.py"
+      - "scripts/workflow_map.py"
+      - "scripts/tests/**"
+      - "*/common/conductor.md"
+      - "*/common/protocols/*.md"
+      - "*/rules/*.md"
+      - "*/scopes/*.md"
+      - "*/scripts/**/*.py"
+      - "*/sensors/**/*.py"
       - ".github/workflows/validate-stages.yml"
   pull_request:
     paths:
@@ -29,6 +37,14 @@ on:
       - "*/agents/*.md"
       - "common/agents/*.md"
       - "scripts/stage_lint.py"
+      - "scripts/workflow_map.py"
+      - "scripts/tests/**"
+      - "*/common/conductor.md"
+      - "*/common/protocols/*.md"
+      - "*/rules/*.md"
+      - "*/scopes/*.md"
+      - "*/scripts/**/*.py"
+      - "*/sensors/**/*.py"
       - ".github/workflows/validate-stages.yml"
   workflow_dispatch:
 

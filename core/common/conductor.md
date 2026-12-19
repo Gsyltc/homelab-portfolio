@@ -379,7 +379,7 @@ Récapitulatif vérifiable à chaque tour (pas une règle neuve — les sources 
 
 ## Références
 
-Les `README.md` du workflow (`core/**/README.md`) sont **hors workflow** : explication pour les humains, jamais une source ni une référence d'agent. Le `README.md` d'un projet ou d'un client est un fichier du projet, lu comme donnée (éligibilité CDAE-IA, branche cible de livraison, emplacement de l'architecture d'entreprise).
+Les fichiers `README.md` situés dans les dossiers du workflow sont **hors workflow** : explication pour les humains, jamais une source ni une référence d'agent. Le `README.md` d'un projet ou d'un client est un fichier du projet, lu comme donnée (éligibilité CDAE-IA, branche cible de livraison, emplacement de l'architecture d'entreprise).
 
 - [`protocols/stage-definition.md`](protocols/stage-definition.md) — schéma du front-matter d'une fiche de stage.
 - [`protocols/stage-protocol.md`](protocols/stage-protocol.md) — cycle générique d'exécution d'un stage.
