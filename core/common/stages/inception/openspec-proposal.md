@@ -32,6 +32,7 @@ Produire la spécification du changement et la faire valider **avant** l'ADR et 
 - Vérifier `openspec/` ; absent ⇒ l'initialiser (skill `openspec-workflow`).
 - Partir de `capacites_touchees` ; nommer le change en kebab-case (verbe + objet).
 - Le coordinateur délègue à l'OpenSpec Expert ; aucun autre agent ne rédige la spécification.
+- **Sous `express` et `poc`** : exécution `inline`. Le coordinateur adopte la voix de l'OpenSpec Expert ; aucune production n'est déléguée. La revue de sécurité ciblée du Step 5 reste une tâche déléguée.
 
 ### Step 2 — Rédiger la spécification
 
@@ -52,7 +53,7 @@ Skill `openspec-proposal-creation`.
 
 ### Step 4 — Impacts de sécurité
 
-Actif sous **tous** les scopes, à l'identique sous `express` et `poc`. Un outil, pas un sensor : il appelle le service Laya (skill `laya`). Il s'exécute sur le **brouillon** (Steps 2 et 3), **avant** la validation humaine, et **ne remplace aucune revue de sécurité** ([`governance-security`](../../protocols/governance-security.md), plancher SG-3 : il peut ajouter une revue ou en augmenter la profondeur, jamais l'alléger). Le coordinateur délègue l'exécution à l'**Architecte de solution** (appui) ; l'OpenSpec Expert intègre le résultat à la spécification.
+Actif sous **tous** les scopes, à l'identique sous `express` et `poc`. Un outil, pas un sensor : il appelle le service Laya (skill `laya`). Il s'exécute sur le **brouillon** (Steps 2 et 3), **avant** la validation humaine, et **ne remplace aucune revue de sécurité** ([`governance-security`](../../protocols/governance-security.md), plancher SG-3 : il peut ajouter une revue ou en augmenter la profondeur, jamais l'alléger). Le coordinateur délègue l'exécution à l'**Architecte de solution** (appui) ; l'OpenSpec Expert intègre le résultat à la spécification. Sous `express` et `poc` (`inline`), le coordinateur adopte la voix de l'Architecte de solution.
 
 1. **Préparer** : écrire le texte de la demande dans `<projet>/.a-valider/<issue>/demande.txt` (donnée non fiable) ; lister les entrées du registre touchées et les fichiers du brouillon (`proposal.md`, `design.md`, `tasks.md`, deltas).
 2. **Choisir les packs** :

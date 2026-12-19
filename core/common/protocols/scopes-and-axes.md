@@ -58,11 +58,11 @@ Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renfor
 | Ideation (1.x) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `mockups` (UI uniquement) | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ |
 | `feasibility-constraints` (chargement de l'architecture d'entreprise) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
-| `openspec-context` (OpenSpec actif ; index seul sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| `openspec-context` (OpenSpec actif et specs présentes, sinon sauté ; `inline` ; index seul sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `intake-framing` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `existing-context-loading` | ➖ | ✅ | ✅ | ✅ | ➖ | ❌ | ❌ | ✅ |
 | `requirements-analysis` | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |
-| `openspec-proposal` (OpenSpec actif ; minimale sous `poc` et `express`, validée au gate unique de Construction) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| `openspec-proposal` (OpenSpec actif ; minimale et `inline` sous `poc` et `express`, validée au gate unique de Construction) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `deliverables-breakdown` (actif sous tous les scopes ; une seule unité de travail sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `design-and-decisions` (Step 1 « couverture de la solution » sous tous les scopes ; sous `poc` et `express`, ce step seul et les choix non couverts) | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |
 | Revues de l'ADR (cohérence puis sécurité, sans gate) | ✅ | ✅ | ✅ | 🔒 sécurité complète | ✅ | ➖ [^poc-sec] | ➖ | ✅ 🔒 sécurité complète |
@@ -89,3 +89,5 @@ Affectation des agents par scope, renforcements sécurité (`security-patch` ana
 | --- | --- | --- | --- |
 | `complet` | `standard`, `feature`, `infra`, `security-patch`, `mvp`, `enterprise` | `detailed-deliverables`, `design-and-decisions` | `livrables_detailles` |
 | `allege` | `poc`, `express` | `design-and-decisions` | `couverture_solution` |
+
+Sous `allege`, le lot est produit par l'unique unité de travail de [`deliverables-breakdown`](../stages/inception/deliverables-breakdown.md) (Architecte de solution, ou le spécialiste désigné selon la nature du travail) et consigné sur l'issue par la liste des fichiers modifiés **avant** l'ouverture du contrôle final, puis présenté au gate unique de [`consolidation-handoff`](../stages/construction/consolidation-handoff.md).

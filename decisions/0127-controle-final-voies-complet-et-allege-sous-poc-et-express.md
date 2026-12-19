@@ -120,6 +120,8 @@ Un stage dédié à `poc` et `express`, dupliquant les steps.
 
 ## Historique des amendements
 
+- 2026-12-19 : décision 3, sous `allege`, le lot est produit par l'unité de travail unique du découpage et consigné sur l'issue par la liste des fichiers modifiés avant l'ouverture du contrôle final. La voie est inchangée. Voir [ADR-0130](0130-openspec-allege-inline-saute-sans-specs-et-lot-explicite-sous-poc-et-express.md).
+
 ## Références
 
 - **REF-001** : [ADR-0117 - Contrôle final unique et revues d'ADR sans gate, porteuses de notes d'implémentation](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)

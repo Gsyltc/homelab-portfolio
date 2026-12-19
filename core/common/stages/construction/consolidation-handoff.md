@@ -31,6 +31,8 @@ Valider granulairement, en **un seul gate**, tous les livrables de la Constructi
 
 Sous `express` et `poc`, [`detailed-deliverables`](detailed-deliverables.md) n'est pas actif : l'Architecte de solution (voix adoptée, `inline`) complète la matrice de traçabilité du registre pour les seules entrées touchées (colonnes et règle « couvert à 100 % » : [`detailed-deliverables`](detailed-deliverables.md), Step 4) avant le gate. Autres scopes : ce step est sans objet.
 
+**Lot sous `express` et `poc`** : produit par l'unique unité de travail de [`deliverables-breakdown`](../inception/deliverables-breakdown.md) (Architecte de solution, ou le spécialiste désigné selon la nature du travail), il est consigné sur l'issue par la liste des fichiers modifiés (`### Liste des fichiers modifiés`, [`output-format.md`](../../protocols/output-format.md)) **avant** l'ouverture du contrôle final, puis présenté à ce gate.
+
 ### Step 2 — Gate unique de Construction (validation granulaire humaine)
 
 C'est le **seul** gate humain de la Construction : `walking-skeleton`, `detailed-deliverables` et `delivery-handoff` ne sollicitent pas l'humain. Le coordinateur poste un **message unique** (format : [`output-format.md`](../../protocols/output-format.md)) précédé du rapport de vérification de la frontière, des verdicts de sensors, dont `checklist-progress` (avancement de la checklist), et de la synthèse du contrôle final ([`security-consistency-check`](security-consistency-check.md)) : les écarts résiduels y figurent en `## Points bloquants`. Il porte des **lignes distinctes**, chacune validée par la boucle Keep / Modify / Redo, **choix par choix** (jamais « tout ou rien ») :

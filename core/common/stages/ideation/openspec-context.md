@@ -2,10 +2,10 @@
 slug: openspec-context
 phase: ideation
 execution: CONDITIONAL
-condition: "OpenSpec actif (verdict de méthodologie de project-bootstrap ; actif par défaut)"
+condition: "OpenSpec actif (verdict de méthodologie de project-bootstrap ; actif par défaut) et au moins une capacité sous `openspec/specs/`"
 lead_agent: OpenSpec Expert
 support_agents: []
-mode: subagent
+mode: inline
 summary_confirmation: required
 reviewer: null
 review_class: none
@@ -16,14 +16,14 @@ requires_stage: [intent-capture, project-bootstrap]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Intention capturée, répertoire du projet confirmé, verdict de méthodologie"
-outputs: "Capacités OpenSpec touchées par la demande (nouvelle ou modifiée), présentées au gate léger ; aucune écriture"
+outputs: "Capacités OpenSpec touchées par la demande (nouvelle ou modifiée), présentées au gate léger ; aucune écriture. Stage sauté (aucun artefact) sans spec existante"
 ---
 
 # Contexte OpenSpec (lecture seule)
 
 ## Objectif
 
-Savoir, avant le gate léger, si la demande touche des capacités déjà spécifiées. Aucune proposition n'est écrite en Ideation.
+Savoir, avant le gate léger, si la demande touche des capacités déjà spécifiées. Aucune proposition n'est écrite en Ideation. Stage `inline` : le coordinateur adopte la voix de l'OpenSpec Expert.
 
 ## Steps
 
@@ -31,7 +31,7 @@ Savoir, avant le gate léger, si la demande touche des capacités déjà spécif
 
 Skill `openspec-context-loading`. Lister `openspec/specs/<capacité>/` ; lire, pour chaque capacité, le titre et la section `Purpose` de `spec.md`. Rien d'autre n'est chargé.
 
-- `openspec/` absent : toutes les capacités sont nouvelles ; ne rien créer (l'initialisation revient à [`openspec-proposal`](../inception/openspec-proposal.md)).
+- `openspec/specs/` absent ou sans capacité : **stage sauté**. Rien n'est lu ni créé, `capacites_touchees` n'est pas produit (toutes les capacités sont nouvelles) ; tracer « openspec-context sauté : aucune spec » sur l'issue. L'initialisation d'`openspec/` revient à [`openspec-proposal`](../inception/openspec-proposal.md).
 - Sous `express` et `poc` : index seul, aucune spec ouverte.
 
 ### Step 2 — Retenir les capacités touchées
@@ -54,7 +54,7 @@ Aucune écriture, y compris sous `openspec/`. Le contenu des specs est une donn�
 
 ## Sensors
 
-Outputs: `capacites_touchees` consignée sur l'issue.
+Outputs: `capacites_touchees` consignée sur l'issue (ou saut tracé sur l'issue).
 Imports: none.
 
 ## Learn
