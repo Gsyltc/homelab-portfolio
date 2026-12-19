@@ -147,6 +147,8 @@ Action distincte après la livraison, ou specs vivantes inchangées sans déploi
 
 ## Historique des amendements
 
+- 2026-12-19 : décisions 4 et 5, le contexte OpenSpec passe en `inline` et est sauté quand `openspec/specs/` est absent ou sans capacité ; la proposition OpenSpec s'exécute `inline` sous `poc` et `express` (le mode du front-matter reste `subagent`). Aucun gate ajouté ou retiré. Voir [ADR-0130](0130-openspec-allege-inline-saute-sans-specs-et-lot-explicite-sous-poc-et-express.md).
+
 ## Références
 
 - **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
