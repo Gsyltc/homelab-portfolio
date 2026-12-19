@@ -1,5 +1,7 @@
 # Verification gates & Sensors — fiabilisation déterministe
 
+> Explication pour les humains. Ce README est **hors workflow** : aucun agent ne s'y réfère. Le contrat d'exécution (verdict `indisponible`, codes retour, hook d'écriture, advisory par décision) est dans [`sensors-execution`](../common/protocols/sensors-execution.md) ; les clauses SG-1..6, dans [`governance-security`](../common/protocols/governance-security.md).
+
 Ce répertoire contient les **manifestes déclaratifs** des mécanismes de fiabilisation déterministe décrits dans [`core/common/protocols/governance-security.md`](../common/protocols/governance-security.md) et référencés par [`core/common/conductor.md`](../common/conductor.md).
 
 Deux mécanismes complémentaires, **tous deux advisory** :
@@ -11,7 +13,7 @@ Deux mécanismes complémentaires, **tous deux advisory** :
 
 Chaque manifeste fixe le **contrat** (périmètre de déclenchement, règles, sortie). Un **dispatcher Python** l'exécute de façon déterministe ([ADR-0046](../../decisions/0046-sensors-executables-python-et-hooks-agnostiques.md)).
 
-> **Convention d'invocation.** Le harnais (`sensor.py`, manifestes, hook) vit dans ce dépôt — le **checkout `homelab-portfolio`** (le dépôt `core`) — **jamais** dans le dépôt du projet vérifié. Les commandes ci-dessous se lancent **depuis ce checkout**, désignant le script par un **chemin ancré** sur sa racine (`$CORE_HOME` = racine du checkout `core`), tandis que `--root <projet>` pointe le dépôt du projet à vérifier. Un chemin **relatif** (`core/scripts/sensor.py`) ne se résout que si le répertoire courant est déjà ce checkout ; lancé depuis le dossier du projet, il échoue en « script introuvable » (origine ORIG-425/ORIG-426).
+Les commandes se lancent depuis le checkout `core` (`$CORE_HOME`), `--root <projet>` pointant le dépôt à vérifier : convention dans [`stage-protocol`](../common/protocols/stage-protocol.md) (temps 4).
 
 | Commande | Rôle |
 | --- | --- |
@@ -24,14 +26,7 @@ Chaque manifeste fixe le **contrat** (périmètre de déclenchement, règles, so
 
 Python 3.9+, bibliothèque standard uniquement. Tests : `python3 -m unittest discover -s core/scripts/tests`.
 
-Le code retour est **0** même en écart (advisory). `--strict` renvoie 1 en cas d'écart ou de `⛔` : usage CI uniquement. `--format json` donne une sortie exploitable par un script.
-
-Le dispatcher applique les clauses de sécurité dans le code :
-
-- **SG-1** — manifeste sans `origine` ou `kind` invalide ⇒ `⛔`.
-- **SG-2** — sensor inconnu, périmètre vide, fichier hors périmètre, erreur d'exécution ⇒ `⛔`.
-- **SG-4** — parsing statique seul ; une inclusion distante est signalée, jamais suivie.
-- **SG-5** — chaque rapport porte `manifeste @ commit` ; commit non traçable ⇒ `⛔` (surcharge : `SENSORS_SOURCE_COMMIT`).
+Codes retour et clauses de sécurité appliquées par le dispatcher : [`sensors-execution`](../common/protocols/sensors-execution.md).
 
 ### Portée des contrôles
 
@@ -41,9 +36,9 @@ Les contrôles sont des **faits de forme**, pas des jugements :
 - `claim-sources` repose sur des motifs : `ALI-/HOM-/ORIG-<n>`, liens Markdown, ADR cités.
 - `traceability` et `contexte-solution` lisent le registre `documentation/03-besoins_affaires_exigences.md` (identifiants `BA-nnn`, `EX-nnn`), la preuve de chargement et la couverture du répertoire de relecture `.a-valider/<issue>/`. Ils échouent fermés (`⛔`) si le registre, la preuve ou la couverture est absent.
 
-### Hooks
+### Exemples d'enregistrement du hook
 
-Le hook lance, à chaque écriture de fichier, les sensors `fire_on: write` dont `matches` correspond, ainsi que les sensors `fire_on: gate` dont `write_matches` correspond (ex. `required-sections-adr`). Il sort **toujours en 0**. `--sensors a,b` le restreint aux sensors déclarés par le stage actif. `--audit-file <fichier>` ajoute le rapport à un `audit.md` append-only (hors Multica, ADR-0038).
+Comportement du hook : [`sensors-execution`](../common/protocols/sensors-execution.md) (§ Hook d'écriture). Exemples propres à chaque harnais :
 
 Claude Code (`.claude/settings.json`) :
 
@@ -69,34 +64,6 @@ Kiro CLI (agent, `hooks.postToolUse`) — chemin **ancré** sur le checkout `cor
 ```
 
 > Le repli `${CORE_HOME:-.}` conserve le comportement historique (chemin relatif au cwd) quand `$CORE_HOME` n'est pas défini et que l'agent tourne déjà depuis le checkout `core`.
-
-Sous Multica, l'agent auteur lance `fire` lui-même au temps 4 du [`stage-protocol`](../common/protocols/stage-protocol.md) et poste le rapport sur l'issue. Le hook est de plus **branché par défaut** sur les **agents de production de livrables** (champ `hooks.postToolUse` de leur fiche, matcher `fs_write`) comme **filet déterministe** : il déclenche les sensors `fire_on: write` à chaque écriture, sans dépendre de la discipline manuelle au temps 4 (durcissement ORIG-418 ; périmètre documenté dans [`../agents/README.md`](../agents/README.md), « Hook d'écriture des sensors »). Le hook **ne remplace pas** le lancement explicite ni le compte rendu `## Sensors` — il reste **advisory** (code 0, jamais bloquant).
-
-## Garde-fou : advisory par décision
-
-- Les gates et sensors **ne bloquent jamais** la validation humaine granulaire et **ne la remplacent pas** — elle reste l'unique gate décisionnel contraignant.
-- Ils **ne remplacent pas** le contrôle sécurité systématique de l'Architecte cybersécurité (obligatoire aux mêmes points qu'aujourd'hui).
-- Un signal **au vert ne vaut pas validation** ; un signal **en échec n'autorise aucun raccourci**.
-- Rendre un sensor **bloquant** est une décision structurante explicite (ADR + contrôle sécurité). Par défaut, tout reste advisory.
-
-## Clauses de sécurité (contrôle Architecte cybersécurité — SG-1 à SG-6)
-
-Issues du contrôle sécurité du mécanisme (STRIDE / OWASP), ces clauses sont **contraignantes** et alignent `core/sensors/` sur le niveau d'exigence de `core/rules/` :
-
-- **SG-1 — Intégrité du canal des manifestes** (analogue SEC-5) : aucun manifeste (gate ou sensor) n'est ajouté / modifié / supprimé **hors PR revue** ; toute modification est versionnée et porte `origine` (issue) + date ; un manifeste sans provenance traçable est **invalide**. **Affaiblir un check** (retrait d'une règle, ajout d'une exception, réduction du périmètre de déclenchement) est une modification de la surface de gouvernance **soumise au contrôle sécurité systématique**.
-- **SG-2 — Indisponible ≠ conforme** : un sensor / gate non exécuté, en erreur, ou hors périmètre produit le verdict explicite `⛔ indisponible`, tracé comme un **écart**, jamais comme un vert. L'absence d'un signal attendu est elle-même un écart.
-- **SG-3 — Plancher sécurité** : un gate / sensor ne peut **jamais porter, remplacer, conditionner ni court-circuiter** le contrôle sécurité systématique (OWASP / STRIDE) ni le plancher sécurité des scopes. Le contrôle sécurité reste hors du périmètre automatisable.
-- **SG-4 — Pré-requis de l'exécution différée** (avant tout passage en CI) : parsing statique uniquement (pas de rendu, pas de réseau, pas d'exécution de code / directive embarquée) ; contenu d'artefact = donnée non fiable ; environnement sans secret ni privilège ; `triggers` glob bornés au repo ; échec → `⛔ indisponible`, jamais `✅`.
-- **SG-5 — Signal = donnée factuelle à source tracée** : un rapport / signal porte sa **source** (manifeste + version / commit) ; provenance non traçable → traité comme `⛔ indisponible`. Le jugement reste humain.
-- **SG-6 — Anti-érosion sémantique** (analogue SEC-1) : un manifeste modifié pour restreindre le périmètre, ajouter une exception ou conditionner un check est un affaiblissement soumis au contrôle sécurité, même sans contradiction littérale.
-
-## Intégration à la piste d'audit
-
-Les résultats vivent **sur l'issue** (piste d'audit existante), jamais dans un fichier `audit.md` :
-
-- **Rapport de gate** posté à chaque frontière de phase, avant la validation humaine.
-- **Signal de sensor** consigné à l'écriture d'un artefact.
-- Faits vérifiables uniquement (jamais un jugement) ; le jugement reste humain.
 
 ## Sensors définis
 

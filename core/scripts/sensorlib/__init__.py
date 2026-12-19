@@ -1,1 +1,1 @@
-"""Sensors déterministes du workflow `core` (voir core/sensors/README.md)."""
+"""Sensors déterministes du workflow `core` (voir core/common/protocols/sensors-execution.md)."""

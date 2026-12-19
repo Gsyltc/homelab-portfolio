@@ -90,4 +90,4 @@ Imports: `required-sections-adr`, `required-sections-architecture`, `traceabilit
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : ce stage **ne porte aucun gate humain**. Tracer sur l'issue les candidats-règles capturés sur la mise à disposition (résolution de branche cible, format de notification) ; les remonter au **gate explicite** d'Operation ([`deployment-under-validation`](../operation/deployment-under-validation.md)) s'il a lieu, sinon les laisser non qualifiés : rien n'est écrit dans `core/rules/` sans confirmation humaine et contrôle de conflit.
+Boucle d'apprentissage maison (voir [`learning-loop`](../../protocols/learning-loop.md)) : ce stage **ne porte aucun gate humain**. Tracer sur l'issue les candidats-règles capturés sur la mise à disposition (résolution de branche cible, format de notification) ; les remonter au **gate explicite** d'Operation ([`deployment-under-validation`](../operation/deployment-under-validation.md)) s'il a lieu, sinon les laisser non qualifiés : rien n'est écrit dans `core/rules/` sans confirmation humaine et contrôle de conflit.

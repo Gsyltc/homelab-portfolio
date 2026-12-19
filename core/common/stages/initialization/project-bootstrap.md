@@ -54,7 +54,7 @@ L'écriture dans la description est un simple enrichissement de fait détecté (
 
 ### Step 3b — Statuer sur la méthodologie (activation)
 
-Appliquer la règle « Activation d'une méthodologie » de [`conductor.md`](../../conductor.md), source unique, à la description du projet lue au Step 3, à l'étiquette de méthodologie de l'issue et à la demande explicite de l'humain. Le `README.md` du projet n'est pas une source.
+Appliquer la règle « Activation d'une méthodologie » de [`conductor.md`](../../conductor.md), source unique, à la description du projet lue au Step 3, à l'étiquette de méthodologie de l'issue et à la demande explicite de l'humain. Cette règle ne lit pas le `README.md` du projet.
 
 - Produire un **verdict explicite** : OpenSpec actif (défaut), OpenSpec désactivé, ou autre méthodologie déclarée.
 - Le tracer sur l'issue (piste d'audit).
@@ -98,4 +98,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : ce stage **ouvre** le journal des candidats-règles sur l'issue et charge les règles persistantes (chargement paresseux). Stage d'Initialization (bootstrap déterministe) → **saute** l'interaction liée au gate humain ; l'écriture de règles reste réservée au cycle capture → confirmation humaine → contrôle de conflit. Divergence assumée vs le journal `memory.md` d'AI-DLC : le journal vit sur l'issue.
+Boucle d'apprentissage maison (voir [`learning-loop`](../../protocols/learning-loop.md)) : ce stage **ouvre** le journal des candidats-règles sur l'issue et charge les règles persistantes (chargement paresseux). Stage d'Initialization (bootstrap déterministe) → **saute** l'interaction liée au gate humain ; l'écriture de règles reste réservée au cycle capture → confirmation humaine → contrôle de conflit. Divergence assumée vs le journal `memory.md` d'AI-DLC : le journal vit sur l'issue.

@@ -83,6 +83,10 @@ L'humain (HOM-283) demande de reprendre ce mécanisme pour `core`, avec des scri
 - Enregistrement du hook : voir `core/sensors/README.md`, section Hooks.
 - Exécution d'un sensor seul : `python3 core/scripts/sensors/<id>.py --root <projet> [--path <fichier>...]`.
 
+## Historique des amendements
+
+- 2026-12-19 : le contrat d'exécution (motifs `indisponible`, codes retour, hook d'écriture, advisory par décision) est porté par le protocole `sensors-execution.md` ; `core/sensors/README.md` garde la table des sensors, le format de manifeste et les exemples d'enregistrement du hook par harnais. Décision inchangée. Voir [ADR-0128](0128-readme-hors-workflow-contrats-portes-par-des-protocoles.md).
+
 ## Références
 
 - Demande d'origine : HOM-283.

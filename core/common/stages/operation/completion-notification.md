@@ -40,4 +40,4 @@ Imports: none.
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : tracer sur l'issue tout candidat-règle (canal de notification, format récurrent) ; remontée et persistance des apprentissages **confirmés** dans `core/rules/` via le cycle capture → confirmation humaine → contrôle de conflit (au gate d'Operation).
+Boucle d'apprentissage maison (voir [`learning-loop`](../../protocols/learning-loop.md)) : tracer sur l'issue tout candidat-règle (canal de notification, format récurrent) ; remontée et persistance des apprentissages **confirmés** dans `core/rules/` via le cycle capture → confirmation humaine → contrôle de conflit (au gate d'Operation).

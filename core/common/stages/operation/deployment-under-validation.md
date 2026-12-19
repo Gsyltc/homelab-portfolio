@@ -58,4 +58,4 @@ Review artifact: `plan-deploiement.md` porte la section `## Review` ajoutée par
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) : tracer sur l'issue les candidats-règles (motifs de déploiement, patterns de rollback récurrents) ; les remonter au **gate humain explicite** d'Operation ; persistance des apprentissages **confirmés** dans `core/rules/` via le cycle capture → confirmation humaine → contrôle de conflit.
+Boucle d'apprentissage maison (voir [`learning-loop`](../../protocols/learning-loop.md)) : tracer sur l'issue les candidats-règles (motifs de déploiement, patterns de rollback récurrents) ; les remonter au **gate humain explicite** d'Operation ; persistance des apprentissages **confirmés** dans `core/rules/` via le cycle capture → confirmation humaine → contrôle de conflit.

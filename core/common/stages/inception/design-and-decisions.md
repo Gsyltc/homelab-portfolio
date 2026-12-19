@@ -185,7 +185,7 @@ Imports: `required-sections-adr`, `required-sections-architecture`, `upstream-co
 
 ## Learn
 
-Boucle d'apprentissage maison (voir [`core/rules/`](../../../rules/README.md)) :
+Boucle d'apprentissage maison (voir [`learning-loop`](../../protocols/learning-loop.md)) :
 
 - Tracer sur l'issue les candidats-règles (motifs de conception, arbitrages récurrents, notes d'implémentation).
 - Les remonter au **gate humain granulaire**.
