@@ -4,10 +4,11 @@
   workflow_map.py <workflow> [--root R]
 
 Lit les front-matters de `<workflow>/common/stages/<phase>/<stage>.md` (via `stage_lint`), les agents
-de `<workflow>/agents/`, les scopes de `<workflow>/scopes/` et les frontières de
+de `<workflow>/agents/` et `common/agents/` (agents communs), les scopes de `<workflow>/scopes/` et les frontières de
 `<workflow>/sensors/gates.md`. Restitue en un coup d'œil : phases, stages (gate, exécution, agents et
 tier, dépendances `requires_stage` / voies, artefacts consommés `!` = obligatoire / produits, scopes),
-frontières de gates, sensors. Un workflow à la fois : aucun lien entre workflows.
+frontières de gates, sensors, interventions humaines par scope (stages actifs dont `human_gate` n'est pas
+`none`). Un workflow à la fois : aucun lien entre workflows.
 
 La carte ne porte pas l'intention : elle vient des ADR actives (présélection : `adr_index.py`). Le détail
 d'un stage se lit dans sa fiche (lazy loading).
@@ -32,15 +33,49 @@ FRONTIERE_MAX = 60
 SKIP_SCOPES = ("readme",)
 
 
-def agents_of(root: Path, wf: str) -> dict:
-    """{display_name: tier} lu dans le front-matter de `<wf>/agents/*-agent.md`."""
+def _tiers_in(folder: Path) -> dict:
     out: dict = {}
-    for path in sorted((root / wf / "agents").glob("*-agent.md")):
+    for path in sorted(folder.glob("*-agent.md")):
         head = path.read_text(encoding="utf-8").split("\n---", 1)[0]
         name = re.search(r'^display_name:\s*"?([^"\n]+?)"?\s*$', head, re.MULTILINE)
         tier = re.search(r"^tier:\s*(\S+)", head, re.MULTILINE)
         out[name.group(1) if name else path.stem] = tier.group(1) if tier else "?"
     return out
+
+
+def agents_of(root: Path, wf: str) -> dict:
+    """{display_name: tier} lu dans le front-matter de `<wf>/agents/*-agent.md`."""
+    return _tiers_in(root / wf / "agents")
+
+
+def common_agents_of(root: Path) -> dict:
+    """{display_name: tier} des agents communs `common/agents/*-agent.md`."""
+    return _tiers_in(root / "common" / "agents")
+
+
+def cited_agents(stages: list) -> set:
+    """Noms d'agents cités par un stage (lead, support, reviewer)."""
+    cited: set = set()
+    for st in stages:
+        meta = st.meta
+        for key in ("lead_agent", "reviewer"):
+            if meta.get(key):
+                cited.add(str(meta[key]))
+        cited.update(a.strip() for item in stage_lint._as_list(meta.get("support_agents"))
+                     for a in str(item).split(",") if a.strip())
+    return cited
+
+
+def interventions(stages: list, scope: str) -> tuple:
+    """(total, {gate: n}, [stages conditionnels]) des stages actifs sous `scope` dont `human_gate` n'est pas `none`."""
+    gated = [s for s in stages if not s.errors and s.active_under(scope)
+             and str(s.meta.get("human_gate", "none")) != "none"]
+    counts: dict = {}
+    for st in gated:
+        gate = str(st.meta["human_gate"])
+        counts[gate] = counts.get(gate, 0) + 1
+    order = [g for g in stage_lint.GATES if g in counts] + sorted(g for g in counts if g not in stage_lint.GATES)
+    return len(gated), {g: counts[g] for g in order}, [s.slug for s in gated if s.meta.get("execution") == "CONDITIONAL"]
 
 
 def scopes_of(root: Path, wf: str) -> list:
@@ -142,7 +177,11 @@ def build(root: Path, wf: str) -> list:
     phases = stage_lint.declared_phases(root, wf)
     folders = sorted({s.folder for s in stages})
     phases = phases + [f for f in folders if f not in phases]
-    tiers = agents_of(root, wf)
+    own = agents_of(root, wf)
+    common = common_agents_of(root)
+    cited = cited_agents(stages)
+    tiers = {**common, **own}
+    listed = {**own, **{n: t for n, t in common.items() if n in cited}}
     all_scopes = scopes_of(root, wf)
 
     out = [f"# Carte {wf} : {len(stages)} stages, {len([p for p in phases if p in folders])} phases "
@@ -163,11 +202,18 @@ def build(root: Path, wf: str) -> list:
         lead = st.meta.get("lead_agent")
         if lead:
             lead_count[str(lead)] = lead_count.get(str(lead), 0) + 1
-    names = sorted(set(tiers) | set(lead_count))
+    names = sorted(set(listed) | set(lead_count))
     out.append(", ".join(f"{n} ({tiers.get(n, 'hors agents/')}) x{lead_count.get(n, 0)}" for n in names) or "aucun")
     if all_scopes:
         out += ["", "## Scopes (stages actifs)"]
         out.append(", ".join(f"{sc} x{sum(1 for s in stages if s.active_under(sc))}" for sc in all_scopes))
+    if all_scopes:
+        out += ["", "## Interventions humaines (gates des stages actifs, par scope)"]
+        for sc in all_scopes:
+            total, counts, cond = interventions(stages, sc)
+            detail = ", ".join(f"{g} {n}" for g, n in counts.items()) or "aucune"
+            tail = f", dont {len(cond)} conditionnel(s) : {', '.join(cond)}" if cond else ""
+            out.append(f"- {sc} : {total} ({detail}){tail}")
     bounds = boundaries_of(root, wf)
     if bounds:
         out += ["", "## Gates (frontières)"]

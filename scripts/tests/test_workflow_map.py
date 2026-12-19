@@ -86,6 +86,53 @@ class MapCase(unittest.TestCase):
         return out
 
 
+class AgentsCommunsCase(MapCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.put("agents/archiviste-agent.md", AGENT.format(name="archiviste-agent", display="Archiviste", tier="templated"),
+                 wf="common")
+        self.put("agents/oublie-agent.md", AGENT.format(name="oublie-agent", display="Oublié", tier="templated"), wf="common")
+        self.put("common/stages/prod/check.md", stage("check", "prod", requires=["build"], support="Archiviste, Aide"))
+
+    def test_tier_des_agents_communs_sans_point_d_interrogation(self) -> None:
+        out = self.text()
+        self.assertIn("support: Archiviste (templated), Aide (balanced)", out)
+        self.assertNotIn("Archiviste (?)", out)
+
+    def test_agent_commun_liste_seulement_s_il_est_cite(self) -> None:
+        agents = self.text().split("## Agents")[1].split("##")[0]
+        self.assertIn("Archiviste (templated) x0", agents)
+        self.assertNotIn("Oublié", agents)
+
+
+class InterventionsCase(MapCase):
+    def section(self) -> list:
+        out = self.text()
+        self.assertIn("## Interventions humaines", out)
+        return out.split("## Interventions humaines")[1].split("\n\n")[0].splitlines()[1:]
+
+    def test_decompte_par_scope(self) -> None:
+        # `build` : granular sous a et b ; `check` : aucun gate.
+        self.assertEqual(self.section(), ["- a : 1 (granular 1)", "- b : 1 (granular 1)", "- c : 0 (aucune)"])
+
+    def test_stage_conditionnel_signale(self) -> None:
+        extra = "condition: \"Si besoin\"\n"
+        self.put("common/stages/prod/check.md", stage("check", "prod", requires=["build"], gate="explicit", scopes=["a"],
+                                                        extra=extra).replace("execution: ALWAYS", "execution: CONDITIONAL"))
+        self.assertEqual(self.section()[0], "- a : 2 (granular 1, explicit 1), dont 1 conditionnel(s) : check")
+        self.assertEqual(self.section()[1], "- b : 1 (granular 1)")
+
+    def test_ordre_des_niveaux(self) -> None:
+        self.put("common/stages/init/observe.md", stage("observe", "init", produces=["fait"], gate="light"))
+        self.assertEqual(self.section()[0], "- a : 2 (light 1, granular 1)")
+
+    def test_section_omise_sans_scopes(self) -> None:
+        (self.root / WF / "scopes" / "a.md").unlink()
+        (self.root / WF / "scopes" / "b.md").unlink()
+        (self.root / WF / "scopes" / "c.md").unlink()
+        self.assertNotIn("Interventions humaines", self.text())
+
+
 class StructureCase(MapCase):
     def test_phases_et_ordre_des_stages(self) -> None:
         out = self.text()

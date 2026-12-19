@@ -3,9 +3,12 @@
     "matrice-scopes",
     "gate-artefact",
     "agent-inconnu",
-    "adr-dans-workflow"
+    "adr-dans-workflow",
+    "conducteur-stages",
+    "readme-reference"
   ],
   "scope_matrix": "common/protocols/scopes-and-axes.md",
+  "conductor": "common/conductor.md",
   "gate_ceilings": {
     "initialization": "none",
     "ideation": "light",

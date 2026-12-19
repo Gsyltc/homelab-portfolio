@@ -17,7 +17,9 @@ from test_stage_lint import BASE, LintCase, WF  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 MATRIX = "common/protocols/scopes-and-axes.md"
-ALL_RULES = ["matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow"]
+ALL_RULES = ["matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages",
+             "readme-reference"]
+CONDUCTOR = "common/conductor.md"
 
 
 def with_front(text: str, **fields) -> str:
@@ -229,6 +231,116 @@ class AdrDansWorkflowTest(CoreRulesCase):
         self.assertEqual(self.lint_adr("common/protocols/regle.md", "Une ADR Proposed ; ADR-nnnn ; ADR-1"), [])
 
 
+def conductor(rows: dict) -> str:
+    """Tableau des phases : {phase: [slug, ...]}."""
+    lines = ["| Phase | N° | Stages (fiches) | Gate humain |", "| --- | --- | --- | --- |"]
+    for n, (phase, slugs) in enumerate(rows.items()):
+        links = " · ".join(f"[`{s}`](stages/{phase}/{s}.md)" for s in slugs)
+        lines.append(f"| **{phase}** | {n} | {links} | Non |")
+    return "# Conducteur\n\n" + "\n".join(lines) + "\n\nSuite.\n"
+
+
+CONDUCTOR_ROWS = {"initialisation": ["observe"], "ideation": ["decide"], "cadrage": ["params"],
+                  "production": ["build"], "validation": ["close", "archive"]}
+
+
+class ConducteurStagesTest(CoreRulesCase):
+    def lint_conductor(self, text: str | None) -> tuple:
+        self.setup_wf(rules=["conducteur-stages"], conductor=CONDUCTOR)
+        if text is not None:
+            self.put(WF, CONDUCTOR, text)
+        devs, unavailable = self.run_lint()
+        return self.of(devs, "conducteur-stages"), unavailable
+
+    def test_conforme(self) -> None:
+        self.assertEqual(self.lint_conductor(conductor(CONDUCTOR_ROWS)), ([], []))
+
+    def test_stage_absent_du_tableau(self) -> None:
+        rows = {**CONDUCTOR_ROWS, "validation": ["close"]}
+        found, _ = self.lint_conductor(conductor(rows))
+        self.assertEqual(len(found), 1)
+        self.assertIn("stage « archive » absent du tableau des phases", found[0].message)
+        self.assertEqual(found[0].file, f"{WF}/{CONDUCTOR}")
+
+    def test_lien_sans_fiche(self) -> None:
+        rows = {**CONDUCTOR_ROWS, "validation": ["close", "archive", "fantome"]}
+        found, _ = self.lint_conductor(conductor(rows))
+        self.assertEqual(len(found), 1)
+        self.assertIn("« fantome » listé dans le tableau des phases sans fiche de stage", found[0].message)
+        self.assertEqual(found[0].line, 9)
+
+    def test_mauvaise_phase(self) -> None:
+        rows = {**CONDUCTOR_ROWS, "cadrage": [], "production": ["build", "params"]}
+        found, _ = self.lint_conductor(conductor(rows))
+        self.assertEqual(len(found), 1)
+        self.assertIn("« params » listé sous « production » mais sa fiche est dans « cadrage »", found[0].message)
+
+    def test_tableau_introuvable_indisponible(self) -> None:
+        found, unavailable = self.lint_conductor("# Conducteur\n\nAucun tableau.\n")
+        self.assertEqual(found, [])
+        self.assertTrue(any("tableau des phases introuvable" in u for u in unavailable))
+
+    def test_fichier_introuvable_indisponible(self) -> None:
+        found, unavailable = self.lint_conductor(None)
+        self.assertEqual(found, [])
+        self.assertTrue(any("`conductor` absent ou introuvable" in u for u in unavailable))
+
+    def test_autre_tableau_ignore(self) -> None:
+        text = "| Autre | x |\n| --- | --- |\n| [`fantome`](stages/a/fantome.md) | y |\n\n" + conductor(CONDUCTOR_ROWS)
+        self.assertEqual(self.lint_conductor(text), ([], []))
+
+
+class ReadmeReferenceTest(CoreRulesCase):
+    def lint_readme(self, rel: str, text: str) -> list:
+        self.setup_wf(rules=["readme-reference"])
+        self.put(WF, rel, text)
+        self.put(WF, "rules/README.md", "# Règles\n")
+        devs, unavailable = self.run_lint()
+        self.assertEqual(unavailable, [])
+        return self.of(devs, "readme-reference")
+
+    def test_lien_vers_un_readme_existant(self) -> None:
+        found = self.lint_readme("common/protocols/p.md", "a\nVoir [règles](../../rules/README.md#x).\n")
+        self.assertEqual([(d.file, d.line) for d in found], [(f"{WF}/common/protocols/p.md", 2)])
+
+    def test_lien_vers_un_readme_inexistant_ignore(self) -> None:
+        self.assertEqual(self.lint_readme("common/protocols/p.md", "[x](../../absent/README.md)"), [])
+
+    def test_chemin_qualifie_par_le_workflow(self) -> None:
+        for text in (f"Détail : `{WF}/rules/README.md`", f"({WF}/**/README.md)", f"{WF}/sensors/README.md"):
+            with self.subTest(text=text):
+                self.assertEqual(len(self.lint_readme("common/conductor.md", text)), 1)
+
+    def test_readme_nu_du_projet_autorise(self) -> None:
+        text = "Lire le `README.md` du projet et le README.md du client ; `<client>/README.md`."
+        self.assertEqual(self.lint_readme("common/stages/ideation/decide.md", text), [])
+
+    def test_scripts_py_controles(self) -> None:
+        found = self.lint_readme("scripts/outil.py", f'"""Voir {WF}/sensors/README.md."""\n')
+        self.assertEqual([d.file for d in found], [f"{WF}/scripts/outil.py"])
+
+    def test_readme_et_tests_exclus(self) -> None:
+        self.setup_wf(rules=["readme-reference"])
+        self.put(WF, "agents/README.md", f"[r](../rules/README.md) {WF}/rules/README.md")
+        self.put(WF, "rules/README.md", "x")
+        self.put(WF, "scripts/tests/test_x.py", f"{WF}/rules/README.md")
+        devs, _ = self.run_lint()
+        self.assertEqual(self.of(devs, "readme-reference"), [])
+
+    def test_sans_la_regle_aucun_ecart(self) -> None:
+        self.setup_wf(rules=[])
+        self.put(WF, "common/protocols/p.md", f"{WF}/rules/README.md")
+        devs, _ = self.run_lint()
+        self.assertEqual(self.of(devs, "readme-reference"), [])
+
+    def test_ecart_tolere_avec_motif(self) -> None:
+        self.setup_wf(rules=["readme-reference"], tolerated=[
+            {"rule": "readme-reference", "stage": "p", "reason": "exemple"}])
+        self.put(WF, "common/protocols/p.md", f"{WF}/rules/README.md")
+        devs, _ = self.run_lint()
+        self.assertEqual(devs, [])
+
+
 class AutresWorkflowsTest(unittest.TestCase):
     """`homelab` et `matching-cv-ao` n'activent aucune règle facultative : leur contrôle ne change pas."""
 
@@ -242,6 +354,11 @@ class AutresWorkflowsTest(unittest.TestCase):
         self.assertTrue(stage_lint.strict_workflow(REPO, "core"))
         _, devs, unavailable = stage_lint.lint(REPO, ["core"])
         self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []))
+
+    def test_core_active_les_regles_de_verrouillage(self) -> None:
+        cfg = json.loads((REPO / "core" / "common" / "stage-lint.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(cfg["enabled_rules"]), sorted(ALL_RULES))
+        self.assertEqual(cfg["conductor"], CONDUCTOR)
 
     def test_controle_final_voies_sans_tolerance(self) -> None:
         cfg = json.loads((REPO / "core" / "common" / "stage-lint.json").read_text(encoding="utf-8"))
