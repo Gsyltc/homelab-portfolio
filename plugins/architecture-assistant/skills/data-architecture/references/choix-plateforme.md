@@ -61,6 +61,12 @@ méthode complète : `references/aide-a-la-decision.md` + gabarit
 `gabarits/matrice-decision-donnees.md`. Le critère « Sécurité » y est désormais
 une ligne de matrice à part entière (en plus de « Gouvernance et conformité »).
 
+Pour un scoring assisté par Laya (questions par critère × plateforme, une seule
+passe, agrégation pondérée déterministe, échec fermé) :
+`scripts/scoring_plateformes.py` avec le contrat
+`scripts/plateformes/scoring-plateformes.questions.json` — voir « Scripts » du
+`SKILL.md`. Laya classe, l'humain décide.
+
 ## Renvois
 
 - Fiches détaillées : `plateformes/<nom>.md` (une par plateforme).
@@ -68,3 +74,4 @@ une ligne de matrice à part entière (en plus de « Gouvernance et conformité 
 - Matrice prête à remplir : `gabarits/matrice-decision-donnees.md`.
 - Calculateur TCO : `scripts/cout_plateformes.py`.
 - Obligations réglementaires : `references/protection-donnees.md`.
+- Scoring assisté : `scripts/scoring_plateformes.py` + contrat `scripts/plateformes/scoring-plateformes.questions.json` (skill `laya` en dépendance d'exécution, échec fermé).
