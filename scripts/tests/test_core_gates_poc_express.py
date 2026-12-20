@@ -99,6 +99,12 @@ class CoreGatesPocExpressTests(unittest.TestCase):
         self.assertNotIn("validée au gate unique de Construction)", scopes)
         self.assertIn("gate_par_scope", read("common/protocols/stage-definition.md"))
 
+    def test_aucun_renvoi_residuel_au_gate_unique_seul_sous_poc_et_express(self):
+        for rel in ("common/stages/inception/requirements-analysis.md", "common/protocols/reviewer.md"):
+            with self.subTest(rel=rel):
+                text = read(rel)
+                self.assertIn("gate de l'ADR s'il y en a une", text)
+
     def test_lien_inter_workflow_retire_de_la_fiche_de_l_agent_coordinateur(self):
         text = read("agents/architecture-solution-integration-agent.md")
         self.assertNotIn("homelab/common", text)
