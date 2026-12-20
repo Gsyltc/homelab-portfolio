@@ -145,6 +145,8 @@ Invariants inchangés : validation humaine choix par choix ; « ADR d'abord » ;
 
 ## Historique des amendements
 
+- 2026-12-19 : décision 7 et IMP-009, l'attestation du coordinateur prime aussi sur la sonde de fichier pour `adr_conception` à la frontière `inception-construction` (aucune ADR quand l'impact structurant est `Non`). Les trois autres artefacts sont inchangés.
+
 ## Références
 
 - **REF-001** : [ADR-0121 - Cycle OpenSpec rattaché aux phases, spec validée avant l'ADR, archivage dans la livraison](0121-cycle-openspec-rattache-aux-phases-et-archivage-dans-la-livraison.md)

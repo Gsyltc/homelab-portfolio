@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sensor  # noqa: E402
 from sensorlib.common import GAP, OK, UNAVAILABLE  # noqa: E402
 
-PRIME = ("adr_a_jour", "coherence_doc_adr", "livrables_detailles")
+PRIME = ("adr_conception", "adr_a_jour", "coherence_doc_adr", "livrables_detailles")
 
 
 class AttestationTests(unittest.TestCase):
@@ -20,6 +20,12 @@ class AttestationTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
         self.addCleanup(self._tmp.cleanup)
+
+    def test_frontiere_inception_construction_sans_adr_attestee(self) -> None:
+        _, report = sensor.run_gate("inception-construction", self.root, {"adr_conception"}, "t")
+        self.assertIn("adr_conception : ✅", report)
+        _, report = sensor.run_gate("inception-construction", self.root, set(), "t")
+        self.assertIn("adr_conception : ⚠️", report)
 
     def test_sonde_seule_sans_attestation(self) -> None:
         verdict, _ = sensor.artefact_status("adr_a_jour", self.root, set())
@@ -46,7 +52,7 @@ class AttestationTests(unittest.TestCase):
 
     def test_frontiere_construction_operation_sans_adr_attestee(self) -> None:
         verdict, report = sensor.run_gate("construction-operation", self.root, set(PRIME), "t")
-        for name in PRIME:
+        for name in PRIME[1:]:
             self.assertIn(f"{name} : ✅", report)
         self.assertNotIn("adr_a_jour : ⚠️", report)
 

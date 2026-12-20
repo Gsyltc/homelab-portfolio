@@ -183,9 +183,9 @@ def _has_diagram(root: Path) -> bool:
     return False
 
 
-# Artefacts qui peuvent être « sans objet » (sans ADR ; lot allégé sous poc et express) : l'attestation du
+# Artefacts qui peuvent être « sans objet » (sans ADR, impact structurant `Non` ; lot allégé sous poc et express) : l'attestation du
 # coordinateur prime sur la sonde de fichier.
-ATTEST_PRIME = frozenset({"adr_a_jour", "coherence_doc_adr", "livrables_detailles"})
+ATTEST_PRIME = frozenset({"adr_conception", "adr_a_jour", "coherence_doc_adr", "livrables_detailles"})
 
 
 def artefact_status(name: str, root: Path, attested: set[str]) -> tuple[str, str]:
