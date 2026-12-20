@@ -1,0 +1,69 @@
+---
+name: data-architecture
+description: "Architecture de données : modélisation (7 familles de bases, formes normales, ACID), plateformes (Snowflake, Microsoft Fabric, Databricks, SAP, IBM Guardium, Denodo), patrons d'architecture (Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa), règlementations protection des données (Québec, Canada, Europe, USA), aide à la décision (matrice pondérée, TCO). Utiliser pour : conception et choix d'architecture de données, modélisation, analyse de coûts plateformes, conformité réglementation données, traçabilité et sécurisation des données."
+metadata:
+  agent-created: "true"
+---
+
+# Skill — Architecture de données
+
+Connaissances et outils pour concevoir, choisir et guider l'architecture de données : modélisation, plateformes, patrons d'architecture, règlementation, aide à la décision.
+
+## Structure (lazy loading)
+
+Charger **à la demande** selon le besoin identifié ; ne pas charger tout le répertoire d'un coup.
+
+| Besoin | Fichier(s) à charger |
+|--------|----------------------|
+| Modélisation d'une base de données | `references/bases-de-donnees.md` (7 familles, formes normales, ACID) + `gabarits/modele-de-donnees.md` |
+| Choix d'une plateforme ou comparaison | `plateformes/<nom>.md` (une fiche par plateforme) + `scripts/cout_plateformes.py` (calculateur TCO) + `references/aide-a-la-decision.md` + `gabarits/matrice-decision-donnees.md` |
+| Patrons d'architecture de données | `patrons/<nom>.md` (une fiche par patron : Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa) |
+| Règlementation protection des données | `references/protection-donnees.md` (Québec, Canada, Europe, USA) |
+| Cycle de vie des données (document projet) | Gabarit existant : skill `architecture-solution-gabarits`, fichier `gabarits/10-cycle_vie_donnees.md` (niveau solution — ne pas dupliquer) |
+
+## Plateformes couvertes
+
+Une fiche par plateforme dans `plateformes/` :
+
+- `snowflake.md`
+- `microsoft-fabric.md`
+- `databricks.md`
+- `sap.md` (HANA / Datasphere / BW)
+- `ibm-guardium.md` (+ comparaison des solutions similaires : BigID, Collibra, Immuta, Varonis…)
+- `denodo.md` (virtualisation ; alternative : Dremio)
+
+Chaque fiche contient : positionnement, modèle de coût natif, intégration multiplateformes, pièges, renvois vers le calculateur de coût (`scripts/cout_plateformes.py`) et les patrons associés. Modèles de prix **datés et sourcés** (mention « à vérifier à la date d'usage »).
+
+## Patrons d'architecture
+
+Une fiche par patron dans `patrons/` :
+
+- `outbox-inbox.md`
+- `cdc.md` (Change Data Capture)
+- `event-sourcing.md`
+- `cqrs.md`
+- `medallion.md` (bronze/silver/gold — Databricks, Fabric)
+- `lambda-kappa.md`
+
+Chaque fiche contient : définition, quand utiliser / ne pas utiliser, implémentation par plateforme (Azure, AWS, Databricks, Snowflake), pièges.
+
+## Références transverses
+
+- `references/bases-de-donnees.md` — les 7 familles de bases de données (relationnelles, colonne, document, clé-valeur, time series, graphe, vectorielle) : modéliser avec chacune, quand utiliser, hybrides ; formes normales (1NF → BCNF) et dénormalisation assumée ; ACID.
+- `references/protection-donnees.md` — règlementations : Québec (loi 25 secteur public, loi 25 / PPL 78 secteur privé), Canada (LPRPDE), Europe (RGPD et dérivés), USA (CCPA/CPRA et lois sectorielles) ; classification, cycle de vie, rétention.
+- `references/aide-a-la-decision.md` — méthode : identifier les options, critères et poids (somme = 100 %), analyse de coûts / TCO, recommandation traçable vers l'ADR et le gabarit DAS `07`.
+
+## Gabarits
+
+- `gabarits/matrice-decision-donnees.md` — choix de plateformes data : coût, performance, gouvernance, conformité Québec/Europe/USA, écosystème, enfermement.
+- `gabarits/modele-de-donnees.md` — conceptuel / logique / physique + contrôle des formes normales + traçabilité.
+
+## Scripts
+
+- `scripts/cout_plateformes.py` — **calculateur de coût unique multi-plateformes** : entrée CLI cohérente (volumétrie, requêtes, rétention, utilisateurs → estimation TCO + hypothèses affichées) ; modèles de prix datés et sourcés par plateforme.
+
+## Déclencheurs
+
+**Français** : architecture de données, modélisation de données, bases de données, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, virtualisation de données, Outbox, Inbox, CDC, Change Data Capture, event sourcing, CQRS, medallion, lambda architecture, kappa architecture, formes normales, ACID, RGPD, loi 25, LPRPDE, CCPA, protection des données personnelles, classification des données, cycle de vie des données, traçabilité des données, TCO, coût plateforme, matrice de décision.
+
+**Anglais** : data architecture, data modeling, database design, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, data virtualization, Outbox pattern, Inbox pattern, CDC, event sourcing, CQRS, medallion architecture, lambda architecture, kappa architecture, normal forms, ACID, GDPR, PIPEDA, CCPA, data classification, data lifecycle, data lineage, TCO, cost analysis, decision matrix.
