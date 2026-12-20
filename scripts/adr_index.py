@@ -25,10 +25,15 @@ affichées. Sans `--composant`, le classement repose sur les mots-clés seuls.
 `show` : `--sections` parmi decision, impl, contexte, consequences, alternatives, criteres,
 historique, references (le statut est toujours affiché). Sans `--sections` : ADR complète.
 `--voisins` : ADR citées par N et ADR qui citent N (aucun suivi automatique).
-`add` : crée l'entrée (portée et composants déduits des chemins cités, reste = `A_COMPLETER`).
+`add` : crée l'entrée (portée et composants déduits des chemins cités, reste = `A_COMPLETER`), puis
+liste les ADR actives à qualifier : citées par la nouvelle ADR ou partageant un composant. Chaque lien
+reçoit un verdict validé : remplace, amende, complète ou dépend de.
 `valider` : recalcule `empreinte` après relecture de l'entrée.
 `check` : contrôle de complétude et de cohérence (code 1 en cas d'écart). `--staged` lit l'état indexé
-par git (hook pre-commit) au lieu de l'arbre de travail.
+par git (hook pre-commit) au lieu de l'arbre de travail. Erreurs de remplacement : ADR `Superseded` sans
+`superseded_by` ni remplaçante ; `superseded_by` dont la cible ne cite pas l'ADR dans `supersedes`.
+Avertissement (code 0) : une ADR créée à partir de `RELATIONS_TYPEES_DEPUIS` cite, dans ses `Références`,
+une ADR active sans type de relation (remplace, complète, dépend de) ; les ADR de `supersedes` sont typées.
 
 `empreinte` : hachage des sections Contexte, Décision, Notes d'implémentation et Historique des
 amendements. Le statut est exclu : un changement de statut ne demande aucune mise à jour.
@@ -53,6 +58,11 @@ PORTEES = ("core", "homelab", "matching-cv-ao", "hors-workflow")
 PLACEHOLDER = "A_COMPLETER"
 WORKFLOWS = ("core", "homelab", "matching-cv-ao")
 ENTRY_FIELDS = ("portee", "composants", "mots_cles", "resume", "empreinte")
+# Date de création (incluse) à partir de laquelle un lien vers une ADR active doit porter un type de relation.
+RELATIONS_TYPEES_DEPUIS = "2026-12-20"
+RELATION_MOTS = ("remplace", "complete", "depend de")  # pliés (sans accent, minuscules)
+MAX_CANDIDATES = 10
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 # clé de section -> début (plié) du titre `## `
 SECTIONS = {
@@ -514,7 +524,78 @@ def check(src: Source) -> list[str]:
         for token in adr.supersedes + adr.superseded_by:
             if not resolve(token, adrs):
                 errors.append(f"supersedes-inexistant {adr.number} : `{token}` ne désigne aucune ADR ({adr.name})")
+    errors.extend(replacement_errors(adrs))
     return errors
+
+
+def replacement_errors(adrs: list[Adr]) -> list[str]:
+    """Cohérence `Superseded` ⇄ `supersedes` / `superseded_by`. Une ADR `Accepted` remplacée en partie
+    (`supersedes` d'une remplaçante, sans `superseded_by`) reste valide."""
+    errors: list[str] = []
+    succ = successors(adrs)
+    for adr in adrs:
+        if adr.status == "superseded" and not adr.superseded_by and not succ[adr.stem]:
+            errors.append(f"remplacement-sans-remplacante {adr.number} : statut Superseded sans `superseded_by` "
+                          f"ni ADR qui la remplace ({adr.name})")
+        targets = {t.stem: t for tok in adr.superseded_by for t in resolve(tok, adrs)}
+        for stem in sorted(targets):
+            target = targets[stem]
+            if target.stem != adr.stem:
+                cited_back = {t.stem for tok in target.supersedes for t in resolve(tok, adrs)}
+                if adr.stem not in cited_back:
+                    errors.append(f"remplacement-non-reciproque {adr.number} : `superseded_by` désigne {target.number}, "
+                                  f"qui ne cite pas {adr.number} dans `supersedes` ({adr.name})")
+    return errors
+
+
+def relation_warnings(adrs: list[Adr]) -> list[str]:
+    """ADR créées à partir de `RELATIONS_TYPEES_DEPUIS` : un lien de `Références` vers une ADR active
+    porte, après le lien, un type de relation (remplace, complète, dépend de)."""
+    succ = successors(adrs)
+    by_stem = {a.stem: a for a in adrs}
+    found: list[str] = []
+    for adr in adrs:
+        if not DATE_RE.fullmatch(adr.date) or adr.date < RELATIONS_TYPEES_DEPUIS:
+            continue
+        declared = {t.stem for tok in adr.supersedes for t in resolve(tok, adrs)}
+        untyped: list[str] = []
+        for line in (adr.section("references") or "").splitlines():
+            links = list(LINK_RE.finditer(line))
+            if not links:
+                continue
+            targets = {t.stem for m in links for t in resolve(m.group(1), adrs)}
+            targets -= declared | {adr.stem}
+            active = sorted(s for s in targets if by_stem[s].status != "rejected" and not is_replaced(by_stem[s], succ))
+            if active and not any(word in fold(line[links[-1].end():]) for word in RELATION_MOTS):
+                untyped.extend(by_stem[s].number for s in active)
+        if untyped:
+            found.append(f"relation-non-typee {adr.number} : `Références` cite {', '.join(sorted(set(untyped)))} "
+                         f"sans type de relation (remplace, complète, dépend de) ({adr.name})")
+    return found
+
+
+def candidates(new: Adr, composants: list[str], adrs: list[Adr], entries: dict[str, dict]) -> list[tuple[Adr, str]]:
+    """ADR actives à qualifier pour `new` : citées par elle ou partageant un composant."""
+    succ = successors(adrs)
+    cited_by_new = cited(new, adrs)
+    declared = {t.stem for tok in new.supersedes for t in resolve(tok, adrs)}
+    found: list[tuple[Adr, str]] = []
+    for adr in adrs:
+        if adr.stem == new.stem or adr.status == "rejected" or is_replaced(adr, succ):
+            continue
+        reasons = []
+        if adr.stem in declared:
+            reasons.append("déclarée dans supersedes")
+        elif adr.stem in cited_by_new:
+            reasons.append("citée par la nouvelle ADR")
+        entry = entries.get(entry_key(adr, adrs))
+        hit = [c for c in (entry["composants"] if entry else []) if any(path_match(c, q) for q in composants)]
+        if hit:
+            reasons.append("composant " + ",".join(hit[:2]))
+        if reasons:
+            found.append((adr, "; ".join(reasons)))
+    found.sort(key=lambda item: (not item[1].startswith(("déclarée", "citée")), -int(item[0].number), item[0].name))
+    return found
 
 
 # --------------------------------------------------------------------------- commandes
@@ -599,6 +680,15 @@ def cmd_add(args: argparse.Namespace) -> int:
     path = write_entry(src, key, entry)
     print(f"{path.relative_to(src.root).as_posix()} créé : compléter `resume`, `mots_cles` et vérifier "
           f"`portee`/`composants`, puis `adr_index.py check`.")
+    found = candidates(adr, composants, adrs, existing)
+    if not found:
+        print("Aucune ADR active liée à qualifier.")
+        return 0
+    print("ADR actives à qualifier avant rédaction (remplace, amende, complète, dépend de) :")
+    for other, reason in found[:MAX_CANDIDATES]:
+        print(describe(other, existing.get(entry_key(other, adrs), {}).get("resume", ""), reason))
+    if len(found) > MAX_CANDIDATES:
+        print(f"{len(found) - MAX_CANDIDATES} autres ADR actives non affichées")
     return 0
 
 
@@ -626,9 +716,12 @@ def cmd_valider(args: argparse.Namespace) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    errors = check(Source(args.root, staged=args.staged))
+    src = Source(args.root, staged=args.staged)
+    errors = check(src)
     for line in errors:
         print(f"erreur {line}")
+    for line in relation_warnings(src.adrs()):
+        print(f"avertissement {line}")
     if errors:
         print(f"{len(errors)} écart(s) dans l'index des ADR", file=sys.stderr)
         return 1

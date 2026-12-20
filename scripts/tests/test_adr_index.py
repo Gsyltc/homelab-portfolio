@@ -524,7 +524,9 @@ class CheckTests(Base):
         self.assertEqual(self.codes(), ["empreinte-perimee"])
 
     def test_changement_de_statut_sans_effet(self):
-        self.repo.adr("0001-a", status="Superseded")
+        self.repo.adr("0001-a", status="Superseded par [ADR-0002](0002-b.md)", superseded_by="0002-b")
+        self.repo.adr("0002-b", supersedes="0001-a")
+        self.repo.entry("0002")
         self.assertEqual(self.errors(), [])
 
     def test_portee_invalide(self):
@@ -585,6 +587,163 @@ class CheckTests(Base):
 
 
 @unittest.skipUnless(shutil.which("git"), "git absent")
+
+def refs(*lines: str) -> str:
+    return "\n".join(lines)
+
+
+class RemplacementTests(Base):
+    def errors(self) -> list[str]:
+        return adr_index.check(adr_index.Source(self.repo.root))
+
+    def codes(self) -> list[str]:
+        return [e.split(" ")[0] for e in self.errors()]
+
+    def pair(self, old_status="Superseded par [ADR-0002](0002-b.md)", old_by="0002-b", new_supersedes="0001-a"):
+        self.repo.adr("0001-a", status=old_status, superseded_by=old_by)
+        self.repo.entry("0001")
+        self.repo.adr("0002-b", supersedes=new_supersedes)
+        self.repo.entry("0002")
+
+    def test_remplacement_total_coherent(self):
+        self.pair()
+        self.assertEqual(self.errors(), [])
+
+    def test_superseded_sans_remplacante(self):
+        self.repo.adr("0001-a", status="Superseded")
+        self.repo.entry("0001")
+        self.assertEqual(self.codes(), ["remplacement-sans-remplacante"])
+
+    def test_superseded_remplacee_par_supersedes_de_la_nouvelle(self):
+        self.repo.adr("0001-a", status="Superseded")
+        self.repo.entry("0001")
+        self.repo.adr("0002-b", supersedes="0001-a")
+        self.repo.entry("0002")
+        self.assertEqual(self.errors(), [])
+
+    def test_superseded_by_non_reciproque(self):
+        self.pair(new_supersedes="")
+        self.assertEqual(self.codes(), ["remplacement-non-reciproque"])
+
+    def test_remplacement_partiel_reste_valide(self):
+        # cas 0108 / 0109 : l'ancienne reste Accepted, la nouvelle porte `supersedes`
+        self.repo.adr("0001-a", historique="2026-12-13 : partie remplacée par 0002.")
+        self.repo.entry("0001")
+        self.repo.adr("0002-b", supersedes="0001-a")
+        self.repo.entry("0002")
+        self.assertEqual(self.errors(), [])
+
+    def test_superseded_by_inexistant_signale_une_seule_erreur(self):
+        self.repo.adr("0001-a", status="Superseded par [ADR-0099](0099-fantome.md)")
+        self.repo.entry("0001")
+        self.assertEqual(self.codes(), ["supersedes-inexistant"])
+
+
+class RelationsTypeesTests(Base):
+    def warnings(self) -> list[str]:
+        return adr_index.relation_warnings(adr_index.Source(self.repo.root).adrs())
+
+    def write(self, name: str, references: str, date="2026-12-20", **kwargs) -> None:
+        text = adr_text(**kwargs).replace("2026-01-02", date) + f"\n## Références\n\n{references}\n"
+        (self.repo.root / "decisions" / f"{name}.md").write_text(text, encoding="utf-8")
+
+    def setUp(self):
+        super().setUp()
+        self.repo.adr("0001-a")
+        self.repo.entry("0001")
+
+    def test_lien_non_type_avertit(self):
+        self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)")
+        self.assertEqual([w.split(" ")[0] for w in self.warnings()], ["relation-non-typee"])
+
+    def test_lien_type_sans_avertissement(self):
+        for mot in ("remplace", "complète", "dépend de"):
+            with self.subTest(mot=mot):
+                self.write("0002-b", f"- **REF-001** : [ADR-0001 - titre](0001-a.md) — {mot}")
+                self.assertEqual(self.warnings(), [])
+
+    def test_mot_dans_le_titre_ne_type_pas_le_lien(self):
+        self.write("0002-b", "- **REF-001** : [ADR-0001 - Complète le reste](0001-a.md)")
+        self.assertEqual(len(self.warnings()), 1)
+
+    def test_adr_anterieure_a_la_date_exemptee(self):
+        self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)", date="2026-12-19")
+        self.assertEqual(self.warnings(), [])
+
+    def test_adr_remplacee_ignoree(self):
+        self.repo.adr("0001-a", status="Superseded par [ADR-0003](0003-c.md)", superseded_by="0003-c")
+        self.repo.adr("0003-c", supersedes="0001-a")
+        self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)")
+        self.assertEqual(self.warnings(), [])
+
+    def test_adr_de_supersedes_consideree_typee(self):
+        self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)", supersedes="0001-a", status="Proposed")
+        self.assertEqual(self.warnings(), [])
+
+    def test_lien_externe_ou_ligne_sans_adr_ignores(self):
+        self.write("0002-b", "- **REF-001** : [Doc](https://exemple.org/doc)")
+        self.assertEqual(self.warnings(), [])
+
+    def test_check_affiche_l_avertissement_sans_echec(self):
+        self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)")
+        self.repo.entry("0002")
+        code, out, _ = self.repo.run("check")
+        self.assertEqual(code, 0)
+        self.assertIn("avertissement relation-non-typee 0002", out)
+        self.assertIn("conforme", out)
+
+
+class CandidatesTests(Base):
+    def test_add_liste_les_adr_citees_et_a_composant_commun(self):
+        self.repo.adr("0001-citee")
+        self.repo.entry("0001", composants=["core/x"], resume="Résumé citée.")
+        self.repo.adr("0002-commune")
+        self.repo.entry("0002", composants=["core/sensors/a.md"], resume="Résumé commune.")
+        self.repo.adr("0003-autre")
+        self.repo.entry("0003", composants=["homelab/y"], resume="Autre.")
+        self.repo.adr("0010-nouvelle", status="Proposed",
+                      decision="Voir [ADR-0001](0001-citee.md) et `core/sensors/a.md`.")
+        code, out, _ = self.repo.run("add", "0010")
+        self.assertEqual(code, 0)
+        self.assertIn("ADR actives à qualifier", out)
+        self.assertIn("0001 |", out)
+        self.assertIn("citée par la nouvelle ADR", out)
+        self.assertIn("0002 |", out)
+        self.assertIn("composant core/sensors/a.md", out)
+        self.assertNotIn("0003 |", out)
+
+    def test_add_ecarte_les_adr_remplacees_et_rejetees(self):
+        self.repo.adr("0001-ancienne", status="Superseded par [ADR-0002](0002-b.md)", superseded_by="0002-b")
+        self.repo.entry("0001")
+        self.repo.adr("0002-b", supersedes="0001-ancienne")
+        self.repo.entry("0002")
+        self.repo.adr("0003-rejetee", status="Rejected")
+        self.repo.entry("0003")
+        self.repo.adr("0010-nouvelle", status="Proposed",
+                      decision="Voir [a](0001-ancienne.md) et [c](0003-rejetee.md).")
+        out = self.repo.run("add", "0010")[1]
+        self.assertIn("Aucune ADR active liée", out)
+
+    def test_add_signale_supersedes_declare(self):
+        self.repo.adr("0001-a")
+        self.repo.entry("0001")
+        self.repo.adr("0010-nouvelle", status="Proposed", supersedes="0001-a")
+        out = self.repo.run("add", "0010")[1]
+        self.assertIn("déclarée dans supersedes", out)
+
+    def test_add_sans_candidate(self):
+        self.repo.adr("0010-nouvelle", status="Proposed")
+        self.assertIn("Aucune ADR active liée", self.repo.run("add", "0010")[1])
+
+    def test_add_limite_la_liste(self):
+        for n in range(1, 13):
+            self.repo.adr(f"{n:04d}-a")
+            self.repo.entry(f"{n:04d}", composants=["core/x"])
+        self.repo.adr("0020-nouvelle", status="Proposed", decision="Voir `core/x`.")
+        out = self.repo.run("add", "0020")[1]
+        self.assertIn("2 autres ADR actives non affichées", out)
+
+
 class StagedTests(Base):
     def git(self, *args: str) -> None:
         subprocess.run(["git", *args], cwd=self.repo.root, check=True, capture_output=True,
