@@ -8,8 +8,8 @@ Ces règles reprennent les **invariants non négociables** déjà en vigueur (el
   - _portée_ : workspace · _origine_ : core-workflow.md, HOM-520 · _ajoutée le_ : 2026-09-02 · _modifiée le_ : 2026-12-19
 - **RULE-WS-002** — Chaque décision structurante est tracée dans un ADR ; aucune décision acceptée sans validation humaine.
   - _portée_ : workspace · _origine_ : core-workflow.md · _ajoutée le_ : 2026-09-02
-- **RULE-WS-003** — La piste d'audit vit sur l'issue Multica ; on ajoute des commentaires, on n'écrase jamais l'historique.
-  - _portée_ : workspace · _origine_ : core-workflow.md · _ajoutée le_ : 2026-09-02
+- **RULE-WS-003** — La piste d'audit vit sur l'issue de la plateforme ; on ajoute des commentaires, on n'écrase jamais l'historique.
+  - _portée_ : workspace · _origine_ : core-workflow.md · _ajoutée le_ : 2026-09-02 · _modifiée le_ : 2026-12-20
 - **RULE-WS-004** — Chaque choix est validé / rejeté / commenté séparément (validation humaine granulaire) ; rien n'avance sur un élément non validé.
   - _portée_ : workspace · _origine_ : core-workflow.md · _ajoutée le_ : 2026-09-02
 - **RULE-WS-005** — Information requise manquante → demander à l'humain et attendre ; ne jamais supposer.
