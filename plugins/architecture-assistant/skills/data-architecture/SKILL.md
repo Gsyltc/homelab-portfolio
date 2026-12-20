@@ -1,6 +1,6 @@
 ---
 name: data-architecture
-description: "Architecture de données : modélisation (7 familles de bases, formes normales, ACID), plateformes (Snowflake, Microsoft Fabric, Databricks, SAP, IBM Guardium, Denodo), patrons d'architecture (Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa), règlementations protection des données (Québec, Canada, Europe, USA), aide à la décision (matrice pondérée, TCO). Utiliser pour : conception et choix d'architecture de données, modélisation, analyse de coûts plateformes, conformité réglementation données, traçabilité et sécurisation des données."
+description: "Architecture de données : modélisation (7 familles de bases, formes normales, ACID), plateformes (Snowflake, Microsoft Fabric, Databricks, SAP, IBM Guardium, Denodo), patrons d'architecture (Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa), règlementations protection des données (Québec, Canada, Europe, USA), aide à la décision (matrice pondérée, TCO), intégrations inter-plateformes. Utiliser pour : conception et choix d'architecture de données, sélection et comparaison de plateformes data, modélisation, analyse de coûts plateformes, conformité réglementation données, traçabilité et sécurisation des données."
 metadata:
   agent-created: "true"
 ---
@@ -11,12 +11,12 @@ Connaissances et outils pour concevoir, choisir et guider l'architecture de donn
 
 ## Structure (lazy loading)
 
-Charger **à la demande** selon le besoin identifié ; ne pas charger tout le répertoire d'un coup.
+Charger **à la demande** selon le besoin identifié ; ne pas charger tout le répertoire d'un coup. Le lazy loading est porté par cette table de routage et l'unité « une fiche par sujet » — pas par du front matter YAML par fichier (la spec Agent Skills n'en définit aucun hors `SKILL.md`, où les champs sont fermés).
 
 | Besoin | Fichier(s) à charger |
 |--------|----------------------|
 | Modélisation d'une base de données | `references/bases-de-donnees.md` (7 familles, formes normales, ACID) + `gabarits/modele-de-donnees.md` |
-| Choix d'une plateforme ou comparaison | `plateformes/<nom>.md` (une fiche par plateforme) + `scripts/cout_plateformes.py` (calculateur TCO) + `references/aide-a-la-decision.md` + `gabarits/matrice-decision-donnees.md` |
+| Choix d'une plateforme ou comparaison | `references/choix-plateforme.md` (guide de sélection : cas d'usage, simplicité d'intégration, sécurité, pièges, matrice d'intégrations inter-plateformes) puis, seulement pour la plateforme en short-list, `plateformes/<nom>.md` + `scripts/cout_plateformes.py` (calculateur TCO) + `references/aide-a-la-decision.md` + `gabarits/matrice-decision-donnees.md`. Scoring assisté par Laya : `scripts/scoring_plateformes.py` (contrat `scripts/plateformes/scoring-plateformes.questions.json`, skill `laya` en dépendance) |
 | Patrons d'architecture de données | `patrons/<nom>.md` (une fiche par patron : Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa) |
 | Règlementation protection des données | `references/protection-donnees.md` (Québec, Canada, Europe, USA) |
 | Cycle de vie des données (document projet) | Gabarit existant : skill `architecture-solution-gabarits`, fichier `gabarits/10-cycle_vie_donnees.md` (niveau solution — ne pas dupliquer) |
@@ -34,6 +34,8 @@ Une fiche par plateforme dans `plateformes/` :
 
 Chaque fiche contient : positionnement, modèle de coût natif, intégration multiplateformes, pièges, renvois vers le calculateur de coût (`scripts/cout_plateformes.py`) et les patrons associés. Modèles de prix **datés et sourcés** (mention « à vérifier à la date d'usage »).
 
+Pour comparer ou choisir entre plateformes, charger d'abord `references/choix-plateforme.md` : une seule lecture remplace les six fiches (cas d'usage adaptés, simplicité d'intégration, sécurité native, pièges, matrice d'intégrations inter-plateformes, sélection en trois critères).
+
 ## Patrons d'architecture
 
 Une fiche par patron dans `patrons/` :
@@ -49,6 +51,7 @@ Chaque fiche contient : définition, quand utiliser / ne pas utiliser, implémen
 
 ## Références transverses
 
+- `references/choix-plateforme.md` — guide de sélection des plateformes : tableau comparatif (cas d'usage, simplicité d'intégration, sécurité, pièges), matrice d'intégrations inter-plateformes, sélection en trois critères ; entrée unique du comparatif (lazy loading).
 - `references/bases-de-donnees.md` — les 7 familles de bases de données (relationnelles, colonne, document, clé-valeur, time series, graphe, vectorielle) : modéliser avec chacune, quand utiliser, hybrides ; formes normales (1NF → BCNF) et dénormalisation assumée ; ACID.
 - `references/protection-donnees.md` — règlementations : Québec (loi 25 secteur public, loi 25 / PPL 78 secteur privé), Canada (LPRPDE), Europe (RGPD et dérivés), USA (CCPA/CPRA et lois sectorielles) ; classification, cycle de vie, rétention.
 - `references/aide-a-la-decision.md` — méthode : identifier les options, critères et poids (somme = 100 %), analyse de coûts / TCO, recommandation traçable vers l'ADR et le gabarit DAS `07`.
@@ -61,9 +64,10 @@ Chaque fiche contient : définition, quand utiliser / ne pas utiliser, implémen
 ## Scripts
 
 - `scripts/cout_plateformes.py` — **calculateur de coût unique multi-plateformes** : entrée CLI cohérente (volumétrie, requêtes, rétention, utilisateurs → estimation TCO + hypothèses affichées) ; modèles de prix datés et sourcés par plateforme.
+- `scripts/scoring_plateformes.py` — **scoring Laya des plateformes** : contexte client + fiches plateformes en document, contrat `scripts/plateformes/scoring-plateformes.questions.json` (une question « noul » par critère × plateforme), appel Laya en une passe via la skill `laya` (`--laya-dir` ou `$LAYA_SCRIPTS_DIR`), agrégation pondérée déterministe (poids par critère, défaut 40/30/30, somme 100), classement + recommandation. Échec fermé : doute ou service indisponible → `non_evalue`, recommandation `humain` ; scores indicatifs (calibration du seuil différée), le TCO et la matrice pondérée restent la source de vérité. Tests : `scripts/tests/test_scoring_plateformes.py` (faux service, aucun réseau).
 
 ## Déclencheurs
 
-**Français** : architecture de données, modélisation de données, bases de données, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, virtualisation de données, Outbox, Inbox, CDC, Change Data Capture, event sourcing, CQRS, medallion, lambda architecture, kappa architecture, formes normales, ACID, RGPD, loi 25, LPRPDE, CCPA, protection des données personnelles, classification des données, cycle de vie des données, traçabilité des données, TCO, coût plateforme, matrice de décision.
+**Français** : architecture de données, modélisation de données, bases de données, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, virtualisation de données, choix de plateforme, comparaison de plateformes data, intégration inter-plateformes, sécurité des données, scoring plateforme, scoring Laya, Outbox, Inbox, CDC, Change Data Capture, event sourcing, CQRS, medallion, lambda architecture, kappa architecture, formes normales, ACID, RGPD, loi 25, LPRPDE, CCPA, protection des données personnelles, classification des données, cycle de vie des données, traçabilité des données, TCO, coût plateforme, matrice de décision.
 
-**Anglais** : data architecture, data modeling, database design, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, data virtualization, Outbox pattern, Inbox pattern, CDC, event sourcing, CQRS, medallion architecture, lambda architecture, kappa architecture, normal forms, ACID, GDPR, PIPEDA, CCPA, data classification, data lifecycle, data lineage, TCO, cost analysis, decision matrix.
+**Anglais** : data architecture, data modeling, database design, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, data virtualization, platform selection, cross-platform integration, data security, Outbox pattern, Inbox pattern, CDC, event sourcing, CQRS, medallion architecture, lambda architecture, kappa architecture, normal forms, ACID, GDPR, PIPEDA, CCPA, data classification, data lifecycle, data lineage, TCO, cost analysis, decision matrix.

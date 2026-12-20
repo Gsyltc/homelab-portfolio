@@ -22,7 +22,8 @@ Définir les critères de décision (ce qui compte pour l'organisation) et leur 
 | **Performance** | Latence des requêtes, débit, scalabilité | 15-25 % |
 | **Facilité d'intégration** | Intégration avec l'écosystème existant (cloud, ERP, BI) | 10-20 % |
 | **Gouvernance et conformité** | Support RGPD, LPRPDE, CCPA, classification des données | 10-20 % |
-| **Écosystème et社区** | Maturité, documentation, communauté, support éditeur | 5-15 % |
+| **Sécurité** | Sécurité native de la plateforme : contrôle d'accès granulaire (RBAC/ABAC), chiffrement, détection d'anomalies, cloisonnement des accès | 10-20 % |
+| **Écosystème et communauté** | Maturité, documentation, communauté, support éditeur | 5-15 % |
 | **Vendor lock-in** | Facilité de migration vers une autre plateforme | 5-15 % |
 | **Skills internes** | Compétences disponibles en interne ou facilité de recrutement | 5-15 % |
 
@@ -36,10 +37,11 @@ Pour chaque critère, noter chaque option sur une échelle cohérente (ex. 1 à 
 
 | Critère | Poids | Snowflake | Fabric | Databricks |
 |---------|-------|-----------|--------|------------|
-| Coût total (TCO) | 25 % | 3 | 4 | 3 |
-| Performance | 20 % | 5 | 4 | 5 |
+| Coût total (TCO) | 20 % | 3 | 4 | 3 |
+| Performance | 15 % | 5 | 4 | 5 |
 | Facilité d'intégration | 15 % | 3 | 5 | 3 |
-| Gouvernance et conformité | 15 % | 4 | 4 | 4 |
+| Gouvernance et conformité | 10 % | 4 | 4 | 4 |
+| Sécurité | 10 % | 4 | 4 | 4 |
 | Écosystème et communauté | 10 % | 4 | 3 | 5 |
 | Vendor lock-in | 10 % | 3 | 2 | 4 |
 | Skills internes | 5 % | 3 | 4 | 3 |
@@ -48,7 +50,7 @@ Pour chaque critère, noter chaque option sur une échelle cohérente (ex. 1 à 
 
 Pour chaque option, calculer le **total pondéré** = somme(poids × note). L'option avec le total le plus élevé est recommandée, **sous réserve d'analyse critique** (voir pièges).
 
-**Exemple** : Snowflake = (0.25×3) + (0.20×5) + ... = 3.85 ; Fabric = 4.10 ; Databricks = 3.95 → **Fabric recommandée**.
+**Exemple** : Snowflake = (0.20×3) + (0.15×5) + ... = 3.65 ; Fabric = 3.90 ; Databricks = 3.75 → **Fabric recommandée**.
 
 ### Étape 5 : analyser les coûts / TCO
 
