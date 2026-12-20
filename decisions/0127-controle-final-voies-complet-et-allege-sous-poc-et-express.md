@@ -121,6 +121,7 @@ Un stage dédié à `poc` et `express`, dupliquant les steps.
 ## Historique des amendements
 
 - 2026-12-19 : décision 3, sous `allege`, le lot est produit par l'unité de travail unique du découpage et consigné sur l'issue par la liste des fichiers modifiés avant l'ouverture du contrôle final. La voie est inchangée. Voir [ADR-0130](0130-openspec-allege-inline-saute-sans-specs-et-lot-explicite-sous-poc-et-express.md).
+- 2026-12-19 : NEG-004, l'écart de l'entrée obligatoire `controle_securite_coherence` de la consolidation est traité (contrôle final toujours produit, « sans objet » sans déploiement). L'attestation du coordinateur prime sur la sonde de fichier pour `livrables_detailles` à la frontière `construction-operation`. Voies inchangées. Voir [ADR-0131](0131-gates-dinception-sous-poc-et-express-et-controle-final-toujours-produit.md).
 
 ## Références
 

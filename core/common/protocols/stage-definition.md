@@ -18,6 +18,7 @@ reviewer: <fonction|null>              # fonction de revue (Reviewer de sécurit
 review_class: <adversarial|advisory|none>        # nature de la revue indépendante (voir ci-dessous)
 review_artifact: <nom-du-livrable-md>  # (si reviewer != null) livrable Markdown portant la section ## Review ajoutée
 human_gate: <none|light|granular|explicit>       # gate humain applicable au stage (extension maison — force du gate)
+gate_par_scope: {<scope>: <none|conditional>}    # (optionnel, forme en ligne) gate absent ou conditionnel sous certains scopes
 produces: [<artefact>, ...]            # artefacts produits en sortie (arêtes avant)
 consumes: [{artifact: <nom>, required: <true|false>, required_on: [<voie>, ...]}, ...]   # artefacts consommés en entrée (arêtes arrière) ; `required_on` optionnel
 requires_stage: [<slug>, ...]          # stages pré-requis communs à toutes les voies (peut être vide)
@@ -39,6 +40,7 @@ outputs: "<description libre des sorties>"
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
 | `lead_agent`, `support_agents`, `reviewer` | **fonctions** du workspace : Architecture Solution & Intégration (coordinateur), Architecte de solution, Architecte de données, Architecte AWS, Architecte Azure, Infrastructure Windows, Architecte cybersécurité, Reviewer de cohérence, Reviewer de sécurité, OpenSpec Expert, Experte d'archivage, Agent de notifications — validées contre `core/agents/*.md` |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
+| `gate_par_scope` | (optionnel) `{<scope>: none \| conditional}` : gate du stage absent (`none`) ou limité à un cas énoncé par la fiche (`conditional`) sous ces scopes seulement ; clés incluses dans `scopes`. Lu par la carte et le lint ; absent ⇒ `human_gate` s'applique sous tous les scopes |
 | `human_gate` | matérialise les gates du workspace : `none` (Initialization), `light` (Ideation), `granular` (Inception ; en Construction, seul `consolidation-handoff`, le gate unique de la phase), `none` (autres stages de Construction), `explicit` (Operation) |
 
 ### `mode` — topologie de communication (qui parle à qui pendant le corps)

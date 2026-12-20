@@ -212,7 +212,7 @@ Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute 
 
 - **`security-patch`** : analyse d'impact obligatoire ; Architecte cybersécurité pilote ; vérification `renforcé` ; revue de sécurité de l'ADR **complète**.
 - **`enterprise`** : classification des données et applicabilité des normes tracées dans le registre de décisions (y compris « aucune norme requise ») ; Depth ≥ `standard` ; revue de sécurité de l'ADR **complète**.
-- **`express`** : aucun allègement sur action à impact ; dès déploiement, `security-consistency-check` s'exécute et la vérification est ≥ `standard`.
+- **`express`** : aucun allègement sur action à impact ; dès déploiement, `security-consistency-check` lance ses revues et la vérification est ≥ `standard`. Sans déploiement, le stage consigne « sans objet : plancher OWASP / STRIDE actif ».
 - **`poc`** : jetable, **non promouvable** tel quel ; toute reprise re-déclenche le contrôle sécurité complet du scope cible.
 - **Re-scoping abaissant le contrôle** d'un travail sécuritaire ⇒ validation humaine explicite tracée (STRIDE : Elevation of Privilege / Tampering sur le routage). L'auto-détection est un plancher, jamais un plafond.
 - Détail : [`scopes-and-axes.md`](scopes-and-axes.md).

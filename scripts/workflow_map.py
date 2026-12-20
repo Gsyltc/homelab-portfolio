@@ -67,15 +67,18 @@ def cited_agents(stages: list) -> set:
 
 
 def interventions(stages: list, scope: str) -> tuple:
-    """(total, {gate: n}, [stages conditionnels]) des stages actifs sous `scope` dont `human_gate` n'est pas `none`."""
-    gated = [s for s in stages if not s.errors and s.active_under(scope)
-             and str(s.meta.get("human_gate", "none")) != "none"]
+    """(total, {gate: n}, [stages conditionnels]) des stages actifs sous `scope` dont le gate n'est pas `none`.
+
+    Le gate lit `gate_par_scope` : `none` retire le gate sous ce scope, `conditional` le compte comme conditionnel.
+    """
+    gated = [s for s in stages if not s.errors and s.active_under(scope) and s.gate_under(scope) != "none"]
     counts: dict = {}
     for st in gated:
         gate = str(st.meta["human_gate"])
         counts[gate] = counts.get(gate, 0) + 1
     order = [g for g in stage_lint.GATES if g in counts] + sorted(g for g in counts if g not in stage_lint.GATES)
-    return len(gated), {g: counts[g] for g in order}, [s.slug for s in gated if s.meta.get("execution") == "CONDITIONAL"]
+    conditional = [s.slug for s in gated if s.meta.get("execution") == "CONDITIONAL" or s.gate_under(scope) == "conditional"]
+    return len(gated), {g: counts[g] for g in order}, conditional
 
 
 def scopes_of(root: Path, wf: str) -> list:
@@ -140,7 +143,10 @@ def stage_lines(st, tiers: dict, all_scopes: list) -> list:
     execution = str(meta.get("execution") or "?")
     if execution == "CONDITIONAL" and meta.get("condition"):
         execution += f" ({str(meta['condition'])[:CONDITION_MAX]})"
-    head = [f"- {st.slug}", f"gate={meta.get('human_gate', '?')}", f"{execution} {meta.get('mode', '?')}"]
+    gate = f"gate={meta.get('human_gate', '?')}"
+    if st.gate_par_scope():
+        gate += " (" + ", ".join(f"{sc}: {v}" for sc, v in st.gate_par_scope().items()) + ")"
+    head = [f"- {st.slug}", gate, f"{execution} {meta.get('mode', '?')}"]
     lead = meta.get("lead_agent")
     head.append(f"lead: {lead} ({tiers.get(str(lead), '?')})" if lead else "lead: -")
     # `_split_top` traite l'apostrophe comme un guillemet : une liste peut revenir en un seul élément.

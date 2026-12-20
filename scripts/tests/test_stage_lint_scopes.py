@@ -175,6 +175,44 @@ class GatePlafondTest(ScopesCase):
         self.assertEqual(self.of(devs, "gate-plafond"), [])
 
 
+class GateParScopeTest(ScopesCase):
+    def card_with(self, line: str, gate: str = "granular", scopes: list | None = None) -> str:
+        text = card("build", "production", gate=gate, produces=["livrable"], consumes=[("contrat", True)],
+                    requires=["params"])
+        text = text.replace("\nsensors:", f"\n{line}\nsensors:", 1)
+        return scoped(text, scopes) if scopes is not None else text
+
+    def frontmatter(self, line: str, **kw) -> list:
+        devs = self.run_lint({**BASE, "production/build.md": self.card_with(line, **kw)})
+        return [d for d in self.of(devs, "frontmatter") if "gate_par_scope" in d.message]
+
+    def test_conforme(self) -> None:
+        self.assertEqual(self.frontmatter("gate_par_scope: {s1: none, s2: conditional}", scopes=ALL), [])
+
+    def test_valeur_inconnue(self) -> None:
+        found = self.frontmatter("gate_par_scope: {s1: maybe}", scopes=ALL)
+        self.assertEqual(len(found), 1)
+        self.assertIn("valeur « maybe »", found[0].message)
+
+    def test_scope_non_declare(self) -> None:
+        found = self.frontmatter("gate_par_scope: {s3: none}", scopes=ALL)
+        self.assertEqual(len(found), 1)
+        self.assertIn("scope `s3` absent de `scopes`", found[0].message)
+
+    def test_sans_objet_si_gate_none(self) -> None:
+        found = self.frontmatter("gate_par_scope: {s1: none}", gate="none", scopes=ALL)
+        self.assertEqual(len(found), 1)
+        self.assertIn("`human_gate` vaut `none`", found[0].message)
+
+    def test_mapping_attendu(self) -> None:
+        found = self.frontmatter("gate_par_scope: [s1]", scopes=ALL)
+        self.assertEqual(len(found), 1)
+        self.assertIn("mapping non vide", found[0].message)
+
+    def test_champ_absent_aucun_ecart(self) -> None:
+        self.assertEqual(self.frontmatter("", scopes=ALL), [])
+
+
 class ImportsMiroirTest(ScopesCase):
     def observe(self, sensors: list, body: str) -> dict:
         return {**BASE, "initialisation/observe.md": card(

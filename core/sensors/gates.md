@@ -66,7 +66,7 @@ python3 "$CORE_HOME/core/scripts/sensor.py" --root <projet> gate <id-frontière>
 
 Le script produit le « Rapport de vérification » ci-dessous.
 
-- **`artefacts-presents`** — vérifié par fichier pour `adr_conception`, `adr_a_jour`, `livrables_detailles`, `diagramme_principal`, `couverture_solution` (`.a-valider/<issue>/couverture-solution.yaml`) et `impacts_securite` (`.a-valider/<issue>/impacts_securite.json`). Les autres artefacts (ex. `demande_brute_consignee`) vivent sur l'issue : ils restent `⛔` tant que le coordinateur ne les atteste pas avec `--attest`.
+- **`artefacts-presents`** — vérifié par fichier pour `adr_conception`, `adr_a_jour`, `livrables_detailles`, `diagramme_principal`, `couverture_solution` (`.a-valider/<issue>/couverture-solution.yaml`) et `impacts_securite` (`.a-valider/<issue>/impacts_securite.json`). Pour `adr_conception`, `adr_a_jour`, `coherence_doc_adr` et `livrables_detailles`, l'attestation du coordinateur (`--attest`, « sans objet : aucune ADR » (impact structurant `Non`) ou « sans objet : lot allégé sous `poc` / `express` ») **prime** sur la sonde de fichier et figure au rapport. Les autres artefacts (ex. `demande_brute_consignee`) vivent sur l'issue : ils restent `⛔` tant que le coordinateur ne les atteste pas avec `--attest`.
 - **`liaison-tracabilite`** — verdict du sensor [`traceability`](sensors/traceability.md).
 - **`absence-orphelin`** — verdict du sensor [`upstream-coverage`](sensors/upstream-coverage.md).
 - **`sensors`** — chaque sensor listé pour la frontière est exécuté en balayage de gate.

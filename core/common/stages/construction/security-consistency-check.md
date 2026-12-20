@@ -1,8 +1,8 @@
 ---
 slug: security-consistency-check
 phase: construction
-execution: CONDITIONAL
-condition: "Hors express et poc : toujours. Sous express et poc : seulement si le travail comporte un déploiement ou une action à impact"
+execution: ALWAYS
+condition: "Always executes"
 lead_agent: Architecture Solution & Intégration
 support_agents: [Reviewer de cohérence, OpenSpec Expert]
 mode: inline
@@ -18,7 +18,7 @@ requires_stage_any_of: {complet: [detailed-deliverables, design-and-decisions], 
 sensors: [required-sections-adr, required-sections-architecture, openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Livrables détaillés (sous express et poc : fichiers modifiés par le travail)"
-outputs: "Contrôle final unique : synthèse des revues de cohérence et de sécurité du lot, corrections demandées le cas échéant"
+outputs: "Contrôle final unique : synthèse des revues de cohérence et de sécurité du lot, corrections demandées le cas échéant ; sous poc et express sans déploiement ni action à impact : `controle_securite_coherence` consigné « sans objet », aucune revue"
 ---
 
 # Contrôle final : cohérence et sécurité
@@ -30,6 +30,14 @@ Contrôler, une seule fois et juste avant le gate unique de [`consolidation-hand
 Deux voies exclusives selon le scope ([`scopes-and-axes.md`](../../protocols/scopes-and-axes.md), « Voies du contrôle final ») : `complet` (le lot = les livrables détaillés de [`detailed-deliverables`](detailed-deliverables.md)) et `allege` sous `poc` et `express` (le lot = les fichiers modifiés par le travail ; [`detailed-deliverables`](detailed-deliverables.md) n'est pas actif).
 
 ## Steps
+
+### Step 0 — Sans objet sous `poc` et `express` sans déploiement
+
+Le stage est exécuté sous tous les scopes et produit toujours `controle_securite_coherence` (l'entrée obligatoire de [`consolidation-handoff`](consolidation-handoff.md) n'est jamais absente).
+
+Sous `poc` et `express`, si le travail ne comporte **ni déploiement ni action à impact** : consigner sur l'issue « sans objet : plancher OWASP / STRIDE actif » comme `controle_securite_coherence`, consigner `adr_a_jour` et `coherence_doc_adr` « sans objet : aucune revue lancée », **ne lancer aucune revue**, puis sortir du stage. Le sensor `openspec-valide` reste lancé à la frontière `construction-operation` ([`gates.md`](../../../sensors/gates.md)). Le plancher OWASP / STRIDE reste actif ([`governance-security`](../../protocols/governance-security.md), plancher SG-3) ; la revue de sécurité ciblée de la proposition et la revue de sécurité de l'ADR ont eu lieu en amont quand elles étaient requises.
+
+Tout autre cas : Steps 1 à 5.
 
 ### Step 1 — Ouverture des deux revues
 
@@ -66,6 +74,7 @@ Chaque reviewer joint son rapport (`rapport-verification`, [`reviewer.md`](../..
 Le coordinateur rédige `controle-securite-coherence.md` : synthèse unique, écarts dédoublonnés et classés, points à décision humaine isolés.
 
 - **Aucun écart** : produire `controle_securite_coherence`, `adr_a_jour` (ADR à jour des livrables) et `coherence_doc_adr` (correspondance documentation ↔ ADR vérifiée par le Reviewer de cohérence).
+- **Sans ADR** (impact structurant `Non`) : `adr_a_jour` et `coherence_doc_adr` sont consignés « sans objet : aucune ADR » ; le Reviewer de cohérence ne vérifie que la correspondance documentation ↔ registre.
 - **Écarts** : un seul lot de correctifs par spécialiste (délégation A2A avec la liste des points). Après correctifs, une **seule** re-revue, mêmes deux tâches, limitée aux éléments listés et à leurs effets directs ; tout effet de bord nouveau ou toute modification hors liste est signalé comme nouveau point.
 - **Faille de conception sur une ADR acceptée** : ADR amendée ou remplacée, arrêt (halt-and-ask) avec mention de l'humain.
 - Écart de sécurité non levé : présenté à l'humain au gate de [`consolidation-handoff`](consolidation-handoff.md).

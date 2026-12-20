@@ -116,6 +116,7 @@ L'intention OpenSpec n'est validée que par les décisions de l'ADR.
 - 2026-12-17 : point 2, le `README.md` du projet n'est plus une source de la règle d'activation (la description du projet seule fait foi, avec l'étiquette de l'issue et la demande explicite). Point 3, le verdict est lu et tracé à l'Initialization, non plus au cadrage. Voir [ADR-0121](0121-cycle-openspec-rattache-aux-phases-et-archivage-dans-la-livraison.md).
 - 2026-12-17 : point 5, l'intention OpenSpec n'est plus la ligne 1 du gate de l'ADR. La spécification est validée ligne par ligne à son propre gate avant l'ADR ; l'ADR a ensuite son gate. NEG-001 de [ADR-0121](0121-cycle-openspec-rattache-aux-phases-et-archivage-dans-la-livraison.md) en porte le coût.
 - 2026-12-17 : point 6, le flux sans ADR valide la spécification au gate d'Inception avant toute production, non plus au gate de Construction (sauf sous `express` et `poc`, où elle est la première ligne du gate unique). NEG-003 et NEG-005 sont traités : le stage `openspec-proposal`, actif sous les huit scopes, héberge la proposition. Voir [ADR-0121](0121-cycle-openspec-rattache-aux-phases-et-archivage-dans-la-livraison.md).
+- 2026-12-19 : point 6, sous `express` et `poc`, la spécification n'est plus la première ligne du gate unique de Construction dans tous les cas : avec ADR, elle est validée au gate de l'ADR (avant l'ADR) ; sans ADR, au gate unique de Construction. Voir [ADR-0131](0131-gates-dinception-sous-poc-et-express-et-controle-final-toujours-produit.md).
 
 ## Références
 

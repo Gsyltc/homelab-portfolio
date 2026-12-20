@@ -126,6 +126,20 @@ class InterventionsCase(MapCase):
         self.put("common/stages/init/observe.md", stage("observe", "init", produces=["fait"], gate="light"))
         self.assertEqual(self.section()[0], "- a : 2 (light 1, granular 1)")
 
+    def test_gate_par_scope_none_retire_le_gate(self) -> None:
+        self.put("common/stages/prod/build.md", stage(
+            "build", "prod", requires=["observe"], consumes=[("fait", True)], produces=["contrat"], support="Aide, Ghost",
+            gate="granular", scopes=["a", "b"], extra="gate_par_scope: {b: none}\n"))
+        self.assertEqual(self.section(), ["- a : 1 (granular 1)", "- b : 0 (aucune)", "- c : 0 (aucune)"])
+        self.assertIn("gate=granular (b: none)", self.text())
+
+    def test_gate_par_scope_conditional_compte_comme_conditionnel(self) -> None:
+        self.put("common/stages/prod/build.md", stage(
+            "build", "prod", requires=["observe"], consumes=[("fait", True)], produces=["contrat"], support="Aide, Ghost",
+            gate="granular", scopes=["a", "b"], extra="gate_par_scope: {b: conditional}\n"))
+        self.assertEqual(self.section(), ["- a : 1 (granular 1)", "- b : 1 (granular 1), dont 1 conditionnel(s) : build",
+                                          "- c : 0 (aucune)"])
+
     def test_section_omise_sans_scopes(self) -> None:
         (self.root / WF / "scopes" / "a.md").unlink()
         (self.root / WF / "scopes" / "b.md").unlink()

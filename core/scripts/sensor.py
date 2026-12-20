@@ -183,6 +183,11 @@ def _has_diagram(root: Path) -> bool:
     return False
 
 
+# Artefacts qui peuvent être « sans objet » (sans ADR, impact structurant `Non` ; lot allégé sous poc et express) : l'attestation du
+# coordinateur prime sur la sonde de fichier.
+ATTEST_PRIME = frozenset({"adr_conception", "adr_a_jour", "coherence_doc_adr", "livrables_detailles"})
+
+
 def artefact_status(name: str, root: Path, attested: set[str]) -> tuple[str, str]:
     probes = {
         "adr_conception": lambda: bool(list_files(root, "decisions/[0-9][0-9][0-9][0-9]-*.md")),
@@ -192,6 +197,8 @@ def artefact_status(name: str, root: Path, attested: set[str]) -> tuple[str, str
         "couverture_solution": lambda: bool(list_files(root, ".a-valider/*/couverture-solution.yaml")),
         "impacts_securite": lambda: bool(list_files(root, ".a-valider/*/impacts_securite.json")),
     }
+    if name in ATTEST_PRIME and name in attested:
+        return OK, "attesté « sans objet » par le coordinateur (prime sur la sonde de fichier)"
     if name in probes:
         return (OK, "présent") if probes[name]() else (GAP, "absent du projet")
     if name in attested:

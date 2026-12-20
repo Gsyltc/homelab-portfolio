@@ -38,7 +38,7 @@ Le coordinateur **identifie la nature de chaque travail** (architecture solution
 - Un même lot peut relever de plusieurs natures, donc de plusieurs délégations parallèles.
 - **OpenSpec actif** : les travaux sont les tâches de `tasks.md`, déjà rangées en groupes de tâches liées par l'OpenSpec Expert et validées au gate de la spécification. Une unité de travail = un groupe ; le coordinateur désigne l'agent de chaque groupe selon sa nature et ne redécoupe pas.
 - **OpenSpec désactivé** : découpage par nature, comme ci-dessous.
-- **Sous `express` et `poc`** : une seule unité de travail, sans sous-issue par spécialiste. Un impact structurant garde son flux ADR (Step 3), inchangé.
+- **Sous `express` et `poc`** : une seule unité de travail, sans sous-issue par spécialiste. Un impact structurant garde son flux ADR (Step 3), inchangé : l'ADR est acceptée à son gate avant tout livrable, et ce gate porte les lignes de la spécification ([`design-and-decisions`](design-and-decisions.md), Step 5).
 
 Répartition :
 
