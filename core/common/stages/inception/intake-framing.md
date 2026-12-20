@@ -27,7 +27,7 @@ Reprendre la demande approuvée et clarifier le besoin d'affaires sans deviner.
 
 ## Steps
 
-### Step 1 — Passer l'issue en `in_progress`
+### Step 1 — Passer l'issue au statut en cours
 
 ### Step 2 — Confirmer le répertoire du projet
 

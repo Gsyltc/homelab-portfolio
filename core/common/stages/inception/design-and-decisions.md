@@ -120,29 +120,29 @@ L'orchestration d'ensemble appartient à [`deliverables-breakdown`](deliverables
 
 Ce stage conduit, sur l'**issue ADR** :
 
-- **Production** (Step 2 — mob) par le lead ; issue en `in_progress`.
-- **Revues** de cohérence puis de sécurité (Step 3), postées sur l'issue ADR ; issue en `in_review`.
+- **Production** (Step 2 — mob) par le lead ; issue au statut en cours.
+- **Revues** de cohérence puis de sécurité (Step 3), postées sur l'issue ADR ; issue au statut en revue.
   - Chaque reviewer retourne son rapport au **lead**, jamais à l'autre reviewer ni au coordinateur ([`reviewer`](../../protocols/reviewer.md)).
-  - Sans gate : le lead intègre les notes d'implémentation, sans renvoi ni nouvelle revue ; issue en `in_progress` le temps de l'intégration.
+  - Sans gate : le lead intègre les notes d'implémentation, sans renvoi ni nouvelle revue ; issue au statut en cours le temps de l'intégration.
 - **Proposition** : après les deux revues et sous le garde-fou de séparation des rôles, passage en `ADR Proposée`, puis gate humaine (section suivante et [`deliverables-breakdown`](deliverables-breakdown.md)).
 
-### Reflet du cycle de vie de l'ADR sur le statut d'issue (contexte Multica uniquement)
+### Reflet du cycle de vie de l'ADR sur le statut d'issue (statuts personnalisés de la plateforme)
 
-> **Source unique, spécifique à Multica.**
-> - Cette correspondance s'appuie sur le statut d'issue comme machine à états du run et sur le statut personnalisé `ADR Proposée`.
+> **Source unique, spécifique à la plateforme.**
+> - Cette correspondance s'appuie sur le statut d'issue comme machine à états du run et sur les statuts personnalisés `ADR Proposée` et `ADR Acceptée` (identifiants : [`plateforme.md`](../../protocols/plateforme.md)).
 > - Elle fait **autorité ici** ; les autres fichiers du workflow s'y réfèrent sans la dupliquer.
-> - **Hors Multica, cette étape est sautée** : le cycle de vie reste porté par le seul champ `## Status` du document de décision.
+> - **Sans ces statuts sur la plateforme, cette étape est sautée** : le cycle de vie reste porté par le seul champ `## Status` du document de décision.
 
-Sous Multica, le statut de l'issue ADR **reflète la phase du flux**. L'agent qui fait évoluer l'ADR met à jour le statut dans le même temps (`multica issue status <id> <statut>`).
+Le statut de l'issue ADR **reflète la phase du flux**. L'agent qui fait évoluer l'ADR met à jour le statut dans le même temps (commande : [`plateforme.md`](../../protocols/plateforme.md)).
 
 | Phase du flux | `## Status` de l'ADR | Statut de l'issue | Déclencheur |
 | --- | --- | --- | --- |
-| Production (mob) | `Proposed` | `in_progress` | Le lead et les `support_agents` produisent ou corrigent l'ADR. |
-| Revues (cohérence puis sécurité) | `Proposed` | `in_review` | L'ADR est remise aux reviewers, l'un après l'autre. |
-| Proposée à l'humain | `Proposed` | `ADR Proposée` (`adr_propos_e`, catégorie `in_progress`) | Notes d'implémentation des deux revues intégrées ; décision humaine attendue. |
-| Acceptation (Keep) | `Accepted` | `blocked` (parente) | Le coordinateur crée et lance les sous-issues de livrable, puis passe l'ADR en `blocked`. Elle reste ouverte jusqu'à la fin des sous-issues. |
-| Rejet | `Rejected` | `cancelled` + issue d'origine `cancelled` (cascade) | Aucun livrable créé. Si OpenSpec était actif : spécification archivée (change → `openspec/changes/archive/`, sans fusion des deltas ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). |
-| Tous les livrables terminés | `Accepted` | `ADR Acceptée` (`adr_accept_e`, catégorie `done`), puis issue d'origine `done` | Quand toutes les sous-issues sont `done` : (1) livrables validés acheminés vers [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », mise à disposition, notification ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.4) ; (2) ADR → `ADR Acceptée` ; (3) issue d'origine débloquée → `done`, **sauf** si une entrée du registre dont elle est l'origine n'est pas couverte (elle reste ouverte jusqu'à la couverture ou un reclassement `Won't`). Aucun acte humain au-delà du gate PR. |
+| Production (mob) | `Proposed` | en cours | Le lead et les `support_agents` produisent ou corrigent l'ADR. |
+| Revues (cohérence puis sécurité) | `Proposed` | en revue | L'ADR est remise aux reviewers, l'un après l'autre. |
+| Proposée à l'humain | `Proposed` | `ADR Proposée` (statut personnalisé, catégorie en cours) | Notes d'implémentation des deux revues intégrées ; décision humaine attendue. |
+| Acceptation (Keep) | `Accepted` | bloqué (parente) | Le coordinateur crée et lance les sous-issues de livrable, puis passe l'ADR au statut bloqué. Elle reste ouverte jusqu'à la fin des sous-issues. |
+| Rejet | `Rejected` | annulé + issue d'origine annulée (cascade) | Aucun livrable créé. Si OpenSpec était actif : spécification archivée (change → `openspec/changes/archive/`, sans fusion des deltas ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). |
+| Tous les livrables terminés | `Accepted` | `ADR Acceptée` (statut personnalisé, catégorie terminé), puis issue d'origine terminée | Quand toutes les sous-issues sont terminées : (1) livrables validés acheminés vers [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », mise à disposition, notification ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.4) ; (2) ADR → `ADR Acceptée` ; (3) issue d'origine débloquée → terminée, **sauf** si une entrée du registre dont elle est l'origine n'est pas couverte (elle reste ouverte jusqu'à la couverture ou un reclassement `Won't`). Aucun acte humain au-delà du gate PR. |
 
 **Règles d'application**
 
@@ -154,8 +154,8 @@ Sous Multica, le statut de l'issue ADR **reflète la phase du flux**. L'agent qu
 - **Décision humaine** :
   - `ADR Proposée` **signale** qu'une décision est attendue, sans l'anticiper ; l'acceptation reste un acte humain.
   - `## Status` passe à `Accepted` ou `Rejected` uniquement après l'arbitrage humain de l'étape 5 (Keep / Modify / Redo).
-  - L'acceptation ne passe **jamais** l'issue ADR à `done` : `ADR Acceptée` est dérivé (tous les livrables `done`) ; `cancelled` suit un rejet.
-- **Boucles de correction** (Redo / Modify humain) : l'issue repasse en `in_progress`. Les revues n'ouvrent pas de boucle.
+  - L'acceptation ne passe **jamais** l'issue ADR au statut terminé : `ADR Acceptée` est dérivé (tous les livrables terminés) ; le statut annulé suit un rejet.
+- **Boucles de correction** (Redo / Modify humain) : l'issue repasse au statut en cours. Les revues n'ouvrent pas de boucle.
 - **Filiation** : l'issue ADR est parente des sous-issues de livrable ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) et enfant de l'issue d'origine, bloquée dès la création de l'ADR (Step 3.1). Les issues de la gate sont décrites dans le tableau.
 - **Invariants intacts** : décision tracée dans `decisions/`, piste d'audit sur l'issue, mention humaine obligatoire sur blocage ([`governance-security`](../../protocols/governance-security.md)).
 

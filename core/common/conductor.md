@@ -27,7 +27,7 @@ Source unique des instructions du **coordinateur** du workflow d'architecture A2
 > **Retour A2A — boucle fermée par l'agent délégataire.**
 >
 > - À chaque délégation, le coordinateur se nomme **en texte clair** comme agent de retour (« reviens vers moi, Architecture Solution & Intégration »), **sans lien de mention actif vers lui-même** (anti-wake parasite).
-> - En fin de tâche, l'agent délégataire passe l'issue en `in_review` et pose le lien de mention actif `[@Architecture Solution & Intégration](mention://agent/<uuid>)` : il réveille le coordinateur et ferme la boucle.
+> - En fin de tâche, l'agent délégataire passe l'issue au statut en revue et pose la mention active vers l'Architecture Solution & Intégration : elle réveille le coordinateur et ferme la boucle.
 > - Source unique : « Checklist de sortie de stage » de [`protocols/stage-protocol.md`](protocols/stage-protocol.md) ; voir aussi [`protocols/governance-security.md`](protocols/governance-security.md) (« Règle A2A »).
 
 Le workflow applique **OpenSpec par défaut** ; il reste ouvert aux autres méthodologies (BMAD, autre), qui s'activent sur déclaration et désactivent OpenSpec (voir « Activation d'une méthodologie »).
@@ -107,7 +107,8 @@ Objectif : préserver la fenêtre de contexte.
 
 - **Au démarrage (léger uniquement)** :
   - liste des livrables ;
-  - agents disponibles et leurs **descriptions** (sous Multica : `multica agent list --output json`, champ `description`, pas les `instructions`) ;
+  - agents disponibles et leurs **descriptions** (annuaire d'agents, [`plateforme.md`](protocols/plateforme.md) : lire la `description`, jamais les `instructions`) ;
+  - protocole de plateforme ([`plateforme.md`](protocols/plateforme.md)) : mécanismes concrets des mentions, statuts, pièces jointes, chargé avant la première délégation ;
   - skills et descriptions ;
   - index / titres du registre de décisions ;
   - sommaire de la documentation d'architecture.
@@ -253,7 +254,7 @@ Chaîne : architecture d'entreprise → besoins et exigences → solution → sp
 Source amont des contraintes, de la vision et des cibles : `<client>/architecture-entreprise.md`, à côté du `README.md` du client (`../architecture-entreprise.md` depuis le projet). Document d'entreprise, distinct du DAS et du projet. Règles : [`architecture-entreprise`](protocols/architecture-entreprise.md).
 
 - **Chargement** : au stage [`feasibility-constraints`](stages/ideation/feasibility-constraints.md), actif sous **tous** les scopes. Le chargeur écrit la preuve `contexte-charge.yaml` dans le répertoire de relecture `<projet>/.a-valider/<issue>/` ; le sensor `ea-sujets-relus` la contrôle à la frontière Entrée → Inception.
-- **Absent ou vide** : halt-and-ask avec mention humaine, issue `blocked`. L'humain valide le contenu ligne par ligne.
+- **Absent ou vide** : halt-and-ask avec mention humaine, issue au statut bloqué. L'humain valide le contenu ligne par ligne.
 - **Dérogation** : décision humaine explicite, jamais décidée par un agent ; elle ne dispense jamais du contrôle sécurité.
 
 ---
@@ -282,13 +283,13 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut désact
   - OpenSpec actif ⇒ la proposition OpenSpec (OpenSpec Expert) est validée ligne par ligne au gate de [`openspec-proposal`](stages/inception/openspec-proposal.md) **avant** l'ADR, **toujours en amont, jamais après**.
   - Gate de l'ADR :
     - **acceptée** (l'ADR est créée en `Proposed` ; l'acceptation est ce gate) ⇒ sous-issues de livrable créées puis lancées ;
-    - **refusée** ⇒ ADR et **issue d'origine** `cancelled` en cascade, aucun livrable, spécification OpenSpec archivée sans fusion des deltas.
-  - Tous les livrables `done` ⇒ mise à disposition via [`delivery-handoff`](stages/construction/delivery-handoff.md), **puis** `ADR Acceptée` (`adr_accept_e`, catégorie `done`), dérivé.
+    - **refusée** ⇒ ADR et **issue d'origine** annulée en cascade, aucun livrable, spécification OpenSpec archivée sans fusion des deltas.
+  - Tous les livrables terminés ⇒ mise à disposition via [`delivery-handoff`](stages/construction/delivery-handoff.md), **puis** `ADR Acceptée` (statut personnalisé, catégorie terminé), dérivé.
   - Orchestration complète : [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), Step 3.
   - Impact structurant jamais traité sans ADR ; doute ⇒ traiter comme structurant (plancher, jamais plafond).
 - **Issue parente bloquée tant que ses sous-issues ne sont pas terminées** :
-  - Le coordinateur qui assigne ou lance des sous-issues (ADR sous une issue d'origine, ou livrables sous une ADR acceptée) passe la **parente en `blocked`**.
-  - Elle le reste jusqu'à la fin des enfants : `done`, `ADR Acceptée` pour une ADR parente, ou `cancelled`.
+  - Le coordinateur qui assigne ou lance des sous-issues (ADR sous une issue d'origine, ou livrables sous une ADR acceptée) passe la **parente au statut bloqué**.
+  - Elle le reste jusqu'à la fin des enfants : terminé, `ADR Acceptée` pour une ADR parente, ou annulé.
   - La parente ne se poursuit jamais en parallèle d'un flux enfant ouvert ; déblocage **dérivé** de l'état des enfants ([`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), Step 3 ; [`design-and-decisions`](stages/inception/design-and-decisions.md), « Reflet du cycle de vie de l'ADR sur le statut d'issue »).
   - Ce blocage ne remplace ni la validation humaine ni le contrôle sécurité.
 - **Une issue par spécialiste / architecte à chaque délégation (hors revues)** : une issue dédiée par agent ([`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), Step 3) ; les revues restent des fonctions *review-only* sollicitées en place, sans issue dédiée.
@@ -296,7 +297,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut désact
 - **Contrôle sécurité minimal** toujours actif (OWASP / STRIDE), systématique à chaque modification d'architecture.
 - **Aucune action à impact** sans validation humaine explicite ; **rollback validé** avant action destructive.
 - **Mention humaine obligatoire sur blocage** :
-  - Quel que soit l'agent, il mentionne explicitement l'humain demandeur (`[@Nom](mention://member/<user_id>)`) et passe l'issue en `blocked`.
+  - Quel que soit l'agent, il mentionne explicitement l'humain demandeur par une mention humaine active et passe l'issue au statut bloqué.
   - Il n'avance pas tant que l'humain n'a pas tranché.
   - Un commentaire sans mention humaine valide ne satisfait pas ce garde-fou.
 
@@ -368,7 +369,7 @@ Récapitulatif vérifiable à chaque tour (pas une règle neuve — les sources 
 ☑ Rapport de vérification (gate de phase) posté AVANT toute validation humaine
 ☑ Validation humaine granulaire : chaque choix Keep / Modify / Redo séparément
 ☑ Piste d'audit à jour sur l'issue (entrées brutes conservées, historique non écrasé)
-☑ Issue parente `blocked` tant qu'une sous-issue / ADR enfant est ouverte
+☑ Issue parente au statut bloqué tant qu'une sous-issue / ADR enfant est ouverte
 ☑ Délégations : une issue par spécialiste, mission cadrée, UUID résolu, $CORE_HOME propagé
 ☑ Sécurité systématique (OWASP / STRIDE) sur toute modification d'architecture
 ☑ Checklist du DAS (`00-checklist-architecture.md`) mise à jour (passage du sensor
@@ -385,7 +386,7 @@ Les fichiers `README.md` situés dans les dossiers du workflow sont **hors workf
 - [`protocols/stage-protocol.md`](protocols/stage-protocol.md) — cycle générique d'exécution d'un stage.
 - [`protocols/governance-security.md`](protocols/governance-security.md) — gouvernance A2A, contrôle sécurité, invariants, garde-fous.
 - [`protocols/reviewer.md`](protocols/reviewer.md) — protocole de revue (revues d'ADR sans gate, contrôle final unique cohérence + sécurité).
-- [`protocols/plateforme.md`](protocols/plateforme.md) — primitives de plateforme : jointure d'étape.
+- [`protocols/plateforme.md`](protocols/plateforme.md) — primitives de plateforme : mentions, statuts, pièces jointes, jointure d'étape.
 - [`protocols/output-format.md`](protocols/output-format.md) — format de retour d'un agent : prose réduite + sections fixes (résumé, sensors si déclarés, points bloquants, décisions à prendre avec proposition par défaut).
 - [`protocols/learning-loop.md`](protocols/learning-loop.md) — boucle d'apprentissage : contrat du `## Learn`, couches et précédence de la mémoire de règles, cycle de vie et format d'une règle.
 - [`protocols/sensors-execution.md`](protocols/sensors-execution.md) — exécution des sensors : verdict `indisponible`, codes retour, hook d'écriture, advisory par décision.

@@ -31,7 +31,7 @@ Préparer, sans question à l'humain et sans gate, le répertoire, le contexte G
 
 Vérifier le répertoire officiel du projet et les emplacements conventionnels (`decisions/`, documentation d'architecture, `core/rules/`, `core/sensors/`).
 
-Répertoire introuvable ou ambigu → **halt-and-ask** : demander confirmation à l'humain (mention humaine active, issue `blocked`) et **ne pas lancer les travaux** sans elle. Ce n'est **pas** un gate de validation : c'est une garde déterministe, le seul cas de sollicitation humaine à cette phase.
+Répertoire introuvable ou ambigu → **halt-and-ask** : demander confirmation à l'humain (mention humaine active, issue au statut bloqué) et **ne pas lancer les travaux** sans elle. Ce n'est **pas** un gate de validation : c'est une garde déterministe, le seul cas de sollicitation humaine à cette phase.
 
 ### Step 2 — Vérifier la présence de la checklist d'architecture (initialiser si absente)
 
@@ -42,12 +42,12 @@ Répertoire introuvable ou ambigu → **halt-and-ask** : demander confirmation �
 
 ### Step 3 — Détecter Git
 
-Lire la description du projet (champ description du projet du harnais ; sous Multica : description du projet).
+Lire la description du projet (description du projet, [`plateforme.md`](../../protocols/plateforme.md)).
 
 - Elle contient `Git : Oui` (variante tolérée : `Git: Oui`) → **projet Git** → consigner le fait.
 - Elle contient `Git : Non` (variante tolérée : `Git: Non`) → **pas de gestion Git** → ne créer aucune branche ; consigner le fait.
 - L'information est **absente** → vérifier la présence d'un répertoire `.git/` à la racine du répertoire projet :
-  - `.git/` présent → **ajouter `Git: Oui`** à la description du projet (sous Multica : `multica project update`) et consigner le fait ;
+  - `.git/` présent → **ajouter `Git: Oui`** à la description du projet ([`plateforme.md`](../../protocols/plateforme.md)) et consigner le fait ;
   - `.git/` absent → **ajouter `Git: Non`** à la description du projet, ne créer aucune branche, et consigner le fait.
 
 L'écriture dans la description est un simple enrichissement de fait détecté (même pattern que l'inscription d'une méthodologie) ; elle n'écrase pas la description existante et n'appelle pas de gate humain.

@@ -1,6 +1,6 @@
 # Protocole — format de retour vers l'humain (prose réduite, sections fixes)
 
-**Source unique** du format des **comptes rendus destinés à l'humain** du workflow `core` : comment un agent rédige un **compte rendu** ou une **présentation de gate** sur l'issue. **Ce format s'applique aux commentaires destinés à l'humain (gates, présentation finale, sollicitation d'arbitrage), pas aux handoffs A2A purs** : pour une délégation ou un retour agent↔agent sans gate humaine, la mission, le livrable et les verdicts de sensors voyagent dans le **fichier YAML joint (message A2A)** et le commentaire est réduit à la mention active + le nom du fichier (source unique : « Règle A2A » et « Schéma du message A2A » de [`governance-security.md`](governance-security.md)). Ce protocole fixe la **forme** (concision, structure, proposition par défaut) ; il ne redéfinit **ni** les mécanismes de clôture de la boucle A2A — statut d'issue, lien de mention actif, `trigger_outcomes`, anti-wake parasite — qui ont leur source unique dans la « Checklist de sortie de stage » de [`stage-protocol.md`](stage-protocol.md) et la « Règle A2A » de [`governance-security.md`](governance-security.md), **ni** les invariants de gouvernance et de gating, dont la source unique reste [`governance-security.md`](governance-security.md) et [`conductor.md`](../conductor.md).
+**Source unique** du format des **comptes rendus destinés à l'humain** du workflow `core` : comment un agent rédige un **compte rendu** ou une **présentation de gate** sur l'issue. **Ce format s'applique aux commentaires destinés à l'humain (gates, présentation finale, sollicitation d'arbitrage), pas aux handoffs A2A purs** : pour une délégation ou un retour agent↔agent sans gate humaine, la mission, le livrable et les verdicts de sensors voyagent dans le **fichier YAML joint (message A2A)** et le commentaire est réduit à la mention active + le nom du fichier (source unique : « Règle A2A » et « Schéma du message A2A » de [`governance-security.md`](governance-security.md)). Ce protocole fixe la **forme** (concision, structure, proposition par défaut) ; il ne redéfinit **ni** les mécanismes de clôture de la boucle A2A — statut d'issue, mention active, accusé de déclenchement, anti-wake parasite — qui ont leur source unique dans la « Checklist de sortie de stage » de [`stage-protocol.md`](stage-protocol.md) et la « Règle A2A » de [`governance-security.md`](governance-security.md), **ni** les invariants de gouvernance et de gating, dont la source unique reste [`governance-security.md`](governance-security.md) et [`conductor.md`](../conductor.md).
 
 > **Le destinataire fixe la forme — tous les agents, reviewers compris :**
 > - **Destinataire = l'humain** : prose réduite + sections fixes (ce protocole).
@@ -42,7 +42,7 @@ Présente **seulement s'il en existe**, sinon omise (ne pas écrire « aucun »)
 **Biconditionnelle** : présente **si et seulement si** l'**humain** (pas un agent) doit intervenir, et alors **toujours** avec la mention humaine active (clôture ci-dessous).
 
 - **Déclencheurs** (l'un suffit) : point bloquant requérant un arbitrage humain (halt-and-ask) ; gate de validation humaine à franchir (`light`, `granular`, `explicit`).
-- **Pas sur un retour A2A** : rendre la main à un **agent** (délégation → coordinateur, reviewer → spécialiste, passation) est un échange agent ↔ agent — **ni** cette section **ni** mention humaine ; l'y mettre est un écart de gouvernance (sollicitation et notification injustifiées). Cas type : un spécialiste clôt par le lien `mention://agent/<uuid>` **sans** cette section ; **le coordinateur** la pose ensuite si l'humain doit trancher.
+- **Pas sur un retour A2A** : rendre la main à un **agent** (délégation → coordinateur, reviewer → spécialiste, passation) est un échange agent ↔ agent — **ni** cette section **ni** mention humaine ; l'y mettre est un écart de gouvernance (sollicitation et notification injustifiées). Cas type : un spécialiste clôt par la mention active de l'agent **sans** cette section ; **le coordinateur** la pose ensuite si l'humain doit trancher.
 - **Sinon, omettre entièrement** la section : ni prose superflue, ni mention.
 
 **Fichiers modifiés** : d'abord `### Liste des fichiers modifiés`, une puce par fichier créé / modifié / supprimé, chemin en code inline ; une seule puce « Aucun fichier modifié » si rien.
@@ -64,7 +64,7 @@ Règles :
   - **Un silence n'est jamais un Keep** : sans réponse, rien n'est validé et l'issue reste en attente.
 - **Ligne « commit + PR : oui ou non ? »** du gate de Construction : ligne distincte, jamais fusionnée avec la validation des livrables ([`consolidation-handoff`](../stages/construction/consolidation-handoff.md)).
 
-**Clôture** : le message se termine par la **mention humaine active** `[@Nom](mention://member/<user_id>)` (UUID via `multica workspace member list --output json`, jamais deviné ni placeholder type `@<humain>`), suivie du **type de gate** (`light`, `granular`, `explicit`) et de ce qui avance après la réponse. Sur blocage : mention humaine et passage en `blocked`. Sans mention active, invariant 6 de [`governance-security.md`](governance-security.md) non satisfait (+ invariant 7, notification). Réciproquement, **aucune** mention humaine hors d'une action réellement attendue.
+**Clôture** : le message se termine par la **mention humaine active** (identifiant résolu par l'annuaire des humains, jamais deviné ni placeholder type `@<humain>`), suivie du **type de gate** (`light`, `granular`, `explicit`) et de ce qui avance après la réponse. Sur blocage : mention humaine et passage au statut bloqué. Sans mention active, invariant 6 de [`governance-security.md`](governance-security.md) non satisfait (+ invariant 7, notification). Réciproquement, **aucune** mention humaine hors d'une action réellement attendue.
 
 ### Exemple complet : gate granulaire de Construction
 
@@ -102,7 +102,7 @@ Règles :
 | D4 | `checklist-progress` indisponible | ✅ Ne pas donner le +10 % d'acceptation avant résolution | Relancer le sensor, puis donner l'acceptation | `00-checklist-architecture.md` | Keep / Modify / Redo |
 | D5 | Livraison | ✅ Commit + PR : oui | Non : archivage seul | Dépôt du projet | Keep / Modify (non) / Redo |
 
-[@Nom](mention://member/<user_id>) Merci de répondre par élément (`D1 Keep, D3 Modify : …`) ou `Keep sauf D3 Modify : …`. Gate `granular` : aucune livraison avant votre réponse à D5.
+(mention humaine active) Merci de répondre par élément (`D1 Keep, D3 Modify : …`) ou `Keep sauf D3 Modify : …`. Gate `granular` : aucune livraison avant votre réponse à D5.
 ```
 
 ## 3. Ce que ce protocole ne change pas (garde-fous)

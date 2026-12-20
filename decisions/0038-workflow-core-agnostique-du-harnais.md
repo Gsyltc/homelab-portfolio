@@ -4,14 +4,14 @@ parties_prenantes: ""
 accepte_par: Sylvain Goubaud
 accepte_le: ""
 supersedes: ""
-superseded_by: ""
+superseded_by: "0134-neutralite-de-plateforme-du-workflow-core.md"
 ---
 
 # Rendre le workflow `core` agnostique du harnais via une couche d'adaptation
 
 ## Status
 
-Proposed
+Superseded
 
 ## Contexte
 

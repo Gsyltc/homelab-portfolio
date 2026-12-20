@@ -1,0 +1,458 @@
+#!/usr/bin/env python3
+"""Contrôle final d'un workflow : couche 1 (script, lecture seule). Un workflow à la fois.
+
+  workflow_check.py <workflow> [--root R] [--base REF] [--format text|json] [--skip-tests]
+
+Enchaîne les contrôles existants (`stage_lint`, `validate_agents`, `adr_index.py check`, tests du
+workflow) et ajoute : liens relatifs, fichiers non référencés, cloisonnement entre workflows, sécurité
+heuristique, règles de rédaction mécanisables, ADR actives qui touchent les fichiers modifiés.
+
+Verdicts par contrôle : ✅ conforme, ⚠️ avis (signalé, ne bloque pas), ⛔ bloquant, `indisponible`
+(contrôle non exécutable : jamais compté ✅). Code retour : 0 sans ⛔ ni indisponible, 1 si ⛔,
+2 si indisponible sans ⛔, 3 si le workflow est inconnu.
+
+Ce script ne remplace pas les revues indépendantes de cohérence et de sécurité (couche 2) : il ne
+porte, ne remplace ni ne conditionne la revue de sécurité. Aucune écriture (hors cache d'exécution de
+Python, désactivé pour les sous-processus), aucun réseau. Un fichier illisible rend le contrôle
+concerné `indisponible`.
+Python >= 3.9, bibliothèque standard seule.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import stage_lint  # noqa: E402
+
+WORKFLOWS = ("core", "homelab", "matching-cv-ao")
+SUFFIXES = (".md", ".json", ".py")
+SKIP_DIRS = {"__pycache__", "tests", "node_modules", ".git"}
+OK, AVIS, BLOQUANT, INDISPONIBLE = "ok", "avis", "bloquant", "indisponible"
+ICON = {OK: "✅", AVIS: "⚠️", BLOQUANT: "⛔", INDISPONIBLE: "⛔ indisponible"}
+MAX_LINES = 500
+MAX_DETAILS = 12
+TIMEOUT = 600
+
+LINK = re.compile(r"\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+FENCE = re.compile(r"^\s*(```|~~~)")
+INLINE_CODE = re.compile(r"`[^`\n]*`")
+SECRETS = (
+    re.compile(r"(?i)(api[_-]?key|secret|token|passw(?:or)?d)\s*[:=]\s*['\"]?[A-Za-z0-9/+_\-]{16,}"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"),
+)
+PLACEHOLDER = re.compile(r"(?i)exemple|example|placeholder|<[^>]+>|\$\{|xxxx")
+UUID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
+DESTRUCTIVE = re.compile(
+    r"(?i)\brm\s+-[a-z]*r[a-z]*f|\bgit\s+reset\s+--hard|\bgit\s+push\s+(?:\S+\s+)*(?:--force|-f)\b"
+    r"|\bdrop\s+(?:table|database)\b|\bterraform\s+destroy\b|\bdocker\s+system\s+prune"
+)
+GUARD = re.compile(r"(?i)interdit|jamais|never|ne\s+pas|sans\s+accord|accord|autoris|confirm|validation|valid[ée]|humain|refus|bloqu")
+GENERATION = re.compile(r"(?i)\b(?:généré|generated)\s+(?:par|by|automatiquement|automatically)\b|co-authored-by")
+PLATFORM = re.compile(r"(?i)\bmultica\b(?!\.\w)|mention://|\b(?:in_progress|in_review|trigger_outcomes)\b"
+                      r"|`(?:blocked|cancelled|todo|done|backlog|coalesced|deferred)`")
+ADR_REF = re.compile(r"(?i)\bADR[- ]?\d{2,4}\b|decisions/\d{4}")
+
+
+@dataclass
+class Check:
+    name: str
+    verdict: str = OK
+    summary: str = ""
+    details: list = field(default_factory=list)
+
+    def add(self, level: str, text: str) -> None:
+        self.details.append((level, text))
+        if level == BLOQUANT:
+            self.verdict = BLOQUANT
+        elif level == INDISPONIBLE and self.verdict != BLOQUANT:
+            self.verdict = INDISPONIBLE
+        elif level == AVIS and self.verdict == OK:
+            self.verdict = AVIS
+
+    def unavailable(self, why: str) -> "Check":
+        if self.verdict != BLOQUANT:
+            self.verdict = INDISPONIBLE
+        self.summary = why
+        return self
+
+    def to_dict(self) -> dict:
+        return {"check": self.name, "verdict": self.verdict, "summary": self.summary,
+                "details": [{"level": lv, "text": t} for lv, t in self.details]}
+
+
+def files_of(root: Path, wf: str, suffixes=SUFFIXES) -> list:
+    base = root / wf
+    out = []
+    for p in sorted(base.rglob("*")):
+        if not p.is_file() or p.suffix not in suffixes:
+            continue
+        if SKIP_DIRS & set(p.relative_to(base).parts):
+            continue
+        out.append(p)
+    return out
+
+
+def rel(root: Path, p: Path) -> str:
+    return p.relative_to(root).as_posix()
+
+
+def read(p: Path):
+    """Texte du fichier, ou None s'il est illisible (le contrôle appelant doit alors devenir indisponible)."""
+    try:
+        return p.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def read_for(c: "Check", root: Path, p: Path) -> str:
+    """Lit un fichier pour un contrôle ; illisible : `indisponible` pour ce contrôle, texte vide."""
+    text = read(p)
+    if text is None:
+        c.add(INDISPONIBLE, f"{rel(root, p)} : fichier illisible (UTF-8 attendu), contrôle impossible")
+        return ""
+    return text
+
+
+def is_readme(p: Path) -> bool:
+    return p.name.lower() == "readme.md"
+
+
+def run(cmd: list, cwd: Path, timeout: int = TIMEOUT):
+    """(code, sortie) ou (None, raison) si la commande ne peut pas s'exécuter."""
+    try:
+        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+    except FileNotFoundError as exc:
+        return None, f"commande introuvable : {exc.filename}"
+    except subprocess.TimeoutExpired:
+        return None, f"délai dépassé ({timeout} s)"
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def tail(text: str, n: int = 6) -> list:
+    return [ln for ln in text.splitlines() if ln.strip()][-n:]
+
+
+# --- contrôles existants ---------------------------------------------------------------------------
+
+def check_stage_lint(root: Path, wf: str) -> Check:
+    c = Check("stage-lint")
+    if not (root / wf / "common" / "stages").is_dir():
+        return c.unavailable(f"aucun `{wf}/common/stages/`")
+    stages, devs, unavailable = stage_lint.lint_workflow(root, wf)
+    level = BLOQUANT if stage_lint.strict_workflow(root, wf) else AVIS
+    for d in devs:
+        c.add(level, f"{d.file}:{d.line} [{d.rule}] {d.message}")
+    for u in unavailable:
+        c.add(INDISPONIBLE, u)
+    c.summary = f"{len(stages)} stage(s), {len(devs)} écart(s)" + ("" if level == BLOQUANT else " (workflow non strict)")
+    return c
+
+
+def check_agents(root: Path, wf: str) -> Check:
+    c = Check("agents")
+    files = sorted(p for p in (root / wf / "agents").glob("*.md") if not is_readme(p))
+    shared = sorted((root / "common" / "agents").glob("*.md")) if (root / "common" / "agents").is_dir() else []
+    files = [rel(root, p) for p in files + [p for p in shared if not is_readme(p)]]
+    if not files:
+        return c.unavailable(f"aucun agent sous `{wf}/agents/`")
+    code, out = run([sys.executable, "scripts/validate_agents.py", *files], root)
+    if code is None or "PyYAML requis" in out:
+        return c.unavailable(out if code is None else "PyYAML requis (pip install pyyaml)")
+    c.summary = (tail(out, 1) or [""])[0]
+    if code != 0:
+        for ln in out.splitlines():
+            if ln.strip() and not ln.startswith("-" * 10):
+                c.add(BLOQUANT, ln.strip())
+    return c
+
+
+def check_adr_index(root: Path) -> Check:
+    c = Check("adr-index")
+    if not (root / "decisions" / "index").is_dir():
+        return c.unavailable("index local des ADR absent (`decisions/index/`) : le reconstituer")
+    code, out = run([sys.executable, "scripts/adr_index.py", "check"], root)
+    if code is None:
+        return c.unavailable(out)
+    c.summary = (tail(out, 1) or [""])[0]
+    for ln in out.splitlines():
+        if ln.strip() and code != 0:
+            c.add(BLOQUANT, ln.strip())
+        elif ln.lower().startswith(("avertissement", "⚠")):
+            c.add(AVIS, ln.strip())
+    return c
+
+
+def check_tests(root: Path, wf: str) -> Check:
+    c = Check("tests")
+    suites = []
+    wf_tests = root / wf / "scripts" / "tests"
+    if wf_tests.is_dir():
+        suites.append(["-s", rel(root, wf_tests)])
+    key = wf.replace("-", "_")
+    if any((root / "scripts" / "tests").glob(f"test_*{key}*.py")):
+        suites.append(["-s", "scripts/tests", "-p", f"test_*{key}*.py"])
+    if not suites:
+        c.add(AVIS, f"aucun test trouvé pour `{wf}`")
+        c.summary = "aucun test"
+        return c
+    if (root / "scripts" / "tests" / "test_workflow_check.py").is_file():
+        suites.append(["-s", "scripts/tests", "-p", "test_workflow_check.py"])
+    for args in suites:
+        code, out = run([sys.executable, "-m", "unittest", "discover", *args], root)
+        label = " ".join(args)
+        if code is None:
+            return c.unavailable(out)
+        last = (tail(out, 1) or [""])[0]
+        if code != 0:
+            c.add(BLOQUANT, f"unittest {label} : {last}")
+            c.details.extend((BLOQUANT, ln) for ln in tail(out, 8)[:-1])
+        else:
+            c.summary += f"{label} : {last} ; "
+    c.summary = c.summary.strip(" ;")
+    return c
+
+
+# --- contrôles propres au script -------------------------------------------------------------------
+
+def _prose_lines(text: str):
+    """(numéro, ligne) hors blocs de code délimités, code en ligne retiré."""
+    fenced = False
+    for i, line in enumerate(text.splitlines(), 1):
+        if FENCE.match(line):
+            fenced = not fenced
+            continue
+        if not fenced:
+            yield i, INLINE_CODE.sub("", line)
+
+
+def check_links(root: Path, wf: str) -> Check:
+    c = Check("liens")
+    n = 0
+    for p in files_of(root, wf, (".md",)):
+        for i, line in _prose_lines(read_for(c, root, p)):
+            for target in LINK.findall(line):
+                if re.match(r"(?i)(https?:|mailto:|#|<|\$)", target):
+                    continue
+                path = target.split("#", 1)[0].split("?", 1)[0]
+                if not path or "/" not in path and "." not in path:
+                    continue
+                n += 1
+                try:
+                    exists = (p.parent / path).resolve().exists()
+                except (ValueError, OSError):
+                    c.add(INDISPONIBLE, f"{rel(root, p)}:{i} lien non vérifiable : {target!r}")
+                    continue
+                if not exists:
+                    c.add(BLOQUANT, f"{rel(root, p)}:{i} lien cassé : {target}")
+    c.summary = f"{n} lien(s) relatif(s) vérifié(s)"
+    return c
+
+
+def check_orphans(root: Path, wf: str) -> Check:
+    c = Check("fichiers-non-references")
+    corpus = {p: read_for(c, root, p) for p in files_of(root, wf) if not is_readme(p)}
+    groups = (("agents", "agent"), ("scopes", "scope"), ("common/protocols", "protocole"), ("sensors/sensors", "sensor"))
+    n = 0
+    for sub, label in groups:
+        for p in sorted((root / wf / sub).glob("*.md")) if (root / wf / sub).is_dir() else []:
+            if is_readme(p) or p.stem.startswith("_"):
+                continue
+            names = [p.stem]
+            m = re.search(r'^display_name:\s*"?([^"\n]+?)"?\s*$', corpus.get(p) or read_for(c, root, p), re.M)
+            if m:
+                names.append(m.group(1))
+            n += 1
+            pat = re.compile("|".join(r"(?<![\w-])" + re.escape(x) + r"(?![\w-])" for x in names))
+            if not any(pat.search(t) for q, t in corpus.items() if q != p):
+                c.add(AVIS, f"{rel(root, p)} : {label} non référencé par un autre fichier du workflow")
+    c.summary = f"{n} fichier(s) examiné(s)"
+    return c
+
+
+def check_partition(root: Path, wf: str) -> Check:
+    c = Check("cloisonnement")
+    others = [w for w in WORKFLOWS if w != wf]
+    alt = "|".join(re.escape(w) for w in others)
+    path_re = re.compile(rf"(?<![\w.\-])(?:\.\./)*(?:{alt})/(?:common|agents|rules|scopes|sensors|scripts|decisions|README)")
+    for p in files_of(root, wf):
+        if is_readme(p):
+            continue
+        for i, line in enumerate(read_for(c, root, p).splitlines(), 1):
+            m = path_re.search(line)
+            if m:
+                c.add(BLOQUANT, f"{rel(root, p)}:{i} renvoi vers un autre workflow : {m.group(0)}…")
+            for target in LINK.findall(line):
+                if re.match(r"(?i)(https?:|mailto:|#)", target):
+                    continue
+                try:
+                    dest = (p.parent / target.split("#", 1)[0]).resolve().relative_to(root.resolve())
+                except ValueError:
+                    continue
+                if dest.parts and dest.parts[0] in others and not m:
+                    c.add(BLOQUANT, f"{rel(root, p)}:{i} lien vers un autre workflow : {target}")
+    c.summary = f"autres workflows : {', '.join(others)}"
+    return c
+
+
+def check_security(root: Path, wf: str) -> Check:
+    c = Check("securite")
+    gov = root / wf / "common" / "protocols" / "governance-security.md"
+    if not gov.is_file():
+        c.add(INDISPONIBLE, f"`{rel(root, gov)}` absent, clauses de sécurité non vérifiables")
+    else:
+        text = read_for(c, root, gov)
+        missing = [f"SG-{k}" for k in range(1, 7) if f"SG-{k}" not in text]
+        if missing:
+            c.add(BLOQUANT, f"{rel(root, gov)} : clause(s) absente(s) : {', '.join(missing)}")
+        if not re.search(r"(?i)validation humaine", text):
+            c.add(BLOQUANT, f"{rel(root, gov)} : garde-fou de validation humaine absent")
+    for p in files_of(root, wf):
+        lines = read_for(c, root, p).splitlines()
+        for i, line in enumerate(lines, 1):
+            where = f"{rel(root, p)}:{i}"
+            if not PLACEHOLDER.search(line) and any(r.search(line) for r in SECRETS):
+                c.add(AVIS, f"{where} motif de secret possible")
+            if UUID.search(line):
+                c.add(AVIS, f"{where} UUID figé (résoudre l'identifiant au moment de l'usage)")
+            if DESTRUCTIVE.search(line):
+                window = " ".join(lines[max(0, i - 4):i + 3])
+                if not GUARD.search(window):
+                    c.add(AVIS, f"{where} commande destructrice sans garde à proximité")
+    c.summary = "contrôles heuristiques en avis ; ne remplace pas la revue de sécurité"
+    return c
+
+
+def check_writing(root: Path, wf: str) -> Check:
+    c = Check("redaction")
+    skip_adr = "adr-dans-workflow" in _enabled_rules(root, wf)
+    platform_hits: dict = {}
+    for p in files_of(root, wf):
+        if is_readme(p):
+            continue
+        text = read_for(c, root, p)
+        lines = text.splitlines()
+        r = rel(root, p)
+        if p.suffix == ".md" and len(lines) > MAX_LINES:
+            c.add(AVIS, f"{r} : {len(lines)} lignes (maximum {MAX_LINES})")
+        for i, line in enumerate(lines, 1):
+            if GENERATION.search(line):
+                c.add(AVIS, f"{r}:{i} mention de génération")
+            if not skip_adr and p.suffix in (".md", ".json") and ADR_REF.search(line):
+                c.add(AVIS, f"{r}:{i} référence d'ADR dans un fichier de workflow")
+            if p.suffix == ".md" and p.name != "plateforme.md" and PLATFORM.search(line):
+                platform_hits[r] = platform_hits.get(r, 0) + 1
+    for r, n in sorted(platform_hits.items()):
+        c.add(AVIS, f"{r} : {n} mention(s) d'une plateforme hors protocole de plateforme")
+    c.summary = f"maximum {MAX_LINES} lignes, mentions de génération, ADR, plateforme"
+    return c
+
+
+def _enabled_rules(root: Path, wf: str) -> list:
+    try:
+        cfg = json.loads((root / wf / "common" / "stage-lint.json").read_text(encoding="utf-8"))
+        return list(cfg.get("enabled_rules", []))
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def modified_files(root: Path, wf: str, base: str):
+    if base.startswith("-"):
+        return None, f"référence `{base}` invalide (ne doit pas commencer par `-`)"
+    code, out = run(["git", "rev-parse", "--verify", "--quiet", base], root, 60)
+    if code != 0:
+        return None, f"référence `{base}` introuvable (--base)"
+    code, diff = run(["git", "diff", "--name-only", base, "--", wf], root, 60)
+    code2, new = run(["git", "ls-files", "--others", "--exclude-standard", "--", wf], root, 60)
+    if code != 0 or code2 != 0:
+        return None, "git indisponible"
+    return sorted({x for x in (diff + "\n" + new).splitlines() if x.strip()}), ""
+
+
+def check_adrs(root: Path, wf: str, base: str) -> Check:
+    c = Check("adr-actives-concernees")
+    files, why = modified_files(root, wf, base)
+    if files is None:
+        return c.unavailable(why)
+    if not files:
+        c.summary = f"aucun fichier modifié sous `{wf}/` par rapport à `{base}` : sans objet"
+        return c
+    if not (root / "decisions" / "index").is_dir():
+        return c.unavailable("index local des ADR absent (`decisions/index/`)")
+    cmd = [sys.executable, "scripts/adr_index.py", "--portee", f"{wf},hors-workflow", "--actives", "--max", "10"]
+    for f in files:
+        cmd += ["--composant", f]
+    code, out = run(cmd, root)
+    if code is None or code != 0:
+        return c.unavailable(out if code is None else f"adr_index.py : {tail(out, 1)}")
+    c.summary = f"{len(files)} fichier(s) modifié(s) ; ADR actives à faire relire par les reviewers"
+    c.details.extend(("info", ln) for ln in out.splitlines() if ln.strip())
+    return c
+
+
+# --- rapport ---------------------------------------------------------------------------------------
+
+def run_all(root: Path, wf: str, base: str, skip_tests: bool) -> list:
+    checks = [check_stage_lint(root, wf), check_agents(root, wf), check_adr_index(root)]
+    checks.append(Check("tests").unavailable("ignoré (--skip-tests)") if skip_tests else check_tests(root, wf))
+    checks += [check_links(root, wf), check_orphans(root, wf), check_partition(root, wf),
+               check_security(root, wf), check_writing(root, wf), check_adrs(root, wf, base)]
+    return checks
+
+
+def exit_code(checks: list) -> int:
+    if any(c.verdict == BLOQUANT for c in checks):
+        return 1
+    return 2 if any(c.verdict == INDISPONIBLE for c in checks) else 0
+
+
+def render(wf: str, checks: list) -> str:
+    out = [f"Contrôle final du workflow `{wf}` (couche 1, script)"]
+    for c in checks:
+        out.append(f"{ICON[c.verdict]} {c.name}" + (f" : {c.summary}" if c.summary else ""))
+        shown = [d for d in c.details if d[0] != OK]
+        for _, text in shown[:MAX_DETAILS]:
+            out.append(f"    - {text}")
+        if len(shown) > MAX_DETAILS:
+            out.append(f"    - … {len(shown) - MAX_DETAILS} autre(s)")
+    n = {v: sum(c.verdict == v for c in checks) for v in (BLOQUANT, AVIS, INDISPONIBLE)}
+    out.append(f"Bilan : {n[BLOQUANT]} bloquant(s), {n[AVIS]} avis, {n[INDISPONIBLE]} indisponible(s) → code {exit_code(checks)}")
+    out.append("Ce rapport ne remplace pas les revues indépendantes de cohérence et de sécurité (couche 2).")
+    return "\n".join(out)
+
+
+def main(argv: list | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Contrôle final d'un workflow (couche 1)")
+    ap.add_argument("workflow", choices=WORKFLOWS)
+    ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help="racine du dépôt")
+    ap.add_argument("--base", default="origin/main", help="référence git pour les fichiers modifiés (défaut : origin/main)")
+    ap.add_argument("--format", choices=("text", "json"), default="text")
+    ap.add_argument("--skip-tests", action="store_true", help="n'exécute pas les tests (rend ce contrôle indisponible)")
+    args = ap.parse_args(argv)
+    root = args.root.resolve()
+    if not (root / args.workflow).is_dir():
+        print(f"workflow inconnu : {root / args.workflow}", file=sys.stderr)
+        return 3
+    checks = run_all(root, args.workflow, args.base, args.skip_tests)
+    if args.format == "json":
+        print(json.dumps({"workflow": args.workflow, "code": exit_code(checks),
+                          "checks": [c.to_dict() for c in checks]}, ensure_ascii=False, indent=2))
+    else:
+        print(render(args.workflow, checks))
+    return exit_code(checks)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

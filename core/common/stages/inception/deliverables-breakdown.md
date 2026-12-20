@@ -16,7 +16,7 @@ requires_stage: [requirements-analysis, scope-definition, openspec-proposal]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Besoins tracés + verdict d'impact structurant + proposition OpenSpec validée (si OpenSpec actif)"
-outputs: "Unités de travail désignées (OpenSpec actif : un groupe de tâches liées de `tasks.md` par unité, un agent par groupe). Impact structurant Oui ⇒ la proposition OpenSpec est déjà validée ([`openspec-proposal`](openspec-proposal.md)) ; issue ADR parente créée en premier, en `Proposed` (déléguée à l'Architecte de solution), issue d'origine passée en blocked ; ses sous-issues de livrable (une par spécialiste/architecte, hors revues, agent assigné, backlog) ne sont créées qu'après acceptation humaine de l'ADR (gate de `design-and-decisions`), puis l'ADR passe en blocked. ADR refusée ⇒ ADR et issue d'origine annulées (cancelled) en cascade ; si OpenSpec actif, les specs de la proposition sont archivées (change déplacé vers openspec/changes/archive/, sans fusion des deltas dans les specs vivantes). Toutes les sous-issues done ⇒ mise à disposition via [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », Experte d'archivage, notification), puis ADR `ADR Acceptée` (`adr_accept_e`, catégorie `done`) et issue d'origine done (dérivé). Impact structurant Non ⇒ issues de livrable créées directement en backlog ; si enfants de l'issue d'origine, celle-ci est blocked jusqu'à leur achèvement."
+outputs: "Unités de travail désignées (OpenSpec actif : un groupe de tâches liées de `tasks.md` par unité, un agent par groupe). Impact structurant Oui ⇒ la proposition OpenSpec est déjà validée ([`openspec-proposal`](openspec-proposal.md)) ; issue ADR parente créée en premier, en `Proposed` (déléguée à l'Architecte de solution), issue d'origine passée au statut bloqué ; ses sous-issues de livrable (une par spécialiste/architecte, hors revues, agent assigné, en réserve) ne sont créées qu'après acceptation humaine de l'ADR (gate de `design-and-decisions`), puis l'ADR passe au statut bloqué. ADR refusée ⇒ ADR et issue d'origine annulées en cascade ; si OpenSpec actif, les specs de la proposition sont archivées (change déplacé vers openspec/changes/archive/, sans fusion des deltas dans les specs vivantes). Toutes les sous-issues terminées ⇒ mise à disposition via [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », Experte d'archivage, notification), puis ADR `ADR Acceptée` (statut personnalisé, catégorie terminé) et issue d'origine terminée (dérivé). Impact structurant Non ⇒ issues de livrable créées directement au statut en réserve ; si enfants de l'issue d'origine, celle-ci est bloquée jusqu'à leur achèvement."
 ---
 
 # Planification et découpage en livrables
@@ -72,17 +72,17 @@ Verdict d'impact structurant = **`Oui`** ([`scope-definition`](../ideation/scope
 flowchart TD
     Start([Impact structurant = Oui]) --> OSOK["Proposition OpenSpec validée<br/>(openspec-proposal, si OpenSpec actif)"]
     OSOK --> A1
-    A1["1 · Création de l'issue ADR<br/>par l'Architecte de solution — issue parente, ADR Proposed<br/>issue d'origine → blocked"] --> A2
+    A1["1 · Création de l'issue ADR<br/>par l'Architecte de solution — issue parente, ADR Proposed<br/>issue d'origine → bloquée"] --> A2
     A2["2 · Revue de cohérence<br/>(sans gate, notes)"] --> A3
     A3["3 · Revue de sécurité<br/>adaptée ou complète (sans gate, notes)"] --> Prop["ADR Proposée"]
     Prop --> Gate{"4 · Gate humaine granulaire<br/>acceptation de l'ADR"}
-    Gate -->|Refusée| KO["ADR → cancelled<br/>issue d'origine → cancelled (cascade)<br/>si OpenSpec actif : archivage des specs<br/>(change → openspec/changes/archive/, sans fusion des deltas)<br/>flux clôturé — aucun livrable"]
-    Gate -->|Acceptée| Issues["Création des sous-issues de livrables<br/>enfants de l'ADR · 1 spécialiste / architecte par issue<br/>backlog · agent assigné · puis lancées<br/>ADR (parente) → blocked"]
-    Issues --> Run["Sous-issues : cycle de livrable (production, finalisation)<br/>(statut todo → in_progress → done)"]
-    Run --> Check{"Toutes les sous-issues done ?"}
+    Gate -->|Refusée| KO["ADR → annulée<br/>issue d'origine → annulée (cascade)<br/>si OpenSpec actif : archivage des specs<br/>(change → openspec/changes/archive/, sans fusion des deltas)<br/>flux clôturé — aucun livrable"]
+    Gate -->|Acceptée| Issues["Création des sous-issues de livrables<br/>enfants de l'ADR · 1 spécialiste / architecte par issue<br/>en réserve · agent assigné · puis lancées<br/>ADR (parente) → bloquée"]
+    Issues --> Run["Sous-issues : cycle de livrable (production, finalisation)<br/>(statut à faire → en cours → terminé)"]
+    Run --> Check{"Toutes les sous-issues terminées ?"}
     Check -->|Non| Run
     Check -->|Oui| DH["consolidation-handoff : gate unique, ligne « commit + PR : oui/non ? »<br/>puis delivery-handoff : mise à disposition (Experte d'archivage)<br/>notification de fin de réalisation (Agent de notifications)"]
-    DH --> Done["ADR → ADR Acceptée (adr_accept_e), puis issue d'origine → done (dérivé)"]
+    DH --> Done["ADR → ADR Acceptée, puis issue d'origine → terminée (dérivé)"]
 ```
 
 
@@ -94,7 +94,7 @@ Garde-fou non contournable ([`conductor`](../../conductor.md), « Garde-fous »)
 
 > **L'issue d'origine est bloquée dès la création de l'issue ADR.**
 > - L'issue ADR est une sous-issue de l'issue d'origine (celle que l'humain a ajoutée).
-> - Dès qu'il crée et lance l'issue ADR, le coordinateur passe l'**issue d'origine en `blocked`**.
+> - Dès qu'il crée et lance l'issue ADR, le coordinateur passe l'**issue d'origine au statut bloqué**.
 > - Son déblocage est **dérivé** : refus (Step 3.2) ou clôture (Step 3.4).
 > - Garde-fou « Issue parente bloquée tant que ses sous-issues ne sont pas terminées » ([`conductor`](../../conductor.md)).
 
@@ -104,8 +104,8 @@ Garde-fou non contournable ([`conductor`](../../conductor.md), « Garde-fous »)
 
 - **ADR acceptée (Keep)** ⇒ le coordinateur crée puis lance les sous-issues de livrable (Step 3.3).
 - **ADR refusée** :
-  - L'issue ADR passe à `cancelled` ; aucun livrable n'est créé.
-  - L'issue d'origine est **annulée en cascade** (`cancelled`) : un refus ne la laisse jamais ouverte ni bloquée.
+  - L'issue ADR passe au statut annulé ; aucun livrable n'est créé.
+  - L'issue d'origine est **annulée en cascade** : un refus ne la laisse jamais ouverte ni bloquée.
   - Si OpenSpec était actif (proposition validée à `openspec-proposal`) : le coordinateur sollicite l'OpenSpec Expert pour **archiver les spécifications** de cette proposition.
     - Le change est déplacé vers `openspec/changes/archive/AAAA-MM-JJ-<nom>/`.
     - **Archivage de change abandonné, SANS fusion des deltas** dans les specs vivantes (`openspec/specs/<capability>/spec.md`) : rien n'est déployé.
@@ -116,9 +116,9 @@ Garde-fou non contournable ([`conductor`](../../conductor.md), « Garde-fous »)
 
 Pour chaque délégation, le coordinateur :
 
-- crée une **sous-issue** rattachée à l'ADR, en `backlog`, avec son **agent délégataire assigné** (identifiant résolu, jamais deviné) ;
-- la **lance** (`todo`, ce qui démarre l'agent) avec mention A2A ;
-- une fois **toutes** les sous-issues créées et lancées, passe l'**issue ADR en `blocked`** : elle le reste tant qu'elles ne sont pas toutes terminées (déblocage dérivé : Step 3.4).
+- crée une **sous-issue** rattachée à l'ADR, au statut en réserve, avec son **agent délégataire assigné** (identifiant résolu, jamais deviné) ;
+- la **lance** (statut à faire, ce qui démarre l'agent) avec mention A2A ;
+- une fois **toutes** les sous-issues créées et lancées, passe l'**issue ADR au statut bloqué** : elle le reste tant qu'elles ne sont pas toutes terminées (déblocage dérivé : Step 3.4).
 
 Règle « une sous-issue par agent » : voir plus bas.
 
@@ -131,13 +131,13 @@ Règle « une sous-issue par agent » : voir plus bas.
 > **Cycle de livrable.**
 > - Toute sous-issue lancée suit le cycle d'un livrable de spécialiste : Production (spécialiste) → Finalisation (compte rendu, clôture). Aucune revue par livrable : le lot est contrôlé une seule fois par [`security-consistency-check`](../construction/security-consistency-check.md).
 > - Source unique : [`stage-protocol`](../../protocols/stage-protocol.md), « Cycle de livrable d'un spécialiste ».
-> - `todo → in_progress → done` n'est que le reflet de statut de ce cycle, jamais un raccourci.
+> - À faire → en cours → terminé n'est que le reflet de statut de ce cycle, jamais un raccourci.
 
 #### Step 3.4 — Mise à disposition puis clôture de l'ADR quand tous les livrables sont terminés
 
-L'issue ADR reste `blocked` (parente) tant que ses sous-issues tournent.
+L'issue ADR reste au statut bloqué (parente) tant que ses sous-issues tournent.
 
-Toutes les sous-issues `done` ⇒ livrables réalisés, revus et validés. Le coordinateur **ne clôt pas directement l'ADR** : il les achemine d'abord vers [`consolidation-handoff`](../construction/consolidation-handoff.md) (gate unique, dont la ligne distincte « commit + PR : oui ou non ? ») puis vers [`delivery-handoff`](../construction/delivery-handoff.md), source unique de la mise à disposition :
+Toutes les sous-issues terminées ⇒ livrables réalisés, revus et validés. Le coordinateur **ne clôt pas directement l'ADR** : il les achemine d'abord vers [`consolidation-handoff`](../construction/consolidation-handoff.md) (gate unique, dont la ligne distincte « commit + PR : oui ou non ? ») puis vers [`delivery-handoff`](../construction/delivery-handoff.md), source unique de la mise à disposition :
 
 - lecture de l'autorisation de livraison recueillie au gate unique (Step 1) ;
 - mise à disposition par l'Experte d'archivage (commit + PR si accord explicite, sinon archivage par dossier — Steps 2-3) ;
@@ -145,24 +145,24 @@ Toutes les sous-issues `done` ⇒ livrables réalisés, revus et validés. Le co
 
 Une fois `delivery-handoff` effectué (mise à disposition faite, notification envoyée) :
 
-- Le coordinateur passe l'issue ADR à **`ADR Acceptée`** (`adr_accept_e`, catégorie `done`).
+- Le coordinateur passe l'issue ADR à **`ADR Acceptée`** (statut personnalisé, catégorie terminé).
   - Clôture dérivée, sans acte humain au-delà du gate unique.
   - Le statut marque une ADR acceptée et menée à terme.
-- La clôture **débloque l'issue d'origine** (restée `blocked` depuis le Step 3.1) : le coordinateur la passe à `done`, sauf si une entrée du registre dont elle est l'origine n'est pas couverte (voir « Clôture et couverture » ci-dessous).
+- La clôture **débloque l'issue d'origine** (restée au statut bloqué depuis le Step 3.1) : le coordinateur la passe au statut terminé, sauf si une entrée du registre dont elle est l'origine n'est pas couverte (voir « Clôture et couverture » ci-dessous).
   - Le flux ne reprend sur l'issue d'origine qu'après la fin complète du flux ADR et de ses livrables.
 
-### Step 4 — Sans décision structurante (`verdict Non`) : livrables directs en backlog
+### Step 4 — Sans décision structurante (`verdict Non`) : livrables directs au statut en réserve
 
 Pas d'ADR. Le coordinateur :
 
-- crée directement les **issues de livrable** (une par spécialiste / architecte), en `backlog`, agent assigné (identifiant résolu), **sans parent ADR** ;
+- crée directement les **issues de livrable** (une par spécialiste / architecte), au statut en réserve, agent assigné (identifiant résolu), **sans parent ADR** ;
 - les promeut selon le séquencement du stage ;
 
 Comme sur le flux ADR, chaque issue de livrable suit le **cycle de livrable** ([`stage-protocol`](../../protocols/stage-protocol.md), « Cycle de livrable d'un spécialiste »).
 
 > **Issue d'origine bloquée tant que ses livrables tournent.**
-> - Livrables créés comme sous-issues de l'issue d'origine ⇒ elle passe en `blocked` une fois les livrables lancés.
-> - Elle repasse à `done` seulement quand **tous** sont `done` et qu'aucune entrée du registre dont elle est l'origine n'est non couverte (déblocage dérivé, sans acte humain).
+> - Livrables créés comme sous-issues de l'issue d'origine ⇒ elle passe au statut bloqué une fois les livrables lancés.
+> - Elle repasse au statut terminé seulement quand **tous** le sont et qu'aucune entrée du registre dont elle est l'origine n'est non couverte (déblocage dérivé, sans acte humain).
 > - Même garde-fou que sur le flux ADR ([`conductor`](../../conductor.md), « Garde-fous »).
 
 #### Une issue par spécialiste / architecte (hors revues) — règle de délégation
@@ -197,21 +197,21 @@ Chaque mission déléguée inclut **obligatoirement** :
   - Hors impact structurant (Step 4) : reporter de même les décisions de cadrage pertinentes.
 - **Impacts et notes de sécurité** : `impacts_securite` (impacts à intégrer, vide admise) et `notes_implementation` (`IMP-nnn` de sécurité et de cohérence de l'ADR), champs du message `delegation` ([`governance-security`](../../protocols/governance-security.md)).
 - **Nom de l'agent de retour en texte clair** (le coordinateur), **sans lien de mention actif vers lui-même** :
-  - La pose du lien de retour actif et le passage en `in_review` reviennent au délégataire en fin de tâche.
+  - La pose du lien de retour actif et le passage au statut en revue reviennent au délégataire en fin de tâche.
   - Source unique de l'obligation de retour A2A : « Checklist de sortie de stage » de [`stage-protocol`](../../protocols/stage-protocol.md) (voir aussi [`governance-security`](../../protocols/governance-security.md), « Règle A2A »).
 - **Tâches du groupe** (OpenSpec actif) : identifiants des tâches de `tasks.md` portées par l'issue, à cocher à la fin.
 - **Étiquette de méthodologie** sur l'issue déléguée à l'OpenSpec Expert : primitive « Étiquette » de [`plateforme.md`](../../protocols/plateforme.md), facultative.
 
 ## Clôture et couverture
 
-Une entrée non couverte du registre (`BA-nnn` / `EX-nnn` dont l'issue d'origine est cette issue, statut actif, hors `Won't`) bloque **seulement la clôture de l'issue d'origine** : elle reste ouverte, jamais fermée en `done`. Elle ne bloque ni le gate unique de Construction ni la livraison.
+Une entrée non couverte du registre (`BA-nnn` / `EX-nnn` dont l'issue d'origine est cette issue, statut actif, hors `Won't`) bloque **seulement la clôture de l'issue d'origine** : elle reste ouverte, jamais fermée au statut terminé. Elle ne bloque ni le gate unique de Construction ni la livraison.
 
 - Sorties : la couverture de l'entrée (matrice complète, [`detailed-deliverables`](../construction/detailed-deliverables.md)), ou son reclassement `Won't` par une décision séparée, validée et tracée (ligne distincte du gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md)).
 - Aucun statut « reporté ». Le sensor [`traceability`](../../../sensors/sensors/traceability.md) restitue les non-couverts et les comptes `couverts / total`.
 
 ## Sensors
 
-Outputs: voir le front-matter (`outputs`) ; impact structurant `Non` ⇒ issues de livrable directes en backlog.
+Outputs: voir le front-matter (`outputs`) ; impact structurant `Non` ⇒ issues de livrable directes au statut en réserve.
 Imports: none.
 
 ## Learn

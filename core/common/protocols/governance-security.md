@@ -1,10 +1,10 @@
 # Protocole — gouvernance A2A & sécurité
 
-Protocole transverse : gouvernance multi-agents, contrôle sécurité systématique, invariants non contournables, garde-fous. Adapté au moteur A2A Multica (mentions UUID, statut d'issue, piste d'audit sur l'issue).
+Protocole transverse : gouvernance multi-agents, contrôle sécurité systématique, invariants non contournables, garde-fous. Adapté au moteur A2A de la plateforme d'exécution (mentions actives, statut d'issue, piste d'audit sur l'issue ; mécanismes concrets : [`plateforme.md`](plateforme.md)).
 
 ## Acteurs et responsabilités
 
-Les acteurs sont désignés par leur **fonction**. Sous Multica, la délégation A2A résout l'UUID de l'agent portant la fonction via `multica agent list --output json` au moment de la mention (jamais d'UUID figé).
+Les acteurs sont désignés par leur **fonction**. La délégation A2A résout l'identifiant de l'agent portant la fonction par l'annuaire d'agents ([`plateforme.md`](plateforme.md)) au moment de la mention (jamais d'identifiant figé).
 
 | Fonction | Rôle |
 | --- | --- |
@@ -26,25 +26,25 @@ Les acteurs sont désignés par leur **fonction**. Sous Multica, la délégation
 
 Un agent est déclenché par un **commentaire sur l'issue** qui porte deux choses, et rien de plus :
 
-1. un **lien de mention ACTIF** `[@Label](mention://agent/<uuid>)` — **seul vecteur de déclenchement** d'un run ;
+1. une **mention ACTIVE** de l'agent (syntaxe : [`plateforme.md`](plateforme.md)) — **seul vecteur de déclenchement** d'un run ;
 2. le **nom du fichier YAML joint à l'issue** qui porte la mission (ou le retour de livrable).
 
-**La mission et le livrable voyagent dans le fichier YAML joint (message A2A), jamais en prose dans le fil.** À chaque délégation ou retour entre agents, l'agent **téléverse un fichier YAML** (via `multica attachment` — voir `multica attachment --help`) contenant l'objet, le périmètre, les critères d'acceptation, **la liste des sensors à exécuter** (délégation) ou **le résultat et les verdicts de sensors** (retour), puis poste un **commentaire minimal**. Le YAML joint est la **source unique** lue par l'agent suivant ; le commentaire ne fait que le référencer. **Plus de prose de mission, de livrable ni de rapport de sensors dans le fil** — cette prose vit désormais dans le YAML, exploitable pour les contrôles.
+**La mission et le livrable voyagent dans le fichier YAML joint (message A2A), jamais en prose dans le fil.** À chaque délégation ou retour entre agents, l'agent **téléverse un fichier YAML** (pièce jointe, [`plateforme.md`](plateforme.md)) contenant l'objet, le périmètre, les critères d'acceptation, **la liste des sensors à exécuter** (délégation) ou **le résultat et les verdicts de sensors** (retour), puis poste un **commentaire minimal**. Le YAML joint est la **source unique** lue par l'agent suivant ; le commentaire ne fait que le référencer. **Plus de prose de mission, de livrable ni de rapport de sensors dans le fil** — cette prose vit désormais dans le YAML, exploitable pour les contrôles.
 
-- **Jamais d'UUID deviné** : le résoudre via `multica agent list --output json` avant chaque mention.
-- La **réduction de prose ne touche qu'au texte AUTOUR du lien, jamais au lien de mention lui-même** : le lien reste **actif**, l'UUID résolu à chaque fois, jamais une auto-mention. Détail opératoire (résolution d'UUID, `trigger_outcomes`) : [`stage-protocol.md`](stage-protocol.md) (temps 2 et 3).
+- **Jamais d'identifiant deviné** : le résoudre par l'annuaire d'agents avant chaque mention.
+- La **réduction de prose ne touche qu'au texte AUTOUR du lien, jamais au lien de mention lui-même** : le lien reste **actif**, l'UUID résolu à chaque fois, jamais une auto-mention. Détail opératoire (résolution de l'identifiant, accusé de déclenchement) : [`stage-protocol.md`](stage-protocol.md) (temps 2 et 3).
 - Le coordinateur contrôle chaque livrable (le YAML joint) avant validation humaine.
 
 ### Deux formes de commentaire — jamais confondues
 
 | Cas | Mention | Texte du commentaire |
 | --- | --- | --- |
-| **Délégation / retour SANS gate humaine** (handoff A2A pur) | `[@Agent](mention://agent/<uuid>)` **actif** | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. `[@Reviewer sécurité](mention://agent/<uuid>) — revue prête → securite-rapport.yaml` |
-| **Gate humaine REQUISE** | mention de **l'humain** `[@Nom](mention://member/<user_id>)` | **Présentation Markdown DÉTAILLÉE** du contenu à décider **reprise en clair**, close par l'action à effectuer. Elle **DOIT inclure les verdicts de sensors du stage** (section `## Sensors`, un sensor par puce) — information de décision **obligatoire**, jamais réduite ni masquée. La **présentation finale reste très détaillée**. Le YAML joint est la source/audit, **jamais un substitut** à la présentation. |
+| **Délégation / retour SANS gate humaine** (handoff A2A pur) | **mention active** de l'agent | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. mention active du Reviewer de sécurité + « revue prête → securite-rapport.yaml » |
+| **Gate humaine REQUISE** | **mention humaine active** | **Présentation Markdown DÉTAILLÉE** du contenu à décider **reprise en clair**, close par l'action à effectuer. Elle **DOIT inclure les verdicts de sensors du stage** (section `## Sensors`, un sensor par puce) — information de décision **obligatoire**, jamais réduite ni masquée. La **présentation finale reste très détaillée**. Le YAML joint est la source/audit, **jamais un substitut** à la présentation. |
 
 **Retour A2A (clôture de la boucle)**
 
-- En fin de tâche, l'agent délégataire passe l'issue en `in_review` et **pose lui-même** le lien de mention actif de retour `[@<Nom assigneur>](mention://agent/<uuid>)` + le **nom du fichier YAML de retour joint** : ce lien enqueue le run de reprise.
+- En fin de tâche, l'agent délégataire passe l'issue au statut en revue et **pose lui-même** la mention active de retour vers l'assigneur + le **nom du fichier YAML de retour joint** : ce lien enqueue le run de reprise.
 - Cible du retour :
   - coordinateur pour un agent de production ;
   - spécialiste auteur du livrable pour un reviewer ([`reviewer.md`](reviewer.md)).
@@ -93,7 +93,7 @@ reference_audit: <id de commentaire ou d'artefact>
 - **Règle de validité YAML (obligatoire)** : en notation *flow* (`[...]` / `{...}`), **mettre entre guillemets** toute valeur contenant `${...}`, `{`, `}`, `:` suivi d'un espace, ou une **virgule** (ex. `chemin: "${ROOT_DIRECTORY}/..."`, `detail: "2 écarts, 1 indisponible"`). Un doute ⇒ guillemeter. Le fichier reste **YAML valide** de bout en bout (piste d'audit lisible).
 
 > **Anti-wake parasite (tous agents).**
-> - Aucun agent ne se mentionne lui-même avec un lien actif `mention://agent/<uuid>` : cela enfile un run parasite.
+> - Aucun agent ne se mentionne lui-même avec une mention active : cela enfile un run parasite.
 > - L'assigneur désigne l'agent de retour **en texte clair** (« reviens vers moi, Architecture Solution & Intégration »), sans lien actif vers lui-même.
 > - Le lien de retour est toujours construit par l'agent délégataire (UUID résolu, jamais recopié ni codé en dur).
 
@@ -103,10 +103,10 @@ reference_audit: <id de commentaire ou d'artefact>
 > - Lien posé trop tôt = réveil parasite et écart de flux A2A.
 > - Source unique : « Fenêtre de pose du lien de retour vers le coordinateur » de [`stage-protocol.md`](stage-protocol.md).
 
-> **Statut d'issue et cycle de vie de l'ADR (contexte Multica uniquement).**
-> - Le statut de l'issue ADR reflète la phase du flux ; `ADR Acceptée` est dérivé (toutes les sous-issues `done`, après [`delivery-handoff`](../stages/construction/delivery-handoff.md)).
-> - L'issue parente reste `blocked` tant que ses sous-issues ne sont pas terminées (garde-fou « Issue parente bloquée », [`conductor`](../conductor.md)).
-> - Source unique de la correspondance : [`design-and-decisions`](../stages/inception/design-and-decisions.md). Étape sautée hors Multica.
+> **Statut d'issue et cycle de vie de l'ADR (statuts personnalisés de la plateforme).**
+> - Le statut de l'issue ADR reflète la phase du flux ; `ADR Acceptée` est dérivé (toutes les sous-issues terminées, après [`delivery-handoff`](../stages/construction/delivery-handoff.md)).
+> - L'issue parente reste au statut bloqué tant que ses sous-issues ne sont pas terminées (garde-fou « Issue parente bloquée », [`conductor`](../conductor.md)).
+> - Source unique de la correspondance : [`design-and-decisions`](../stages/inception/design-and-decisions.md). Étape sautée si la plateforme n'offre pas ces statuts.
 
 ## Contrôle sécurité systématique (Reviewer de sécurité)
 
@@ -132,7 +132,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 4. **Contrôle sécurité minimal** OWASP / STRIDE, systématique.
 5. **Aucune action à impact** sans validation humaine explicite ; **rollback validé** avant action destructive.
 6. **Mention humaine obligatoire dès qu'une action humaine est requise** :
-   - Tout agent (coordinateur, architecte, reviewer, expert, support) qui requiert une action humaine (arbitrage, décision, sollicitation d'attention, blocage) mentionne l'humain demandeur avec un lien actif `[@Nom](mention://member/<user_id>)`.
+   - Tout agent (coordinateur, architecte, reviewer, expert, support) qui requiert une action humaine (arbitrage, décision, sollicitation d'attention, blocage) mentionne l'humain demandeur avec une mention humaine active.
    - Section `## Décisions à prendre`, question d'arbitrage ou « Merci de trancher » **sans** lien actif ⇒ écart de gouvernance.
    - Détail : section dédiée ci-dessous.
 7. **Notification obligatoire sur sollicitation humaine** :
@@ -143,7 +143,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 
 ## Mention humaine obligatoire dès qu'une action humaine est requise
 
-**Règle fondatrice : toute action humaine requise ⇒ mention de l'humain** par un lien actif `[@Nom](mention://member/<user_id>)`, pas seulement sur blocage.
+**Règle fondatrice : toute action humaine requise ⇒ mention de l'humain** par une mention humaine active, pas seulement sur blocage.
 
 **Action humaine requise** = tout point où le workflow attend l'humain :
 
@@ -163,10 +163,10 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 **Le commentaire posté sur l'issue, quel que soit l'agent :**
 
 1. **Mentionne l'humain demandeur** avec une mention valide.
-   - UUID jamais deviné : `multica workspace member list --output json` (champ `user_id`).
-   - Ne suffisent pas : `@nom`, placeholder (`@<Mention de l'humain>`), commentaire d'information. Sans `mention://member/<uuid>` valide, l'humain n'est pas notifié.
+   - Identifiant jamais deviné : résolu par l'annuaire des humains ([`plateforme.md`](plateforme.md)).
+   - Ne suffisent pas : `@nom`, placeholder (`@<Mention de l'humain>`), commentaire d'information. Sans mention humaine active valide, l'humain n'est pas notifié.
 2. **Décrit l'action attendue** : ce qui est en attente, pourquoi, la décision attendue (question fermée / options si possible ; une décision par point si plusieurs).
-3. **Passe l'issue en `blocked`** (sous Multica : `multica issue status <id> blocked`) lorsque le workflow ne peut avancer sans réponse.
+3. **Passe l'issue au statut bloqué** lorsque le workflow ne peut avancer sans réponse.
 
 **Format** de la section `## Décisions à prendre` (tableau de décisions, proposition par défaut, lien de mention actif obligatoire, jamais un placeholder) : source unique [`output-format.md`](output-format.md).
 
@@ -185,7 +185,7 @@ Un **retour A2A** (agent → coordinateur ou spécialiste, voir « Retour A2A »
 
 - il ne porte jamais la section `## Décisions à prendre` et ne mentionne pas l'humain ;
 - l'y mettre est un écart de gouvernance (humain sollicité à tort, notification injustifiée : invariant 7) ;
-- il se clôt par le **lien de mention actif de l'agent destinataire** (`[@<Nom agent>](mention://agent/<uuid>)`).
+- il se clôt par la **mention active de l'agent destinataire**.
 
 > **Qui sollicite l'humain dans la chaîne ?**
 > - Le spécialiste rend la main au **coordinateur** par retour A2A, sans section ni mention humaine.
@@ -196,9 +196,9 @@ Un **retour A2A** (agent → coordinateur ou spécialiste, voir « Retour A2A »
 
 Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute sollicitation explicite de son attention), il **délègue aussi** à l'**Agent de notifications** (`DELEGATE(fonction, mission)`) l'envoi d'une notification. Mention et notification sont complémentaires.
 
-- Délégation selon la mécanique du harnais courant. Sous Multica : mention A2A `[@<Label>](mention://agent/<uuid>)`, UUID résolu via `multica agent list --output json` pour la fonction « Agent de notifications », jamais deviné.
+- Délégation par mention active ([`plateforme.md`](plateforme.md)), identifiant résolu par l'annuaire d'agents pour la fonction « Agent de notifications », jamais deviné.
 - Contenu, au format de la consigne de [`notification-agent.md`](../../../common/agents/notification-agent.md) :
-  - **Tags** : `Issue Multica` (constante).
+  - **Tags** : constante de la plateforme ([`plateforme.md`](plateforme.md)).
   - **Titre** : titre de l'issue.
   - **Message** : `<Nom de l'agent qui demande la notification> demande ton attention pour la tache <Nom de la tache>. Cette tache est actuellement en <status de la tache>`
     - `<Nom de l'agent…>` : **prénom** de l'agent déclencheur (ex. « Manuel »). Exception propre aux notifications (convivialité) ; partout ailleurs, les acteurs sont désignés par leur fonction.

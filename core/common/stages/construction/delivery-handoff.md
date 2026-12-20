@@ -40,7 +40,7 @@ Aucune sollicitation humaine à ce stage. La question « **commit + PR : oui ou 
 - `commit_pr` ⇒ Step 1b (si applicable) puis Step 2 ;
 - `archivage` ⇒ Step 1b (si applicable) puis Step 3 (ligne sans objet incluse : si le projet n'est pas sous Git, `Git : Non` consigné en Initialization — [`../initialization/project-bootstrap.md`](../initialization/project-bootstrap.md) —, seul le repli archivage s'applique).
 
-Artefact absent, ou annulé par une modification de livrable après la réponse : **halt-and-ask** (mention humaine active, issue `blocked`) ; ne rien présumer, ne jamais commiter sans autorisation `commit_pr`.
+Artefact absent, ou annulé par une modification de livrable après la réponse : **halt-and-ask** (mention humaine active, issue au statut bloqué) ; ne rien présumer, ne jamais commiter sans autorisation `commit_pr`.
 
 ### Step 1b — Archivage OpenSpec (OpenSpec actif, sans déploiement)
 

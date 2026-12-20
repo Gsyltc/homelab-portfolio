@@ -2,6 +2,22 @@
 
 Primitives dont le workflow dépend et leur mise en œuvre. Seules les primitives listées ici sont décrites ; les autres comportements de plateforme restent dans les fiches qui les citent.
 
+**Règle** : hors de ce fichier, aucun texte du workflow ne nomme un outil ou une plateforme, une commande ou une option de commande, une syntaxe de lien de mention, un identifiant de statut. Primitive absente sur la plateforme : l'agent s'arrête et demande (halt-and-ask), sans repli. Deux exceptions, pour des primitives facultatives : l'**étiquette** de méthodologie (ne rien poser ; l'étiquette de notification n'est pas concernée) et les **statuts personnalisés de l'ADR** (étape sautée). Aucune ne porte une validation humaine ni un contrôle de sécurité.
+
+## Primitives de base
+
+| Primitive | Définition | Usage |
+| --- | --- | --- |
+| **Annuaire d'agents** | Résolution de l'identifiant d'un agent par sa fonction. Résolu à chaque mention, jamais deviné ni figé | Délégation et retour A2A |
+| **Annuaire des humains** | Résolution de l'identifiant de l'humain demandeur. Jamais deviné | Mention humaine |
+| **Mention active** | Lien vers l'identifiant d'un agent (déclenche son run) ou d'un humain (le notifie). Un texte, un placeholder ou une auto-mention ne déclenchent rien ou créent un run parasite | Délégation, retour, gate humaine |
+| **Accusé de déclenchement** | Retour de la plateforme après une mention : **accepté**, **refusé**, **regroupé** ou **différé**. Seul « accepté » démarre l'agent | Contrôle après chaque mention |
+| **Statut** | État de l'issue, en sept termes neutres : **à faire**, **en réserve**, **en cours**, **en revue** (travail remis, en attente de relecture par un agent ou un humain), **bloqué**, **terminé**, **annulé**. Deux statuts personnalisés : **ADR Proposée** (catégorie en cours) et **ADR Acceptée** (catégorie terminé) | Suivi du run, cycle de vie de l'ADR |
+| **Piste d'audit** | Fil de commentaires de l'issue, jamais écrasé | Traçabilité de chaque étape |
+| **Pièce jointe** | Fichier attaché à l'issue, récupéré par un accès authentifié | Messages A2A, livrables, rapports |
+| **Étiquette de notification** | Valeur constante portée par la notification de l'Agent de notifications | Notifications ([`governance-security.md`](governance-security.md)) |
+| **Description de projet** | Champ de description du projet, porteur de marqueurs (`Git: Oui`) | Initialisation |
+
 ## Jointure d'étape
 
 | Primitive | Définition | Usage |
@@ -28,6 +44,14 @@ Règles :
 
 ## Multica : uniquement si la plateforme d'exécution est Multica
 
+- **Annuaire d'agents** : `multica agent list --output json`. Lire `description` pour le routage (jamais `instructions`), `id` pour les mentions.
+- **Annuaire des humains** : `multica workspace member list --output json` (champ `user_id`).
+- **Mention d'agent** : `[@Label](mention://agent/<uuid>)`. **Mention humaine** : `[@Nom](mention://member/<user_id>)`. Sans lien valide (`@nom`, placeholder), personne n'est déclenché ni notifié.
+- **Accusé de déclenchement** : champ `trigger_outcomes` de la réponse de `multica issue comment add`. Correspondance : accepté = déclenchement effectif, refusé = `blocked`, regroupé = `coalesced`, différé = `deferred`.
+- **Statut** : `multica issue status <id> <statut>`. Correspondance : à faire = `todo`, en réserve = `backlog`, en cours = `in_progress`, en revue = `in_review`, bloqué = `blocked`, terminé = `done`, annulé = `cancelled`. Statuts personnalisés : **ADR Proposée** = `adr_propos_e` (catégorie `in_progress`), **ADR Acceptée** = `adr_accept_e` (catégorie `done`).
+- **Pièces jointes** : `multica attachment` (voir `multica attachment --help`) ; ne jamais ouvrir directement une URL de ressource.
+- **Description de projet** : `multica project update`.
+- **Étiquette de notification** : le tag de l'Agent de notifications est `Issue Multica` (constante).
 - **Étape** : option `--stage <N>` de `multica issue create`. Production = étape 1, revues = étape suivante, re-revue = étape d'après.
 - **Démarrage** : une tâche assignée et créée en `todo` démarre son titulaire sans mention. Joindre le message `delegation` dès la création (`multica issue create --attachment`).
 - **Clôture** : le titulaire passe sa tâche à `done` (`multica issue status <id> done`). `in_review` ne clôt pas et ne réveille personne.
