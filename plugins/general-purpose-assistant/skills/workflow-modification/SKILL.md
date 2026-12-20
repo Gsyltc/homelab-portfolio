@@ -13,7 +13,7 @@ Une demande vise **un seul workflow** (`core`, `homelab`, `matching-cv-ao`). Auc
 
 1. Décisions passées : présélection ciblée (§ Décisions passées).
 2. Connaître le workflow : `python3 scripts/workflow_map.py <workflow>`. La carte (phases, stages, `consumes` / `requires_stage`, agents, gates, sensors, scopes) est générée, jamais stockée. Elle ne porte pas l'intention : celle-ci vient des ADR retenues.
-3. Fiche de changement ([`references/fiche-de-changement.md`](references/fiche-de-changement.md)), avec la **carte de changement** : un seul graphe Mermaid en couleurs (rouge supprimé, vert nouveau, violet modifié, blanc inchangé) des seuls éléments touchés, avec phases, stages et gates ([`references/carte-de-changement.md`](references/carte-de-changement.md)). **Validation de la fiche** par l'humain.
+3. Fiche de changement ([`references/fiche-de-changement.md`](references/fiche-de-changement.md)), avec un **verdict de relation** pour chaque ADR retenue (§ Relations entre ADR) et la **carte de changement** : un seul graphe Mermaid en couleurs (rouge supprimé, vert nouveau, violet modifié, blanc inchangé) des seuls éléments touchés, avec phases, stages et gates ([`references/carte-de-changement.md`](references/carte-de-changement.md)). **Validation de la fiche** par l'humain.
 4. Verdict de la fiche :
    - non structurant : implémenter depuis les `ACT-NNN`, ajouter une entrée `CHANGELOG`, pas d'ADR ;
    - structurant : rédiger l'ADR `Proposed` à partir de la fiche, puis l'index (§ Index).
@@ -43,6 +43,21 @@ Sans index local (`decisions/index/` absent) : le reconstituer ([`references/ind
 
 - Rédiger l'ADR avec la skill `create-architecture-decision-record` (non modifiée : elle sert aussi à des projets sans index). Mapping fiche → ADR : [`references/fiche-de-changement.md`](references/fiche-de-changement.md).
 - Une ADR `Accepted` est immuable. Pour faire évoluer l'information : ajout dans `## Historique des amendements`. Pour changer la décision : nouvel ADR avec `supersedes` ; l'ancien passe `Superseded` avec `superseded_by`.
+
+## Relations entre ADR
+
+Chaque ADR retenue reçoit un **verdict**, validé par l'humain avec la fiche. Une fiche sans verdict pour une ADR retenue n'est pas validable. Test : « la décision de l'ancienne ADR est-elle encore exacte telle quelle ? ».
+
+| Verdict | Test | Effet |
+|---|---|---|
+| Remplace | Non, en tout ou en partie | Nouvelle ADR avec `supersedes`. Total : l'ancienne passe `Superseded` avec `superseded_by`. Partiel : l'ancienne reste `Accepted` et reçoit une entrée datée dans `Historique des amendements` qui nomme la partie remplacée. |
+| Amende | Oui, une information change (précision, valeur, correction) | Pas de nouvelle ADR : ajout daté dans `Historique des amendements` de l'ancienne. Chemin non structurant (entrée `CHANGELOG`). |
+| Complète | Oui, et le sujet est nouveau | Nouvelle ADR sans `supersedes`, lien typé dans `Références`. |
+| Dépend de | Simple lien de contexte | Lien typé dans `Références`. |
+
+- Forme du lien : `- **REF-NNN** : [ADR-NNNN - titre](fichier.md) — remplace | complète | dépend de`. Le type suit le lien ; une ADR de `supersedes` est déjà typée.
+- Candidates : `python3 scripts/adr_index.py add <N>` liste les ADR actives citées par la nouvelle ADR ou partageant un composant. Simple suggestion : les mots-clés ne sont pas encore renseignés à ce stade, l'humain tranche.
+- Contrôle : `adr_index.py check` échoue sur une ADR `Superseded` sans remplaçante, ou dont le `superseded_by` désigne une ADR qui ne la cite pas dans `supersedes`. Il avertit (code 0) d'un lien non typé dans les ADR créées à partir du 2026-12-20.
 - Ne jamais écrire de lien ou de numéro d'ADR dans un fichier de workflow (sauf README, pour la traçabilité). Le lien composant → ADR vit uniquement dans `decisions/`.
 
 ## Index

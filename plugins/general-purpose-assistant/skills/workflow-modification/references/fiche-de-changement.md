@@ -15,6 +15,10 @@ Document de travail, **non versionné** (jamais ajouté au dépôt). Pas de fich
 - Écartées : <ADR> — <motif>
 - Non affichées par la présélection : <N> (élargissement demandé : oui / non)
 
+## Relations avec les ADR existantes
+Une ligne par ADR retenue (candidates : `adr_index.py add` sur l'ADR en préparation, ou `--voisins`). Verdict et effets : § Relations entre ADR de la skill.
+- <ADR> — Remplace (total / partiel) | Amende | Complète | Dépend de — <motif en une phrase>
+
 ## Composants impactés
 - <chemin> — <nature du changement>
 
@@ -62,6 +66,7 @@ Non sinon. L'humain tranche à la validation de la fiche.
 |---|---|
 | Carte de changement | `Contexte` (état actuel) et `Décision` (état cible), graphe repris tel quel |
 | Demande, décisions applicables | `Contexte` (une force par puce), `Critères de décision` |
+| Relations avec les ADR existantes | `supersedes` (verdict `Remplace`), `Références` typées `— remplace \| complète \| dépend de`. Un verdict `Amende` ne produit pas d'ADR. |
 | Points forts | Conséquences positives (`POS-NNN`) |
 | Risques, points faibles | Conséquences négatives (`NEG-NNN`) + `Mitigation :` |
 | `ACT-NNN` | `Notes d'implémentation` (`IMP-NNN`) |

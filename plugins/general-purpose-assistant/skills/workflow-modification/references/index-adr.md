@@ -10,7 +10,13 @@
 
 ## Contrôle (`check`)
 
-Échoue si : ADR sans entrée, entrée orpheline, `A_COMPLETER` restant, empreinte périmée, `portee` invalide, `composants` et `mots_cles` vides, référence `supersedes` inexistante.
+Échoue si : ADR sans entrée, entrée orpheline, `A_COMPLETER` restant, empreinte périmée, `portee` invalide, `composants` et `mots_cles` vides, référence `supersedes` inexistante, ADR `Superseded` sans `superseded_by` ni remplaçante, `superseded_by` dont la cible ne cite pas l'ADR dans `supersedes`.
+
+Avertit (code 0) : une ADR créée à partir du 2026-12-20 qui cite, dans `Références`, une ADR active sans type de relation après le lien (`remplace`, `complète`, `dépend de`). Une ADR remplacée en partie (restée `Accepted`, citée par `supersedes` d'une autre) n'est pas une erreur.
+
+## Ajout d'une ADR (`add`)
+
+Crée l'entrée, puis liste les ADR actives à qualifier : citées par la nouvelle ADR (ou déclarées dans `supersedes`) et celles qui partagent un composant (10 au plus). Suggestion seulement : le verdict (remplace, amende, complète, dépend de) est validé par l'humain avec la fiche.
 
 ## Reconstituer un index (clone neuf)
 
