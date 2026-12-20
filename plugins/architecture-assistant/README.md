@@ -25,6 +25,7 @@ plugins/architecture-assistant/
     ├── client-presentation-generation/        # SKILL.md + gabarits/ + instructions/ + references/
     ├── create-architecture-decision-record/   # SKILL.md
     ├── cybersecurite/                         # SKILL.md + principles/
+    ├── data-architecture/                     # SKILL.md + plateformes/ + patrons/ + references/ + scripts/ + gabarits/
     ├── data-warehouse-ops/                    # SKILL.md + assets/ + references/ + scripts/
     ├── git-delivery/                          # SKILL.md + references/ + scripts/
     ├── openspec-archiving/                     # SKILL.md
@@ -79,6 +80,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
+| `data-architecture` | Architecte de données — architecture de données : modélisation (7 familles de bases, formes normales, ACID), plateformes (Snowflake, Microsoft Fabric, Databricks, SAP, IBM Guardium, Denodo), patrons d'architecture (Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa), règlementation protection des données (Québec, Canada, Europe, USA), aide à la décision (matrice pondérée, TCO) | `plateformes/`, `patrons/`, `references/`, `scripts/`, `gabarits/` |
 | `data-warehouse-ops` | Architecte de données — cycle de vie d'un entrepôt de données (SSOT, ETL/ELT, modélisation dimensionnelle, qualité, gouvernance, lignage, SLA) | `assets/`, `references/`, `scripts/` |
 | `analytics-engineer` | Ingénieur analytique — transformation/modélisation de données (dbt), BI, orchestration de pipelines, qualité | `references/` |
 

@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Added
+- **Skill `data-architecture`** (HOM-535) : architecture de données — modélisation (7 familles de bases, formes normales, ACID), plateformes (Snowflake, Microsoft Fabric, Databricks, SAP, IBM Guardium, Denodo), patrons d'architecture (Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa), règlementation protection des données (Québec, Canada, Europe, USA), aide à la décision (matrice pondérée, TCO). Structure lazy loading : `plateformes/` (une fiche par plateforme), `patrons/` (une fiche par patron), `references/` (bases-de-donnees, protection-donnees, aide-a-la-decision), `scripts/cout_plateformes.py` (calculateur de coût unique multi-plateformes), `gabarits/` (matrice-decision-donnees, modele-de-donnees). Intégrée à l'agent `data-architect-agent` (workflow `core`).
 - **Skill `laya`** (HOM-364) : démarrage à la demande de `laya-serve` (sonde `/health`, verrou, jamais deux démarrages, attente 180 s), appel générique de `/v1/systemone` avec un contrat fourni, arrêt. Scripts `laya_ensure.py` et `laya_call.py` testés avec faux serveur ; aucune décision de workflow. Déplacée dans `general-purpose-assistant` (HOM-378).
 - **`README.md`** documentant le plugin : structure Agent Plugins v1.0.0, mapping
   des skills par **domaine et fonction** (architecture de solution, cycle
