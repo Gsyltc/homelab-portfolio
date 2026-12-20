@@ -100,7 +100,7 @@ python3 -m unittest discover -s scripts/tests
 
 | Règle | Écart signalé |
 | --- | --- |
-| `frontmatter` | fiche illisible, champ obligatoire absent, slug ou phase différents du chemin |
+| `frontmatter` | fiche illisible, champ obligatoire absent, slug ou phase différents du chemin, `gate_par_scope` mal formé (mapping `{scope: none\|conditional}`, scopes déclarés, `human_gate` autre que `none`) |
 | `consumes-producteur` | `consumes` sans producteur, ou obligatoire produit plus tard (phase suivante, ou stage qui dépend du consommateur) |
 | `consumes-requires` | `consumes` dont aucun producteur n'est dans `requires_stage` |
 | `consumes-incomplet` | stage de `requires_stage` qui produit des artefacts dont aucun n'est dans `consumes` : ajouter un artefact ou retirer le stage |

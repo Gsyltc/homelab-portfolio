@@ -148,6 +148,7 @@ Action distincte après la livraison, ou specs vivantes inchangées sans déploi
 ## Historique des amendements
 
 - 2026-12-19 : décisions 4 et 5, le contexte OpenSpec passe en `inline` et est sauté quand `openspec/specs/` est absent ou sans capacité ; la proposition OpenSpec s'exécute `inline` sous `poc` et `express` (le mode du front-matter reste `subagent`). Aucun gate ajouté ou retiré. Voir [ADR-0130](0130-openspec-allege-inline-saute-sans-specs-et-lot-explicite-sous-poc-et-express.md).
+- 2026-12-19 : point 6, sous `express` et `poc`, le gate de la spécification est absent : ses lignes sont portées par le gate de l'ADR quand il y a une ADR (la spécification reste validée avant l'ADR), sinon par le gate unique de Construction. Le gate de l'ADR est conservé sous ces scopes. Voir [ADR-0131](0131-gates-dinception-sous-poc-et-express-et-controle-final-toujours-produit.md).
 
 ## Références
 

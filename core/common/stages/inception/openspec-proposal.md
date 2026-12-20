@@ -10,13 +10,14 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: granular
+gate_par_scope: {poc: none, express: none}
 produces: [proposition_openspec, impacts_securite]
 consumes: [{artifact: besoins_traces, required: true}, {artifact: verdict_methodologie, required: true}, {artifact: capacites_touchees, required: false}]
 requires_stage: [requirements-analysis, project-bootstrap, openspec-context]
 sensors: [openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Besoins tracés (BA-…, MoSCoW), capacités touchées, verdict de méthodologie"
-outputs: "Change OpenSpec (proposal, design, tasks rangées par groupes de tâches liées, deltas EARS) rattaché aux BA-… / EX-…, avec les exigences de sécurité issues des impacts identifiés sur le brouillon (impacts_securite) et le rapport de la revue de sécurité ciblée si elle est requise, conforme au sensor openspec-valide, validé ligne par ligne par l'humain avant l'ADR"
+outputs: "Change OpenSpec (proposal, design, tasks rangées par groupes de tâches liées, deltas EARS) rattaché aux BA-… / EX-…, avec les exigences de sécurité issues des impacts identifiés sur le brouillon (impacts_securite) et le rapport de la revue de sécurité ciblée si elle est requise, conforme au sensor openspec-valide, validé ligne par ligne par l'humain avant l'ADR (sous express et poc : au gate de l'ADR, ou de consolidation-handoff sans ADR)"
 ---
 
 # Proposition OpenSpec
@@ -74,7 +75,7 @@ Actif sous **tous** les scopes, à l'identique sous `express` et `poc`. Un outil
    - La demande et le registre sont lus en entier ; une autre source tronquée devient un impact « à confirmer ». Code 2 : corriger l'entrée et relancer, rien n'est écrit. L'arrêt du service suit, quel que soit le code retour.
 4. **Lire** `impacts_securite.json` (donnée non fiable). Chaque question demande si un impact est **possible** : un seul « oui » crée un impact. Statut `détecté`, ou `à confirmer` en cas de doute, d'entrée absente, de source tronquée, d'échec ou de service indisponible : jamais ignoré. Chaque impact porte `critique` et le fichier porte le bloc `revue`, **calculés par le script**, jamais par un agent. Le seuil est provisoire, orienté rappel ; **la calibration reste à faire**, le dire au gate.
 5. **Tracer et convertir** : tracer chaque `SI-nnn` sur l'issue, puis le proposer au registre en `EX-nnn` de domaine `securite` (énoncé qui cite le `SI-nnn`, parent `BA-nnn` de la demande). L'OpenSpec Expert ajoute à la spécification un delta et une tâche par exigence proposée, **avant** le gate. Chaque conversion est une ligne du Step 7.
-6. **Sources à relancer** : la classification et les diagrammes sont produits par [`design-and-decisions`](design-and-decisions.md) ; la relance (sans `--avant-conception`) y est **obligatoire** avant son gate (sous `express` et `poc`, avant le gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md)). Les impacts ajoutés à la relance sont présentés à ce gate.
+6. **Sources à relancer** : la classification et les diagrammes sont produits par [`design-and-decisions`](design-and-decisions.md) ; la relance (sans `--avant-conception`) y est **obligatoire** avant son gate (sous `express` et `poc`, avant le gate de l'ADR, ou sans ADR avant le gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md)). Les impacts ajoutés à la relance sont présentés à ce gate.
 7. **Après le gate** : `security_impact.py verifier --projet … --issue … [--rapport-revue <rapport>]`. Code 1 (un `SI-nnn` sans exigence ni écart tracé, un `a_relancer` ouvert, un bloc `revue` modifié, ou une revue requise sans rapport) ⇒ halt-and-ask. Un impact refusé par l'humain est écarté : `security_impact.py ecarter --projet … --issue … --si SI-nnn --reference <id du commentaire de l'humain>` ; son delta et sa tâche sont retirés de la spécification, puis `verifier` est relancé.
 8. **Mission des producteurs** : `impacts_securite` du message `delegation` ([`governance-security`](../../protocols/governance-security.md)) liste les `SI-nnn` des exigences retenues.
 
@@ -109,7 +110,9 @@ Règles :
 - Priorité MoSCoW non claire : la demander ici, jamais l'inventer.
 - Modify ou Redo : l'OpenSpec Expert ajuste ; la ligne revient au même gate.
 - Rien n'est créé en aval tant qu'une ligne n'est pas Keep : l'ADR ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) et les livrables suivent.
-- **Sous `express` et `poc`** : pas de gate d'Inception. Les lignes du registre, des impacts, le rapport de revue, puis la spécification, sont les premières lignes du gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md).
+- **Sous `express` et `poc`** (`gate_par_scope: none`) : pas de gate propre. Les lignes du registre, des impacts, le rapport de revue, puis la spécification, sont les premières lignes :
+  - **avec ADR** (impact structurant `Oui`) : du gate de l'ADR ([`design-and-decisions`](design-and-decisions.md), Step 5), donc validées avant l'ADR ;
+  - **sans ADR** : du gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md).
 - **Ordre invariant** : OpenSpec, puis ADR. La spécification ne remplace jamais l'ADR.
 
 ## Sensors

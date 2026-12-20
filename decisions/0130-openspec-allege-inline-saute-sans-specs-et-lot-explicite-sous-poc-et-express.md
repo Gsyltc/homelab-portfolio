@@ -98,6 +98,8 @@ Invariants inchangés : validation humaine choix par choix ; ordre OpenSpec puis
 
 ## Historique des amendements
 
+- 2026-12-19 : « deux gates d'Inception conservés » : sous `express` et `poc`, le gate de la proposition est absent ; le gate de l'ADR est conservé (conditionnel, avec ADR). Les deux autres décisions sont inchangées. Voir [ADR-0131](0131-gates-dinception-sous-poc-et-express-et-controle-final-toujours-produit.md).
+
 ## Références
 
 - **REF-001** : [ADR-0121 - Cycle OpenSpec rattaché aux phases, spec validée avant l'ADR, archivage dans la livraison](0121-cycle-openspec-rattache-aux-phases-et-archivage-dans-la-livraison.md)

@@ -62,13 +62,13 @@ Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renfor
 | `intake-framing` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `existing-context-loading` | ➖ | ✅ | ✅ | ✅ | ➖ | ❌ | ❌ | ✅ |
 | `requirements-analysis` | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |
-| `openspec-proposal` (OpenSpec actif ; minimale et `inline` sous `poc` et `express`, validée au gate unique de Construction) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| `openspec-proposal` (OpenSpec actif ; minimale et `inline` sous `poc` et `express`, sans gate propre sous ces deux scopes : [Gates d'Inception](#gates-dinception-sous-poc-et-express)) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `deliverables-breakdown` (actif sous tous les scopes ; une seule unité de travail sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
-| `design-and-decisions` (Step 1 « couverture de la solution » sous tous les scopes ; sous `poc` et `express`, ce step seul et les choix non couverts) | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |
+| `design-and-decisions` (Step 1 « couverture de la solution » sous tous les scopes ; sous `poc` et `express`, ce step seul et les choix non couverts ; gate seulement avec ADR) | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |
 | Revues de l'ADR (cohérence puis sécurité, sans gate) | ✅ | ✅ | ✅ | 🔒 sécurité complète | ✅ | ➖ [^poc-sec] | ➖ | ✅ 🔒 sécurité complète |
 | `walking-skeleton` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
 | `detailed-deliverables` (sous `poc` et `express`, le contrôle final porte sur les fichiers modifiés) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
-| `security-consistency-check` (contrôle final) | ✅ | ✅ | ✅ | 🔒 | ✅ | ➖ [^ctrl-final] | ➖ [^ctrl-final] | ✅ 🔒 |
+| `security-consistency-check` (contrôle final ; exécuté sous tous les scopes) | ✅ | ✅ | ✅ | 🔒 | ✅ | ➖ [^ctrl-final] | ➖ [^ctrl-final] | ✅ 🔒 |
 | `consolidation-handoff` (Step 1 : matrice minimale sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ |
 | `delivery-handoff` | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ |
 | `deployment-under-validation` (Operation, 4.x) | *cond.* | *cond.* | ✅ | *cond.* | *cond.* | ❌ | *cond.* | ✅ |
@@ -77,7 +77,7 @@ Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renfor
 
 [^poc-sec]: `poc` — `➖` ne signifie **jamais** un contrôle sécurité nul : le **plancher OWASP / STRIDE reste actif** (invariant non désactivable par aucun scope). Seules la **profondeur** de l'analyse et la **rigueur de vérification** sont allégées, cohérent avec le caractère jetable du PoC. Un PoC est **non promouvable tel quel** : toute reprise en `feature` / `mvp` / `enterprise` **re-déclenche le contrôle sécurité complet** du scope cible (voir [`governance-security.md`](governance-security.md), garde-fous des scopes).
 
-[^ctrl-final]: `poc`, `express` — le contrôle final s'exécute **dès qu'il y a déploiement ou action à impact** (condition du stage). Sans déploiement, il est sauté ; le plancher OWASP / STRIDE reste actif. Sa voie est `allege` (voir ci-dessous).
+[^ctrl-final]: `poc`, `express` — le stage est exécuté et produit toujours `controle_securite_coherence`. Les revues ne sont lancées que **s'il y a déploiement ou action à impact** ; sinon le stage consigne « sans objet : plancher OWASP / STRIDE actif » (Step 0) et ne lance aucune revue ; le plancher OWASP / STRIDE reste actif. Sa voie est `allege` (voir ci-dessous).
 
 Affectation des agents par scope, renforcements sécurité (`security-patch` analyse d'impact, `enterprise` normes tracées, `express` pas d'allègement sur impact, `poc` non promouvable) : voir [`governance-security.md`](governance-security.md).
 
@@ -91,3 +91,14 @@ Affectation des agents par scope, renforcements sécurité (`security-patch` ana
 | `allege` | `poc`, `express` | `design-and-decisions` | `couverture_solution` |
 
 Sous `allege`, le lot est produit par l'unique unité de travail de [`deliverables-breakdown`](../stages/inception/deliverables-breakdown.md) (Architecte de solution, ou le spécialiste désigné selon la nature du travail) et consigné sur l'issue par la liste des fichiers modifiés **avant** l'ouverture du contrôle final, puis présenté au gate unique de [`consolidation-handoff`](../stages/construction/consolidation-handoff.md).
+
+## Gates d'Inception sous `poc` et `express`
+
+Aucun gate humain n'est ajouté. Le champ `gate_par_scope` des fiches ([`stage-definition.md`](stage-definition.md)) le déclare.
+
+| Stage | Gate sous `poc` et `express` | Où vont ses lignes |
+| --- | --- | --- |
+| `openspec-proposal` | Aucun (`none`) | Avec ADR : gate de l'ADR, en tête (la spécification reste validée avant l'ADR). Sans ADR : gate unique de [`consolidation-handoff`](../stages/construction/consolidation-handoff.md). |
+| `design-and-decisions` | Seulement avec ADR (`conditional`) : gate de l'ADR | Sans ADR : choix non couverts et couverture vont au gate unique de `consolidation-handoff`. |
+
+Conservés : gate léger d'Ideation, gate unique de Construction, gate explicite de déploiement. Interventions humaines attendues : `poc` 2, ou 3 avec ADR ; `express` 3, ou 4 avec ADR (déploiement compris) ; les six autres scopes : 5.

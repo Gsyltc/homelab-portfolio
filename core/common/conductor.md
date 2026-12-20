@@ -62,7 +62,7 @@ flowchart TD
     P3 --> P4[PHASE 4 - OPERATION]
     P0 -.->|bootstrap sans question - sans gate humain| P0
     P1 -.->|approbation intention + perimetre| P1
-    P2 -.->|validation granulaire de la specification (impacts de securite, revue de securite ciblee si requise), puis ADR (revues coherence et securite sans gate) et acceptation| P2
+    P2 -.->|validation granulaire de la specification (impacts de securite, revue de securite ciblee si requise), puis ADR (revues coherence et securite sans gate) et acceptation ; sous poc et express, pas de gate de la specification : ses lignes vont au gate de l'ADR, ou sans ADR au gate de Construction| P2
     P3 -.->|halt-and-ask sur echec| P3
     P3 -.->|controle final coherence + securite, puis gate granulaire unique en fin de phase| P3
     P4 -.->|validation humaine explicite + rollback si destructif| P4
@@ -72,7 +72,7 @@ flowchart TD
 | --- | --- | --- | --- |
 | **Initialization** | 0 | [`project-bootstrap`](stages/initialization/project-bootstrap.md) | Non (bootstrap sans question) |
 | **Ideation** | 1 | [`intent-capture`](stages/ideation/intent-capture.md) · [`feasibility-constraints`](stages/ideation/feasibility-constraints.md) · [`openspec-context`](stages/ideation/openspec-context.md) *(OpenSpec actif et specs présentes)* · [`scope-definition`](stages/ideation/scope-definition.md) · [`mockups`](stages/ideation/mockups.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Approbation intention + périmètre, puis écriture de `CDAE-AI` (léger) |
-| **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`openspec-proposal`](stages/inception/openspec-proposal.md) *(OpenSpec actif)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine : registre, spécification OpenSpec, puis ADR ou choix de conception |
+| **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`openspec-proposal`](stages/inception/openspec-proposal.md) *(OpenSpec actif)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine : registre, spécification OpenSpec, puis ADR ou choix de conception. Sous `poc` et `express` : pas de gate de la spécification ; gate de l'ADR seulement avec ADR (il porte alors les lignes de la spécification), sinon lignes au gate unique de Construction |
 | **Construction** | 3 | [`walking-skeleton`](stages/construction/walking-skeleton.md) · [`detailed-deliverables`](stages/construction/detailed-deliverables.md) · [`security-consistency-check`](stages/construction/security-consistency-check.md) · [`consolidation-handoff`](stages/construction/consolidation-handoff.md) · [`delivery-handoff`](stages/construction/delivery-handoff.md) | Gate granulaire unique, porté par `consolidation-handoff` (`walking-skeleton`, `detailed-deliverables` et `delivery-handoff` sans gate) |
 | **Operation** | 4 | [`deployment-under-validation`](stages/operation/deployment-under-validation.md) · [`completion-notification`](stages/operation/completion-notification.md) | Validation humaine explicite |
 

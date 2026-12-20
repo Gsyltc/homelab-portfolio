@@ -11,7 +11,8 @@ qu'au workflow qui déclare sa phase d'observation dans `<workflow>/common/stage
 (`{"observer_phase": "<phase>"}`). De même, `deployment_phase` désigne la phase des actions réelles : chaque stage y consomme une autorisation. La même config porte `"strict": true` : les écarts du workflow
 font alors échouer le contrôle sans passer `--strict` (hook, CI).
 
-  frontmatter            fiche illisible, slug ou phase incohérents avec le chemin, `summary_confirmation` hors `required|optional|none`
+  frontmatter            fiche illisible, slug ou phase incohérents avec le chemin, `summary_confirmation` hors `required|optional|none`,
+                         `gate_par_scope` mal formé (mapping {scope: none|conditional}, scopes déclarés, `human_gate` autre que `none`)
   consumes-producteur    `consumes` sans producteur, ou obligatoire produit plus tard
   consumes-requires      `consumes` dont aucun producteur n'est dans `requires_stage`
   consumes-incomplet     stage de `requires_stage` dont le stage ne consomme aucun artefact
@@ -91,6 +92,7 @@ RULES = (
 OPTIONAL_RULES = ("matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages",
                   "readme-reference")
 GATES = ("none", "light", "granular", "explicit")
+GATE_SCOPE_VALUES = ("none", "conditional")
 
 # Heuristiques de texte (listes fermées, à enrichir par PR revue : SG-1, SG-6).
 QUESTION_RE = re.compile(
@@ -184,6 +186,16 @@ class Stage:
     def active_under(self, scope: str) -> bool:
         scopes = self.scopes()
         return scopes is None or scope in scopes
+
+    def gate_par_scope(self) -> dict:
+        """{scope: none|conditional} de `gate_par_scope` (vide si absent ou mal formé)."""
+        raw = self.meta.get("gate_par_scope")
+        return {str(k): str(v) for k, v in raw.items()} if isinstance(raw, dict) else {}
+
+    def gate_under(self, scope: str) -> str:
+        """Gate effectif sous `scope` : `human_gate`, ou `none` / `conditional` si `gate_par_scope` le précise."""
+        gate = str(self.meta.get("human_gate", "none"))
+        return self.gate_par_scope().get(scope, gate) if gate != "none" else gate
 
     def all_requires(self) -> list:
         """Slugs de `requires_stage` et de toutes les voies, sans doublon."""
@@ -494,6 +506,7 @@ def lint_workflow(root: Path, wf: str) -> tuple:
         if summary is not None and summary not in SUMMARY_CONFIRMATION:
             add("frontmatter", st, st.meta_lines.get("summary_confirmation", 1),
                 f"summary_confirmation « {summary} » inconnu : remplacer par {', '.join(SUMMARY_CONFIRMATION)}")
+        _check_gate_par_scope(st, add)
         if st.meta.get("slug") not in (None, st.path.stem):
             add("frontmatter", st, st.meta_lines["slug"], f"slug « {st.meta['slug']} » différent du nom de fichier")
         if st.meta.get("phase") not in (None, st.folder):
@@ -898,6 +911,26 @@ def _check_scopes(st: Stage, by_slug: dict, producers: dict, route_scopes: dict,
 
 def _names(items: list) -> str:
     return ", ".join(f"« {x} »" for x in items)
+
+
+def _check_gate_par_scope(st: Stage, add) -> None:
+    """`gate_par_scope` : mapping {scope: none|conditional}, scopes déclarés par la fiche, gate de la fiche non `none`."""
+    if "gate_par_scope" not in st.meta:
+        return
+    line = st.meta_lines.get("gate_par_scope", 1)
+    raw = st.meta["gate_par_scope"]
+    if not isinstance(raw, dict) or not raw:
+        add("frontmatter", st, line, "`gate_par_scope` attend un mapping non vide {scope: none|conditional}")
+        return
+    if str(st.meta.get("human_gate", "none")) == "none":
+        add("frontmatter", st, line, "`gate_par_scope` sans objet : `human_gate` vaut `none`, retirer le champ")
+    scopes = st.scopes()
+    for scope, value in raw.items():
+        if value not in GATE_SCOPE_VALUES:
+            add("frontmatter", st, line,
+                f"`gate_par_scope` : valeur « {value} » pour `{scope}` inconnue : remplacer par {', '.join(GATE_SCOPE_VALUES)}")
+        if scopes is not None and scope not in scopes:
+            add("frontmatter", st, line, f"`gate_par_scope` : scope `{scope}` absent de `scopes` : l'ajouter ou retirer l'entrée")
 
 
 def _check_gate_ceiling(st: Stage, ceilings: dict, exceptions: dict, add) -> None:

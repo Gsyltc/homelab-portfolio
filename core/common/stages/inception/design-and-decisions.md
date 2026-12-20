@@ -11,13 +11,14 @@ reviewer: Reviewer de sécurité
 review_class: adversarial
 review_artifact: decisions/<NNNN>-<titre>.md
 human_gate: granular
+gate_par_scope: {poc: conditional, express: conditional}
 produces: [couverture_solution, impacts_securite, decision_conception, adr_conception, diagramme_principal, conception_cible_validee]
 consumes: [{artifact: besoins_traces, required: true}, {artifact: decoupage_livrables, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: proposition_openspec, required: false}]
 requires_stage: [requirements-analysis, scope-definition, deliverables-breakdown, openspec-proposal]
 sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, data-lifecycle, claim-sources, style-concision, sujets-a-jour, contexte-solution]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Besoins tracés + découpage en livrables + proposition OpenSpec validée (si OpenSpec actif)"
-outputs: "Couverture de la solution (couverture_solution) ; impacts de sécurité (impacts_securite) identifiés avant le gate de la proposition (relancés ici après la production des sources, ou première exécution sans OpenSpec) ; conception cible + décisions structurantes relues (cohérence, sécurité) puis validées granulairement par l'humain ; sans ADR, seulement les choix de conception non couverts par la spécification, et aucun gate s'il n'y en a pas"
+outputs: "Couverture de la solution (couverture_solution) ; impacts de sécurité (impacts_securite) identifiés avant le gate de la proposition (relancés ici après la production des sources, ou première exécution sans OpenSpec) ; conception cible + décisions structurantes relues (cohérence, sécurité) puis validées granulairement par l'humain ; sans ADR, seulement les choix de conception non couverts par la spécification, et aucun gate s'il n'y en a pas ; sous poc et express, gate seulement avec ADR (il porte alors aussi les lignes de la spécification, du registre, de la couverture et des impacts)"
 ---
 
 # Conception d'architecture, décisions structurantes et revues de l'ADR
@@ -48,13 +49,13 @@ Actif sous **tous** les scopes. Profondeur minimale sous `express` et `poc` : ce
    - **quelle solution technologique** l'apporte : réutilisation (`reutilise`, `etend`, `cree_justifie`), enfermement (`faible`, `moyen`, `eleve`), obsolescence (`aucune` ou transition `EA-R-nnn`).
 3. **Lancer** le sensor `contexte-solution` ; corriger les écarts, citer le verdict au retour (convention : [`stage-protocol.md`](../../protocols/stage-protocol.md), temps 4).
 4. Une entrée `non_couverte` ou `partielle` reste au registre : sa couverture se complète aux steps suivants, jamais présumée. Verdict `non_conforme` sans dérogation ⇒ halt-and-ask.
-5. La couverture est présentée à l'humain avec les lignes du Step 5 (ou, sous `express` et `poc`, au gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md)).
+5. La couverture est présentée à l'humain avec les lignes du Step 5 (ou, sous `express` et `poc`, au gate de l'ADR s'il y en a une, sinon au gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md)).
 
 ### Step 1b — Impacts de sécurité (relance, ou première exécution sans OpenSpec)
 
 Actif sous **tous** les scopes. Procédure, packs, conversion et vérification : [`openspec-proposal`](openspec-proposal.md), Step 4 (source unique). Le script ne remplace ni la revue de sécurité de l'ADR (Step 3.2) ni le contrôle final ([`governance-security`](../../protocols/governance-security.md), plancher SG-3).
 
-1. **OpenSpec actif** : les impacts ont été identifiés sur le brouillon de la proposition, avant son gate. **Relancer** le script **sans** `--avant-conception`, avec `--classification` et un `--diagramme` par document qui porte des diagrammes, **après** la rédaction du document des données (Step 2) ou si la demande change. La relance est **obligatoire** avant le gate de ce stage ; sous `express` et `poc` (pas de document des données), avant le gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md). `security_impact.py verifier` retourne 1 tant qu'un `a_relancer` est ouvert. Les impacts ajoutés par la relance sont des lignes du Step 5 ; l'OpenSpec Expert ajoute le delta et la tâche de chaque exigence de sécurité retenue.
+1. **OpenSpec actif** : les impacts ont été identifiés sur le brouillon de la proposition, avant son gate. **Relancer** le script **sans** `--avant-conception`, avec `--classification` et un `--diagramme` par document qui porte des diagrammes, **après** la rédaction du document des données (Step 2) ou si la demande change. La relance est **obligatoire** avant le gate de ce stage ; sous `express` et `poc` (pas de document des données), avant le gate de l'ADR, ou sans ADR avant le gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md). `security_impact.py verifier` retourne 1 tant qu'un `a_relancer` est ouvert. Les impacts ajoutés par la relance sont des lignes du Step 5 ; l'OpenSpec Expert ajoute le delta et la tâche de chaque exigence de sécurité retenue.
 2. **OpenSpec désactivé** : première exécution ici, sur la demande et le brouillon du lead (début du Step 2), avec `--avant-conception --brouillon <brouillon de conception>` ; conversion et lignes du Step 5 comme dans `openspec-proposal` ; relance comme en 1. Sans ADR (verdict d'impact structurant `Non`) et si `security_impact.py revue` la requiert : revue de sécurité ciblée de `openspec-proposal` (Step 5), portant sur les choix de conception du Step 5 ci-dessous. Avec ADR : la revue du Step 3.2 s'applique.
 
 ### Step 2 — Production de la conception (mob)
@@ -105,6 +106,7 @@ Le Reviewer de cohérence vérifie la correspondance de l'ADR avec les ADR exist
 
 Le cadrage porte tous les choix de conception, avec ou sans OpenSpec, et il est gaté avant la Construction. Présenter **chaque choix séparément** (choix, justification, alternative) ; boucle Keep / Modify / Redo. Ne pas avancer sur un élément non validé.
 
+- **Sous `express` et `poc`** (`gate_par_scope: conditional`) : ce gate n'existe **que s'il y a une ADR**. Il porte en tête les lignes du registre ([`requirements-analysis`](requirements-analysis.md), Step 1c), des impacts de sécurité, le rapport de la revue ciblée, la spécification ([`openspec-proposal`](openspec-proposal.md), Step 7, sans gate propre sous ces scopes) et la couverture, **avant** les choix de l'ADR : la spécification est validée avant l'ADR. **Sans ADR**, aucun gate d'Inception : ces lignes et les choix non couverts vont au gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md).
 - **Impact structurant = Oui** : une ligne par choix de l'ADR (décision, alternatives, conséquences, notes d'implémentation), avec les rapports des deux revues. Keep sur l'ADR ⇒ `Accepted`. L'acceptation est ce gate, jamais une tâche.
 - **Impact structurant = Non, OpenSpec actif** : seulement les choix de conception que la spécification validée ([`openspec-proposal`](openspec-proposal.md), `design.md`) ne couvre pas. **Aucun choix restant ⇒ aucun gate** : la validation de la spécification est la seule d'Inception.
 - **OpenSpec désactivé** : toutes les lignes de conception, comme avant.

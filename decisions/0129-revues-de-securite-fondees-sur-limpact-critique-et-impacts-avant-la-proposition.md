@@ -143,6 +143,8 @@ Impacts après la validation de la proposition, revue avant la décision.
 
 ## Historique des amendements
 
+- 2026-12-19 : point 4, sous `express` et `poc`, le rapport de la revue de sécurité ciblée de la proposition est affiché au gate de l'ADR quand il y a une ADR, sinon au gate unique de Construction. Voir [ADR-0131](0131-gates-dinception-sous-poc-et-express-et-controle-final-toujours-produit.md).
+
 ## Références
 
 - **REF-001** : [ADR-0117 - Contrôle final unique et revues d'ADR](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)
