@@ -144,7 +144,7 @@ homelab-portfolio/
 ├── core/                                  # Workflow d'architecture de solution (A2A) + ressources partagées
 │   ├── common/                            #   conductor.md + stages/<phase>/ + protocols/
 │   │   ├── conductor.md                   #   Instructions du coordinateur (source unique du workflow)
-│   │   ├── stages/                        #   Fiches de stage des 5 phases (front-matter conforme)
+│   │   ├── stages/                        #   20 fiches de stage sur 5 phases (front-matter conforme)
 │   │   └── protocols/                     #   Protocoles transverses (stage-definition, gouvernance, reviewer…)
 │   ├── rules/                             #   Mémoire de règles multi-couches (boucle d'apprentissage)
 │   ├── scopes/                            #   Un fichier par scope (identité en données : depth, keywords…)
@@ -154,7 +154,7 @@ homelab-portfolio/
 ├── homelab/                               # Workflow Homelab (A2A) — modèle conductor / stages / protocols
 │   ├── common/                            #   conductor.md + stages/<phase>/ + protocols/ (source unique)
 │   │   ├── conductor.md                   #   Instructions du Tech Lead Homelab (source unique du workflow)
-│   │   ├── stages/                        #   26 fiches de stage sur 5 phases (front-matter conforme)
+│   │   ├── stages/                        #   35 fiches de stage sur 6 phases (front-matter conforme)
 │   │   └── protocols/                     #   Protocoles transverses (stage-definition, gouvernance, reviewer…)
 │   ├── rules/                             #   Mémoire de règles multi-couches (boucle d'apprentissage)
 │   ├── scopes/                            #   Un fichier par scope (identité en données : depth, keywords…)

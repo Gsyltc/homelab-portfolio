@@ -135,7 +135,7 @@
 
   <div class="foot">
     <span>Architecture de solution &amp; intégration</span>
-    <span>Document de présentation — v2.0</span>
+    <span>Document de présentation — v2.1</span>
   </div>
 </section>
 
@@ -225,8 +225,8 @@
   <table>
     <tr><th style="width:20%">Phase</th><th style="width:50%">Ce qui s'y passe</th><th style="width:30%">Contrôle humain</th></tr>
     <tr><td><b>0 · Initialization</b></td><td>Un seul stage de mise en place : répertoire du projet, contexte Git (branche dédiée à l'issue si projet Git), verdict de méthodologie (OpenSpec actif par défaut), verdict d'éligibilité au crédit CDAE-IA (calculé par un script sur Laya), projet neuf ou existant, checklist d'architecture, ouverture de la piste d'audit.</td><td>Automatique<br><span class="fn">aucune question ; seul un répertoire ambigu arrête le travail</span></td></tr>
-    <tr><td><b>1 · Ideation</b></td><td>Capture de l'intention, contraintes et faisabilité (avec lecture de l'architecture d'entreprise du client), contexte OpenSpec en lecture seule (capacités touchées), définition du périmètre, maquettes éventuelles.</td><td>Approbation de l'intention, du périmètre, des capacités touchées et du verdict « ADR nécessaire ? » <span class="pill">léger</span></td></tr>
-    <tr><td><b>2 · Inception</b></td><td>Cadrage, analyse des besoins (registre <code>BA-…</code> / <code>EX-…</code>, priorité MoSCoW), proposition OpenSpec, découpage en unités de travail, couverture de la solution, impacts de sécurité, conception et décisions structurantes (ADR d'abord sur impact structurant ; revues de cohérence et de sécurité de l'ADR sans gate).</td><td>Deux validations <span class="pill">choix par choix</span> : la spécification OpenSpec (registre en tête), puis l'ADR ou les choix de conception</td></tr>
+    <tr><td><b>1 · Ideation</b></td><td>Capture de l'intention, contraintes et faisabilité (avec lecture de l'architecture d'entreprise du client), contexte OpenSpec en lecture seule (capacités touchées ; étape sautée si le projet n'a aucune spécification), définition du périmètre, maquettes éventuelles (sans revue).</td><td>Approbation de l'intention, du périmètre, des capacités touchées et du verdict « ADR nécessaire ? » <span class="pill">léger</span></td></tr>
+    <tr><td><b>2 · Inception</b></td><td>Cadrage, analyse des besoins (registre <code>BA-…</code> / <code>EX-…</code>, priorité MoSCoW), proposition OpenSpec avec ses impacts de sécurité (revue de sécurité ciblée si un impact est critique ou douteux), découpage en unités de travail, couverture de la solution, conception et décisions structurantes (ADR d'abord sur impact structurant ; revues de cohérence et de sécurité de l'ADR sans gate).</td><td>Deux validations <span class="pill">choix par choix</span> : la spécification OpenSpec (registre et impacts de sécurité en tête), puis l'ADR ou les choix de conception<br><span class="fn">sous <code>poc</code> et <code>express</code> : seulement le gate de l'ADR, et seulement s'il y a une ADR</span></td></tr>
     <tr><td><b>3 · Construction</b></td><td>Walking skeleton, production détaillée par groupe de tâches, matrice de traçabilité, <b>contrôle final unique</b> (cohérence + sécurité), consolidation, puis mise à disposition (commit + PR ou archivage) et notification.</td><td><b>Un seul gate</b> <span class="pill">choix par choix</span>, en fin de phase</td></tr>
     <tr><td><b>4 · Operation</b></td><td>Déploiement sous validation, archivage OpenSpec après déploiement validé, notification de fin de déploiement.</td><td>Validation <span class="pill g">explicite</span> + rollback</td></tr>
   </table>
@@ -391,12 +391,13 @@
   </div>
 
   <h3>Les revues : où et quand</h3>
-  <p>Le workflow ne revoit plus chaque livrable. Les contrôles sont <b>placés aux deux seuls endroits où ils pèsent</b> :
-  sur la décision, avant qu'elle soit prise, et sur le lot complet, avant que l'humain le valide.</p>
+  <p>Le workflow ne revoit plus chaque livrable. Les contrôles sont <b>placés aux endroits où ils pèsent</b> :
+  sur la spécification quand elle porte un risque de sécurité, sur la décision avant qu'elle soit prise, et sur le lot complet avant que l'humain le valide. Les maquettes et l'analyse des besoins n'ont <b>aucune revue</b>.</p>
   <table>
     <tr><th style="width:21%">Moment</th><th style="width:40%">Contrôle</th><th>Particularités</th></tr>
-    <tr><td><b>Inception — l'ADR</b></td><td>Revue de cohérence, puis revue de sécurité <b>adaptée</b> (l'ADR et ses impacts de sécurité), l'une après l'autre sur l'issue ADR.</td><td>Sans gate ni boucle de renvoi. Complète (même profondeur que le contrôle final) sous <code>security-patch</code> et <code>enterprise</code>. Les reviewers ajoutent des <b>notes d'implémentation</b> que les producteurs doivent suivre.</td></tr>
-    <tr><td><b>Construction — contrôle final unique</b></td><td>Revue de cohérence (rôle QA) et revue de sécurité adversariale, <b>en parallèle</b>, juste avant le gate unique.</td><td>Un seul réveil du coordinateur, une synthèse unique, un seul lot de correctifs puis une seule re-revue. Vérifie le suivi des notes et la couverture des impacts de sécurité, et cherche ce qui n'a pas été vu en amont. Sous <code>poc</code> et <code>express</code> : dès qu'il y a déploiement.</td></tr>
+    <tr><td><b>Inception — la proposition OpenSpec</b></td><td>Revue de sécurité <b>ciblée</b> (la proposition et ses impacts de sécurité), par le Reviewer de sécurité, sur l'issue d'origine.</td><td>Conditionnelle et <b>sans gate</b> : requise si un impact est critique (par exemple élévation de privilège, falsification, donnée personnelle, nouvelle frontière de confiance), s'il y a un doute (« à confirmer »), ou s'il n'y a pas d'ADR. Un seul réveil du coordinateur ; son rapport est affiché au gate de la proposition.</td></tr>
+    <tr><td><b>Inception — l'ADR</b></td><td>Revue de cohérence, puis revue de sécurité <b>adaptée</b> (l'ADR et ses impacts de sécurité), l'une après l'autre sur l'issue ADR.</td><td>Sans gate ni boucle de renvoi. Complète (même profondeur que le contrôle final) sous <code>security-patch</code> et <code>enterprise</code>, et dès qu'un impact de sécurité est critique ou douteux. Les reviewers ajoutent des <b>notes d'implémentation</b> que les producteurs doivent suivre.</td></tr>
+    <tr><td><b>Construction — contrôle final unique</b></td><td>Revue de cohérence (rôle QA) et revue de sécurité adversariale, <b>en parallèle</b>, juste avant le gate unique.</td><td>Un seul réveil du coordinateur, une synthèse unique, un seul lot de correctifs puis une seule re-revue. Vérifie le suivi des notes et la couverture des impacts de sécurité, et cherche ce qui n'a pas été vu en amont. Toujours produit, sous les huit scopes. Sous <code>poc</code> et <code>express</code> sans déploiement ni action à impact : consigné « sans objet : plancher OWASP / STRIDE actif », sans aucune revue.</td></tr>
   </table>
   <p class="legend">Une faille de conception trouvée au contrôle final sur une ADR déjà acceptée entraîne l'amendement ou le remplacement de l'ADR, l'arrêt et la mention de l'humain. Le plancher de sécurité (SG-3) ne peut être porté par aucun script ni sensor.</p>
 
@@ -489,13 +490,13 @@
   <h3>3.8 — OpenSpec : actif par défaut, placé phase par phase</h3>
   <p><b>OpenSpec est actif sans question</b> : il ne s'éteint que par une déclaration dans la description du projet
   (<code>OpenSpec: Non</code>, ou <code>Méthodologie: &lt;autre&gt;</code>, par exemple BMAD). Le verdict est tracé sur l'issue.
-  Sous <code>express</code> et <code>poc</code>, la proposition est <b>minimale</b>, jamais supprimée. Tout ce qui touche OpenSpec est fait par
+  Sous <code>express</code> et <code>poc</code>, la proposition est <b>minimale</b> et exécutée en ligne, jamais supprimée. Tout ce qui touche OpenSpec est fait par
   l'<b>OpenSpec Expert</b>, qui n'est plus en appui des étapes de conception et de production.</p>
   <table>
     <tr><th style="width:19%">Phase</th><th style="width:44%">Ce qui s'y fait</th><th>Contrôle humain</th></tr>
     <tr><td><b>Initialization</b></td><td>Lecture du verdict d'activation (description du projet).</td><td>Aucun</td></tr>
-    <tr><td><b>Ideation</b></td><td>Contexte en <b>lecture seule</b> : capacités touchées, nouvelles ou modifiées. Aucune proposition écrite.</td><td>Capacités affichées au gate léger</td></tr>
-    <tr><td><b>Inception</b></td><td>Proposition : <code>proposal</code>, <code>design</code>, <code>tasks</code> rangées en groupes de tâches et deltas EARS, chacun rattaché à ses <code>BA-…</code> / <code>EX-…</code>. Sensor <code>openspec-valide</code>.</td><td>Validation ligne par ligne, <b>avant</b> l'ADR (ordre invariant : OpenSpec, puis ADR)</td></tr>
+    <tr><td><b>Ideation</b></td><td>Contexte en <b>lecture seule</b> : capacités touchées, nouvelles ou modifiées. Aucune proposition écrite. Étape exécutée en ligne et <b>sautée</b> si le projet n'a aucune spécification.</td><td>Capacités affichées au gate léger</td></tr>
+    <tr><td><b>Inception</b></td><td>Proposition : <code>proposal</code>, <code>design</code>, <code>tasks</code> rangées en groupes de tâches et deltas EARS, chacun rattaché à ses <code>BA-…</code> / <code>EX-…</code>. Les impacts de sécurité sont identifiés sur le brouillon, avant le gate. Sensor <code>openspec-valide</code>.</td><td>Validation ligne par ligne, <b>avant</b> l'ADR (ordre invariant : OpenSpec, puis ADR). Sous <code>poc</code> et <code>express</code> : pas de gate propre, les lignes vont au gate de l'ADR, ou au gate unique sans ADR</td></tr>
     <tr><td><b>Construction</b></td><td>Une unité de travail par groupe de tâches ; le spécialiste coche ses tâches. Le sensor est relancé au contrôle final.</td><td>Au gate unique</td></tr>
     <tr><td><b>Livraison / Operation</b></td><td>Archivage : fusion des deltas dans les specs vivantes puis déplacement vers <code>openspec/changes/archive/</code>. Sans déploiement, c'est le <b>dernier commit</b> de la PR de livraison ; avec déploiement, après le déploiement validé.</td><td>Annoncé sur la ligne « commit + PR »</td></tr>
   </table>
@@ -613,7 +614,7 @@
 
   <figure>
   <div class="fig-wrap">
-<svg viewBox="0 0 760 527" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<svg viewBox="0 0 760 581" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
     <defs>
       <marker id="t5" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker>
       <marker id="t5h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker>
@@ -630,12 +631,12 @@
     </g>
     <text x="728" y="46" font-size="6.6" font-weight="700" fill="#7a6a56" text-anchor="middle">état de l'issue</text>
     <g stroke="#e0d2bb" stroke-width="1.3" stroke-dasharray="3,3">
-      <line x1="70" y1="36" x2="70" y2="523"/>
-      <line x1="200" y1="36" x2="200" y2="523"/>
-      <line x1="330" y1="36" x2="330" y2="523"/>
-      <line x1="450" y1="36" x2="450" y2="523"/>
-      <line x1="560" y1="36" x2="560" y2="523"/>
-      <line x1="650" y1="36" x2="650" y2="523"/>
+      <line x1="70" y1="36" x2="70" y2="577"/>
+      <line x1="200" y1="36" x2="200" y2="577"/>
+      <line x1="330" y1="36" x2="330" y2="577"/>
+      <line x1="450" y1="36" x2="450" y2="577"/>
+      <line x1="560" y1="36" x2="560" y2="577"/>
+      <line x1="650" y1="36" x2="650" y2="577"/>
     </g>
     <line x1="70" y1="62" x2="196" y2="62" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
     <text x="78" y="58" font-size="7" fill="#cf8a3a">1 · ouvre l'issue + mentionne le coordinateur</text>
@@ -647,43 +648,47 @@
     <line x1="204" y1="116" x2="326" y2="116" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
     <text x="208" y="112" font-size="7" fill="#5c8475">3 · délègue la spécification OpenSpec (mention + mission)</text>
     <line x1="326" y1="143" x2="204" y2="143" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="208" y="139" font-size="7" fill="#5c8475">4 · spécification + verdict du sensor openspec-valide</text>
-    <line x1="196" y1="170" x2="84" y2="170" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
-    <text x="92" y="166" font-size="7" fill="#cf8a3a">5 · gate d'Inception : registre, puis spécification</text>
-    <path d="M70,162 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
-    <line x1="334" y1="197" x2="446" y2="197" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="338" y="193" font-size="7" fill="#5c8475">6 · ADR : revue de cohérence puis de sécurité (sans gate)</text>
-    <line x1="446" y1="224" x2="334" y2="224" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="338" y="220" font-size="7" fill="#5c8475">7 · rapports + notes d'implémentation, toujours à l'auteur</text>
-    <line x1="196" y1="251" x2="84" y2="251" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
-    <text x="92" y="247" font-size="7" fill="#cf8a3a">8 · gate d'Inception : ADR ou choix de conception</text>
-    <path d="M70,243 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
-    <line x1="204" y1="278" x2="326" y2="278" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="208" y="274" font-size="7" fill="#5c8475">9 · délègue la production, un groupe de tâches par spécialiste</text>
-    <line x1="326" y1="305" x2="204" y2="305" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="208" y="301" font-size="7" fill="#5c8475">10 · livrables + matrice de traçabilité (sans gate)</text>
-    <line x1="204" y1="332" x2="446" y2="332" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="208" y="328" font-size="7" fill="#5c8475">11 · contrôle final : deux revues en parallèle (cohérence ∥ sécurité)</text>
-    <line x1="446" y1="359" x2="204" y2="359" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="208" y="355" font-size="7" fill="#5c8475">12 · deux rapports joints, un seul réveil</text>
-    <line x1="204" y1="386" x2="326" y2="386" stroke="#b07a4f" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#t5r)"/>
-    <text x="208" y="382" font-size="7" fill="#b07a4f">12b · RENVOI : un seul lot de correctifs, une seule re-revue</text>
-    <line x1="196" y1="413" x2="84" y2="413" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
-    <text x="92" y="409" font-size="7" fill="#cf8a3a">13 · gate unique : chaque livrable, matrice, « commit + PR ? » à part</text>
-    <path d="M70,405 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
-    <rect x="702" y="405" width="52" height="15" rx="7" fill="#cf8a3a"/><text x="728" y="416" font-size="6.6" fill="#2b2219" text-anchor="middle">in_review</text>
-    <line x1="70" y1="440" x2="196" y2="440" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
-    <text x="78" y="436" font-size="7" fill="#cf8a3a">14 · Keep / Modify / Redo par élément + autorisation de livraison</text>
-    <line x1="204" y1="467" x2="556" y2="467" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="208" y="463" font-size="7" fill="#5c8475">15 · mise à disposition (commit + PR ou archive, archivage OpenSpec)</text>
-    <line x1="204" y1="494" x2="646" y2="494" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
-    <text x="208" y="490" font-size="7" fill="#5c8475">16 · notification de fin de réalisation (ntfy)</text>
-    <rect x="700" y="486" width="56" height="15" rx="7" fill="#6a7636"/><text x="728" y="497" font-size="6.6" fill="#fff" text-anchor="middle">done (humain)</text>
+    <text x="208" y="139" font-size="7" fill="#5c8475">4 · spécification + impacts de sécurité (script, sur le brouillon) + verdict du sensor</text>
+    <line x1="204" y1="170" x2="446" y2="170" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="166" font-size="7" fill="#5c8475">5 · si impact critique, doute ou sans ADR : revue de sécurité ciblée (sans gate)</text>
+    <line x1="446" y1="197" x2="204" y2="197" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="193" font-size="7" fill="#5c8475">6 · rapport joint, un seul réveil, affiché au gate</text>
+    <line x1="196" y1="224" x2="84" y2="224" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="92" y="220" font-size="7" fill="#cf8a3a">7 · gate d'Inception : registre, impacts, rapport de revue, puis spécification</text>
+    <path d="M70,216 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
+    <line x1="334" y1="251" x2="446" y2="251" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="338" y="247" font-size="7" fill="#5c8475">8 · ADR : revue de cohérence puis de sécurité (sans gate)</text>
+    <line x1="446" y1="278" x2="334" y2="278" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="338" y="274" font-size="7" fill="#5c8475">9 · rapports + notes d'implémentation, toujours à l'auteur</text>
+    <line x1="196" y1="305" x2="84" y2="305" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="92" y="301" font-size="7" fill="#cf8a3a">10 · gate d'Inception : ADR ou choix de conception</text>
+    <path d="M70,297 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
+    <line x1="204" y1="332" x2="326" y2="332" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="328" font-size="7" fill="#5c8475">11 · délègue la production, un groupe de tâches par spécialiste</text>
+    <line x1="326" y1="359" x2="204" y2="359" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="355" font-size="7" fill="#5c8475">12 · livrables + matrice de traçabilité (sans gate)</text>
+    <line x1="204" y1="386" x2="446" y2="386" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="382" font-size="7" fill="#5c8475">13 · contrôle final : deux revues en parallèle (cohérence ∥ sécurité)</text>
+    <line x1="446" y1="413" x2="204" y2="413" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="409" font-size="7" fill="#5c8475">14 · deux rapports joints, un seul réveil</text>
+    <line x1="204" y1="440" x2="326" y2="440" stroke="#b07a4f" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#t5r)"/>
+    <text x="208" y="436" font-size="7" fill="#b07a4f">14b · RENVOI : un seul lot de correctifs, une seule re-revue</text>
+    <line x1="196" y1="467" x2="84" y2="467" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="92" y="463" font-size="7" fill="#cf8a3a">15 · gate unique : chaque livrable, matrice, « commit + PR ? » à part</text>
+    <path d="M70,459 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/>
+    <rect x="702" y="459" width="52" height="15" rx="7" fill="#cf8a3a"/><text x="728" y="470" font-size="6.6" fill="#2b2219" text-anchor="middle">in_review</text>
+    <line x1="70" y1="494" x2="196" y2="494" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+    <text x="78" y="490" font-size="7" fill="#cf8a3a">16 · Keep / Modify / Redo par élément + autorisation de livraison</text>
+    <line x1="204" y1="521" x2="556" y2="521" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="517" font-size="7" fill="#5c8475">17 · mise à disposition (commit + PR ou archive, archivage OpenSpec)</text>
+    <line x1="204" y1="548" x2="646" y2="548" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+    <text x="208" y="544" font-size="7" fill="#5c8475">18 · notification de fin de réalisation (ntfy)</text>
+    <rect x="700" y="540" width="56" height="15" rx="7" fill="#6a7636"/><text x="728" y="551" font-size="6.6" fill="#fff" text-anchor="middle">done (humain)</text>
   </svg>
   </div>
   <figcaption>Figure 4bis — États &amp; interactions : couloirs Humain · coordinateur · spécialistes · reviewers · archivage ·
-  notifications. Revue de l'ADR sans gate (rapports à l'auteur), puis contrôle final unique en parallèle avant un seul
-  gate de Construction ; ligne « commit + PR » distincte de la validation des livrables ; colonne de droite = état de
+  notifications. Revue de sécurité ciblée de la proposition (conditionnelle, sans gate), revue de l'ADR sans gate (rapports à l'auteur), puis contrôle final unique en parallèle avant un seul
+  gate de Construction (sous <code>poc</code> et <code>express</code>, la proposition n'a pas de gate propre) ; ligne « commit + PR » distincte de la validation des livrables ; colonne de droite = état de
   l'issue, boucles de renvoi en pointillé.</figcaption>
   </figure>
 
@@ -945,7 +950,7 @@
 
   <ol>
     <li><b>Production</b> — l'Architecte de solution rédige la conception et la décision ; les autres experts la challengent (mode « nuée »). La décision est tracée dans le registre du projet.</li>
-    <li><b>Revues — cohérence puis sécurité</b>, séquentielles et <b>sans gate</b> : chaque reviewer retourne son rapport à l'auteur, sans boucle de renvoi. La revue de sécurité est <b>adaptée</b> (l'ADR et ses impacts de sécurité) ; elle est <b>complète</b> sous <code>security-patch</code> et <code>enterprise</code>. Les reviewers ajoutent des <b>notes d'implémentation</b> (marquées sécurité ou cohérence) que l'auteur reporte telles quelles dans l'ADR ; elles sont ensuite reprises dans la mission de chaque producteur. L'auteur n'est jamais son propre relecteur.</li>
+    <li><b>Revues — cohérence puis sécurité</b>, séquentielles et <b>sans gate</b> : chaque reviewer retourne son rapport à l'auteur, sans boucle de renvoi. La revue de sécurité est <b>adaptée</b> (l'ADR et ses impacts de sécurité) ; elle est <b>complète</b> sous <code>security-patch</code> et <code>enterprise</code>, et dès qu'un impact de sécurité est critique ou douteux. Les reviewers ajoutent des <b>notes d'implémentation</b> (marquées sécurité ou cohérence) que l'auteur reporte telles quelles dans l'ADR ; elles sont ensuite reprises dans la mission de chaque producteur. L'auteur n'est jamais son propre relecteur.</li>
     <li><b>ADR Proposée</b> — une fois les deux revues indépendantes intégrées, l'ADR est posée en proposition : une <b>décision humaine est attendue</b>.</li>
     <li><b>Décision humaine</b> — au gate granulaire d'Inception, une ligne par choix de l'ADR, avec les deux rapports de revue : l'humain <b>accepte</b> (Keep) ou <b>rejette</b> (Redo). Rien n'est écrit « Accepté » sans cet arbitrage.</li>
     <li><b>Livrables</b> — une fois l'ADR acceptée, ses sous-issues de livrable (enfants) sont créées et lancées ; l'issue ADR reste <b>bloquée</b> tant qu'elles tournent.</li>
@@ -1078,9 +1083,9 @@
   </ul>
 
   <h3>9.4 — Les impacts de sécurité, identifiés en amont</h3>
-  <p>À l'Inception, un <b>script</b> interroge le service Laya avec des questions fermées (« un impact est-il possible ? ») et applique des règles déterministes
-  (nouveau flux externe sur un diagramme, renseignement personnel dans la classification des données). Chaque impact reçoit un identifiant <code>SI-nnn</code>,
-  est tracé sur l'issue, puis converti en <b>exigence de domaine « sécurité »</b>, validée ligne par ligne au gate.</p>
+  <p>À l'Inception, à l'étape <code>openspec-proposal</code>, un <b>script</b> interroge le service Laya avec des questions fermées (« un impact est-il possible ? ») et applique des règles déterministes
+  (nouveau flux externe, renseignement personnel, paiement, secret). Il s'exécute sur le <b>brouillon</b> de la proposition, <b>avant</b> son gate : les impacts sont affichés avec la proposition. Chaque impact reçoit un identifiant <code>SI-nnn</code>,
+  est tracé sur l'issue, puis converti en <b>exigence de domaine « sécurité »</b>, validée ligne par ligne au gate. Le script est relancé par <code>design-and-decisions</code> une fois la classification des données et les diagrammes produits.</p>
   <div class="grid2">
     <div class="card brand">
       <ul style="margin:0">
@@ -1093,7 +1098,7 @@
       <ul style="margin:0">
         <li><b>Un doute ou un service indisponible donne un impact « à confirmer »</b>, jamais ignoré.</li>
         <li>Le seuil de détection est <b>provisoire</b>, réglé pour ne rien manquer ; sa calibration reste à faire.</li>
-        <li>Ce n'est ni un sensor ni une revue : la revue de l'ADR et le contrôle final restent obligatoires.</li>
+        <li>Ce n'est ni un sensor ni une revue : la revue de l'ADR et le contrôle final restent obligatoires. Le script calcule seulement si un impact est <b>critique</b> : il déclenche alors la revue de sécurité ciblée de la proposition et la revue complète de l'ADR, sans jamais en alléger une.</li>
       </ul>
     </div>
   </div>
@@ -1354,7 +1359,7 @@
   <h3>11.3 — Les deux usages dans le workflow</h3>
   <table>
     <tr><th style="width:20%">Usage</th><th style="width:20%">Où</th><th>Ce que Laya décide, et ce qui l'encadre</th></tr>
-    <tr><td><b>Impacts de sécurité</b></td><td>Inception, <code>design-and-decisions</code>, Step 1b</td><td>Pour chaque contrat, « un impact est-il possible ? ». Socle toujours actif : STRIDE (6 questions) et OWASP Top 10 (10). NIST CSF (6) et COBIT (5) si la demande documente les risques. PCI DSS (12), GDPR (7), Loi 25 (9) et LPRPDE (10) <b>seulement sur demande explicite de l'humain</b>. Combiné à des règles déterministes (flux externe sur un diagramme, renseignement personnel dans la classification). Chaque impact devient une exigence de sécurité, validée ligne par ligne. Un seul « oui » suffit à créer un impact : le réglage privilégie le rappel, car un faux négatif coûte plus qu'un faux positif.</td></tr>
+    <tr><td><b>Impacts de sécurité</b></td><td>Inception, <code>openspec-proposal</code>, Step 4 (relance : <code>design-and-decisions</code>, Step 1b)</td><td>Pour chaque contrat, « un impact est-il possible ? ». Socle toujours actif : STRIDE (6 questions) et OWASP Top 10 (10). NIST CSF (6) et COBIT (5) si la demande documente les risques. PCI DSS (12), GDPR (7), Loi 25 (9) et LPRPDE (10) <b>seulement sur demande explicite de l'humain</b>. Combiné à des règles déterministes (flux externe sur un diagramme, renseignement personnel dans la classification). Chaque impact devient une exigence de sécurité, validée ligne par ligne. Un seul « oui » suffit à créer un impact : le réglage privilégie le rappel, car un faux négatif coûte plus qu'un faux positif.</td></tr>
     <tr><td><b>Éligibilité CDAE-IA</b></td><td>Initialization, <code>project-bootstrap</code>, Step 3c</td><td>Dix questions, une par critère de la société, des employés et des activités. Le verdict est <b>« oui » seulement si toutes les réponses sont « oui » sans doute</b> ; sinon « non ». Un doute donne « non, à confirmer par l'humain » ; un service indisponible donne « non évalué ». Une déclaration <code>CDAE-AI: Oui|Non</code> dans la description du projet prime et dispense d'appeler Laya. L'écriture du verdict dans la description est proposée au gate d'Ideation, jamais faite d'office.</td></tr>
   </table>
 
@@ -1595,7 +1600,7 @@
     <div class="scope-body">
       <div class="txt">
         <p>Preuve de concept <b>jetable</b> : parcours allégé, Depth minimale, vérification advisory. Un PoC est <b>non promouvable tel quel</b> — toute reprise en feature / mvp / enterprise re-déclenche le contrôle sécurité complet du scope cible. Le plancher OWASP / STRIDE reste actif : seules la profondeur et la rigueur sont allégées.</p>
-        <p><b>Flux A2A &amp; Humain.</b> Chemin court : ni walking skeleton ni livrables détaillés, proposition OpenSpec minimale, pas de déploiement. Sans gate d'Inception, le registre, la spécification et les choix non couverts sont validés au <b>gate unique</b> de Construction. Le contrôle final ne s'exécute que s'il y a déploiement ; le plancher sécurité reste non nul.</p>
+        <p><b>Flux A2A &amp; Humain.</b> Chemin court : ni walking skeleton ni livrables détaillés, proposition OpenSpec minimale, pas de déploiement. La proposition n'a pas de gate propre : avec une ADR, le registre, les impacts de sécurité, la spécification et la couverture sont validés en tête du <b>gate de l'ADR</b> ; sans ADR, au <b>gate unique</b> de Construction. Interventions humaines : 2, ou 3 avec une ADR. Le contrôle final est toujours produit, mais « sans objet » et sans revue quand il n'y a ni déploiement ni action à impact ; le plancher sécurité reste non nul.</p>
       </div>
       <div class="dia"><div class="fw">
 <svg viewBox="0 0 236 142" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
@@ -1623,7 +1628,7 @@
     <div class="scope-body">
       <div class="txt">
         <p>Petit changement clair et à faible risque : chemin court, les stages lourds sont ignorés. <b>Garde-fou R1</b> : l'allègement est réservé aux changements sans impact runtime / production — dès qu'un express déploie ou effectue une action à impact, le contrôle final s'exécute et la vérification remonte à standard minimum.</p>
-        <p><b>Flux A2A &amp; Humain.</b> Délégation directe, proposition OpenSpec minimale, pas de gate d'Inception : tout se valide au gate unique de Construction. Contrôle final dès qu'il y a déploiement, sans jamais contourner le plancher OWASP / STRIDE.</p>
+        <p><b>Flux A2A &amp; Humain.</b> Délégation directe, proposition OpenSpec minimale sans gate propre : le gate d'Inception n'existe que s'il y a une ADR, sinon tout se valide au gate unique de Construction. Interventions humaines : 3 en comptant le gate de déploiement, 4 avec une ADR. Le contrôle final est toujours produit ; ses revues ne se lancent que s'il y a déploiement ou action à impact, sans jamais contourner le plancher OWASP / STRIDE.</p>
       </div>
       <div class="dia"><div class="fw">
 <svg viewBox="0 0 236 106" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
