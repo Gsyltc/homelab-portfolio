@@ -126,6 +126,10 @@ python3 -m unittest discover -s scripts/tests
 
 Les listes de mots des règles textuelles (`QUESTION_RE`, `GUARD_RE`, `ACTION_RE`) sont en tête du script ; les modifier relève de SG-1 et SG-6.
 
+### Contrôle final d'un workflow (`core`)
+
+Après une modification de workflow, `python3 scripts/workflow_check.py core` contrôle l'ensemble du workflow (lecture seule) : `stage_lint`, `validate_agents`, `adr_index.py check`, tests, liens relatifs, fichiers non référencés, cloisonnement, sécurité heuristique, règles de rédaction, ADR actives touchant les fichiers modifiés. Un ⛔ ou un contrôle `indisponible` bloque la livraison ; un ⚠️ est signalé. Le script ne remplace pas les deux revues indépendantes (cohérence, sécurité) prévues par la skill `workflow-modification` ([`references/controle-final.md`](plugins/general-purpose-assistant/skills/workflow-modification/references/controle-final.md)). Option `--base REF` : référence git des fichiers modifiés (défaut `origin/main`). `homelab` et `matching-cv-ao` : à venir.
+
 ### Impacts de sécurité (`core`)
 
 Le script `core/scripts/security_impact.py` (stage `openspec-proposal`, Step 4, avant le gate de la proposition ; relancé au Step 1b de `design-and-decisions`) appelle le service Laya : il lit `$LAYA_SCRIPTS_DIR` (répertoire `scripts/` de la skill `laya`) ou `--laya-dir`. Les contrats de questions sont dans `core/scripts/securite/` (un fichier par pack, règle `tous_les_oui`). Journal et corpus Laya restent hors du dépôt (`$LAYA_DATA_DIR`). Tests : `python3 -m unittest discover -s core/scripts/tests` (faux scripts de la skill et faux serveur, aucun réseau).
@@ -152,6 +156,7 @@ Toute décision d'architecture significative est tracée dans [`decisions/`](dec
 - [ ] Fiches d'agents modifiées ⇒ agents déployés re-synchronisés (ou état de déploiement déclaré).
 - [ ] Diagrammes rendus en code et **syntaxe validée**.
 - [ ] Aucun lien relatif cassé ; aucun secret introduit.
+- [ ] Modification de `core` : `python3 scripts/workflow_check.py core` sans ⛔ ni `indisponible`, et revues de cohérence et de sécurité rendues.
 - [ ] Décision structurante ajoutée dans `decisions/` si le changement en est une ; index local des ADR à jour (`adr_index.py check`).
 - [ ] Description de PR : quoi / pourquoi / vérifications effectuées.
 

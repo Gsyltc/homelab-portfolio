@@ -18,8 +18,19 @@ Une demande vise **un seul workflow** (`core`, `homelab`, `matching-cv-ao`). Auc
    - non structurant : implémenter depuis les `ACT-NNN`, ajouter une entrée `CHANGELOG`, pas d'ADR ;
    - structurant : rédiger l'ADR `Proposed` à partir de la fiche, puis l'index (§ Index).
 5. **Validation de l'ADR** par l'humain. Implémenter ensuite selon les `IMP-NNN`.
+6. **Contrôle final** après l'implémentation, avant le résumé pour l'accord de livraison (§ Contrôle final).
 
 Sans validation explicite, ne pas passer à l'étape suivante. Chaque choix est validé séparément.
+
+## Contrôle final
+
+Après l'implémentation, sur le workflow modifié (`core` pour l'instant ; autres workflows : voir la référence) :
+
+1. **Couche 1, script** : `python3 scripts/workflow_check.py <workflow>`. Lecture seule. ⛔ et `indisponible` bloquent la livraison, ⚠️ est signalé. Corriger, puis relancer.
+2. **Couche 2, deux revues indépendantes** (Reviewer de cohérence et Reviewer de sécurité, jamais l'auteur de la modification), en parallèle, une seule jointure. Chacun reçoit le rapport, la fiche, l'ADR, les ADR actives concernées et la demande humaine brute.
+3. Joindre le rapport du script et les deux verdicts au résumé des changements. Un écart des revues bloque la livraison.
+
+Le script ne remplace jamais la revue de sécurité. Contrôles, mission des reviewers et gabarit de rapport : [`references/controle-final.md`](references/controle-final.md).
 
 ## Décisions passées
 
