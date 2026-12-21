@@ -8,14 +8,14 @@ Le patron **Medallion** (ou **Lakehouse architecture**) organise les données en
 
 ## Quand utiliser
 
-- When building a data lakehouse with clear separation of concerns.
-- When you need traceability from raw to business-ready data.
-- When you want to replay transformations for debugging or compliance.
+- Quand on construit un lakehouse avec une séparation claire des responsabilités.
+- Quand il faut une traçabilité de la donnée brute à la donnée prête pour le métier.
+- Quand il faut rejouer les transformations (débogage, conformité).
 
 ## Quand ne pas utiliser
 
-- If you only need a simple ETL pipeline without layered architecture.
-- If storage costs are critical (three layers multiply storage).
+- Si un simple pipeline ETL sans couches suffit.
+- Si le coût de stockage est critique (trois couches multiplient le stockage).
 
 ## Implémentation par plateforme
 
@@ -40,6 +40,14 @@ Le patron **Medallion** (ou **Lakehouse architecture**) organise les données en
 - **Croissance du stockage** : trois couches multiplient le stockage ; mettre en place une stratégie de rétention par couche (ex. bronze conservé 90 jours, silver 1 an, gold illimité).
 - **Latence des transformations** : chaque couche ajoute une latence ; si la latence bout-en-bout est critique, réduire le nombre de couches ou utiliser du streaming temps réel.
 - **Cohérence entre couches** : si une transformation échoue, les couches en aval peuvent devenir incohérentes ; mettre en place des contrôles de qualité à chaque couche.
+
+## Intégrations possibles
+
+- **Medallion + CDC** : le CDC alimente bronze en continu ; silver applique les changements.
+- **Medallion + Lambda/Kappa** : bronze reçoit le flux streaming ; silver et gold sont rafraîchis en incrémental, ce qui évite deux chemins de code.
+- **Medallion + Guardium** : classification et audit d'accès par couche (les données sensibles masquées dès silver).
+- **Medallion + Denodo** : gold exposé en vues virtuelles aux consommateurs, sans copie supplémentaire.
+- **Plateformes** : natif sur Databricks (Delta, Lakeflow), Fabric (OneLake, lakehouse) et Snowflake (schémas, Dynamic Tables). Partiel sur SAP (couches Datasphere ou BW).
 
 ## Renvois
 

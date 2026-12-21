@@ -80,7 +80,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
-| `data-architecture` | Architecte de données — architecture de données : modélisation (7 familles de bases, formes normales, ACID), plateformes (Snowflake, Microsoft Fabric, Databricks, SAP, IBM Guardium, Denodo), patrons d'architecture (Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa), règlementation protection des données (Québec, Canada, Europe, USA), aide à la décision (matrice pondérée, TCO), guide de choix et d'intégration inter-plateformes | `plateformes/`, `patrons/`, `references/`, `scripts/`, `gabarits/` |
+| `data-architecture` | Architecte de données — architecture de données : modélisation (7 familles de bases, formes normales, ACID), plateformes (Snowflake, Microsoft Fabric, Databricks, SAP, IBM Guardium, Denodo), patrons d'architecture (Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa) et guide de choix des patrons (besoin → patron(s), compatibilité), règlementation protection des données (Québec, Canada, Europe, USA), aide à la décision (matrice pondérée, TCO), guide de choix et d'intégration inter-plateformes | `plateformes/`, `patrons/`, `references/`, `scripts/`, `gabarits/` |
 | `data-warehouse-ops` | Architecte de données — cycle de vie d'un entrepôt de données (SSOT, ETL/ELT, modélisation dimensionnelle, qualité, gouvernance, lignage, SLA) | `assets/`, `references/`, `scripts/` |
 | `analytics-engineer` | Ingénieur analytique — transformation/modélisation de données (dbt), BI, orchestration de pipelines, qualité | `references/` |
 

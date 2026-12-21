@@ -8,15 +8,15 @@ Le patron **CQRS** sépare les opérations d'écriture (commands) des opération
 
 ## Quand utiliser
 
-- When write and read patterns are very different (e.g., complex domain logic for writes, simple queries for reads).
-- When you need to scale writes and reads independently.
-- When you want to optimize the read model for specific query patterns (denormalization, indexing).
+- Quand les profils d'écriture et de lecture sont très différents (logique métier complexe en écriture, requêtes simples en lecture).
+- Quand l'écriture et la lecture doivent passer à l'échelle indépendamment.
+- Quand le modèle de lecture doit être optimisé pour des requêtes précises (dénormalisation, index).
 
 ## Quand ne pas utiliser
 
-- If write and read patterns are similar (simple CRUD application).
-- If the added complexity is not justified by performance or scalability needs.
-- If eventual consistency is unacceptable (CQRS implies eventual consistency between write and read models).
+- Si les profils d'écriture et de lecture sont proches (application CRUD simple).
+- Si la complexité ajoutée n'est pas justifiée par un besoin de performance ou d'échelle.
+- Si la cohérence à terme est inacceptable (CQRS la suppose entre modèle d'écriture et modèle de lecture).
 
 ## Implémentation par plateforme
 
@@ -38,9 +38,17 @@ Le patron **CQRS** sépare les opérations d'écriture (commands) des opération
 
 ## Pièges
 
-- **Cohérence eventual** : le read model est eventually consistent ; si la cohérence forte est requise entre write et read, utiliser des transactions distribuées (saga pattern) ou accepter une latence visible.
+- **Cohérence à terme** : le modèle de lecture est cohérent à terme ; si la cohérence forte est requise entre write et read, utiliser des transactions distribuées (saga pattern) ou accepter une latence visible.
 - **Complexité accrue** : CQRS ajoute une couche de complexité (projection, événements, orchestration) ; ne l'utiliser que si les bénéfices (scalabilité, optimisation) sont réels.
 - **Reconstruction du read model** : si le read model est corrompu ou obsolète, il faut le reconstruire depuis le write model ; mettre en place un processus de reconstruction rapide.
+
+## Intégrations possibles
+
+- **CQRS + Event sourcing** : le journal d'événements alimente les projections de lecture.
+- **CQRS + CDC** : le flux de changements de la base d'écriture alimente le modèle de lecture, sans événement applicatif dédié.
+- **CQRS + Outbox/Inbox** : publication fiable des événements de l'écriture et projection idempotente en lecture.
+- **CQRS + Denodo** : la couche de lecture peut être virtuelle (vues fédérées) quand les données restent dans leurs sources.
+- **Plateformes** : modèle de lecture sur Snowflake, Fabric ou Databricks pour l'analytique ; base dédiée (recherche, cache) pour le temps réel applicatif.
 
 ## Renvois
 
