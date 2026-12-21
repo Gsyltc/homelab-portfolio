@@ -1,7 +1,7 @@
 # Référence — Guide de choix et d'intégration des plateformes
 
 Objectif : choisir la (ou les) plateforme(s) data en un seul lecture, sans charger
-les six fiches `plateformes/<nom>.md`. Ce fichier est l'entrée de comparaison ;
+les 22 fiches `plateformes/<nom>.md`. Ce fichier est l'entrée de comparaison ;
 une fiche individuelle ne se charge que pour le approfondissement d'une
 plateforme retenue en short-list.
 
@@ -15,6 +15,22 @@ plateforme retenue en short-list.
 | **SAP (HANA / Datasphere / BW)** | Analytique temps réel sur données ERP ; reporting métier SAP ; embedded analytics (Fiori, Analytics Cloud) | **Faible en hors-SAP** : nécessite connecteurs spécifiques ou outils tiers (Data Services, Denodo) ; élevée dans l'écosystème SAP | Bonne dans l'écosystème SAP (autorisations HANA héritées de l'ERP) ; hétérogène au-delà | Vendor lock-in fort ; coût mémoire in-memory élevé ; complexité d'intégration non-SAP | Snowflake, Fabric, Databricks (connecteurs/Data Services), Denodo (fédération au-dessus de HANA/Datasphere) |
 | **Denodo** (virtualisation) | Data fabric : accéder aux données sans les déplacer ; fédérer des sources hétérogènes (SAP, Oracle, SQL Server, APIs, fichiers) ; réduire copies et latence d'intégration | **Moyenne** : connecteurs nombreux mais la couche ajoutée complexifie chaque intégration | Bonne : gouvernance centralisée au-dessus des sources ; granularité fine (row/column level) à configurer soigneusement | Latence ajoutée par la virtualisation ; cache obsolète si invalidation mal réglée ; gouvernance fine complexe | Fédère Snowflake, Fabric, Databricks (Delta Lake), SAP HANA/Datasphere — c'est son rôle : s'installer au-dessus de tous |
 | **IBM Guardium** (+ BigID, Collibra, Immuta, Varonis) | Couche de gouvernance/sécurité au-dessus de bases existantes : classification PII/PCI/PHI, contrôle d'accès granulaire, détection d'anomalies (UEBA), conformité RGPD/HIPAA/PCI DSS | **Moyenne** : s'installe au-dessus des plateformes existantes ; agents à déployer et maintenir | C'est sa fonction : classification automatique, UEBA, conformité réglementaire | Surcharge des bases surveillées par les agents ; faux positifs UEBA sans réglage fin des seuils ; coûts cachés de déploiement/maintenance | Snowflake (agents/connexions API), Fabric (via Purview ou connecteurs), Databricks (Unity Catalog), SAP HANA (JDBC/ODBC) |
+| **Azure Data Lake Storage Gen2** (stockage de lac) | Couches bronze/silver/gold ; stockage partagé entre moteurs Azure | **Élevée** en Azure (ABFS, shortcuts Fabric) | RBAC + ACL POSIX, chiffrement, Purview | Petits fichiers ; ACL mal gérées | Synapse, Fabric, Databricks, Spark, Snowflake (tables externes) |
+| **Azure Synapse** (entrepôt MPP, SQL serverless, Spark) | Existant Azure ; SQL sur le lac | **Élevée** en Azure | RBAC Azure, sécurité ligne/colonne SQL | Cycle de vie face à Fabric ; pool dédié oublié en marche | ADLS, Power BI, Purview |
+| **Power BI** (restitution, modèle sémantique) | BI self-service ; couche gold | **Élevée** en Microsoft ; connecteurs/passerelle ailleurs | Étiquettes de sensibilité, RLS | DirectQuery lent ; modèles dupliqués | Fabric, Synapse, Snowflake, Databricks, Redshift, Athena, SAP |
+| **Azure Cosmos DB** (NoSQL opérationnel) | Faible latence, multi-régions, change feed | **Moyenne** (API multiples) | RBAC, chiffrement, réseau privé | Clé de partition ; RU imprévisibles | Synapse Link, Fabric Mirroring, Spark, Event Hubs |
+| **AWS Glue** (intégration serverless, catalogue) | ETL sur S3 ; catalogue partagé | **Élevée** en AWS | IAM, Lake Formation | Crawlers ; verrouillage AWS | S3, Athena, Redshift, RDS/Aurora, DynamoDB, OpenSearch |
+| **Amazon Athena** (SQL serverless sur S3) | Exploration ad hoc ; journaux | **Élevée** en AWS | IAM, Lake Formation | Coût au volume scanné ; petits fichiers | Glue Data Catalog, S3, Redshift Spectrum, Power BI |
+| **Amazon Redshift** (entrepôt MPP) | BI et reporting AWS ; zero-ETL depuis Aurora/DynamoDB | **Élevée** en AWS | IAM, ligne/colonne, chiffrement | Distribution/tri ; limites zero-ETL | S3, Glue, Athena, Aurora, DynamoDB, Power BI |
+| **Amazon OpenSearch** (recherche, journaux) | Recherche plein texte ; observabilité ; vectoriel | **Moyenne** | IAM, sécurité fine, chiffrement | Pas une source de vérité ; fragments | Firehose, MSK, Glue, DynamoDB |
+| **Amazon DynamoDB** (clé-valeur/document) | Accès par clé à grande échelle ; Streams | **Moyenne** (modèle d'accès à concevoir) | IAM, chiffrement | Partition chaude ; scans | Streams, Lambda, Redshift (zero-ETL), OpenSearch, S3 |
+| **Amazon RDS / Aurora** (relationnel géré) | OLTP ; source Outbox et CDC | **Élevée** (SQL standard) | IAM, chiffrement, réseau privé | CDC alourdit la source ; RPO multi-régions | DMS, Debezium, Redshift (zero-ETL), Glue |
+| **Talend** (intégration/ETL, qualité) | Intégration hétérogène ; qualité de données | **Moyenne** (jobs à gouverner) | Selon l'édition | Verrouillage éditeur ; évolution de l'offre | Snowflake, Redshift, Synapse, Databricks, SAP, Kafka |
+| **Debezium** (CDC open source) | Répliquer les changements d'une base vers un bus | **Moyenne** (Kafka à exploiter) | Hérite de la source et du bus | Slot de réplication ; doublons | Kafka, Event Hubs, Kinesis, Snowflake, Databricks, OpenSearch |
+| **Microsoft Purview** (gouvernance, catalogue) | Lignage et classification, écosystème Microsoft | **Élevée** en Microsoft ; inégale ailleurs | C'est sa fonction | Lignage incomplet hors Microsoft | Fabric, Power BI, Synapse, ADLS ; Snowflake, Databricks, AWS, SAP par connecteurs |
+| **Apache Spark** (moteur de calcul) | Transformations à grande échelle ; streaming | **Moyenne** (hébergement à choisir) | Dépend de la plateforme hôte | Exploitation si auto-géré ; skew | Databricks, Glue, EMR, Synapse, Fabric ; ADLS, S3 |
+| **Neo4j / bases graphe** (Neptune, Cosmos Gremlin…) | Relations profondes : fraude, graphe de connaissances | **Moyenne** | Selon l'édition | Mauvais pour l'analytique agrégée ; supernœuds | Spark, Kafka Connect, Debezium |
+| **Elasticsearch** (recherche, journaux) | Recherche plein texte ; observabilité | **Moyenne** | Droits par index, chiffrement | Pas une source de vérité ; licence | Logstash, Beats, Kafka, Spark |
 
 ## Matrice d'intégrations inter-plateformes
 
@@ -30,6 +46,11 @@ implique B→A par le même mécanisme ou son équivalent) :
 | Snowflake / Databricks ↔ SAP | SAP Data Services ; JDBC/ODBC | Denodo (fédération au-dessus de HANA/Datasphere) |
 | Toute plateforme ↔ Denodo | Denodo fédère en lecture (virtualisation), sans copie | — |
 | Guardium → toute base | Agents déployés sur les bases/warehouses ou connexions API | Unity Catalog / Purview selon l'écosystème |
+| Base transactionnelle (RDS/Aurora, Cosmos DB, DynamoDB) → entrepôt ou lac | Debezium + bus, DMS, change feed / Streams ; zero-ETL (Aurora/DynamoDB → Redshift) ; Fabric Mirroring | Export de snapshots vers S3/ADLS |
+| ADLS / S3 ↔ moteurs (Synapse, Athena, Spark, Databricks, Snowflake) | Tables externes ou Delta/Iceberg sur le stockage commun | Shortcuts Fabric |
+| Glue / Talend / Spark → entrepôt | Jobs ETL/ELT avec pushdown | dbt, Airbyte, Fivetran |
+| Base source → recherche (OpenSearch, Elasticsearch) ou graphe (Neo4j) | CDC vers Kafka puis connecteur Sink (modèle de lecture dérivé) | Chargement par jobs Spark/Glue |
+| Purview ↔ sources hors Microsoft | Connecteurs d'analyse (catalogue, classification) | Catalogue tiers (Collibra, BigID) |
 
 **Règle de décision d'intégration** : dans un écosystème unique (tout Microsoft,
 tout SAP), préférer l'intégration native — la simplicité y est maximale. En

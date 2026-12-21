@@ -1,12 +1,12 @@
 ---
 name: architecture-solution-gabarits
-description: Gabarits de documentation d'architecture de solution et d'intégration (DAS découpée en fichiers Markdown par thème, répertoire gabarits/) et catalogue de 45 patrons d'architecture cloud agnostiques (patron-architecture/). Utiliser pour créer ou mettre à jour la documentation d'architecture d'un projet, en modifiant toujours les mêmes fichiers. Contient aussi le gabarit d'architecture d'entreprise du client (TOGAF léger), hors DAS.
+description: Gabarits de documentation d'architecture de solution et d'intégration (DAS découpée en fichiers Markdown par thème, répertoire gabarits/) et catalogue de 41 patrons d'architecture cloud agnostiques (patron-architecture/). Utiliser pour créer ou mettre à jour la documentation d'architecture d'un projet, en modifiant toujours les mêmes fichiers. Contient aussi le gabarit d'architecture d'entreprise du client (TOGAF léger), hors DAS.
 ---
 
 # Gabarits de documentation d'architecture de solution et d'intégration
 
 - **DAS découpée par thème** : un fichier Markdown par thème, dans `gabarits/`. Conserver ce découpage.
-- **Catalogue de patrons** : `patron-architecture/`, 45 fiches agnostiques (Azure, AWS, sur site, hybride) — objectif, quand l'envisager ou non, prérequis, avantages/inconvénients, piliers Well-Architected couverts.
+- **Catalogue de patrons** : `patron-architecture/`, 41 fiches agnostiques (Azure, AWS, sur site, hybride) — objectif, quand l'envisager ou non, prérequis, avantages/inconvénients, piliers Well-Architected couverts. Les patrons de données (CQRS, Event Sourcing, Outbox/Inbox, CDC, Medallion, ETL/ELT, etc.) sont portés uniquement par la skill `architecture-donnees-gabarits` (`patrons/`) : les référencer depuis la matrice du `02` comme les autres patrons.
 
 ## Quand utiliser
 

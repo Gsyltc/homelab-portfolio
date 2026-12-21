@@ -36,7 +36,7 @@ ordre_presentation: 15
 
 ### TRV-001 — Communication et intégration
 
-<!-- Décrire : protocoles et formats d'échange retenus, patrons d'intégration (ex. Transactional Outbox/Inbox, publish/subscribe, queues), références aux interfaces du registre (issue ALI-40) et à la vue d'exécution du `06`. -->
+<!-- Décrire : protocoles et formats d'échange retenus, patrons d'intégration (ex. Outbox/Inbox, porté par la skill `architecture-donnees-gabarits` ; publish/subscribe, queues), références aux interfaces du registre (issue ALI-40) et à la vue d'exécution du `06`. -->
 
 ### TRV-002 — Gestion des exceptions et des erreurs
 

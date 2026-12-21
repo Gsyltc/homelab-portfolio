@@ -25,7 +25,7 @@ plugins/architecture-assistant/
     ├── client-presentation-generation/        # SKILL.md + gabarits/ + instructions/ + references/
     ├── create-architecture-decision-record/   # SKILL.md
     ├── cybersecurite/                         # SKILL.md + principles/
-    ├── data-architecture/                     # SKILL.md + plateformes/ + patrons/ + references/ + scripts/ + gabarits/
+    ├── architecture-donnees-gabarits/                     # SKILL.md + plateformes/ + patrons/ + references/ + scripts/ + gabarits/
     ├── data-warehouse-ops/                    # SKILL.md + assets/ + references/ + scripts/
     ├── git-delivery/                          # SKILL.md + references/ + scripts/
     ├── openspec-archiving/                     # SKILL.md
@@ -52,7 +52,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
-| `architecture-solution-gabarits` | Architecte de solution — gabarits de DAS (découpée par thème) + catalogue de 45 patrons d'architecture cloud ; porte aussi le **gabarit d'état de la checklist d'architecture** (fichier d'état de processus, règles de tenue en source unique dans `core`) | `gabarits/`, `patron-architecture/` |
+| `architecture-solution-gabarits` | Architecte de solution — gabarits de DAS (découpée par thème) + catalogue de 41 patrons d'architecture cloud ; porte aussi le **gabarit d'état de la checklist d'architecture** (fichier d'état de processus, règles de tenue en source unique dans `core`) | `gabarits/`, `patron-architecture/` |
 | `create-architecture-decision-record` | Architecte de solution — rédaction d'un ADR (décision optimisée pour l'IA) | — |
 | `aws-solution-architect` | Architecte AWS — conception d'architectures serverless, templates CloudFormation, optimisation des coûts, CI/CD, migration | `assets/`, `references/`, `scripts/` |
 | `azure-solution-architect` | Architecte Azure — conception serverless, templates Bicep/ARM, optimisation des coûts, CI/CD, migration | `assets/`, `references/`, `scripts/` |
@@ -80,7 +80,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
-| `data-architecture` | Architecte de données — architecture de données : modélisation (7 familles de bases, formes normales, ACID), plateformes (Snowflake, Microsoft Fabric, Databricks, SAP, IBM Guardium, Denodo), patrons d'architecture (Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa) et guide de choix des patrons (besoin → patron(s), compatibilité), règlementation protection des données (Québec, Canada, Europe, USA), aide à la décision (matrice pondérée, TCO), guide de choix et d'intégration inter-plateformes | `plateformes/`, `patrons/`, `references/`, `scripts/`, `gabarits/` |
+| `architecture-donnees-gabarits` | Architecte de données — architecture de données : modélisation (7 familles de bases, formes normales, ACID), plateformes (Snowflake, Microsoft Fabric, Databricks, SAP, IBM Guardium, Denodo, plus 16 plateformes Azure, AWS, d'intégration, de gouvernance et de bases spécialisées), patrons d'architecture (Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa, ETL/ELT, Data virtualization, Reverse ETL, Data sharing, Data mesh, Data Vault et dimensionnel) et guide de choix des patrons (besoin → patron(s), compatibilité), règlementation protection des données (Québec, Canada, Europe, USA), aide à la décision (matrice pondérée, TCO), guide de choix et d'intégration inter-plateformes | `plateformes/`, `patrons/`, `references/`, `scripts/`, `gabarits/` |
 | `data-warehouse-ops` | Architecte de données — cycle de vie d'un entrepôt de données (SSOT, ETL/ELT, modélisation dimensionnelle, qualité, gouvernance, lignage, SLA) | `assets/`, `references/`, `scripts/` |
 | `analytics-engineer` | Ingénieur analytique — transformation/modélisation de données (dbt), BI, orchestration de pipelines, qualité | `references/` |
 

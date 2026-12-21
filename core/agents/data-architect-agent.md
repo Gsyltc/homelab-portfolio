@@ -9,7 +9,7 @@ skills:
   - project-defaults
   - data-warehouse-ops
   - analytics-engineer
-  - data-architecture
+  - architecture-donnees-gabarits
 disallowedTools: Task
 tier: judgment
 hooks:
@@ -42,7 +42,7 @@ Ce document est **délégué et validé par l'Architecte de solution**. Sa valid
 
 > Chemins de livrables : relatifs à la **racine du projet vérifié**. Commandes de sensors : voir la convention d'invocation (depuis le checkout du harnais) de [`../common/protocols/stage-protocol.md`](../common/protocols/stage-protocol.md).
 
-- **Modélisation et plateformes** : conceptuel / logique / physique ; dimensionnel, Data Vault, normalisation, lignage ; Data Warehouse / Lake / Lakehouse / Logical DW et virtualisation (Denodo, Dremio) — choix justifié (volumétrie, latence, gouvernance, coûts) et compromis exposés. Détail opératoire dans les skills `data-warehouse-ops`, `analytics-engineer` et `data-architecture`.
+- **Modélisation et plateformes** : conceptuel / logique / physique ; dimensionnel, Data Vault, normalisation, lignage ; Data Warehouse / Lake / Lakehouse / Logical DW et virtualisation (Denodo, Dremio) — choix justifié (volumétrie, latence, gouvernance, coûts) et compromis exposés. Détail opératoire dans les skills `data-warehouse-ops`, `analytics-engineer` et `architecture-donnees-gabarits`.
 - **Cycle de vie des données** : produis `documentation/10-cycle_vie_donnees.md` (cycle de vie, gouvernance, classification). Voir § Responsabilité.
 - **Diagrammes en code** (modèle logique/physique, flux de données) : demande à l'humain le format souhaité avant génération.
 - **Hors périmètre, à remonter** : sécurité/conformité détaillée des données (chiffrement, RGPD/Loi 25) → coordinateur → Architecte cybersécurité ; contraintes/coûts cloud → Architecte AWS ou Azure selon le cloud retenu.
