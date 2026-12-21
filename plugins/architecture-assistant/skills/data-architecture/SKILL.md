@@ -18,6 +18,7 @@ Charger **à la demande** selon le besoin identifié ; ne pas charger tout le r�
 | Modélisation d'une base de données | `references/bases-de-donnees.md` (7 familles, formes normales, ACID) + `gabarits/modele-de-donnees.md` |
 | Choix d'une plateforme ou comparaison | `references/choix-plateforme.md` (guide de sélection : cas d'usage, simplicité d'intégration, sécurité, pièges, matrice d'intégrations inter-plateformes) puis, seulement pour la plateforme en short-list, `plateformes/<nom>.md` + `scripts/cout_plateformes.py` (calculateur TCO) + `references/aide-a-la-decision.md` + `gabarits/matrice-decision-donnees.md`. Scoring assisté par Laya : `scripts/scoring_plateformes.py` (contrat `scripts/plateformes/scoring-plateformes.questions.json`, skill `laya` en dépendance) |
 | Patrons d'architecture de données | `patrons/<nom>.md` (une fiche par patron : Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa) |
+| Implémenter un patron sur une plateforme (complexité, effort, coût) | `references/mapping-patrons-plateformes.md` (tableau patrons × plateformes) puis `patrons/<nom>.md` pour le détail |
 | Règlementation protection des données | `references/protection-donnees.md` (Québec, Canada, Europe, USA) |
 | Cycle de vie des données (document projet) | Gabarit existant : skill `architecture-solution-gabarits`, fichier `gabarits/10-cycle_vie_donnees.md` (niveau solution — ne pas dupliquer) |
 
@@ -51,6 +52,7 @@ Chaque fiche contient : définition, quand utiliser / ne pas utiliser, implémen
 
 ## Références transverses
 
+- `references/mapping-patrons-plateformes.md` — mapping patrons × plateformes : pour chaque patron, mise en œuvre sur Fabric, Snowflake, Databricks, SAP, Denodo, Guardium, avec adéquation, complexité (1-5), effort (jours-personne) et coût ($-$$$$) indicatifs.
 - `references/choix-plateforme.md` — guide de sélection des plateformes : tableau comparatif (cas d'usage, simplicité d'intégration, sécurité, pièges), matrice d'intégrations inter-plateformes, sélection en trois critères ; entrée unique du comparatif (lazy loading).
 - `references/bases-de-donnees.md` — les 7 familles de bases de données (relationnelles, colonne, document, clé-valeur, time series, graphe, vectorielle) : modéliser avec chacune, quand utiliser, hybrides ; formes normales (1NF → BCNF) et dénormalisation assumée ; ACID.
 - `references/protection-donnees.md` — règlementations : Québec (loi 25 secteur public, loi 25 / PPL 78 secteur privé), Canada (LPRPDE), Europe (RGPD et dérivés), USA (CCPA/CPRA et lois sectorielles) ; classification, cycle de vie, rétention.
