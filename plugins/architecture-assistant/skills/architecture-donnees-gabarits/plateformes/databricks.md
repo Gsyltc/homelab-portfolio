@@ -14,10 +14,7 @@ Databricks est une plateforme unifiée de données et d'IA basée sur Apache Spa
 
 Databricks facture via **DBUs (Databricks Units)** : une unité de calcul qui dépend du type de workload (jobs, notebooks, SQL warehouses, etc.) et de la taille du cluster.
 
-**Modèles de prix indicatifs (à vérifier à la date d'usage)** :
-- DBUs : ~0,15 à 0,80 $/DBU selon le type de workload et la région.
-- Exemple : cluster all-purpose (~4 DBUs) ≈ 0,60 $/DBU ; jobs clusters (~2 DBUs) ≈ 0,15-0,30 $/DBU.
-- Stockage : facturé séparément (Azure Data Lake Storage, AWS S3, ou Databricks File System).
+**Prix** : aucun chiffre repris dans cette fiche (les tarifs évoluent). Consulter la grille de l'éditeur à la date d'usage ; les hypothèses datées (décembre 2024) du calculateur `scripts/cout_plateformes.py` servent d'ordre de grandeur uniquement.
 
 **Optimisations de coût** :
 - Cluster pools et auto-termination des clusters.

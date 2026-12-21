@@ -17,9 +17,7 @@ Snowflake facture deux composantes principales :
 1. **Crédits de calcul** : consommés par les virtual warehouses lors de l'exécution de requêtes. Le coût dépend de la taille du warehouse (X-Small, Small, Medium, Large, etc.) et du temps d'utilisation.
 2. **Stockage** : facturé au Go-mois pour les données stockées (compression automatique, pas de facturation sur les données non compressées).
 
-**Modèles de prix indicatifs (à vérifier à la date d'usage)** :
-- Crédits de calcul : ~2 à 4 $/crédit selon la région et le type de compte (on-demand vs reserved).
-- Stockage : ~23 à 40 $/To/mois (tarifs on-demand ; les contrats réservés offrent des remises).
+**Prix** : aucun chiffre repris dans cette fiche (les tarifs évoluent). Consulter la grille de l'éditeur à la date d'usage ; les hypothèses datées (décembre 2024) du calculateur `scripts/cout_plateformes.py` servent d'ordre de grandeur uniquement.
 
 **Optimisations de coût** :
 - Auto-suspend et auto-resume des warehouses.

@@ -21,7 +21,7 @@ Définir les critères de décision (ce qui compte pour l'organisation) et leur 
 | **Coût total (TCO)** | Coût de possession sur 3-5 ans (licences, infrastructure, maintenance) | 20-30 % |
 | **Performance** | Latence des requêtes, débit, scalabilité | 15-25 % |
 | **Facilité d'intégration** | Intégration avec l'écosystème existant (cloud, ERP, BI) | 10-20 % |
-| **Gouvernance et conformité** | Support RGPD, LPRPDE, CCPA, classification des données | 10-20 % |
+| **Gouvernance et conformité** | Support RGPD, LPRPDE / PIPEDA, CCPA, classification des données | 10-20 % |
 | **Sécurité** | Sécurité native de la plateforme : contrôle d'accès granulaire (RBAC/ABAC), chiffrement, détection d'anomalies, cloisonnement des accès | 10-20 % |
 | **Écosystème et communauté** | Maturité, documentation, communauté, support éditeur | 5-15 % |
 | **Vendor lock-in** | Facilité de migration vers une autre plateforme | 5-15 % |
@@ -60,7 +60,7 @@ Pour chaque option, estimer le **coût total de possession (TCO)** sur 3-5 ans :
 
 ### Étape 6 : recommander et tracer
 
-Recommander une option avec justification traçable : matrice de décision, TCO, critères écartés ou pondérés différemment selon le contexte. Tracer la décision dans un **ADR (Architecture Decision Record)** et le gabarit DAS `07-choix-des-solutions.md`.
+Recommander une option avec justification traçable : matrice de décision, TCO, critères écartés ou pondérés différemment selon le contexte. Tracer la décision dans un **ADR (Architecture Decision Record)** et dans la documentation du choix de solution du projet.
 
 ## Pièges
 

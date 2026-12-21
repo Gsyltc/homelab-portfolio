@@ -14,10 +14,7 @@ Microsoft Fabric est une plateforme unifiée d'analytique SaaS (Software as a Se
 
 Microsoft Fabric facture via **capacités** (Capacities) : une capacité Fabric est un pool de ressources partagé entre plusieurs workloads (Power BI, Synapse, Data Factory, etc.). Les capacités sont mesurées en **Capacity Units (CU)**.
 
-**Modèles de prix indicatifs (à vérifier à la date d'usage)** :
-- Capacités Fabric : facturation à l'heure ou réservation annuelle (remises importantes).
-- Exemple : F64 (~8 CU) ≈ 9 $/heure on-demand ; réservation annuelle ≈ 5-6 $/heure équivalent.
-- Stockage OneLake : inclus dans la capacité jusqu'à un certain seuil, puis facturé au Go-mois.
+**Prix** : aucun chiffre repris dans cette fiche (les tarifs évoluent). Consulter la grille de l'éditeur à la date d'usage ; les hypothèses datées (décembre 2024) du calculateur `scripts/cout_plateformes.py` servent d'ordre de grandeur uniquement.
 
 **Optimisations de coût** :
 - Réservation de capacités (reserved capacity) pour réduire le coût horaire.

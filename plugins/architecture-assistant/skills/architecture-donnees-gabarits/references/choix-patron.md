@@ -1,6 +1,6 @@
 # Référence — Choisir un ou plusieurs patrons d'architecture de données
 
-Objectif : partir d'un **besoin** et arriver à un ou plusieurs patrons de `patrons/`, avec les combinaisons usuelles et les pièges à éviter. Les patrons applicatifs et d'intégration de services (Saga, publication-abonnement, Materialized View, Compensating Transaction, Sharding, etc.) sont dans `architecture-solution-gabarits/patron-architecture/` : ne pas les dupliquer ici. Ensuite seulement, choisir la plateforme (`references/choix-plateforme.md`) et chiffrer l'implémentation (`references/mapping-patrons-plateformes.md`).
+Objectif : partir d'un **besoin** et arriver à un ou plusieurs patrons de `patrons/`, avec les combinaisons usuelles et les pièges à éviter. Ensuite seulement, choisir la plateforme (`references/choix-plateforme.md`) et chiffrer l'implémentation (`references/mapping-patrons-plateformes.md`).
 
 ## Méthode
 
@@ -13,7 +13,7 @@ Objectif : partir d'un **besoin** et arriver à un ou plusieurs patrons de `patr
 ## Besoin → patron(s)
 
 | Besoin dominant | Patron(s) | Éviter si |
-|-----------------|-----------|-----------|
+| ----------------- | ----------- | ----------- |
 | Écrire en base et publier un événement sans perte ni doublon (double écriture) | Outbox (producteur) + Inbox (consommateur) | La cohérence à terme avec doublons gérés par ailleurs suffit ; très faible volume |
 | Répliquer ou alimenter une cible en quasi temps réel, sans rechargement complet | CDC | Le batch convient ; la source n'expose pas de journal ; très peu de changements |
 | Garder l'historique complet, rejouer, requêter l'état à une date | Event sourcing | Seul l'état courant compte ; équipe non formée ; stockage critique |
@@ -36,7 +36,7 @@ Objectif : partir d'un **besoin** et arriver à un ou plusieurs patrons de `patr
 Lecture : ligne × colonne. **++** combinaison courante, **+** possible, **–** redondante ou à justifier.
 
 | | Outbox/Inbox | CDC | Event sourcing | CQRS | Medallion | Lambda/Kappa |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | **Outbox/Inbox** | | ++ (CDC lit l'outbox) | – (le journal remplace l'outbox) | ++ | + | + |
 | **CDC** | ++ | | – (le journal est déjà la source) | + | ++ | ++ |
 | **Event sourcing** | – | + (export du journal) | | ++ | + | + (Kappa) |
@@ -47,7 +47,7 @@ Lecture : ligne × colonne. **++** combinaison courante, **+** possible, **–**
 Patrons d'intégration et de modélisation (colonnes : patrons de la matrice ci-dessus).
 
 | | Outbox/Inbox | CDC | Event sourcing | CQRS | Medallion | Lambda/Kappa |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | **ETL / ELT** | – | + (CDC pour la faible latence, ELT pour le reste) | – | + | ++ | + (chemin batch de Lambda) |
 | **Data virtualization** | – | + (alternative à la copie) | – | ++ (modèle de lecture virtuel) | + | + (serving) |
 | **Reverse ETL** | – | + | – | + | ++ (depuis gold) | – |
@@ -68,6 +68,21 @@ Entre eux : ETL/ELT + Data Vault et dimensionnel (++) ; Data mesh + Data sharing
 - **Reverse ETL sans règle de priorité** : définir quelle donnée fait foi (entrepôt ou application) avant de synchroniser.
 - **Data mesh sans gouvernance fédérée** : les silos reviennent. Commencer par un ou deux domaines.
 - **Patron imposé par la plateforme** : une plateforme ne rend pas un patron utile. Partir du besoin, puis vérifier l'adéquation dans le mapping.
+
+## Patrons applicatifs à associer
+
+Patrons applicatifs et d'intégration de services usuels, hors de cette skill, à associer aux patrons de données :
+
+| Patron de données | Patrons applicatifs usuels |
+| ------------------- | ---------------------------- |
+| Outbox / Inbox | Publisher-Subscriber, Competing Consumers, Retry |
+| CDC | Publisher-Subscriber, Anti-Corruption Layer (isoler le modèle source) |
+| Event sourcing | Compensating Transaction, Saga |
+| CQRS | Materialized View, Index Table, Cache-Aside |
+| Medallion, ETL / ELT | Pipes and Filters, Claim Check (gros messages) |
+| Data sharing, Reverse ETL | Valet Key (accès délégué), Gatekeeper |
+| Data mesh | Choreography, Strangler Fig (migration progressive) |
+| Mise à l'échelle des données | Sharding, Queue-Based Load Leveling |
 
 ## Raccourci : besoin → fiches à charger
 
