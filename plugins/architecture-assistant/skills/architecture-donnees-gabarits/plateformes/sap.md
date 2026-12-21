@@ -18,9 +18,7 @@ SAP facture via plusieurs modèles selon la solution :
 2. **SAP Datasphere** : facturation à l'usage (crédits SAP Cloud Platform) ou abonnement mensuel selon la capacité.
 3. **SAP BW/4HANA** : licences traditionales (perpetual + maintenance) ou cloud (S/4HANA Cloud).
 
-**Modèles de prix indicatifs (à vérifier à la date d'usage)** :
-- SAP HANA : très variable selon la taille et le déploiement (on-premise vs cloud) ; typiquement 10k$ à 1M$+/an pour une PME/ETI.
-- Datasphere : ~1000 à 5000 $/mois selon la capacité et les workloads.
+**Prix** : aucun chiffre repris dans cette fiche (les tarifs évoluent). Consulter la grille de l'éditeur à la date d'usage ; les hypothèses datées (décembre 2024) du calculateur `scripts/cout_plateformes.py` servent d'ordre de grandeur uniquement.
 
 **Optimisations de coût** :
 - In-memory compression (SAP HANA compresse fortement les données).

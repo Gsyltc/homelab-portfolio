@@ -16,9 +16,7 @@ Denodo est une solution de **virtualisation de données** : elle fédère les so
 
 Denodo est facturé via licences perpetual ou abonnement SaaS (Denodo Platform). Le coût dépend du nombre de sources connectées, du volume de données virtualisées, et des modules activés (cache, governance, etc.).
 
-**Modèles de prix indicatifs (à vérifier à la date d'usage)** :
-- Denodo : typiquement 30k$ à 300k$+/an selon la taille et le périmètre.
-- Dremio : modèles comparables (licences + maintenance, ou SaaS).
+**Prix** : aucun chiffre repris dans cette fiche (les tarifs évoluent). Consulter la grille de l'éditeur à la date d'usage ; les hypothèses datées du calculateur `scripts/cout_plateformes.py` servent d'ordre de grandeur uniquement. Dremio : modèles comparables (licences et maintenance, ou SaaS).
 
 **Optimisations de coût** :
 - Mise en cache sélective (uniquement les données fréquemment accédées).

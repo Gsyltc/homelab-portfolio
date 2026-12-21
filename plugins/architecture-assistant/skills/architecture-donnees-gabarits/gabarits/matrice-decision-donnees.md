@@ -50,4 +50,4 @@ Pour chaque option, remplir le tableau suivant (utiliser `scripts/cout_plateform
 
 **Alternatives écartées et raisons** : _______________
 
-**Traçabilité** : cette décision est tracée dans l'ADR `decisions/NNNN-<titre>.md` et le gabarit DAS `07-choix-des-solutions.md`.
+**Traçabilité** : cette décision est tracée dans l'ADR `decisions/NNNN-<titre>.md` et dans la documentation du choix de solution du projet.

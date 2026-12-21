@@ -11,7 +11,7 @@ Utiliser ce gabarit pour documenter le modèle de données d'un projet : concept
 Lister les entités métier principales (objets du domaine) et leurs relations.
 
 | Entité | Description | Relations |
-|--------|-------------|-----------|
+| -------- | ------------- | ----------- |
 | _____________ | _______________ | _______________ |
 | _____________ | _______________ | _______________ |
 | _____________ | _______________ | _______________ |
@@ -71,11 +71,12 @@ Documenter la traçabilité : lignage (lineage), audit des modifications, histor
 ## 4. Diagrammes (optionnel)
 
 Générer en code selon les préférences du projet :
+
 - **PlantUML** : diagramme de classes ou ERD.
 - **Mermaid** : diagramme ER ou classDiagram.
-- **Archify** : diagramme interactif HTML.
+- **Archify** : diagramme interactif autoportant HTML.
 
-Demander à l'humain le format souhaité avant génération (cf. fiche de l'agent `data-architect-agent.md`).
+Demander à l'humain le format souhaité avant génération.
 
 ## Renvois
 
