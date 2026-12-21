@@ -18,6 +18,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
   (HOM-278).
 
 ### Changed
+- **Skill `skill-authoring`** (HOM-512) : toute skill doit contenir une section `## Workflow` (checklist `- [ ] Step N: …`, une étape par action, modèle des skills OpenSpec). Règle de rédaction, exemple et point de la checklist de livraison ajoutés ; la skill applique elle-même sa propre checklist. Contrôle automatique `scripts/validate_skill_workflow.py` (hook `pre-commit` et CI `validate-skills` bloquants sur les skills créées ou modifiées, liste informative des autres) ; rattrapage des skills existantes : HOM-518.
 - **Skill `workflow-modification`** (HOM-516) : la fiche de changement contient une **carte de changement** : un seul graphe Mermaid en couleurs (rouge supprimé, vert nouveau, violet modifié, blanc inchangé) des seuls éléments touchés, avec phases, stages et gates ; conventions dans `references/carte-de-changement.md`.
 - **`README.md`** (HOM-505) : l'Agent de notifications est défini dans `common/agents/`, non plus `core/`.
 - Skill `ntfy-notifications` : envoi en **un seul appel** (`scripts/send.py`, API JSON, sortie `OK <code>` ou

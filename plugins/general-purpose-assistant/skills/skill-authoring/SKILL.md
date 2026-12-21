@@ -12,6 +12,62 @@ metadata:
 Toute skill de ce dépôt **doit** respecter la norme [Agent Skills](https://agentskills.io/specification).
 Une skill est toujours portée par un **Agent Plugin** (`plugins/<plugin>/skills/<skill>/`).
 
+## Workflow
+
+Copie cette checklist et suis l'avancement :
+
+```
+Skill Progress:
+- [ ] Step 1: Lire AGENTS.md et la skill voisine à modifier ou à imiter
+- [ ] Step 2: Créer ou modifier plugins/<plugin>/skills/<skill>/SKILL.md (frontmatter autorisé uniquement)
+- [ ] Step 3: Rédiger la description (ce que fait la skill, quand l'utiliser, déclencheurs)
+- [ ] Step 4: Rédiger la section « ## Workflow » : checklist copiable, une étape par action à mener
+- [ ] Step 5: Déporter le volumineux dans references/, scripts/ ou assets/
+- [ ] Step 6: Valider avec scripts/validate_skills.sh puis scripts/validate_skill_workflow.py --strict sur la skill
+- [ ] Step 7: Mettre à jour README.md et CHANGELOG.md du plugin (et CHANGELOG.md racine si notable)
+- [ ] Step 8: Présenter le résumé des changements et attendre l'accord de livraison
+```
+
+## Workflow obligatoire dans chaque skill
+
+Toute skill **doit** contenir une section `## Workflow` : une checklist que
+l'agent copie et coche au fil des actions à mener. C'est un critère de
+conformité du dépôt, au même titre que le frontmatter.
+
+Règles :
+
+- Titre exact `## Workflow`, placé avant le détail des étapes.
+- Une phrase d'introduction (« Copy this checklist and track progress: » ou
+  équivalent en français), puis un bloc de code contenant le titre de la
+  checklist (`<Nom> Progress:`) et une ligne `- [ ] Step N: …` par action.
+- Une étape = une action vérifiable, à l'impératif. Numérotation continue ;
+  une sous-étape prend un suffixe (`Step 6b`).
+- Inclure les étapes de validation et de remise (accord humain, livraison)
+  quand la skill en comporte.
+- Le contrôle accepte `Step N` ou `Step Nb`, rien d'autre : une ligne `- [ ] Lire` ne compte pas.
+- Une skill sans action séquentielle (simple référence) garde la section, avec
+  une checklist courte : consulter, appliquer, vérifier.
+
+Exemple (skill `openspec-proposal-creation`) :
+
+````markdown
+## Workflow
+
+Copy this checklist and track progress:
+
+```
+Proposal Progress:
+- [ ] Step 1: Review existing specifications
+- [ ] Step 2: Generate unique change ID
+- [ ] Step 3: Scaffold directory structure
+- [ ] Step 4: Draft proposal.md (Why/What/Impact)
+- [ ] Step 5: Create tasks.md implementation checklist
+- [ ] Step 6: Write spec deltas with EARS format
+- [ ] Step 7: Validate proposal structure
+- [ ] Step 8: Hand over for validation
+```
+````
+
 ## Règle d'or
 
 À chaque création **ou** modification d'une skill, valide-la avec le validateur
@@ -21,6 +77,13 @@ officiel **avant** de livrer :
 scripts/validate_skills.sh plugins/<plugin>/skills/<skill>
 # ou, en direct :
 uvx --from skills-ref agentskills validate plugins/<plugin>/skills/<skill>
+```
+
+Le contrôle de la section `## Workflow` (voir plus bas) a son propre script :
+
+```bash
+python3 scripts/validate_skill_workflow.py --strict plugins/<plugin>/skills/<skill>
+python3 scripts/validate_skill_workflow.py   # sans argument : liste les skills à rattraper
 ```
 
 Un commit qui casse la conformité est bloqué par le hook `pre-commit`
@@ -98,7 +161,8 @@ description: "Aide avec les PDF."
 
 ## Corps du `SKILL.md`
 
-Markdown libre, actionnable, une seule préoccupation par skill. Sections
+Markdown actionnable, une seule préoccupation par skill. Section
+**obligatoire** : `## Workflow` (checklist, voir plus haut). Sections
 recommandées : instructions pas à pas, exemples d'entrées/sorties, cas limites.
 L'agent charge tout le corps à l'activation — déporte le volumineux dans
 `references/` et référence-le en **chemin relatif d'un seul niveau**
@@ -110,8 +174,9 @@ L'agent charge tout le corps à l'activation — déporte le volumineux dans
 2. `description` non vide, < 1024 caractères, avec déclencheurs.
 3. Aucun champ hors norme (extras sous `metadata:`, valeurs en chaînes).
 4. `SKILL.md` < 500 lignes.
-5. `scripts/validate_skills.sh plugins/<plugin>/skills/<skill>` passe.
+5. `scripts/validate_skills.sh plugins/<plugin>/skills/<skill>` et `python3 scripts/validate_skill_workflow.py --strict plugins/<plugin>/skills/<skill>` passent.
 6. `README.md` **et** `CHANGELOG.md` du plugin mis à jour (ajout, modification ou retrait de la skill) ; `CHANGELOG.md` racine si le changement est notable.
+7. `SKILL.md` contient une section `## Workflow` avec sa checklist `- [ ] Step N: …`, à jour avec le corps de la skill.
 
 ## Références
 
