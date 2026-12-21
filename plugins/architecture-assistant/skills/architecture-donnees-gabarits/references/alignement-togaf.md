@@ -28,6 +28,8 @@ Quatre principes de départ à **proposer à l'humain** et à enregistrer parmi 
 
 ## Livrables de la phase C (données)
 
+Sélection des livrables du Content Metamodel de TOGAF utiles à la donnée ; la liste est partielle, compléter selon le projet.
+
 | Livrable TOGAF | Couverture dans la skill |
 |----------------|--------------------------|
 | Catalogue des entités de données | Section « Entités métier » du modèle conceptuel ; à compléter avec propriétaire, classification et système de référence. |
@@ -36,6 +38,8 @@ Quatre principes de départ à **proposer à l'humain** et à enregistrer parmi 
 | Cycle de vie et classification des données | `references/protection-donnees.md` (classification et cycle de vie). Le document de cycle de vie du projet relève de la documentation d'architecture de la solution. |
 | Sécurité des données | Classification et réglementation : `references/protection-donnees.md`. |
 | Diagramme de diffusion des données | Flux entre plateformes : matrice d'intégrations de `references/choix-plateforme.md`. |
+| Diagramme de migration des données | Séquence de migration entre l'état actuel et l'état cible : patrons de migration progressive (`references/choix-patron.md`), à produire par projet. |
+| Matrice entité × fonction métier | À produire : une ligne par entité, une colonne par fonction ou processus métier (créer, lire, modifier, supprimer). |
 | Matrice de décision et ADR | `gabarits/matrice-decision-donnees.md`, tracée dans un ADR. |
 
 ## Briques d'architecture (ABB et SBB)
@@ -54,7 +58,7 @@ Pour chaque projet, verdict **conforme**, **non conforme** ou **dérogation** (d
 4. la présence d'un ADR par choix de plateforme ou de patron structurant ;
 5. la date des hypothèses de prix et de réglementation (revérifier si plus de 12 mois).
 
-Une dérogation ne dispense jamais du contrôle de sécurité.
+La revue de sécurité reste exécutée. Toute exigence de sécurité dérogée requiert un risque résiduel documenté et une acceptation humaine nominative et tracée. Une dérogation ne dispense jamais du contrôle de sécurité.
 
 ## Rattachement à l'architecture d'entreprise
 

@@ -11,10 +11,13 @@ Modèles de prix datés et sourcés (à vérifier à la date d'usage).
 """
 import argparse
 import sys
-from datetime import datetime
+from datetime import date, datetime
 
 # Modèles de prix indicatifs (source : tarifs publics des éditeurs, décembre 2024)
 # À vérifier et mettre à jour régulièrement ; les prix évoluent selon la région, le contrat, les remises.
+
+PRICING_DATE = date(2024, 12, 1)  # date des hypothèses ci-dessous ; à mettre à jour à chaque revérification
+MAX_AGE_DAYS = 365  # au-delà, un avertissement de péremption est affiché
 
 PRICING_MODELS = {
     "snowflake": {
@@ -181,6 +184,9 @@ def main():
     for key, value in result["assumptions"].items():
         print(f"- **{key}** : {value}")
     print(f"\n## Notes\n\n{result['notes']}")
+    age_days = (date.today() - PRICING_DATE).days
+    if age_days > MAX_AGE_DAYS:
+        print(f"\n> ⚠️ Hypothèses de prix datées de {age_days // 30} mois (décembre 2024) : périmées, à revérifier auprès des éditeurs avant tout usage.")
     print(f"\n---\n\n*Modèles de prix datés : décembre 2024. À vérifier et mettre à jour régulièrement (source : tarifs publics des éditeurs).*")
 
 

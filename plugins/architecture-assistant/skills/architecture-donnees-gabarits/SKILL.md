@@ -41,7 +41,7 @@ Une fiche par plateforme dans `plateformes/` :
 - Moteur de calcul : `apache-spark.md`
 - Bases spécialisées : `neo4j-graphe.md` (et autres bases graphe), `elasticsearch.md`
 
-Chaque fiche contient : positionnement, modèle de coût natif, intégration multiplateformes, pièges, renvois vers le calculateur de coût (`scripts/cout_plateformes.py`) et les patrons associés. Modèles de prix **datés et sourcés** (mention « à vérifier à la date d'usage »).
+Chaque fiche contient : positionnement, modèle de coût natif, intégration multiplateformes, pièges, renvois vers le calculateur de coût (`scripts/cout_plateformes.py`) et les patrons associés. Aucun prix dans les fiches : la seule source chiffrée est `scripts/cout_plateformes.py`, datée et sourcée (avertissement de péremption au-delà de 12 mois, à vérifier à la date d'usage).
 
 Pour comparer ou choisir entre plateformes, charger d'abord `references/choix-plateforme.md` : une seule lecture remplace les 22 fiches (cas d'usage adaptés, simplicité d'intégration, sécurité native, pièges, matrice d'intégrations inter-plateformes, sélection en trois critères).
 

@@ -16,6 +16,7 @@ La protection des données personnelles est réglementée par plusieurs lois sel
 - **Consentement manifeste, libre, éclairé et donné à des fins spécifiques**, sous réserve des exceptions prévues par chaque loi.
 - **Responsable de la protection des renseignements personnels** désigné (par défaut la personne ayant la plus haute autorité) ; politique de gouvernance publiée.
 - **Évaluation des facteurs relatifs à la vie privée (EFVP)** avant un projet de système d'information ou de prestation électronique impliquant des renseignements personnels, et **avant toute communication hors Québec** (évaluation de la protection équivalente et entente écrite).
+- **Mesures de sécurité** propres à assurer la protection des renseignements personnels (publique et privée), proportionnées à leur sensibilité ; **destruction ou anonymisation** lorsque la finalité est accomplie, sous réserve des délais de conservation prévus par la loi.
 - **Incident de confidentialité** présentant un risque de préjudice sérieux : avis à la CAI et aux personnes concernées, et tenue d'un registre des incidents.
 - **Droits des personnes** : accès, rectification et portabilité ; information sur les décisions fondées exclusivement sur un traitement automatisé.
 - **Portée** : le secteur privé s'applique à toute entreprise qui exploite des renseignements personnels au Québec.
@@ -29,7 +30,7 @@ La protection des données personnelles est réglementée par plusieurs lois sel
 
 ### LPRPDE / PIPEDA — Loi sur la protection des renseignements personnels et les documents électroniques (*Personal Information Protection and Electronic Documents Act*)
 
-S'applique au secteur privé hors Québec pour les activités intraprovinciales, et à tout transfert interprovincial ou international. Au Québec, la loi québécoise du secteur privé s'applique aux activités intraprovinciales.
+S'applique aux organisations du secteur privé dans leurs activités commerciales, et aux entreprises fédérales (banques, télécommunications, transport interprovincial, territoires), ainsi qu'aux transferts interprovinciaux ou internationaux. Le Québec, l'Alberta et la Colombie-Britannique ont une loi provinciale jugée essentiellement similaire : elle s'applique à leurs activités intraprovinciales à la place de la LPRPDE. Vérifier la loi applicable selon la province et le secteur (source : Commissariat à la protection de la vie privée du Canada).
 
 **Principes fondamentaux** :
 

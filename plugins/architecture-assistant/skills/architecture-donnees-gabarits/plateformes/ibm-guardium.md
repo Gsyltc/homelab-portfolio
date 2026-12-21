@@ -20,9 +20,7 @@ IBM Guardium est une solution de **gouvernance et de sécurité des données** :
 
 IBM Guardium est facturé via licences perpetual ou abonnement SaaS (Guardium SaaS). Le coût dépend du nombre de bases de données surveillées, du volume de données, et des modules activés (classification, UEBA, etc.).
 
-**Modèles de prix indicatifs (à vérifier à la date d'usage)** :
-- Guardium : typiquement 50k$ à 500k$+/an selon la taille et le périmètre.
-- Solutions similaires (BigID, Collibra, Immuta) : modèles comparables (licences + maintenance, ou SaaS).
+**Prix** : aucun chiffre repris dans cette fiche (les tarifs évoluent). Consulter la grille de l'éditeur à la date d'usage ; les hypothèses datées du calculateur `scripts/cout_plateformes.py` servent d'ordre de grandeur uniquement. Solutions similaires (BigID, Collibra, Immuta) : modèles comparables (licences et maintenance, ou SaaS).
 
 **Optimisations de coût** :
 - Mutualisation des agents Guardium entre plusieurs bases de données.
