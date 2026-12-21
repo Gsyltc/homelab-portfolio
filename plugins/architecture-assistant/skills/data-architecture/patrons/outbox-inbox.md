@@ -15,7 +15,7 @@ Le patron **Outbox** (et son complément **Inbox**) garantit la livraison fiable
 
 ## Quand ne pas utiliser
 
-- Si la cohérence eventual est acceptable et que les doublons sont gérés par ailleurs (ex. idempotence métier native).
+- Si la cohérence à terme est acceptable et que les doublons sont gérés par ailleurs (ex. idempotence métier native).
 - Si le volume de messages est très faible et que la perte occasionnelle est tolérée.
 
 ## Implémentation par plateforme
@@ -41,6 +41,14 @@ Le patron **Outbox** (et son complément **Inbox**) garantit la livraison fiable
 - **Polling coûteux** : un poller trop fréquent peut générer une charge inutile sur la base de données ; utiliser CDC si disponible (log-based capture).
 - **Ordre des messages** : Outbox/Inbox garantit la livraison mais pas nécessairement l'ordre ; utiliser des clés de partitionnement ou des queues FIFO si l'ordre est critique.
 - **Croissance des tables** : les tables outbox/inbox doivent être purgées régulièrement (TTL, archivage) pour éviter une croissance illimitée.
+
+## Intégrations possibles
+
+- **Outbox + CDC** : le CDC lit la table outbox dans le journal de transactions et remplace le poller (moins de charge, latence plus faible).
+- **Outbox/Inbox + CQRS** : l'événement publié par l'outbox alimente la projection du modèle de lecture ; l'inbox rend la projection idempotente.
+- **Outbox + Event sourcing** : le journal d'événements tient lieu d'outbox ; garder une table outbox seulement si l'état courant reste la source de vérité.
+- **Outbox + Medallion** : les événements publiés atterrissent en bronze (append-only), puis suivent les couches silver et gold.
+- **Plateformes** : source transactionnelle hors plateforme analytique (voir `references/mapping-patrons-plateformes.md`) ; Fabric, Snowflake et Databricks sont les cibles ou consommateurs. Fédération Denodo possible en lecture seule.
 
 ## Renvois
 

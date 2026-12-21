@@ -17,6 +17,7 @@ Charger **à la demande** selon le besoin identifié ; ne pas charger tout le r�
 |--------|----------------------|
 | Modélisation d'une base de données | `references/bases-de-donnees.md` (7 familles, formes normales, ACID) + `gabarits/modele-de-donnees.md` |
 | Choix d'une plateforme ou comparaison | `references/choix-plateforme.md` (guide de sélection : cas d'usage, simplicité d'intégration, sécurité, pièges, matrice d'intégrations inter-plateformes) puis, seulement pour la plateforme en short-list, `plateformes/<nom>.md` + `scripts/cout_plateformes.py` (calculateur TCO) + `references/aide-a-la-decision.md` + `gabarits/matrice-decision-donnees.md`. Scoring assisté par Laya : `scripts/scoring_plateformes.py` (contrat `scripts/plateformes/scoring-plateformes.questions.json`, skill `laya` en dépendance) |
+| Choisir un ou plusieurs patrons à partir d'un besoin | `references/choix-patron.md` (besoin → patron(s), matrice de compatibilité, pièges de combinaison) puis, seulement pour les patrons retenus, `patrons/<nom>.md` |
 | Patrons d'architecture de données | `patrons/<nom>.md` (une fiche par patron : Outbox/Inbox, CDC, Event sourcing, CQRS, Medallion, Lambda/Kappa) |
 | Implémenter un patron sur une plateforme (complexité, effort, coût) | `references/mapping-patrons-plateformes.md` (tableau patrons × plateformes) puis `patrons/<nom>.md` pour le détail |
 | Règlementation protection des données | `references/protection-donnees.md` (Québec, Canada, Europe, USA) |
@@ -48,10 +49,11 @@ Une fiche par patron dans `patrons/` :
 - `medallion.md` (bronze/silver/gold — Databricks, Fabric)
 - `lambda-kappa.md`
 
-Chaque fiche contient : définition, quand utiliser / ne pas utiliser, implémentation par plateforme (Azure, AWS, Databricks, Snowflake), pièges.
+Chaque fiche contient : définition, quand utiliser / ne pas utiliser, implémentation par plateforme (Azure, AWS, Databricks, Snowflake), pièges, intégrations possibles (patrons et plateformes avec lesquels il se combine). Pour choisir parmi les patrons, charger d'abord `references/choix-patron.md`.
 
 ## Références transverses
 
+- `references/choix-patron.md` — guide de choix des patrons : besoin dominant → patron(s), matrice de compatibilité, pièges de combinaison ; entrée unique pour choisir un ou plusieurs patrons (lazy loading).
 - `references/mapping-patrons-plateformes.md` — mapping patrons × plateformes : pour chaque patron, mise en œuvre sur Fabric, Snowflake, Databricks, SAP, Denodo, Guardium, avec adéquation, complexité (1-5), effort (jours-personne) et coût ($-$$$$) indicatifs.
 - `references/choix-plateforme.md` — guide de sélection des plateformes : tableau comparatif (cas d'usage, simplicité d'intégration, sécurité, pièges), matrice d'intégrations inter-plateformes, sélection en trois critères ; entrée unique du comparatif (lazy loading).
 - `references/bases-de-donnees.md` — les 7 familles de bases de données (relationnelles, colonne, document, clé-valeur, time series, graphe, vectorielle) : modéliser avec chacune, quand utiliser, hybrides ; formes normales (1NF → BCNF) et dénormalisation assumée ; ACID.
@@ -70,6 +72,6 @@ Chaque fiche contient : définition, quand utiliser / ne pas utiliser, implémen
 
 ## Déclencheurs
 
-**Français** : architecture de données, modélisation de données, bases de données, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, virtualisation de données, choix de plateforme, comparaison de plateformes data, intégration inter-plateformes, sécurité des données, scoring plateforme, scoring Laya, Outbox, Inbox, CDC, Change Data Capture, event sourcing, CQRS, medallion, lambda architecture, kappa architecture, formes normales, ACID, RGPD, loi 25, LPRPDE, CCPA, protection des données personnelles, classification des données, cycle de vie des données, traçabilité des données, TCO, coût plateforme, matrice de décision.
+**Français** : architecture de données, modélisation de données, bases de données, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, virtualisation de données, choix de plateforme, comparaison de plateformes data, intégration inter-plateformes, sécurité des données, scoring plateforme, scoring Laya, Outbox, Inbox, CDC, Change Data Capture, event sourcing, CQRS, medallion, lambda architecture, kappa architecture, choix de patron, combinaison de patrons, formes normales, ACID, RGPD, loi 25, LPRPDE, CCPA, protection des données personnelles, classification des données, cycle de vie des données, traçabilité des données, TCO, coût plateforme, matrice de décision.
 
-**Anglais** : data architecture, data modeling, database design, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, data virtualization, platform selection, cross-platform integration, data security, Outbox pattern, Inbox pattern, CDC, event sourcing, CQRS, medallion architecture, lambda architecture, kappa architecture, normal forms, ACID, GDPR, PIPEDA, CCPA, data classification, data lifecycle, data lineage, TCO, cost analysis, decision matrix.
+**Anglais** : data architecture, data modeling, database design, Snowflake, Microsoft Fabric, Databricks, SAP HANA, IBM Guardium, Denodo, data virtualization, platform selection, cross-platform integration, data security, Outbox pattern, Inbox pattern, CDC, event sourcing, CQRS, medallion architecture, lambda architecture, kappa architecture, pattern selection, pattern combination, normal forms, ACID, GDPR, PIPEDA, CCPA, data classification, data lifecycle, data lineage, TCO, cost analysis, decision matrix.
