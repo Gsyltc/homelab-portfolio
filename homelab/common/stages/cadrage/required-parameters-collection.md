@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: granular
 produces: [parametres_requis_complets, scope_confirme, auth_type_fige_ou_reporte]
-consumes: [{artifact: domaine_detecte, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: preselections, required: true}, {artifact: scope_confirme, required: false}, {artifact: arbitrage_swarm_proxmox, required: false}, {artifact: elements_deduits_ideation, required: false}, {artifact: label_cible_pose, required: false}]
-requires_stage: [stack-detection, scope-detection, intent-scope-approval, preselection]
+consumes: [{artifact: domaine_detecte, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: preselections, required: true}, {artifact: scope_confirme, required: false}, {artifact: arbitrage_swarm_proxmox, required: false}, {artifact: elements_deduits_ideation, required: false}, {artifact: label_cible_pose, required: false}, {artifact: adr_service, required: false}]
+requires_stage: [stack-detection, scope-detection, intent-scope-approval, preselection, service-adr]
 sensors: [required-parameters]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Domaine détecté (stack), scope et axes proposés ou confirmés, éléments déduits de l'Idéation, `preselection.json` (stage `preselection`)"
@@ -26,6 +26,8 @@ outputs: "parametres.json (paramètres requis complets et valides, sensor rendu 
 Réunir tous les paramètres requis avant de générer quoi que ce soit : déduire, écrire `parametres.json`, le faire contrôler par le sensor, puis présenter un seul message et capter les réponses. **Rien n'est généré tant qu'un paramètre requis manque.**
 
 ## Steps
+
+Prérequis ADR : si `adr_service` existe, son statut est `Accepted` ([`service-adr`](../ideation/service-adr.md)). Statut `Rejected` ou `Proposed` : ne rien engager, consigner le motif sur l'issue.
 
 ### Step 1 — Entrées et paramètres
 
