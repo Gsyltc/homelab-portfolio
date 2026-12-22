@@ -11,6 +11,26 @@ Skill **portant les gabarits** de présentations client et les règles de mise e
 
 > La séquence de travail, les gates (périmètre, validation humaine), le contrôle sécurité et l'archivage sont portés par le **workflow** (`core/common/conductor.md`, `stages/`, `protocols/`), pas par cette skill.
 
+## Workflow
+
+- Step 1: Type de présentation et gabarit identifiés
+- Step 2: Sections sources ciblées via presentation-targeting
+- Step 3: Recette, composition et trace Archify arrêtées
+- Step 4: Page de garde, sommaire et chapitres rédigés
+- Step 5: Diagrammes et rendu HTML ou PowerPoint produits
+- Step 6: Fidélité, absence de note de génération et confidentialité vérifiées
+- Step 7: Présentation livrée au format et à l'emplacement attendus
+
+## Critères de complétion
+
+- [ ] Le fichier de présentation (HTML ou PowerPoint) existe à l'emplacement demandé, au format demandé.
+- [ ] Il contient page de garde, sommaire et les chapitres du gabarit choisi (titres relevés dans le fichier).
+- [ ] Chaque diagramme du fichier correspond à une trace Archify arrêtée à l'étape 3.
+- [ ] Une recherche `grep` de termes de pilotage (agent, stage, sensor, scope) dans le fichier ne renvoie aucune occurrence.
+- [ ] La validation humaine explicite de la présentation est consignée sur l'issue.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Contenu des gabarits
 
 | Fichier (dans `gabarits/`) | Type de présentation | Formats | Diagrammes |

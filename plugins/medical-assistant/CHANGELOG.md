@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Changed
+- **Skills : section `## Workflow` ajoutée** (HOM-518). Les 7 skills du plugin reçoivent une checklist `- Step N: …` (règle HOM-512, skill `skill-authoring`). La checklist sert de sensors : chaque étape porte une preuve observable (commande, fichier, sensor). Redondances supprimées (tableaux « Erreurs fréquentes », sections « Fichiers gérés » dupliquées, règles répétées) ; le détail opératoire reste dans la prose. Aucun changement de règle métier ; `scripts/validate_skill_workflow.py --strict` passe.
 - **Calendrier des repas — lien de la recette dans le champ « Lieu » et relecture de la semaine** (AUQU-182) :
   - skill `home-assistant-calendrier` : `location` renseigné sur l'évènement repas **19h–20h** (URL ou référence exacte recopiée du référentiel, jamais de lien fabriqué), absent du créneau du lendemain **12h–13h** ; nouvelle section de lecture des repas déjà présents sur la semaine **lundi → dimanche** (`calendar.get_events` / repli REST, lecture seule) ;
   - agent `chef-cuisinier-clinique-biboumed` : étapes 9 et 10 alignées — réponse finale en **tableau à 5 colonnes** « Liste des repas de la semaine » (repas déjà présents avec `Déjà acheté`, types de repas normalisés), sensors listés en puces après le tableau ;

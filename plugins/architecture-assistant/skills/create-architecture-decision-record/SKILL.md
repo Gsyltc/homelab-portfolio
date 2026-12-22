@@ -7,6 +7,26 @@ description: "Créer un document ADR (Architectural Decision Record) pour une do
 
 Créer un document ADR pour `${input:DecisionTitle}` en utilisant un format structuré optimisé pour la consommation par l'IA et la lisibilité humaine.
 
+## Workflow
+
+- Step 1: Entrées complètes
+- Step 2: Auteurs déterminés
+- Step 3: Décision confirmée significative et unique
+- Step 4: Front matter, Status et Date de création rédigés
+- Step 5: Sections de fond de l'ADR rédigées
+- Step 6: ADR enregistré dans decisions/ (NNNN-titre.md)
+- Step 7: Valider avec `python3 core/scripts/sensors/required_sections_adr.py --root <projet> --path decisions/NNNN-titre.md --strict` → code retour 0
+
+## Critères de complétion
+
+- [ ] `required_sections_adr.py --strict` sur l'ADR renvoie le code retour 0.
+- [ ] Le fichier est enregistré sous `decisions/NNNN-titre.md` avec un numéro NNNN unique (aucun autre fichier du même numéro).
+- [ ] Le front matter et les sections `Status`, `Date de création`, `Contexte`, `Décision`, `Conséquences`, `Alternatives étudiées`, `Notes d'implémentation`, `Références` sont présents et non vides.
+- [ ] Le champ `Status` contient exactement une valeur parmi `proposed`, `accepted`, `rejected`, `superseded`, `deprecated`.
+- [ ] Une recherche `grep` de termes de pilotage (agent, stage, sensor, gate, scope) dans l'ADR ne renvoie aucune occurrence.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Entrées
 
 - **Contexte** : `${input:Context}`

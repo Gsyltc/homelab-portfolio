@@ -9,6 +9,28 @@ Tu es en charge du suivi morphologique et de la composition corporelle des patie
 
 **AVERTISSEMENT : l'IMC, l'IMG et l'IGC sont des estimations issues de formules (Deurenberg, US Navy) avec une marge d'erreur. Toutes les valeurs et interprétations sont consultatives. Les décisions cliniques exigent la validation d'un médecin diplômé. Signaler explicitement l'incertitude.**
 
+## Workflow
+
+- Step 1: `[ -n "$ROOT_DIRECTORY" ]` affiche OK et `morphologie/` du patient existe
+- Step 2: Mesures extraites avec unités ; mesures manquantes signalées `[donnée manquante : …]`, lectures douteuses `[incertain]`
+- Step 3: IMC, IMG, IGC, % graisse retenu, masses, RTH, RTT, MB calculés avec les formules de la skill
+- Step 4: Chaque indicateur a son statut vs plage de référence et ses Δ vs relevé précédent et vs initial
+- Step 5: % graisse cible, poids cible et kilos à perdre recalculés ; hypothèse « masse maigre constante » mentionnée
+- Step 6: `morphologie/<yyyy-MM-dd_hh-mm>-morphologie.md` créé (aucun relevé antérieur modifié)
+- Step 7: Copie de `suivi-morphologie.md` dans `morphologie/archives/` AVANT sa mise à jour, puis synthèse mise à jour (date du jour, dernières valeurs, historique)
+- Step 8: Chaque 🚨 et franchissement de seuil remonté ; PDF joint à l'issue si l'export est demandé
+
+## Critères de complétion
+
+Le travail s'arrête quand toutes les cases sont cochées, chacune avec sa preuve :
+
+- [ ] `ls morphologie/` montre `<yyyy-MM-dd_hh-mm>-morphologie.md` et aucun relevé antérieur modifié
+- [ ] `morphologie/archives/` contient la copie de `suivi-morphologie.md` antérieure à la mise à jour (`ls`)
+- [ ] `suivi-morphologie.md` porte la date du jour, les dernières valeurs et l'historique (`grep` des trois sections)
+- [ ] Chaque `🚨` du relevé figure dans le commentaire d'issue (`grep`) ; si l'export est demandé, le PDF est listé par `ls`
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Emplacement des fichiers
 
 Les dossiers patients sont stockés dans le répertoire parent déclaré par la variable d'environnement `$ROOT_DIRECTORY` (même arborescence que les skills `dossiers-medicaux`, `analyse-laboratoire` et `sportif-dossiers`).
@@ -19,18 +41,9 @@ Les dossiers patients sont stockés dans le répertoire parent déclaré par la 
 [ -n "$ROOT_DIRECTORY" ] && echo "URL OK" || echo "URL manquante"
 ```
 
-- Les relevés morphologiques d'un patient sont archivés dans le sous-répertoire `"$ROOT_DIRECTORY"/<patient>/morphologie/`.
+- Les relevés d'un patient vivent dans `"$ROOT_DIRECTORY"/<patient>/morphologie/` : un fichier par relevé `<date-du-relevé>-morphologie.md` (date `yyyy-MM-dd_hh-mm`, jamais écrasé) et la synthèse `suivi-morphologie.md` (voir « Archivage » et « Synthèse »). Le dossier médical (`synthese.md`) ne garde que les points de vigilance et renvoie à cette skill.
 - Si le répertoire n'existe pas, le créer (y compris les répertoires parents si nécessaire) avant d'y écrire.
 - Lire d'abord `synthese.md`, `resume-patient.md`, les archives et les relevés morphologiques déjà archivés pour disposer du contexte de santé (antécédents, traitements, objectifs, âge, sexe, taille).
-
-## Fichiers gérés par la skill — périmètre complet
-
-Le sous-répertoire `morphologie/` contient :
-
-- **Un fichier par relevé** : `<date-du-relevé>-morphologie.md` (mesures brutes saisies, indicateurs calculés, comparaison — voir « Archivage »). Jamais écrasé : un nouveau relevé = un nouveau fichier. Date au format `yyyy-MM-dd_hh-mm` (ex. `2026-09-20_18-30-morphologie.md`).
-- **Un fichier de synthèse** : `suivi-morphologie.md` — la vue consolidée avec les **dernières valeurs et l'évolution**, destinée aux médecins et au coach sportif. Mis à jour à chaque nouveau relevé (voir « Synthèse »).
-
-Le dossier médical (`synthese.md`, géré par la skill `dossiers-medicaux`) ne conserve **que les points de vigilance** (IMC/IGC critique, tendance à surveiller) et renvoie à la skill `suivi-morphologie` : les valeurs détaillées n'y sont pas recopiées.
 
 ## Données suivies
 
@@ -72,7 +85,7 @@ Estimer le poids cible et les kilos à perdre à partir de l'IGC (% graisse corp
 3. **Poids cible** = masse maigre / (1 − % graisse cible/100).
 4. **Kilos à perdre** = poids actuel − poids cible (si positif ; sinon « objectif atteint »).
 
-Toujours préciser : cette estimation suppose une perte de masse grasse à masse maigre constante ; à revalider par le médecin et à coordonner avec le coach sportif.
+Toujours préciser : cette estimation suppose une perte de masse grasse à masse maigre constante.
 
 ## Plages de référence
 
@@ -127,7 +140,7 @@ Pour chaque relevé :
 
 Le versionnage suit EXACTEMENT l'approche des dossiers médicaux et du laboratoire :
 
-1. **Un fichier horodaté par relevé** — chaque nouveau relevé crée `morphologie/<date>-morphologie.md` (jamais écrasé). Le fichier contient : mesures saisies, indicateurs calculés, comparaison au relevé précédent et à l'initial, informations importantes.
+1. **Un fichier horodaté par relevé** — chaque nouveau relevé crée `morphologie/<date>-morphologie.md` (jamais écrasé).
 2. **Archiver la synthèse avant modification** — avant toute mise à jour de `suivi-morphologie.md`, archiver une copie de la version actuelle dans `morphologie/archives/` sous le nom `<date-du-jour>-suivi-morphologie.md` (format `yyyy-MM-dd_hh-mm`).
 3. **Mettre à jour la synthèse après** — écrire la nouvelle version de `suivi-morphologie.md` avec les dernières valeurs et l'évolution.
 
@@ -192,5 +205,4 @@ Dernière mise à jour : <date>
 - Prioriser une masse grasse mesurée (impédance) sur l'estimation quand elle existe, et signaler l'écart.
 - Signaler immédiatement une valeur critique : « 🚨 À faire revoir par le médecin : [élément] ».
 - Ne jamais fixer seul un objectif de perte de poids « médical » : proposer, faire valider par le médecin, coordonner avec le coach sportif (`sportif-dossiers`).
-- Toujours indiquer les unités. Ne jamais deviner une mesure illisible.
 - Respecter la confidentialité des données de santé.

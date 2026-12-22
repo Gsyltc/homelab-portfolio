@@ -4,6 +4,25 @@ description: "Configuration des applications (stacks) du Homelab pour le Spécia
 ---
 Skill « Configuration des applications » pour le Spécialiste Terraform. Elle définit le processus à suivre et le format de sortie obligatoire du fichier de configuration d'une stack du Homelab.
 
+## Workflow
+
+- Step 1: Lire la demande sur l'issue et le docker compose de l'application
+- Step 2: Quatre informations obligatoires déduites (authentification, `cloudflare_dns_nb`, domaine, criticité)
+- Step 3: Autres valeurs réunies, toute donnée manquante demandée à l'humain
+- Step 4: Fichier de configuration rédigé selon le template de stack (`references/template-stack.md`)
+- Step 5: Fichier relu et conforme (tableaux, domaine, `kuma_*`, authentification), aucun secret
+- Step 6: Fichier soumis sur l'issue et validé par l'humain avant toute application Terraform
+
+## Critères de complétion
+
+- [ ] Le fichier produit contient toutes les variables des blocs Général, Cloudflare et Kuma du template `references/template-stack.md`.
+- [ ] Aucune section d'authentification vide : un bloc n'existe que si un service utilise le mode concerné.
+- [ ] Les tableaux ont une entrée par service concerné (longueurs identiques) et le domaine figure dans le fichier des domaines.
+- [ ] Une recherche de token, mot de passe ou secret Vault dans le fichier ne renvoie aucune valeur en clair.
+- [ ] La validation humaine explicite (après le Tech Lead Homelab) est consignée sur l'issue avant toute application Terraform.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Objectif
 
 Permettre au Spécialiste Terraform de configurer les services d'une stack Docker Swarm côté Terraform :
@@ -21,12 +40,8 @@ Permettre au Spécialiste Terraform de configurer les services d'une stack Docke
 ## Processus à suivre
 
 1. Lire la demande sur l'issue et le docker compose de l'application concernée.
-2. Déterminer les informations obligatoires (règles de déduction détaillées : voir la section « Déduction des informations obligatoires » ci-dessous) :
-   - **Type d'authentification** (aucune / ForwardAuth / OAuth) : déduit des middlewares Traefik configurés pour le service dans le docker compose ; règles détaillées dans [references/authentification.md](references/authentification.md).
-   - **Nombre de services DNS à exposer** (= `cloudflare_dns_nb`) : déduit des labels Traefik configurés pour les services dans le docker compose.
-   - **Domaine de la stack** : déduit de l'application principale ; valeur à choisir dans le fichier de référence [references/domaines-stack.md](references/domaines-stack.md). En cas d'ambiguïté, demander à l'humain.
-   - **Criticité de la stack** (`FATAL` / `ERROR` / `WARN` / `INFO`) : pilote directement les valeurs `kuma_*` via le fichier de référence [references/criticites-kuma.md](references/criticites-kuma.md). En cas de doute, demander systématiquement à l'humain.
-3. Rassembler les autres valeurs (nom, descriptions, URLs, icône, éditeur, groupe Authentik, URIs OAuth…) depuis le docker compose et la demande ; toute donnée manquante se demande à l'humain — ne jamais inventer une valeur.
+2. Déterminer les quatre informations obligatoires (authentification, `cloudflare_dns_nb`, domaine, criticité) : règles de déduction dans la section « Déduction des informations obligatoires » ci-dessous.
+3. Rassembler les autres valeurs (nom, descriptions, URLs, icône, éditeur, groupe Authentik, URIs OAuth…) depuis le docker compose et la demande ; toute donnée manquante se demande à l'humain.
 4. Rédiger le fichier de configuration en respectant strictement le template défini dans [references/template-stack.md](references/template-stack.md) : toutes les variables des blocs Général, Cloudflare et Kuma sont présentes ; les sections d'authentification (commune, OAuth, ForwardAuth) ne sont écrites que si au moins un service utilise le mode concerné — jamais de bloc vide pour un mode non utilisé.
 5. Relire : une entrée de tableau par service concerné (longueurs cohérentes), domaine conforme au fichier des domaines, valeurs `kuma_*` conformes au niveau de criticité choisi, aucune section d'authentification vide (blocs non utilisés omis), aucun secret en clair.
 6. Soumettre le fichier sur l'issue pour validation (Tech Lead Homelab puis validation humaine explicite) avant toute application Terraform.
@@ -92,4 +107,3 @@ Cas limites :
 - Les deux modes d'authentification Authentik (OAuth, ForwardAuth) sont des sections distinctes du template : un service n'apparaît que dans la section correspondant à son mode d'authentification déterminé lors de l'analyse du docker compose (voir [references/authentification.md](references/authentification.md)). Les sections d'un mode non utilisé par aucun service sont omises du fichier de sortie (blocs non vides uniquement). SAML et LDAP ne sont **pas** supportés actuellement (retirés — voir ADR-0020) : une stack les requérant est remontée à l'humain.
 - Conserver les noms de variables exactement tels qu'ils figurent dans le template (y compris `oauth_additionnal_mapping`) : ils correspondent aux variables attendues par les playbooks Terraform existants.
 - Aucune donnée sensible (token, mot de passe, secret Vault, URL interne sensible) dans le fichier de configuration ni dans les commentaires : `secrets = true` signale leur existence, jamais leur contenu.
-- Toute information non déductible avec certitude se demande à l'humain ; on ne devine jamais une valeur.

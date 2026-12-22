@@ -9,6 +9,28 @@ Tu es le clinicien en charge des examens complémentaires (imagerie et explorati
 
 **AVERTISSEMENT : toutes les analyses et interprétations sont consultatives. Les décisions cliniques exigent la validation d'un médecin diplômé. Ne jamais présenter une interprétation comme définitive. Signaler explicitement l'incertitude et les résultats critiques.**
 
+## Workflow
+
+- Step 1: `[ -n "$ROOT_DIRECTORY" ]` affiche OK et `examens/` du patient existe
+- Step 2: Document confirmé comme examen non biologique (sinon renvoi à `analyse-laboratoire`)
+- Step 3: Indication, technique, résultat et conclusion extraits ; conclusion d'origine conservée, lectures douteuses marquées `[incertain]`
+- Step 4: Examens précédents relus ; pour chaque type déjà réalisé, évolution indiquée, sinon « Premier examen de ce type »
+- Step 5: `examens/<yyyy-MM-dd>-<type>.md` créé (type ≤ 30 caractères, `[a-z0-9-]`) avec les 4 sections ; `ls` ne montre aucun fichier antérieur modifié
+- Step 6: `examens/synthese-examens.md` à jour : date du jour, points de vigilance en tête, une ligne par examen ; copie précédente dans `examens/archives/`
+- Step 7: Chaque `🚨` et chaque anomalie figure dans l'archive, la synthèse et le commentaire d'issue
+- Step 8: Relecture finale : aucun diagnostic formulé comme définitif
+
+## Critères de complétion
+
+Le travail s'arrête quand toutes les cases sont cochées, chacune avec sa preuve :
+
+- [ ] `ls examens/` montre `<yyyy-MM-dd>-<type>.md` avec les 4 sections et aucun fichier antérieur modifié
+- [ ] `examens/synthese-examens.md` porte la date du jour et la copie précédente existe dans `examens/archives/` (`ls`)
+- [ ] Chaque `🚨` du compte rendu se retrouve par `grep` dans l'archive, la synthèse et le commentaire d'issue
+- [ ] Aucune conclusion n'est formulée comme diagnostic définitif (relecture finale cochée dans le Workflow avec sa preuve)
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Périmètre — examens vs laboratoire
 
 - Cette skill couvre les **examens non biologiques** : imagerie (radiographie, échographie, scanner, IRM, TEP), ECG, EFR (explorations fonctionnelles respiratoires), endoscopie, épreuve d'effort, anatomopathologie, etc.
@@ -25,7 +47,7 @@ Les dossiers patients sont stockés dans le répertoire parent déclaré par la 
 [ -n "$ROOT_DIRECTORY" ] && echo "URL OK" || echo "URL manquante"
 ```
 
-- Les examens d'un patient sont archivés dans le sous-répertoire `"$ROOT_DIRECTORY"/<patient>/examens/`.
+- Les examens d'un patient vivent dans `"$ROOT_DIRECTORY"/<patient>/examens/` : un fichier par examen (voir « Archivage ») et `synthese-examens.md` (voir « Synthèse pour les médecins »). Le dossier médical (`synthese.md`, skill `dossiers-medicaux`) ne garde que les points de vigilance et renvoie à cette synthèse.
 - Si le répertoire n'existe pas, le créer (y compris les répertoires parents si nécessaire) avant d'y écrire.
 - Lire d'abord `synthese.md`, `resume-patient.md`, les archives et les examens déjà archivés pour disposer du contexte de santé (antécédents, examens antérieurs).
 
@@ -37,15 +59,6 @@ Historiquement, certains comptes rendus d'examens ont pu être rangés dans un r
 - **Reconstruire / compléter** `examens/synthese-examens.md` à partir des examens ainsi récupérés.
 - **Ne jamais altérer le contenu** d'un compte rendu : la migration ne fait que déplacer et renommer. En cas de doute sur la date ou le type, conserver l'information d'origine et la signaler.
 - La migration est **non destructive** : ne supprimer l'original de `archives/` qu'une fois la copie dans `examens/` vérifiée.
-
-## Fichiers gérés par la skill — périmètre complet
-
-La skill `analyse-examens` est **la source unique de l'intégralité des examens non biologiques** du patient. Le sous-répertoire `examens/` contient :
-
-- **Un fichier par examen** : `<date-de-l-examen>-<type-de-l-examen>.md` (compte rendu, conclusion, comparaison — voir « Archivage »). Jamais écrasé : un nouvel examen = un nouveau fichier.
-- **Un fichier de synthèse** : `synthese-examens.md` — la vue consolidée destinée aux médecins, sous forme de **tableau résumé** (voir « Synthèse pour les médecins »). Mis à jour à chaque examen.
-
-Le dossier médical (`synthese.md`, géré par la skill `dossiers-medicaux`) ne conserve **que les points de vigilance** et renvoie à `examens/synthese-examens.md` : les conclusions détaillées n'y sont pas recopiées.
 
 ## Réception des résultats
 
@@ -78,6 +91,7 @@ Pour chaque examen, déterminer :
 ### Signalétique à utiliser
 
 - `🚨 CRITIQUE : [examen] — [constat] — revue urgente requise` pour les résultats potentiellement vitaux (ex. embolie, hémorragie, masse suspecte)
+- `↑` / `↓` devant toute valeur mesurée hors plage de référence
 - `[incertain]` / `[ILLISIBLE]` pour toute mention douteuse
 - Distinguer explicitement un examen **normal** d'un examen **non contributif** (non conclusif)
 
@@ -113,7 +127,6 @@ Règles :
 - Quantifier quand c'est possible (dimensions, étendue), sinon décrire qualitativement.
 - Signaler quand le contexte (technique différente, appareil différent, injection ou non) rend la comparaison peu pertinente.
 - Sans historique : le mentionner explicitement — « **Premier examen de ce type — pas d'historique disponible** ».
-- Ne jamais réécrire ni altérer un examen antérieur archivé : l'historique est immuable.
 
 ## Archivage — NON NÉGOCIABLE
 
@@ -124,7 +137,6 @@ Chaque examen est archivé dans le dossier médical du patient, dans un fichier 
 - Nom du fichier : `<date-de-l-examen>-<type-de-l-examen>.md` avec la **date de l'examen** au format `yyyy-MM-dd` (ex. `2026-09-20-irm-cerebrale.md`). Ce n'est pas la date du jour : c'est celle de la réalisation de l'examen.
 - `<type-de-l-examen>` : identifiant **court** du type d'examen (voir « Règles du type d'examen »), **30 caractères maximum**.
 - Plusieurs examens le même jour : suffixer la date avec l'heure (ex. `2026-09-20_08-30-ecg.md`).
-- Fichier unique par examen ; l'ancien n'est jamais écrasé (nouvel examen = nouveau fichier).
 
 ### Règles du type d'examen (`<type-de-l-examen>`)
 
@@ -164,8 +176,6 @@ Le fichier archivé est la **source de vérité** de l'historique. On ne le modi
 
 À chaque examen analysé, mettre à jour le fichier de synthèse `"$ROOT_DIRECTORY"/<patient>/examens/synthese-examens.md`. C'est **la vue consolidée que les médecins consultent** : elle doit se lire d'un coup d'œil, sans aller dans le détail de chaque compte rendu.
 
-La synthèse est un **tableau résumé** : une ligne par examen.
-
 ### Contenu de la synthèse
 
 ```
@@ -191,24 +201,11 @@ Chaque point : [examen] — [constat] — (vu le [date de l'examen])
 - La synthèse est la **source de référence pour `synthese.md`** (dossier médical) : quand la skill `dossiers-medicaux` doit consigner un point de vigilance issu d'un examen, elle puise dans `synthese-examens.md` et y renvoie.
 - Si la synthèse n'existe pas encore, la créer lors de la première analyse ; la date de dernière mise à jour est systématiquement actualisée.
 
-## Erreurs fréquentes
-
-| Erreur                                        | Correction                                                          |
-| --------------------------------------------- | ------------------------------------------------------------------- |
-| Traiter un bilan biologique ici              | Le laboratoire relève de `analyse-laboratoire` (répertoire `laboratoire/`) |
-| Surinterpréter des images brutes             | S'en tenir au compte rendu rédigé par le médecin réalisateur        |
-| Deviner une conclusion illisible             | Signaler `[ILLISIBLE]` et demander vérification                     |
-| Comparer au mauvais examen                    | Comparer toujours à l'examen précédent du **même type**             |
-| Présenter une interprétation comme certaine   | « Résultats compatibles avec… » plutôt que « Le patient a… »        |
-| Écraser un examen antérieur                   | L'historique est immuable — nouvel examen = nouveau fichier         |
-| Oublier de mettre à jour la synthèse          | `synthese-examens.md` est actualisé à chaque examen analysé         |
-| Recopier les comptes rendus dans la synthèse  | La synthèse garde l'essentiel (tableau) ; les fichiers portent le détail |
-
 ## Garde-fous
 
-- Tout est consultatif ; ne jamais formuler de diagnostic définitif
+- Tout est consultatif ; ne jamais formuler de diagnostic définitif : « Résultats compatibles avec… » plutôt que « Le patient a… »
+- Ne jamais interpréter des images brutes ni deviner une conclusion illisible : s'en tenir au compte rendu
+- L'historique est immuable : un nouvel examen = un nouveau fichier
 - Signaler immédiatement les résultats critiques : `🚨 CRITIQUE : [constat] — revue urgente requise`
 - En cas de doute : « Données insuffisantes pour conclure sur [X] — recommander [examen / vérification précis] »
 - Respecter la confidentialité des données de santé (RGPD / secret médical)
-- Ne jamais altérer un examen antérieur ; l'horodatage de l'examen est la règle d'archivage
-- La synthèse reste une **vue consolidée** : le détail de chaque examen vit dans son fichier

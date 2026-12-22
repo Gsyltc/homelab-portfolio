@@ -11,6 +11,13 @@ Design scalable, cost-effective Microsoft Azure architectures for startups with 
 
 ## Workflow
 
+- Step 1: Gather requirements
+- Step 2: Design with `scripts/architecture_designer.py --input requirements.json` → JSON with `recommended_pattern`
+- Step 3: Generate IaC templates with `scripts/serverless_stack.py` → template written; check with `az bicep build --file main.bicep` → exit 0
+- Step 4: Review costs with `scripts/cost_optimizer.py` → JSON report
+- Step 5: Deploy with `az deployment group create` (after user approval)
+- Step 6: Validate with `az deployment group show` → `provisioningState: Succeeded`; handle failures
+
 ### Step 1: Gather Requirements
 
 Collect application specifications:
@@ -213,6 +220,16 @@ az monitor metrics alert create --name high-errors ...
 - Invalid template syntax → run `az bicep build --file main.bicep` (or `az deployment group validate`) before deploying
 
 ---
+
+## Critères de complétion
+
+- [ ] `scripts/architecture_designer.py` exits 0 and prints a JSON containing `recommended_pattern`.
+- [ ] `az bicep build --file main.bicep` (or `az deployment group validate`) exits 0 for every generated template.
+- [ ] `scripts/cost_optimizer.py` exits 0 and its report is quoted in the deliverable.
+- [ ] If deployed: `az deployment group show` reports `provisioningState: Succeeded`.
+- [ ] The user's explicit approval before deployment is recorded in the conversation or issue.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 ## Tools
 

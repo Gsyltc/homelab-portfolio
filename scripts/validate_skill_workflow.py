@@ -4,7 +4,7 @@
 Règle (skill `skill-authoring`, HOM-512) :
   - un titre de niveau 2 exactement `## Workflow`, hors bloc de code ;
   - dans cette section (jusqu'au prochain titre `## `), au moins une ligne
-    `- [ ] Step N: <action>` (N entier, suffixe lettre autorisé : `Step 6b`).
+    `- Step N: <action>` (sans case à cocher : les cases `- [ ]` sont réservées à `## Critères de complétion`) (N entier, suffixe lettre autorisé : `Step 6b`).
 
 Usage : validate_skill_workflow.py [--strict] [SKILL.md | dossier-de-skill ...]
   Sans argument : toutes les skills de plugins/*/skills/*.
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HEADING = re.compile(r"^##\s+Workflow\s*$")
 ANY_H2 = re.compile(r"^##\s+\S")
-STEP = re.compile(r"^\s*- \[[ xX]\] Step \d+[a-z]?: \S")
+STEP = re.compile(r"^\s*- Step \d+[a-z]?: \S")
 FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})")
 
 
@@ -50,7 +50,7 @@ def check(text: str) -> str | None:
     if not found_heading:
         return "section `## Workflow` absente"
     if steps == 0:
-        return "section `## Workflow` sans étape `- [ ] Step N: …`"
+        return "section `## Workflow` sans étape `- Step N: …`"
     return None
 
 

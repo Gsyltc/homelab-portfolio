@@ -8,6 +8,25 @@ description: "Workflow complet OpenSpec (SDD) : templates d'artefacts, structure
 Skill de référence pour appliquer la méthode OpenSpec (Spec-Driven Development) dans un projet.
 OpenSpec est un framework léger de spécifications piloté par l'IA, où les specs vivent dans le code et servent d'alignement entre humains et agents.
 
+## Workflow
+
+- Step 1: `openspec/` présent (initialisé si absent)
+- Step 2: Dossier du changement créé, nom en kebab-case
+- Step 3: proposal.md, deltas de specs, design.md et tasks.md rédigés
+- Step 4: Proposition validée par l'humain avant toute réalisation
+- Step 5: Tâches réalisées et cochées, groupe par groupe
+- Step 6: Préconditions d'archivage vérifiées
+- Step 7: Deltas fusionnés, changement archivé
+
+## Critères de complétion
+
+- [ ] `ls openspec/changes/<nom-du-changement>/` liste `proposal.md`, `design.md`, `tasks.md` et `specs/`, et le nom est en kebab-case
+- [ ] La validation humaine explicite de la proposition est consignée (commentaire ou message cité) avant toute réalisation
+- [ ] `grep -n '^[[:space:]]*[-*] \[ \]' openspec/changes/<nom-du-changement>/tasks.md` ne renvoie aucune ligne avant l'archivage
+- [ ] Après archivage, `ls openspec/changes/archive/` contient le dossier daté du changement et `openspec/changes/<nom-du-changement>` n'existe plus
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Philosophie
 
 - Fluide, pas rigide
@@ -260,7 +279,6 @@ Moment : **avec déploiement**, après le déploiement validé ; **sans déploie
 
 - Les specs sont des documents vivants : les mettre à jour à chaque changement
 - Un changement = un dossier isolé, même s'il impacte plusieurs capabilities
-- Toujours faire valider `proposal.md` avant de commencer l'implémentation
 - Les specs restent dans le repo git, aux côtés du code
 - Garder les specs simples et concrètes — éviter le sur-engineering documentaire
 - Créer les specs au fil de l'eau, pas toutes d'un coup pour un projet existant

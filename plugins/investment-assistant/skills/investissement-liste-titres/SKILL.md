@@ -10,6 +10,24 @@ allowed-tools: Bash(multica *)
 
 Cette skill contient la liste des titres de l'investisseur, dans le fichier `titres.md`. Le fichier comporte **deux sections** :
 
+## Workflow
+
+- Step 1: Lire la version courante de `titres.md`
+- Step 2: Identifier la section concernée (titres détenus ou titres suivis)
+- Step 3: Appliquer le profil d'objectifs du compte (REER, CELI, Marge)
+- Step 4: Limiter l'analyse aux seuls titres présents dans la liste
+- Step 5: Vérifier qu'aucun titre n'a été inventé ni ajouté sans demande
+- Step 6: Signaler à Hector toute liste vide ou absente
+
+## Critères de complétion
+
+- [ ] Chaque titre cité dans le résultat figure dans `titres.md`.
+- [ ] `git diff` ne montre aucune modification de `titres.md` sans demande explicite de l'humain.
+- [ ] Le profil d'objectifs du compte (REER, CELI ou Marge) est nommé dans le résultat.
+- [ ] Si `titres.md` est vide ou absent, une mention d'Hector le signale dans un commentaire de l'issue.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Section 1 — Titres détenus
 
 Les titres actuellement en portefeuille. Un titre par ligne au format :

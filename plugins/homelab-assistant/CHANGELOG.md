@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 - **Détection de stack : recherche sous `${WORK_DIRECTORY}` uniquement** (HOM-298). `stack-detection` impose la résolution préalable de `${WORK_DIRECTORY}` et interdit de chercher dans le checkout du workflow (`$CORE_HOME`) ; variable non résolue → `blocked` + question à l'humain. Rappel ajouté au Tech Lead Homelab.
 
 ### Changed
+- **Skills : section `## Workflow` ajoutée** (HOM-518). Les 6 skills du plugin reçoivent une checklist `- Step N: …` (règle HOM-512, skill `skill-authoring`). Aucun changement de comportement ; `scripts/validate_skill_workflow.py --strict` passe.
 - **`README.md`** (HOM-505) : l'Agent de notifications est défini dans `common/agents/`, non plus `core/`.
 - **`homelab-vault-access` — écriture des clés d'une nouvelle stack** (HOM-342). Les clés `humain`
   sont écrites avec une valeur déduite validée par l'humain (sans marqueur) ; le préfixe `to_change`

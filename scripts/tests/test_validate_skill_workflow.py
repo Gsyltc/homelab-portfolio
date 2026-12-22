@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import validate_skill_workflow as v  # noqa: E402
 
-OK = "# S\n\n## Workflow\n\n```\nProgress:\n- [ ] Step 1: Lire\n- [ ] Step 2: Faire\n```\n\n## Suite\n"
+OK = "# S\n\n## Workflow\n\n```\nProgress:\n- Step 1: Lire\n- Step 2: Faire\n```\n\n## Suite\n"
 
 
 class CheckTest(unittest.TestCase):
@@ -18,27 +18,30 @@ class CheckTest(unittest.TestCase):
         self.assertIsNone(v.check(OK))
 
     def test_suffixe_lettre(self) -> None:
-        self.assertIsNone(v.check("## Workflow\n- [ ] Step 6b: Matrice\n"))
+        self.assertIsNone(v.check("## Workflow\n- Step 6b: Matrice\n"))
 
     def test_section_absente(self) -> None:
-        self.assertIn("absente", v.check("# S\n\n## Autre\n- [ ] Step 1: x\n"))
+        self.assertIn("absente", v.check("# S\n\n## Autre\n- Step 1: x\n"))
 
     def test_sans_etape(self) -> None:
         self.assertIn("sans étape", v.check("## Workflow\n\nTexte libre.\n"))
 
     def test_etape_hors_section(self) -> None:
-        self.assertIn("sans étape", v.check("## Workflow\n\nTexte.\n\n## Suite\n- [ ] Step 1: x\n"))
+        self.assertIn("sans étape", v.check("## Workflow\n\nTexte.\n\n## Suite\n- Step 1: x\n"))
 
     def test_titre_different_refuse(self) -> None:
-        self.assertIn("absente", v.check("## Workflow obligatoire\n- [ ] Step 1: x\n"))
-        self.assertIn("absente", v.check("### Workflow\n- [ ] Step 1: x\n"))
+        self.assertIn("absente", v.check("## Workflow obligatoire\n- Step 1: x\n"))
+        self.assertIn("absente", v.check("### Workflow\n- Step 1: x\n"))
 
     def test_titre_dans_bloc_de_code_ignore(self) -> None:
-        texte = "# S\n\n````markdown\n## Workflow\n\n```\n- [ ] Step 1: x\n```\n````\n"
+        texte = "# S\n\n````markdown\n## Workflow\n\n```\n- Step 1: x\n```\n````\n"
         self.assertIn("absente", v.check(texte))
 
+    def test_case_a_cocher_refusee_dans_workflow(self) -> None:
+        self.assertIn("sans étape", v.check("## Workflow\n- [ ] Step 1: x\n"))
+
     def test_format_libre_refuse(self) -> None:
-        self.assertIn("sans étape", v.check("## Workflow\n- [ ] Lire\n- [ ] Faire\n"))
+        self.assertIn("sans étape", v.check("## Workflow\n- Lire\n- Faire\n"))
 
 
 class MainTest(unittest.TestCase):

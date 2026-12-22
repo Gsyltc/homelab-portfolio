@@ -18,20 +18,15 @@ Creating a spec proposal involves three main outputs:
 
 ## Workflow
 
-Copy this checklist and track progress:
-
-```
-Proposal Progress:
-- [ ] Step 1: Review existing specifications
-- [ ] Step 2: Generate unique change ID
-- [ ] Step 3: Scaffold directory structure
-- [ ] Step 4: Draft proposal.md (Why/What/Impact)
-- [ ] Step 5: Create tasks.md implementation checklist
-- [ ] Step 6: Write spec deltas with EARS format
-- [ ] Step 6b: Cite the registry identifiers (specs ↔ business needs ↔ requirements)
-- [ ] Step 7: Validate proposal structure
-- [ ] Step 8: Hand over for validation
-```
+- Step 1: Review existing specifications
+- Step 2: Generate unique change ID
+- Step 3: Scaffold directory structure
+- Step 4: Draft proposal.md (Why/What/Impact)
+- Step 5: Create tasks.md implementation checklist
+- Step 6: Write spec deltas with EARS format
+- Step 6b: Cite the registry identifiers (specs ↔ business needs ↔ requirements)
+- Step 7: Validate proposal structure (greps de l'étape 7 → opérations > 0, scénarios et exigences listés)
+- Step 8: Hand over for validation
 
 ### Step 1: Review existing specifications
 
@@ -209,6 +204,16 @@ Summarize the proposal clearly:
 **Next steps**:
 Review the proposal. Nothing is implemented before it is validated; once it is, the task groups are carried out by their specialists.
 ```
+
+## Critères de complétion
+
+- [ ] `ls openspec/changes/{change-id}/` liste `proposal.md`, `tasks.md` et `specs/`
+- [ ] `grep -c "## ADDED\|MODIFIED\|REMOVED" openspec/changes/{change-id}/specs/**/*.md` renvoie un total supérieur à 0
+- [ ] `grep -n "#### Scenario:" openspec/changes/{change-id}/specs/**/*.md` liste des scénarios, chacun suivi d'une ligne `Tracé vers`
+- [ ] `grep -n "### Requirement:" openspec/changes/{change-id}/specs/**/*.md` liste des exigences portant une priorité MoSCoW et des identifiants `BA-nnn`/`EX-nnn`
+- [ ] Le récapitulatif « Proposal Summary » est remis, et la validation humaine explicite est consignée avant toute réalisation
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 ## Advanced Topics
 
