@@ -13,6 +13,27 @@ La skill porte des **évaluateurs de règle** génériques (`premier_oui`, `plus
 
 Scripts dans `scripts/` (chemins relatifs à cette skill), stdlib uniquement.
 
+## Workflow
+
+- Step 1: Configuration vérifiée (URL, variables d'environnement) ; service joignable : `scripts/laya_ensure.py start`, puis `ensure` avant l'appel → `etat` ≠ `indisponible`, code ≠ 3
+- Step 2: Contrat de questions appelé : `scripts/laya_call.py --contract <contrat.json> --doc <document.txt>` → code 0 (code 4 = invalide)
+- Step 3: Mesure faite (extrait, garde de preuve, règle) : `scripts/laya_measure.py --contract <contrat.json> --page <page.txt> --out <artefact.json>` → artefact JSON produit, `decision` présente
+- Step 4: Passage consigné : `scripts/laya_journal.py record ...`, puis verdict humain : `scripts/laya_journal.py verdict ...`
+- Step 5: Rapport de scoring produit si le journal compte assez de verdicts : `scripts/laya_journal.py report`
+- Step 6: Aucune donnée privée dans git (journal et corpus sous `$LAYA_DATA_DIR`)
+- Step 7: Serveur démarré par ce script arrêté : `scripts/laya_ensure.py stop`
+
+## Critères de complétion
+
+- [ ] `scripts/laya_ensure.py ensure` a renvoyé une ligne JSON dont `etat` n'est pas `indisponible` (code de sortie différent de 3).
+- [ ] `scripts/laya_call.py` et `scripts/laya_measure.py` se terminent avec le code 0 ; l'artefact JSON contient `decision`, `preuve` et, sans échec fermé, pas de clé `erreur`.
+- [ ] `scripts/laya_journal.py record` puis `verdict` se terminent avec le code 0 pour chaque décision humaine reçue.
+- [ ] `git status` ne liste aucun journal, corpus, étiquette ni rapport Laya.
+- [ ] Si le serveur a été démarré par `laya_ensure.py`, `scripts/laya_ensure.py stop` a été exécuté.
+- [ ] Les tests `python3 -m unittest discover -s scripts -p "test_*.py"` passent si les scripts ont été modifiés.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Configuration
 
 | Variable | Défaut | Rôle |

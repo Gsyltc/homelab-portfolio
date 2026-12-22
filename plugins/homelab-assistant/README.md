@@ -84,3 +84,7 @@ la spec l'interdit — §7.2.1 / §9.2).
 - Le domaine DNS du homelab est une valeur secrète, jamais écrite dans le dépôt :
   variable d'environnement `HOMELAB_DOMAIN`, fournie par le runtime. Règle :
   `skills/configuration-applications/references/domaine-homelab.md`.
+
+## Conformité des skills
+
+Chaque skill contient une section `## Workflow` (checklist `- Step N: …`), contrôlée par `scripts/validate_skill_workflow.py` (HOM-512, rattrapage HOM-518).

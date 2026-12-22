@@ -9,6 +9,25 @@ description: "Analyse cybersécurité — Principes fondamentaux : OWASP Top 10,
 
 Skill d'analyse cybersécurité pour l'Architecte cybersécurité et le coordinateur Architecture Solution & Intégration. Fournit les capacités d'analyse nécessaires pour évaluer la sécurité des architectures, identifier les menaces et proposer des contre-mesures conformes aux normes et réglementations en vigueur.
 
+## Workflow
+
+- Step 1: Principes à activer identifiés
+- Step 2: Contexte évalué
+- Step 3: Principes activés appliqués, sans autre chargement
+- Step 4: Recommandations croisées et priorisées
+- Step 5: Rapport d'analyse produit
+- Step 6: Rapport tracé selon le workflow
+- Step 7: Demandeur notifié du résultat
+
+## Critères de complétion
+
+- [ ] Le rapport d'analyse existe et contient les risques, les recommandations priorisées et les normes citées.
+- [ ] Le rapport ne référence que les principes activés (liste des principes activés présente en tête du rapport).
+- [ ] Le rapport est publié à l'endroit défini par le workflow (lien ou chemin cité dans le commentaire).
+- [ ] Un commentaire de notification avec le résumé des conclusions est posté sur l'issue et adressé au demandeur.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Utilisation
 
 - **Architecte cybersécurité** : utiliser cette skill pour chaque analyse de sécurité d'un projet. Appliquer **uniquement** les principes pertinents selon le contexte (technologies, données traitées, secteur d'activité) et les demandes explicites.

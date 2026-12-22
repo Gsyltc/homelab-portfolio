@@ -7,6 +7,26 @@ description: "Mode opératoire pour produire et mettre à jour les guides d'util
 
 Mode opératoire **unique** pour produire et **mettre à jour** les guides d'utilisation des workflows du dépôt. Garantit que chaque mise à jour suit **toujours le même mode opératoire** (même trame, même charte, même pied de page, même rendu).
 
+## Workflow
+
+- Step 1: Gabarit copié (guide core : gabarit modifié directement, version de couverture incrémentée)
+- Step 2: Contenu issu de la source unique du workflow, trame, conventions et charte respectées ; aucun autre workflow référencé
+- Step 3: Régénérer le PDF : `weasyprint fichier-de-travail.html docs/guide-utilisation-workflow-<workflow>.pdf` → code de sortie 0
+- Step 4: Rendu vérifié (pages, diagramme 5.1, annexe, débordements)
+- Step 5: Seul le PDF reste dans docs/
+- Step 6: Accord humain obtenu avant commit, push ou PR
+
+## Critères de complétion
+
+- [ ] La commande `weasyprint fichier-de-travail.html docs/guide-utilisation-workflow-<workflow>.pdf` se termine avec le code de sortie 0.
+- [ ] Le fichier `docs/guide-utilisation-workflow-<workflow>.pdf` existe et sa date de modification est postérieure à celle du HTML source.
+- [ ] `ls docs/` ne liste, pour ce guide, que le PDF (aucun HTML ni fichier de travail).
+- [ ] Le PDF ouvert montre le diagramme 5.1 (flèches alignées sur les lignes de vie, notification présente) et, en annexe, un diagramme par scope avec légende.
+- [ ] Une recherche des noms des autres workflows dans le HTML source ne renvoie aucune occurrence.
+- [ ] L'accord explicite de l'humain avant commit, push ou PR est consigné sur l'issue.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Livrable et emplacement
 
 - **Format livré : PDF uniquement.** Le HTML est un **élément de construction**, pas un livrable : il n'est **pas conservé** dans `docs/`. Le gabarit de construction vit dans cette skill (`assets/gabarit-guide-workflow.html`).
@@ -59,14 +79,14 @@ Charte sobre inspirée des couleurs de *Réminiscence archéologique de l'Angél
 ## Mode opératoire
 
 1. **Copier le gabarit** `assets/gabarit-guide-workflow.html` vers un fichier de travail. Pour le guide `core`, modifier **directement le gabarit** (puis incrémenter la version de couverture `Document de présentation — vX.Y`).
-2. **Adapter le contenu** au workflow visé à partir de sa **source unique** `<workflow>/common/conductor.md`, ses fiches de stage `<workflow>/common/stages/` et ses protocoles `<workflow>/common/protocols/` (plus `scopes/`, `rules/`, `sensors/`, `agents/`). Ne rien inventer ; rester fidèle à la source. **Conserver les sections obligatoires de la trame**, dont la **sous-section 5.1 (États & interactions)** et l'**annexe « Les scopes en détail » (section 8)** avec **un diagramme d'état par scope** — en respectant les « Conventions des diagrammes d'interaction ».
+2. **Adapter le contenu** au workflow visé à partir de sa **source unique** `<workflow>/common/conductor.md`, ses fiches de stage `<workflow>/common/stages/` et ses protocoles `<workflow>/common/protocols/` (plus `scopes/`, `rules/`, `sensors/`, `agents/`). Ne rien inventer ; rester fidèle à la source. Conserver les sections obligatoires de la trame et les « Conventions des diagrammes d'interaction ».
 3. **Ne référencer que le workflow visé** — aucune référence aux autres workflows (cloisonnement, `AGENTS.md`).
 4. **Régénérer le PDF** avec WeasyPrint :
    ```sh
    weasyprint fichier-de-travail.html docs/guide-utilisation-workflow-<workflow>.pdf
    ```
 5. **Vérifier le rendu** (nombre de pages, lisibilité, pas de débordement) avant livraison. **Contrôler spécifiquement** : le diagramme 5.1 (flèches horizontales alignées sur les lignes de vie, couloirs distincts, notification présente) et l'annexe (un diagramme de flux par scope, légende présente, code couleur A2A / Humain respecté).
-6. **Ne conserver que le PDF** dans `docs/` ; le HTML de travail reste un élément de construction (non versionné dans `docs/`).
+6. **Ne conserver que le PDF** dans `docs/` (voir « Livrable et emplacement »).
 
 ## Garde-fous
 

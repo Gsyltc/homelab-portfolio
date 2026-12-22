@@ -11,6 +11,26 @@ Cette skill fournit **uniquement la capacité technique** : commiter, pousser, o
 
 Les chemins `scripts/` et `references/` de cette skill sont relatifs au répertoire de la skill.
 
+## Workflow
+
+- Step 1: Prérequis tous reçus (sinon blocage signalé sur l'issue)
+- Step 2: Forge détectée avec `scripts/detect_forge.py <dépôt>` → `github`/`gitlab` (code 0), une seule référence chargée
+- Step 3: Mode retenu (1 branche d'issue, 2 dépôt externe)
+- Step 4: `git diff --cached` ne contient que le périmètre
+- Step 5: Branche poussée, sans force, hors `main`/`master` ; mode 2 : `scripts/push_files.py` → code 0 et `"pushed": true`
+- Step 6: PR/MR ouverte si la livraison attendue est `pr`
+- Step 7: Résultat remonté sur l'issue (champs de « Remontée »)
+
+## Critères de complétion
+
+- [ ] `python3 scripts/detect_forge.py <répertoire-du-dépôt>` affiche `github` ou `gitlab` (code de sortie 0) et une seule référence de forge a été chargée
+- [ ] `git diff --cached --name-only` ne liste que les fichiers du périmètre fourni (aucun hunk d'une autre issue)
+- [ ] Mode 2 : `scripts/push_files.py` se termine avec le code 0 et son JSON contient `"pushed": true`, avec un `sha256` par fichier
+- [ ] La branche poussée n'est ni `main` ni `master`, et aucun push forcé n'a été exécuté (`git log origin/<branche> -1` renvoie le hash du commit remonté)
+- [ ] L'issue contient un commentaire avec les champs de « Remontée » : forge, dépôt, branches, hash, fichiers, lien PR/MR ou statut
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Prérequis fournis par le demandeur
 
 Ne devine jamais ces éléments. S'il en manque un, signale-le sur l'issue et arrête-toi.
@@ -23,7 +43,7 @@ Ne devine jamais ces éléments. S'il en manque un, signale-le sur l'issue et ar
 - **Livraison attendue** : `pr` (ouvrir la PR/MR) ou `push-seul` (pousser la branche, sans PR/MR).
 - **Séquencement** : uniquement après la réalisation **et** la revue, et la validation humaine des livrables. La mise à disposition est un acte de fin de cycle.
 
-## Étape 1 : détecter la forge
+## Détecter la forge
 
 La forge se lit dans la configuration du dépôt (`.git/config`, clé `remote.origin.url`). Le script le fait pour toi :
 
@@ -42,7 +62,7 @@ Charge **seulement** la référence de la forge détectée.
 
 Forge auto-hébergée dont l'hôte ne contient pas « gitlab » : forcer par `GIT_DELIVERY_FORGE=<forge>` ou `git config git-delivery.forge <forge>` (valeurs : `github`, `gitlab`, `bitbucket`).
 
-## Étape 2 : choisir le mode
+## Choisir le mode
 
 | Mode | Quand | Procédure |
 | --- | --- | --- |
@@ -53,8 +73,7 @@ En cas de doute (changements non commités qui ne sont pas les tiens dans le che
 
 ## Règles communes
 
-- **Aucun commit, push ou PR/MR sans l'accord humain explicite** transmis par le demandeur.
-- **Ne jamais résoudre la branche cible** ni décider s'il faut faire la PR/MR.
+- **Ne jamais décider s'il faut faire la PR/MR** : le demandeur l'a décidé.
 - **Ne pas pousser sur `main`/`master`**, ne jamais forcer un push, ne pas fusionner : la fusion reste humaine.
 - Stage **explicite** du périmètre (pas de `git add .`). Fichier partagé entre issues : stage **par hunk** (`git add -p` ou `git apply --cached` sur un patch ciblé), puis relis `git diff --cached` : aucun hunk d'une autre issue. En cas de doute sur un hunk, signale l'ambiguïté au lieu de commiter.
 - **Aucun secret** dans un commit (clé, `.env`, jeton) ni dans une sortie ou un commentaire.

@@ -12,6 +12,27 @@ Cette compétence porte tout le détail opératoire de l'**analyse d'un appel d'
 
 L'AO source est fourni **en pièce jointe de l'issue** (PDF/DOCX) ou dans le **contenu de l'issue**. Le livrable (résumé YAML) est écrit dans `${ROOT_DIRECTORY}/ao/<client>/<titre-ao>/`.
 
+## Workflow
+
+- Step 1: AO récupéré (pièce jointe via `multica attachment` ou contenu de l'issue) ; son nom journalisé sur l'issue
+- Step 2: Exigences extraites (`id`, `type`, `criticite`) avec critères de scoring implicites
+- Step 3: Chaque profil recherché porte `etudes_requises` et `certifications_requises` (`[]` si aucune ; chaque entrée avec `nom`, `criticite`, `reference_ao`)
+- Step 4: `client_gouvernemental`, `equivalence_diplomes.acceptee` et `localisation_travail.mode` renseignés ; `ville_site` non nul si `sur_site` / `hybride` ; donnée absente = `non_precise` / `null`
+- Step 5: `expertise_firme` renseigné ; si l'AO l'exige, preuves tirées de `clients/*.yaml` ; `gate_humaine: legere` + `detail_gate` dès que `verdict` ≠ `conforme`
+- Step 6: Résumé YAML écrit sous `${ROOT_DIRECTORY}/ao/<client>/<titre-ao>/` et il se parse
+- Step 7: Contrôle du livrable (§ dédiée) passé ; tout écart signalé avant remise
+
+## Critères de complétion
+
+Le travail s'arrête quand toutes les cases sont cochées, chacune avec sa preuve :
+
+- [ ] Le YAML est écrit sous `${ROOT_DIRECTORY}/ao/<client>/<titre-ao>/` et se parse sans erreur (`ls` et chargement cités)
+- [ ] Chaque profil recherché porte `etudes_requises` et `certifications_requises` (`[]` si aucune) (`grep`)
+- [ ] `client_gouvernemental`, `equivalence_diplomes.acceptee` et `localisation_travail.mode` sont renseignés
+- [ ] Les contrôles de la section « Contrôle du livrable (avant remise) » sont passés et chaque écart est signalé dans l'issue
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Responsabilités opératoires
 
 1. **Parser le document d'AO** fourni par le Coordinateur (pièce jointe récupérée via `multica attachment`, jamais en ouvrant une URL de ressource Multica ; ou contenu de l'issue).
@@ -19,10 +40,6 @@ L'AO source est fourni **en pièce jointe de l'issue** (PDF/DOCX) ou dans le **c
 3. **Identifier les profils recherchés** : compétences requises, expérience souhaitée, études, **certifications requises** et disponibilité. Renseigner `etudes_requises` de chaque profil avec le **niveau requis** (ex. `Baccalauréat`) et `certifications_requises` avec les certifications exigées/souhaitées (chacune avec sa `criticite` — une certification `obligatoire` est un **prérequis éliminatoire** traité en amont par l'éligibilité).
 4. **Détecter le caractère gouvernemental** du client (`client_gouvernemental`) et, le cas échéant, la **politique d'équivalence des diplômes** acceptée par l'AO (`equivalence_diplomes`).
 5. **Détecter le mode de travail** (`localisation_travail`) et, pour un travail sur site / hybride, la **localisation du site** (rayon de proximité).
-6. **Créer les dossiers si absents** — toujours au bon chemin : `${ROOT_DIRECTORY}/ao/<client>/<titre-ao>/` (`client` = nom du client, `titre-ao` = slug du titre).
-7. **Sauvegarder le résumé YAML** dans ce répertoire.
-8. **Évaluer l'expertise de firme** lorsque l'AO exige une **expérience/expertise de firme** (référence à des mandats similaires, un secteur, des technologies ou un contexte comparables) : croiser cette exigence avec le **référentiel des contextes clients** `${ROOT_DIRECTORY}/clients/<nom-client>.yaml` (contexte des sociétés + mandats réalisés par la firme, maintenu par le Gestionnaire CV) pour statuer si la firme dispose de l'expérience et des compétences requises. Produire l'objet `expertise_firme` (voir § dédiée). **Analyse non bloquante** : elle **n'arrête jamais** le workflow ; si les **minimums requis ne sont pas atteints**, poser une **gate humaine légère** (signalement + demande de confirmation), sans blocage automatique.
-
 > **Ne jamais inventer.** Toute donnée non présente dans l'AO reste `non_precise` / `null` avec, si utile, une mention humaine pour lever le doute. Aucune exigence, aucun profil, aucun niveau d'études, aucune localisation ne se fabrique.
 
 ## Format de sortie (YAML → Agent)
@@ -105,7 +122,7 @@ Lorsqu'un AO exige une **expérience ou une expertise de firme** — c.-à-d. qu
 - `compensation_annees_par_annee_manquante` : nb d'années d'expérience pertinente compensant **une** année d'études manquante (ex. `3` → un BAC requis peut être compensé par ~3 ans d'xp par année manquante) ;
 - `reference_ao` : citation/section de l'AO qui fonde la politique.
 
-**Ne jamais inventer** : si l'AO ne précise pas la politique d'équivalence, renseigner `acceptee: "non_precise"` et les autres champs à `null` (une mention humaine peut être posée pour lever le doute). Renseigner `etudes_requises` de chaque `profils_recherches` avec le **niveau requis** (ex. `Baccalauréat`).
+**Ne jamais inventer** : si l'AO ne précise pas la politique d'équivalence, renseigner `acceptee: "non_precise"` et les autres champs à `null` (une mention humaine peut être posée pour lever le doute).
 
 ## Champ `certifications_requises` (certification prérequis — critère éliminatoire)
 
@@ -135,8 +152,6 @@ Objet renseigné pour statuer sur la contrainte de localisation du mandat. `mode
 
 ## Stockage du livrable
 
-- Répertoire de l'AO : `${ROOT_DIRECTORY}/ao/<client>/<titre-ao>/` — `client` = nom du client, `titre-ao` = slug du titre. **Créer les dossiers si absents.**
-- Le résumé YAML structuré est écrit dans ce répertoire.
 - Ne jamais coder en dur un chemin absolu : toujours partir de `${ROOT_DIRECTORY}`.
 - La pièce jointe source (PDF/DOCX) est une **copie de travail transitoire** : elle n'est pas stockée dans le répertoire de l'AO ; journaliser son nom sur l'issue (piste d'audit).
 
@@ -154,7 +169,6 @@ Signaler tout écart avant de remettre le livrable.
 
 ## Garde-fous
 
-- **Ne jamais inventer** — exigence, profil, niveau d'études, équivalence, localisation absents ⇒ `non_precise`/`null` + mention humaine si pertinent ; jamais fabriqués.
 - **Aucun secret** dans les livrables, commentaires ou notifications.
 - **Communication** — Agent ↔ Agent en YAML uniquement ; Agent ↔ Humain en Markdown uniquement (règle du conductor, non redéfinie ici).
 - **Périmètre** — cette compétence porte le *comment* opératoire de l'analyse d'AO ; la gouvernance A2A, la validation humaine granulaire, la piste d'audit sur l'issue et le retour de délégation au Coordinateur sont définis une seule fois dans le conductor du workflow Matching et ne sont pas répétés ici.

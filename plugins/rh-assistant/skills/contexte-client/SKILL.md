@@ -19,10 +19,30 @@ Le référentiel `clients/` est **transverse aux collaborateurs** et **partagé 
 
 > **Enracinement des chemins** : tous les chemins sont **enracinés sur `${ROOT_DIRECTORY}`** (racine persistante du workspace) ; ne jamais utiliser un chemin absolu hors `${ROOT_DIRECTORY}` ni un relatif non enraciné. Écrire uniquement sous `${ROOT_DIRECTORY}/clients/`, jamais dans le workdir du run.
 
+## Workflow
+
+- Step 1: Le CV analysé contient un bloc « Contexte de l'organisation » ou « Contexte du projet » (sinon STOP : aucune écriture dans `clients/`)
+- Step 2: Pour chaque société, `slug` calculé selon § Résolution ; `ls ${ROOT_DIRECTORY}/clients/<slug>.yaml` montre un seul fichier par client
+- Step 3: `contexte` complété sans effacer l'existant ; chaque mandat est nouveau (ajouté) ou fusionné (même `collaborateur` + `projet`/période), aucun doublon
+- Step 4: `date_derniere_modification` = date du jour et une entrée `sources[]` (collaborateur, chemin du YAML d'analyse, date) ajoutée
+- Step 5: Le fichier se parse comme YAML valide, sous `${ROOT_DIRECTORY}/clients/` (jamais dans le workdir) ; données absentes à `null` / `[]`
+- Step 6: Fichiers `clients/` créés ou mis à jour journalisés sur l'issue
+
+## Critères de complétion
+
+Le travail s'arrête quand toutes les cases sont cochées, chacune avec sa preuve :
+
+- [ ] `ls ${ROOT_DIRECTORY}/clients/<slug>.yaml` montre un seul fichier par client, hors du workdir
+- [ ] Le fichier contient `date_derniere_modification` égale à la date du jour et une entrée `sources[]` ajoutée (`grep`)
+- [ ] Un même couple `collaborateur` + `projet` n'a qu'une entrée (relecture du fichier, preuve citée)
+- [ ] Les fichiers `clients/` créés ou mis à jour sont listés dans un commentaire de l'issue
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Stockage et nommage
 
 - **Emplacement** : `${ROOT_DIRECTORY}/clients/<nom-client>.yaml` — **un fichier par client**. Créer le répertoire `clients/` s'il est absent.
-- **`<nom-client>`** = **slug** du nom du client (minuscules, tirets ; sans accents ni caractères spéciaux). Exemples (valeurs fictives) : « Marée Boréale » → `maree-boreale.yaml` ; « Institut Zéphyr & Associés » → `institut-zephyr-associes.yaml`.
+- **`<nom-client>`** = **slug** du nom du client (minuscules, tirets ; sans accents ni caractères spéciaux).
 - **Un client = un fichier** : ne jamais créer de doublon pour un même client. Rapprocher les **variantes de libellé** d'un même client vers un seul fichier (le `slug` fait foi).
 
 ## Résolution d'un nom de mandat/client vers son fichier
@@ -81,7 +101,7 @@ mandats:
 
 ## Maintenance (producteur — Gestionnaire CV)
 
-Déclenchée **uniquement** lors de l'analyse d'un **CV (long) contenant un contexte client** (blocs « Contexte de l'organisation » / « Contexte du projet » d'un mandat). Un CV **sans** contexte client ne déclenche **aucune** écriture dans `clients/`.
+Déclenchée **uniquement** selon la condition d'activation ci-dessus (CV contenant un contexte client).
 
 1. **Repérer les sociétés clientes** décrites dans le CV (contexte de l'organisation) et leurs **mandats**.
 2. Pour **chaque** société : calculer le `slug` et ouvrir `${ROOT_DIRECTORY}/clients/<slug>.yaml` — le **créer** s'il n'existe pas, sinon le charger.
@@ -91,8 +111,6 @@ Déclenchée **uniquement** lors de l'analyse d'un **CV (long) contenant un cont
 4. Renseigner **`date_derniere_modification`** = date du jour et **ajouter une entrée `sources[]`** (collaborateur + chemin du YAML d'analyse + date).
 5. **Écrire** le fichier en **YAML valide** sous `${ROOT_DIRECTORY}/clients/` (jamais dans le workdir du run), puis **vérifier** son existence après écriture.
 6. **Ne rien inventer** : une donnée absente du CV reste `null`/`[]` ; poser une **mention humaine** si une information ambiguë mérite confirmation. Aucun secret dans le référentiel.
-
-> **Contrôle** : après maintenance, vérifier que `${ROOT_DIRECTORY}/clients/<slug>.yaml` a été **créé ou complété** (contexte enrichi sans écrasement, mandats ajoutés/fusionnés, `date_derniere_modification` = date du jour, `sources[]` mis à jour), en **JSON valide**, sous le `${ROOT_DIRECTORY}` absolu. Journaliser sur l'issue les fichiers `clients/` créés/mis à jour (piste d'audit).
 
 ## Contrat de lecture (consommateurs)
 
@@ -108,12 +126,3 @@ Lorsqu'un AO exige une **expertise/expérience de firme** (mandats similaires, s
 Lors de la génération d'un **CV long**, le bloc « Contexte de l'organisation » de chaque mandat — matérialisé dans le gabarit DOCX par le jeton `{{CONTEXTE_ORGANISATION}}` — est renseigné à partir du `contexte` du client correspondant dans `clients/<slug>.yaml` s'il est disponible (voir la compétence `cv-generation`, § Contrat de remplissage du jeton). Le rapprochement du nom de mandat vers son fichier suit la **règle de résolution nom → fichier** ci-dessus (§ Résolution d'un nom de mandat/client vers son fichier). Lecture **seule**, **ne rien inventer** (contexte indisponible, ou aucun fichier après résolution ⇒ marqueur « à compléter » + signalement humain), sans modifier le référentiel `clients/` ni la charte du gabarit.
 
 > **Deux niveaux distincts — ne jamais confondre** : le champ **`contexte`** (niveau racine du fichier) est le contexte de la **société** et alimente **uniquement** le bloc « Contexte de l'organisation » au niveau **mandat**. Le champ **`contexte_projet`** (porté par chaque entrée de `mandats[]`) est le contexte d'un **projet** et relève du **niveau projet** du CV — il ne doit **jamais** servir à remplir `{{CONTEXTE_ORGANISATION}}`, ni l'inverse. Cardinalité : un mandat = un client = **un seul** `contexte` d'organisation ; un mandat peut porter **plusieurs** projets, chacun avec son propre `contexte_projet` (voir `cv-generation`, § Distinction des niveaux).
-
-## Garde-fous
-
-- **Un fichier par client**, nommé par le `slug` du client ; jamais de doublon.
-- **Enrichir, jamais écraser aveuglément** le `contexte` ; **dédoublonner** les mandats.
-- **Ne rien inventer** — donnée absente ⇒ `null`/`[]` (+ mention humaine si utile).
-- **Maintenance réservée au Gestionnaire CV** ; les autres agents sont en **lecture seule**.
-- **Aucun secret** dans le référentiel ; chemins **enracinés sur `${ROOT_DIRECTORY}`** ; **YAML valide**.
-- **Piste d'audit** sur l'issue (fichiers `clients/` créés/mis à jour, sources).

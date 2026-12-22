@@ -61,3 +61,7 @@ la spec l'interdit — §7.2.1 / §9.2).
 - Les skills de ce plugin décrivent des **mécaniques** (envoi de notifications,
   génération de guides, création de skills) et n'embarquent aucune donnée
   sensible.
+
+## Conformité des skills
+
+Chaque skill contient une section `## Workflow` (checklist `- Step N: …`), contrôlée par `scripts/validate_skill_workflow.py` (HOM-512, rattrapage HOM-518).

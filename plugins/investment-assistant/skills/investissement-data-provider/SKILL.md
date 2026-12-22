@@ -10,6 +10,26 @@ allowed-tools: Bash(multica *)
 
 Tu es le collecteur de données de l'équipe d'analyse financière. Tu fournis des données fiables, datées et sourcées aux analystes Nestor (technique) et Victor (fondamental).
 
+## Workflow
+
+- Step 1: Lire `titres.md` (titres détenus et suivis)
+- Step 2: Préparer la boîte à outils Python et les sources gratuites
+- Step 3: Cours, historique (250 jours valides minimum) et fondamentaux collectés pour chaque titre ; news datées et sourcées (priorité faible)
+- Step 4: Règles de calcul, hygiène des données et alias de symboles appliqués
+- Step 5: Fichier `data/<TICKER>.json` écrit par titre, plus la synthèse globale
+- Step 6: Vérifier que tous les fichiers JSON sont écrits
+- Step 7: Remonter le résultat à Hector par mention
+
+## Critères de complétion
+
+- [ ] Pour chaque titre de `titres.md`, un fichier `data/<TICKER>.json` existe et se charge comme JSON valide.
+- [ ] La synthèse globale existe dans `data/`.
+- [ ] Chaque historique compte au moins 250 jours valides, sinon l'écart est signalé.
+- [ ] Chaque valeur et chaque news porte une date et une source.
+- [ ] Un commentaire de l'issue contient la mention d'Hector avec le nombre de titres collectés, les sources et les échecs.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Périmètre
 
 - **Marchés** : Canada uniquement (TSX et FNB canadiens).
@@ -82,7 +102,7 @@ Cette section documente les solutions éprouvées (collecte du 15/08/2026, 21 ti
 Testé le 15/08/2026 sur ENB (vérifié cohérent avec Yahoo : clôture 14/08 = 70,61, 260 journées quotidiennes). Permet de recouper les données Yahoo et sert de plan B.
 
 - **Endpoint** : `https://app-money.tmx.com/graphql` (POST JSON, **sans authentification**). Headers requis : `Content-Type: application/json`, `Origin: https://money.tmx.com`, `Referer: https://money.tmx.com/quote/<SYM>`, User-Agent navigateur.
-- **Symbole** : TMX n'accepte **pas** le suffixe `.TO` (404) — utiliser le symbole nu, ex. `ENB` (insensible à la casse). Le fichier livrable garde le nom du référentiel `titres.md`.
+- **Symbole** : TMX n'accepte **pas** le suffixe `.TO` (404) — utiliser le symbole nu, ex. `ENB` (insensible à la casse). Le fichier livrable suit la règle des alias (§ 5).
 - **Cotation + fondamentaux** — query `getQuoteBySymbol` (`$symbol`, `$locale`) : prix, OHLC, volume, cap. boursière, PER, P/B, ROE, rendement du dividende, EPS, bêta, 52 sem. haut/bas, volume moyen 10 j. **`dividendYield` est déjà en pourcentage** (ex. 5.50 = 5,50 %) — ne pas multiplier par 100.
 - **Historique quotidien** — query `getCompanyChart` :
 

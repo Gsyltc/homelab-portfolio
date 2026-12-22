@@ -104,3 +104,7 @@ l'adresse et le jeton sont référencés par les variables d'environnement
 - Les analyses sont **consultatives** : aucune décision clinique n'est posée sans
   la validation d'un médecin diplômé (voir l'avertissement en tête de ce
   document).
+
+## Conformité des skills
+
+Chaque skill contient une section `## Workflow` (checklist `- Step N: …`), contrôlée par `scripts/validate_skill_workflow.py` (HOM-512, rattrapage HOM-518).

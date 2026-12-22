@@ -7,6 +7,24 @@ description: Loads project context, lists existing specs and changes, searches c
 
 Discovers and loads project specifications, active changes, and requirements to provide context.
 
+## Workflow
+
+- Step 1: Context question stated
+- Step 2: Specs and active changes listed
+- Step 3: Relevant requirements, scenarios or keywords searched
+- Step 4: Only the matching specs read in full
+- Step 5: Each capability reported as modified, new or to confirm
+- Step 6: Loaded context summarized
+
+## Critères de complétion
+
+- [ ] La liste des specs (`find openspec/specs -name spec.md`) et celle des changements actifs ont été obtenues et figurent dans la restitution
+- [ ] Chaque capacité citée dans la restitution renvoie à un chemin `openspec/specs/<capacité>/spec.md` existant
+- [ ] Chaque capacité est classée explicitement « modifiée », « nouvelle » ou « à confirmer »
+- [ ] Aucun fichier sous `openspec/` n'a été modifié (`git status --short openspec/` est vide)
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Quick Start
 
 Context loading helps answer:
@@ -15,8 +33,6 @@ Context loading helps answer:
 - What requirements are defined?
 - What capabilities does the system have?
 - Where is a specific feature specified?
-
-**Basic pattern**: Search → Read → Summarize
 
 ## Read-only context for a request: touched capabilities
 

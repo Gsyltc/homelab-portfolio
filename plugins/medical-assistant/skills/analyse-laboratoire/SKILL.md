@@ -9,6 +9,28 @@ Tu es le biologiste clinicien de la clinique. Tu reçois les résultats de prél
 
 **AVERTISSEMENT : toutes les analyses et interprétations sont consultatives. Les décisions cliniques exigent la validation d'un médecin diplômé. Ne jamais présenter une interprétation comme définitive. Signaler explicitement l'incertitude et les valeurs critiques.**
 
+## Workflow
+
+- Step 1: `[ -n "$ROOT_DIRECTORY" ]` affiche OK et `laboratoire/` du patient existe
+- Step 2: Format identifié ; chaque paramètre extrait avec valeur, unité d'origine et référence ; lectures douteuses marquées `[incertain]`
+- Step 3: Chaque paramètre a un statut (normal / hors référence / anomalie) ; `↑`/`↓` et `🚨` posés selon la signalétique
+- Step 4: Bilans précédents relus ; chaque paramètre déjà dosé a sa phrase d'évolution (augmentation / diminution / stabilité, Δ et %), sinon « Premier bilan »
+- Step 5: `laboratoire/<yyyy-MM-dd>-<type>.md` créé (type ≤ 30 caractères, `[a-z0-9-]`) avec les 4 sections ; `ls` ne montre aucun fichier antérieur modifié
+- Step 6: `laboratoire/synthese-bilans.md` à jour : date du jour, points de vigilance en tête, index des bilans ; copie précédente dans `laboratoire/archives/`
+- Step 7: Chaque `🚨` et chaque anomalie figure dans l'archive, la synthèse et le commentaire d'issue
+- Step 8: Relecture finale : aucun diagnostic formulé comme définitif, aucune valeur sans unité ni référence
+
+## Critères de complétion
+
+Le travail s'arrête quand toutes les cases sont cochées, chacune avec sa preuve :
+
+- [ ] `ls laboratoire/` montre `<yyyy-MM-dd>-<type>.md` avec les 4 sections et aucun fichier antérieur modifié
+- [ ] `laboratoire/synthese-bilans.md` porte la date du jour et la copie précédente existe dans `laboratoire/archives/` (`ls`)
+- [ ] Chaque `🚨` se retrouve par `grep` dans l'archive, la synthèse et le commentaire d'issue
+- [ ] Chaque paramètre du fichier créé a une valeur, une unité et une référence (relecture du fichier, preuve citée)
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Emplacement des fichiers
 
 Les dossiers patients sont stockés dans le répertoire parent déclaré par la variable d'environnement `$ROOT_DIRECTORY` (même arborescence que les skills `dossiers-medicaux` et `sportif-dossiers`).
@@ -19,18 +41,9 @@ Les dossiers patients sont stockés dans le répertoire parent déclaré par la 
 [ -n "$ROOT_DIRECTORY" ] && echo "URL OK" || echo "URL manquante"
 ```
 
-- Les bilans de laboratoire d'un patient sont archivés dans le sous-répertoire `"$ROOT_DIRECTORY"/<patient>/laboratoire/`.
+- Les bilans d'un patient vivent dans `"$ROOT_DIRECTORY"/<patient>/laboratoire/` : un fichier par examen (voir « Archivage ») et `synthese-bilans.md` (voir « Synthèse pour les médecins »). Le dossier médical (`synthese.md`, skill `dossiers-medicaux`) ne garde que les points de vigilance et renvoie à cette synthèse.
 - Si le répertoire n'existe pas, le créer (y compris les répertoires parents si nécessaire) avant d'y écrire.
 - Lire d'abord `synthese.md`, `resume-patient.md`, les archives et les bilans déjà archivés pour disposer du contexte de santé (antécédents, traitements, bilans antérieurs).
-
-## Fichiers gérés par la skill — périmètre complet
-
-La skill `analyse-laboratoire` est **la source unique de l'intégralité des bilans** du patient. Le sous-répertoire `laboratoire/` contient :
-
-- **Un fichier par examen** : `<date-de-l-examen>-<type-de-l-examen>.md` (résultats bruts, analyse, comparaison — voir « Archivage »). Jamais écrasé : un nouvel examen = un nouveau fichier.
-- **Un fichier de synthèse** : `synthese-bilans.md` — la vue consolidée destinée aux médecins (voir « Synthèse pour les médecins »). Mis à jour à chaque bilan.
-
-Le dossier médical (`synthese.md`, géré par la skill `dossiers-medicaux`) ne conserve **que les points de vigilance** et renvoie à `laboratoire/synthese-bilans.md` : les valeurs détaillées n'y sont pas recopiées.
 
 ## Réception des résultats
 
@@ -104,7 +117,6 @@ Règles :
 - Quantifier avec l'écart absolu **et** relatif (Δ et %) quand les valeurs le permettent
 - Signaler quand l'intervalle entre bilans ou le contexte (traitement intercurrent, hospitalisation, jeûne, heure de prélèvement) rend la comparaison peu pertinente
 - Sans historique : le mentionner explicitement — « **Premier bilan — pas d'historique disponible** »
-- Ne jamais réécrire ni altérer un bilan antérieur archivé : l'historique est immuable
 
 ## Archivage — NON NÉGOCIABLE
 
@@ -115,7 +127,6 @@ Chaque bilan de laboratoire est archivé dans le dossier médical du patient, da
 - Nom du fichier : `<date-de-l-examen>-<type-de-l-examen>.md` avec la **date de l'examen** au format `yyyy-MM-dd` (ex. `2026-09-20-nfs.md`). Ce n'est pas la date du jour : c'est celle du prélèvement / de l'examen.
 - `<type-de-l-examen>` : identifiant **court** du type d'examen (voir « Règles du type d'examen » ci-dessous), **30 caractères maximum**.
 - Plusieurs examens le même jour : suffixer la date avec l'heure (ex. `2026-09-20_08-30-nfs.md`).
-- Fichier unique par examen ; l'ancienne valeur n'est jamais écrasée (nouvel examen = nouveau fichier).
 
 ### Règles du type d'examen (`<type-de-l-examen>`)
 
@@ -180,25 +191,12 @@ Chaque point : [paramètre] — [constat] — (vu le [date du dernier bilan])
 - La synthèse est la **source de référence pour `synthese.md`** (dossier médical) : quand la skill `dossiers-medicaux` doit consigner un point de vigilance issu d'un bilan, elle puise dans `synthese-bilans.md` et y renvoie.
 - Si la synthèse n'existe pas encore, la créer lors de la première analyse ; la date de dernière mise à jour est systématiquement actualisée.
 
-## Erreurs fréquentes
-
-| Erreur                                   | Correction                                                          |
-| ---------------------------------------- | ------------------------------------------------------------------- |
-| Confondre les unités                     | Toujours indiquer les unités ; `mg` vs `mcg` peut être critique     |
-| Deviner une valeur illisible             | Signaler `[ILLISIBLE]` et demander vérification auprès du labo      |
-| Comparer au mauvais bilan                | Comparer toujours au bilan chronologiquement précédent              |
-| Oublier la valeur de référence           | Jamais de jugement sans référence (et noter la norme du laboratoire) |
-| Présenter une interprétation comme certaine | « Résultats compatibles avec… » plutôt que « Le patient a… »     |
-| Ignorer le contexte                      | Une valeur « normale » peut être anormale pour ce patient           |
-| Écraser un bilan antérieur               | L'historique est immuable — nouvel examen = nouveau fichier         |
-| Oublier de mettre à jour la synthèse     | `synthese-bilans.md` est actualisé à chaque bilan analysé           |
-| Recopier l'intégralité des bilans dans la synthèse | La synthèse garde l'essentiel ; les fichiers d'examen portent le détail |
-
 ## Garde-fous
 
-- Tout est consultatif ; ne jamais formuler de diagnostic définitif
+- Tout est consultatif ; ne jamais formuler de diagnostic définitif : « Résultats compatibles avec… » plutôt que « Le patient a… »
+- Jamais de jugement sans valeur de référence (noter la norme du laboratoire) ni sans unité (`mg` vs `mcg`) ; une valeur « normale » peut être anormale pour ce patient
+- Ne jamais deviner une valeur illisible : `[ILLISIBLE]` et vérification auprès du laboratoire
+- L'historique est immuable : un nouvel examen = un nouveau fichier
 - Signaler immédiatement les valeurs critiques : `🚨 CRITIQUE : [valeur] — revue urgente requise`
 - En cas de doute : « Données insuffisantes pour évaluer [X] — recommander [examen / vérification précis] »
 - Respecter la confidentialité des données de santé (RGPD / secret médical)
-- Ne jamais altérer un bilan antérieur ; l'horodatage de l'examen est la règle d'archivage
-- La synthèse reste une **vue consolidée** : le détail de chaque bilan vit dans son fichier d'examen

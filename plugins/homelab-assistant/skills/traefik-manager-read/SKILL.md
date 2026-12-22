@@ -11,6 +11,24 @@ allowed-tools: Bash(multica *)
 Accès en lecture seule à l'API Traefik Manager (`https://${TRAEFIK_MANAGER_URL}`).
 Aucune modification n'est acceptée. Toute opération d'écriture est interdite sans accord explicite de l'humain.
 
+## Workflow
+
+- Step 1: Vérifier que TRAEFIK_MANAGER_API_KEY est définie
+- Step 2: Choisir l'endpoint de lecture adapté au besoin
+- Step 3: Appeler l'API en GET seulement, avec l'en-tête X-Api-Key
+- Step 4: Vérifier le code HTTP de retour : 200 attendu (401 non authentifié, 502 Traefik injoignable)
+- Step 5: Comparer le résultat avec le docker-compose ou l'attendu
+- Step 6: Rendre compte sans exécuter aucune écriture
+
+## Critères de complétion
+
+- [ ] La variable `TRAEFIK_MANAGER_API_KEY` est définie avant l'appel.
+- [ ] Chaque requête est un GET et renvoie le code HTTP 200 (un 401 ou un 502 est rapporté tel quel).
+- [ ] Le compte rendu cite l'endpoint appelé et le résultat de la comparaison avec le docker-compose ou l'attendu.
+- [ ] Aucune requête POST, PUT, PATCH ni DELETE n'a été émise et la clé API n'apparaît pas dans le compte rendu.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Authentification
 
 Clé API via la variable d'environnement `TRAEFIK_MANAGER_API_KEY`.
