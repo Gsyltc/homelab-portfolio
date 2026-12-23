@@ -208,6 +208,13 @@ Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute 
 - Si l'agent déclencheur **est** l'Agent de notifications, il envoie directement.
 - Obligation non contournable ; mêmes règles A2A (pas d'auto-mention active, UUID résolu dynamiquement).
 
+## Contenu publié dans l'espace documentaire
+
+- Une copie publiée n'embarque **aucun secret** (clé, jeton, mot de passe), **donnée personnelle**, **information d'infrastructure** (adresses IP, noms d'hôte, chemins internes, topologie) ni **détail de vulnérabilité non corrigée**. Doute : ne pas publier, informer l'humain.
+- **Balayage préalable** du fichier source (secrets, données personnelles) avant chaque création ou mise à jour ; résultat ⛔ ou indisponible : ne pas publier.
+- **Sensible** : tout contenu d'infrastructure ou de sécurité, dont les ADR du scope `security-patch`. Sensible mais publiable : visibilité privée ; sinon ne pas publier.
+- Le dépôt reste la source ; la copie n'est jamais un canal de validation ([`plateforme.md`](plateforme.md), « Espace documentaire »).
+
 ## Garde-fous des scopes (plancher sécurité)
 
 - **`security-patch`** : analyse d'impact obligatoire ; Architecte cybersécurité pilote ; vérification `renforcé` ; revue de sécurité de l'ADR **complète**.
