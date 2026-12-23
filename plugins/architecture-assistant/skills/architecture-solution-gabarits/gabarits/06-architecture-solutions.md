@@ -156,7 +156,7 @@ Section **compacte** de renvois vers l'architecture détaillée **logicielle**, 
 - SC-002 — <Nom du scénario 2> : <une phrase d'intention — acteurs et systèmes de 1er rang, résultat attendu>. Séquence détaillée → [Scénario d'exécution SC-002](documentation/Software%20System%201#scenario-dexecution-sc-002)
 -->
 
-<!-- Lier chaque scénario aux **patrons d'intégration** utilisés (ex. Transactional Outbox/Inbox pour les événements d'intégration, publish/subscribe) et à la **matrice de suivi** du `02-objectifs.md` (patron retenu ↔ exigence/pilier). Le détail de l'enchaînement et le diagramme de séquence restent en architecture détaillée (renvoi ci-dessus) ; ne pas embarquer `embed:sequence_SC-xxx` dans le `06`. -->
+<!-- Lier chaque scénario aux **patrons d'intégration** utilisés (ex. Outbox/Inbox pour les événements d'intégration, porté par la skill `architecture-donnees-gabarits` ; publish/subscribe) et à la **matrice de suivi** du `02-objectifs.md` (patron retenu ↔ exigence/pilier). Le détail de l'enchaînement et le diagramme de séquence restent en architecture détaillée (renvoi ci-dessus) ; ne pas embarquer `embed:sequence_SC-xxx` dans le `06`. -->
 
 ### Défauts d'architecture
 
