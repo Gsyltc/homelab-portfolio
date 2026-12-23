@@ -8,6 +8,26 @@ description: Gabarits de documentation d'architecture de solution et d'intégrat
 - **DAS découpée par thème** : un fichier Markdown par thème, dans `gabarits/`. Conserver ce découpage.
 - **Catalogue de patrons** : `patron-architecture/`, 41 fiches agnostiques (Azure, AWS, sur site, hybride) — objectif, quand l'envisager ou non, prérequis, avantages/inconvénients, piliers Well-Architected couverts. Les patrons de données (CQRS, Event Sourcing, Outbox/Inbox, CDC, Medallion, ETL/ELT, etc.) sont portés uniquement par la skill `architecture-donnees-gabarits` (`patrons/`) : les référencer depuis la matrice du `02` comme les autres patrons.
 
+## Workflow
+
+- Step 1: Fichiers et sections pertinents chargés via front-matter
+- Step 2: Gabarits nécessaires copiés (si initialisation)
+- Step 3: Modification appliquée à la bonne section
+- Step 4: Couverture d'un patron vérifiée pour chaque décision
+- Step 5: Numérotation, index des diagrammes et historique à jour ; valider avec `python3 core/scripts/sensors/sujets_a_jour.py --root <projet> --path <fichier> --strict` → code retour 0
+- Step 6: Cohérence inter-fichiers relue
+- Step 7: Modifications approuvées par l'humain en revue
+
+## Critères de complétion
+
+- [ ] `sujets_a_jour.py --strict` sur chaque fichier modifié renvoie le code retour 0.
+- [ ] Chaque décision modifiée renvoie à un patron du dossier `patron-architecture` (lien présent dans le fichier).
+- [ ] La numérotation, l'index des diagrammes et l'historique contiennent une entrée pour chaque ajout du changement (diff relu).
+- [ ] Aucune section modifiée n'est hors de la section visée (diff limité aux titres ciblés par le front-matter).
+- [ ] La validation humaine explicite des modifications est consignée sur l'issue.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Quand utiliser
 
 - Créer la documentation d'architecture de solution et d'intégration d'un nouveau projet.
@@ -16,7 +36,7 @@ description: Gabarits de documentation d'architecture de solution et d'intégrat
 ## Contenu des gabarits
 
 | Fichier (`gabarits/`) | Thème |
-|---|---|
+| --- | --- |
 | `001-document-architecture-solution.md` | Page de garde : métadonnées, historique, arrimages (RACI), lexique, références, index des tableaux et diagrammes |
 | `01-introduction.md` | Contexte, vision, périmètre, parties prenantes, hypothèses |
 | `02-objectifs.md` | Objectifs, piliers Well-Architected (Azure, AWS), matrice de suivi (patrons ↔ piliers ↔ exigences), critères de qualification |

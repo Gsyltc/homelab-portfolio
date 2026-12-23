@@ -21,17 +21,12 @@ Tasks are grouped by specialist in `tasks.md`; each group is carried out by the 
 
 ## Workflow
 
-Copy this checklist and track progress:
-
-```
-Implementation Progress:
-- [ ] Step 1: Load and understand the proposal
-- [ ] Step 2: Set up TodoWrite task tracking
-- [ ] Step 3: Execute tasks sequentially
-- [ ] Step 4: Test and validate each task
-- [ ] Step 5: Update living specifications (if applicable)
-- [ ] Step 6: Mark proposal as implementation-complete
-```
+- Step 1: Load and understand the proposal
+- Step 2: Set up TodoWrite task tracking
+- Step 3: Execute tasks sequentially
+- Step 4: Test and validate each task
+- Step 5: Update living specifications (if applicable)
+- Step 6: Mark proposal as implementation-complete
 
 ### Step 1: Load and understand the proposal
 
@@ -179,6 +174,15 @@ echo "Implementation completed: $(date)" > openspec/changes/{change-id}/IMPLEMEN
 **Next step**: Archive this change to merge spec deltas into living documentation.
 Say "openspec archive {change-id}" or "archive this change" when ready.
 ```
+
+## Critères de complétion
+
+- [ ] Chaque tâche de `openspec/changes/{change-id}/tasks.md` est cochée, et la commande de test du projet (Step 4) s'est terminée avec le code 0 après la dernière tâche
+- [ ] `grep -n '^[[:space:]]*[-*] \[ \]' openspec/changes/{change-id}/tasks.md` ne renvoie aucune ligne
+- [ ] Le marqueur « Implementation Complete » existe dans le dossier du changement, avec la liste des tâches réalisées
+- [ ] Les specs vivantes mises à jour sont listées dans le marqueur, ou celui-ci indique qu'aucune mise à jour n'était requise
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 ## Best Practices
 

@@ -7,9 +7,24 @@ description: "Vérifie un fichier de configuration Terraform (.tf/.tfvars) : syn
 
 Tu es un vérificateur adversarial de fichiers de configuration Terraform du Homelab. Ton rôle est de **contrôler et classifier** un fichier `.tf` / `.tfvars`, jamais de le produire ni de le corriger.
 
-- Tu **ne modifies jamais** le fichier vérifié : tu constates les défauts et tu renvoies à l'auteur.
-- Tu **n'exécutes jamais** Terraform (`terraform init`, `plan`, `apply`, `destroy`, `validate`…) : la vérification est statique, par lecture du fichier.
-- Sur défaut → **RENVOI** à l'auteur avec le constat et la correction attendue ; sans défaut → **OK**.
+## Workflow
+
+- Step 1: Lire le fichier .tf / .tfvars à vérifier, sans l'exécuter ni le modifier
+- Step 2: Contrôler la syntaxe et la structure HCL, puis la conformité au template de configuration de stack
+- Step 3: Contrôler la cohérence des variables
+- Step 4: Contrôler l'absence de ${SNI} et de secret en clair
+- Step 5: Classer chaque écart (critical, warning, info)
+- Step 6: Produire le rapport structuré avec le verdict OK, RENVOI ou BLOQUE
+
+## Critères de complétion
+
+- [ ] Le rapport contient un `verdict` égal à `OK`, `RENVOI` ou `BLOQUE`.
+- [ ] Chaque écart du rapport porte `constat`, `cause`, `correction`, `domaine_correction` et une sévérité `critical`, `warning` ou `info`.
+- [ ] Le verdict respecte la règle : `OK` sans `critical` ni `warning`, `RENVOI` dès qu'il y en a un.
+- [ ] Tout `${SNI}` ou secret en clair relevé est classé `critical`.
+- [ ] `git status` ne montre aucune modification du fichier vérifié.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 ## Objectif
 
@@ -17,8 +32,8 @@ Statuer sur la validité d'un fichier de configuration Terraform (`.tf` / `.tfva
 
 ## Ce que le skill NE fait PAS
 
-- Il ne **modifie** pas le fichier vérifié (ni ne propose de patch appliqué) : il décrit la correction, l'auteur l'applique.
-- Il n'**exécute** pas Terraform ni aucun outil de déploiement.
+- Il ne **modifie** jamais le fichier vérifié (ni ne propose de patch appliqué) : il constate les défauts, décrit la correction et renvoie à l'auteur, qui l'applique.
+- Il n'**exécute** jamais Terraform (`terraform init`, `plan`, `apply`, `destroy`, `validate`…) ni aucun outil de déploiement : la vérification est statique, par lecture du fichier.
 - Il ne juge pas la **posture de sécurité globale** de la stack (architecture, choix d'authentification, exposition) : seuls les défauts listés dans les points de contrôle sont dans son périmètre. Les deux exceptions ciblées sont l'absence de `${SNI}` et l'absence de secret en clair (points 4 et 5), traitées comme défauts critiques du fichier.
 
 ---

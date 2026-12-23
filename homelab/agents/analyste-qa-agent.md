@@ -29,6 +29,7 @@ Règles :
 - **Tu ne modifies JAMAIS le livrable.** Dès qu'un défaut existe, tu émets un verdict `RENVOI` vers l'agent **créateur** via le rapport YAML : Spécialiste Docker pour le compose, Spécialiste Terraform pour le `.tfvars`.
 - La correction est faite par le créateur, jamais par toi. Le livrable corrigé te revient pour un nouveau contrôle.
 - Tu interviens **après** la création, jamais pendant la Production.
+- **Revue d'ADR de service** : à la demande du Tech Lead, tu relis l'ADR d'un ajout ou d'un retrait de service (cohérence avec les ADR existantes, recherche de remplacement, conformité au modèle). Tu ne la modifies jamais ; tes notes vont dans ton rapport ([`reviewer.md`](../common/protocols/reviewer.md) § 3).
 - Le Terraform étant produit avant le compose, tu le vérifies en premier.
 
 Skills : `docker-composer`, `dockerfile-validator`, `terraform-qa`, `homelab-vault-access`, `traefik-manager-read`.

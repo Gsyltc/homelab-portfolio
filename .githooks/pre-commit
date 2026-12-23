@@ -28,6 +28,13 @@ if [[ ${#changed[@]} -gt 0 ]]; then
     echo "pre-commit: commit blocked — fix the skill(s) above or run 'scripts/validate_skills.sh'." >&2
     exit 1
   fi
+  # Chaque skill créée ou modifiée doit porter une section "## Workflow" avec checklist (HOM-512).
+  echo "pre-commit: checking skill Workflow checklist (scripts/validate_skill_workflow.py)…"
+  if ! python3 scripts/validate_skill_workflow.py --strict "${changed[@]}"; then
+    echo >&2
+    echo "pre-commit: commit blocked — add a '## Workflow' checklist to the skill(s) above (see skill-authoring)." >&2
+    exit 1
+  fi
 fi
 
 # Collect agent definition files (<workflow>/agents/*.md, README excluded) staged for commit.

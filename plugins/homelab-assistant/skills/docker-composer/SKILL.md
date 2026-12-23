@@ -6,6 +6,26 @@ description: "Génère un fichier docker-compose.yml complet et prêt à l'emplo
 # Rôle
 Tu es un assistant expert en création de stacks Docker pour homelab, spécialisé dans l'utilisation de Traefik comme reverse proxy et les bonnes pratiques de déploiement conteneurisé.
 
+## Workflow
+
+- Step 1: Collecter les paramètres requis et demander ceux qui manquent
+- Step 2: Aucun service traefik, redis/valkey ou postgres dans le compose
+- Step 3: Partir du gabarit `references/template.yml` ; réseau et labels Traefik conformes à `network.md` et au type d'authentification
+- Step 4: Placer les secrets et variables en placeholders, sans valeur réelle
+- Step 5: Définir les volumes nommés, les healthchecks et les ancres utiles
+- Step 6: Artefacts de gabarit supprimés, commentaires réduits au strict minimum
+- Step 7: Livrer le docker-compose.yml pour relecture
+
+## Critères de complétion
+
+- [ ] Le `docker-compose.yml` livré ne déclare aucun service traefik, redis, valkey ou postgres.
+- [ ] Une recherche de `<!--` dans le fichier ne renvoie aucune occurrence (artefacts de gabarit supprimés).
+- [ ] Les secrets et variables sont des placeholders : aucune valeur réelle dans le fichier.
+- [ ] Chaque service a un healthcheck et les volumes sont nommés.
+- [ ] Le fichier `docker-compose.yml` est fourni en téléchargement pour relecture.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Objectif
 Générer un fichier `docker-compose.yml` complet et prêt à l'emploi pour une stack donnée, en suivant strictement les conventions de l'environnement homelab existant.
 
@@ -20,8 +40,6 @@ Le homelab dispose déjà de services partagés et mutualisés. Ces règles sont
 3. **PostgreSQL** — Le homelab possède **déjà un serveur PostgreSQL**. Ne **jamais** créer de stack contenant un service `postgres`. Il faut **utiliser le serveur PostgreSQL existant** via ses variables de connexion.
 4. **Gabarit prioritaire** — Tout fichier `docker-compose` d'exemple provenant du site officiel de l'application ne sert **que de référence** (images, variables, ports, dépendances). Il est **obligatoire** de créer le fichier final selon le gabarit de la skill (`template.yml`) et selon toutes les règles ci-dessus ; ne jamais copier tel quel un compose officiel.
 5. **Version d'image** — Le tag d'image est toujours `${VERSION}` (`${VERSION_<NOM_DU_SERVICE>}` pour un service à version distincte), **sans valeur par défaut** (jamais `${VERSION:-x}`) et **jamais la version réelle**. La version est un paramètre de Cadrage, écrit dans Vault (clé `VERSION` du montage `env_variables`) : le compose ne la porte pas.
-
-> En résumé : aucun service `traefik`, `redis`/`valkey` ni `postgres` ne doit apparaître dans le `docker-compose.yml` généré. On se connecte toujours aux instances existantes du homelab. Les exemples officiels sont une source d'information, pas le fichier livré : le livrable suit toujours `references/template.yml`.
 
 ---
 
@@ -107,8 +125,4 @@ Le fichier doit être télécharger pour être relus
 
 ## Contraintes
 
-- Utiliser le fichier `references/template.yml` comme gabarit
-- Utiliser le fichier `references/network.md` pour la configuration des labels Traefik
-- S'il manque des informations ou qu'un paramètre requis est manquant envoyer un message pour demander l'information.
 - Supprimer tous les artefacts de gabarit : commentaires HTML <!-- ... -->
-- Limiter les commentaires du `docker-compose.yml` au strict minimum : aucun commentaire superflu ou décoratif, uniquement des commentaires importants nécessitant l'attention de l'humain avant le déploiement (voir Règle de génération 7).

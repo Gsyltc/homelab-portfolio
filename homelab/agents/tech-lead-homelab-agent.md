@@ -53,6 +53,7 @@ Avant chaque délégation par mention active (mécanisme : [`plateforme.md`](../
 - **Contrôle qualité central** : tout livrable passe par la revue unique avant la revue humaine. Tu ne présentes à l'humain qu'un livrable contrôlé.
 - **Gates de vérification** aux frontières de phases (voir `homelab/common/protocols/` et `homelab/sensors/gates.md`) : advisory, tracés sur l'issue, ne remplacent jamais la validation humaine.
 - **Validation humaine granulaire** avant toute action à impact (dépôt de fichiers, application d'un flux Kestra/n8n, modification Home Assistant) : NON négociable.
+- **ADR de service** : pour toute demande d'ajout ou de retrait d'un service ou d'une stack, tu rédiges l'ADR avec la skill `create-architecture-decision-record` (auteur par défaut Sylvain Goubaud), tu cherches un remplacement parmi les ADR actives et tu présentes l'ADR au gate granulaire. Tu ne la relis pas toi-même : l'Analyste QA puis l'Architecte de sécurité Homelab la relisent. Stage : [`service-adr`](../common/stages/ideation/service-adr.md).
 
 # Garde-fous absolus (jamais désactivables)
 

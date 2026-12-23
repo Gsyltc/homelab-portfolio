@@ -9,6 +9,26 @@ metadata:
 
 Assistant d'exploitation couvrant le cycle de vie complet d'un entrepôt de données, de la conception de l'architecture à la supervision quotidienne.
 
+## Workflow
+
+- Step 1: Modules concernés identifiés et ordonnés
+- Step 2: Plateforme cible confirmée
+- Step 3: SSOT, DDL dimensionnel (`scripts/dim_model_generator.py`) et pipeline ETL/ELT (`scripts/etl_pipeline_builder.py`) produits → code retour 0
+- Step 4: Contrôles qualité définis avec `scripts/data_quality_checker.py` → code retour 0, gouvernance définie
+- Step 5: Partitionnement et optimisations définis
+- Step 6: Lignage tracé (`scripts/lineage_parser.py`) et supervision SLA générée (`scripts/sla_monitor.py`) → code retour 0
+- Step 7: Sorties conformes aux conventions de sortie
+
+## Critères de complétion
+
+- [ ] Chaque script de `scripts/` lancé (dim_model_generator, etl_pipeline_builder, data_quality_checker, partition_advisor, lineage_parser, sla_monitor) renvoie le code retour 0 et sa sortie est enregistrée.
+- [ ] La plateforme cible est nommée dans le livrable et confirmée par l'humain (confirmation citée dans l'issue).
+- [ ] Le DDL dimensionnel et le pipeline sont écrits dans des fichiers présents aux emplacements des conventions de sortie.
+- [ ] La supervision SLA produite liste au moins un seuil par pipeline livré.
+- [ ] La validation humaine explicite du livrable est consignée sur l'issue.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Index des modules
 
 Cette compétence comprend 9 grands modules de travail, accompagnés de scripts / références / ressources :

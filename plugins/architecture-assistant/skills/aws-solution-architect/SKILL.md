@@ -11,6 +11,13 @@ Design scalable, cost-effective AWS architectures for startups with infrastructu
 
 ## Workflow
 
+- Step 1: Gather requirements
+- Step 2: Design with `scripts/architecture_designer.py --input requirements.json` → JSON with `recommended_pattern`
+- Step 3: Generate IaC templates with `scripts/serverless_stack.py` → template written; check with `aws cloudformation validate-template` → exit 0
+- Step 4: Review costs with `scripts/cost_optimizer.py` → JSON report
+- Step 5: Deploy with `aws cloudformation create-stack` (after user approval)
+- Step 6: Validate with `aws cloudformation describe-stacks` → `CREATE_COMPLETE`; handle failures
+
 ### Step 1: Gather Requirements
 
 Collect application specifications:
@@ -216,6 +223,16 @@ aws cloudwatch put-metric-alarm --alarm-name high-errors ...
 - Invalid template syntax → run `aws cloudformation validate-template --template-body file://template.yaml` before deploying
 
 ---
+
+## Critères de complétion
+
+- [ ] `scripts/architecture_designer.py` exits 0 and prints a JSON containing `recommended_pattern`.
+- [ ] `aws cloudformation validate-template --template-body file://template.yaml` exits 0 for every generated template.
+- [ ] `scripts/cost_optimizer.py` exits 0 and its report is quoted in the deliverable.
+- [ ] If deployed: `aws cloudformation describe-stacks` reports `CREATE_COMPLETE` (or `UPDATE_COMPLETE`) for the stack.
+- [ ] The user's explicit approval before deployment is recorded in the conversation or issue.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 ## Tools
 

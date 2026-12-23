@@ -12,6 +12,29 @@ Cette compétence produit le **CV livrable** d'un collaborateur à partir du **d
 
 Elle n'invente **jamais** de contenu ni de gabarit. La demande d'export de l'humain autorise l'écriture du livrable et la suppression du livrable remplacé (aucune gate).
 
+## Workflow
+
+- Step 1: Dernier YAML d'analyse chargé (le seul à la racine de `cv/`) ; absent ⇒ halt-and-ask
+- Step 2: Format et gabarit fixés (`cv-entretien` par défaut) ; `ls ${ROOT_DIRECTORY}/gabarits/cv/` montre le gabarit, sinon halt-and-ask
+- Step 3: Livrable existant du même format et gabarit : réutilisé si âgé de ≤ 7 jours et `date_derniere_modification` du YAML non postérieure ; sinon régénéré
+- Step 4: Copie de travail remplie : aucun jeton `{{…}}` résiduel, « à compléter » + signalement pour chaque contexte indisponible, `fr-FR`, propriétés du document vides
+- Step 5: PDF (si demandé) : fichier existant et non vide
+- Step 6: `python3 scripts/ats_check.py <fichier> --gabarit <type-gabarit> --format json` : code 0 pour `cv-entretien` (bloquant) ; verdict relevé pour les autres gabarits
+- Step 7: Livrable `<YYYY-mm-dd>-<nom>-<type-gabarit>.<ext>` écrit à la racine de `cv/` puis ancien du même format et gabarit supprimé (`ls`)
+- Step 8: Compte rendu : réutilisé/régénéré, fichiers, version YAML, verdict ATS, mandats « à compléter »
+
+## Critères de complétion
+
+Le travail s'arrête quand toutes les cases sont cochées, chacune avec sa preuve :
+
+- [ ] `python3 scripts/ats_check.py <fichier> --gabarit <type-gabarit> --format json` retourne le code 0 pour `cv-entretien`
+- [ ] Le texte du livrable ne contient aucun jeton `{{` (`grep -c` affiche 0)
+- [ ] `ls cv/` montre `<YYYY-mm-dd>-<nom>-<type-gabarit>.<ext>` à la racine et l'ancien livrable de même format et gabarit absent
+- [ ] Si un PDF est demandé : le fichier est listé par `ls` avec une taille non nulle
+- [ ] Le compte rendu mentionne le verdict ATS relevé et les mandats « à compléter »
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Fiche d'analyse ≠ CV livrable
 
 | Artefact | Format | Rôle | Producteur |
@@ -66,7 +89,7 @@ Le contrôle ATS s'exécute aussi sur un livrable réutilisé.
 
 ## Contexte client dans le CV long (bloc « Contexte de l'organisation »)
 
-Le **CV long** comporte, pour chaque mandat, un bloc **« Contexte de l'organisation »** décrivant la société cliente. Ce contexte est capitalisé dans le **référentiel des contextes clients** `${ROOT_DIRECTORY}/clients/<nom-client>.yaml` — dont le **schéma et le contrat de lecture** sont définis dans la compétence dédiée `contexte-client` (source unique ; maintenu par le Gestionnaire CV via la compétence `cv-analyse`). Lors de la génération d'un **CV long**, renseigner le bloc « Contexte de l'organisation » de chaque mandat à partir du `contexte` du client correspondant dans `clients/<nom-client>.yaml` s'il est disponible ; à défaut, utiliser le contexte présent dans les données d'analyse du collaborateur. **Ne rien inventer** : contexte client indisponible ⇒ laisser le marqueur « à compléter » (jamais fabriqué). Cette réutilisation est en **lecture seule** : elle ne modifie **pas** le référentiel `clients/` ni la charte du gabarit.
+Le **CV long** comporte, pour chaque mandat, un bloc **« Contexte de l'organisation »** décrivant la société cliente. Ce contexte est capitalisé dans le **référentiel des contextes clients** `${ROOT_DIRECTORY}/clients/<nom-client>.yaml` — dont le **schéma et le contrat de lecture** sont définis dans la compétence dédiée `contexte-client` (source unique ; maintenu par le Gestionnaire CV via la compétence `cv-analyse`). Cette lecture est **seule** : elle ne modifie ni le référentiel `clients/` ni la charte du gabarit. Le contrat de remplissage ci-dessous s'applique mandat par mandat.
 
 ### Contrat de remplissage du jeton `{{CONTEXTE_ORGANISATION}}`
 
@@ -112,7 +135,6 @@ Dans le **CV long uniquement**, les projets/mandats se rendent en **puces** (bul
 
 - **Projet unique** : une expérience ne portant qu'un seul projet peut rester sur une **seule puce** au même format « <client> - <projet> » (la mise en puces devient obligatoire dès qu'il y en a plusieurs).
 - **Ne rien inventer** : `experience[].projets[]` vide (`[]`) ou `client`/`projet` absent ⇒ **comportement existant préservé** — aucune puce fabriquée, pas de couple inventé (mention humaine si une donnée manque, conformément aux garde-fous), jamais de « <client> - » ou « - <projet> » tronqué.
-- **Respect strict du gabarit** : n'écrire les puces que dans l'emplacement prévu par le gabarit `cv-long.docx` (sommaire des réalisations, champ « projet » du mandat). Si le gabarit n'offre aucun emplacement adapté, **ne pas inventer de mise en page** : le signaler à l'humain (mention) et attendre son arbitrage.
 
 ## Conformité ATS
 
@@ -147,7 +169,6 @@ Hors périmètre : adapter le contenu aux mots-clés d'un appel d'offres (adapta
 ## Prérequis
 
 - Dernier YAML d'analyse à la racine de `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/`. Absent ⇒ halt-and-ask : demander une acquisition (`cv-analyse`).
-- Gabarit présent (sinon halt-and-ask), sauf Markdown demandé explicitement.
 - Pour le PDF : LibreOffice (`soffice`) disponible. Absent ou en échec ⇒ arrêt avec demande à l'humain, sans repli.
 
 ## Procédure
@@ -167,21 +188,12 @@ Hors périmètre : adapter le contenu aux mots-clés d'un appel d'offres (adapta
 - Bloc « Contexte de l'organisation » rempli depuis le `contexte` de la société, jamais depuis un `contexte_projet`, et réciproquement.
 - Chaque bloc de contexte indisponible porte « à compléter » et le mandat est signalé à l'humain.
 
-## Enracinement des chemins
-
-Tous les chemins sont enracinés sur `${ROOT_DIRECTORY}` : gabarits dans `${ROOT_DIRECTORY}/gabarits/cv/`, livrables dans `${ROOT_DIRECTORY}/collaborateurs/<nom-prenom>/cv/`. Jamais de chemin absolu hors `${ROOT_DIRECTORY}`.
-
 ## Contrat de données
 
 Le schéma YAML des données CV, le nommage et la structure du répertoire `cv/` sont définis dans `cv-analyse` : s'y référer, ne pas diverger.
 
 ## Garde-fous
 
-- **Production seule** : aucune écriture du YAML ni de la fiche d'analyse, aucune lecture de CV source.
-- **Suppression bornée** : seulement le livrable remplacé (même format, même gabarit), après vérification du nouveau.
-- **Ne rien inventer** : donnée absente ⇒ omise ou « à compléter » avec signalement, jamais fabriquée.
-- **Aucun jeton `{{…}}` résiduel** ; vérification post-génération obligatoire.
-- **Aucune note de génération** dans le livrable (invariant 7).
 - **Non-transmission des CV** : ne pas faire circuler un CV complet en A2A ; seuls le chemin du livrable et le verdict remontent (voir `cv-analyse`, § Garde-fou).
 - **Aucun secret** dans les livrables, commentaires ou notifications.
 

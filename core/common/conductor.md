@@ -235,7 +235,18 @@ Le coordinateur est **responsable de la tenue à jour de la checklist du DAS** (
   - `≥ 80 %` ⇒ déblocage possible, soumis à décision humaine (seuil nécessaire, non suffisant).
   - Détail : [`architecture-checklist`](protocols/architecture-checklist.md), section 3.
 - **Traçabilité** : chaque changement de % (et sa composante) est tracé sur l'issue ; le fichier d'état reste sans note de méta-production.
+- **Copie dans l'espace documentaire** : après chaque mise à jour du fichier d'état, la copie publiée est mise à jour (et tracée sur l'issue) ([`plateforme.md`](protocols/plateforme.md), « Espace documentaire »).
 - **Garde-fous** : la checklist ne remplace ni la validation humaine granulaire ni le contrôle sécurité ; les sensors qui l'assistent restent advisory.
+
+## Publication dans l'espace documentaire
+
+Copies à sens unique du dépôt, selon [`plateforme.md`](protocols/plateforme.md), « Espace documentaire » :
+
+- **Checklist d'architecture** : voir la section précédente.
+- **ADR proposée** : publiée au passage en `ADR Proposée`, retirée à l'acceptation ou au rejet ([`design-and-decisions`](stages/inception/design-and-decisions.md)).
+- **Livrables d'architecture à relire** : publiés avant le gate humain, retirés après le verdict ([`stage-protocol`](protocols/stage-protocol.md)).
+- **Retrait** : mention humaine listant les documents à supprimer ; l'agent ne les considère retirés qu'après confirmation.
+- **Contenu** : aucun secret ni donnée personnelle ([`governance-security`](protocols/governance-security.md)).
 
 ## Registre des besoins et exigences, couverture de la solution
 

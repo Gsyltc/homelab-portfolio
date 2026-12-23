@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [preselections]
-consumes: [{artifact: detection_stack_existante_vs_nouvelle, required: true}, {artifact: lien_documentation_officielle, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: scope_propose, required: true}, {artifact: scope_confirme, required: false}, {artifact: arbitrage_swarm_proxmox, required: false}]
-requires_stage: [stack-detection, official-documentation, deployment-target-preselection, scope-detection, intent-scope-approval]
+consumes: [{artifact: detection_stack_existante_vs_nouvelle, required: true}, {artifact: lien_documentation_officielle, required: true}, {artifact: cibles_disponibles, required: true}, {artifact: scope_propose, required: true}, {artifact: scope_confirme, required: false}, {artifact: arbitrage_swarm_proxmox, required: false}, {artifact: adr_service, required: false}]
+requires_stage: [stack-detection, official-documentation, deployment-target-preselection, scope-detection, intent-scope-approval, service-adr]
 sensors: [preselection-complete]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Stack détectée, documentation officielle, cibles disponibles, scope et cible retenus"
@@ -39,6 +39,8 @@ Laya extrait des faits, la règle du contrat tranche : le modèle ne choisit jam
 Garde de preuve, échec fermé et journal : skill `laya`. Présentation du service : README du projet, accueil de la documentation. Une page d'authentification ou de base de données parle d'un thème, pas de la fonction du service.
 
 ## Steps
+
+Prérequis ADR : si `adr_service` existe, son statut est `Accepted` ([`service-adr`](../ideation/service-adr.md)). Statut `Rejected` ou `Proposed` : ne rien engager, consigner le motif sur l'issue.
 
 ### Step 1 — Fichier, cible et scope
 

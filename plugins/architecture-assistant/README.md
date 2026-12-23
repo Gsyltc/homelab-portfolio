@@ -119,3 +119,7 @@ secret** (aucun token ni credential dans `headers`/`env`, la spec l'interdit —
 - Les skills de documentation (gabarits, présentations) n'embarquent aucune
   donnée projet sensible : elles décrivent la **structure** des livrables, pas
   leur contenu.
+
+## Conformité des skills
+
+Chaque skill contient une section `## Workflow` (checklist `- Step N: …`), contrôlée par `scripts/validate_skill_workflow.py` (HOM-512, rattrapage HOM-518).

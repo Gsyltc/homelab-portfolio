@@ -8,6 +8,7 @@
 
 - L'**état** est un **livrable versionné** du projet : `documentation/00-checklist-architecture.md`, initialisé (copie idempotente du **gabarit d'état**, tous éléments à `0 %`). Ce protocole **reste la source unique du processus** (logique, barème 80/10/10).
 - Chaque **changement de %** (et la composante qui l'a produit : sections conformes, revue pair, acceptation humaine) est **aussi tracé sur l'issue** (piste d'audit — source unique [`conductor.md`](../conductor.md), « OBLIGATOIRE : piste d'audit sur l'issue ») : objet, ancien % → nouveau %, composante modifiée, référence du ou des documents, verdict de conformité.
+- Une **copie** du fichier d'état est publiée dans l'espace documentaire (titre « Checklist d'architecture : <projet> »), créée à l'initialisation et mise à jour après chaque changement de %, dans la même étape que le fichier. Le fichier du projet reste la source ; la copie n'est jamais éditée ([`plateforme.md`](plateforme.md), « Espace documentaire »).
 - Le fichier d'état est un **livrable** : il est soumis à l'invariant **« aucune note de génération / méta-production »**. La traçabilité (qui a accepté, quand, via quelle issue) vit **sur l'issue**, pas dans le fichier.
 
 ## 2. Structure imposée (sections et éléments)

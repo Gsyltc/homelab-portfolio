@@ -5,6 +5,25 @@ description: "Repère, dans les documents d'architecture du projet (DAS découp�
 
 Skill de **ciblage de l'information** pour préparer une présentation client à moindre coût. Objectif : savoir **où** se trouve l'information à récolter, analyser et présenter, **sans tout lire**. Les sources ciblées sont les **documents d'architecture du projet**. Complète `client-presentation-generation` (qui structure et produit).
 
+## Workflow
+
+- Step 1: Thèmes, informations attendues et intention de diagramme établis
+- Step 2: Front-matter lu sans charger les corps
+- Step 3: Sources filtrées par type de présentation, thème et sujets
+- Step 4: Carte thème → document → section construite
+- Step 5: Seules les sections de la carte chargées
+- Step 6: Thèmes sans source signalés comme écarts
+- Step 7: Carte restituée au processus de génération
+
+## Critères de complétion
+
+- [ ] La carte de ciblage est restituée sous forme de tableau Thème | Source | Section | Recette pressentie
+- [ ] Chaque ligne de la carte renvoie à un fichier existant (`ls <chemin>` sans erreur) et à un titre de section présent dans ce fichier (`grep -n '<titre>' <chemin>`)
+- [ ] Chaque thème sans source figure dans la carte comme écart explicite, sans contenu inventé
+- [ ] `git status --short` ne montre aucune modification des documents d'architecture sources
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Sources : les documents d'architecture du projet
 
 Le ciblage porte **exclusivement** sur les livrables d'architecture validés du projet, organisés selon `project-defaults` :
@@ -12,8 +31,6 @@ Le ciblage porte **exclusivement** sur les livrables d'architecture validés du 
 - `documentation/` — la **Documentation d'Architecture de Solution (DAS)**, découpée en fichiers fixes `001` et `01`–`16` (gabarits `architecture-solution-gabarits`), plus les **sous-répertoires d'architecture détaillée** : `architecture-logicielle/`, `architecture-donnee/`, `architecture-infra/`, `architecture-securite/` (et d'autres sous-répertoires par domaine/système le cas échéant).
 - `decisions/` — les ADR (décisions structurantes).
 - `models/` et `views/` — modèles et vues de diagrammes.
-
-Ne jamais réinventer le contenu : partir de ces documents validés.
 
 > **Présentations techniques** : l'information détaillée se trouve **souvent dans les sous-répertoires de `documentation/`** (ex. `documentation/architecture-securite/` pour le détail sécurité, `architecture-logicielle/` pour le logiciel, `architecture-infra/` pour l'infrastructure). La DAS racine (`01`–`16`) donne la synthèse ; **descendre dans le sous-répertoire de domaine** pour le détail. Cibler d'abord la synthèse, puis le détail.
 
@@ -23,7 +40,7 @@ Charger d'abord les **métadonnées légères** (front-matter des gabarits, tabl
 
 Le ciblage s'appuie idéalement sur un **front-matter présent dans les gabarits d'architecture** (champs de type `theme`, `types_presentation`, `domaine`, `sujets`, `sensibilite`). Le champ **`sujets` reflète les titres de niveau 2 (`##`) et 3 (`###`)** du document et est **maintenu à jour quand ces titres changent** : il donne le sommaire ciblable des sections/sous-sections, ce qui permet de mapper un chapitre de présentation directement vers la ou les sections concernées. Cette adaptation des gabarits `architecture-solution-gabarits` fait l'objet d'une **issue dédiée** (voir backlog). Tant qu'elle n'est pas livrée, se rabattre sur les **titres de sections et la table de correspondance ci-dessous** pour localiser l'information.
 
-## Étape 1 — Établir la cible
+## Établir la cible
 
 À partir de la fiche de périmètre (type de présentation, sujets, chapitres retenus), lister les **thèmes à couvrir** et, pour chacun, les **informations attendues** (ex. Entreprise/Affaires → besoins d'affaires, registres BAE, risques, CAPEX/OPEX, juridiction).
 
@@ -31,12 +48,11 @@ Pour chaque thème, noter aussi la **question** qu'il pose (structure, étapes, 
 
 Le ciblage peut être **granulaire** : sélectionner **un ou plusieurs éléments spécifiques** à l'intérieur d'un thème plutôt que le thème entier — par exemple **un ou plusieurs besoins d'affaires précis** (par identifiant `BES-001`, `UC-001`… ou par section H2/H3 du `03-besoins_affaires_exigences.md`). La carte de ciblage retient alors les seules sections correspondantes.
 
-## Étape 2 — Repérer les sources par front-matter
+## Repérer les sources par front-matter
 
 - Lire le **front-matter** de chaque fichier de la DAS (`documentation/001`, `01`–`16`) : champs `theme`, `types_presentation`, `domaine`, `sujets`, `sensibilite`, sans charger le corps.
 - Filtrer les documents dont `types_presentation` contient le type visé et dont `theme` / `sujets` recoupent les chapitres retenus. Le champ **`sujets` (titres H2/H3)** sert d'ancrage au niveau section/sous-section, pour cibler directement le passage utile.
-- Compléter avec les ADR (`decisions/`) pertinents et les diagrammes (`models/`, `views/`).
-- Construire une **carte de ciblage** thème → document(s) → section(s), en ne retenant que les sources pertinentes.
+- Compléter avec les ADR (`decisions/`) pertinents et les diagrammes (`models/`, `views/`), puis retenir les seules sources pertinentes dans la carte de ciblage (voir plus bas).
 
 ### Correspondance de référence thème → fichier DAS
 
@@ -64,11 +80,11 @@ Le ciblage peut être **granulaire** : sélectionner **un ou plusieurs élément
 
 > Cette table est un **point de départ** ; le front-matter réel du projet fait foi. Pour une **présentation technique**, descendre dans les **sous-répertoires de `documentation/`** (`architecture-logicielle/`, `architecture-donnee/`, `architecture-infra/`, `architecture-securite/`, etc.) : la DAS racine donne la synthèse, le sous-répertoire donne le détail. Suivre le front-matter de ces documents détaillés lorsqu'il est présent.
 
-## Étape 3 — Charger uniquement l'utile
+## Charger uniquement l'utile
 
-Pour chaque entrée de la carte de ciblage, ouvrir **seulement** les sections nécessaires. Éviter la lecture exhaustive. Noter les manques (thème sans source) pour arbitrage humain.
+Pour chaque entrée de la carte de ciblage, ouvrir **seulement** les sections nécessaires. Pas de lecture exhaustive.
 
-## Étape 4 — Restituer la carte de ciblage
+## Restituer la carte de ciblage
 
 Fournir au processus de génération (`client-presentation-generation`) une carte claire, incluant l'**intention de diagramme** (recette Archify pressentie d'après la question du thème ; choix définitif fait à la génération) :
 
@@ -85,11 +101,9 @@ Cycle de vie des données  | documentation/10-cycle_vie_donnees.md | ## Cycle de
 - La colonne **Recette pressentie** est **indicative** et n'est **pas définie ici** : la renseigner en appliquant la question du thème à la **table de correspondance de [`references/archify-diagram-types.md`](../client-presentation-generation/references/archify-diagram-types.md#correspondance-publicthème--recette-source-unique)** (source unique) ; `—` si le thème n'appelle pas de diagramme. Le **choix définitif** (recette → type + composition + trace) est arrêté à la génération selon le public. Ne pas recopier la correspondance ici.
 
 - Marquer les thèmes **sans source identifiée** comme écart à arbitrer (ne rien inventer).
-- Ne pas modifier les livrables source ; ce ciblage est en lecture seule.
 
 ## Règles
 
 - **Lecture seule** : ne jamais modifier les documents d'architecture source.
 - **Fidélité** : ne présenter que ce qui existe dans les livrables validés ; signaler les manques plutôt que de combler.
-- **Coût maîtrisé** : privilégier front-matter et titres ; ne charger le contenu complet qu'à la demande et pour les seuls chapitres retenus.
 - **Confidentialité** : ne pas extraire de secret ni de donnée interne non destinée au client ; tenir compte du champ `sensibilite` du front-matter.

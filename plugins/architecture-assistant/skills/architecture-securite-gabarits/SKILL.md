@@ -10,14 +10,14 @@ Gabarits communs pour le **dossier de sécurité détaillé** d'un projet, plac�
 Cette skill porte **deux jeux de gabarits** :
 
 | Jeu | Répertoire | Produit par | Nature |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **A — Production** | `gabarits/` (`00`→`06`) | **Architecte cybersécurité** | Documentation d'architecture de sécurité |
 | **B — Revue** | `revue/` (`revue-securite.md`) | **Reviewer de sécurité** | Verdict de revue (review-only, aucune architecture produite) |
 
 ## Contenu des gabarits — Jeu A (production, `gabarits/`)
 
 | Fichier | Thème |
-|---|---|
+| --- | --- |
 | `00-analyse-securite.md` | Portée, socle normatif, triangle CIA, table du chapitre (renvois par ancre Structurizr). **Pas de « Synthèse exécutive »** (voir règle d'or 11) |
 | `01-surfaces-et-actifs.md` | Acteurs / identités, actifs classés CIA, frontières de confiance, surfaces d'attaque (`S1…Sn`) |
 | `02-menaces-stride.md` | Matrice de synthèse STRIDE par surface + analyse détaillée par surface |
@@ -106,6 +106,26 @@ Dans **toute** table ou liste de renvoi (table du chapitre du `00`, renvois croi
 - **Périmètre d'une table de renvoi de ce dossier** : elle ne liste **que** les renvois de l'**architecture de sécurité détaillée** (le volet porté par `11-securite.md`). Les autres volets détaillés (logiciel, données, infrastructure) s'atteignent via leurs documents de niveau solution respectifs (`06-architecture-solutions.md`, `10-cycle_vie_donnees.md`, `09-deploiement.md`), pas depuis une table de ce dossier. Aucun fichier du dossier ne doit être **orphelin** de la navigation (atteignable par la table du chapitre du `00` ou un renvoi croisé).
 - **Échelles et codes** (`VUL-xxx` / `RISQ-xxx`, échelle `Faible…Critique`) restent **harmonisés** avec `04-risques.md` et `11-securite.md` : harmoniser par **renvoi**, jamais par copie.
 
+## Workflow
+
+- Step 1: Jeu de gabarits (production ou revue) identifié
+- Step 2: Sections ciblées chargées par front-matter avant toute modification
+- Step 3: Gabarits copiés dans documentation/architecture-securite/ (si initialisation)
+- Step 4: Sections remplies avec découpage, IDs et échelles conservés
+- Step 5: Valider avec `python3 core/scripts/sensors/sujets_a_jour.py --root <projet> --path <fichier> --strict` → code retour 0, renvois Structurizr à jour
+- Step 6: Décisions tracées en ADR et aucune information de génération
+- Step 7: Revue de sécurité faite et validation humaine obtenue
+
+## Critères de complétion
+
+- [ ] `sujets_a_jour.py --strict` sur chaque fichier modifié renvoie le code retour 0 (champ `sujets` identique aux titres `##`/`###`, dans l'ordre).
+- [ ] Les fichiers modifiés conservent leur découpage, leurs IDs et leurs échelles d'origine (diff relu, aucune ligne d'ID supprimée).
+- [ ] Chaque décision structurante a un ADR référencé dans le document (chemin `decisions/NNNN-*.md` présent).
+- [ ] Aucun fichier modifié ne contient de mention de génération (recherche `grep` d'agent/stage/sensor → aucune occurrence).
+- [ ] La validation humaine explicite de la revue de sécurité est consignée sur l'issue.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Quand utiliser
 
 - **Architecte cybersécurité** — pour **produire** le dossier de sécurité détaillé d'un projet : copier l'ensemble des fichiers de `gabarits/` dans `documentation/architecture-securite/` du projet (front-matter compris), puis remplir chaque section. L'analyse elle-même (STRIDE, OWASP, activation conditionnelle des normes) relève de la skill `cybersecurite`.
@@ -125,7 +145,7 @@ Dans **toute** table ou liste de renvoi (table du chapitre du `00`, renvois croi
 2. **Initialisation** : copier **l'ensemble** des fichiers de `gabarits/` dans `documentation/architecture-securite/` du projet, en conservant les noms de fichiers **et le front-matter YAML de ciblage**. Un thème non couvert pour l'instant est copié tel quel.
 3. **Socle normatif — OWASP + STRIDE toujours actifs.** Toute analyse de sécurité s'appuie **par défaut** sur OWASP Top 10 et STRIDE. Les autres normes (COBIT, NIST, PCI DSS, GDPR, Loi 25, LPRPDE) ne sont activées **que sur activation humaine explicite** (ou du coordinateur) — voir les règles d'activation de la skill `cybersecurite`. **Ne jamais décider seul** d'appliquer une norme non demandée.
 4. **IDs, échelles, liens figés** : respecter les conventions ci-dessus (IDs stables, échelle `Faible…Critique`, risque résiduel `P × I`, liens ADR relatifs, renvois croisés sans duplication).
-5. **Front-matter de ciblage maintenu à jour.** Le champ `sujets` reflète les titres H2/H3 dans l'ordre ; le mettre à jour dans le même changement qu'un ajout / renommage / suppression de titre. Contrôlé par le sensor `sujets-a-jour` ; protocole de lecture/écriture ciblées : section « Front-matter de ciblage ». Jamais de secret dans le front-matter ; `sensibilite` reflète la confidentialité réelle (`restreint` pour ce dossier).
+5. **Front-matter de ciblage maintenu à jour.** Le champ `sujets` reflète les titres H2/H3 dans l'ordre ; le mettre à jour dans le même changement qu'un ajout / renommage / suppression de titre. Contrôlé par le sensor `sujets-a-jour` ; protocole de lecture/écriture ciblées : section « Front-matter de ciblage ». `sensibilite` reflète la confidentialité réelle (`restreint` pour ce dossier).
 6. **Aucun secret** (mot de passe, jeton, clé, identifiant) ne figure dans la documentation ni dans le front-matter.
 7. **Décisions tracées en ADR** : chaque décision d'architecture de sécurité est tracée dans un ADR (skill `create-architecture-decision-record`) et référencée par un lien relatif `../../decisions/NNNN-....md`.
 8. **La revue est review-only** : le gabarit `revue/revue-securite.md` ne produit aucune architecture ; il structure un verdict. Il respecte le plancher SG-3 (revue obligatoire et non substituable, précédant la validation humaine granulaire).

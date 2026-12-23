@@ -12,6 +12,24 @@ Accès au HashiCorp Vault du Homelab pour les stacks Docker. Il n'existe **pas**
 **Invariant** : aucune valeur de secret n'est affichée, journalisée ni transmise. Sortent
 uniquement les **noms de clés**, la **présence**, un **numéro de version** et un **statut**.
 
+## Workflow
+
+- Step 1: Identifier la tâche et lire uniquement le fichier de référence correspondant
+- Step 2: Vérifier les prérequis (bash, curl, jq, openssl) et les identifiants AppRole
+- Step 3: Lecture : `bash $SKILL_DIR/scripts/vault-read.sh keys|has|version|mounts ...` → code 0 (`has` : 2 = absente, 1 = erreur), jamais un curl en ligne
+- Step 4: Écriture : empreinte `--print-digest` montrée et accord humain explicite obtenu
+- Step 5: Écriture exécutée avec `--accept-sha256 <empreinte>` (`vault-write-version.sh`, `vault-create-version-key.sh` ou `vault-create-stack-keys.sh`) → code 0, uniquement après l'accord
+- Step 6: Compte rendu limité aux noms de clés, présence, version et statut
+
+## Critères de complétion
+
+- [ ] Chaque appel Vault est passé par un script de `scripts/` et se termine avec le code attendu (0 ; pour `has`, 0 présente ou 2 absente).
+- [ ] Pour une écriture, l'empreinte `--print-digest` et l'accord humain explicite figurent sur l'issue avant l'exécution avec `--accept-sha256`.
+- [ ] Le compte rendu ne contient que des noms de clés, une présence, une version et un statut : aucune valeur de secret, token ou `role_id`.
+- [ ] Aucun `curl` en ligne ni secret passé en argument n'apparaît dans les commandes exécutées.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Sommaire — lire un seul fichier de référence, celui de la tâche
 
 | Tâche | Fichier à lire | Script |
@@ -49,8 +67,7 @@ montre avec la décision et la fait confirmer ; une empreinte différente annule
 
 Garanties communes : identifiants, token et valeurs transitent par stdin ou par descripteur
 (**jamais en argument** visible par `ps`) ; le token est révoqué par un `trap`, succès comme
-échec ; aucune valeur n'est écrite sur disque ; la sortie se limite à des noms de clés, une
-présence, un numéro de version et un statut.
+échec ; aucune valeur n'est écrite sur disque.
 
 ## Règles de sécurité absolues
 

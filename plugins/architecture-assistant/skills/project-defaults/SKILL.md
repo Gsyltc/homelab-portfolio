@@ -12,6 +12,21 @@ Elle est également la **source unique de vérité** pour :
 - la **table de correspondance des agents** du workflow `core` (nom, fonction) — voir [Table de correspondance des agents](#table-de-correspondance-des-agents) ;
 - la **procédure de création d'un nouveau projet** — voir [Création d'un nouveau projet](#création-dun-nouveau-projet).
 
+## Workflow
+
+- Step 1: Conventions applicables consultées (structure, métadonnées, auteur ADR, table des agents)
+- Step 2: Conventions appliquées ; nouveau projet : procédure de création suivie dans l'ordre
+- Step 3: Cohérence vérifiée avec les skills et agents ; étapes à impact validées par l'humain
+
+## Critères de complétion
+
+- [ ] L'arborescence du projet contient `decisions/`, `documentation/`, `models/`, `views/`, `presentations/` (`ls <racine-projet>`) et un `README.md` avec une section `## Description`
+- [ ] Nouveau projet : `multica agent list --output json` et `multica skill list --output json` montrent les agents et skills `core` attendus
+- [ ] Nouveau projet : la description complète fournie par l'humain figure dans le projet Multica et dans `README.md`
+- [ ] Chaque étape à impact (création de projet, dépôt de fichiers, création d'agents/skills) a une validation humaine explicite consignée sur l'issue
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Structure de répertoire par défaut
 
 Chaque projet d'architecture doit respecter la structure suivante :
@@ -239,11 +254,9 @@ Les agents sont créés — et doivent être recréés — sous le format :
 ## Règles d'application
 
 1. **Par défaut** : Ces paramètres s'appliquent à tout nouveau projet d'architecture
-2. **Priorité** : Ces paramètres priment sur toute instruction contraire dans les agents ou skills existants
-3. **Héritage** : Les agents (Manuel, Florian, Sylvain, …) et les skills (`architecture-solution-gabarits`, `create-architecture-decision-record`) doivent respecter cette structure
-4. **Table de correspondance** : Aucun agent ne duplique la table de correspondance des agents ; tout agent s'y référant utilise cette skill comme source unique
-5. **Exception** : Seule une instruction explicite de l'humain peut déroger à ces paramètres
-6. **Vérification** : Avant de commencer tout travail, vérifier que la structure du projet respecte ces conventions
+2. **Héritage** : Les agents (Manuel, Florian, Sylvain, …) et les skills (`architecture-solution-gabarits`, `create-architecture-decision-record`) doivent respecter cette structure
+3. **Exception** : Seule une instruction explicite de l'humain peut déroger à ces paramètres
+4. **Vérification** : Avant de commencer tout travail, vérifier que la structure du projet respecte ces conventions
 
 ## Cohérence avec les skills et agents existants
 

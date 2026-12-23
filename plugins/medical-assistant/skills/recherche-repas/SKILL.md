@@ -7,6 +7,28 @@ description: "Référentiel et mécanique de recherche de recettes pour planifie
 
 Cette skill fournit **la mécanique et les référentiels** nécessaires à la recherche de recettes et à la planification de repas : registre des appareils, emplacement et format des fichiers de données, format de l'emplacement de recette, extraction des ingrédients.
 
+## Workflow
+
+- Step 1: Fichiers de `appareils/` listés ; appareil demandé présent (sinon signalé, aucune capacité inventée)
+- Step 2: Chaque recette retenue n'utilise que des accessoires / modes listés dans le fichier de l'appareil
+- Step 3: `/nfs/workspace/datas/repas/` contient `repas-retenus.md`, `repas-exclus.md`, `ingredients-refuses.md` ; fichiers lus avant toute proposition
+- Step 4: Aucun plat proposé n'est dans `repas-exclus.md` ni ne contient un ingrédient de `ingredients-refuses.md`
+- Step 5: Chaque plat gardé a son emplacement de recette (appareil + livre/page, URL ou chemin) dans la suggestion et dans `repas-retenus.md`
+- Step 6: Liste d'ingrédients principaux pour 4 personnes, condiments exclus
+- Step 7: Décisions écrites sur disque, front matters (`count`, `updated`, `oldest`, `newest`) resynchronisés
+- Step 8: `python3 plugins/medical-assistant/scripts/sensors/fichiers_repas_conformes.py --data-dir /nfs/workspace/datas/repas --strict` retourne 0
+
+## Critères de complétion
+
+Le travail s'arrête quand toutes les cases sont cochées, chacune avec sa preuve :
+
+- [ ] `python3 plugins/medical-assistant/scripts/sensors/fichiers_repas_conformes.py --data-dir /nfs/workspace/datas/repas --strict` retourne le code 0
+- [ ] Les front matters (`count`, `updated`, `oldest`, `newest`) de `repas-retenus.md`, `repas-exclus.md` et `ingredients-refuses.md` sont resynchronisés (vérifié par le sensor ci-dessus)
+- [ ] Chaque plat retenu a son emplacement de recette dans `repas-retenus.md` (`grep` du plat)
+- [ ] Aucun plat proposé ne figure dans `repas-exclus.md` (`grep` du plat dans ce fichier sans résultat)
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Appareils de cuisine — registre extensible
 
 La skill est **générique** : elle ne connaît aucun appareil « en dur ». Chaque appareil (robot cuiseur, four, friteuse, etc.) est décrit dans son **propre fichier de référence** sous `appareils/`. Ajouter un appareil = ajouter un fichier ; rien d'autre à changer.
@@ -140,5 +162,5 @@ Pour un plat gardé, produire la liste d'achats :
 
 ## Garde-fou de données
 
-- `/nfs/workspace/datas/repas/` est la source de vérité : écrire immédiatement après chaque décision et garder chaque front matter synchronisé avec son corps.
+- `/nfs/workspace/datas/repas/` est la source de vérité : écrire immédiatement après chaque décision, puis lancer le sensor `fichiers_repas_conformes.py` (`--strict`).
 - Ne jamais fusionner, pousser ni ouvrir de PR sur le dépôt `homelab-portfolio` sans validation explicite de l'humain.

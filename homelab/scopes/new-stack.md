@@ -29,4 +29,6 @@ bloquant** à la frontière Production → Validation (voir `gates.md`, frontiè
 cohérent avec le sensor `terraform-no-sni` déjà bloquant sur `new-stack`. Le domaine / FQDN
 d'exposition y est écrit **en clair**, jamais via `${SNI}`.
 
+**ADR de service.** Le stage `service-adr` s'exécute sous ce scope pour tout ajout de service ou de stack : l'ADR est validée au gate granulaire de l'Idéation avant le Cadrage ; un refus arrête la demande.
+
 Appartenance : matrice stage × scope de [`scopes-and-axes.md`](../common/protocols/scopes-and-axes.md).

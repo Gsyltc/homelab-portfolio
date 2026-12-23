@@ -9,18 +9,33 @@ metadata:
 
 Une demande vise **un seul workflow** (`core`, `homelab`, `matching-cv-ao`). Aucun lien entre workflows. En cas de doute sur le workflow visé, demander à l'humain.
 
+## Workflow
+
+- Step 1: Workflow visé identifié (un seul), ADR pertinentes présélectionnées via l'index : `python3 scripts/adr_index.py ...`
+- Step 2: Carte du workflow générée : `python3 scripts/workflow_map.py <workflow>` → carte affichée
+- Step 3: Fiche de changement rédigée (un verdict par ADR retenue, carte de changement) et validée par l'humain, verdict structurant ou non arrêté
+- Step 4: Structurant : ADR `Proposed`, puis `python3 scripts/adr_index.py add <N>` ; sinon entrée CHANGELOG
+- Step 5: ADR validée par l'humain, implémentation selon les IMP-NNN
+- Step 6: Contrôle final : `python3 scripts/workflow_check.py <workflow>` → code 0, puis deux revues indépendantes sans écart ; `python3 scripts/adr_index.py check` → code 0 si une ADR est touchée
+- Step 7: Résumé des changements présenté pour l'accord de livraison
+
+## Critères de complétion
+
+- [ ] `python3 scripts/workflow_check.py <workflow>` se termine avec le code 0 (aucun ⛔ ni `indisponible`).
+- [ ] Si une ADR est créée ou amendée, `python3 scripts/adr_index.py check` se termine avec le code 0.
+- [ ] La fiche de changement contient un verdict par ADR retenue et la carte de changement, et la validation humaine explicite de la fiche est consignée.
+- [ ] Pour une modification structurante, le fichier `decisions/NNNN-*.md` porte une section `## Status` et la validation humaine de l'ADR est consignée.
+- [ ] Les verdicts des deux revues indépendantes (cohérence, sécurité) sont joints au résumé, sans écart ouvert.
+- [ ] Le résumé des changements est présenté, sans commit, push ni PR avant l'accord de livraison.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Flux
 
-1. Décisions passées : présélection ciblée (§ Décisions passées).
-2. Connaître le workflow : `python3 scripts/workflow_map.py <workflow>`. La carte (phases, stages, `consumes` / `requires_stage`, agents, gates, sensors, scopes) est générée, jamais stockée. Elle ne porte pas l'intention : celle-ci vient des ADR retenues.
-3. Fiche de changement ([`references/fiche-de-changement.md`](references/fiche-de-changement.md)), avec un **verdict de relation** pour chaque ADR retenue (§ Relations entre ADR) et la **carte de changement** : un seul graphe Mermaid en couleurs (rouge supprimé, vert nouveau, violet modifié, blanc inchangé) des seuls éléments touchés, avec phases, stages et gates ([`references/carte-de-changement.md`](references/carte-de-changement.md)). **Validation de la fiche** par l'humain.
-4. Verdict de la fiche :
-   - non structurant : implémenter depuis les `ACT-NNN`, ajouter une entrée `CHANGELOG`, pas d'ADR ;
-   - structurant : rédiger l'ADR `Proposed` à partir de la fiche, puis l'index (§ Index).
-5. **Validation de l'ADR** par l'humain. Implémenter ensuite selon les `IMP-NNN`.
-6. **Contrôle final** après l'implémentation, avant le résumé pour l'accord de livraison (§ Contrôle final).
-
-Sans validation explicite, ne pas passer à l'étape suivante. Chaque choix est validé séparément.
+- **Carte du workflow** : `python3 scripts/workflow_map.py <workflow>`. Elle (phases, stages, `consumes` / `requires_stage`, agents, gates, sensors, scopes) est générée, jamais stockée, et ne porte pas l'intention : celle-ci vient des ADR retenues.
+- **Fiche de changement** ([`references/fiche-de-changement.md`](references/fiche-de-changement.md)) : un **verdict de relation** pour chaque ADR retenue (§ Relations entre ADR) et la **carte de changement**, un seul graphe Mermaid en couleurs (rouge supprimé, vert nouveau, violet modifié, blanc inchangé) des seuls éléments touchés, avec phases, stages et gates ([`references/carte-de-changement.md`](references/carte-de-changement.md)).
+- **Verdict de la fiche** : non structurant, on implémente depuis les `ACT-NNN`, avec une entrée `CHANGELOG` et sans ADR ; structurant, on rédige l'ADR `Proposed` à partir de la fiche, puis l'index (§ Index).
+- **Validations humaines** : fiche, puis ADR. Sans validation explicite, ne pas passer à l'étape suivante ; chaque choix est validé séparément.
 
 ## Contrôle final
 

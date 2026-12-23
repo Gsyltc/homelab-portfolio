@@ -9,6 +9,26 @@ description: "Éligibilité au crédit d'impôt CDAE-IA (Développement des affa
 
 > **Portée.** Cette skill fournit une **capacité d'analyse et d'estimation à titre informatif, non contractuelle et sans valeur de conseil fiscal**. Les attestations et le traitement fiscal relèvent d'Investissement Québec et de Revenu Québec. Les montants estimés ne remplacent pas l'avis d'un fiscaliste.
 
+## Workflow
+
+- Step 1: Conditions d'éligibilité relues
+- Step 2: Verdict Oui/Non consulté dans `<projet>/.a-valider/<issue>/verdict_cdae_ai.json` (produit par `core/scripts/cdae_eligibility.py evaluer` → code retour 0)
+- Step 3: Écriture de CDAE-AI proposée sans écraser de valeur existante
+- Step 4: Demande explicite d'estimation confirmée
+- Step 5: Informations de calcul complètes
+- Step 6: Estimation présentée avec mention non contractuelle
+- Step 7: Validation humaine obtenue avant écriture ou estimation
+
+## Critères de complétion
+
+- [ ] `verdict_cdae_ai.json` existe et son champ `evalue` est lu avant toute proposition d'écriture (verdict non évalué → aucune écriture proposée).
+- [ ] La description du projet n'a aucune valeur `CDAE-AI:` écrasée (diff : au plus un ajout de ligne, aucune ligne existante modifiée).
+- [ ] Toute estimation du crédit répond à une demande explicite de l'humain, citée dans l'issue.
+- [ ] Toute estimation présentée contient la mention « non contractuel » et liste les données fournies par l'humain.
+- [ ] La validation humaine explicite (Keep) de l'écriture ou de l'estimation est consignée sur l'issue.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Acteurs
 
 - **Architecture Solution & Intégration (coordinateur)** : lance le calcul du verdict en Initialization (script du workflow sur contrat Laya), le trace sur l'issue et le porte au gate de validation humaine, qui décide de l'écriture `CDAE-AI: Oui / Non` dans la description du projet.

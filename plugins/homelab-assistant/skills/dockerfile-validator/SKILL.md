@@ -9,6 +9,25 @@ Validate Dockerfiles with deterministic stages, clear severity reporting, and ex
 
 > **Périmètre Homelab (A7).** Dans le workflow Homelab, cette skill s'applique **uniquement aux stacks *build-from-source*** — celles qui construisent une image localement (`build:` dans le `docker-compose`, présence d'un `Dockerfile`). Pour une stack qui tire une **image déjà publiée** (registry public/privé, pas de `Dockerfile` à construire), `dockerfile-validator` **ne s'applique pas** ; le durcissement passe alors par la skill `docker-composer` et la revue de l'Analyste QA.
 
+## Workflow
+
+- Step 1: Run the preflight and path setup (`test -f` on the script and on the target Dockerfile)
+- Step 2: Read the target Dockerfile explicitly
+- Step 3: Run the validation script: `bash $SKILL_DIR/scripts/dockerfile-validate.sh <Dockerfile>` → report printed; exit code 0 (2 = tool or input error)
+- Step 4: Classify findings by severity; take the no-issue fast path when there are no findings, otherwise load references only for the issue categories found
+- Step 5: Produce the standard report
+- Step 6: Offer to apply fixes; if fixes are applied, rerun the script and report the final status
+
+## Critères de complétion
+
+- [ ] `test -f` succeeds on `scripts/dockerfile-validate.sh` and on the target Dockerfile.
+- [ ] `bash $SKILL_DIR/scripts/dockerfile-validate.sh <Dockerfile>` was run and its output is captured in the report (exit code noted; 2 means tool or input error to report).
+- [ ] Every finding is classified `Critical`, `High`, `Medium` or `Low`, or the report states that no finding exists.
+- [ ] The report follows the standard template and lists the reference files actually read (none on the no-issue fast path).
+- [ ] If fixes were applied, the script was rerun and its new exit code is reported.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Trigger Phrases
 
 Use this skill when the user asks for tasks like:
@@ -262,13 +281,6 @@ Optional strict mode for CI environments that must enforce ShellCheck:
 ```bash
 STRICT_SHELLCHECK=true bash devops-skills-plugin/skills/dockerfile-validator/scripts/test_validate.sh
 ```
-
-## Progressive Disclosure Rules
-
-- Always read the target Dockerfile first.
-- Do not read any reference files unless findings require them.
-- Read only the matching reference file(s) from the issue-to-reference mapping.
-- Do not reread the same reference unless new issue categories appear.
 
 ## Done Criteria
 

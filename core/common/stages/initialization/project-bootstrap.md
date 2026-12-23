@@ -39,6 +39,7 @@ Répertoire introuvable ou ambigu → **halt-and-ask** : demander confirmation �
 
 - **Présent** ⇒ ne rien faire : la vérification est **idempotente**, on ne **réinitialise jamais** un fichier d'état existant.
 - **Absent** ⇒ **l'initialiser tel que défini dans le gabarit** (tous les éléments à **0 %**). L'initialisation est **déléguée à son propriétaire** (Architecte de solution intégrateur).
+- **Copie dans l'espace documentaire** : publier (ou mettre à jour si elle existe) la copie de la checklist ([`plateforme.md`](../../protocols/plateforme.md), « Espace documentaire »). Primitive absente : halt-and-ask.
 
 ### Step 3 — Détecter Git
 

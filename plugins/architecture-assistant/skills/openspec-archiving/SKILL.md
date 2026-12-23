@@ -17,19 +17,14 @@ Archiving involves two main operations:
 
 ## Workflow
 
-Copy this checklist and track progress:
-
-```
-Archive Progress:
-- [ ] Step 1: Verify implementation is complete
-- [ ] Step 2: Review spec deltas to merge
-- [ ] Step 3: Create timestamped archive directory
-- [ ] Step 4: Merge ADDED requirements into living specs
-- [ ] Step 5: Merge MODIFIED requirements into living specs
-- [ ] Step 6: Merge REMOVED requirements into living specs
-- [ ] Step 7: Move change folder to archive
-- [ ] Step 8: Validate living spec structure
-```
+- Step 1: Verify implementation is complete (grep des tâches non cochées → aucune ligne)
+- Step 2: Review spec deltas to merge
+- Step 3: Create timestamped archive directory
+- Step 4: Merge ADDED requirements into living specs
+- Step 5: Merge MODIFIED requirements into living specs
+- Step 6: Merge REMOVED requirements into living specs
+- Step 7: Move change folder to archive
+- Step 8: Validate living spec structure (greps `### Requirement:` / `#### Scenario:` → lignes listées)
 
 ### Step 1: Verify implementation is complete
 
@@ -233,6 +228,16 @@ done
 - Verify markdown formatting is correct
 - Check requirements flow logically
 - Ensure no duplicate requirements exist
+
+## Critères de complétion
+
+- [ ] `grep -n '^[[:space:]]*[-*] \[ \]' openspec/changes/{change-id}/tasks.md` ne renvoie aucune ligne avant l'archivage
+- [ ] `ls -la openspec/changes/archive/${TIMESTAMP}-{change-id}` liste le dossier archivé
+- [ ] `ls openspec/changes/ | grep "{change-id}"` ne renvoie rien
+- [ ] `grep -n "### Requirement:" openspec/specs/**/*.md` et `grep -n "#### Scenario:" openspec/specs/**/*.md` listent les exigences et scénarios fusionnés, au format attendu
+- [ ] Si une précondition manquait, aucun archivage n'a eu lieu et le manque est consigné dans le retour au délégant
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 ## Merge Logic Reference
 

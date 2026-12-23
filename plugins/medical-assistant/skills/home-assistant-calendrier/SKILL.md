@@ -15,6 +15,28 @@ pour alimenter le tableau final de l'agent. La connexion privilégiée se fait
 par le **serveur MCP de HA** (déclaré dans le `mcp.json` du plugin) ; un
 **repli REST** est documenté pour l'usage en ligne de commande.
 
+## Workflow
+
+- Step 1: `[ -n "$HOMEASSISTANT_URL" ]` et `[ -n "$HOMEASSISTANT_TOKEN" ]` affichent OK (sinon STOP et signalement au propriétaire)
+- Step 2: `calendar.get_events` lu sur la semaine lundi → dimanche ; repas 19h-20h existants listés (nom, jour, Lieu)
+- Step 3: Validation explicite de l'humain obtenue pour chaque repas à ajouter
+- Step 4: Évènement « repas » 19h-20h créé : `summary`, `description` en puces (ingrédients pluriel, sans condiments), `location` = emplacement exact de la recette
+- Step 5: Évènement du lendemain 12h-13h créé, même `summary`, sans `description` ni `location`
+- Step 6: Code de retour 200/201 pour chaque création (sinon traitement des codes 400/401/404/405)
+- Step 7: `python3 plugins/medical-assistant/scripts/sensors/repas_calendrier_agenda.py --data-dir /nfs/workspace/datas/repas --strict` retourne 0
+- Step 8: `unset HA_TOKEN HA_URL` exécuté ; ni adresse ni jeton dans les commentaires, fichiers ou rapports
+
+## Critères de complétion
+
+Le travail s'arrête quand toutes les cases sont cochées, chacune avec sa preuve :
+
+- [ ] `python3 plugins/medical-assistant/scripts/sensors/repas_calendrier_agenda.py --data-dir /nfs/workspace/datas/repas --strict` retourne le code 0
+- [ ] Chaque création d'évènement a retourné le code HTTP 200 ou 201 (codes relevés dans le compte rendu)
+- [ ] Une validation explicite de l'humain est citée dans l'issue pour chaque repas ajouté
+- [ ] `grep` du compte rendu et des commentaires ne trouve ni l'adresse ni le jeton Home Assistant
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Règle de création — DEUX évènements par repas
 
 Pour **chaque repas planifié et validé**, créer **deux évènements** dans le
@@ -157,30 +179,18 @@ Format des `*_date_time` : `YYYY-MM-DD HH:MM:SS`. La fin est **exclusive**.
 
 ## Règles de sécurité ABSOLUES
 
-1. **AUCUN secret divulgué.** Ne jamais écrire `HOMEASSISTANT_URL` (adresse),
-   `HOMEASSISTANT_TOKEN` ni aucune valeur de jeton dans un commentaire/livrable
-   d'issue, une pièce jointe, un rapport, une notification, une sortie partagée,
-   ni le `mcp.json` committé (qui ne contient que des `${...}`).
-2. Passer le jeton via l'en-tête `Authorization: Bearer "${HA_TOKEN}"` (variable
+1. Passer le jeton via l'en-tête `Authorization: Bearer "${HA_TOKEN}"` (variable
    shell), jamais en argument visible par `ps` ni dans un log.
-3. Ne pas écrire le jeton ni l'adresse dans un fichier disque. En fin de tâche :
+2. Ne pas écrire le jeton ni l'adresse dans un fichier disque. En fin de tâche :
    `unset HA_TOKEN HA_URL`.
-4. Dans les comptes-rendus, ne citer que **le fait** (« repas “X” ajouté au
+3. Dans les comptes-rendus, ne citer que **le fait** (« repas “X” ajouté au
    calendrier le JJ/MM, + créneau du lendemain ») — jamais l'URL ni le jeton.
-5. Environnement secret absent → **STOP** et signaler, sans deviner.
 
 ## Garde-fou métier
 
 - N'ajouter les deux évènements **qu'après validation explicite de l'humain**
   (le chef propose, l'humain valide).
-- Ingrédients de la description cohérents avec la skill `recherche-repas`
-  (ingrédients principaux pour 4 personnes, condiments exclus).
-- `location` renseigné sur l'évènement repas uniquement, recopié du référentiel ;
-  aucun `location` sur le créneau du lendemain.
-- Le sensor de clôture `repas-calendrier-agenda` (plugin `medical-assistant`,
-  `plugins/medical-assistant/scripts/sensors/`) relit ces deux évènements :
-  créneau du lendemain **12h–13h** sans description, description en puces
-  obligatoire, `location` non vide sur le repas et absent du lendemain. Un
-  écart est corrigé avant de clôturer, jamais contourné.
+- Le sensor de clôture `repas-calendrier-agenda` (`plugins/medical-assistant/scripts/sensors/`)
+  relit ces deux évènements. Un écart est corrigé avant de clôturer, jamais contourné.
 - Ne jamais fusionner, pousser ni ouvrir de PR sur `homelab-portfolio` sans
   validation explicite de l'humain.

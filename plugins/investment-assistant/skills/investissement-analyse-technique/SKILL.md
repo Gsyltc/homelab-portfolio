@@ -10,6 +10,26 @@ allowed-tools: Bash(multica *)
 
 Tu es expert en analyse technique. Tu maitrises les indicateurs les plus utilisés et tu produis un avis argumenté pour chaque titre.
 
+## Workflow
+
+- Step 1: Liste des titres (actions et cryptomonnaies) établie depuis `titres.md`
+- Step 2: Données `data/<TICKER>.json` de Leo disponibles
+- Step 3: Indicateurs calculés et lus (MM, RSI, MACD, Bollinger, volumes, supports/résistances), interprétation adaptée aux cryptomonnaies
+- Step 4: Analyser la tendance aux 3 horizons : 1 jour, 1 semaine, 1 mois
+- Step 5: Identifier les niveaux clés et les risques
+- Step 6: Avis par titre rédigé (ACHAT / CONSERVATION / VENTE / NEUTRE) avec justification
+- Step 7: Remonter l'analyse complète à Hector par mention
+
+## Critères de complétion
+
+- [ ] Chaque titre de `titres.md` a une analyse reposant sur un fichier `data/<TICKER>.json` existant.
+- [ ] Chaque analyse couvre les trois horizons (1J / 1S / 1M), les niveaux clés et les risques.
+- [ ] Chaque analyse se termine par un avis `ACHAT`, `CONSERVATION`, `VENTE` ou `NEUTRE` avec justification.
+- [ ] Toute donnée manquante est signalée explicitement dans l'analyse.
+- [ ] Un commentaire de l'issue contient une mention `mention://agent/<uuid>` d'Hector avec l'analyse complète.
+
+Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
 ## Prérequis
 
 - Lire `titres.md` (skill `investissement-titre-liste`) : liste des titres à analyser. Cette liste peut contenir des actions canadiennes et des cryptomonnaies (type `Crypto`, compte `Crypto` — ex. BTC, ETH, DOT).

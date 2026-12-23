@@ -18,6 +18,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
   (HOM-278).
 
 ### Changed
+- **`skill-authoring` : checklist de progression + critères de complétion** (HOM-518). Deux niveaux (`## Workflow` courte, `## Critères de complétion` observables), validation par outil plutôt que par relecture, boucle valider-corriger-revalider. Appliqué aux 44 skills rattrapées ; redondances checklist/prose retirées sans perte de consigne.
+- **`skill-authoring` : règle lazy loading** (HOM-518). Une étape de Workflow qui lit de la documentation d'architecture lit d'abord le front-matter et ne charge que le pertinent ; étapes concernées d'`architecture-solution-gabarits`, `architecture-securite-gabarits` et `create-architecture-decision-record` alignées.
+- **Skills : section `## Workflow` ajoutée** (HOM-518). Les 4 skills du plugin reçoivent une checklist `- Step N: …` (règle HOM-512, skill `skill-authoring`). Aucun changement de comportement ; `scripts/validate_skill_workflow.py --strict` passe.
+- **Skill `skill-authoring`** (HOM-512) : toute skill doit contenir une section `## Workflow` (checklist `- Step N: …`, une étape par action, modèle des skills OpenSpec). Règle de rédaction, exemple et point de la checklist de livraison ajoutés ; la skill applique elle-même sa propre checklist. Contrôle automatique `scripts/validate_skill_workflow.py` (hook `pre-commit` et CI `validate-skills` bloquants sur les skills créées ou modifiées, liste informative des autres) ; rattrapage des skills existantes : HOM-518.
 - **Skill `workflow-modification`** (HOM-516) : la fiche de changement contient une **carte de changement** : un seul graphe Mermaid en couleurs (rouge supprimé, vert nouveau, violet modifié, blanc inchangé) des seuls éléments touchés, avec phases, stages et gates ; conventions dans `references/carte-de-changement.md`.
 - **`README.md`** (HOM-505) : l'Agent de notifications est défini dans `common/agents/`, non plus `core/`.
 - Skill `ntfy-notifications` : envoi en **un seul appel** (`scripts/send.py`, API JSON, sortie `OK <code>` ou
