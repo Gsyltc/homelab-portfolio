@@ -1,6 +1,6 @@
 # Protocole — revue (reviewer) Homelab
 
-Deux natures de revue coexistent dans le workflow Homelab, distinctes et non substituables. Miroir Homelab de [`core/common/protocols/reviewer.md`](../../../core/common/protocols/reviewer.md), adapté à l'équipe DevOps Homelab (pas d'Architecte cybersécurité dédié ; la sécurité technique est portée par l'**Analyste QA**, le jugement de posture par l'**Architecte de sécurité Homelab**).
+Trois natures de revue coexistent dans le workflow Homelab, distinctes et non substituables (contrôle qualité central, contrôle sécurité, revue d'ADR de service). Miroir Homelab de [`core/common/protocols/reviewer.md`](../../../core/common/protocols/reviewer.md), adapté à l'équipe DevOps Homelab (pas d'Architecte cybersécurité dédié ; la sécurité technique est portée par l'**Analyste QA**, le jugement de posture par l'**Architecte de sécurité Homelab**).
 
 ## 1. Contrôle qualité central (Tech Lead — advisory)
 
@@ -22,6 +22,16 @@ Portée : sécurité de base d'un homelab (secrets, exposition réseau, permissi
 - **Architecte de sécurité Homelab** : **jugement** de posture (voix adoptée / sollicité pour les décisions structurantes de sécurité et la couche `global` des règles).
 - **Déclenché systématiquement** dès qu'un stage produit ou modifie une surface de sécurité (compose, Terraform, hardening, exposition, Traefik, secrets). Le Tech Lead intègre les recommandations **avant** la validation humaine.
 - **Plancher SG-3** : aucun contrôle qualité central, aucun gate / sensor advisory ne peut porter, remplacer, conditionner ni court-circuiter ce contrôle. Un « vert » de gate ne dispense jamais du contrôle sécurité.
+
+## 3. Revue d'ADR de service (Analyste QA puis Architecte de sécurité Homelab)
+
+Portée : l'ADR d'un ajout ou d'un retrait de service, produite par [`service-adr`](../stages/ideation/service-adr.md). Distincte du parcours de revue unique ci-dessous, qui porte sur les livrables de la Production.
+
+- **Deux revues, l'une après l'autre**, chacune par une tâche de revue distincte, jamais par l'auteur de l'ADR (le Tech Lead Homelab). Pas de jointure : le Tech Lead lance la seconde à la remise de la première.
+- **Analyste QA** : cohérence avec les ADR existantes, absence de conflit, complétude de la recherche de remplacement, conformité au modèle.
+- **Architecte de sécurité Homelab** : impacts de sécurité du service ajouté ou retiré (exposition, authentification, secrets, données). Revue adversariale, plancher SG-3.
+- **Sans gate** : aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un Modify ou Redo de l'humain au gate de l'ADR ([`service-adr`](../stages/ideation/service-adr.md) Step 6). Chaque rapport suit [`report-format.md`](report-format.md) (`review-<agent>-<service>.yaml`) et porte ses notes d'implémentation, que l'auteur reporte telles quelles dans l'ADR.
+- La revue précède toujours le gate granulaire de l'ADR, qui reste la seule validation de fond.
 
 ## Parcours de revue unique (source unique)
 

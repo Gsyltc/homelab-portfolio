@@ -85,6 +85,7 @@ boundaries:
       - cibles_disponibles                 # Docker / Proxmox consignés (domaine stack)
       - documentation_flux_n8n             # existence et documentation du flux (scopes n8n)
       - documentation_home_assistant       # existence et documentation de l'élément (scopes Home Assistant)
+      - adr_service                        # ADR de service validée (`Accepted` ou `Rejected`) ; demande d'ajout ou de retrait seulement : sinon attestation « sans objet : aucune ADR de service »
     source_stages:
       intention_capturee: intent-capture
       scope_propose: scope-detection
@@ -95,7 +96,9 @@ boundaries:
       cibles_disponibles: deployment-target-preselection
       documentation_flux_n8n: n8n-documentation
       documentation_home_assistant: home-assistant-documentation
+      adr_service: service-adr
     checks: [artefacts-presents]
+    sensors: [adr-service-sections]        # forme des ADR de service au modèle (advisory)
     blocking_on_scope:
       - artifact: cible_retenue
         scopes: [new-stack, infra-terraform]
@@ -118,6 +121,8 @@ boundaries:
         scopes: [n8n-ecriture, n8n-lecture]
       - artifact: documentation_home_assistant
         scopes: [home-assistant-ecriture, home-assistant-lecture]
+      - artifact: adr_service
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 
   - id: phase1-sortie-version-update
     frontiere: "Sortie de la Phase 1 (Idéation), scope service-version-update : analyse d'impact de version"
@@ -277,7 +282,7 @@ boundaries:
 
 ## Contrôle des valeurs provisoires
 
-Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n'est porté par aucun gate de phase : il vit dans le stage [`kestra-deployment`](../common/stages/deploiement/kestra-deployment.md) Step 2 (bloquant, avant l'appel au flux, rejoué avant le lancement) et, en trace finale, dans [`closure`](../common/stages/deploiement/closure.md) Step 1.1. Le gate `phase5-cloture` ne conserve que la trace d'existence (`vault-secret-exists`).
+Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n'est porté par aucun gate de phase : il vit dans le stage [`kestra-deployment`](../common/stages/deploiement/kestra-deployment.md) Step 2 (bloquant, avant l'appel au flux, rejoué avant le lancement) et, en trace finale, dans [`closure`](../common/stages/deploiement/closure.md) Step 1.1. Le gate `phase5-cloture` ne conserve que la trace d'existence (`vault-secret-exists`). Le contrôle des ADR de service remplacées (`adr-service-sections`) est lancé par [`closure`](../common/stages/deploiement/closure.md) Step 2.2, sur les deux fichiers, et non par ce gate.
 
 ## En cas d'écart
 
