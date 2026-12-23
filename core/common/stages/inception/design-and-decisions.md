@@ -125,6 +125,7 @@ Ce stage conduit, sur l'**issue ADR** :
   - Chaque reviewer retourne son rapport au **lead**, jamais à l'autre reviewer ni au coordinateur ([`reviewer`](../../protocols/reviewer.md)).
   - Sans gate : le lead intègre les notes d'implémentation, sans renvoi ni nouvelle revue ; issue au statut en cours le temps de l'intégration.
 - **Proposition** : après les deux revues et sous le garde-fou de séparation des rôles, passage en `ADR Proposée`, puis gate humaine (section suivante et [`deliverables-breakdown`](deliverables-breakdown.md)).
+- **Publication** : au passage en `ADR Proposée`, copie de l'ADR dans l'espace documentaire (`ADR-NNNN <titre>`). Retrait à l'acceptation ou au rejet : mention humaine listant la copie à supprimer ([`plateforme.md`](../../protocols/plateforme.md), « Espace documentaire »). L'ADR reste dans le dépôt.
 
 ### Reflet du cycle de vie de l'ADR sur le statut d'issue (statuts personnalisés de la plateforme)
 
