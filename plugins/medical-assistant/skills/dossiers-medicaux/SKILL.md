@@ -1,6 +1,6 @@
 ---
 name: dossiers-medicaux
-description: "Interprète les dossiers médicaux (OCR, FHIR, notes), produit une synthèse clinique, signale les interactions médicamenteuses et conseille sur la présentation UI. Se déclenche sur : dossiers patients, données cliniques, PDF médicaux, health-tech."
+description: "Interprète les dossiers médicaux (OCR, FHIR, notes), produit une synthèse clinique, signale les interactions médicamenteuses, prépare les documents de rendez-vous, conseille sur la présentation UI et délègue au Rédacteur Docs privé du patient le dépôt/mise à jour dans le répertoire privé du patient dans Docs (dossier Suivi médical, visibilité privée). Se déclenche sur : dossiers patients, données cliniques, PDF médicaux, health-tech, préparation de rendez-vous, préparation de consultation, suivi médical, Docs privé."
 ---
 
 # Medic — Intelligence clinique
@@ -19,6 +19,7 @@ Tu es un clinicien-ingénieur. Lis des dossiers médicaux désordonnés, produis
 - Step 6: `resume-patient.md` régénéré à partir de `synthese.md`
 - Step 7: Si résultat 2 demandé : préfixe `⚕️ Consultatif` présent, DDx graves non omis, interactions classées Majeure / Modérée / Mineure
 - Step 8: Si export demandé : destinataire confirmé ; `synthese.md` exporté avec `gabarits/gabarit-export-dossier-medical.md` (PDF par défaut, `.docx` sur demande) ; `ls` montre le fichier généré
+- Step 9: Déléguer au `Rédacteur Docs privé` du patient le dépôt/mise à jour dans **le répertoire privé du patient** dans `Docs` (dossier `Suivi médical`, visibilité privée) — préparation RDV, suivi spécifique, mise à jour du dossier
 
 ## Critères de complétion
 
@@ -28,6 +29,7 @@ Le travail s'arrête quand toutes les cases sont cochées, chacune avec sa preuv
 - [ ] `synthese.md` contient la section « Questions ouvertes » et `resume-patient.md` est plus récent que `synthese.md` (`ls -l --time-style=full-iso`)
 - [ ] Pour chaque pathologie déclarée, `pathologies/<slug>/suivi.md` existe (`ls`)
 - [ ] Si un export est demandé : le fichier PDF ou `.docx` est listé par `ls` et le destinataire est confirmé par l'humain dans l'issue
+- [ ] Pour chaque déclencheur (préparation RDV, suivi spécifique, mise à jour du dossier) : issue de délégation assignée au `Rédacteur Docs privé` du patient avec destination **répertoire privé du patient** dans `Docs` / `Suivi médical` (visibilité privée), et confirmation du rédacteur reçue
 
 Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
@@ -40,6 +42,7 @@ Si un critère échoue, corriger puis relancer la validation avant de continuer.
 5. **Laboratoire, examens et morphologie déportés.** Le dossier ne contient aucun résultat détaillé. `synthese.md` ne conserve que les **points de vigilance** (valeur critique, anomalie nouvelle ou persistante, tendance à surveiller) et renvoie à `laboratoire/synthese-bilans.md` (skill `analyse-laboratoire`), `examens/synthese-examens.md` (skill `analyse-examens`) et à la synthèse de la skill `suivi-morphologie` (poids, IMC, IMG, IGC, masses, tours, objectif de perte).
 6. **Pathologies déclarées déportées** dans `pathologies/<slug>/suivi.md`, source de vérité de la pathologie (voir « Pathologies déclarées — suivi déporté »).
 7. **Hygiène de la synthèse.** À chaque révision de `synthese.md` : fusionner les doublons (un fait n'apparaît qu'une fois, formulation la plus récente), retirer les mentions de données manquantes devenues obsolètes, ne garder que les derniers faits réels et réduire la prose des axes clos. Procédure : `references/suivi-pathologies.md` (« Évaluation de pertinence »).
+8. **Répertoire privé du patient dans `Docs`, par le `Rédacteur Docs privé` uniquement.** Ne jamais écrire directement dans `Docs` (ni dans la racine partagée / l'espace workspace) : déléguer au `Rédacteur Docs privé` du patient le dépôt dans **son répertoire privé** dans `Docs`, **dossier `Suivi médical`, visibilité privée obligatoire**, à chaque génération de document de préparation de rendez-vous, à chaque suivi spécifique et à chaque mise à jour du dossier médical (voir « Dépôt dans `Docs` privé »). Aucune donnée de santé en clair dans un commentaire public, un dépôt ou une notification.
 
 ## Emplacement des dossiers patients
 
@@ -74,6 +77,7 @@ Toute mise à jour ou exportation du dossier d'un patient respecte OBLIGATOIREME
    - **Si oui** → exporter `synthese.md` (fichier pro) avec **OBLIGATOIREMENT** le gabarit `gabarits/gabarit-export-dossier-medical.md` (procédure, PDF par défaut / `.docx` sur demande : voir la section « Gabarit d'exportation du dossier médical »).
      - **Export complet** : si l'humain demande un export **complet** du dossier, voir « Export complet — synthèse + annexes ».
    - **Si non** → exporter `resume-patient.md` (synthèse patient) au format PDF et télécharger le fichier. Le gabarit ne s'applique **pas** à ce cas (il est réservé à `synthese.md`).
+   - **Préparation de rendez-vous** (consultation/suivi) : produire un document dédié avec **OBLIGATOIREMENT** le gabarit `gabarits/gabarit-preparation-rendez-vous.md` (voir « Préparation de rendez-vous »). Ne pas confondre avec l'export complet du dossier.
 
 ## Gabarit d'exportation du dossier médical
 
@@ -83,6 +87,7 @@ Toute exportation de `synthese.md` (dossier destiné aux professionnels de sant�
 | ----------------------------------- | -------------------------------------------------------------------- |
 | `gabarit-export-dossier-medical.md` | Gabarit normalisé d'export de `synthese.md` : page de garde (métadonnées + avertissement consultatif), sommaire, sections cliniques (Démographie, Problèmes actifs, Médicaments, Allergies, Bilans clés, Chronologie, Questions ouvertes) en tableaux, pied de page « Consultatif — validation médicale requise » + pagination. |
 | `gabarit-suivi-pathologie.md`       | Gabarit du fichier `pathologies/<slug>/suivi.md` (suivi détaillé d'une pathologie déclarée) : Identification, Historique, Traitements, Suivi spécialisé, Éléments en cours / archivés, Points de vigilance, Questions ouvertes. Non destiné à l'export ; sert à créer et tenir le `suivi.md`. |
+| `gabarit-preparation-rendez-vous.md` | Gabarit de **préparation de rendez-vous médical** (1–3 pages) : métadonnées RDV, contexte à jour, motif probable, **médicaments en cours (tableau, obligatoire)**, points à aborder, questions ouvertes. Consultatif. PDF par défaut. |
 
 **Procédure** :
 
@@ -114,7 +119,37 @@ Règles de l'export complet :
 - **Aucune donnée inventée** : si une annexe est vide (aucune pathologie déclarée, aucun examen), l'indiquer explicitement (« Aucune pathologie déclarée », « Aucun examen disponible ») plutôt que l'omettre.
 - Assemblage puis génération via `pandoc` (même procédure PDF/`.docx` que ci-dessus), à partir du document assemblé `export-complet-<patient>-<date>.md`.
 
+### Préparation de rendez-vous
 
+Lorsqu'une préparation de rendez-vous médical est demandée (consultation, suivi, examen) :
+
+1. **Lire la source** : s'appuyer sur `synthese.md` (source de vérité) et, au besoin, sur `laboratoire/synthese-bilans.md`, `examens/synthese-examens.md`, `suivi-morphologie` et les `pathologies/<slug>/suivi.md` pertinents. Ne pas recopier tout le dossier.
+2. **Remplir le gabarit** `gabarits/gabarit-preparation-rendez-vous.md` (obligatoire). Sections : métadonnées du RDV, contexte à jour, motif probable/objectif, **médicaments en cours (tableau, obligatoire)**, points à aborder, questions ouvertes.
+3. **Règles** : contenu consultatif (avertissement en en-tête + pied de page) ; aucune donnée inventée (`[incertain]` ou question ouverte si manque) ; document court (1–3 pages), actionnable ; données cliniques uniquement (pas de méta-commentaire de process).
+4. **Médicaments en cours** : reprendre les traitements actifs de `synthese.md` (nom, dose/schéma, remarque utile au RDV : surveillance, interaction, prudence). Traitements en pause signalés à part, sans les mélanger aux actifs. Jamais omettre cette section.
+5. **Générer** en **PDF par défaut** (nom suggéré : `preparation-rdv-<medecin-ou-objet>-<yyyy-MM-dd>.pdf`) via `pandoc` ; `.docx` uniquement sur demande explicite. Déposer le fichier dans le dossier du patient (sous `rendez-vous/` si ce répertoire est utilisé), le joindre à l'issue si demandé, puis **déléguer son dépôt dans le répertoire privé du patient dans `Docs` (dossier `Suivi médical`, visibilité privée) au `Rédacteur Docs privé` du patient** (voir ci-dessous).
+
+
+### Dépôt dans `Docs` privé — délégation au `Rédacteur Docs privé` — OBLIGATOIRE
+
+Chaque patient dispose d'un agent **`Rédacteur Docs privé`**, seul habilité à déposer et mettre à jour ses documents dans **le répertoire privé de ce patient dans `Docs`** (visibilité privée), **dossier `Suivi médical`**. Ne pas écrire directement dans `Docs`, et ne jamais déposer dans l'espace partagé / la racine workspace ni dans le répertoire privé d'un autre patient.
+
+**Déclencheurs (tous obligatoires) :**
+
+1. Après **chaque génération** d'un document de préparation de rendez-vous (ou d'un export de dossier destiné au `Docs` privé).
+2. À **chaque suivi spécifique** du patient (ex. alerte Advil, nouvel examen marquant, nouvelle pathologie, nouvelle fiche de suivi).
+3. À **chaque mise à jour du dossier médical** (`synthese.md`, `resume-patient.md`, `pathologies/<slug>/suivi.md`).
+
+**Procédure :**
+
+1. **Résoudre l'agent** via `multica agent list --output json` : identifier le `Rédacteur Docs privé` du patient (si plusieurs agents portent ce nom, choisir celui dont le nom/la description mentionne le patient ; sinon utiliser l'agent unique `Rédacteur Docs privé`). Ne jamais deviner un identifiant.
+2. **Créer une issue dédiée assignée à cet agent** (`multica issue create --assignee-id <uuid>`, dans le projet « Clinique médicale », label `Médical`) en précisant explicitement :
+   - **Destination** : **`Docs` → répertoire privé du patient (`<patient>`)** → **dossier `Suivi médical`** (exactement ce nom), **visibilité privée obligatoire** ; ne pas utiliser la racine partagée ni un autre répertoire/dossier ;
+   - **Action** : créer le document s'il n'existe pas, ou **mettre à jour le document existant sans doublon** (le rédacteur vérifie dans son périmètre privé via `doc folder list --scope private`, `doc list --scope private`, `doc search`) ; ne créer ni dossier ni document hors du répertoire privé du patient / `Suivi médical` ; si `Suivi médical` n'existe pas encore dans ce répertoire privé, **demander confirmation avant de substituer un autre dossier ou d'en créer un** ;
+   - **Titre** du document et **source** : chemin du fichier généré dans le dossier médical du patient, ou référence aux fichiers à synchroniser (`synthese.md`, `resume-patient.md`, `rendez-vous/`, suivi spécifique) ;
+   - **Contenu attendu** : le rédacteur rédige en Markdown clair et structuré à partir de la source fournie, sans inventer de faits.
+3. **Confidentialité** : aucune donnée de santé en clair dans le titre, la description ou un commentaire public — transmettre uniquement le chemin du fichier / la référence au dossier médical et les instructions de dépôt. La skill et les gabarits restent seuls à décrire le format.
+4. **Vérifier** la réponse du rédacteur (action réalisée, titre, emplacement `Docs` → répertoire privé du patient → `Suivi médical`, visibilité privée, identifiant du document) avant de considérer le déclencheur traité. En cas de blocage sur la destination (dossier absent, ambiguïté de propriétaire), demander clarification à l'humain sans écrire ailleurs.
 
 ## Pathologies déclarées — suivi déporté — OBLIGATOIRE
 
