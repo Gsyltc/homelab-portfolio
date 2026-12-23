@@ -5,6 +5,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 
 ## [Non publié]
 
+### Added
+- `dossiers-medicaux` : gabarit `gabarit-preparation-rendez-vous.md` pour standardiser les préparations de rendez-vous (métadonnées RDV, contexte, motif, **médicaments en cours obligatoire**, points à aborder, questions ouvertes) ; procédure dédiée dans `SKILL.md`.
+- `dossiers-medicaux` : dépôt et mise à jour dans le **répertoire privé du patient** dans `Docs` (dossier `Suivi médical`, visibilité privée) **délégés au `Rédacteur Docs privé` du patient** après chaque préparation de rendez-vous, chaque suivi spécifique et chaque mise à jour du dossier médical ; aucune donnée de santé en clair dans les commentaires publics ; clarification obligatoire si la destination est ambiguë.
+
 ### Changed
 - **Skills : section `## Workflow` ajoutée** (HOM-518). Les 7 skills du plugin reçoivent une checklist `- Step N: …` (règle HOM-512, skill `skill-authoring`). La checklist sert de sensors : chaque étape porte une preuve observable (commande, fichier, sensor). Redondances supprimées (tableaux « Erreurs fréquentes », sections « Fichiers gérés » dupliquées, règles répétées) ; le détail opératoire reste dans la prose. Aucun changement de règle métier ; `scripts/validate_skill_workflow.py --strict` passe.
 - **Calendrier des repas — lien de la recette dans le champ « Lieu » et relecture de la semaine** (AUQU-182) :

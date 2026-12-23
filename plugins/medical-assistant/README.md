@@ -44,7 +44,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
-| `dossiers-medicaux` | Clinicien — interprétation des dossiers médicaux (OCR, FHIR, notes), synthèse clinique, interactions médicamenteuses, conseil UI | `gabarits/` (suivi pathologie, export dossier), `references/` (suivi des pathologies) |
+| `dossiers-medicaux` | Clinicien — interprétation des dossiers médicaux (OCR, FHIR, notes), synthèse clinique, interactions médicamenteuses, conseil UI | `gabarits/` (suivi pathologie, export dossier, préparation de rendez-vous), `references/` (suivi des pathologies) |
 | `analyse-laboratoire` | Biologiste clinicien — analyse et archivage des bilans de biologie médicale, comparaison aux références et à l'historique, synthèse pour les médecins | — |
 | `analyse-examens` | Clinicien — analyse et archivage des examens cliniques et d'imagerie (hors biologie), synthèse tableau | — |
 | `suivi-morphologie` | Clinicien — suivi de la composition corporelle (poids, IMC, IMG, IGC, tours, ratios, métabolisme de base), archivage horodaté et synthèse | — |
