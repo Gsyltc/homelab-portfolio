@@ -5,17 +5,35 @@ Vocabulaire : GitLab parle de **Merge Request (MR)**, pas de Pull Request.
 ## Authentification
 
 - **Git (clone, push)** : SSH avec la clé de l'environnement, ou HTTPS avec jeton. Pour SSH, vérifier la clé d'hôte (§ SSH ci-dessous).
-- **API / `glab mr create`** : jeton fourni par l'environnement, hors dépôt : variable `GITLAB_TOKEN`, ou `glab auth login --hostname <hôte> --stdin` alimenté depuis l'environnement. Ne jamais afficher, journaliser ni commiter le jeton.
-- Contrôle : `glab auth status`. Un `401` signifie « jeton absent ou invalide » : le push SSH peut marcher, pas la création de MR par `glab`.
+- **API / `glab mr create`** : jeton fourni par l'environnement, hors dépôt, avec **portée `api`** : variable `GITLAB_TOKEN`, ou `glab auth login --hostname <hôte> --stdin` alimenté depuis l'environnement. Ne jamais afficher, journaliser ni commiter le jeton.
+- Contrôle avant ouverture : `glab auth status`. Un `401` signifie « jeton absent ou invalide » : le push SSH peut marcher, pas la création de MR par `glab`.
 - Instance auto-hébergée : ajouter `--hostname <hôte>` ou `GITLAB_HOST=<hôte>`.
-
-Si `glab` est absent ou non authentifié, la livraison `pr` se replie sur le **lien « nouvelle MR »** (voir ci-dessous) et le signale sur l'issue.
+- Si `glab` est absent ou non authentifié (`401`), la livraison `pr` **est bloquée** : signaler la cause factuelle sur l'issue, sans secret et sans repli sur un lien « nouvelle MR » ; l'humain décide de la suite. Aucune fusion par l'agent.
 
 ## Mode 1 : branche d'issue + MR
 
-Les étapes 1 à 6 sont celles du mode 1 de [`github.md`](github.md) (checkout de la branche source, vérification, stage explicite ou par hunk, relecture de l'index, commit, `git push -u origin <branche-source>`). Puis :
-
 ```bash
+# 1. Se placer sur la branche d'issue source (fournie)
+git checkout "<branche-source>"
+
+# 2. Vérifier l'intégrité des fichiers du périmètre (existence, contenu non vide)
+git status
+
+# 3. Stager explicitement le PÉRIMÈTRE de l'issue + sous-tâches
+git add <fichiers-propres-a-l-issue>
+#    Fichier PARTAGÉ avec une autre issue : stage par HUNK
+git add -p <fichier-partage>        # y uniquement pour les hunks de l'issue
+
+# 4. Relire l'index AVANT de commiter
+git diff --cached --stat            # détail : git diff --cached
+
+# 5. Commiter
+git commit -m "<type>(<scope>): <résumé de la mise à disposition>"
+
+# 6. Pousser la branche source avec suivi distant
+git push -u origin "<branche-source>"
+
+# 7. Ouvrir la MR vers la branche cible fournie (après contrôle glab auth status conforme)
 glab mr create \
   --source-branch "<branche-source>" \
   --target-branch "<branche-cible>" \
@@ -28,14 +46,9 @@ glab mr create \
 
 Suivre [`depot-externe.md`](depot-externe.md). Ensuite, selon la livraison :
 
-- **`push-seul`** : ne pas créer de MR. Remonter le lien « nouvelle MR » pour que l'humain décide :
-
-  ```
-  https://<hôte>/<groupe>/<projet>/-/merge_requests/new?merge_request%5Bsource_branch%5D=<branche>
-  ```
-
-  Ajouter `&merge_request%5Btarget_branch%5D=<base>` pour pré-remplir la cible.
-- **`pr`** : depuis le clone isolé après le push, `glab mr create` comme ci-dessus.
+- **`commit-seul`** : aucun push ni `glab mr create` ; remonter le hash du commit et les `sha256` des fichiers.
+- **`push-seul`** : ne pas créer de MR ; remonter forge, dépôt, branche poussée, hash du commit et fichiers.
+- **`pr`** : depuis le clone isolé après le push, `glab mr create` comme ci-dessus ; remonter le lien de la MR.
 
 ## SSH
 

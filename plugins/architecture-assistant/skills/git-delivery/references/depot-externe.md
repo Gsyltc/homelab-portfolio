@@ -4,7 +4,7 @@
 
 ## Entrées
 
-URL du dépôt, branche de base (existante), nom de la nouvelle branche, correspondance `fichier source → chemin relatif cible`, identité du commit (nom, courriel), message de commit ([`gabarits.md`](gabarits.md)), livraison (`pr` ou `push-seul`), accord humain explicite.
+URL du dépôt, branche de base (existante), nom de la nouvelle branche, correspondance `fichier source → chemin relatif cible`, identité du commit (nom, courriel), message de commit ([`gabarits.md`](gabarits.md)), livraison (`pr`, `push-seul` ou `commit-seul`), accord humain explicite (jamais de fusion).
 
 Nom de branche : suivre la convention du dépôt, observée avant (`git ls-remote --heads <url>`) et citée dans la remontée. Ne pas inventer de préfixe.
 
@@ -30,7 +30,7 @@ Le script, dans l'ordre :
 6. commite avec l'identité fournie (`git -c`, sans toucher à la configuration git), pousse sans force ;
 7. supprime le clone et imprime un JSON : `commit`, `branch`, `pushed`, `files` avec leur `sha256`.
 
-Le JSON alimente la remontée. Après le push, la livraison `pr` ou `push-seul` suit la référence de la forge.
+Le JSON alimente la remontée. Pour `commit-seul`, reproduire les vérifications 1 à 5 dans le clone jetable, commiter avec l'identité fournie (`git -c`) puis supprimer le clone **sans push** ; remonter le hash du commit avec les `sha256` des fichiers. Après le push, la livraison `pr` ou `push-seul` suit la référence de la forge ; sur `401` ou authentification absente pour `pr`, signaler le blocage sans repli sur un lien « nouvelle PR / MR ».
 
 ## Clé d'hôte SSH
 

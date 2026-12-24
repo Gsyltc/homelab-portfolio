@@ -5,7 +5,7 @@ Définitions conformes (front-matter YAML + corps Markdown, même format que [`c
 ## Rôles génériques → fichiers
 
 | Rôle générique (workflow) | Fichier | Objet |
-|---|---|---|
+| --- | --- | --- |
 | Tech Lead Homelab | [tech-lead-homelab-agent.md](tech-lead-homelab-agent.md) | Coordinateur + contrôleur qualité central ; délègue aux spécialistes, applique le verrou par stack, demande la validation humaine. |
 | Spécialiste Docker | [docker-specialist-agent.md](docker-specialist-agent.md) | Crée/modifie les docker-compose optimisés Swarm. Produit le livrable. |
 | Analyste QA | [analyste-qa-agent.md](analyste-qa-agent.md) | Vérifie les livrables produits par les spécialistes — docker-compose (YAML, Swarm, hardening technique, Traefik) et configuration Terraform `.tfvars` (structure HCL, variables, absence de `${SNI}`/secret) — et renvoie les défauts à leur créateur (Spécialiste Docker ou Spécialiste Terraform ; contrôle, sans correction). Intervient après création. Relit aussi l'ADR d'un ajout ou d'un retrait de service (revue de cohérence, sans la modifier). |
@@ -18,7 +18,7 @@ Définitions conformes (front-matter YAML + corps Markdown, même format que [`c
 ## Agent partagé (non dupliqué ici)
 
 - **Agent de notifications** — utilitaire de workspace partagé entre les deux workflows. Sa définition conforme unique vit dans [`common/agents/notification-agent.md`](../../common/agents/notification-agent.md) (source unique de vérité) ; le Tech Lead Homelab le mentionne après résolution de son identifiant. Pas de duplication sous `homelab/agents/` pour éviter deux sources divergentes.
-- **Experte d'archivage** — agent commun, définition unique dans [`common/agents/archiving-agent.md`](../../common/agents/archiving-agent.md). Le Tech Lead Homelab lui délègue, après résolution de son identifiant, le commit et le push des fichiers déposés ([`remote-push`](../common/stages/deploiement/remote-push.md)). Elle exécute une tâche aux paramètres résolus et ne décide ni du push ni de la branche.
+- **Experte d'archivage** — agent commun, définition unique dans [`common/agents/archiving-agent.md`](../../common/agents/archiving-agent.md). Le Tech Lead Homelab lui délègue, après résolution de son identifiant, la mise à disposition des fichiers déposés ([`remote-push`](../common/stages/deploiement/remote-push.md)) : par défaut commit + push + PR/MR, en Redo commit seul. Elle exécute une tâche aux paramètres résolus, ne décide ni du niveau de livraison ni de la branche et ne fusionne jamais sans autorisation explicite.
 
 ## Résolution des identifiants d'agents
 
