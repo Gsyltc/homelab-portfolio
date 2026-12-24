@@ -15,54 +15,65 @@ consumes: [{artifact: autorisation_depot, required: true}, {artifact: depot_fich
 requires_stage: [human-granular-validation, file-deposit, vault-keys-write, version-key-write]
 sensors: [workspace-resolved, plaintext-secret]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
-inputs: "Fichiers déposés et vérifiés dans `${WORK_DIRECTORY}` + autorisation de dépôt (dépôt distant, branche) + écritures Vault terminées"
-outputs: "Fichiers déposés poussés sur une branche dédiée du dépôt distant (push seul), ou avertissement consigné sur l'issue sans blocage"
+inputs: "Fichiers déposés et vérifiés dans `${WORK_DIRECTORY}` + autorisation de dépôt (niveau de livraison, dépôt distant, branche cible) + écritures Vault terminées"
+outputs: "Livraison autorisée par la décision 2 (par défaut commit + push + PR/MR), lien PR/MR et récapitulatif consignés, ou avertissement sans blocage ; fusion humaine sur seconde approbation, alignement local non destructif après confirmation du merge"
 ---
 
-# Push des fichiers déposés vers le dépôt distant
+# Mise à disposition des fichiers déposés par Git
 
 ## Objectif
 
-Publier sur le dépôt distant de `${WORK_DIRECTORY}` les fichiers que [`file-deposit`](file-deposit.md) a déposés, après les écritures Vault. Aucune sollicitation de l'humain : l'autorisation de dépôt (`autorisation_depot`) couvre le push, dont le dépôt distant et la branche ont été montrés à la décision 2 de [`human-granular-validation`](../validation/human-granular-validation.md) Step 3.
+Exécuter exactement la livraison autorisée à la décision 2 de [`human-granular-validation`](../validation/human-granular-validation.md) Step 3 : par défaut **commit + push + PR/MR** (GitHub et GitLab de façon symétrique), en Redo **commit seul**, en Modify ce que l'humain a décidé. Aucune sollicitation de l'humain ici : l'autorisation (`autorisation_depot`) couvre le niveau retenu, le dépôt distant et la branche. La fusion est **toujours** soumise à une seconde approbation humaine explicite ; aucun agent ne fusionne.
 
 ## Steps
 
 ### Step 1 — Contrôler avant de déléguer
 
-- Sans `autorisation_depot`, ou si les fichiers, le dépôt distant ou la branche ont changé depuis l'accord : ne rien pousser, avertir l'humain (Step 4).
-- Lancer `workspace-resolved` : sur écart, ne rien pousser et avertir.
+- Sans `autorisation_depot`, ou si les fichiers, le dépôt distant, la branche cible ou le niveau de livraison ont changé depuis l'accord : ne rien commiter ni pousser, avertir l'humain (Step 4).
+- Lancer `workspace-resolved` : sur écart, ne rien commiter ni pousser et avertir.
 - Pour chaque fichier déposé : `sha256` identique à la version validée (contrôlé par [`file-deposit`](file-deposit.md) Step 3). `plaintext-secret` sans écart sur ces fichiers.
 - Périmètre : les seuls fichiers déposés (compose, `config.tfvars`). Jamais `.a-valider/` ni `parametres.json`.
+- Si `pr` est attendu : vérifier les prérequis d'ouverture de la forge détectée (outil et authentification fournis par l'environnement, hors dépôt), sans jamais afficher ni journaliser de secret. Un échec d'authentification (`401`), un jeton absent ou un outil manquant est signalé comme blocage de la création de PR/MR (Step 4), sans repli sur un lien « nouvelle PR / MR ».
 
-### Step 2 — Déléguer le push
+### Step 2 — Déléguer la mise à disposition
 
 Le Tech Lead délègue à l'**Experte d'archivage** (mention active, identifiant résolu dans l'annuaire : [`plateforme.md`](../../protocols/plateforme.md)). Le message de délégation porte des paramètres **déjà résolus** :
 
 - fichiers déposés, avec leur chemin relatif dans le dépôt ;
-- dépôt distant et branche de base ;
-- nom de la branche à créer : une branche dédiée par issue, nouvelle, qui suit la convention du dépôt et contient l'identifiant de l'issue et la stack ;
-- livraison attendue : `push-seul` (aucune PR / MR) ;
-- accord humain explicite : `autorisation_depot` ;
-- message de commit.
+- dépôt distant, branche de base et **branche cible** résolue ;
+- nom de la branche dédiée à créer : une branche nouvelle par issue, suivant la convention du dépôt, contenant l'identifiant de l'issue et la stack ;
+- **livraison attendue** : `pr` (par défaut), `commit-seul` (Redo) ou la livraison exactement autorisée en Modify ;
+- accord humain explicite : `autorisation_depot`, qui n'autorise **jamais** la fusion ;
+- message de commit, identité du commit et prérequis techniques d'authentification (jeton fourni par l'environnement, hors dépôt).
 
-L'Experte exécute sans décider : jamais de push sur la branche par défaut, jamais de force push, aucune fusion.
+L'Experte exécute sans décider : jamais de push sur `main`/`ci`/`master`, jamais de force push, aucune fusion, aucun secret dans un commit ni une sortie. Sur `pr`, elle ouvre la PR ou la MR de façon symétrique (capacité Git portée par la skill `git-delivery`) et remonte son lien.
 
 ### Step 3 — Consigner le retour
 
-L'Experte remonte forge, dépôt, branche, hash du commit et `sha256` des fichiers. Le Tech Lead les consigne sur l'issue. Le stage produit `push_distant_confirme`.
+L'Experte remonte forge, dépôt, branches (source et cible), hash du commit, `sha256` des fichiers, **lien de la PR/MR** (ou statut `commit-seul`, non poussé) et statut. Le Tech Lead consigne ce récapitulatif sur l'issue. Le stage produit `push_distant_confirme`.
 
 ### Step 4 — Échec : avertir sans bloquer
 
-Push impossible (autorisation absente ou annulée, authentification, base absente, branche existante, outil manquant, accusé de déclenchement refusé) :
+Commit, push ou ouverture de PR/MR impossible (autorisation absente ou annulée, authentification, `401`, base absente, branche existante, outil manquant, accusé de déclenchement refusé) :
 
-- avertir l'humain par un commentaire sur l'issue : cause factuelle, fichiers non poussés, aucune valeur secrète ;
+- avertir l'humain par un commentaire sur l'issue : cause factuelle, fichiers non poussés ou PR/MR non créée, aucune valeur secrète, aucun repli silencieux sur un lien « nouvelle PR / MR » ;
 - ne pas bloquer l'issue ni retarder [`kestra-deployment`](kestra-deployment.md) ;
 - les fichiers déposés restent en place ;
-- [`closure`](closure.md) indique « non poussé » dans le récapitulatif.
+- [`closure`](closure.md) indique « non poussé » ou « PR/MR non créée » dans le récapitulatif.
+
+### Step 5 — Fusion et alignement local après confirmation humaine
+
+- **Fusion** : uniquement sur **seconde approbation humaine explicite**, distincte de l'accord de livraison et postérieure à la remontée du lien ou du hash. Aucun agent ne fusionne ni n'initie de fusion ; sans PR/MR, l'approbation porte sur la branche ou le commit remontés.
+- **Après confirmation humaine du merge**, dans le dépôt local concerné :
+  1. `git fetch origin master` puis vérifier que le commit fusionné est présent dans `origin/master` ;
+  2. `git status --porcelain` pour relever les modifications non commitées de l'humain ;
+  3. `git checkout master` puis `git pull --ff-only origin master`, en préservant ces modifications ;
+  4. sur commit absent d'`origin/master`, bascule ou `pull --ff-only` en échec, divergence ou conflit : **arrêter et signaler** à l'humain sur l'issue, sans `reset --hard`, `clean`, `stash` automatique ni force push.
+- Consigner sur l'issue le résultat de l'alignement ou le motif exact de l'arrêt.
 
 ## Sensors
 
-Outputs: push consigné (dépôt, branche, commit) ou avertissement.
+Outputs: livraison consignée (dépôt, branche, commit, lien PR/MR ou statut), ou avertissement.
 Imports: `workspace-resolved` (gate — Step 1), `plaintext-secret` (gate — Step 1 : verdict valable pour le `sha256` déposé).
 
 ## Learn

@@ -1,6 +1,6 @@
 # GitHub (`gh`)
 
-Authentification fournie par l'environnement (`gh auth status`, ou `GH_TOKEN`). Ne jamais afficher ni commiter le jeton.
+Authentification fournie par l'environnement (`gh auth status`, ou `GH_TOKEN`). Ne jamais afficher ni commiter le jeton. Sur `401`, outil absent ou authentification refusée, la livraison `pr` est bloquée : signaler la cause factuelle sur l'issue, sans secret ni repli sur un lien « nouvelle PR » ; l'humain décide de la suite. Aucune fusion par l'agent.
 
 ## Mode 1 : branche d'issue + PR
 
@@ -42,7 +42,7 @@ gh pr create --repo "<propriétaire>/<dépôt>" --base "<branche-base>" --head "
   --title "<titre>" --body "<résumé>"
 ```
 
-Livraison `push-seul` : ne pas appeler `gh pr create`.
+Livraison `commit-seul` : aucun push ni `gh pr create` ; remonter le hash du commit et les `sha256`. Livraison `push-seul` : ne pas appeler `gh pr create`.
 
 ## SSH
 

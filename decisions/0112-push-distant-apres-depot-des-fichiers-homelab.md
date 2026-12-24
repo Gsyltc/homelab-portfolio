@@ -124,6 +124,10 @@ La référence est la décision retenue. ALT-004 égale la référence sur le to
 - **IMP-007** : `stage_lint.py --workflow homelab --strict`, `validate_agents.py` et tests sans écart.
 - **IMP-008** : à l'acceptation, amender l'ADR-0092 et l'ADR-0100 (historique) avec un renvoi vers cette décision.
 
+## Historique des amendements
+
+- 2026-12-24 : remplacement partiel par [ADR-0137](0137-creation-de-mr-fusion-humaine-et-alignement-local.md) (HOM-569) — la décision 5 (`push seul`, aucune PR / MR) et la décision 9 (création de PR / MR hors périmètre) sont remplacées : à la gate, proposition par défaut ✅ `Commit + Push + PR/MR`, Redo `Commit seul`, Modify libre, fusion toujours soumise à une seconde approbation humaine explicite, alignement local non destructif sur `master` après confirmation du merge. Les décisions 1 à 4 et 6 à 8 restent en vigueur.
+
 ## Références
 
 - **REF-001** : [ADR-0087 - `human_gate` décrit la sollicitation émise par le stage](0087-human-gate-sollicitation-emise.md)
