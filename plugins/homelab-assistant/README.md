@@ -23,6 +23,7 @@ plugins/homelab-assistant/
     ├── docker-composer/              # SKILL.md + references/
     ├── dockerfile-validator/         # SKILL.md + scripts/ + references/ + examples/ + tests/
     ├── homelab-vault-access/         # SKILL.md
+    ├── pfsense-apex-aliases/         # SKILL.md + scripts/ + sensors/ + references/
     ├── terraform-qa/                 # SKILL.md + references/
     └── traefik-manager-read/         # SKILL.md
 ```
@@ -44,6 +45,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 | `terraform-qa` | Analyste QA — vérification adversariale d'une configuration Terraform (`.tf`/`.tfvars`) | `references/` (cloudflare-dns-nb) |
 | `homelab-vault-access` | Spécialiste Docker / Analyste QA / Spécialiste Terraform — accès Vault (AppRole), lecture seule sauf quatre écritures encadrées : les clés de version `VERSION` / `VERSION_<NOM_DU_SERVICE>` (mise à jour d'un service), ces mêmes clés à la création seule sur la version validée au Cadrage (ADR-0111, sans question), les clés `generable` d'une nouvelle stack préfixées `to_change` et les clés `humain` à valeur déduite validée (ADR-0057, sur « oui » explicite) | — |
 | `traefik-manager-read` | Spécialiste Docker / Analyste QA / Architecte sécurité — lecture Traefik Manager | — |
+| `pfsense-apex-aliases` | Ajout / suppression d'aliases sur l'entrée apex du DNS Resolver Netgate Nexus (`PFSENSE_NEXUS_URL`, `PFSENSE_JWT`), sauvegarde préalable, sensors et rollback automatique | `scripts/`, `sensors/` (manifestes + tests), `references/api-nexus.md` |
 
 La skill de notifications (`ntfy-notifications`) est **mutualisée** : son porteur
 est l'Agent de notifications, dont la définition est partagée (`common/agents/`). Elle
@@ -77,6 +79,7 @@ la spec l'interdit — §7.2.1 / §9.2).
   - `homelab-vault-access` : `VAULT_ADDR`, `VAULT_APPROLE_ROLE_ID`,
     `VAULT_APPROLE_SECRET_ID` (jamais de `role_id`/`secret_id` en clair).
   - `traefik-manager-read` : `TRAEFIK_MANAGER_URL`, `TRAEFIK_MANAGER_API_KEY`.
+  - `pfsense-apex-aliases` : `PFSENSE_NEXUS_URL`, `PFSENSE_JWT` (jamais affichés ni écrits dans les sauvegardes ; cf. `skills/pfsense-apex-aliases/references/api-nexus.md`).
 - Les occurrences de `password` / `secret` présentes dans
   `dockerfile-validator` sont des **exemples pédagogiques** (Dockerfiles
   volontairement mauvais) et la logique du script de détection de secrets ;
