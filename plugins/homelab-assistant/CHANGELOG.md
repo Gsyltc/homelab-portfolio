@@ -5,6 +5,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 
 ## [Non publié]
 
+### Added
+- **Skill `pfsense-apex-aliases`** (HOM-570) : ajout et suppression d'aliases sur l'entrée apex (`host: ""`) du DNS Resolver via l'API officielle Netgate Nexus. URL et jeton externalisés (`PFSENSE_NEXUS_URL`, `PFSENSE_JWT` : base64 `user:password` → `POST /api/login`, ou JWT Bearer direct), aucun secret codé en dur ni affiché. Sauvegarde préalable obligatoire de `config` en JSON `0600` hors dépôt, read-modify-write sérialisé par `flock`, `POST .../services/dnsresolver` + `apply`. Trois sensors déterministes (`sensors/`, stdlib, verdicts `✅/⚠️/⛔`) : `apex-config-backup` (bloquant, pré-écriture), `apex-alias-state` (bloquant, présence/absence, intégrité de l'apex et des autres overrides, `dirty_subsystems` vide), `apex-alias-dns` (advisory, `--dns-strict` → bloquant). Rollback automatique de la sauvegarde si une écriture ou un sensor bloquant échoue, avec re-vérification. CLI `backup`/`add`/`delete`/`verify`/`rollback`, `--dry-run`, référence `references/api-nexus.md`, 7 tests hors ligne. `plugin.json` passe en `1.4.0`.
+
 ### Fixed
 - **Détection de stack : recherche sous `${WORK_DIRECTORY}` uniquement** (HOM-298). `stack-detection` impose la résolution préalable de `${WORK_DIRECTORY}` et interdit de chercher dans le checkout du workflow (`$CORE_HOME`) ; variable non résolue → `blocked` + question à l'humain. Rappel ajouté au Tech Lead Homelab.
 
