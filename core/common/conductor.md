@@ -281,11 +281,8 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut désact
   - Verdict d'impact structurant = `Oui` (posé par [`scope-definition`](stages/ideation/scope-definition.md), détaillé au [`intake-framing`](stages/inception/intake-framing.md), Step 4) ⇒ le flux ADR est **obligatoire**.
   - Le découpage crée l'**issue ADR en premier**, comme issue parente, **avant tout livrable** ; elle est conduite par [`design-and-decisions`](stages/inception/design-and-decisions.md).
   - OpenSpec actif ⇒ la proposition OpenSpec (OpenSpec Expert) est validée ligne par ligne au gate de [`openspec-proposal`](stages/inception/openspec-proposal.md) **avant** l'ADR, **toujours en amont, jamais après**.
-  - Gate de l'ADR :
-    - **acceptée** (l'ADR est créée en `Proposed` ; l'acceptation est ce gate) ⇒ sous-issues de livrable créées puis lancées ;
-    - **refusée** ⇒ ADR et **issue d'origine** annulée en cascade, aucun livrable, spécification OpenSpec archivée sans fusion des deltas.
-  - Tous les livrables terminés ⇒ mise à disposition via [`delivery-handoff`](stages/construction/delivery-handoff.md), **puis** `ADR Acceptée` (statut personnalisé, catégorie terminé), dérivé.
-  - Orchestration complète : [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), Step 3.
+  - Aucun livrable n'est créé avant l'acceptation humaine de l'ADR (gate de [`design-and-decisions`](stages/inception/design-and-decisions.md)).
+  - Orchestration (acceptation, refus, clôture) : [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), Step 3. Statuts d'issue et cycle de vie de l'ADR : [`design-and-decisions`](stages/inception/design-and-decisions.md), « Reflet du cycle de vie de l'ADR sur le statut d'issue ».
   - Impact structurant jamais traité sans ADR ; doute ⇒ traiter comme structurant (plancher, jamais plafond).
 - **Issue parente bloquée tant que ses sous-issues ne sont pas terminées** :
   - Le coordinateur qui assigne ou lance des sous-issues (ADR sous une issue d'origine, ou livrables sous une ADR acceptée) passe la **parente au statut bloqué**.
