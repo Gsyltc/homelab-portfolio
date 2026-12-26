@@ -58,6 +58,12 @@ Nomme l'artefact dont les instances pilotent une exécution **une-fois-par-insta
 
 ### `review_class` — nature de la revue indépendante (vocabulaire amont)
 
+Correspondance :
+
+- `review_class: advisory` si revue de cohérence ;
+- `review_class: adversarial` si revue de sécurité ;
+- `none` sans revue indépendante.
+
 - `adversarial` — revue **indépendante et non substituable** cherchant activement les failles : la **revue de sécurité** (Reviewer de sécurité, plancher SG-3 — OWASP / STRIDE). Ne peut être ni portée, ni remplacée, ni conditionnée par un autre contrôle.
 - `advisory` — revue **consultative** préparant le gate humain : la **revue de cohérence** (Reviewer de cohérence — documentation ↔ décisions, conflits, complétude, conventions). Ne remplace jamais la validation humaine.
 - `none` — aucune revue indépendante déclarée.
