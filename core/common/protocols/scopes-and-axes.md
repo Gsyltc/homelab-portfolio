@@ -68,8 +68,8 @@ Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renfor
 | `walking-skeleton` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
 | `detailed-deliverables` (sous `poc` et `express`, le contrôle final porte sur les fichiers modifiés) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
 | `security-consistency-check` (contrôle final ; exécuté sous tous les scopes) | ✅ | ✅ | ✅ | 🔒 | ✅ | ➖ [^ctrl-final] | ➖ [^ctrl-final] | ✅ 🔒 |
-| `consolidation-handoff` (Step 1 : matrice minimale sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ |
-| `delivery-handoff` | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ |
+| `consolidation-handoff` (Step 1 : matrice minimale sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `delivery-handoff` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `deployment-under-validation` (Operation, 4.x) | *cond.* | *cond.* | ✅ | *cond.* | *cond.* | ❌ | *cond.* | ✅ |
 | `completion-notification` (Operation, 4.x) | *cond.* | *cond.* | ✅ | *cond.* | *cond.* | ❌ | *cond.* | ✅ |
 | Validation humaine granulaire | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
