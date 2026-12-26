@@ -15,6 +15,7 @@ consumes: [{artifact: cadrage_confirme, required: true}, {artifact: synthese_con
 requires_stage: [intake-framing]
 sensors: [upstream-coverage]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
+scopes_alleges: [poc, express]
 inputs: "Cadrage confirmé + contexte existant éventuel"
 outputs: "Besoins fonctionnels et non fonctionnels tracés (profondeur selon Depth), inscrits au registre `03` avec identifiants stables BA-nnn / EX-nnn, MoSCoW et domaine ; impact de la demande sur le registre tracé sur l'issue"
 ---
@@ -32,6 +33,8 @@ Recueillir les besoins au niveau de détail dicté par l'axe Depth.
 - **Minimale** : demande simple et claire — documenter l'analyse d'intention.
 - **Standard** : besoins fonctionnels et non fonctionnels (performance, sécurité, scalabilité, portabilité, maintenabilité).
 - **Complète** : haut risque — besoins détaillés avec traçabilité.
+
+Sous `poc` et `express`, la Depth par défaut est `minimal` (fichier de scope) : niveau **Minimale**, sauf Depth relevée à la confirmation du scope.
 
 ### Step 1b — Registre : identifiants, priorité MoSCoW et domaine
 

@@ -6,7 +6,7 @@
 Lit les front-matters de `<workflow>/common/stages/<phase>/<stage>.md` (via `stage_lint`), les agents
 de `<workflow>/agents/` et `common/agents/` (agents communs), les scopes de `<workflow>/scopes/` et les frontières de
 `<workflow>/sensors/gates.md`. Restitue en un coup d'œil : phases, stages (gate, exécution, agents et
-tier, dépendances `requires_stage` / voies, artefacts consommés `!` = obligatoire / produits, scopes),
+tier, dépendances `requires_stage` / voies, artefacts consommés `!` = obligatoire / produits, scopes, scopes allégés),
 frontières de gates, sensors, interventions humaines par scope (stages actifs dont `human_gate` n'est pas
 `none`). Un workflow à la fois : aucun lien entre workflows.
 
@@ -171,6 +171,8 @@ def stage_lines(st, tiers: dict, all_scopes: list) -> list:
     scopes = scope_text(st, all_scopes)
     if scopes:
         deps.append(f"scopes: {scopes}")
+    if st.scopes_alleges():
+        deps.append("allégé: " + ",".join(st.scopes_alleges()))
     lines = [" | ".join(head)]
     if deps:
         lines.append("    " + " | ".join(deps))

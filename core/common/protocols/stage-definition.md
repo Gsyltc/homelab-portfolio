@@ -25,6 +25,7 @@ requires_stage: [<slug>, ...]          # stages pré-requis communs à toutes le
 requires_stage_any_of: {<voie>: [<slug>, ...], ...}   # (optionnel, forme en ligne) voies exclusives : une seule est suivie
 sensors: [<nom-de-sensor>, ...]        # sensors importés (required-sections-adr, upstream-coverage, diagram-validity)
 scopes: [<scope>, ...]                 # scopes où le stage est actif (voir scopes-and-axes.md)
+scopes_alleges: [<scope>, ...]         # (optionnel) scopes où la fiche décrit un traitement réduit (➖ de la matrice)
 inputs: "<description libre des entrées>"
 outputs: "<description libre des sorties>"
 ```
@@ -40,6 +41,7 @@ outputs: "<description libre des sorties>"
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
 | `lead_agent`, `support_agents`, `reviewer` | **fonctions** du workspace : Architecture Solution & Intégration (coordinateur), Architecte de solution, Architecte de données, Architecte AWS, Architecte Azure, Infrastructure Windows, Architecte Cybersécurité, Reviewer de cohérence, Reviewer de sécurité, OpenSpec Expert, Experte d'archivage, Agent de notifications — validées contre `core/agents/*.md` |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
+| `scopes_alleges` | (optionnel) scopes, inclus dans `scopes`, sous lesquels le corps de la fiche décrit un traitement réduit (profondeur, étapes, voie). Chaque scope est cité dans le corps. Source du ➖ de la matrice stage × scope de [`scopes-and-axes.md`](scopes-and-axes.md) ; absent ⇒ ✅ sous tous les scopes actifs. N'allège ni gate, ni `review_cap`, ni plancher de sécurité |
 | `gate_par_scope` | (optionnel) `{<scope>: none \| conditional}` : gate du stage absent (`none`) ou limité à un cas énoncé par la fiche (`conditional`) sous ces scopes seulement ; clés incluses dans `scopes`. Lu par la carte et le lint ; absent ⇒ `human_gate` s'applique sous tous les scopes |
 | `human_gate` | matérialise les gates du workspace : `none` (Initialization), `light` (Ideation), `granular` (Inception ; en Construction, seul `consolidation-handoff`, le gate unique de la phase), `none` (autres stages de Construction), `explicit` (Operation) |
 

@@ -87,6 +87,9 @@ class MatriceScopesTest(CoreRulesCase):
     def setUp(self) -> None:
         super().setUp()
         self.files = {k: v.replace("\nsensors:", "\nscopes: [s1, s2]\nsensors:", 1) for k, v in BASE.items()}
+        # `decide` est allégé sous `s2` (➖ de la matrice) et le décrit dans son corps.
+        self.files["ideation/decide.md"] = self.files["ideation/decide.md"].replace(
+            "scopes: [s1, s2]", "scopes: [s1, s2]\nscopes_alleges: [s2]", 1).replace("Texte.", "Sous `s2` : un seul step.", 1)
 
     def lint_matrix(self, rows: list) -> tuple:
         return self._with(rows, self.files["ideation/decide.md"])
@@ -115,6 +118,35 @@ class MatriceScopesTest(CoreRulesCase):
         self.setup_wf(rules=["matrice-scopes"], files=files)
         self.put(WF, MATRIX, matrix(rows))
         return self.run_lint()
+
+    def test_coche_sur_scope_allege(self) -> None:
+        devs, _ = self.lint_matrix([r.replace("✅ | ➖", "✅ | ✅") for r in self.ROWS_OK])
+        found = self.of(devs, "matrice-scopes")
+        self.assertEqual(len(found), 1)
+        self.assertIn("« decide » ✅ sous « s2 » mais allégé dans ses `scopes_alleges`", found[0].message)
+
+    def test_tiret_hors_scopes_alleges(self) -> None:
+        devs, _ = self.lint_matrix(["`observe` | ✅ | ➖"] + self.ROWS_OK[1:])
+        found = self.of(devs, "matrice-scopes")
+        self.assertEqual(len(found), 1)
+        self.assertIn("« observe » ➖ sous « s2 » mais absent de ses `scopes_alleges`", found[0].message)
+
+    def test_scopes_alleges_hors_scopes(self) -> None:
+        narrow = self.files["ideation/decide.md"].replace("scopes: [s1, s2]", "scopes: [s1]")
+        devs, _ = self._with([r for r in self.ROWS_OK if not r.startswith("`decide`")] + ["`decide` | ✅ | ❌"], narrow)
+        self.assertTrue(any("scope `s2` absent de `scopes`" in d.message for d in self.of(devs, "frontmatter")))
+
+    def test_scope_allege_non_cite(self) -> None:
+        silent = self.files["ideation/decide.md"].replace("Sous `s2` : un seul step.", "Texte.")
+        devs, _ = self._with(self.ROWS_OK, silent)
+        found = self.of(devs, "frontmatter")
+        self.assertEqual(len(found), 1)
+        self.assertIn("scope `s2` jamais cité dans le corps", found[0].message)
+
+    def test_scopes_alleges_mal_forme(self) -> None:
+        bad = self.files["ideation/decide.md"].replace("scopes_alleges: [s2]", "scopes_alleges: s2")
+        devs, _ = self._with(self.ROWS_OK, bad)
+        self.assertTrue(any("`scopes_alleges` attend une liste" in d.message for d in self.of(devs, "frontmatter")))
 
     def test_stage_restreint_sans_ligne(self) -> None:
         narrow = self.files["ideation/decide.md"].replace("scopes: [s1, s2]", "scopes: [s1]")

@@ -15,6 +15,7 @@ consumes: [{artifact: intention_capturee, required: true}, {artifact: repertoire
 requires_stage: [intent-capture, project-bootstrap]
 sensors: [ea-sujets-relus]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
+scopes_alleges: [poc, express]
 inputs: "Intention capturée, répertoire du projet confirmé, architecture d'entreprise du client"
 outputs: "Faisabilité et contraintes fortes (techniques, sécurité, coût, délais) évaluées légèrement ; architecture d'entreprise du client chargée avec sa preuve de chargement"
 ---

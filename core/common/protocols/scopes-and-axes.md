@@ -51,15 +51,19 @@ Les valeurs par défaut ci-dessous sont la **projection lisible** des champs `de
 
 Légende : ✅ activé · ➖ allégé / optionnel · ❌ ignoré · 🔒 renforcé · *cond.* conditionnel. Stages nommés par leur slug (voir [`../stages/`](../stages/)).
 
+Les symboles d'une ligne de stage se déduisent du front-matter de sa fiche ([`stage-definition.md`](stage-definition.md)) : ❌ hors `scopes`, ➖ dans `scopes_alleges`, ✅ sinon. **En cas d'écart, la fiche fait foi.**
+
 | Stage | `standard` | `feature` | `infra` | `security-patch` | `mvp` | `poc` | `express` | `enterprise` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `project-bootstrap` (Initialization, 0.x ; verdict CDAE-IA sous tous les scopes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ideation (1.x) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| `intent-capture` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `mockups` (UI uniquement) | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ |
 | `feasibility-constraints` (chargement de l'architecture d'entreprise) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `openspec-context` (OpenSpec actif et specs présentes, sinon sauté ; `inline` ; index seul sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| `scope-definition` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `intent-scope-approval` (gate léger d'Ideation) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `intake-framing` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `existing-context-loading` | ➖ | ✅ | ✅ | ✅ | ➖ | ❌ | ❌ | ✅ |
+| `existing-context-loading` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
 | `requirements-analysis` | ✅ | ✅ | ✅ | ✅ 🔒 | ✅ | ➖ | ➖ | ✅ 🔒 |
 | `openspec-proposal` (OpenSpec actif ; minimale et `inline` sous `poc` et `express`, sans gate propre sous ces deux scopes : [Gates d'Inception](#gates-dinception-sous-poc-et-express)) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |
 | `deliverables-breakdown` (actif sous tous les scopes ; une seule unité de travail sous `poc` et `express`) | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ | ✅ |

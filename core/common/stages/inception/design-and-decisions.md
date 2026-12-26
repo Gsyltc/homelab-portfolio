@@ -17,6 +17,7 @@ consumes: [{artifact: besoins_traces, required: true}, {artifact: decoupage_livr
 requires_stage: [requirements-analysis, scope-definition, deliverables-breakdown, openspec-proposal]
 sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, data-lifecycle, claim-sources, style-concision, sujets-a-jour, contexte-solution]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
+scopes_alleges: [poc, express]
 inputs: "Besoins tracés + découpage en livrables + proposition OpenSpec validée (si OpenSpec actif)"
 outputs: "Couverture de la solution (couverture_solution) ; impacts de sécurité (impacts_securite) identifiés avant le gate de la proposition (relancés ici après la production des sources, ou première exécution sans OpenSpec) ; conception cible + décisions structurantes relues (cohérence, sécurité) puis validées granulairement par l'humain ; sans ADR, seulement les choix de conception non couverts par la spécification, et aucun gate s'il n'y en a pas ; sous poc et express, gate seulement avec ADR (il porte alors aussi les lignes de la spécification, du registre, de la couverture et des impacts)"
 ---

@@ -12,7 +12,8 @@ qu'au workflow qui déclare sa phase d'observation dans `<workflow>/common/stage
 font alors échouer le contrôle sans passer `--strict` (hook, CI).
 
   frontmatter            fiche illisible, slug ou phase incohérents avec le chemin, `summary_confirmation` hors `required|optional|none`,
-                         `gate_par_scope` mal formé (mapping {scope: none|conditional}, scopes déclarés, `human_gate` autre que `none`)
+                         `gate_par_scope` mal formé (mapping {scope: none|conditional}, scopes déclarés, `human_gate` autre que `none`),
+                         `scopes_alleges` mal formé (liste de scopes déclarés dans `scopes`, chacun cité dans le corps)
   consumes-producteur    `consumes` sans producteur, ou obligatoire produit plus tard
   consumes-requires      `consumes` dont aucun producteur n'est dans `requires_stage`
   consumes-incomplet     stage de `requires_stage` dont le stage ne consomme aucun artefact
@@ -36,7 +37,8 @@ Règles facultatives, actives seulement si `<workflow>/common/stage-lint.json` l
 `enabled_rules` (aucune clé : aucune de ces règles, comportement inchangé pour les autres workflows) :
 
   matrice-scopes         matrice stage × scope (`scope_matrix`, chemin relatif au workflow) : ❌ sur un stage actif,
-                         ✅ ou ➖ sur un stage inactif, ligne illisible, stage à scopes restreints sans ligne nommée
+                         ✅ ou ➖ sur un stage inactif, ✅ sur un scope de `scopes_alleges`, ➖ hors `scopes_alleges`,
+                         ligne illisible, stage à scopes restreints sans ligne nommée
   gate-artefact          artefact de `artefacts_requis` de `<workflow>/sensors/gates.md` sans stage producteur
   agent-inconnu          `lead_agent`, `reviewer` ou `support_agents` absent des `display_name` de
                          `<workflow>/agents/` et `common/agents/`
@@ -186,6 +188,10 @@ class Stage:
     def active_under(self, scope: str) -> bool:
         scopes = self.scopes()
         return scopes is None or scope in scopes
+
+    def scopes_alleges(self) -> list:
+        """Scopes de `scopes_alleges` (vide si absent ou mal formé) : traitement réduit décrit par la fiche."""
+        return [x for x in _as_list(self.meta.get("scopes_alleges")) if isinstance(x, str)]
 
     def gate_par_scope(self) -> dict:
         """{scope: none|conditional} de `gate_par_scope` (vide si absent ou mal formé)."""
@@ -507,6 +513,7 @@ def lint_workflow(root: Path, wf: str) -> tuple:
             add("frontmatter", st, st.meta_lines.get("summary_confirmation", 1),
                 f"summary_confirmation « {summary} » inconnu : remplacer par {', '.join(SUMMARY_CONFIRMATION)}")
         _check_gate_par_scope(st, add)
+        _check_scopes_alleges(st, add)
         if st.meta.get("slug") not in (None, st.path.stem):
             add("frontmatter", st, st.meta_lines["slug"], f"slug « {st.meta['slug']} » différent du nom de fichier")
         if st.meta.get("phase") not in (None, st.folder):
@@ -656,6 +663,15 @@ def _check_matrix(root: Path, wf: str, stages: list, unavailable: list) -> list:
                 devs.append(Deviation("matrice-scopes", file, n,
                                       f"« {stage.slug} » {symbol} sous « {scope} » mais inactif dans ses `scopes` : "
                                       f"mettre ❌ à la matrice, ou ajouter « {scope} » aux `scopes` du stage", wf))
+            elif symbol == "✅" and scope in stage.scopes_alleges():
+                devs.append(Deviation("matrice-scopes", file, n,
+                                      f"« {stage.slug} » ✅ sous « {scope} » mais allégé dans ses `scopes_alleges` : "
+                                      f"mettre ➖ à la matrice, ou retirer « {scope} » des `scopes_alleges` du stage", wf))
+            elif symbol == "➖" and active and scope not in stage.scopes_alleges():
+                devs.append(Deviation("matrice-scopes", file, n,
+                                      f"« {stage.slug} » ➖ sous « {scope} » mais absent de ses `scopes_alleges` : "
+                                      f"mettre ✅ à la matrice, ou ajouter « {scope} » aux `scopes_alleges` du stage "
+                                      "et décrire l'allègement dans la fiche", wf))
     for st in stages:
         scopes = st.scopes()
         if header and scopes is not None and set(header) - set(scopes) and st.slug not in named:
@@ -931,6 +947,28 @@ def _check_gate_par_scope(st: Stage, add) -> None:
                 f"`gate_par_scope` : valeur « {value} » pour `{scope}` inconnue : remplacer par {', '.join(GATE_SCOPE_VALUES)}")
         if scopes is not None and scope not in scopes:
             add("frontmatter", st, line, f"`gate_par_scope` : scope `{scope}` absent de `scopes` : l'ajouter ou retirer l'entrée")
+
+
+def _check_scopes_alleges(st: Stage, add) -> None:
+    """`scopes_alleges` : liste non vide sans doublon, scopes déclarés par la fiche, chacun cité dans le corps."""
+    if "scopes_alleges" not in st.meta:
+        return
+    line = st.meta_lines.get("scopes_alleges", 1)
+    raw = st.meta["scopes_alleges"]
+    if not isinstance(raw, list) or not raw or not all(isinstance(x, str) for x in raw):
+        add("frontmatter", st, line, "`scopes_alleges` attend une liste non vide de scopes [<scope>, ...]")
+        return
+    scopes = st.scopes()
+    body = "\n".join(text for _, text in st.body)
+    for scope in dict.fromkeys(raw):
+        if raw.count(scope) > 1:
+            add("frontmatter", st, line, f"`scopes_alleges` : scope `{scope}` en double : retirer le doublon")
+        if scopes is not None and scope not in scopes:
+            add("frontmatter", st, line, f"`scopes_alleges` : scope `{scope}` absent de `scopes` : l'ajouter ou retirer l'entrée")
+        if f"`{scope}`" not in body:
+            add("frontmatter", st, line,
+                f"`scopes_alleges` : scope `{scope}` jamais cité dans le corps : décrire l'allègement "
+                "dans les Steps, ou retirer l'entrée")
 
 
 def _check_gate_ceiling(st: Stage, ceilings: dict, exceptions: dict, add) -> None:
