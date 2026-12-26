@@ -96,6 +96,10 @@ Centrer les sensors sur le linting de code et le volume de tests.
 - **IMP-004** : Advisory par défaut ; le passage à bloquant d'un sensor est une décision ADR + contrôle sécurité (Architecte cybersécurité).
 - **IMP-005** : Contrôle sécurité (Architecte cybersécurité) réalisé sur le mécanisme (commit `81140e3`, périmètre OWASP / STRIDE ; aucune norme spécifique — mécanisme de gouvernance documentaire sans donnée personnelle ni de paiement) — verdict **« posture solide, aucun blocage à l'introduction »**, 6 clauses **SG-1 à SG-6 intégrées** (workflow § Verification gates & Sensors, `core/sensors/README.md` et manifestes) avant validation humaine.
 
+## Historique des amendements
+
+- 2026-12-26 : la mention « la matrice suivra l'ossature à 5 phases » (Décision et IMP-003) est périmée. Le manifeste `core/sensors/gates.md` est adossé aux 5 phases avec ses 4 frontières : `entree-inception` (libellé Ideation → Inception) contrôle aussi les artefacts d'Initialization et d'Ideation, et la frontière Initialization → Ideation n'a volontairement pas de gate, `project-bootstrap` ne sollicitant pas l'humain (voir [ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md)). Aucun gate, check ni sensor n'est modifié.
+
 ## Références
 
 - **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
