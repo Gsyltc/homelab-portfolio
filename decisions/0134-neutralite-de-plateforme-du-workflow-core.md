@@ -114,6 +114,7 @@ Comparaison (référence : la décision retenue, notes −1 / 0 / +1 multipliée
 ## Historique des amendements
 
 - 2026-12-20 — Statuts neutres : sept termes (à faire, en réserve, en cours, en revue, bloqué, terminé, annulé) ; « en revue » désigne un travail remis, en attente de relecture par un agent ou un humain. Primitive absente : halt-and-ask, sauf deux primitives facultatives (étiquette, statuts personnalisés de l'ADR) dont l'absence ne porte aucune validation humaine ni contrôle de sécurité. Ajout de la primitive « étiquette de notification ». Le hook d'écriture et l'option d'audit par fichier des scripts de sensors restent en vigueur ; ils ne relèvent pas de la décision 5.
+- 2026-12-26 — Exceptions (décision 6) étendues à deux familles de commandes, écrites là où elles servent : commandes du harnais local (interpréteur `python3` lançant, avec leurs options, les scripts de `core/scripts/`, de `core/sensors/` et du répertoire `scripts/` de la skill `laya`, racine `$CORE_HOME` ; exécution locale, sans appel à la plateforme d'exécution) et commandes Git locales de mise à disposition (branche, commit, staging par hunk ; aucune commande de publication, de suppression ou de réécriture d'historique). La règle vise la plateforme d'exécution : ses commandes, syntaxes de mention et identifiants de statut restent cantonnés à `plateforme.md`. La décision est inchangée.
 
 ## Références
 
