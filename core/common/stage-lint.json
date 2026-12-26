@@ -5,9 +5,11 @@
     "agent-inconnu",
     "adr-dans-workflow",
     "conducteur-stages",
-    "readme-reference"
+    "readme-reference",
+    "interventions-humaines"
   ],
   "scope_matrix": "common/protocols/scopes-and-axes.md",
+  "interventions_table": "common/protocols/scopes-and-axes.md",
   "conductor": "common/conductor.md",
   "gate_ceilings": {
     "initialization": "none",
