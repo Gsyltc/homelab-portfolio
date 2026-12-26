@@ -50,4 +50,4 @@ Sensor data-lifecycle — documentation/10-cycle_vie_donnees.md   (source : core
 
 ## Garde-fou
 
-Advisory : n'empêche pas l'écriture d'un artefact et **ne bloque jamais** — ni le gate humain côté coordinateur, ni la validation de l'Architecte de solution dans la revue A2A Architecte de solution → Architecte de données, où il ne fait qu'**assister** le jugement. Un signal au vert ne vaut pas validation ; un écart n'oppose aucun blocage automatique. Le passage du sensor à `blocking` resterait une décision structurante (ADR + contrôle sécurité, Architecte cybersécurité) — hors de ce manifeste.
+Advisory : n'empêche pas l'écriture d'un artefact et **ne bloque jamais** — ni le gate humain côté coordinateur, ni la validation de l'Architecte de solution dans la revue A2A Architecte de solution → Architecte de données, où il ne fait qu'**assister** le jugement. Un signal au vert ne vaut pas validation ; un écart n'oppose aucun blocage automatique. Le passage du sensor à `blocking` resterait une décision structurante (ADR + contrôle sécurité, Architecte Cybersécurité) — hors de ce manifeste.

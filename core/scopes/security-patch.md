@@ -3,13 +3,13 @@ name: security-patch
 depth: standard
 verification: renforcé
 keywords: [sécurité, security, correctif, patch, vulnérabilité, CVE, durcissement, hardening, faille]
-description: "Correction / durcissement de sécurité — Architecte cybersécurité pilote, périmètre resserré, traçabilité renforcée"
+description: "Correction / durcissement de sécurité — Architecte Cybersécurité pilote, périmètre resserré, traçabilité renforcée"
 skeleton: off
 ---
 
 # Scope `security-patch`
 
-Correction ou durcissement de sécurité. L'**Architecte cybersécurité pilote** le travail ;
+Correction ou durcissement de sécurité. L'**Architecte Cybersécurité pilote** le travail ;
 périmètre resserré, traçabilité renforcée, analyse d'impact / non-régression du correctif produite
 avant toute recommandation.
 
