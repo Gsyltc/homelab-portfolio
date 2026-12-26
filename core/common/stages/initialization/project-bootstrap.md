@@ -63,7 +63,7 @@ Appliquer la règle « Activation d'une méthodologie » de [`conductor.md`](../
 
 ### Step 3c — Calculer le verdict d'éligibilité CDAE-IA
 
-Déposer la description du projet lue au Step 3 dans `<projet>/.a-valider/<issue>/description-projet.md`, puis lancer `python3 core/scripts/cdae_eligibility.py evaluer --projet <répertoire> --issue <issue> --description .a-valider/<issue>/description-projet.md --laya-dir <scripts de la skill laya>`. Arrêter ensuite le service (`laya_ensure.py stop`).
+Déposer la description du projet lue au Step 3 dans `<projet>/.a-valider/<issue>/description-projet.md`, puis lancer `python3 "$CORE_HOME/core/scripts/cdae_eligibility.py" evaluer --projet <répertoire du projet> --issue <id de l'issue> --description .a-valider/<issue>/description-projet.md --laya-dir <scripts/ de la skill laya>` (`--description` : chemin relatif au projet). Arrêter ensuite le service : `python3 <scripts/ de la skill laya>/laya_ensure.py stop`.
 
 - Une déclaration `CDAE-AI: Oui` ou `CDAE-AI: Non` dans la description prime : verdict déclaré, Laya n'est pas appelé.
 - Sinon Laya lit la description, le `README.md` du projet et celui du client, et répond au contrat `core/scripts/cdae/cdae-ia.questions.json` (une question par critère société, employés et activités de la skill `cdae-ai-eligibilite`, source unique). `oui` seulement si toutes les questions sont « oui » sans doute ; sinon `non`.
