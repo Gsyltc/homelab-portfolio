@@ -222,27 +222,16 @@ La piste d'audit vit **sur l'issue**, jamais dans un fichier `audit.md`. Chaque 
 
 ## Checklist d'architecture (état d'avancement)
 
-Le coordinateur est **responsable de la tenue à jour de la checklist du DAS** (`documentation/00-checklist-architecture.md`) : il la met à jour à chaque changement d'état, en s'appuyant sur le **passage du sensor [`checklist-progress`](../sensors/sensors/checklist-progress.md)** (qui restitue l'avancement ; advisory, il constate sans écrire). **Processus à part** : sa logique complète (structure, barème 80/10/10, calcul du %, gate planification / réalisation, mapping Livrables → documents) a sa **source unique** dans [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md). Le conductor n'y renvoie que.
+Le coordinateur est **responsable de la tenue à jour de la checklist du DAS** (`documentation/00-checklist-architecture.md`) : il la met à jour à chaque changement d'état, en s'appuyant sur le **passage du sensor [`checklist-progress`](../sensors/sensors/checklist-progress.md)** (qui restitue l'avancement ; advisory, il constate sans écrire). **Processus à part** : sa logique complète (structure, barème, calcul du % et dénominateurs, gate planification / réalisation, traçabilité, mapping Livrables → documents) a sa **source unique** dans [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md). Le conductor n'y renvoie que : appliquer ce protocole tel quel, sans recopier ni résumer son barème ou ses seuils.
 
-- **État** : `documentation/00-checklist-architecture.md`, fichier d'état initialisé (copie idempotente du gabarit, tous éléments à **0 %**) lors de la vérification de présence en Initialization ([`project-bootstrap`](stages/initialization/project-bootstrap.md)). Processus et règles de tenue : source unique [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md).
-- **Avancement** : `% = 80 × (sections conformes / total sections mandatory) + 10 × (revue pair) + 10 × (acceptation humaine)`.
-  - Pour les éléments Besoins (MoSCoW), les 80 % se déduisent du décompte `couverts / total` du registre (entrées actives du domaine, `Won't` et `retiré` hors dénominateur) : [`architecture-checklist`](protocols/architecture-checklist.md), section 3.
-  - Les +10 % d'acceptation ne s'ajoutent que sur annonce humaine explicite (gate Keep / Modify / Redo) : seul chemin vers 100 %.
-  - Pour les Livrables, les 80 % s'appuient sur le contrat [`required-sections-architecture`](../sensors/sensors/required-sections-architecture.md) (dénominateur dynamique).
-  - Doute ⇒ ne pas compter, informer l'humain.
-- **Gate planification / réalisation** :
-  - `< 80 %` ⇒ bloqué.
-  - `≥ 80 %` ⇒ déblocage possible, soumis à décision humaine (seuil nécessaire, non suffisant).
-  - Détail : [`architecture-checklist`](protocols/architecture-checklist.md), section 3.
-- **Traçabilité** : chaque changement de % (et sa composante) est tracé sur l'issue ; le fichier d'état reste sans note de méta-production.
-- **Copie dans l'espace documentaire** : après chaque mise à jour du fichier d'état, la copie publiée est mise à jour (et tracée sur l'issue) ([`plateforme.md`](protocols/plateforme.md), « Espace documentaire »).
+- **État** : `documentation/00-checklist-architecture.md`, fichier d'état initialisé (copie idempotente du gabarit, tous éléments à **0 %**) lors de la vérification de présence en Initialization ([`project-bootstrap`](stages/initialization/project-bootstrap.md)).
 - **Garde-fous** : la checklist ne remplace ni la validation humaine granulaire ni le contrôle sécurité ; les sensors qui l'assistent restent advisory.
 
 ## Publication dans l'espace documentaire
 
 Copies à sens unique du dépôt, selon [`plateforme.md`](protocols/plateforme.md), « Espace documentaire » :
 
-- **Checklist d'architecture** : voir la section précédente.
+- **Checklist d'architecture** : copie du fichier d'état, mise à jour après chaque changement de % ([`architecture-checklist`](protocols/architecture-checklist.md), section 1).
 - **ADR proposée** : publiée au passage en `ADR Proposée`, retirée à l'acceptation ou au rejet ([`design-and-decisions`](stages/inception/design-and-decisions.md)).
 - **Livrables d'architecture à relire** : publiés avant le gate humain, retirés après le verdict ([`stage-protocol`](protocols/stage-protocol.md)).
 - **Retrait** : mention humaine listant les documents à supprimer ; l'agent ne les considère retirés qu'après confirmation.
@@ -403,7 +392,7 @@ Les fichiers `README.md` situés dans les dossiers du workflow sont **hors workf
 - [`protocols/sensors-execution.md`](protocols/sensors-execution.md) — exécution des sensors : verdict `indisponible`, codes retour, hook d'écriture, advisory par décision.
 - [`protocols/document-style.md`](protocols/document-style.md) — style des documents livrables : concision, puces multi-niveaux, texte aéré, tableaux des gabarits.
 - [`protocols/architecture-entreprise.md`](protocols/architecture-entreprise.md) — architecture d'entreprise du client : rubriques, chargement et preuve, réutilisation, enfermement, conformité, dérogations, changement.
-- [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md) — checklist d'architecture : état d'avancement (`documentation/00-checklist-architecture.md`), structure imposée, barème 80/10/10, calcul du % par élément, écriture sur faits vérifiés, gate planification / réalisation (≥ 80 %), lecture en % sur demande.
+- [`protocols/architecture-checklist.md`](protocols/architecture-checklist.md) — checklist d'architecture : état d'avancement (`documentation/00-checklist-architecture.md`), structure imposée, barème, calcul du % par élément, écriture sur faits vérifiés, gate planification / réalisation, lecture en % sur demande.
 - [`protocols/scopes-and-axes.md`](protocols/scopes-and-axes.md) — scopes, axes Depth / vérification, matrice stage × scope.
 - [`stages/`](stages/) — fiches de stage des 5 phases.
 - `core/rules/` — mémoire de règles multi-couches.
