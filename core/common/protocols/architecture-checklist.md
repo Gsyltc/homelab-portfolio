@@ -2,7 +2,7 @@
 
 **Source unique** du **processus de checklist d'architecture** du workflow `core` : comment l'**état d'avancement de l'architecture** est tenu, lu et mis à jour tout au long des **5 phases** (`Initialization → Ideation → Inception → Construction → Operation`). La checklist est un **processus à part** — ni un stage, ni un livrable d'architecture : elle **suit** l'avancement des livrables sans les produire. Ce protocole fixe la **mécanique** (structure, calcul du %, règles d'écriture, vérification de conformité) ; il ne redéfinit **ni** les gates de phase et la validation humaine granulaire — source unique [`../conductor.md`](../conductor.md) et [`governance-security.md`](governance-security.md) — **ni** les sections mandatory des livrables — source unique [`required-sections-architecture`](../../sensors/sensors/required-sections-architecture.md) et, pour les livrables détaillés qu'il ne couvre pas, leurs gabarits de sections.
 
-> **Qui est concerné.** Le **coordinateur** (Architecture Solution & Intégration) tient la checklist : il la lit sur demande humaine et ne fait **progresser le % d'un élément** que sur des faits **vérifiés** — conformité des sections, revue par un pair, et **acceptation humaine explicite** pour la part finale. Les agents spécialisés produisent les livrables ; ils ne s'**auto-acceptent jamais** un élément de la checklist.
+> **Qui est concerné.** Le **coordinateur** (Architecture Solution & Intégration) tient la checklist : il la lit sur demande humaine et ne fait **progresser le % d'un élément** que sur des faits **vérifiés** — conformité des sections, revue par un **pair humain**, et **acceptation humaine explicite** pour la part finale. Les agents spécialisés produisent les livrables ; ils ne s'**auto-acceptent jamais** un élément de la checklist.
 
 ## 1. État de la checklist (où il vit)
 
@@ -26,7 +26,7 @@ Quatre sections, éléments **fixes** ; aucun ajout / retrait sans décision tra
 > - La **matrice de traçabilité** du même fichier (une ligne par exigence, tenue par [`../stages/construction/detailed-deliverables.md`](../stages/construction/detailed-deliverables.md), Step 4) établit la couverture.
 > - Le sensor [`traceability`](../../sensors/sensors/traceability.md) recoupe le décompte `couverts / total` de chaque domaine ; le coordinateur le lit pour tenir la checklist.
 
-Chaque élément est suivi **en pourcentage** selon le **barème 80/10/10** de la section 3. Un élément n'atteint **100 %** que lorsque sa part « sections conformes » est complète **et** que sa **revue par un pair** et son **acceptation humaine** sont réalisées.
+Chaque élément est suivi **en pourcentage** selon le **barème 80/10/10** de la section 3. Un élément n'atteint **100 %** que lorsque sa part « sections conformes » est complète **et** que sa **revue par un pair humain** et son **acceptation humaine** sont réalisées (section 3).
 
 Les **sections requises** d'un livrable — celles qui composent sa part de conformité — ont leur **source unique** dans les contrats de sections : [`required-sections-architecture`](../../sensors/sensors/required-sections-architecture.md) (et, pour les données, [`data-lifecycle`](../../sensors/sensors/data-lifecycle.md)), ou les gabarits du livrable qu'il ne couvre pas. Ce protocole ne les **liste pas** : le **gabarit d'état** en déploie seulement les **tables de suivi**, livrable par livrable, sans redéfinir le contrat.
 
@@ -66,10 +66,16 @@ où `revue pair réalisée` et `acceptation humaine` valent `0` ou `1`. Résulta
   - pour **Arrimages** (section Projets) : ses **rôles mandatory** d'après la matrice RACI du DAS `001` (section 2.1), avec dénominateur **5** (ou **6** si Loi 25 activée) ;
   - pour les quatre éléments **Besoins (MoSCoW)** (un par domaine du registre), la part 80 % est `80 × (entrées couvertes / entrées actives du domaine)` : voir « Décompte des Besoins » ci-dessous ;
   - pour les éléments **sans sous-éléments mandatory décomptés** (Cadrage, et Projets **sauf Arrimages**), la part 80 % est **binaire** : `0` tant que l'élément n'est pas présent et conforme, `80` dès qu'il l'est — l'élément est traité comme une **unité suivie**.
-- **Part +10 % — revue par un pair.** Ajoutée **une fois** qu'une **revue par un pair** (peer review) de l'élément a été réalisée et tracée sur l'issue.
+- **Part +10 % — revue par un pair humain.** Ajoutée **une fois** qu'une revue de l'élément par un **pair humain** est annoncée sur l'issue (source unique du prédicat) :
+  - **Pair** : un humain, **distinct de l'humain qui accepte l'élément**. Aucun agent ne vaut pair : ni spécialiste, ni coordinateur, ni Reviewer de cohérence, ni Reviewer de sécurité. Les revues d'agents ([`reviewer.md`](reviewer.md)) et leurs rapports `rapport-verification` n'alimentent jamais cette part.
+  - **Moment** : à tout moment, indépendamment des deux autres parts.
+  - **Trace** : un commentaire d'un humain sur l'issue annonce que l'élément nommé a été relu et nomme le pair. L'annonce peut être rapportée par un autre humain que le pair. Une annonce rédigée par un agent ne compte pas.
+  - **Constat** : le coordinateur cite ce commentaire dans la piste d'audit (section 4). Il ne présume jamais la revue. Sans annonce, élément ou pair non nommé, ou pair identique à l'humain qui accepte, la part reste à `0` ; en cas de doute, il ne la compte pas et informe l'humain.
+  - **Contrôle à l'acceptation** : la distinction est vérifiée à nouveau lors de l'acceptation. Si l'humain qui accepte est le pair nommé, la part revue pair repasse à `0` et ce changement est tracé.
+  - Sans second humain sur le projet, un élément plafonne à 90 % ; le gate de la section 3 reste atteignable.
 - **Part +10 % — acceptation humaine.** Ajoutée **une fois** que l'humain a **explicitement accepté** l'élément (gate de validation humaine granulaire — source unique [`../conductor.md`](../conductor.md), « La boucle aux gates : Keep / Modify / Redo » ; en Construction, ce gate est le gate unique de [`consolidation-handoff`](../stages/construction/consolidation-handoff.md)). Aucun agent ne s'auto-accepte.
 
-Les trois parts sont **indépendantes** : la revue pair et l'acceptation peuvent se faire **en parallèle** du travail sur les sections. Un élément à **100 %** a toutes ses sections conformes **et** sa revue pair **et** son acceptation humaine.
+Les trois parts sont **indépendantes** : la revue pair et l'acceptation peuvent se faire **en parallèle** du travail sur les sections. Un élément à **100 %** a toutes ses sections conformes **et** sa revue par un pair humain **et** son acceptation humaine.
 
 ### Dénominateur dynamique
 
@@ -103,7 +109,7 @@ Le % sert de **gate** au lancement de la planification / réalisation :
 Le % d'un élément n'évolue que par la mise à jour de ses **trois composantes**, chacune sur un fait **vérifié** :
 
 1. **Part 80 % (sections conformes)** — recalculée après **vérification de conformité** (section 6) du ou des documents attendus. Une section ne compte comme conforme que si elle est **présente et non vide** ; en cas de doute, elle **ne compte pas** (« ne jamais deviner »).
-2. **Part +10 % (revue pair)** — ajoutée lorsqu'une **revue par un pair** a été réalisée et tracée sur l'issue.
+2. **Part +10 % (revue pair)** — ajoutée sur l'**annonce humaine**, sur l'issue, de la revue par un **pair humain** (prédicat : section 3).
 3. **Part +10 % (acceptation humaine)** — ajoutée **uniquement** sur **annonce explicite de l'humain** que l'élément est accepté (gate de validation humaine granulaire — source unique [`../conductor.md`](../conductor.md), « La boucle aux gates : Keep / Modify / Redo »). Une validation d'agent ne suffit **jamais**.
 
 L'acceptation humaine (+10 %) est le **seul** chemin vers **100 %** : aucun scope, aucune règle apprise, aucun sensor advisory ne s'y substitue. Si l'humain **rejette** (❌ Redo) un élément ou son livrable, le motif est tracé sur l'issue et la part acceptation **reste à 0** jusqu'à reprise.
@@ -135,7 +141,7 @@ Pour établir la **part 80 %** d'un élément (proportion `sections conformes / 
 
 Le **total** de sections mandatory (dénominateur) suit le **dénominateur dynamique** (section 3). Toute section en échec de vérification ou ambiguë **ne compte pas** ⇒ elle **abaisse** la part 80 % ; en cas de doute, **ne pas compter** et informer l'humain (section 4).
 
-Les parts **+10 % (revue pair)** et **+10 % (acceptation humaine)** sont **indépendantes** de ce décompte : elles s'ajoutent sur réalisation effective (revue tracée) et sur annonce humaine explicite, sans attendre que les sections soient toutes conformes.
+Les parts **+10 % (revue pair)** et **+10 % (acceptation humaine)** sont **indépendantes** de ce décompte : elles s'ajoutent sur annonce humaine de la revue par un pair humain (section 3) et sur annonce humaine explicite d'acceptation, sans attendre que les sections soient toutes conformes.
 
 ### Mapping élément Livrables → document(s) attendu(s)
 
