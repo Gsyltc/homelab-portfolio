@@ -114,7 +114,7 @@ Le cadrage porte tous les choix de conception, avec ou sans OpenSpec, et il est 
 - **Couverture** (Step 1) : une ligne par verdict `non_conforme` et par dérogation proposée, et une ligne par entrée `non_couverte` ou `partielle` dont la couverture n'est pas prévue. Une dérogation n'est accordée que par un Keep explicite, tracé avec son approbateur et son échéance.
 - **Premier gate granulaire d'Inception** quand OpenSpec est désactivé : en tête, les lignes du registre établies par [`requirements-analysis`](requirements-analysis.md) (Step 1c), une par entrée.
 
-## Flux ADR — impact structurant = Oui
+### Flux ADR — impact structurant = Oui
 
 L'orchestration d'ensemble appartient à [`deliverables-breakdown`](deliverables-breakdown.md) (Step 3) et n'est pas redécrite ici.
 
@@ -127,7 +127,7 @@ Ce stage conduit, sur l'**issue ADR** :
 - **Proposition** : après les deux revues et sous le garde-fou de séparation des rôles, passage en `ADR Proposée`, puis gate humaine (section suivante et [`deliverables-breakdown`](deliverables-breakdown.md)).
 - **Publication** : au passage en `ADR Proposée`, copie de l'ADR dans l'espace documentaire (`ADR-NNNN <titre>`). Retrait à l'acceptation ou au rejet : mention humaine listant la copie à supprimer ([`plateforme.md`](../../protocols/plateforme.md), « Espace documentaire »). L'ADR reste dans le dépôt.
 
-### Reflet du cycle de vie de l'ADR sur le statut d'issue (statuts personnalisés de la plateforme)
+#### Reflet du cycle de vie de l'ADR sur le statut d'issue (statuts personnalisés de la plateforme)
 
 > **Source unique, spécifique à la plateforme.**
 > - Cette correspondance s'appuie sur le statut d'issue comme machine à états du run et sur les statuts personnalisés `ADR Proposée` et `ADR Acceptée` (identifiants : [`plateforme.md`](../../protocols/plateforme.md)).

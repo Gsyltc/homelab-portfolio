@@ -202,7 +202,7 @@ Chaque mission déléguée inclut **obligatoirement** :
 - **Tâches du groupe** (OpenSpec actif) : identifiants des tâches de `tasks.md` portées par l'issue, à cocher à la fin.
 - **Étiquette de méthodologie** sur l'issue déléguée à l'OpenSpec Expert : primitive « Étiquette » de [`plateforme.md`](../../protocols/plateforme.md), facultative.
 
-## Clôture et couverture
+### Clôture et couverture
 
 Une entrée non couverte du registre (`BA-nnn` / `EX-nnn` dont l'issue d'origine est cette issue, statut actif, hors `Won't`) bloque **seulement la clôture de l'issue d'origine** : elle reste ouverte, jamais fermée au statut terminé. Elle ne bloque ni le gate unique de Construction ni la livraison.
 
