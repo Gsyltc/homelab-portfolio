@@ -16,6 +16,7 @@ consumes: [{artifact: besoins_traces, required: true}, {artifact: verdict_method
 requires_stage: [requirements-analysis, project-bootstrap, openspec-context]
 sensors: [openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
+scopes_alleges: [poc, express]
 inputs: "Besoins tracés (BA-…, MoSCoW), capacités touchées, verdict de méthodologie"
 outputs: "Change OpenSpec (proposal, design, tasks rangées par groupes de tâches liées, deltas EARS) rattaché aux BA-… / EX-…, avec les exigences de sécurité issues des impacts identifiés sur le brouillon (impacts_securite) et le rapport de la revue de sécurité ciblée si elle est requise, conforme au sensor openspec-valide, validé ligne par ligne par l'humain avant l'ADR (sous express et poc : au gate de l'ADR, ou de consolidation-handoff sans ADR)"
 ---

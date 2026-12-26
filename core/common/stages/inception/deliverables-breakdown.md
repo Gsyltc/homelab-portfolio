@@ -15,6 +15,7 @@ consumes: [{artifact: besoins_traces, required: true}, {artifact: verdict_impact
 requires_stage: [requirements-analysis, scope-definition, openspec-proposal]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
+scopes_alleges: [poc, express]
 inputs: "Besoins tracés + verdict d'impact structurant + proposition OpenSpec validée (si OpenSpec actif)"
 outputs: "Découpage en livrables (`decoupage_livrables`) : unités de travail désignées, un agent responsable par unité (OpenSpec actif : un groupe de tâches liées de `tasks.md` par unité, un agent par groupe). Impact structurant Oui : issue ADR parente créée en premier, issues de livrable créées en sous-issues de l'ADR après son acceptation (Step 3). Impact structurant Non : issues de livrable directes, au statut en réserve (Step 4). Statuts d'issue et cycle de vie de l'ADR : [`design-and-decisions`](design-and-decisions.md), « Reflet du cycle de vie de l'ADR sur le statut d'issue »."
 ---

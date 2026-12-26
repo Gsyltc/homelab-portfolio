@@ -15,6 +15,7 @@ consumes: [{artifact: intention_capturee, required: true}, {artifact: verdict_me
 requires_stage: [intent-capture, project-bootstrap]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
+scopes_alleges: [poc, express]
 inputs: "Intention capturée, répertoire du projet confirmé, verdict de méthodologie"
 outputs: "Capacités OpenSpec touchées par la demande (nouvelle ou modifiée), présentées au gate léger ; aucune écriture. Stage sauté (aucun artefact) sans spec existante"
 ---

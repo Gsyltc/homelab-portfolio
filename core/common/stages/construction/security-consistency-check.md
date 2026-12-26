@@ -17,6 +17,7 @@ requires_stage: []
 requires_stage_any_of: {complet: [detailed-deliverables, design-and-decisions], allege: [design-and-decisions]}
 sensors: [required-sections-adr, required-sections-architecture, openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
+scopes_alleges: [poc, express]
 inputs: "Livrables détaillés (sous express et poc : fichiers modifiés par le travail)"
 outputs: "Contrôle final unique : synthèse des revues de cohérence et de sécurité du lot, corrections demandées le cas échéant ; sous poc et express sans déploiement ni action à impact : `controle_securite_coherence` consigné « sans objet », aucune revue"
 ---
