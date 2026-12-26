@@ -104,4 +104,14 @@ Aucun gate humain n'est ajouté. Le champ `gate_par_scope` des fiches ([`stage-d
 | `openspec-proposal` | Aucun (`none`) | Avec ADR : gate de l'ADR, en tête (la spécification reste validée avant l'ADR). Sans ADR : gate unique de [`consolidation-handoff`](../stages/construction/consolidation-handoff.md). |
 | `design-and-decisions` | Seulement avec ADR (`conditional`) : gate de l'ADR | Sans ADR : choix non couverts et couverture vont au gate unique de `consolidation-handoff`. |
 
-Conservés : gate léger d'Ideation, gate unique de Construction, gate explicite de déploiement. Interventions humaines attendues : `poc` 2, ou 3 avec ADR ; `express` 3, ou 4 avec ADR (déploiement compris) ; les six autres scopes : 5.
+Conservés : gate léger d'Ideation, gate unique de Construction, gate explicite de déploiement. Nombre d'interventions humaines par scope : [Interventions humaines par scope](#interventions-humaines-par-scope).
+
+## Interventions humaines par scope
+
+Nombre de gates humains d'un travail, du minimum au maximum. Vue contrôlée par `stage_lint.py` (règle `interventions-humaines`) : elle découle de `human_gate`, `gate_par_scope`, `scopes` et `execution` des fiches. En cas d'écart, la fiche fait foi. « Toujours » : stage `ALWAYS` dont le gate n'est pas `conditional` sous ce scope. « Selon le cas » : stage `CONDITIONAL`, ou gate `conditional`, avec sa condition.
+
+| Scopes | Interventions | Toujours | Selon le cas |
+| --- | --- | --- | --- |
+| `poc` | 2 à 3 | `intent-scope-approval`, `consolidation-handoff` | `design-and-decisions` (avec ADR) |
+| `express` | 2 à 4 | `intent-scope-approval`, `consolidation-handoff` | `design-and-decisions` (avec ADR), `deployment-under-validation` (avec déploiement ou administration) |
+| `standard`, `feature`, `infra`, `security-patch`, `mvp`, `enterprise` | 3 à 5 | `intent-scope-approval`, `design-and-decisions`, `consolidation-handoff` | `openspec-proposal` (OpenSpec actif, par défaut), `deployment-under-validation` (avec déploiement ou administration) |

@@ -48,9 +48,14 @@ Règles facultatives, actives seulement si `<workflow>/common/stage-lint.json` l
   readme-reference       fichier `.md`, `.json` ou `.py` du workflow (hors `README.md`, `tests`) qui renvoie à un
                          `README.md` : lien vers un README existant, ou chemin qualifié par le nom du workflow ; un
                          `README.md` nu (projet, client) n'est jamais signalé
+  interventions-humaines tableau des interventions humaines par scope (`interventions_table`, chemin relatif au
+                         workflow ; en-tête `Scopes | Interventions | Toujours | Selon le cas`) en désaccord avec les
+                         gates des fiches : scope de `<workflow>/scopes/` absent ou listé deux fois, scope inconnu,
+                         nombre faux, stage manquant ou en trop dans `Toujours` ou `Selon le cas`
 
 Configuration facultative de `<workflow>/common/stage-lint.json` pour les règles de scopes et de gates :
 `route_scopes` ({voie: [scope, ...]}, active `voie-scope` et le contrôle des voies de `scope-prerequis`),
+`interventions_table` (chemin, active la lecture du tableau d'`interventions-humaines`),
 `gate_ceilings` ({phase: gate}, active `gate-plafond`), `gate_exceptions` ({slug: gate}, plafond propre à un
 stage) et `tolerated` ([{rule, stage, reason}], écart connu non bloquant ; une entrée sans écart est signalée).
 
@@ -90,9 +95,10 @@ RULES = (
     "garde-fou-ordre", "voie-invalide", "renvoi-invalide",
     "scope-prerequis", "voie-scope", "voie-artefact", "gate-plafond", "imports-miroir", "tolerance",
     "matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages", "readme-reference",
+    "interventions-humaines",
 )
 OPTIONAL_RULES = ("matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages",
-                  "readme-reference")
+                  "readme-reference", "interventions-humaines")
 GATES = ("none", "light", "granular", "explicit")
 GATE_SCOPE_VALUES = ("none", "conditional")
 
@@ -615,6 +621,8 @@ def _workflow_rules(root: Path, wf: str, stages: list, producers: dict, enabled:
         devs += _check_conductor(root, wf, valid, unavailable)
     if "readme-reference" in enabled:
         devs += _check_readme_refs(root, wf)
+    if "interventions-humaines" in enabled:
+        devs += _check_interventions(root, wf, valid, unavailable)
     return devs
 
 
@@ -678,6 +686,113 @@ def _check_matrix(root: Path, wf: str, stages: list, unavailable: list) -> list:
             devs.append(Deviation("matrice-scopes", st.rel, st.meta_lines.get("scopes", 1),
                                   f"« {st.slug} » a des `scopes` restreints sans ligne nommée dans la matrice : "
                                   f"ajouter une ligne `{st.slug}` à {file}", wf, st.folder))
+    return devs
+
+
+def declared_scopes(root: Path, wf: str) -> list:
+    """Scopes du workflow : noms des fichiers de `<wf>/scopes/` (hors README), triés."""
+    folder = root / wf / "scopes"
+    return sorted(p.stem for p in folder.glob("*.md") if p.stem.lower() != "readme") if folder.is_dir() else []
+
+
+def gated_stages(stages: list, scope: str) -> tuple:
+    """([toujours], [selon le cas]) : stages actifs sous `scope` dont le gate effectif n'est pas `none`.
+
+    Seule règle de décompte des interventions humaines (lint et carte). Un gate est « selon le cas » si le stage
+    est `CONDITIONAL` ou si `gate_par_scope` le rend `conditional` ; sinon il est « toujours ».
+    """
+    gated = [s for s in stages if not s.errors and s.active_under(scope) and s.gate_under(scope) != "none"]
+    cond = [s for s in gated if s.meta.get("execution") == "CONDITIONAL" or s.gate_under(scope) == "conditional"]
+    return [s for s in gated if s not in cond], cond
+
+
+def interventions(stages: list, scope: str) -> tuple:
+    """(total, {gate: n}, [slugs selon le cas]) des interventions humaines sous `scope` (voir `gated_stages`)."""
+    always, cond = gated_stages(stages, scope)
+    gated = [s for s in stages if s in always or s in cond]
+    counts: dict = {}
+    for st in gated:
+        gate = str(st.meta["human_gate"])
+        counts[gate] = counts.get(gate, 0) + 1
+    order = [g for g in GATES if g in counts] + sorted(g for g in counts if g not in GATES)
+    return len(gated), {g: counts[g] for g in order}, [s.slug for s in gated if s in cond]
+
+
+def _interventions_label(low: int, high: int) -> str:
+    return str(low) if low == high else f"{low} à {high}"
+
+
+def _check_interventions(root: Path, wf: str, stages: list, unavailable: list) -> list:
+    """Tableau `Scopes | Interventions | Toujours | Selon le cas` confronté au décompte des fiches."""
+    rel = _config(root, wf, "interventions_table")
+    path = root / wf / rel if isinstance(rel, str) and rel else None
+    if path is None or not path.is_file():
+        unavailable.append(f"{wf} : `interventions_table` absent ou introuvable (chemin relatif au workflow)")
+        return []
+    scopes = declared_scopes(root, wf)
+    if not scopes:
+        unavailable.append(f"{wf} : aucun scope dans `{wf}/scopes/` pour la règle `interventions-humaines`")
+        return []
+    file = path.relative_to(root).as_posix()
+    devs: list = []
+    seen: dict = {}
+    header_line = 0
+    for n, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not text.startswith("|"):
+            if header_line and text.strip():
+                break  # fin du tableau
+            continue
+        cells = [c.strip() for c in text.strip().strip("|").split("|")]
+        if not header_line:
+            if cells and cells[0].lower().startswith("scopes") and len(cells) >= 2 \
+                    and cells[1].lower().startswith("interventions"):
+                header_line = n
+            continue
+        if set(cells[0]) <= set("-: "):
+            continue
+        if len(cells) != 4:
+            devs.append(Deviation("interventions-humaines", file, n,
+                                  f"ligne illisible : {len(cells)} colonne(s) pour 4 "
+                                  "(Scopes, Interventions, Toujours, Selon le cas) : corriger la ligne", wf))
+            continue
+        row_scopes = SENSOR_TOKEN_RE.findall(cells[0])
+        always_cell = set(SENSOR_TOKEN_RE.findall(cells[2]))
+        cond_cell = set(SENSOR_TOKEN_RE.findall(cells[3]))
+        for sc in row_scopes:
+            if sc not in scopes:
+                devs.append(Deviation("interventions-humaines", file, n,
+                                      f"scope « {sc} » inconnu (absent de `{wf}/scopes/`) : retirer le scope", wf))
+                continue
+            if sc in seen:
+                devs.append(Deviation("interventions-humaines", file, n,
+                                      f"scope « {sc} » déjà listé ligne {seen[sc]} : le retirer d'une des lignes", wf))
+                continue
+            seen[sc] = n
+            always, cond = gated_stages(stages, sc)
+            expected = _interventions_label(len(always), len(always) + len(cond))
+            if cells[1].strip("` *") != expected:
+                devs.append(Deviation("interventions-humaines", file, n,
+                                      f"« {sc} » : {cells[1] or 'vide'} interventions, les fiches en donnent {expected} : "
+                                      f"écrire « {expected} », ou corriger les gates des fiches", wf))
+            for label, cell, want in (("Toujours", always_cell, always), ("Selon le cas", cond_cell, cond)):
+                slugs = {s.slug for s in want}
+                missing, extra = sorted(slugs - cell), sorted(cell - slugs)
+                if missing:
+                    devs.append(Deviation("interventions-humaines", file, n,
+                                          f"« {sc} » : {', '.join(missing)} absent(s) de « {label} » : l'ajouter", wf))
+                if extra:
+                    devs.append(Deviation("interventions-humaines", file, n,
+                                          f"« {sc} » : {', '.join(extra)} en trop dans « {label} » : le retirer, "
+                                          "ou corriger le gate de la fiche", wf))
+    if not header_line:
+        unavailable.append(f"{wf} : tableau `Scopes | Interventions | Toujours | Selon le cas` introuvable dans {file}")
+        return devs
+    for sc in scopes:
+        if sc not in seen:
+            always, cond = gated_stages(stages, sc)
+            devs.append(Deviation("interventions-humaines", file, header_line,
+                                  f"scope « {sc} » absent du tableau : ajouter une ligne "
+                                  f"({_interventions_label(len(always), len(always) + len(cond))})", wf))
     return devs
 
 

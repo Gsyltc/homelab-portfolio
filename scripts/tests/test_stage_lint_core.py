@@ -18,7 +18,7 @@ from test_stage_lint import BASE, LintCase, WF  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 MATRIX = "common/protocols/scopes-and-axes.md"
 ALL_RULES = ["matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages",
-             "readme-reference"]
+             "readme-reference", "interventions-humaines"]
 CONDUCTOR = "common/conductor.md"
 
 
@@ -371,6 +371,125 @@ class ReadmeReferenceTest(CoreRulesCase):
         self.put(WF, "common/protocols/p.md", f"{WF}/rules/README.md")
         devs, _ = self.run_lint()
         self.assertEqual(devs, [])
+
+
+def interventions_table(rows: list) -> str:
+    return ("## Interventions humaines par scope\n\n| Scopes | Interventions | Toujours | Selon le cas |\n"
+            "| --- | --- | --- | --- |\n" + "".join(f"| {r} |\n" for r in rows))
+
+
+class InterventionsHumainesTest(CoreRulesCase):
+    """`close` conditionnel, `params` sans gate sous `s2`, `archive` limité à `s1` ; `observe` sans gate."""
+
+    ROWS_OK = ["`s1` | 4 à 5 | `decide`, `params`, `build`, `archive` | `close` (si besoin)",
+               "`s2` | 2 à 3 | `decide`, `build` | `close` (si besoin)"]
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.files = dict(BASE)
+        self.files["validation/close.md"] = with_front(BASE["validation/close.md"], execution="CONDITIONAL",
+                                                       condition='"Si besoin"')
+        self.files["cadrage/params.md"] = with_front(BASE["cadrage/params.md"], scopes="[s1, s2]",
+                                                     gate_par_scope="{s2: none}")
+        self.files["validation/archive.md"] = with_front(BASE["validation/archive.md"], scopes="[s1]")
+
+    def lint_table(self, rows: list, scopes=("s1", "s2")) -> tuple:
+        self.setup_wf(rules=["interventions-humaines"], files=self.files, interventions_table=MATRIX)
+        for sc in scopes:
+            self.put(WF, f"scopes/{sc}.md", f"# {sc}\n")
+        self.put(WF, "scopes/README.md", "# Scopes\n")
+        self.put(WF, MATRIX, matrix(["`observe` | ✅ | ✅"]) + "\nTexte.\n\n" + interventions_table(rows))
+        devs, unavailable = self.run_lint()
+        return self.of(devs, "interventions-humaines"), unavailable
+
+    def test_conforme(self) -> None:
+        self.assertEqual(self.lint_table(self.ROWS_OK), ([], []))
+
+    def test_scopes_groupes_sur_une_ligne(self) -> None:
+        self.files["cadrage/params.md"] = BASE["cadrage/params.md"]
+        self.files["validation/archive.md"] = BASE["validation/archive.md"]
+        row = "`s1`, `s2` | 4 à 5 | `decide`, `params`, `build`, `archive` | `close`"
+        self.assertEqual(self.lint_table([row]), ([], []))
+
+    def test_nombre_faux(self) -> None:
+        found, _ = self.lint_table([self.ROWS_OK[0], self.ROWS_OK[1].replace("2 à 3", "3")])
+        self.assertEqual(len(found), 1)
+        self.assertIn("« s2 » : 3 interventions, les fiches en donnent 2 à 3 : écrire « 2 à 3 »", found[0].message)
+
+    def test_nombre_unique_sans_conditionnel(self) -> None:
+        self.files["validation/close.md"] = BASE["validation/close.md"]
+        rows = ["`s1` | 5 | `decide`, `params`, `build`, `archive`, `close` | —", "`s2` | 3 | `decide`, `build`, `close` | —"]
+        self.assertEqual(self.lint_table(rows), ([], []))
+
+    def test_stage_manquant(self) -> None:
+        found, _ = self.lint_table([self.ROWS_OK[0].replace(", `archive`", ""), self.ROWS_OK[1]])
+        self.assertEqual(len(found), 1)
+        self.assertIn("« s1 » : archive absent(s) de « Toujours » : l'ajouter", found[0].message)
+
+    def test_stage_en_trop(self) -> None:
+        found, _ = self.lint_table([self.ROWS_OK[0], self.ROWS_OK[1].replace("`build`", "`build`, `params`")])
+        self.assertEqual(len(found), 1)
+        self.assertIn("« s2 » : params en trop dans « Toujours »", found[0].message)
+
+    def test_stage_dans_la_mauvaise_colonne(self) -> None:
+        row = "`s2` | 2 à 3 | `decide`, `build`, `close` | —"
+        found, _ = self.lint_table([self.ROWS_OK[0], row])
+        self.assertEqual(sorted(d.message.split(" : ")[1] for d in found),
+                         ["close absent(s) de « Selon le cas »", "close en trop dans « Toujours »"])
+
+    def test_scope_absent(self) -> None:
+        found, _ = self.lint_table(self.ROWS_OK[:1])
+        self.assertEqual(len(found), 1)
+        self.assertIn("scope « s2 » absent du tableau : ajouter une ligne (2 à 3)", found[0].message)
+
+    def test_scope_en_double(self) -> None:
+        found, _ = self.lint_table(self.ROWS_OK + [self.ROWS_OK[1]])
+        self.assertEqual(len(found), 1)
+        self.assertIn("scope « s2 » déjà listé", found[0].message)
+
+    def test_scope_inconnu(self) -> None:
+        found, _ = self.lint_table(self.ROWS_OK + ["`s9` | 1 | `decide` | —"])
+        self.assertEqual(len(found), 1)
+        self.assertIn("scope « s9 » inconnu", found[0].message)
+
+    def test_ligne_illisible(self) -> None:
+        found, _ = self.lint_table([self.ROWS_OK[0], "`s2` | 2 à 3 | `decide`, `build`"])
+        self.assertTrue(any("ligne illisible" in d.message for d in found))
+
+    def test_matrice_non_confondue_avec_le_tableau(self) -> None:
+        self.setup_wf(rules=["matrice-scopes", "interventions-humaines"], files=self.files, interventions_table=MATRIX)
+        for sc in ("s1", "s2"):
+            self.put(WF, f"scopes/{sc}.md", f"# {sc}\n")
+        self.put(WF, MATRIX, matrix(["`observe` | ✅ | ✅", "`archive` | ✅ | ❌"]) + "\nTexte.\n\n"
+                 + interventions_table(self.ROWS_OK))
+        devs, unavailable = self.run_lint()
+        self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []))
+
+    def test_tableau_introuvable_indisponible(self) -> None:
+        self.setup_wf(rules=["interventions-humaines"], files=self.files, interventions_table=MATRIX)
+        self.put(WF, "scopes/s1.md", "# s1\n")
+        self.put(WF, MATRIX, matrix(["`observe` | ✅ | ✅"]))
+        _, unavailable = self.run_lint()
+        self.assertTrue(any("tableau `Scopes | Interventions | Toujours | Selon le cas` introuvable" in u for u in unavailable))
+
+    def test_cle_absente_indisponible(self) -> None:
+        self.setup_wf(rules=["interventions-humaines"], files=self.files)
+        _, unavailable = self.run_lint()
+        self.assertTrue(any("`interventions_table` absent ou introuvable" in u for u in unavailable))
+
+    def test_sans_scope_indisponible(self) -> None:
+        self.setup_wf(rules=["interventions-humaines"], files=self.files, interventions_table=MATRIX)
+        self.put(WF, MATRIX, interventions_table(self.ROWS_OK))
+        _, unavailable = self.run_lint()
+        self.assertTrue(any("aucun scope" in u for u in unavailable))
+
+    def test_core_decompte_partage_avec_la_carte(self) -> None:
+        import workflow_map  # noqa: E402
+        stages, _, _ = stage_lint.lint(REPO, ["core"])
+        for sc in stage_lint.declared_scopes(REPO, "core"):
+            always, cond = stage_lint.gated_stages(stages, sc)
+            total, _, cond_slugs = workflow_map.interventions(stages, sc)
+            self.assertEqual((total, cond_slugs), (len(always) + len(cond), [s.slug for s in cond]), sc)
 
 
 class AutresWorkflowsTest(unittest.TestCase):

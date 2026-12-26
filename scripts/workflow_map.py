@@ -30,7 +30,6 @@ import stage_lint  # noqa: E402
 
 CONDITION_MAX = 50
 FRONTIERE_MAX = 60
-SKIP_SCOPES = ("readme",)
 
 
 def _tiers_in(folder: Path) -> dict:
@@ -67,23 +66,12 @@ def cited_agents(stages: list) -> set:
 
 
 def interventions(stages: list, scope: str) -> tuple:
-    """(total, {gate: n}, [stages conditionnels]) des stages actifs sous `scope` dont le gate n'est pas `none`.
-
-    Le gate lit `gate_par_scope` : `none` retire le gate sous ce scope, `conditional` le compte comme conditionnel.
-    """
-    gated = [s for s in stages if not s.errors and s.active_under(scope) and s.gate_under(scope) != "none"]
-    counts: dict = {}
-    for st in gated:
-        gate = str(st.meta["human_gate"])
-        counts[gate] = counts.get(gate, 0) + 1
-    order = [g for g in stage_lint.GATES if g in counts] + sorted(g for g in counts if g not in stage_lint.GATES)
-    conditional = [s.slug for s in gated if s.meta.get("execution") == "CONDITIONAL" or s.gate_under(scope) == "conditional"]
-    return len(gated), {g: counts[g] for g in order}, conditional
+    """(total, {gate: n}, [stages conditionnels]) : décompte de `stage_lint.interventions`, seule règle."""
+    return stage_lint.interventions(stages, scope)
 
 
 def scopes_of(root: Path, wf: str) -> list:
-    folder = root / wf / "scopes"
-    return sorted(p.stem for p in folder.glob("*.md") if p.stem.lower() not in SKIP_SCOPES) if folder.is_dir() else []
+    return stage_lint.declared_scopes(root, wf)
 
 
 def boundaries_of(root: Path, wf: str) -> list:
