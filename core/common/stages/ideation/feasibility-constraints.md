@@ -29,7 +29,7 @@ outputs: "Faisabilité et contraintes fortes (techniques, sécurité, coût, dé
 
 ### Step 1 — Évaluation légère
 
-Évaluer la faisabilité et les contraintes fortes (techniques, sécurité, coût, délais) susceptibles de rendre le travail non pertinent ou de le réorienter. Les `support_agents` (Architecte de solution, Architecte AWS, Architecte Azure, Architecte cybersécurité) sont des **voix adoptées** en `inline`, pas une revue indépendante.
+Évaluer la faisabilité et les contraintes fortes (techniques, sécurité, coût, délais) susceptibles de rendre le travail non pertinent ou de le réorienter. Les `support_agents` (Architecte de solution, Architecte AWS, Architecte Azure, Architecte Cybersécurité) sont des **voix adoptées** en `inline`, pas une revue indépendante.
 
 ### Step 2 — Architecture d'entreprise du client
 

@@ -13,8 +13,8 @@ Les acteurs sont désignés par leur **fonction**. La délégation A2A résout l
 | **Reviewer de cohérence (rôle QA)** | *Review-only* : cohérence documentation ↔ décisions, conflits, orphelins, complétude, conventions. Relit les ADR et participe au contrôle final. Aucun livrable. Voir [`reviewer.md`](reviewer.md). |
 | **Reviewer de sécurité** | *Review-only* : risques OWASP / STRIDE (+ NIST / COBIT si docs risques ; PCI DSS / GDPR / Loi 25 / LPRPDE sur demande explicite). Relit les ADR (adaptée ; complète sous `security-patch`, `enterprise` et sur impact critique ou doute), relit la proposition quand le script d'impacts le requiert, et participe au contrôle final. **Obligatoire et non substituable** dès qu'une surface de sécurité est produite ou modifiée (SG-3). Voir [`reviewer.md`](reviewer.md). |
 | **Architecte de solution** | DAS, décisions structurantes, diagrammes (C4 / Archimate / PlantUML / CALM). Pas de cybersécurité. Délègue les tâches données à l'Architecte de données et **valide** son travail (appui : sensor `data-lifecycle`). |
-| **Architecte de données** | Modélisation, plateformes analytiques, analyse des données (cycle de vie, gouvernance, classification) ; produit `documentation/10-cycle_vie_donnees.md`. Travaille sur délégation de l'Architecte de solution. Pas de cybersécurité (renvoi à l'Architecte cybersécurité). |
-| **Architecte cybersécurité** | Analyse cybersécurité (production) : OWASP / STRIDE (+ NIST / COBIT ; normes sur demande explicite). Sollicité pour concevoir ou renforcer une posture de sécurité ; en appui de `design-and-decisions`, il co-produit le modèle de menaces et les contrôles de l'ADR. Distinct du Reviewer de sécurité, qui rend le verdict de revue. |
+| **Architecte de données** | Modélisation, plateformes analytiques, analyse des données (cycle de vie, gouvernance, classification) ; produit `documentation/10-cycle_vie_donnees.md`. Travaille sur délégation de l'Architecte de solution. Pas de cybersécurité (renvoi à l'Architecte Cybersécurité). |
+| **Architecte Cybersécurité** | Analyse cybersécurité (production) : OWASP / STRIDE (+ NIST / COBIT ; normes sur demande explicite). Sollicité pour concevoir ou renforcer une posture de sécurité ; en appui de `design-and-decisions`, il co-produit le modèle de menaces et les contrôles de l'ADR. Distinct du Reviewer de sécurité, qui rend le verdict de revue. |
 | **Architecte AWS** | Services AWS, diagrammes, coûts sourcés (si AWS requis). |
 | **Architecte Azure** | Services Azure, diagrammes, coûts sourcés, livrables d'infrastructure de déploiement (IaC, plans de déploiement / rollback) (si Azure requis). |
 | **Infrastructure Windows** | Postes et infrastructure Windows (Intune, VM, golden image, Autopilot, SCCM, migration Win10→Win11). Strictement Windows ; rollback validé avant action destructive. |
@@ -217,7 +217,7 @@ Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute 
 
 ## Garde-fous des scopes (plancher sécurité)
 
-- **`security-patch`** : analyse d'impact obligatoire ; Architecte cybersécurité pilote ; vérification `renforcé` ; revue de sécurité de l'ADR **complète**.
+- **`security-patch`** : analyse d'impact obligatoire ; Architecte Cybersécurité pilote ; vérification `renforcé` ; revue de sécurité de l'ADR **complète**.
 - **`enterprise`** : classification des données et applicabilité des normes tracées dans le registre de décisions (y compris « aucune norme requise ») ; Depth ≥ `standard` ; revue de sécurité de l'ADR **complète**.
 - **`express`** : aucun allègement sur action à impact ; dès déploiement, `security-consistency-check` lance ses revues et la vérification est ≥ `standard`. Sans déploiement, le stage consigne « sans objet : plancher OWASP / STRIDE actif ».
 - **`poc`** : jetable, **non promouvable** tel quel ; toute reprise re-déclenche le contrôle sécurité complet du scope cible.
