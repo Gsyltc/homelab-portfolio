@@ -10,7 +10,7 @@ Manifeste déclaratif des **verification gates** décrits dans [`core/common/pro
 
 ## Frontières et artefacts requis
 
-> Adossé à la structure Inception / Construction / Operation actuelle. La matrice suivra l'ossature à 5 phases au stage ultérieur.
+> Adossé aux 5 phases (`Initialization → Ideation → Inception → Construction → Operation`). `entree-inception` est la frontière Ideation → Inception : il contrôle aussi les artefacts produits en Initialization et en Ideation. La frontière Initialization → Ideation n'a volontairement pas de gate : `project-bootstrap` ne sollicite pas l'humain, et aucun rapport de vérification n'y précède de validation.
 
 ```yaml
 type: verification-gates
@@ -18,7 +18,7 @@ nature: advisory
 origine: ALI-188
 boundaries:
   - id: entree-inception
-    frontiere: "Entrée → Inception"
+    frontiere: "Ideation → Inception"
     artefacts_requis:
       - demande_brute_consignee
       - repertoire_projet_confirme

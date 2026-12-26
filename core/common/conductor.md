@@ -253,7 +253,7 @@ Chaîne : architecture d'entreprise → besoins et exigences → solution → sp
 
 Source amont des contraintes, de la vision et des cibles : `<client>/architecture-entreprise.md`, à côté du `README.md` du client (`../architecture-entreprise.md` depuis le projet). Document d'entreprise, distinct du DAS et du projet. Règles : [`architecture-entreprise`](protocols/architecture-entreprise.md).
 
-- **Chargement** : au stage [`feasibility-constraints`](stages/ideation/feasibility-constraints.md), actif sous **tous** les scopes. Le chargeur écrit la preuve `contexte-charge.yaml` dans le répertoire de relecture `<projet>/.a-valider/<issue>/` ; le sensor `ea-sujets-relus` la contrôle à la frontière Entrée → Inception.
+- **Chargement** : au stage [`feasibility-constraints`](stages/ideation/feasibility-constraints.md), actif sous **tous** les scopes. Le chargeur écrit la preuve `contexte-charge.yaml` dans le répertoire de relecture `<projet>/.a-valider/<issue>/` ; le sensor `ea-sujets-relus` la contrôle à la frontière Ideation → Inception (gate `entree-inception`).
 - **Absent ou vide** : halt-and-ask avec mention humaine, issue au statut bloqué. L'humain valide le contenu ligne par ligne.
 - **Dérogation** : décision humaine explicite, jamais décidée par un agent ; elle ne dispense jamais du contrôle sécurité.
 
