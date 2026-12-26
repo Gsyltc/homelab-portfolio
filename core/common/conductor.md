@@ -243,7 +243,7 @@ Chaîne : architecture d'entreprise → besoins et exigences → solution → sp
 
 - **Impact de la demande** : [`requirements-analysis`](stages/inception/requirements-analysis.md), Steps 1b et 1c ; chaque ajout est une ligne du premier gate granulaire d'Inception.
 - **Couverture de la solution** : [`design-and-decisions`](stages/inception/design-and-decisions.md), Step 1, sous tous les scopes (minimale sous `express` et `poc`). Artefact `couverture_solution`, sensor `contexte-solution`.
-- **Impacts de sécurité** : [`openspec-proposal`](stages/inception/openspec-proposal.md), Step 4, sous tous les scopes, sur le brouillon et **avant** le gate de la proposition ; relancés au Step 1b de [`design-and-decisions`](stages/inception/design-and-decisions.md) (première exécution là sans OpenSpec). Un script combine Laya et des règles déterministes ; chaque impact tracé devient une exigence `EX-nnn` de domaine `securite`, validée ligne par ligne. Artefact `impacts_securite`. Il calcule aussi l'**impact critique** et le bloc `revue` : revue de sécurité ciblée de la proposition (sans gate, [`openspec-proposal`](stages/inception/openspec-proposal.md), Step 5) et revue d'ADR complète, sur impact critique ou doute. Ne remplace aucune revue : il peut seulement en ajouter une ou en approfondir une (SG-3).
+- **Impacts de sécurité** : [`openspec-proposal`](stages/inception/openspec-proposal.md), Step 4, sous tous les scopes, sur le brouillon et **avant** le gate de la proposition ; relancés au Step 1b de [`design-and-decisions`](stages/inception/design-and-decisions.md) (première exécution là sans OpenSpec). Un script combine Laya et des règles déterministes ; chaque impact tracé devient une exigence `EX-nnn` de domaine `securite`, validée ligne par ligne. Artefact `impacts_securite`. Il calcule aussi `critique` par impact et le bloc `revue` de `impacts_securite.json` : `ciblee_requise` (revue de sécurité ciblée de la proposition, sans gate, [`openspec-proposal`](stages/inception/openspec-proposal.md), Step 5) et `adr_complete` (revue d'ADR complète). Leurs conditions ne sont définies que dans `security_impact.py`. Une revue requise n'est jamais allégée : le script peut seulement en ajouter une ou en approfondir une (SG-3).
 - **Matrice** : dernier step de [`detailed-deliverables`](stages/construction/detailed-deliverables.md) ; sous `express` et `poc`, [`consolidation-handoff`](stages/construction/consolidation-handoff.md), Step 1. Présentée au gate unique de Construction.
 - **Chargement à la demande** : le chargeur lit l'index, puis les entrées touchées et leurs voisines, et écrit `contexte-registre.yaml` dans `<projet>/.a-valider/<issue>/`.
 - **Entrée non couverte** : bloque seulement la clôture de l'issue d'origine, jamais la livraison. Seule sortie : reclassement `Won't`, décision séparée, validée et tracée.
@@ -323,7 +323,7 @@ sequenceDiagram
     S->>S: Cadrage, besoins (Inception)
     S->>A: Proposition OpenSpec (OpenSpec Expert)
     A-->>S: Spécification, impacts de sécurité (script), verdict du sensor
-    S->>R: Revue de sécurité ciblée de la proposition, si impact critique, doute ou sans ADR (sans gate)
+    S->>R: Revue de sécurité ciblée de la proposition, si ciblee_requise (sans gate)
     R-->>S: Rapport joint, tâche close (un seul réveil)
     S->>H: Validation granulaire de la spécification, impacts et rapport affichés
     H-->>S: Keep / Modify / Redo par ligne

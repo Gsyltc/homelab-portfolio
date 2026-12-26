@@ -11,7 +11,7 @@ Les acteurs sont désignés par leur **fonction**. La délégation A2A résout l
 | **Humain (demandeur / valideur)** | Exprime le besoin, arbitre, valide **chaque** décision (granulaire), autorise les actions à impact. |
 | **Architecture Solution & Intégration (coordinateur)** | Lance, supervise, sollicite les reviewers, demande les validations, orchestre la livraison. Ne produit pas les livrables ni la revue de cohérence. |
 | **Reviewer de cohérence (rôle QA)** | *Review-only* : cohérence documentation ↔ décisions, conflits, orphelins, complétude, conventions. Relit les ADR et participe au contrôle final. Aucun livrable. Voir [`reviewer.md`](reviewer.md). |
-| **Reviewer de sécurité** | *Review-only* : risques OWASP / STRIDE (+ NIST / COBIT si docs risques ; PCI DSS / GDPR / Loi 25 / LPRPDE sur demande explicite). Relit les ADR (adaptée ; complète sous `security-patch`, `enterprise` et sur impact critique ou doute), relit la proposition quand le script d'impacts le requiert, et participe au contrôle final. **Obligatoire et non substituable** dès qu'une surface de sécurité est produite ou modifiée (SG-3). Voir [`reviewer.md`](reviewer.md). |
+| **Reviewer de sécurité** | *Review-only* : risques OWASP / STRIDE (+ NIST / COBIT si docs risques ; PCI DSS / GDPR / Loi 25 / LPRPDE sur demande explicite). Relit les ADR (adaptée ; complète sous `security-patch`, `enterprise` et si `adr_complete` est vrai), relit la proposition quand le script d'impacts le requiert, et participe au contrôle final. **Obligatoire et non substituable** dès qu'une surface de sécurité est produite ou modifiée (SG-3). Voir [`reviewer.md`](reviewer.md). |
 | **Architecte de solution** | DAS, décisions structurantes, diagrammes (C4 / Archimate / PlantUML / CALM). Pas de cybersécurité. Délègue les tâches données à l'Architecte de données et **valide** son travail (appui : sensor `data-lifecycle`). |
 | **Architecte de données** | Modélisation, plateformes analytiques, analyse des données (cycle de vie, gouvernance, classification) ; produit `documentation/10-cycle_vie_donnees.md`. Travaille sur délégation de l'Architecte de solution. Pas de cybersécurité (renvoi à l'Architecte Cybersécurité). |
 | **Architecte Cybersécurité** | Analyse cybersécurité (production) : OWASP / STRIDE (+ NIST / COBIT ; normes sur demande explicite). Sollicité pour concevoir ou renforcer une posture de sécurité ; en appui de `design-and-decisions`, il co-produit le modèle de menaces et les contrôles de l'ADR. Distinct du Reviewer de sécurité, qui rend le verdict de revue. |
@@ -112,15 +112,15 @@ reference_audit: <id de commentaire ou d'artefact>
 
 Trois points de contrôle (le premier est conditionnel), tous **avant** une validation humaine :
 
-- **ADR** : revue de sécurité de l'ADR avant le gate d'Inception. Adaptée par défaut ; **complète** sous `security-patch` et `enterprise`, et dès que le script d'impacts signale un impact critique ou un doute. Elle ajoute des notes d'implémentation de sécurité à l'ADR.
-- **Proposition** (conditionnelle, sans gate propre) : revue de sécurité **ciblée** avant le gate de la proposition, sur impact critique, doute, ou tout impact sans ADR ([`reviewer.md`](reviewer.md), § 2). Son rapport est affiché à ce gate.
+- **ADR** : revue de sécurité de l'ADR avant le gate d'Inception. Adaptée par défaut ; **complète** sous `security-patch` et `enterprise`, et dès que `adr_complete` est vrai dans le bloc `revue` de `impacts_securite.json`. Elle ajoute des notes d'implémentation de sécurité à l'ADR.
+- **Proposition** (conditionnelle, sans gate propre) : revue de sécurité **ciblée** avant le gate de la proposition, si `ciblee_requise` est vrai ([`reviewer.md`](reviewer.md), § 2). Son rapport est affiché à ce gate.
 - **Lot de Construction** : contrôle final unique avant le gate unique, avec la revue de cohérence ([`reviewer.md`](reviewer.md), « Contrôle final »). Il vérifie aussi que les impacts et notes de sécurité ont été suivis.
 
 Précisions :
 
 - Une revue de sécurité ne bloque pas par boucle de renvoi pour l'ADR : un écart grave non levé est présenté à l'humain au gate.
 - Toute norme spécifique (PCI DSS / GDPR / Loi 25 / LPRPDE) est demandée explicitement ; sinon seules OWASP / STRIDE (+ NIST / COBIT si documentation des risques) sont actives.
-- Contrôle **hors du périmètre automatisable** (SG-3) : aucun gate / sensor advisory, aucun script ne peut porter, remplacer, conditionner ni court-circuiter une revue de sécurité existante ; un script peut seulement **ajouter** une revue ou **augmenter la profondeur** d'une revue (impact critique ou doute). La revue de l'ADR et le contrôle final restent inconditionnels.
+- Contrôle **hors du périmètre automatisable** (SG-3) : aucun gate / sensor advisory, aucun script ne peut porter, remplacer, conditionner ni court-circuiter une revue de sécurité existante ; un script peut seulement **ajouter** une revue ou **augmenter la profondeur** d'une revue (bloc `revue` de `impacts_securite.json`). La revue de l'ADR et le contrôle final restent inconditionnels.
 
 ## Invariants non contournables
 

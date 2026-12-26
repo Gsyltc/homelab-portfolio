@@ -94,7 +94,7 @@ Le Reviewer de cohérence vérifie la correspondance de l'ADR avec les ADR exist
 
 - Déclenchée à **chaque ADR**.
 - Revue **adaptée** par défaut : l'ADR (décision, alternatives, conséquences) et les impacts de sécurité identifiés (`impacts_securite.json`, Step 1b et [`openspec-proposal`](openspec-proposal.md), Step 4, complétés par le lead sur l'issue ADR) ; chaque impact doit avoir une réponse dans la décision. OWASP / STRIDE ; autres normes uniquement si explicitement demandées.
-- Revue **complète** sous `security-patch` et `enterprise`, et dès que `security_impact.py revue` signale `adr_complete` (impact critique ou doute ; recalculé après chaque relance) : analyse adversariale libre, même profondeur que le contrôle final, sur l'ADR et ce qu'elle engage. Le script n'ajoute qu'en profondeur : la revue de l'ADR a toujours lieu, sa condition de scope est inchangée.
+- Revue **complète** sous `security-patch` et `enterprise`, et dès que `security_impact.py revue` signale `adr_complete` (conditions : `security_impact.py` ; recalculé après chaque relance) : analyse adversariale libre, même profondeur que le contrôle final, sur l'ADR et ce qu'elle engage. Le script n'ajoute qu'en profondeur : la revue de l'ADR a toujours lieu, sa condition de scope est inchangée.
 - Plancher SG-3 : aucun autre contrôle ne peut la porter, la remplacer ni la court-circuiter. Elle précède toujours la validation humaine.
 - Un écart grave de sécurité que l'auteur ne lève pas est présenté à l'humain au gate (Step 5), avec le rapport.
 
