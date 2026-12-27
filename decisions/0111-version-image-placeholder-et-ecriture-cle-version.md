@@ -111,6 +111,10 @@ La référence est la décision retenue. ALT-001 égale la référence sur le to
 - **IMP-008** : à l'acceptation, ajouter une entrée à l'historique des amendements des ADR-0057 et ADR-0092 renvoyant à cette décision.
 - **IMP-009** : `stage_lint.py --workflow homelab --strict` et tests sans écart.
 
+## Historique des amendements
+
+- 2026-12-27 : `version-key-write` consomme `validation_humaine_explicite` (`required: true`) : la validation des livrables citée au point 4 est déclarée dans ses prérequis ([ADR-0144](0144-autorisation-de-validation-exigee-au-deploiement-et-prerequis-des-stages-ignores.md)).
+
 ## Références
 
 - **REF-001** : [ADR-0044 - Parcours `service-version-update`](0044-parcours-service-version-update-gate-leger-unique-ecriture-vault-version.md)

@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import stage_lint  # noqa: E402
-from test_stage_lint import BASE, LintCase, WF  # noqa: E402
+from test_stage_lint import BASE, LintCase, WF, card  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 MATRIX = "common/protocols/scopes-and-axes.md"
@@ -762,10 +762,10 @@ class CompartimentsTest(CoreRulesCase):
 
 
 class AutresWorkflowsTest(unittest.TestCase):
-    """`homelab` n'active que `readme-reference`, `matching-cv-ao` aucune règle facultative."""
+    """`homelab` active `readme-reference`, `gate-artefact` et `autorisation-validation`, `matching-cv-ao` aucune."""
 
     def test_regles_facultatives_hors_core(self) -> None:
-        for wf, expected in (("homelab", ["readme-reference"]), ("matching-cv-ao", [])):
+        for wf, expected in (("homelab", ["readme-reference", "gate-artefact", "autorisation-validation"]), ("matching-cv-ao", [])):
             cfg = REPO / wf / "common" / "stage-lint.json"
             if cfg.is_file():
                 self.assertEqual(json.loads(cfg.read_text(encoding="utf-8")).get("enabled_rules", []), expected, wf)
@@ -829,6 +829,45 @@ class StrictTest(CoreRulesCase):
         self.put(WF, "common/stages/ideation/decide.md", decide)
         devs, unavailable = self.run_lint()
         self.assertEqual((devs, unavailable), ([], []))
+
+
+class AutorisationValidationTest(CoreRulesCase):
+    RULE = "autorisation-validation"
+
+    def deviations(self, consumes, requires=("close",), **config) -> tuple:
+        self.files["deploiement/apply.md"] = card("apply", "deploiement", consumes=consumes, requires=requires)
+        config = {"validation_phase": "validation", **config}
+        self.setup_wf(rules=[self.RULE], **config)
+        devs, unavailable = self.run_lint()
+        return self.of(devs, self.RULE), unavailable
+
+    def test_artefact_de_validation_obligatoire(self) -> None:
+        self.assertEqual(self.deviations([("fin", True)]), ([], []))
+
+    def test_artefact_de_validation_par_voie(self) -> None:
+        self.assertEqual(self.deviations([("fin", False, ["a"])]), ([], []))
+
+    def test_artefact_de_validation_facultatif_refuse(self) -> None:
+        devs, _ = self.deviations([("fin", False)])
+        self.assertEqual(len(devs), 1)
+
+    def test_artefact_obligatoire_hors_validation_refuse(self) -> None:
+        devs, _ = self.deviations([("contrat", True)], requires=("params",))
+        self.assertEqual([d.file for d in devs], [f"{WF}/common/stages/deploiement/apply.md"])
+
+    def test_stage_exempte(self) -> None:
+        self.assertEqual(self.deviations([("contrat", True)], requires=("params",),
+                                         autorisation_exempt=["apply"]), ([], []))
+
+    def test_exemption_mal_formee_est_indisponible(self) -> None:
+        for value in ("", 0, {}, "apply", [1]):
+            with self.subTest(value=value):
+                _, unavailable = self.deviations([("fin", True)], autorisation_exempt=value)
+                self.assertEqual(len(unavailable), 1)
+
+    def test_phase_de_validation_absente_est_indisponible(self) -> None:
+        _, unavailable = self.deviations([("fin", True)], validation_phase=None)
+        self.assertEqual(len(unavailable), 1)
 
 
 if __name__ == "__main__":

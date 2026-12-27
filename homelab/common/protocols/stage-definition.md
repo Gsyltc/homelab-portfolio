@@ -92,15 +92,17 @@ Un stage appartient à la phase dont il remplit le rôle.
 - `execution: CONDITIONAL` ⇒ `condition` non vide et testable.
 - `human_gate` cohérent avec la phase (voir table ci-dessus) ; un stage ne peut pas relever un gate au-dessus de sa phase sans décision structurante validée.
 - Phase `deploiement` ⇒ chaque stage consomme au moins une autorisation (`required: true`, ou `required_on` sur une voie) ; `human_gate: none` par défaut, `explicit` seulement si l'accord dépend d'un état produit dans la phase (contrôle `deploiement-autorisation` de `stage_lint.py`). Exception : `rules-capitalization` consomme la clôture (`cloture_effectuee`) et vaut `granular`, un choix par règle proposée.
+- Phase `deploiement` ⇒ chaque stage, hors `rules-capitalization`, exige (`required: true` ou `required_on`) au moins un artefact produit en Validation (contrôle `autorisation-validation`).
 - `human_gate: none` sur un stage qui exécute une action à impact ⇒ l'artefact d'autorisation est dans `consumes` avec `required: true`.
 - `requires_stage` ne référence que des slugs existants (pas de dépendance orpheline — recoupe le contrôle `absence-orphelin` des gates).
+- Stage ignoré (`condition` fausse) : effet sur les prérequis dans [`stage-protocol`](stage-protocol.md) § Entrée.
 - Voies exclusives (`requires_stage_any_of`, contrôle `voie-invalide`) :
   - au moins deux voies, aucune vide ni identique à une autre ;
   - un slug figure dans `requires_stage` ou dans une voie, pas dans les deux ;
   - un artefact obligatoire a son producteur dans `requires_stage` ou dans chaque voie ; un artefact facultatif, dans au moins une voie ;
   - `required_on` nomme des voies déclarées, exige `required: false` et un producteur dans chaque voie listée.
   - une voie peut suivre un jeu de scopes : en Production et pour `file-deposit`, `compose-terraform`, `compose` et `terraform` ([`scopes-and-axes.md`](scopes-and-axes.md)), sans autre champ.
-- Stage exécuté avant `scope-detection` (Initialisation, `domain-triage`, `intent-capture`) : `scopes` liste tous les scopes, la `condition` porte le filtre de domaine.
+- Stage exécuté avant que le scope soit connu (Initialisation, `domain-triage`, `intent-capture`, `scope-detection`) : `scopes` liste tous les scopes, la `condition` porte le filtre de domaine.
 - Condition de gate sur un artefact de ces stages : clé `conditional_on` de [`gates.md`](../../sensors/gates.md).
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.
@@ -110,7 +112,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 - Tout artefact consommé a son stage producteur dans `requires_stage`.
 - Tout stage de `requires_stage` qui produit des artefacts en fournit au moins un au `consumes` du stage ; sinon ajouter l'artefact ou retirer le stage.
 - `consumes` sans doublon ni artefact produit par ce seul stage.
-- Tout artefact produit est consommé ; sinon l'ajouter au `consumes` d'un stage dépendant ou le retirer de `produces`.
+- Tout artefact produit est consommé, par un stage ou par une frontière (`artefacts_requis` de [`gates.md`](../../sensors/gates.md)) ; sinon l'ajouter au `consumes` d'un stage dépendant ou le retirer de `produces`.
 - Une vérification déterministe va dans `## Sensors`, pas dans `## Steps`.
 - Un garde-fou ou un prérequis précède l'action qu'il protège.
 - Phase `initialisation` ⇒ `human_gate: none`, aucune question à l'humain, `## Learn` limité au journal.
@@ -121,7 +123,7 @@ Un stage appartient à la phase dont il remplit le rôle.
   4. chaque voie compte un artefact obligatoire (`required: true` ou `required_on` de la voie) produit par ses stages.
 - `human_gate` au plus égal au plafond de sa phase (contrôle `gate-plafond`) ; une exception se déclare dans `gate_exceptions`.
 - `Imports:` de `## Sensors` liste exactement les ids de `sensors:` (contrôle `imports-miroir`).
-- Configuration de `common/stage-lint.json` : `route_scopes` (voie → scopes), `gate_ceilings` (phase → gate), `gate_exceptions` (stage → gate), `tolerated` (liste `{rule, stage, reason}` d'un écart connu non bloquant ; l'entrée sans écart est signalée par `tolerance`).
+- Configuration de `common/stage-lint.json` : `route_scopes` (voie → scopes), `gate_ceilings` (phase → gate), `gate_exceptions` (stage → gate), `validation_phase` et `autorisation_exempt` (contrôle `autorisation-validation`), `tolerated` (liste `{rule, stage, reason}` d'un écart connu non bloquant ; l'entrée sans écart est signalée par `tolerance`).
 
 ## Corps de la fiche — trois compartiments (ordre fixe)
 

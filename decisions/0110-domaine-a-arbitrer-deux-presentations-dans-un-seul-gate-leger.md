@@ -1,8 +1,8 @@
 ---
 auteurs: Sylvain Goubaud
 parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Expert n8n, Expert Home Assistant
-accepte_par: ""
-accepte_le: ""
+accepte_par: Sylvain Goubaud
+accepte_le: "2026-12-27"
 supersedes: ""
 superseded_by: ""
 ---
@@ -11,7 +11,7 @@ superseded_by: ""
 
 ## Status
 
-Proposed
+Accepted
 
 ## Date de création
 

@@ -16,7 +16,10 @@ flowchart LR
 
 ### 1. Entrée — pré-requis et contexte
 
-- Vérifier que les `requires_stage` sont satisfaits et que les artefacts `consumes` (marqués `required: true`) existent. Sinon : **halt-and-ask** (ne jamais deviner).
+- Vérifier que les `requires_stage` sont satisfaits et que les artefacts `consumes` obligatoires (`required: true`, ou `required_on` de la voie suivie) existent. Sinon : **halt-and-ask** (ne jamais deviner).
+- Voies (`requires_stage_any_of`) : seuls les stages de la voie suivie sont requis ; un stage de voie sans artefact obligatoire est facultatif.
+- Stage ignoré : un stage `execution: CONDITIONAL` dont la `condition` est fausse compte comme satisfait pour `requires_stage`, motif consigné sur l'issue ; sans motif consigné, il n'est pas ignoré. La règle ne lève jamais un artefact obligatoire (`required: true` ou `required_on`). Elle ne vaut ni pour un stage `ALWAYS`, ni pour un stage en échec ou à la condition non évaluée.
+- Exception unique, domaine à arbitrer : la première présentation d'[`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 2 précède le scope et la documentation du flux ou de l'élément.
 - Verrou de concurrence : posé à l'ouverture, affiné par artefact à la délégation, effacé au retour contrôlé. Règle unique : [`governance-security.md`](governance-security.md) § Concurrence. Verrou occupé par un autre traitement sur le même artefact : mise en file et attente de la libération.
 - Charger, **à la demande**, uniquement le contexte nécessaire au stage (chargement optimisé — voir [`conductor.md`](../conductor.md)).
 - **À réception d'une délégation, le délégataire recharge sa fiche de stage (le *quoi* de son étape) et les protocoles qu'elle cite** — ceux listés dans le message A2A `delegation` —, rien d'autre. Chargement ciblé et paresseux ; ne pas relire le workflow en entier. Le champ `core_home` (= `$CORE_HOME`) évite de re-chercher le harnais (convention d'invocation : [`sensors-execution.md`](sensors-execution.md)).
