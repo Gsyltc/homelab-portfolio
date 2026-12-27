@@ -43,7 +43,7 @@ Skill `openspec-proposal-creation`.
 - `proposal.md` : pourquoi, périmètre, impact.
 - `design.md` : approche et choix de conception de la spécification.
 - Deltas `specs/<capacité>/spec.md` : requirements EARS (`ADDED` / `MODIFIED` / `REMOVED`), chacun avec sa priorité MoSCoW et son `BA-nnn` / `EX-nnn` du registre ; chaque scénario renvoie à son besoin. La spécification ne porte pas de matrice de traçabilité : le registre `03` est la seule matrice.
-- Sous `express` et `poc` : minimal (Depth `minimal`).
+- Profondeur : `axes_en_vigueur.depth` de `scope_detection.py lire`. Sous `express` et `poc`, `minimal` sauf relèvement : proposition minimale.
 
 ### Step 3 — Ranger `tasks.md`
 

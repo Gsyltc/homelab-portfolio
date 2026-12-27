@@ -60,6 +60,8 @@ Rappel des invariants (détail : [`../common/protocols/governance-security.md`](
   aucun `review_cap` abaissant.
 - Scope calculé = **plancher** : la confirmation humaine peut monter le contrôle, jamais le
   descendre sans validation tracée (`scope_detection.py retenir` marque `sous_plancher`).
+- Valeurs d'axes de ce répertoire = **défauts** : un override ne fait que les relever
+  (`scope_detection.py ajuster`) ; les axes en vigueur d'un travail sont ceux que rend `lire`.
 
 ## Non applicable ici (tooling amont)
 

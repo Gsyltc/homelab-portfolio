@@ -39,6 +39,8 @@ Le scope proposé est **calculé par un script**, jamais jugé par l'agent. Dép
 
 Tracer sur l'issue le scope proposé, ses **axes par défaut** (Depth / niveau de vérification), le motif, les candidats et les doutes, pour la confirmation humaine au stage `intent-scope-approval`. Jamais de démarrage silencieux sur un scope calculé.
 
+Si l'intention demande explicitement une Depth ou une vérification plus haute que celle du scope proposé : `python3 "$CORE_HOME/core/scripts/scope_detection.py" ajuster --projet <répertoire du projet> --issue <id de l'issue> (--depth <valeur> | --verification <valeur>) --point invocation --motif <motif>`. Un override ne fait que relever : une valeur plus basse est refusée (code 2) et se présente à l'humain au gate léger, où seul un re-scoping l'abaisse.
+
 ### Step 3 — Calculer le verdict d'impact structurant (ADR nécessaire : Oui / Non)
 
 Le verdict est **calculé par un script**, jamais jugé par l'agent. Reprendre l'intention déposée au Step 1 et, si elles existent, déposer les capacités touchées dans `.a-valider/<issue>/capacites-touchees.md`, puis lancer `python3 "$CORE_HOME/core/scripts/structural_impact.py" evaluer --projet <répertoire du projet> --issue <id de l'issue> --demande .a-valider/<issue>/intention.md [--capacites .a-valider/<issue>/capacites-touchees.md] --laya-dir <scripts/ de la skill laya>` (chemins relatifs au projet). Arrêter ensuite le service : `python3 <scripts/ de la skill laya>/laya_ensure.py stop`.
