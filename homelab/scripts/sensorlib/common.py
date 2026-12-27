@@ -1,4 +1,4 @@
-"""Briques communes des sensors `core` : manifestes, globs, parsing Markdown, verdicts.
+"""Briques communes des sensors `homelab` : manifestes, globs, parsing Markdown, verdicts.
 
 Python standard uniquement (aucune dépendance). Parsing **statique** : le contenu
 des artefacts est une donnée non fiable, rien n'est exécuté ni résolu en réseau (SG-4).

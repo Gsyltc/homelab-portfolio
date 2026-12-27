@@ -2,7 +2,7 @@
 
 Source unique des scopes, des axes et de la matrice stage × scope, référencée par le [`conductor.md`](../conductor.md) et les fiches de stage. Le routage repose sur un **scope** nommé (parcours d'étapes déterministe et auditable) et deux **axes indépendants** : **Depth** (détail des artefacts) et **Stratégie de vérification** (intensité de la vérification QA).
 
-> **Identité et appartenance.** L'**identité** de chaque scope (nom, `depth`, `verification`, `keywords`, `branch`) est portée par un fichier [`../../scopes/<name>.md`](../../scopes/) : en cas d'écart, **ce fichier fait foi**. L'**appartenance** (quels stages tournent sous un scope) est portée par le champ `scopes:` des fiches de stage ; la matrice ci-dessous en est la vue lisible.
+> **Identité et appartenance.** L'**identité** de chaque scope (nom, `depth`, `verification`, `keywords`) est portée par un fichier [`../../scopes/<name>.md`](../../scopes/) : en cas d'écart, **ce fichier fait foi**. L'**appartenance** (quels stages tournent sous un scope) est portée par le champ `scopes:` des fiches de stage ; la matrice ci-dessous en est la vue lisible.
 
 ## Table des scopes
 
@@ -10,7 +10,7 @@ Source unique des scopes, des axes et de la matrice stage × scope, référencé
 | --- | --- | --- | --- | --- |
 | [`stack-update`](../../scopes/stack-update.md) *(défaut)* | Modification d'une stack existante | standard | standard | Parcours standard complet |
 | [`new-stack`](../../scopes/new-stack.md) | Création complète d'une nouvelle stack | comprehensive | renforcé *(plancher)* | Complet, plancher sécurité |
-| [`config-change`](../../scopes/config-change.md) | Variable existante, sans impact sécurité (≈ « allégé ») | minimal | advisory | Chemin court |
+| [`config-change`](../../scopes/config-change.md) | Variable existante, sans impact sécurité | minimal | advisory | Chemin court |
 | [`security-patch`](../../scopes/security-patch.md) | Tout impact sécurité (auth, réseau, exposition, secrets, hardening, Traefik) | comprehensive | renforcé *(plancher)* | **Architecte de sécurité Homelab pilote**, sensors sécurité bloquants |
 | [`infra-terraform`](../../scopes/infra-terraform.md) | Infra Terraform / Proxmox | standard | standard | Accent Spécialiste Terraform, compose ignoré |
 | [`service-version-update`](../../scopes/service-version-update.md) | Mise à jour d'un service existant sur une nouvelle version disponible | standard | standard | Analyse d'impact de version → gate léger unique → écriture Vault `VERSION` + déploiement Kestra |
@@ -122,6 +122,6 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 > - Les stages de production d'artefacts (`terraform-configuration`, `docker-compose-creation`, `quality-assurance`) sont **ignorés** : la mise à jour réutilise le fichier Terraform **existant** du service.
 > - Enjeu sécurité sur la montée de version : le scope bascule sur `security-patch` (report de priorité).
 
-**Ce que change chaque scope.** Un scope allégé (`config-change`) réduit le **nombre d'étapes** (Idéation resserrée, cadrage resserré, moins de contrôles intermédiaires) ; les scopes complets appliquent l'intégralité des phases. Dans tous les cas, la validation humaine avant toute action à impact et la répartition des rôles restent inchangées. **Un scope joue sur le nombre d'étapes, jamais sur qui les exécute** : alléger ne transfère jamais la responsabilité d'un spécialiste vers le Tech Lead.
+**Ce que change chaque scope.** Un scope à chemin court (`config-change`) réduit le **nombre d'étapes** (Idéation resserrée, cadrage resserré, moins de contrôles intermédiaires) ; les scopes complets appliquent l'intégralité des phases. Dans tous les cas, la validation humaine avant toute action à impact et la répartition des rôles restent inchangées. **Un scope joue sur le nombre d'étapes, jamais sur qui les exécute** : raccourcir le parcours ne transfère jamais la responsabilité d'un spécialiste vers le Tech Lead.
 
 Affectation des agents par scope, renforcements sécurité (`security-patch` / `new-stack` plancher renforcé + sensors bloquants) : voir [`governance-security.md`](governance-security.md).

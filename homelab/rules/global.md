@@ -2,8 +2,6 @@
 
 Règles valables pour **tout le Homelab**, chargées au démarrage de chaque workflow. Couche de plus forte précédence. Toute règle ajoutée ici passe par un **contrôle sécurité systématique** de l'**Architecte de sécurité Homelab** à l'admission (voir [`learning-loop.md`](../common/protocols/learning-loop.md)).
 
-Pendant Homelab de [`../../core/rules/workspace.md`](../../core/rules/workspace.md).
-
 Ces règles reprennent les **invariants non négociables** du workflow Homelab — elles ne peuvent pas être affaiblies par une couche inférieure ni par un override :
 
 ## Gouvernance et validation

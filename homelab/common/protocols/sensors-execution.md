@@ -6,7 +6,7 @@ Deux mécanismes, tous deux advisory : les **verification gates** (traçabilité
 
 ## Nature : manifeste déclaratif + exécutable Python
 
-Chaque manifeste fixe le **contrat** (périmètre de déclenchement, règles, sortie). Un **dispatcher Python** l'exécute de façon déterministe, sur le modèle du workflow `core`. On garde la **forme déclarative** (le fond ne se redécide pas) **et** on l'exécute.
+Chaque manifeste fixe le **contrat** (périmètre de déclenchement, règles, sortie). Un **dispatcher Python** l'exécute de façon déterministe. On garde la **forme déclarative** (le fond ne se redécide pas) **et** on l'exécute.
 
 > **Convention d'invocation.**
 >

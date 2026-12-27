@@ -10,12 +10,10 @@ description: "Modification d'une stack existante — parcours standard complet (
 
 Modification ou évolution d'une **stack existante** (ajout/retrait de service, changement de
 version d'image, ajustement de configuration structurante) sans qu'il s'agisse d'une création
-complète ni d'une simple variable. C'est le **scope par défaut** en l'absence de mot-clé détecté —
-aucune régression par rapport au parcours Homelab historique « traitement complet allégé au juste
-nécessaire ».
+complète ni d'une simple variable. C'est le **scope par défaut** en l'absence de mot-clé détecté.
 
-Les phases Cadrage, Production, Validation et Déploiement s'exécutent ; les étapes sans valeur pour une modification ciblée peuvent être allégées
-par le Tech Lead, sans jamais transférer une responsabilité de spécialiste vers le Tech Lead.
+Les phases Cadrage, Production, Validation et Déploiement s'exécutent. Aucune responsabilité
+de spécialiste n'est transférée vers le Tech Lead.
 
 Axes par défaut : Depth `standard`, vérification `standard` (vérification QA complète : Swarm `deploy`,
 réseaux/volumes/secrets, hardening standard, cohérence Traefik). Overridable à la hausse à la

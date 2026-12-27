@@ -18,4 +18,4 @@ Règles communes (clôture ou mention valide, réponse dans le fil, accusé de d
 - **Aucune** prose, relevé, liste de points, bloc technique ni rapport de sensor dans le thread de fin de mission.
 - **Mention manquante ou non enfilée** : republier uniquement la mention et le YAML `retour`. Ne jamais régénérer ni relivrer le livrable (idempotent une fois produit) : le faire est un défaut (perte de paramètres, double livraison).
 
-Pour les branches **n8n / Home Assistant** : le livrable est appliqué via MCP ; ne joindre le fichier de livrable **que s'il existe** (p. ex. export de flux) — le message A2A `retour` (résultat + `sensors_resultats`), lui, est **toujours** joint.
+Pour les scopes **`n8n-*` et `home-assistant-*`** : le livrable est appliqué via MCP ; ne joindre le fichier de livrable **que s'il existe** (p. ex. export de flux) — le message A2A `retour` (résultat + `sensors_resultats`), lui, est **toujours** joint.

@@ -2,7 +2,7 @@
 slug: version-key-write
 phase: deploiement
 execution: CONDITIONAL
-condition: "Stack Docker (Swarm) dont le compose est déposé — ignoré sans compose (infra-terraform, cible Proxmox), N/A pour branches n8n / HA et service-version-update"
+condition: "Stack Docker (Swarm) dont le compose est déposé — ignoré sans compose (infra-terraform, cible Proxmox), N/A pour les scopes n8n-* et home-assistant-* et service-version-update"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline

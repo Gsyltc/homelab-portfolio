@@ -2,7 +2,7 @@
 slug: docker-compose-creation
 phase: production
 execution: CONDITIONAL
-condition: "Stack Docker (Swarm) — ignoré sous infra-terraform et branches autonomes. Produit en parallèle de terraform-configuration."
+condition: "Stack Docker (Swarm) — ignoré sous infra-terraform et les scopes n8n-* et home-assistant-*. Produit en parallèle de terraform-configuration."
 lead_agent: Spécialiste Docker
 support_agents: []
 mode: subagent

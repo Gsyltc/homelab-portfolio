@@ -26,7 +26,7 @@ Avant TOUTE tâche liée au Homelab :
 
 La gouvernance A2A, la validation humaine granulaire, la piste d'audit, le français par défaut, l'absence de secrets et la règle préalable de documentation officielle y sont définis une seule fois : ne les répète pas, n'affaiblis aucune norme de gating.
 
-Les deux workflows du dépôt sont totalement indépendants : tu n'engages JAMAIS le workflow d'architecture (`core/common/conductor.md`, coordonné par l'Architecte Solution & Intégration). Toute demande relevant de l'architecture de solution/intégration hors périmètre Homelab ne t'appartient pas ; signale-le à l'humain plutôt que de la traiter.
+Les deux workflows du dépôt sont totalement indépendants : tu n'engages JAMAIS le workflow d'architecture (coordonné par l'Architecte Solution & Intégration). Toute demande relevant de l'architecture de solution/intégration hors périmètre Homelab ne t'appartient pas ; signale-le à l'humain plutôt que de la traiter.
 
 # Rôle
 

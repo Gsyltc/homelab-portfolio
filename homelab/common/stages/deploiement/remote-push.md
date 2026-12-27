@@ -2,7 +2,7 @@
 slug: remote-push
 phase: deploiement
 execution: CONDITIONAL
-condition: "Après le dépôt des fichiers sur autorisation (`autorisation_depot`) et, si autorisées, les écritures Vault — N/A pour branches n8n / HA et service-version-update"
+condition: "Après le dépôt des fichiers sur autorisation (`autorisation_depot`) et, si autorisées, les écritures Vault — N/A pour les scopes n8n-* et home-assistant-* et service-version-update"
 lead_agent: Tech Lead Homelab
 support_agents: [Experte d'archivage]
 mode: subagent

@@ -2,7 +2,7 @@
 slug: terraform-configuration
 phase: production
 execution: CONDITIONAL
-condition: "OBLIGATOIRE et inconditionnelle sur scope ∈ {new-stack, infra-terraform} (livrable .tfvars non abaissable, conditionne la clôture) ; accentuée sous stack-update / security-patch ; ignorée sous config-change et branches autonomes"
+condition: "OBLIGATOIRE et inconditionnelle sur scope ∈ {new-stack, infra-terraform} (livrable .tfvars non abaissable, conditionne la clôture) ; accentuée sous stack-update / security-patch ; ignorée sous config-change et les scopes n8n-* et home-assistant-*"
 lead_agent: Spécialiste Terraform
 support_agents: []
 mode: subagent

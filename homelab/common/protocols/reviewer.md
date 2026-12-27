@@ -1,6 +1,6 @@
 # Protocole — revue (reviewer) Homelab
 
-Trois natures de revue coexistent dans le workflow Homelab, distinctes et non substituables (contrôle qualité central, contrôle sécurité, revue d'ADR de service). Miroir Homelab de [`core/common/protocols/reviewer.md`](../../../core/common/protocols/reviewer.md), adapté à l'équipe DevOps Homelab (pas d'Architecte cybersécurité dédié ; la sécurité technique est portée par l'**Analyste QA**, le jugement de posture par l'**Architecte de sécurité Homelab**).
+Trois natures de revue coexistent dans le workflow Homelab, distinctes et non substituables (contrôle qualité central, contrôle sécurité, revue d'ADR de service). Ce protocole est adapté à l'équipe DevOps Homelab (pas d'Architecte cybersécurité dédié ; la sécurité technique est portée par l'**Analyste QA**, le jugement de posture par l'**Architecte de sécurité Homelab**).
 
 ## 1. Contrôle qualité central (Tech Lead — advisory)
 

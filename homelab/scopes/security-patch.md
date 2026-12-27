@@ -9,8 +9,7 @@ description: "Tout impact sécurité (auth, réseau, secrets, hardening, Traefik
 # Scope `security-patch`
 
 **Toute modification à impact sécurité** — logicielle ou infrastructure : authentification, réseau,
-exposition, secrets, hardening, permissions, routes Traefik. Correspond au déclencheur « Complet »
-le plus sensible de l'ancienne grille. Périmètre resserré, traçabilité renforcée, analyse
+exposition, secrets, hardening, permissions, routes Traefik. Périmètre resserré, traçabilité renforcée, analyse
 d'impact / non-régression du correctif produite avant recommandation.
 
 Axes par défaut : Depth **`comprehensive`**, vérification **`renforcé`** — l'Analyste QA mène un

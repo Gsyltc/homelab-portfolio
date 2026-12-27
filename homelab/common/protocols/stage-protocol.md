@@ -2,8 +2,6 @@
 
 Cycle standard qu'un stage suit, quelle que soit sa phase. Il ne se substitue jamais aux instructions propres de la fiche de stage ; il en fixe l'ossature commune, adaptée à un moteur A2A (mentions actives, accusé de déclenchement, statut d'issue, verrou, piste d'audit sur l'issue ; mécanismes concrets : [`plateforme.md`](plateforme.md)).
 
-Miroir Homelab de [`core/common/protocols/stage-protocol.md`](../../../core/common/protocols/stage-protocol.md).
-
 ## Cycle en 6 temps
 
 ```mermaid
@@ -138,7 +136,7 @@ Dès qu'un stage **produit ou modifie une surface de sécurité** (compose, Terr
 
 - Règle normative unique : [`governance-security.md` § Contrôle sécurité systématique](governance-security.md#contrôle-sécurité-systématique).
 - Répartition des rôles (Analyste QA technique, Architecte de sécurité Homelab posture) : même source et [`reviewer.md`](reviewer.md).
-- Point propre à l'exécution : l'autonomie (Production) ne le court-circuite ni ne le diffère jamais.
+- Point propre à l'exécution : en Production, le contrôle sécurité n'est ni court-circuité ni différé.
 
 ## Halt-and-ask
 
