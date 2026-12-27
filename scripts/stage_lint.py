@@ -13,7 +13,8 @@ font alors échouer le contrôle sans passer `--strict` (hook, CI).
 
   frontmatter            fiche illisible, slug ou phase incohérents avec le chemin, `summary_confirmation` hors `required|optional|none`,
                          `gate_par_scope` mal formé (mapping {scope: none|conditional}, scopes déclarés, `human_gate` autre que `none`),
-                         `scopes_alleges` mal formé (liste de scopes déclarés dans `scopes`, chacun cité dans le corps)
+                         `scopes_alleges` mal formé (liste de scopes déclarés dans `scopes`, chacun cité dans le corps),
+                         `review_class` hors de l'énumération de la ligne `review_class: <a|b|c>` du `stage-definition.md`
   consumes-producteur    `consumes` sans producteur, ou obligatoire produit plus tard
   consumes-requires      `consumes` dont aucun producteur n'est dans `requires_stage`
   consumes-incomplet     stage de `requires_stage` dont le stage ne consomme aucun artefact
@@ -59,6 +60,8 @@ Règles facultatives, actives seulement si `<workflow>/common/stage-lint.json` l
                          ou avec un `review_cap`, `priority` qui ne liste pas chaque scope une fois, `default` inconnu ;
                          vue (`view`) : ligne d'ordre `a` > `b` > ..., ligne « Défaut : » ou tableau
                          `Scope | Depth ... | Vérification ... | review_cap` différents du schéma ou des fichiers
+  compartiments          titres `##` du corps d'une fiche (hors blocs de code) différents de `body_sections` : titre
+                         non autorisé, section absente, ordre différent
 
 Configuration facultative de `<workflow>/common/stage-lint.json` pour les règles de scopes et de gates :
 `route_scopes` ({voie: [scope, ...]}, active `voie-scope` et le contrôle des voies de `scope-prerequis`),
@@ -66,6 +69,7 @@ Configuration facultative de `<workflow>/common/stage-lint.json` pour les règle
 `scope_schema` (schéma des scopes de `schema-scopes` : `required`, `optional`, `enums` ordonnés, `review_cap_by_verification`,
 `review_cap_exceptions` {scope: {review_cap, reason}}, `guarded` {scopes, min_depth, min_verification}, `priority`,
 `default`, `view` : chemin relatif au workflow, confiné au workflow),
+`body_sections` (liste ordonnée des titres `##` autorisés et obligatoires du corps, active la lecture de `compartiments`),
 `gate_ceilings` ({phase: gate}, active `gate-plafond`), `gate_exceptions` ({slug: gate}, plafond propre à un
 stage) et `tolerated` ([{rule, stage, reason}], écart connu non bloquant ; une entrée sans écart est signalée).
 
@@ -105,10 +109,10 @@ RULES = (
     "garde-fou-ordre", "voie-invalide", "renvoi-invalide",
     "scope-prerequis", "voie-scope", "voie-artefact", "gate-plafond", "imports-miroir", "tolerance",
     "matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages", "readme-reference",
-    "interventions-humaines", "schema-scopes",
+    "interventions-humaines", "schema-scopes", "compartiments",
 )
 OPTIONAL_RULES = ("matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages",
-                  "readme-reference", "interventions-humaines", "schema-scopes")
+                  "readme-reference", "interventions-humaines", "schema-scopes", "compartiments")
 GATES = ("none", "light", "granular", "explicit")
 GATE_SCOPE_VALUES = ("none", "conditional")
 
@@ -387,6 +391,16 @@ def declared_phases(root: Path, wf: str) -> list:
     return []
 
 
+def declared_review_classes(root: Path, wf: str) -> list:
+    """Valeurs de `review_class`, lues dans la ligne `review_class: <a|b|c>` du `stage-definition.md` du workflow."""
+    path = root / wf / "common" / "protocols" / "stage-definition.md"
+    if path.is_file():
+        m = re.search(r"^review_class:\s*<([^>]+)>", path.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            return [v.strip() for v in m.group(1).split("|") if v.strip()]
+    return []
+
+
 def _phase_config(root: Path, wf: str, key: str) -> str | None:
     cfg = root / wf / "common" / "stage-lint.json"
     if not cfg.is_file():
@@ -496,6 +510,10 @@ def lint_workflow(root: Path, wf: str) -> tuple:
     deployment = deployment_phase(root, wf)
 
     stages = [load_stage(p, root, wf) for p in files]
+    review_classes = declared_review_classes(root, wf)
+    if not review_classes and any("review_class" in s.meta for s in stages):
+        unavailable.append(f"{wf} : énumération de `review_class` introuvable "
+                           "(ligne `review_class: <a|b|c>` de stage-definition.md)")
     devs: list = []
     by_slug = {s.slug: s for s in stages if not s.errors}
     producers: dict = {}
@@ -528,6 +546,10 @@ def lint_workflow(root: Path, wf: str) -> tuple:
         if summary is not None and summary not in SUMMARY_CONFIRMATION:
             add("frontmatter", st, st.meta_lines.get("summary_confirmation", 1),
                 f"summary_confirmation « {summary} » inconnu : remplacer par {', '.join(SUMMARY_CONFIRMATION)}")
+        review_class = st.meta.get("review_class")
+        if review_classes and review_class is not None and review_class not in review_classes:
+            add("frontmatter", st, st.meta_lines.get("review_class", 1),
+                f"review_class « {review_class} » inconnu : remplacer par {', '.join(review_classes)}")
         _check_gate_par_scope(st, add)
         _check_scopes_alleges(st, add)
         if st.meta.get("slug") not in (None, st.path.stem):
@@ -635,6 +657,37 @@ def _workflow_rules(root: Path, wf: str, stages: list, producers: dict, enabled:
         devs += _check_interventions(root, wf, valid, unavailable)
     if "schema-scopes" in enabled:
         devs += _check_scope_schema(root, wf, unavailable)
+    if "compartiments" in enabled:
+        devs += _check_compartments(root, wf, valid, unavailable)
+    return devs
+
+
+def _check_compartments(root: Path, wf: str, stages: list, unavailable: list) -> list:
+    """Titres `##` du corps de chaque fiche (hors blocs de code) égaux, dans l'ordre, à `body_sections`."""
+    expected = _config(root, wf, "body_sections")
+    if not isinstance(expected, list) or not expected or not all(isinstance(x, str) and x for x in expected) \
+            or len(set(expected)) != len(expected):
+        unavailable.append(f"{wf} : `body_sections` absent ou mal formé (liste ordonnée de titres `##` distincts)")
+        return []
+    devs: list = []
+    order = " / ".join(f"`## {x}`" for x in expected)
+    for st in stages:
+        found = [(n, t[3:].strip()) for n, t in _outside_fences(st.body) if t.startswith("## ")]
+        for n, title in found:
+            if title not in expected:
+                devs.append(Deviation("compartiments", st.rel, n,
+                                      f"titre « ## {title} » hors gabarit ({order}) : le rétrograder en `###` sous "
+                                      "la section qui le porte, ou modifier le gabarit", wf, st.folder))
+        titles = [t for _, t in found if t in expected]
+        for name in expected:
+            if name not in titles:
+                devs.append(Deviation("compartiments", st.rel, 1,
+                                      f"section « ## {name} » absente : l'ajouter ({order})", wf, st.folder))
+        present = [x for x in expected if x in titles]
+        if titles != present:
+            line = next((n for n, t in found if t in expected), 1)
+            devs.append(Deviation("compartiments", st.rel, line,
+                                  f"sections dans l'ordre {' / '.join(titles)} : rétablir {order}", wf, st.folder))
     return devs
 
 

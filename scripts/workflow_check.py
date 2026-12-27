@@ -5,7 +5,8 @@
 
 Enchaîne les contrôles existants (`stage_lint`, `validate_agents`, `adr_index.py check`, tests du
 workflow) et ajoute : liens relatifs, fichiers non référencés, cloisonnement entre workflows, sécurité
-heuristique, règles de rédaction mécanisables, ADR actives qui touchent les fichiers modifiés.
+heuristique, règles de rédaction mécanisables (dont, pour `core`, les commandes d'outil hors `plateforme.md`
+et hors de ses exemptions : harnais `python3`, Git local), ADR actives qui touchent les fichiers modifiés.
 
 Verdicts par contrôle : ✅ conforme, ⚠️ avis (signalé, ne bloque pas), ⛔ bloquant, `indisponible`
 (contrôle non exécutable : jamais compté ✅). Code retour : 0 sans ⛔ ni indisponible, 1 si ⛔,
@@ -63,6 +64,19 @@ GENERATION = re.compile(r"(?i)\b(?:généré|generated)\s+(?:par|by|automatiquem
 PLATFORM = re.compile(r"(?i)\bmultica\b(?!\.\w)|mention://|\b(?:in_progress|in_review|trigger_outcomes)\b"
                       r"|`(?:blocked|cancelled|todo|done|backlog|coalesced|deferred)`")
 ADR_REF = re.compile(r"(?i)\bADR[- ]?\d{2,4}\b|decisions/\d{4}")
+# Commandes d'outil hors `plateforme.md` (liste fermée, casse exacte : « Git » en prose n'est pas une commande).
+# Exemptions de `plateforme.md` (§ Règle) : harnais local `python3` (scripts de `core/scripts/`, `core/sensors/`,
+# skill `laya`, racine `$CORE_HOME`) et Git local de mise à disposition (sans publication, suppression ni réécriture).
+COMMAND = re.compile(
+    r"(?<![\w/.$-])(?:/(?:[\w.-]+/)*)?(?P<tool>python3?|git|gh|curl|wget|npm|npx|pip3?|docker|kubectl|helm|terraform|aws|az|ssh|scp"
+    r"|rsync|node|bash|sh|make|lark-cli)[ \t]+(?P<rest>[-\"'$<{\w./].*)")
+HARNESS_SCRIPT = re.compile(
+    r"""^["']?(?:\$\{?CORE_HOME[^/"'\s]*/)?core/(?:scripts|sensors)/[\w./-]+\.py\b"""
+    r"|^<scripts/ de la skill laya>/[\w.-]+\.py\b")
+COMMAND_WORKFLOWS = ("core",)  # workflows dont `plateforme.md` porte la règle et ces exemptions (neutralité de `core`)
+GIT_LOCAL = ("add", "apply", "commit", "branch", "switch", "checkout", "status", "diff", "log", "show")
+GIT_FORBIDDEN = re.compile(r"(?:^|\s)(?:--amend|--force|-f|-d|-D|--delete|--hard|--no-verify)\b")
+CHAIN = re.compile(r";|&|\||\$\(|<\(|`")  # chaque commande d'une chaîne est contrôlée seule
 
 
 @dataclass
@@ -335,6 +349,37 @@ def check_security(root: Path, wf: str) -> Check:
     return c
 
 
+CODE_SPAN = re.compile(r"`([^`]+)`")
+COMMAND_KEY = re.compile(r"""^\s*command:\s*["']?(.*?)["']?\s*$""")
+CODE_FENCE = re.compile(r"^\s*(?:>\s*)*(```|~~~)")  # bloc de code, y compris dans une citation
+
+
+def code_parts(line: str, in_fence: bool) -> list:
+    """Code de la ligne : ligne entière dans un bloc de code ou valeur `command:`, sinon contenus `...`."""
+    if in_fence:
+        return [line]
+    key = COMMAND_KEY.match(line)
+    return [key.group(1)] if key else CODE_SPAN.findall(line)
+
+
+def out_of_harness(code: str) -> list:
+    """Commandes d'un fragment de code hors exemptions de `plateforme.md` : [texte de la commande]."""
+    hits = []
+    for m in (m for piece in CHAIN.split(code) for m in COMMAND.finditer(piece)):
+        tool, rest = m.group("tool"), m.group("rest").strip()
+        if tool.startswith("python"):
+            script = HARNESS_SCRIPT.match(rest)
+            allowed = bool(script) and "../" not in script.group(0)  # pas de sortie du harnais par `..`
+        elif tool == "git":
+            sub = rest.split(None, 1)[0] if rest else ""
+            allowed = sub in GIT_LOCAL and not GIT_FORBIDDEN.search(rest)
+        else:
+            allowed = False
+        if not allowed:
+            hits.append(f"{tool} {rest}"[:60].rstrip())
+    return hits
+
+
 def check_writing(root: Path, wf: str) -> Check:
     c = Check("redaction")
     skip_adr = "adr-dans-workflow" in _enabled_rules(root, wf)
@@ -345,6 +390,7 @@ def check_writing(root: Path, wf: str) -> Check:
         text = read_for(c, root, p)
         lines = text.splitlines()
         r = rel(root, p)
+        in_fence = False
         if p.suffix == ".md" and len(lines) > MAX_LINES:
             c.add(AVIS, f"{r} : {len(lines)} lignes (maximum {MAX_LINES})")
         for i, line in enumerate(lines, 1):
@@ -354,9 +400,15 @@ def check_writing(root: Path, wf: str) -> Check:
                 c.add(AVIS, f"{r}:{i} référence d'ADR dans un fichier de workflow")
             if p.suffix == ".md" and p.name != "plateforme.md" and PLATFORM.search(line):
                 platform_hits[r] = platform_hits.get(r, 0) + 1
+            if CODE_FENCE.match(line):
+                in_fence = not in_fence
+                continue
+            if wf in COMMAND_WORKFLOWS and p.suffix == ".md" and p.name != "plateforme.md":
+                for cmd in (h for part in code_parts(line, in_fence) for h in out_of_harness(part)):
+                    c.add(AVIS, f"{r}:{i} commande hors protocole de plateforme et hors exemptions : `{cmd}`")
     for r, n in sorted(platform_hits.items()):
         c.add(AVIS, f"{r} : {n} mention(s) d'une plateforme hors protocole de plateforme")
-    c.summary = f"maximum {MAX_LINES} lignes, mentions de génération, ADR, plateforme"
+    c.summary = f"maximum {MAX_LINES} lignes, mentions de génération, ADR, plateforme, commandes"
     return c
 
 

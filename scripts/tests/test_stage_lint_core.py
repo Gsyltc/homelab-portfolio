@@ -18,7 +18,8 @@ from test_stage_lint import BASE, LintCase, WF  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 MATRIX = "common/protocols/scopes-and-axes.md"
 ALL_RULES = ["matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages",
-             "readme-reference", "interventions-humaines", "schema-scopes"]
+             "readme-reference", "interventions-humaines", "schema-scopes", "compartiments"]
+SECTIONS = ["Steps", "Sensors", "Learn"]
 CONDUCTOR = "common/conductor.md"
 
 
@@ -670,6 +671,94 @@ class SchemaScopesTest(CoreRulesCase):
         self.assertEqual(cfg["guarded"], {"scopes": ["security-patch", "enterprise"], "min_depth": "standard",
                                           "min_verification": "renforcé"})
         self.assertEqual(sorted(cfg["review_cap_exceptions"]), ["express"])
+
+
+class ReviewClassTest(CoreRulesCase):
+    """`review_class` limité à l'énumération de `stage-definition.md` (règle `frontmatter`, tous workflows)."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.files["ideation/decide.md"] = with_front(self.files["ideation/decide.md"], review_class="granular")
+
+    def define(self, line: str | None) -> None:
+        self.setup_wf()
+        text = "```yaml\nphase: <initialisation|ideation|cadrage|production|validation|deploiement>\n"
+        self.put(WF, "common/protocols/stage-definition.md", text + (f"{line}\n" if line else "") + "```\n")
+
+    def test_valeur_hors_enumeration(self) -> None:
+        self.define("review_class: <adversarial|advisory|none>        # nature")
+        devs, unavailable = self.run_lint()
+        self.assertEqual(unavailable, [])
+        hits = [d for d in self.of(devs, "frontmatter") if "review_class" in d.message]
+        self.assertEqual(len(hits), 1)
+        self.assertIn("« granular » inconnu : remplacer par adversarial, advisory, none", hits[0].message)
+        lines = self.files["ideation/decide.md"].splitlines()
+        self.assertEqual(hits[0].line, lines.index("review_class: granular") + 1)
+
+    def test_valeurs_admises(self) -> None:
+        for value in ("adversarial", "advisory", "none"):
+            self.files["ideation/decide.md"] = with_front(BASE["ideation/decide.md"], review_class=value)
+            self.define("review_class: <adversarial|advisory|none>")
+            devs, unavailable = self.run_lint()
+            self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []), value)
+
+    def test_enumeration_introuvable_indisponible(self) -> None:
+        self.define(None)
+        _, unavailable = self.run_lint()
+        self.assertTrue(any("énumération de `review_class` introuvable" in u for u in unavailable))
+
+    def test_sans_champ_sans_enumeration_rien(self) -> None:
+        self.files = dict(BASE)
+        self.define(None)
+        self.assertEqual(self.run_lint(), ([], []))
+
+
+class CompartimentsTest(CoreRulesCase):
+    def lint_with(self, body: str | None = None, sections=SECTIONS) -> tuple:
+        if body is not None:
+            self.files["ideation/decide.md"] = self.files["ideation/decide.md"].split("\n---\n", 1)[0] + "\n---\n" + body
+        config = {} if sections is None else {"body_sections": sections}
+        self.setup_wf(rules=["compartiments"], **config)
+        devs, unavailable = self.run_lint()
+        return self.of(devs, "compartiments"), unavailable
+
+    def test_gabarit_conforme(self) -> None:
+        self.assertEqual(self.lint_with(), ([], []))
+
+    def test_titre_hors_gabarit(self) -> None:
+        devs, _ = self.lint_with("# d\n\n## Steps\n\nx\n\n## Clôture et couverture\n\ny\n\n## Sensors\n\nImports: none.\n\n"
+                                 "## Learn\n\nz\n")
+        self.assertEqual(len(devs), 1)
+        self.assertIn("« ## Clôture et couverture » hors gabarit", devs[0].message)
+        self.assertIn("rétrograder en `###`", devs[0].message)
+        lines = self.files["ideation/decide.md"].splitlines()
+        self.assertEqual(devs[0].line, lines.index("## Clôture et couverture") + 1)
+
+    def test_section_absente(self) -> None:
+        devs, _ = self.lint_with("# d\n\n## Steps\n\nx\n\n## Sensors\n\nImports: none.\n")
+        self.assertEqual([d.message for d in devs], ["section « ## Learn » absente : l'ajouter (`## Steps` / `## Sensors` / `## Learn`)"])
+
+    def test_ordre_different(self) -> None:
+        devs, _ = self.lint_with("# d\n\n## Sensors\n\nImports: none.\n\n## Steps\n\nx\n\n## Learn\n\nz\n")
+        self.assertEqual(len(devs), 1)
+        self.assertIn("ordre Sensors / Steps / Learn", devs[0].message)
+
+    def test_section_en_double(self) -> None:
+        devs, _ = self.lint_with("# d\n\n## Steps\n\nx\n\n## Steps\n\nx\n\n## Sensors\n\nImports: none.\n\n## Learn\n\nz\n")
+        self.assertEqual(len(devs), 1)
+
+    def test_titre_dans_un_bloc_de_code_ignore(self) -> None:
+        body = "# d\n\n## Steps\n\n```md\n## Exemple\n```\n\n## Sensors\n\nImports: none.\n\n## Learn\n\nz\n"
+        self.assertEqual(self.lint_with(body), ([], []))
+
+    def test_body_sections_absent_ou_mal_forme_indisponible(self) -> None:
+        for bad in (None, [], ["Steps", "Steps"], "Steps", ["Steps", 3]):
+            _, unavailable = self.lint_with(sections=bad)
+            self.assertTrue(any("`body_sections`" in u for u in unavailable), bad)
+
+    def test_core_declare_le_gabarit(self) -> None:
+        cfg = json.loads((REPO / "core" / "common" / "stage-lint.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["body_sections"], ["Objectif", "Steps", "Sensors", "Learn"])
 
 
 class AutresWorkflowsTest(unittest.TestCase):

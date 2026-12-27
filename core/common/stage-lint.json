@@ -7,8 +7,10 @@
     "conducteur-stages",
     "readme-reference",
     "interventions-humaines",
-    "schema-scopes"
+    "schema-scopes",
+    "compartiments"
   ],
+  "body_sections": ["Objectif", "Steps", "Sensors", "Learn"],
   "scope_matrix": "common/protocols/scopes-and-axes.md",
   "interventions_table": "common/protocols/scopes-and-axes.md",
   "conductor": "common/conductor.md",

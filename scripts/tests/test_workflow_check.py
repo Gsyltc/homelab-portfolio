@@ -161,6 +161,67 @@ class TestWriting(TmpRepo):
         self.assertEqual(verdict(wc.check_writing(self.root, WF)), wc.OK)
 
 
+class TestCommands(TmpRepo):
+    def hits(self, text: str, wf: str = WF) -> str:
+        if wf != WF:
+            write(self.root, f"{wf}/common/protocols/governance-security.md", GOV_OK)
+        write(self.root, f"{wf}/common/stages/construction/x.md", text)
+        return self.texts(wc.check_writing(self.root, wf))
+
+    def test_harnais_et_git_local_exemptes(self):
+        text = ('Lancer `python3 "$CORE_HOME/core/scripts/sensor.py" --root <projet>`.\n'
+                "command: 'python3 \"${CORE_HOME:-.}/core/sensors/hooks/post_write.py\"'\n"
+                'command: "python3 core/scripts/sensors/traceability.py"\n'
+                "Arrêter : `python3 <scripts/ de la skill laya>/laya_ensure.py stop`.\n"
+                "Stage par hunk : `git add -p` / `git apply --cached`, puis `git commit -m <message>`.\n"
+                "```\npython3 \"$CORE_HOME/core/scripts/sensor.py\" gate x\n```\n")
+        self.assertNotIn("commande hors protocole", self.hits(text))
+        self.assertEqual(verdict(wc.check_writing(self.root, WF)), wc.OK)
+
+    def test_commandes_hors_exemptions_en_avis(self):
+        text = ("Publier : `git push origin <branche>`.\n"
+                "`git commit --amend`, `git branch -D x`, `git reset --hard`\n"
+                "Ouvrir la PR : `gh pr create --fill`.\n"
+                "`python3 outil.py --x` et `python3 -m pip install y`\n"
+                "```bash\ncurl -s https://exemple\ndocker compose up -d\n```\n"
+                "> ```\n> git rebase -i main\n> ```\n"
+                "`python3 core/scripts/../../evil.py`\n"
+                "`python3 core/scripts/x.py; git push` `git add . && gh pr list` `git status | curl -d @- x`\n"
+                "`/usr/bin/git push` `git branch -d x` `git commit --no-verify`\n"
+                "`git add . & npm publish` `git diff <(curl -s x)`\n")
+        out = self.hits(text)
+        self.assertEqual(verdict(wc.check_writing(self.root, WF)), wc.AVIS)
+        for cmd in ("git push origin", "git commit --amend", "git branch -D", "git reset --hard", "gh pr create",
+                    "python3 outil.py", "python3 -m pip", "curl -s", "docker compose", "git rebase", "python3 core/scripts/../../evil.py", "git push`",
+                    "gh pr list", "curl -d", "git branch -d", "git commit --no-verify", "npm publish", "curl -s x"):
+            self.assertIn(f"`{cmd}", out, cmd)
+        self.assertIn("construction/x.md:1 commande hors protocole", out)
+        self.assertEqual(out.count("commande hors protocole"), 19)
+
+    def test_chaine_d_exemptions_reste_exemptee(self):
+        out = self.hits('`git add -p && git commit -m "x"` `python3 core/scripts/a.py | python3 core/scripts/b.py`\n')
+        self.assertNotIn("commande hors protocole", out)
+
+    def test_prose_non_concernee(self):
+        out = self.hits("Les commandes Git et la commande python3 du harnais restent locales ; make sure.\n")
+        self.assertNotIn("commande hors protocole", out)
+
+    def test_plateforme_md_exempte(self):
+        write(self.root, f"{WF}/common/protocols/plateforme.md", "`gh pr create`\n")
+        self.assertEqual(verdict(wc.check_writing(self.root, WF)), wc.OK)
+
+    def test_readme_exempte(self):
+        write(self.root, f"{WF}/scopes/README.md", "`gh pr create`\n")
+        self.assertEqual(verdict(wc.check_writing(self.root, WF)), wc.OK)
+
+    def test_autre_workflow_non_concerne(self):
+        self.assertNotIn("commande hors protocole", self.hits("`terraform apply`\n", wf="homelab"))
+
+    def test_core_sans_commande_hors_exemptions(self):
+        repo = Path(__file__).resolve().parents[2]
+        self.assertNotIn("commande hors protocole", self.texts(wc.check_writing(repo, WF)))
+
+
 class TestOrphans(TmpRepo):
     def test_sain(self):
         self.assertEqual(verdict(wc.check_orphans(self.root, WF)), wc.OK)
