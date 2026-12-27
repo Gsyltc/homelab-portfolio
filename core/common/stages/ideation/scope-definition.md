@@ -35,17 +35,19 @@ Détecter le scope depuis l'intention (mots-clés FR / EN, règle de désambigu�
 
 Proposer le scope et ses **axes par défaut** (Depth / niveau de vérification) à la confirmation humaine (au stage `intent-scope-approval`).
 
-### Step 3 — Statuer sur l'impact structurant (ADR nécessaire : Oui / Non)
+### Step 3 — Calculer le verdict d'impact structurant (ADR nécessaire : Oui / Non)
 
-La demande modifie-t-elle une décision d'architecture (choix technologique, frontière de système, modèle de données, intégration, sécurité, infrastructure, pattern transverse) ou en introduit-elle une nouvelle ? Une capacité nouvelle ou modifiée (`capacites_touchees`) éclaire la réponse.
+Le verdict est **calculé par un script**, jamais jugé par l'agent. Déposer l'intention capturée dans `<projet>/.a-valider/<issue>/intention.md` et, si elles existent, les capacités touchées dans `.a-valider/<issue>/capacites-touchees.md`, puis lancer `python3 "$CORE_HOME/core/scripts/structural_impact.py" evaluer --projet <répertoire du projet> --issue <id de l'issue> --demande .a-valider/<issue>/intention.md [--capacites .a-valider/<issue>/capacites-touchees.md] --laya-dir <scripts/ de la skill laya>` (chemins relatifs au projet). Arrêter ensuite le service : `python3 <scripts/ de la skill laya>/laya_ensure.py stop`.
 
-- Le verdict est un **booléen, Oui ou Non**, sans détail ni justification : le détail relève du cadrage ([`intake-framing`](../inception/intake-framing.md), Step 4).
-- **Doute ⇒ Oui** (plancher, jamais plafond).
-- Le tracer sur l'issue ; il est présenté au gate léger.
+- Contrat : `core/scripts/structurant/impact-structurant.questions.json`, une question par catégorie de décision (architecture, architecture logicielle, Well-Architected, effort et coûts, risques, cloud, lois et réglementations, besoins d'affaires, architecture d'entreprise). Catégories et règle : source unique, non recopiées ici.
+- Sortie : `.a-valider/<issue>/verdict_impact_structurant.json` (`verdict_impact_structurant`) : verdict `Oui` / `Non`, motif, catégories retenues, doutes, `a_confirmer`.
+- Plancher porté par le script : un doute, un service indisponible, un échec ou une source absente donnent `Oui` à confirmer, jamais `Non`.
+- Le verdict est un **booléen** au gate léger ; son détail relève du cadrage ([`intake-framing`](../inception/intake-framing.md), Step 4).
+- Tracer sur l'issue le verdict, le motif et les catégories ; ils sont présentés au gate léger.
 
 ## Sensors
 
-Outputs: scope + axes proposés ; verdict d'impact structurant (Oui / Non). Le garde-fou sécurité s'applique : auto-détection = plancher, jamais plafond.
+Outputs: scope + axes proposés ; verdict d'impact structurant (`verdict_impact_structurant.json`, Oui / Non). Le garde-fou sécurité s'applique : auto-détection = plancher, jamais plafond.
 Imports: none.
 
 ## Learn

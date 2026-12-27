@@ -279,12 +279,12 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut désact
 - **Validation humaine granulaire** : chaque choix validé / rejeté séparément.
 - **Décision structurante tracée** dans le registre de décisions du projet.
 - **ADR obligatoire sur impact structurant (ADR d'abord)** :
-  - Verdict d'impact structurant = `Oui` (posé par [`scope-definition`](stages/ideation/scope-definition.md), détaillé au [`intake-framing`](stages/inception/intake-framing.md), Step 4) ⇒ le flux ADR est **obligatoire**.
+  - Verdict d'impact structurant = `Oui` (calculé par `core/scripts/structural_impact.py` sur contrat Laya à [`scope-definition`](stages/ideation/scope-definition.md), relancé et détaillé au [`intake-framing`](stages/inception/intake-framing.md), Step 4) ⇒ le flux ADR est **obligatoire**. Le verdict en vigueur est celui de `verdict_impact_structurant.json`.
   - Le découpage crée l'**issue ADR en premier**, comme issue parente, **avant tout livrable** ; elle est conduite par [`design-and-decisions`](stages/inception/design-and-decisions.md).
   - OpenSpec actif ⇒ la proposition OpenSpec (OpenSpec Expert) est validée ligne par ligne au gate de [`openspec-proposal`](stages/inception/openspec-proposal.md) **avant** l'ADR, **toujours en amont, jamais après**.
   - Aucun livrable n'est créé avant l'acceptation humaine de l'ADR (gate de [`design-and-decisions`](stages/inception/design-and-decisions.md)).
   - Orchestration (acceptation, refus, clôture) : [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), Step 3. Statuts d'issue et cycle de vie de l'ADR : [`design-and-decisions`](stages/inception/design-and-decisions.md), « Reflet du cycle de vie de l'ADR sur le statut d'issue ».
-  - Impact structurant jamais traité sans ADR ; doute ⇒ traiter comme structurant (plancher, jamais plafond).
+  - Impact structurant jamais traité sans ADR. Plancher porté par le script : doute, service indisponible ou source absente ⇒ `Oui` à confirmer ; seul l'humain abaisse un `Oui`, par un commentaire référencé. Avant d'appliquer un `Non` dont le motif est `abaisse_par_humain:<référence>`, le coordinateur vérifie que la référence désigne un commentaire de l'humain sur l'issue ; sinon le verdict vaut `Oui`.
 - **Issue parente bloquée tant que ses sous-issues ne sont pas terminées** :
   - Le coordinateur qui assigne ou lance des sous-issues (ADR sous une issue d'origine, ou livrables sous une ADR acceptée) passe la **parente au statut bloqué**.
   - Elle le reste jusqu'à la fin des enfants : terminé, `ADR Acceptée` pour une ADR parente, ou annulé.

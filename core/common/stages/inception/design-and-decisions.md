@@ -31,7 +31,7 @@ Produire la conception cible et les décisions structurantes, relues (cohérence
 > **Style du livrable.** Tout document produit par ce stage suit le style concis (information strictement nécessaire, puces multi-niveaux, texte aéré ; tableaux des gabarits conservés) — source unique [`document-style`](../../protocols/document-style.md) (règle `RULE-WS-007`).
 
 > **ADR obligatoire sur impact structurant (non contournable).**
-> - Verdict d'impact structurant = **`Oui`** ([`scope-definition`](../ideation/scope-definition.md), détail au [`intake-framing`](intake-framing.md), Step 4) ⇒ l'**issue ADR existe déjà** : créée au découpage ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3), **avant** tout livrable, comme **issue parente** de la décision.
+> - Verdict d'impact structurant en vigueur = **`Oui`** (`structural_impact.py lire` ; [`scope-definition`](../ideation/scope-definition.md), détail au [`intake-framing`](intake-framing.md), Step 4) ⇒ l'**issue ADR existe déjà** : créée au découpage ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3), **avant** tout livrable, comme **issue parente** de la décision.
 > - Si OpenSpec est actif : la proposition OpenSpec a été rédigée et **validée en amont** de l'ADR ([`openspec-proposal`](openspec-proposal.md)). Ce stage ne la conduit pas et ne la revalide pas.
 > - Ce stage conduit l'issue ADR, créée en `Proposed` : production mob → revues → `ADR Proposée` → acceptation, gate humain granulaire.
 > - L'orchestration des issues (blocage de l'origine, gate, sous-issues de livrable, clôture) appartient à [`deliverables-breakdown`](deliverables-breakdown.md).
