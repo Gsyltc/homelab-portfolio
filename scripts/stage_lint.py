@@ -52,10 +52,20 @@ Règles facultatives, actives seulement si `<workflow>/common/stage-lint.json` l
                          workflow ; en-tête `Scopes | Interventions | Toujours | Selon le cas`) en désaccord avec les
                          gates des fiches : scope de `<workflow>/scopes/` absent ou listé deux fois, scope inconnu,
                          nombre faux, stage manquant ou en trop dans `Toujours` ou `Selon le cas`
+  schema-scopes          fichiers de `<workflow>/scopes/` et vue des axes en désaccord avec `scope_schema` : front-matter
+                         illisible, `name` différent du fichier, clé requise absente ou inconnue, valeur hors énumération,
+                         `keywords` hors liste, `review_cap` différent du mapping de `verification` hors exception nommée,
+                         exception périmée ou sur un scope inconnu, scope gardé sous son plancher (`depth`, `verification`)
+                         ou avec un `review_cap`, `priority` qui ne liste pas chaque scope une fois, `default` inconnu ;
+                         vue (`view`) : ligne d'ordre `a` > `b` > ..., ligne « Défaut : » ou tableau
+                         `Scope | Depth ... | Vérification ... | review_cap` différents du schéma ou des fichiers
 
 Configuration facultative de `<workflow>/common/stage-lint.json` pour les règles de scopes et de gates :
 `route_scopes` ({voie: [scope, ...]}, active `voie-scope` et le contrôle des voies de `scope-prerequis`),
 `interventions_table` (chemin, active la lecture du tableau d'`interventions-humaines`),
+`scope_schema` (schéma des scopes de `schema-scopes` : `required`, `optional`, `enums` ordonnés, `review_cap_by_verification`,
+`review_cap_exceptions` {scope: {review_cap, reason}}, `guarded` {scopes, min_depth, min_verification}, `priority`,
+`default`, `view` : chemin relatif au workflow, confiné au workflow),
 `gate_ceilings` ({phase: gate}, active `gate-plafond`), `gate_exceptions` ({slug: gate}, plafond propre à un
 stage) et `tolerated` ([{rule, stage, reason}], écart connu non bloquant ; une entrée sans écart est signalée).
 
@@ -95,10 +105,10 @@ RULES = (
     "garde-fou-ordre", "voie-invalide", "renvoi-invalide",
     "scope-prerequis", "voie-scope", "voie-artefact", "gate-plafond", "imports-miroir", "tolerance",
     "matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages", "readme-reference",
-    "interventions-humaines",
+    "interventions-humaines", "schema-scopes",
 )
 OPTIONAL_RULES = ("matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages",
-                  "readme-reference", "interventions-humaines")
+                  "readme-reference", "interventions-humaines", "schema-scopes")
 GATES = ("none", "light", "granular", "explicit")
 GATE_SCOPE_VALUES = ("none", "conditional")
 
@@ -623,6 +633,8 @@ def _workflow_rules(root: Path, wf: str, stages: list, producers: dict, enabled:
         devs += _check_readme_refs(root, wf)
     if "interventions-humaines" in enabled:
         devs += _check_interventions(root, wf, valid, unavailable)
+    if "schema-scopes" in enabled:
+        devs += _check_scope_schema(root, wf, unavailable)
     return devs
 
 
@@ -794,6 +806,206 @@ def _check_interventions(root: Path, wf: str, stages: list, unavailable: list) -
                                   f"scope « {sc} » absent du tableau : ajouter une ligne "
                                   f"({_interventions_label(len(always), len(always) + len(cond))})", wf))
     return devs
+
+
+SCOPE_ENUM_KEYS = ("depth", "verification")
+PRIORITY_LINE_RE = re.compile(r"^`[a-z0-9][a-z0-9-]*`(?:\s*>\s*`[a-z0-9][a-z0-9-]*`)+\s*$")
+DEFAULT_LINE_RE = re.compile(r"^Défaut\s*:\s*\*{0,2}`([a-z0-9][a-z0-9-]*)`")
+
+
+def _nfc(v):
+    return unicodedata.normalize("NFC", v) if isinstance(v, str) else v
+
+
+def _str_list(v) -> bool:
+    return isinstance(v, list) and all(isinstance(x, str) and x for x in v)
+
+
+def _schema_errors(schema, root: Path, wf: str) -> list:
+    """Défauts de forme de `scope_schema` (liste vide si le schéma est exploitable)."""
+    if not isinstance(schema, dict):
+        return ["`scope_schema` absent ou n'est pas un objet"]
+    errs: list = []
+    enums = schema.get("enums")
+    if not isinstance(enums, dict) or not all(_str_list(enums.get(k)) and enums.get(k) for k in SCOPE_ENUM_KEYS) \
+            or not all(_str_list(v) for v in enums.values()):
+        return ["`enums` attend des listes de valeurs, dont `depth` et `verification` (ordonnées, plus faible d'abord)"]
+    for key in ("required", "optional"):
+        if not _str_list(schema.get(key)):
+            errs.append(f"`{key}` attend une liste de clés")
+    if _str_list(schema.get("required")) and "name" not in schema["required"]:
+        errs.append("`required` doit contenir `name`")
+    caps = enums.get("review_cap", [])
+    mapping = schema.get("review_cap_by_verification")
+    if not isinstance(mapping, dict) or set(mapping) != set(enums["verification"]) \
+            or any(v is not None and v not in caps for v in mapping.values()):
+        errs.append("`review_cap_by_verification` attend chaque valeur de `enums.verification`, "
+                    "associée à null ou à une valeur de `enums.review_cap`")
+    exceptions = schema.get("review_cap_exceptions", {})
+    if not isinstance(exceptions, dict) or any(
+            not isinstance(e, dict) or "review_cap" not in e or (e["review_cap"] is not None and e["review_cap"] not in caps)
+            or not (isinstance(e.get("reason"), str) and e["reason"].strip()) for e in exceptions.values()):
+        errs.append("`review_cap_exceptions` attend {scope: {review_cap: null ou valeur de `enums.review_cap`, "
+                    "reason: motif non vide}}")
+    guarded = schema.get("guarded")
+    if not isinstance(guarded, dict) or not _str_list(guarded.get("scopes")) \
+            or guarded.get("min_depth") not in enums["depth"] \
+            or _nfc(guarded.get("min_verification")) not in [_nfc(x) for x in enums["verification"]]:
+        errs.append("`guarded` attend {scopes: [...], min_depth: valeur de `enums.depth`, "
+                    "min_verification: valeur de `enums.verification`}")
+    if not _str_list(schema.get("priority")) or not isinstance(schema.get("default"), str):
+        errs.append("`priority` attend une liste de scopes et `default` un nom de scope")
+    view = schema.get("view")
+    base = (root / wf).resolve()
+    path = (base / view).resolve() if isinstance(view, str) and view else None
+    if path is None or base not in path.parents or not path.is_file():
+        errs.append("`view` absent, introuvable ou hors du workflow (chemin relatif au workflow)")
+    return errs
+
+
+def _check_scope_schema(root: Path, wf: str, unavailable: list) -> list:
+    """Fichiers de `<wf>/scopes/` et vue des axes confrontés au schéma déclaratif `scope_schema`."""
+    schema = _config(root, wf, "scope_schema")
+    errs = _schema_errors(schema, root, wf)
+    if errs:
+        unavailable += [f"{wf} : `scope_schema` mal formé : {e}" for e in errs]
+        return []
+    scopes = declared_scopes(root, wf)
+    if not scopes:
+        unavailable.append(f"{wf} : aucun scope dans `{wf}/scopes/` pour la règle `schema-scopes`")
+        return []
+    enums = {k: [_nfc(x) for x in v] for k, v in schema["enums"].items()}
+    mapping = {_nfc(k): v for k, v in schema["review_cap_by_verification"].items()}
+    exceptions = schema.get("review_cap_exceptions", {})
+    guarded = schema["guarded"]
+    known = set(schema["required"]) | set(schema["optional"])
+    cfg = f"{wf}/common/stage-lint.json"
+    devs: list = []
+
+    def dev(file: str, line: int, msg: str) -> None:
+        devs.append(Deviation("schema-scopes", file, line, msg, wf))
+
+    values: dict = {}
+    for name in scopes:
+        st = load_stage(root / wf / "scopes" / f"{name}.md", root, wf)
+        rel, line = st.rel, (lambda k: st.meta_lines.get(k, 1))
+        for n, msg in st.errors:
+            dev(rel, n, f"front-matter illisible : {msg} : corriger le fichier de scope")
+        if st.errors:
+            continue
+        meta = {k: _nfc(v) for k, v in st.meta.items()}
+        values[name] = meta
+        if meta.get("name") != name:
+            dev(rel, line("name"), f"`name: {meta.get('name')}` différent du fichier : écrire `name: {name}`")
+        for key in schema["required"]:
+            if meta.get(key) in (None, ""):
+                dev(rel, 1, f"clé requise `{key}` absente : l'ajouter au front-matter")
+        for key in sorted(set(meta) - known):
+            dev(rel, line(key), f"clé `{key}` inconnue du schéma : la retirer, ou l'ajouter à `scope_schema` ({cfg})")
+        for key, allowed in enums.items():
+            if key in meta and meta[key] is not None and meta[key] not in allowed:
+                dev(rel, line(key), f"`{key}: {meta[key]}` hors énumération ({', '.join(allowed)}) : corriger la valeur")
+        if "keywords" in meta and not isinstance(meta["keywords"], list):
+            dev(rel, line("keywords"), "`keywords` attend une liste `[...]` : corriger la valeur")
+        actual, verif = meta.get("review_cap"), meta.get("verification")
+        if name in exceptions:
+            expected, why = exceptions[name]["review_cap"], f"l'exception nommée de `review_cap_exceptions` ({cfg})"
+        else:
+            expected, why = mapping.get(verif), f"le mapping de `verification: {verif}`"
+        if verif in mapping and actual != expected:
+            have, want = (f"`review_cap: {v}`" if v is not None else "aucun `review_cap`" for v in (actual, expected))
+            fix = "corriger la valeur, ou mettre à jour l'exception" if name in exceptions else \
+                "corriger la valeur, ou déclarer une exception nommée avec motif"
+            dev(rel, line("review_cap"), f"{have} alors que {why} donne {want} : {fix}")
+        if name in guarded["scopes"]:
+            for key, floor in (("depth", guarded["min_depth"]), ("verification", _nfc(guarded["min_verification"]))):
+                if meta.get(key) in enums[key] and enums[key].index(meta[key]) < enums[key].index(floor):
+                    dev(rel, line(key), f"scope gardé : `{key}: {meta[key]}` sous le plancher `{floor}` : "
+                                        "le garde-fou ne s'abaisse pas, relever la valeur")
+            if actual is not None:
+                dev(rel, line("review_cap"), f"scope gardé : `review_cap: {actual}` interdit : le retirer")
+    for name in sorted(set(exceptions) - set(scopes)):
+        dev(cfg, 1, f"exception `review_cap` sur le scope « {name} » inconnu de `{wf}/scopes/` : la retirer")
+    for name in sorted(set(exceptions) & set(guarded["scopes"])):
+        dev(cfg, 1, f"exception `review_cap` sur le scope gardé « {name} » : interdite, la retirer")
+    for name in sorted(set(guarded["scopes"]) - set(scopes)):
+        dev(cfg, 1, f"scope gardé « {name} » inconnu de `{wf}/scopes/` : corriger `guarded.scopes`")
+    priority = schema["priority"]
+    dups = sorted({p for p in priority if priority.count(p) > 1})
+    if dups or sorted(set(priority)) != scopes:
+        missing, extra = sorted(set(scopes) - set(priority)), sorted(set(priority) - set(scopes))
+        detail = "; ".join(x for x in (f"absent(s) : {', '.join(missing)}" if missing else "",
+                                       f"inconnu(s) : {', '.join(extra)}" if extra else "",
+                                       f"en double : {', '.join(dups)}" if dups else "") if x)
+        dev(cfg, 1, f"`priority` doit lister chaque scope de `{wf}/scopes/` une fois ({detail}) : corriger la liste")
+    if schema["default"] not in scopes:
+        dev(cfg, 1, f"`default: {schema['default']}` inconnu de `{wf}/scopes/` : corriger la valeur")
+    _check_scope_view(root, wf, schema, values, dev)
+    return devs
+
+
+def _check_scope_view(root: Path, wf: str, schema: dict, values: dict, dev) -> None:
+    """Vue `view` : ligne d'ordre, ligne « Défaut : » et tableau des axes confrontés au schéma et aux fichiers."""
+    path = root / wf / schema["view"]
+    file = path.relative_to(root).as_posix()
+    want_order = " > ".join(f"`{p}`" for p in schema["priority"])
+    orders, defaults, seen = [], [], {}
+    header, in_table = 0, False
+    for n, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        stripped = text.strip()
+        if PRIORITY_LINE_RE.match(stripped):
+            orders.append(n)
+            if re.sub(r"\s*>\s*", " > ", stripped) != want_order:
+                dev(file, n, f"ordre de désambiguïsation différent de `priority` : écrire {want_order}")
+        m = DEFAULT_LINE_RE.match(stripped)
+        if m:
+            defaults.append(n)
+            if m.group(1) != schema["default"]:
+                dev(file, n, f"défaut « {m.group(1)} » différent de `default` : écrire `{schema['default']}`")
+        if not stripped.startswith("|"):
+            in_table = in_table and not stripped  # une ligne de texte clôt le tableau
+            continue
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if not in_table:
+            if not header and len(cells) == 4 and cells[0].lower() == "scope" \
+                    and cells[1].lower().startswith("depth") \
+                    and _nfc(cells[2].lower()).startswith(_nfc("vérification")) and "review_cap" in cells[3]:
+                header, in_table = n, True
+            continue
+        if set(cells[0]) <= set("-: "):
+            continue
+        token = SENSOR_TOKEN_RE.search(cells[0])
+        name = token.group(1) if token else cells[0]
+        if len(cells) != 4:
+            dev(file, n, f"ligne d'axes illisible : {len(cells)} colonne(s) pour 4 : corriger la ligne")
+            continue
+        if name not in values and not (root / wf / "scopes" / f"{name}.md").is_file():
+            dev(file, n, f"scope « {name} » inconnu de `{wf}/scopes/` : retirer la ligne")
+            continue
+        if name in seen:
+            dev(file, n, f"scope « {name} » déjà listé ligne {seen[name]} : retirer une des lignes")
+            continue
+        seen[name] = n
+        meta = values.get(name)
+        if meta is None:
+            continue  # fichier de scope illisible, déjà signalé
+        cap = SENSOR_TOKEN_RE.search(cells[3])
+        for label, cell, key in (("Depth", _nfc(cells[1].strip("`* ")), "depth"),
+                                 ("Vérification", _nfc(cells[2].strip("`* ")), "verification"),
+                                 ("review_cap", cap.group(1) if cap else None, "review_cap")):
+            if cell != meta.get(key):
+                shown = meta.get(key) if meta.get(key) is not None else "(absent)"
+                dev(file, n, f"« {name} » : {label} « {cell if cell is not None else '(absent)'} », "
+                             f"le fichier de scope donne « {shown} » : écrire la valeur du fichier")
+    if not orders:
+        dev(file, 1, f"ligne d'ordre de désambiguïsation introuvable : ajouter {want_order}")
+    if not defaults:
+        dev(file, 1, f"ligne « Défaut : `{schema['default']}` » introuvable : l'ajouter")
+    if not header:
+        dev(file, 1, "tableau `Scope | Depth défaut | Vérification défaut | review_cap` introuvable : l'ajouter")
+    else:
+        for name in sorted(set(values) - set(seen)):
+            dev(file, header, f"scope « {name} » absent du tableau des axes : ajouter sa ligne")
 
 
 def _check_gate_artifacts(root: Path, wf: str, producers: dict) -> list:

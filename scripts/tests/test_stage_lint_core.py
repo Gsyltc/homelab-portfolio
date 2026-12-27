@@ -18,7 +18,7 @@ from test_stage_lint import BASE, LintCase, WF  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 MATRIX = "common/protocols/scopes-and-axes.md"
 ALL_RULES = ["matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages",
-             "readme-reference", "interventions-humaines"]
+             "readme-reference", "interventions-humaines", "schema-scopes"]
 CONDUCTOR = "common/conductor.md"
 
 
@@ -490,6 +490,186 @@ class InterventionsHumainesTest(CoreRulesCase):
             always, cond = stage_lint.gated_stages(stages, sc)
             total, _, cond_slugs = workflow_map.interventions(stages, sc)
             self.assertEqual((total, cond_slugs), (len(always) + len(cond), [s.slug for s in cond]), sc)
+
+
+SCHEMA = {
+    "required": ["name", "depth", "verification"],
+    "optional": ["review_cap", "keywords", "description", "skeleton"],
+    "enums": {"depth": ["minimal", "standard", "comprehensive"], "verification": ["advisory", "standard", "renforcé"],
+              "review_cap": ["advisory"], "skeleton": ["on", "off"]},
+    "review_cap_by_verification": {"advisory": "advisory", "standard": None, "renforcé": None},
+    "review_cap_exceptions": {"court": {"review_cap": "advisory", "reason": "chemin court"}},
+    "guarded": {"scopes": ["secu"], "min_depth": "standard", "min_verification": "renforcé"},
+    "priority": ["secu", "court", "jetable", "base"],
+    "default": "base",
+    "view": MATRIX,
+}
+SCOPE_FILES = {
+    "secu": "depth: standard\nverification: renforcé\nkeywords: [sécurité, CVE]\nskeleton: off",
+    "court": "depth: minimal\nverification: standard\nreview_cap: advisory",
+    "jetable": "depth: minimal\nverification: advisory\nreview_cap: advisory",
+    "base": 'depth: standard\nverification: standard\ndescription: "Défaut"',
+}
+AXES_ROWS = ["`secu` | standard | renforcé | *(absent — jamais abaissé)*", "`court` | minimal | standard | `advisory`",
+             "`jetable` | minimal | advisory | `advisory`", "`base` | standard | standard | *(absent)*"]
+
+
+def scope_view(rows=None, order="`secu` > `court` > `jetable` > `base`", default="Défaut : `base`.") -> str:
+    rows = AXES_ROWS if rows is None else rows
+    return (f"## Table\n\n{default}\n\n## Auto-détection\n\n{order}\n\n## Axes\n\n"
+            "| Scope | Depth défaut | Vérification défaut | `review_cap` |\n| --- | --- | --- | --- |\n"
+            + "".join(f"| {r} |\n" for r in rows) + "\nTexte.\n\n| Scope | Intention |\n| --- | --- |\n| `inconnu` | x |\n")
+
+
+class SchemaScopesTest(CoreRulesCase):
+    """`secu` gardé, `court` en exception nommée (`standard` → `advisory`), `jetable` `advisory`, `base` défaut."""
+
+    def lint_schema(self, schema=None, scopes=None, view=None) -> tuple:
+        self.setup_wf(rules=["schema-scopes"], scope_schema=SCHEMA if schema is None else schema)
+        for name, front in (SCOPE_FILES if scopes is None else scopes).items():
+            self.put(WF, f"scopes/{name}.md", f"---\nname: {name}\n{front}\n---\n\n# {name}\n")
+        self.put(WF, "scopes/README.md", "# Scopes\n")
+        self.put(WF, MATRIX, scope_view() if view is None else view)
+        devs, unavailable = self.run_lint()
+        return self.of(devs, "schema-scopes"), unavailable
+
+    def scopes_with(self, name: str, front: str) -> dict:
+        return {**SCOPE_FILES, name: front}
+
+    def messages(self, found: list) -> str:
+        return "\n".join(d.message for d in found)
+
+    def test_conforme(self) -> None:
+        self.assertEqual(self.lint_schema(), ([], []))
+
+    def test_valeur_hors_enumeration(self) -> None:
+        found, _ = self.lint_schema(scopes=self.scopes_with("base", "depth: standrad\nverification: standard"))
+        self.assertIn("`depth: standrad` hors énumération", self.messages(found))
+
+    def test_name_different_du_fichier(self) -> None:
+        self.lint_schema()
+        self.put(WF, "scopes/base.md", "---\nname: autre\ndepth: standard\nverification: standard\n---\n")
+        devs, _ = self.run_lint()
+        self.assertIn("`name: autre` différent du fichier : écrire `name: base`", self.messages(self.of(devs, "schema-scopes")))
+
+    def test_cle_requise_absente_et_cle_inconnue(self) -> None:
+        found, _ = self.lint_schema(scopes=self.scopes_with("base", "depth: standard\nrunner: x"))
+        text = self.messages(found)
+        self.assertIn("clé requise `verification` absente", text)
+        self.assertIn("clé `runner` inconnue du schéma", text)
+
+    def test_keywords_hors_liste(self) -> None:
+        found, _ = self.lint_schema(scopes=self.scopes_with("secu", "depth: standard\nverification: renforcé\nkeywords: CVE"))
+        self.assertIn("`keywords` attend une liste", self.messages(found))
+
+    def test_review_cap_ajoute_hors_mapping(self) -> None:
+        found, _ = self.lint_schema(scopes=self.scopes_with("base", "depth: standard\nverification: standard\nreview_cap: advisory"))
+        self.assertIn("`review_cap: advisory` alors que le mapping de `verification: standard` donne aucun `review_cap`",
+                      self.messages(found))
+
+    def test_review_cap_retire_sous_advisory(self) -> None:
+        found, _ = self.lint_schema(scopes=self.scopes_with("jetable", "depth: minimal\nverification: advisory"))
+        self.assertIn("aucun `review_cap` alors que le mapping de `verification: advisory` donne `review_cap: advisory`",
+                      self.messages(found))
+
+    def test_exception_perimee(self) -> None:
+        found, _ = self.lint_schema(scopes=self.scopes_with("court", "depth: minimal\nverification: standard"))
+        self.assertIn("aucun `review_cap` alors que l'exception nommée", self.messages(found))
+
+    def test_exception_sans_motif_indisponible(self) -> None:
+        schema = {**SCHEMA, "review_cap_exceptions": {"court": {"review_cap": "advisory", "reason": " "}}}
+        _, unavailable = self.lint_schema(schema=schema)
+        self.assertTrue(any("`review_cap_exceptions` attend" in u for u in unavailable))
+
+    def test_exception_sur_scope_garde_ou_inconnu(self) -> None:
+        schema = {**SCHEMA, "review_cap_exceptions": {**SCHEMA["review_cap_exceptions"],
+                                                      "secu": {"review_cap": None, "reason": "x"},
+                                                      "fantome": {"review_cap": "advisory", "reason": "x"}}}
+        text = self.messages(self.lint_schema(schema=schema)[0])
+        self.assertIn("exception `review_cap` sur le scope gardé « secu » : interdite", text)
+        self.assertIn("exception `review_cap` sur le scope « fantome » inconnu", text)
+
+    def test_garde_fou_depth_et_verification_abaisses(self) -> None:
+        found, _ = self.lint_schema(scopes=self.scopes_with("secu", "depth: minimal\nverification: standard"))
+        text = self.messages(found)
+        self.assertIn("scope gardé : `depth: minimal` sous le plancher `standard`", text)
+        self.assertIn("scope gardé : `verification: standard` sous le plancher `renforcé`", text)
+
+    def test_garde_fou_review_cap_interdit(self) -> None:
+        found, _ = self.lint_schema(scopes=self.scopes_with("secu", "depth: comprehensive\nverification: renforcé\nreview_cap: advisory"))
+        self.assertIn("scope gardé : `review_cap: advisory` interdit", self.messages(found))
+
+    def test_garde_fou_au_dessus_du_plancher_conforme(self) -> None:
+        view = scope_view([AXES_ROWS[0].replace("| standard |", "| comprehensive |")] + AXES_ROWS[1:])
+        found, _ = self.lint_schema(scopes=self.scopes_with("secu", "depth: comprehensive\nverification: renforcé"), view=view)
+        self.assertEqual(found, [])
+
+    def test_priority_incomplete_ou_en_double(self) -> None:
+        schema = {**SCHEMA, "priority": ["secu", "court", "court", "fantome"]}
+        text = self.messages(self.lint_schema(schema=schema, view=scope_view(order="`secu` > `court` > `court` > `fantome`"))[0])
+        self.assertIn("absent(s) : base, jetable; inconnu(s) : fantome; en double : court", text)
+
+    def test_default_inconnu(self) -> None:
+        schema = {**SCHEMA, "default": "fantome"}
+        self.assertIn("`default: fantome` inconnu",
+                      self.messages(self.lint_schema(schema=schema, view=scope_view(default="Défaut : `fantome`."))[0]))
+
+    def test_vue_ordre_different(self) -> None:
+        found, _ = self.lint_schema(view=scope_view(order="`court` > `secu` > `jetable` > `base`"))
+        self.assertEqual(len(found), 1)
+        self.assertIn("ordre de désambiguïsation différent de `priority`", found[0].message)
+
+    def test_vue_defaut_different(self) -> None:
+        found, _ = self.lint_schema(view=scope_view(default="Défaut : **`court`**."))
+        self.assertIn("défaut « court » différent de `default`", self.messages(found))
+
+    def test_vue_ordre_et_defaut_introuvables(self) -> None:
+        text = self.messages(self.lint_schema(view=scope_view(order="Ordre en prose.", default="Pas de défaut."))[0])
+        self.assertIn("ligne d'ordre de désambiguïsation introuvable", text)
+        self.assertIn("ligne « Défaut : `base` » introuvable", text)
+
+    def test_vue_valeur_d_axe_differente(self) -> None:
+        rows = [AXES_ROWS[0], AXES_ROWS[1].replace("`advisory`", "*(absent)*"), AXES_ROWS[2].replace("| advisory |", "| standard |"),
+                AXES_ROWS[3]]
+        text = self.messages(self.lint_schema(view=scope_view(rows))[0])
+        self.assertIn("« court » : review_cap « (absent) », le fichier de scope donne « advisory »", text)
+        self.assertIn("« jetable » : Vérification « standard », le fichier de scope donne « advisory »", text)
+
+    def test_vue_scope_absent_en_double_inconnu(self) -> None:
+        rows = [AXES_ROWS[0], AXES_ROWS[0], AXES_ROWS[1], AXES_ROWS[2], "`fantome` | minimal | standard | *(absent)*"]
+        text = self.messages(self.lint_schema(view=scope_view(rows))[0])
+        self.assertIn("scope « secu » déjà listé", text)
+        self.assertIn("scope « fantome » inconnu", text)
+        self.assertIn("scope « base » absent du tableau des axes", text)
+
+    def test_vue_tableau_introuvable(self) -> None:
+        view = "Défaut : `base`.\n\n`secu` > `court` > `jetable` > `base`\n"
+        self.assertIn("tableau `Scope | Depth défaut", self.messages(self.lint_schema(view=view)[0]))
+
+    def test_schema_absent_indisponible(self) -> None:
+        self.setup_wf(rules=["schema-scopes"])
+        _, unavailable = self.run_lint()
+        self.assertTrue(any("`scope_schema` absent" in u for u in unavailable))
+
+    def test_mapping_incomplet_indisponible(self) -> None:
+        schema = {**SCHEMA, "review_cap_by_verification": {"advisory": "advisory"}}
+        _, unavailable = self.lint_schema(schema=schema)
+        self.assertTrue(any("`review_cap_by_verification` attend" in u for u in unavailable))
+
+    def test_vue_hors_workflow_indisponible(self) -> None:
+        _, unavailable = self.lint_schema(schema={**SCHEMA, "view": "../../etc/passwd"})
+        self.assertTrue(any("`view` absent, introuvable ou hors du workflow" in u for u in unavailable))
+
+    def test_sans_scope_indisponible(self) -> None:
+        _, unavailable = self.lint_schema(scopes={})
+        self.assertTrue(any("aucun scope" in u for u in unavailable))
+
+    def test_core_schema_couvre_les_scopes_et_garde_fous(self) -> None:
+        cfg = json.loads((REPO / "core" / "common" / "stage-lint.json").read_text(encoding="utf-8"))["scope_schema"]
+        self.assertEqual(sorted(cfg["priority"]), stage_lint.declared_scopes(REPO, "core"))
+        self.assertEqual(cfg["guarded"], {"scopes": ["security-patch", "enterprise"], "min_depth": "standard",
+                                          "min_verification": "renforcé"})
+        self.assertEqual(sorted(cfg["review_cap_exceptions"]), ["express"])
 
 
 class AutresWorkflowsTest(unittest.TestCase):

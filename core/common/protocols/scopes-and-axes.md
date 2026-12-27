@@ -25,6 +25,8 @@ Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** a
 
 `security-patch` > `enterprise` > `infra` > `feature` > `mvp` > `poc` > `express` > `standard`
 
+Vue contrôlée par `stage_lint.py` (règle `schema-scopes`) : l'ordre ci-dessus, le défaut et le tableau des axes découlent du schéma `scope_schema` de [`../stage-lint.json`](../stage-lint.json) et des fichiers de scope. En cas d'écart, le lint bloque.
+
 ## Axes
 
 - **Axe 1 — Depth** : `minimal` / `standard` / `comprehensive` (détail des artefacts).
@@ -43,7 +45,7 @@ Les valeurs par défaut ci-dessous sont la **projection lisible** des champs `de
 | `express` | minimal | standard | `advisory` |
 | `enterprise` | comprehensive | renforcé | *(absent — jamais abaissé)* |
 
-**Mapping vérification → `review_cap`** : `advisory` → `advisory` ; `standard` / `renforcé` → *(absent, pas d'abaissement)*. Un `review_cap` abaisse la `review_class` d'un stage mais ne la relève jamais.
+**Mapping vérification → `review_cap`** : `advisory` → `advisory` ; `standard` / `renforcé` → *(absent, pas d'abaissement)*. Exception nommée : `express` (vérification `standard`) porte `review_cap: advisory`, plafond du chemin court sans impact runtime ; aucun allègement sur action à impact ([`governance-security.md`](governance-security.md), garde-fous des scopes). Toute exception est déclarée avec son motif dans `scope_schema` ; aucune n'est admise sur `security-patch` ni `enterprise`. Un `review_cap` abaisse la `review_class` d'un stage mais ne la relève jamais.
 
 **Points d'override** : à l'invocation, à la confirmation de scope, ou à un gate (relever seulement). **Garde-fou sécurité** : un niveau lié à la sécurité ne peut jamais être abaissé ; sur `security-patch` / `enterprise`, Depth ≥ `standard` et vérification ≥ `renforcé` ; tout re-scoping abaissant le contrôle exige une validation humaine tracée (voir [`governance-security.md`](governance-security.md)).
 

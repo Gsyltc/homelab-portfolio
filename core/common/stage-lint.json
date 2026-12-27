@@ -6,7 +6,8 @@
     "adr-dans-workflow",
     "conducteur-stages",
     "readme-reference",
-    "interventions-humaines"
+    "interventions-humaines",
+    "schema-scopes"
   ],
   "scope_matrix": "common/protocols/scopes-and-axes.md",
   "interventions_table": "common/protocols/scopes-and-axes.md",
@@ -59,5 +60,68 @@
       "poc",
       "express"
     ]
+  },
+  "scope_schema": {
+    "required": [
+      "name",
+      "depth",
+      "verification"
+    ],
+    "optional": [
+      "review_cap",
+      "keywords",
+      "description",
+      "skeleton"
+    ],
+    "enums": {
+      "depth": [
+        "minimal",
+        "standard",
+        "comprehensive"
+      ],
+      "verification": [
+        "advisory",
+        "standard",
+        "renforcé"
+      ],
+      "review_cap": [
+        "advisory"
+      ],
+      "skeleton": [
+        "on",
+        "off"
+      ]
+    },
+    "review_cap_by_verification": {
+      "advisory": "advisory",
+      "standard": null,
+      "renforcé": null
+    },
+    "review_cap_exceptions": {
+      "express": {
+        "review_cap": "advisory",
+        "reason": "chemin court sans impact runtime : plafond de revue allégé sur les stages non liés à la sécurité ; aucun allègement sur action à impact : le contrôle final lance alors ses revues (governance-security.md, garde-fous des scopes)"
+      }
+    },
+    "guarded": {
+      "scopes": [
+        "security-patch",
+        "enterprise"
+      ],
+      "min_depth": "standard",
+      "min_verification": "renforcé"
+    },
+    "priority": [
+      "security-patch",
+      "enterprise",
+      "infra",
+      "feature",
+      "mvp",
+      "poc",
+      "express",
+      "standard"
+    ],
+    "default": "standard",
+    "view": "common/protocols/scopes-and-axes.md"
   }
 }

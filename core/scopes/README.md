@@ -36,11 +36,16 @@ fois, sur le stage**, jamais redéclarée dans huit blocs de scope séparés.
 name: <scope>                 # requis — nom du scope (= stem du fichier)
 depth: minimal|standard|comprehensive   # requis — détail des artefacts par défaut
 verification: advisory|standard|renforcé # requis (maison) — niveau de vérification par défaut
-review_cap: advisory|none               # optionnel — plafond de classe de revue (voir divergence)
+review_cap: advisory                   # optionnel — plafond de classe de revue ; absent = pas d'abaissement
 keywords: [ ... ]             # optionnel — déclencheurs d'auto-détection FR / EN (liste plate)
 description: "<une ligne>"    # optionnel — libellé court (vue d'aide / lisible)
 skeleton: on|off              # optionnel — cérémonie walking-skeleton en Construction
 ```
+
+Valeurs autorisées, mapping `verification` → `review_cap` et ses exceptions nommées, plancher de
+`security-patch` / `enterprise` : schéma `scope_schema` de
+[`../common/stage-lint.json`](../common/stage-lint.json), contrôlé par `stage_lint.py` (règle
+`schema-scopes`). Ce bloc n'en est qu'un aperçu ; en cas d'écart, le schéma fait foi.
 
 Le corps Markdown qui suit le front-matter porte l'**intention en prose** : pourquoi ces stages,
 pourquoi ceux-là sont allégés ou ignorés.
@@ -64,8 +69,7 @@ Pas de compilation `scope-grid.json`, pas de moteur TypeScript, pas de champs `r
 
 ## Ordre de désambiguïsation
 
-En cas de correspondances multiples de mots-clés (voir la vue lisible pour le détail) :
-
-`security-patch` > `enterprise` > `infra` > `feature` > `mvp` > `poc` > `express` > `standard`
-
-Défaut : **`standard`** en l'absence de mot-clé détecté.
+Ordre de priorité en cas de correspondances multiples de mots-clés, et scope par défaut : voir
+[`../common/protocols/scopes-and-axes.md`](../common/protocols/scopes-and-axes.md), section
+« Auto-détection & désambiguïsation » (vue contrôlée par le lint, issue de `priority` et `default`
+du schéma).
