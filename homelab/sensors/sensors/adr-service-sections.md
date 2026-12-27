@@ -29,7 +29,7 @@ Check déterministe exécuté au gate ([`gates.md`](../gates.md)) et à l'écrit
 | Sections | `Status`, `Date de création` (YYYY-MM-DD), `Contexte`, `Critères de décision`, `Décision`, `Conséquences`, `Alternatives étudiées`, `Notes d'implémentation`, `Références`, toutes non vides |
 | Numéro | Nom `NNNN-slug.md` ; aucun autre fichier du dossier du service ne porte le même `NNNN` |
 | Emplacement | Fichier sous `architecture/decisions/<domaine>/<service>/` ; `<domaine>` et `<service>` en `[a-z0-9-]+` |
-| Secret | Aucun motif de secret (mot de passe, jeton, clé, clé privée, identifiant AWS) : emplacement et type signalés, jamais la valeur |
+| Secret | Aucun identifiant reconnu (affectation de mot de passe, jeton ou clé, URL avec identifiants, jeton de forme connue, clé privée, identifiant AWS) : emplacement et type signalés, jamais la valeur |
 | Remplacement | Chaque cible de `supersedes` cite cette ADR dans son `superseded_by`, et inversement ; cible au modèle seulement ; `superseded_by` renseigné ⇒ `Status` `Superseded` ; cible hors de `architecture/decisions/` : écart, jamais lue |
 
 ## Sortie (piste d'audit)

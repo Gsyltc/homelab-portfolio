@@ -98,6 +98,16 @@ Ce stage n'effectue ni commit ni push. Consigner sur l'issue le chemin du fichie
 
 À la lecture de la réponse (`gate.py parse`), consigner chaque ligne `candidats` sur l'issue : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ». `stage: service-adr` ; signatures : `adr-service`, `remplacement`, `lien-adr`.
 
+## Contrôle avant le Cadrage
+
+Exécuté par [`preselection`](../cadrage/preselection.md) et [`required-parameters-collection`](../cadrage/required-parameters-collection.md) quand `adr_service` existe :
+
+```bash
+python3 "$CORE_HOME/homelab/scripts/adr_status.py" --root "${WORK_DIRECTORY}" --adr "<chemin de l'ADR consigné au Step 7>"
+```
+
+Code 0 (`Accepted`) : continuer. Autre code : ne rien engager, consigner le message sur l'issue.
+
 ## Sensors
 
 Outputs: `adr_service` : ADR de service au statut `Accepted` ou `Rejected`, validée au gate granulaire. Sortie de l'Idéation : gate `phase1-sortie` (`adr_service` sous les scopes de stack) — voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).

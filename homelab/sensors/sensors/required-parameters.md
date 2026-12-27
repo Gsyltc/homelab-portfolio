@@ -52,7 +52,8 @@ Check déterministe exécuté par le Tech Lead **au stage** [`required-parameter
     ],
     "variables": [
       {"nom": "<nom attendu par l'application>", "besoin": "URL publique (fqdn) exigée par la doc", "categorie": "variable", "etat": "renseigne"},
-      {"nom": "<nom attendu par l'application>", "besoin": "hôte de la base (database_service = mariadb)", "categorie": "variable", "etat": "a_renseigner"}
+      {"nom": "<nom attendu par l'application>", "besoin": "hôte de la base (database_service = mariadb)", "categorie": "variable", "etat": "a_renseigner"},
+      {"nom": "VERSION", "besoin": "version de l'image", "categorie": "variable", "etat": "renseigne", "valeur": "1.4.2"}
     ]
   }
 }
@@ -75,6 +76,9 @@ Check déterministe exécuté par le Tech Lead **au stage** [`required-parameter
 | `vault` | Requis | `secrets` et `variables`, listes (éventuellement vides) d'objets `{nom, besoin, categorie?, etat}`. **Aucun champ de valeur**, sauf la clé de version. Règles de champs : voir « Champs de `vault` » ci-dessous. |
 
 Contrôles transverses :
+- **Clé de version** : `cible` = `swarm` exige `VERSION` ou `VERSION_<SERVICE>` dans `vault.variables`, sauf `--scope infra-terraform`.
+- **Secret OIDC** : `auth_type` = `oidc` exige au moins une entrée dans `vault.secrets`.
+- **Identifiant en clair** dans une chaîne (URL avec identifiants, clé privée, jeton reconnaissable, affectation de mot de passe) → écart, valeur jamais affichée.
 - Clé inconnue → écart (faute de frappe, paramètre hors contrat).
 - Valeur non résolue (`<…>`, `${…}` autre que `${ENVIRONMENT}`, `TODO`, `TBD`, `xxx`) → écart.
 - Champ porteur d'une valeur (`valeur`, `value`, `contenu`) → écart : `parametres.json` ne porte que nom, catégorie et état. Seule exception : `valeur` sur la clé de version (voir « Champs de `vault` »).

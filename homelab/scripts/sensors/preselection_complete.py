@@ -25,6 +25,7 @@ from sensorlib.decisions import contract_name, contract_values  # noqa: E402
 from sensorlib.environnement import ENV_NAME, traefik_networks  # noqa: E402
 from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
 from sensorlib.parametres import check_fqdn, check_storage, check_vault  # noqa: E402
+from sensorlib.secrets import secret_gaps  # noqa: E402
 
 ID = "preselection-complete"
 
@@ -231,6 +232,7 @@ def check(p: dict, warnings: list[str] | None = None, stack: str | None = None) 
     warnings = [] if warnings is None else warnings
     _unknown(p, SECTIONS, "", gaps)
     _walk(p, "", gaps)
+    gaps.extend(secret_gaps(p))
     _check_cibles(p.get("cibles"), gaps)
     _check_decision("auth", p, gaps, warnings)
     _check_decision("database", p, gaps, warnings)

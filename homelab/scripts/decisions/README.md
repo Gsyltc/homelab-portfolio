@@ -21,7 +21,7 @@ Tests des contrats : [`test_contracts.py`](test_contracts.py) (D6, D7, D8, D9, D
 
 Le stage est enregistré dans le [`conductor`](../../common/conductor.md).
 
-Laya est refusé pour le routage d'intention, la forme du healthcheck et le type de volume NFS : aucun contrat. Les recherches (cible Proxmox, réseau) restent des scripts déterministes.
+Laya est refusé pour le routage d'intention, la forme du healthcheck et le type de volume NFS : aucun contrat. La recherche de la cible Proxmox reste un script déterministe ; le réseau Traefik d'une nouvelle stack est choisi par l'agent.
 
 ## Requête HTTP et échec fermé
 
