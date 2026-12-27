@@ -40,7 +40,7 @@ Garde de preuve, échec fermé et journal : skill `laya`. Présentation du servi
 
 ## Steps
 
-Prérequis ADR : si `adr_service` existe, son statut est `Accepted` ([`service-adr`](../ideation/service-adr.md)). Statut `Rejected` ou `Proposed` : ne rien engager, consigner le motif sur l'issue.
+Prérequis ADR : si `adr_service` existe, lancer le [contrôle avant le Cadrage](../ideation/service-adr.md#contrôle-avant-le-cadrage) ; ne rien engager sans code 0.
 
 ### Step 1 — Fichier, cible et scope
 
@@ -48,19 +48,26 @@ Prérequis ADR : si `adr_service` existe, son statut est `Accepted` ([`service-a
 2. Cible retenue : `arbitrage_swarm_proxmox` (choix de l'humain au gate léger), sinon la cible actuelle de la stack existante, sinon la seule cible disponible. Docker et Proxmox disponibles sans choix de l'humain : ne pas choisir, le lui demander ([`stage-protocol`](../../protocols/stage-protocol.md), halt-and-ask).
 3. Scope : `scope_confirme`, sinon `scope_propose`.
 
-Stack existante (`detection_stack_existante_vs_nouvelle`) : chaque section reprend la valeur actuelle en `recommande` avec `deduit: true`, `source` = fichier lu. Laya n'est pas démarré. Les steps suivants indiquent la lecture de chaque décision.
+Stack existante (`detection_stack_existante_vs_nouvelle`) : Laya n'est pas démarré. Lire les valeurs en place :
+
+```bash
+python3 "$CORE_HOME/homelab/scripts/existing_config.py" --work-dir "${WORK_DIRECTORY}" --stack "<stack>" --cible <docker-swarm|proxmox>
+```
+
+- `sections` : recopier telles quelles dans `preselection.json`.
+- `non_lues` : aucune valeur déduite à la main. Ligne à choix : `options`, motif en `justification`, fichier en `source` ; `groupe_additionnel` : `propositions` vides ; `fqdn` : le demander à l'humain (halt-and-ask).
+- Code 2 : stack introuvable, halt-and-ask.
+- `sans_objet`, prioritaire sur la sortie du script : règles des steps suivants ; `main_group` si `auth` (Step 2) n'est ni `forwardauth` ni `oidc` ; `groupe_additionnel` si `auth` n'est pas `oidc`.
 
 ### Step 2 — Laya : authentification, base de données, Kuma, groupes, Valkey
 
-**Stack existante** :
+**Stack existante**, hors script (l'agent les lit ; `recommande`, `deduit: true`, `source` = fichier lu) :
 
 | Section | Valeur actuelle lue dans |
 | --- | --- |
 | `auth` | La configuration de la stack (règle de la skill `configuration-applications`) |
 | `database` | La configuration de la stack |
-| `kuma` | `config.tfvars` : `${WORK_DIRECTORY}/terraform/swarm` (Docker Swarm) ou `${WORK_DIRECTORY}/terraform/services` (Proxmox) |
-| `main_group`, `groupe_additionnel` | `config.tfvars` de `${WORK_DIRECTORY}/terraform/swarm` (`main_group`, `oauth_additionnal_mapping`) |
-| `valkey` | Le compose de la stack (`true` si elle se connecte à Valkey ou Redis, sinon `false`) ; stack Proxmox : sa configuration |
+| `valkey`, stack Proxmox | Sa configuration (`true` si elle se connecte à Valkey ou Redis, sinon `options`, jamais `false`) |
 
 **Nouvelle stack, pages** : lire la documentation officielle (artefact `lien_documentation_officielle`) **une seule fois** : un fichier texte par page, hors dépôt, et un manifeste JSON qui affecte chaque page aux décisions concernées.
 
@@ -104,17 +111,17 @@ N'arrête que le serveur démarré par le script. Code 2 : corriger l'entrée (m
 
 ### Step 3 — Réseau Traefik (`reseau`)
 
-- Stack existante : réseau actuel, lu dans son compose (`traefik.swarm.network`).
+- Stack existante : section `reseau` du script (Step 1).
 - Nouvelle stack : réseau de la liste de [`environnement-homelab`](../../protocols/environnement-homelab.md) (source unique) correspondant à la nature de l'application : sécurité / authentification, administration, télémétrie, sinon le réseau par défaut (`traefik_frontend`).
 - `deduit: true` (convention unique), sauf si deux réseaux conviennent : `alternatives`. `justification` et `source` renseignées.
 - Cible non Docker Swarm : `sans_objet`.
 
 ### Step 4 — FQDN (`fqdn`)
 
-- Stack existante : FQDN actuel, lu dans son Terraform.
-- Nouvelle stack : `<stack_name>.<domaine du homelab>` ([`environnement-homelab`](../../protocols/environnement-homelab.md), source unique). Préfixe déduit des FQDN des stacks existantes si une convention diffère.
-- `deduit: true`, sauf deux noms plausibles : `alternatives`.
-- Un `Modify` limité au sous-domaine se recompose en `<sous-domaine>.<domaine du homelab>`.
+- Stack existante : section `fqdn` du script (Step 1).
+- Nouvelle stack : `<stack_name>.<domaine du homelab>` ([`environnement-homelab`](../../protocols/environnement-homelab.md), source unique), calculé par `python3 "$CORE_HOME/homelab/scripts/fqdn.py" --stack "<stack>" [--sous-domaine "<préfixe>"]`. `--sous-domaine` : convention différente des stacks existantes. Code 2 : aucun FQDN, halt-and-ask.
+- Nouvelle stack : `deduit: true`, sauf deux noms plausibles : `alternatives`. Stack existante à plusieurs URL : aucune proposition (Step 1).
+- Un `Modify` limité au sous-domaine se recompose avec `--sous-domaine`.
 
 ### Step 5 — Stockage (`storage`)
 

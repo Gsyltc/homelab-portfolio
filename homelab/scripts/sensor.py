@@ -142,7 +142,7 @@ def deposited_files(root: Path, scope_dir: str | None) -> frozenset[str]:
 
 def run_sensor(sid: str, root: Path, paths: list[str] | None, manifests: dict[str, Manifest],
                commit: str | None, scope_dir: str | None = None,
-               extra: frozenset[str] = frozenset()) -> list[Result]:
+               extra: frozenset[str] = frozenset(), scope: str | None = None) -> list[Result]:
     """Exécute un sensor. Manifeste/implémentation/provenance défaillants => ⛔ (SG-1, SG-2, SG-5)."""
     m = manifests.get(sid)
     if m is None:
@@ -174,7 +174,7 @@ def run_sensor(sid: str, root: Path, paths: list[str] | None, manifests: dict[st
         if not targets:
             return results
     try:
-        results += check(Ctx(root, targets, explicit))
+        results += check(Ctx(root, targets, explicit, scope))
     except Exception as exc:  # noqa: BLE001 — un sensor en erreur n'est jamais un vert (SG-2)
         results.append(Result(sid, "-", UNAVAILABLE, f"indisponible : erreur d'exécution ({type(exc).__name__}: {exc})"))
     if commit is None:  # SG-5 : provenance non traçable => ⛔
@@ -389,7 +389,7 @@ def run_gate(bid: str, root: Path, scope: str | None, attested: set[str], commit
     if b["sensors"]:
         lines.append("Sensors de gate :")
         for s in b["sensors"]:
-            rs = run_sensor(s, root, None, manifests, commit, scope_dir, extra)
+            rs = run_sensor(s, root, None, manifests, commit, scope_dir, extra, scope)
             m = manifests.get(s)
             sev = resolve_severity(m, scope) if m else "advisory"
             severities[s] = sev
@@ -438,7 +438,7 @@ def cmd_hook(args: argparse.Namespace) -> int:
                 continue
             if m.matches and not glob_match(m.matches, rel):
                 continue
-            results += run_sensor(sid, root, [rel], manifests, commit)
+            results += run_sensor(sid, root, [rel], manifests, commit, scope=scope)
             severities[sid] = resolve_severity(m, scope)
         if not results:
             return 0
@@ -512,7 +512,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(meta, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "fire":
-        results = run_sensor(args.id, root, args.path, manifests, commit)
+        results = run_sensor(args.id, root, args.path, manifests, commit, scope=args.scope)
         m = manifests.get(args.id)
         sev = resolve_severity(m, args.scope) if m else "advisory"
         print(emit(results, commit, args.format, {args.id: sev} if args.format == "json" else None))

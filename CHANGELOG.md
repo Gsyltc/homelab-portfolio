@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Added
+- **`homelab` : contrôles déterministes du Cadrage** (HOM-607 : HOM-638 à HOM-642, HOM-644, ADR-0145). `adr_status.py` bloque une ADR de service non `Accepted` ; `existing_config.py` lit Kuma, groupes, FQDN, réseau et Valkey d'une stack existante ; `fqdn.py` dérive le FQDN. `required-parameters` exige la clé de version sur Swarm (hors `infra-terraform`) et un secret sous `oidc` ; les deux sensors du Cadrage refusent les identifiants en clair. Aucun contrat Laya ; HOM-643 clos sans code.
 - **Skill `pfsense-apex-aliases`** (HOM-570, plugin `homelab-assistant` 1.4.0) : ajout et suppression d'aliases sur l'entrée apex du DNS Resolver via l'API officielle Netgate Nexus, avec `PFSENSE_NEXUS_URL` et `PFSENSE_JWT` en variables d'environnement, sauvegarde préalable de la configuration, sensors de vérification (`apex-config-backup`, `apex-alias-state`, `apex-alias-dns`) et rollback automatique en cas d'écart bloquant. Aucune écriture sans accord explicite ; 7 tests hors ligne.
 
 ### Changed

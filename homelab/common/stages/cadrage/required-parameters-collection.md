@@ -27,7 +27,7 @@ Réunir tous les paramètres requis avant de générer quoi que ce soit : dédui
 
 ## Steps
 
-Prérequis ADR : si `adr_service` existe, son statut est `Accepted` ([`service-adr`](../ideation/service-adr.md)). Statut `Rejected` ou `Proposed` : ne rien engager, consigner le motif sur l'issue.
+Prérequis ADR : si `adr_service` existe, lancer le [contrôle avant le Cadrage](../ideation/service-adr.md#contrôle-avant-le-cadrage) ; ne rien engager sans code 0.
 
 ### Step 1 — Entrées et paramètres
 
@@ -127,7 +127,7 @@ L'écriture des clés Vault est proposée à la validation humaine, sur un « ou
 Avant tout message :
 
 ```bash
-python3 "$CORE_HOME/homelab/scripts/sensor.py" --root "${WORK_DIRECTORY}" fire required-parameters --path "${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json"
+python3 "$CORE_HOME/homelab/scripts/sensor.py" --root "${WORK_DIRECTORY}" fire required-parameters --scope <scope> --path "${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/parametres.json"
 ```
 
 - Écart : corriger `parametres.json` (Steps 1 à 7), relancer. **Bloquant** sur `new-stack` / `infra-terraform` : aucun message tant que le verdict n'est pas conforme.

@@ -329,7 +329,8 @@ class TestRequiredParameters(unittest.TestCase):
             "vault": {"secrets": [{"nom": "auth.encryptionKey", "besoin": "clé de chiffrement exigée par la doc", "categorie": "generable", "etat": "a_renseigner"},
                                   {"nom": "OIDC_CLIENT_SECRET", "besoin": "client secret OIDC", "categorie": "humain", "etat": "a_renseigner"}],
                       "variables": [{"nom": "publicUrl", "besoin": "URL publique exigée par la doc", "categorie": "variable", "etat": "renseigne"},
-                                    {"nom": "DB_HOST", "besoin": "hôte de la base", "categorie": "variable", "etat": "renseigne"}]},
+                                    {"nom": "DB_HOST", "besoin": "hôte de la base", "categorie": "variable", "etat": "renseigne"},
+                                    {"nom": "VERSION_SYNCIN", "besoin": "version de l'image", "categorie": "variable", "etat": "renseigne", "valeur": "1.4.2"}]},
         }
 
     def run_with(self, params: dict, scope: str | None = None) -> dict:
@@ -520,7 +521,7 @@ class TestRequiredParameters(unittest.TestCase):
         f = self.findings(self.run_with(params))
         self.assertIn("vault.variables[0].besoin", f)
         self.assertIn("doublon dans vault.variables", f)
-        self.assertIn("vault.variables[4] : objet {nom, besoin} attendu", f)
+        self.assertIn("vault.variables[5] : objet {nom, besoin} attendu", f)
 
     def test_vault_bare_string_is_gap(self):
         params = self.valid()

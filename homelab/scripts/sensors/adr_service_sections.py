@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sensorlib.common import Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
+from sensorlib.secrets import SECRET_PATTERNS, normalize  # noqa: E402
 
 ID = "adr-service-sections"
 KEYS = ["auteurs", "parties_prenantes", "accepte_par", "accepte_le", "supersedes", "superseded_by"]
@@ -30,13 +31,6 @@ SECTIONS = ["Status", "Date de création", "Contexte", "Critères de décision",
 NAME_RE = re.compile(r"^(\d{4})-[a-z0-9][a-z0-9-]*\.md$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
-SECRET_PATTERNS = [
-    ("mot de passe, jeton ou clé affecté", re.compile(r"(?i)(?:\b[a-z0-9_]*(?:secret|password|passwd|token)|\bapi[_-]?key|\bmot de passe)\b[\"'`]?\s*[:=]\s*[\"'`]?(?!\s|<|\$|\{|_FILE|vault:)[^\s\"'`]{6,}")),
-    ("identifiants dans une URL", re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s/:@]+:[^\s/@]{3,}@")),
-    ("jeton GitHub", re.compile(r"\b(?:ghp|gho|ghs|github_pat)_[A-Za-z0-9_]{20,}")),
-    ("clé privée", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
-    ("identifiant AWS", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
-]
 
 
 def split_front(text: str) -> tuple[dict[str, str] | None, str]:
@@ -96,7 +90,7 @@ def check_secrets(text: str) -> list[str]:
     gaps = []
     for n, line in enumerate(text.split("\n"), 1):
         for label, rx in SECRET_PATTERNS:
-            if rx.search(line):
+            if rx.search(normalize(line)):
                 gaps.append(f"secret possible ligne {n} : {label} (valeur non affichée)")
     return gaps
 

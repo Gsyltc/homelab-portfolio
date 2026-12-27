@@ -31,6 +31,7 @@ class Ctx:
     root: Path
     targets: list[str]  # fichiers du périmètre (chemins relatifs POSIX), déjà filtrés par `matches`
     explicit: bool  # True si l'appelant a désigné les fichiers (hook / --path) ; False = balayage de gate
+    scope: str | None = None  # scope du parcours (`--scope`), None si non fourni
 
     def text(self, rel: str) -> str:
         return read_text(self.root, rel)

@@ -1,0 +1,61 @@
+"""Motifs d'identifiants en clair, partagés par les sensors. La valeur n'est jamais restituée."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+_NAME = (r"(?:secret|password|passwd|pwd|passphrase|pass|token|credential|api[_-]?key|private[_-]?key|secret[_-]?key|"
+         r"mot de passe)")
+# Exemptions : référence fermée (`${NOM}`, `$NOM`, `<...>`, `vault:`), jamais un simple préfixe.
+_REF = r"(?!\$\{[A-Za-z_]\w*\}|(?-i:\$[A-Z_][A-Z0-9_]*(?![A-Za-z0-9_]))|<[^<>\n]*>|vault:)"
+# Mot-clé, suffixe de nom admis (`SECRET_KEY`, `DB_PASSWORD_PROD`) sauf la convention `_FILE`.
+_ASSIGN = (r"(?i)(?<![a-z])" + _NAME + r"s?(?![a-z0-9_-]*_file\b)(?:[_-]?key)?(?:[_-][a-z0-9]+)*[\"'`]?\s*[:=]\s*" + _REF)
+_FORMS = [
+    ("identifiants dans une URL", re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:[^\s/@]{3,}@")),
+    ("jeton GitHub", re.compile(r"\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}")),
+    ("jeton GitLab", re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}")),
+    ("jeton JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}")),
+    ("jeton Vault", re.compile(r"\bhvs\.[A-Za-z0-9_-]{20,}")),
+    ("jeton Proxmox", re.compile(r"PVEAPIToken=\S+=[0-9a-fA-F-]{36}")),
+    ("jeton Bearer", re.compile(r"\bBearer\s+(?=[A-Za-z._~+/=-]*[0-9])[A-Za-z0-9._~+/=-]{16,}")),
+    ("jeton Slack", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}")),
+    ("clé Stripe", re.compile(r"\bsk_live_[A-Za-z0-9]{16,}")),
+    ("clé privée", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")),
+    ("identifiant AWS", re.compile(r"\bA(?:KIA|SIA)[0-9A-Z]{16}\b")),
+]
+_LABEL = "mot de passe, jeton ou clé affecté"
+_QUOTED = r"(?:\"[^\"\n]{6,}\"|'[^'\n]{6,}'"
+# Documents Markdown : toute valeur de 6 caractères ou plus.
+SECRET_PATTERNS = [(_LABEL, re.compile(_ASSIGN + _QUOTED + r"|[^\s\"'`]{6,})"))] + _FORMS
+# Textes des JSON du Cadrage : hors guillemets, la valeur porte un chiffre ou un symbole (`token : lecture` n'en est
+# pas une) ; durées et versions sont ignorées.
+_NOT_SECRET = r"(?!(?:\d+(?:ms|s|m|h|d)|v?\d+(?:\.\d+)+(?:-[a-z]+\d*)?)(?![^\s,;)]))"
+VALUE_PATTERNS = [(_LABEL, re.compile(
+    _ASSIGN + _QUOTED + r"|" + _NOT_SECRET + r"(?=[^\s\"'`]*[0-9!@#$%^&*+=])[^\s\"'`]{6,})"))] + _FORMS
+_SAFE_KEY = re.compile(r"^[A-Za-z_]{1,40}$")
+
+
+def normalize(text: str) -> str:
+    """Forme comparable : NFKC, sans caractère invisible (catégorie Cf)."""
+    return "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) != "Cf")
+
+
+def secret_gaps(node, path: str = "") -> list[str]:
+    """Emplacement et type de chaque identifiant reconnu (clés et valeurs d'un JSON), jamais la valeur."""
+    if isinstance(node, dict):
+        gaps: list[str] = []
+        for k, v in node.items():
+            leaked = [label for label, rx in _FORMS if rx.search(normalize(k))]
+            name = k if _SAFE_KEY.match(k) and not leaked else "<clé>"
+            sub = f"{path}.{name}" if path else name
+            gaps += [f"{sub} : identifiant en clair dans un nom de clé ({label})" for label in leaked]
+            gaps += secret_gaps(v, sub)
+        return gaps
+    if isinstance(node, list):
+        return [g for i, v in enumerate(node) for g in secret_gaps(v, f"{path}[{i}]")]
+    if not isinstance(node, str):
+        return []
+    text = normalize(node)
+    return [f"{path} : identifiant en clair ({label}, valeur non affichée)"
+            for label, rx in VALUE_PATTERNS if rx.search(text)]

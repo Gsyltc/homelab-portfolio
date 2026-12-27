@@ -26,7 +26,8 @@ from sensorlib.context import Ctx, no_scope, res  # noqa: E402
 from sensorlib.environnement import ENV_NAME, traefik_networks  # noqa: E402
 from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
 from sensorlib.parametres import (
-    STORAGE_KEYS, VAULT_ENTRY_KEYS, VAULT_KEYS, check_fqdn, check_storage, check_vault)  # noqa: E402
+    STORAGE_KEYS, VAULT_ENTRY_KEYS, VAULT_KEYS, VERSION_NAME_RE, check_fqdn, check_storage, check_vault)  # noqa: E402
+from sensorlib.secrets import secret_gaps  # noqa: E402
 
 ID = "required-parameters"
 
@@ -47,7 +48,6 @@ KNOWN_KEYS = KEYS | OIDC_KEYS | STORAGE_KEYS | TERRAFORM_KEYS | VAULT_KEYS | VAU
 
 STACK_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SECRET_KEY_RE = re.compile(r"(?:password|passwd|secret|token|api[_-]?key|private[_-]?key)", re.I)
-CRED_IN_VALUE_RE = re.compile(r"://[^/\s:@]+:[^/\s@]+@|\b[A-Za-z0-9+/=_-]{32,}\b")  # URL avec identifiants, ou chaîne type clé/jeton
 PLACEHOLDER_RE = re.compile(r"<[^>]*>|\$\{(?!ENVIRONMENT\})[^}]*\}|\bTODO\b|\bxxx+\b|\bTBD\b", re.I)
 
 
@@ -90,12 +90,13 @@ def _nonempty_str(v) -> bool:
     return isinstance(v, str) and v.strip() != ""
 
 
-def check(params: dict) -> tuple[list[str], list[str]]:
+def check(params: dict, scope: str | None = None) -> tuple[list[str], list[str]]:
     """Retourne (écarts, sources indisponibles)."""
     gaps: list[str] = []
     missing_src: list[str] = []
     _unknown(params, KEYS, "", gaps)
     _walk(params, "", gaps)
+    gaps.extend(secret_gaps(params))
 
     stack = params.get("stack_name")
     if not _nonempty_str(stack):
@@ -149,7 +150,20 @@ def check(params: dict) -> tuple[list[str], list[str]]:
         gaps.append(f"database_service : valeurs {sorted(DATABASES)}")
 
     check_vault(params.get("vault"), gaps, allow_version_value=True)
+    _check_induced_keys(params.get("vault"), cible, auth, scope, gaps)
     return gaps, missing_src
+
+
+def _check_induced_keys(vault, cible, auth, scope: str | None, gaps: list[str]) -> None:
+    """Clés que les paramètres induisent : version (Swarm, compose produit) et secret du client OIDC."""
+    if not isinstance(vault, dict):
+        return
+    names = [e.get("nom") for e in vault.get("variables") or [] if isinstance(e, dict)]
+    if cible == "swarm" and scope != "infra-terraform" \
+            and not any(isinstance(n, str) and VERSION_NAME_RE.match(n) for n in names):
+        gaps.append("vault.variables : clé de version requise sur Docker Swarm (VERSION ou VERSION_<SERVICE>)")
+    if auth == "oidc" and vault.get("secrets") == []:
+        gaps.append("vault.secrets : au moins un secret requis si auth_type = oidc (secret du client)")
 
 
 def _check_swarm(params: dict, stack, gaps: list[str], missing_src: list[str]) -> None:
@@ -220,7 +234,7 @@ def run(ctx: Ctx) -> list[Result]:
         if not isinstance(params, dict):
             results.append(Result(ID, rel, UNAVAILABLE, "indisponible : objet JSON attendu"))
             continue
-        gaps, missing_src = check(params)
+        gaps, missing_src = check(params, ctx.scope)
         if missing_src:
             results.append(Result(ID, rel, UNAVAILABLE, "indisponible : source de référence illisible",
                                   missing_src + gaps))

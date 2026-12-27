@@ -62,6 +62,7 @@ Check déterministe exécuté au gate ([`gates.md`](../gates.md)) sur `${WORK_DI
 Contrôles transverses :
 - **Ligne sans alternative** (`auth`, `database`, `reseau`, `kuma`, `main_group`, `valkey`, `fqdn` avec `recommande`) : `alternatives` (liste non vide, valeurs distinctes de `recommande`, parmi les valeurs de la section) **ou** `deduit: true` (valeur imposée, présentée en « Paramètres déduits » : [`output-format`](../../common/protocols/output-format.md) §2). Ni l'un ni l'autre → **avertissement** (information, jamais un écart : une décision peut n'avoir aucune alternative) ; les deux, ou une valeur invalide → écart. Avec `options`, ces deux clés sont sans objet.
 - Clé inconnue → écart.
+- Identifiant en clair dans une chaîne (URL avec identifiants, clé privée, jeton reconnaissable, affectation de mot de passe) → écart, valeur jamais affichée.
 - Valeur non résolue (« non vérifié », « non recherché », « à vérifier », « inconnu », `<…>`, `TODO`, `TBD`) → écart : le stage doit être exécuté, pas contourné.
 
 ## Sortie (piste d'audit)
