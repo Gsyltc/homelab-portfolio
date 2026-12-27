@@ -39,12 +39,15 @@ Objectifs, exigences fonctionnelles et non fonctionnelles, contraintes. **Ne pos
 
 ### Step 4 — Détailler l'impact structurant (déclencheur ADR obligatoire)
 
-Le verdict **Oui / Non** (ADR nécessaire) a été posé en Ideation par [`scope-definition`](../ideation/scope-definition.md) et approuvé au gate léger. Ce step en porte le **détail** : les décisions d'architecture concernées (choix technologique, frontière de système, modèle de données, intégration, sécurité, infrastructure, pattern transverse) et la justification, **tracés sur l'issue** (piste d'audit).
+Le verdict **Oui / Non** (ADR nécessaire) a été calculé en Ideation par [`scope-definition`](../ideation/scope-definition.md) et approuvé au gate léger. Ce step le **relance** sur la demande cadrée, puis en porte le **détail**.
 
-- Le cadrage peut **relever** le verdict (Non vers Oui) ; l'**abaisser** (Oui vers Non) exige l'arbitrage de l'humain. Tout relèvement est signalé à l'humain. Le verdict en vigueur est le dernier tracé sur l'issue.
+- Déposer la demande cadrée dans `.a-valider/<issue>/cadrage.md`, puis lancer `python3 "$CORE_HOME/core/scripts/structural_impact.py" evaluer --projet <répertoire du projet> --issue <id de l'issue> --demande .a-valider/<issue>/intention.md --cadrage .a-valider/<issue>/cadrage.md --laya-dir <scripts/ de la skill laya>`, puis arrêter le service (`laya_ensure.py stop`). La relance est **monotone** : elle ne fait que relever ; après un abaissement humain, seule une catégorie non écartée remonte le verdict.
+- Le lead peut **relever** le verdict (`relever --categorie <catégorie> --motif <motif>`) ; l'**abaisser** (Oui vers Non) exige l'arbitrage de l'humain (`abaisser --reference <id du commentaire>`). Tout relèvement est signalé à l'humain.
+- **Détail tracé sur l'issue** (piste d'audit) : les catégories retenues par le script, et pour chacune la décision d'architecture concernée et sa justification.
+- **Verdict en vigueur** : celui du fichier `verdict_impact_structurant.json`, rendu par `structural_impact.py lire` (fichier absent, refusé ou modifié à la main, ou code non nul : `Oui` à confirmer).
 - **Impact structurant = Oui** ⇒ le **flux ADR est obligatoire (ADR d'abord)** : après la validation de la spécification ([`openspec-proposal`](openspec-proposal.md), si OpenSpec est actif), le découpage ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) crée l'**issue ADR en premier**, comme **issue parente** (déléguée à l'Architecte de solution), **avant tout livrable** ; le stage [`design-and-decisions`](design-and-decisions.md) la conduit. Les livrables ne sont créés qu'**après acceptation**, en **sous-issues** de l'ADR. **Garde-fou non contournable** (voir [`../../conductor.md`](../../conductor.md), « Garde-fous ») : un impact structurant **ne peut jamais être traité sans ADR**.
 - **Impact structurant = Non** ⇒ pas d'ADR imposée ; le flux `design-and-decisions` reste disponible si une décision structurante émerge en cours de conception.
-- **Doute** ⇒ ne jamais deviner : demander l'arbitrage de l'humain (halt-and-ask) et, par défaut prudent, traiter comme un impact structurant (plancher, jamais plafond).
+- **`a_confirmer`** (le gate léger n'a pas tranché, ou la relance a ajouté un doute) ⇒ ne jamais deviner : demander l'arbitrage de l'humain (halt-and-ask), puis `confirmer` ou `abaisser` sur son commentaire ; le verdict reste `Oui` tant que l'humain ne l'abaisse pas.
 
 ## Sensors
 

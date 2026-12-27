@@ -1,0 +1,133 @@
+{
+  "id": "impact-structurant",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "verdict_impact_structurant_laya",
+    "cle": "decisions",
+    "motif_aucun": "aucune_decision_touchee",
+    "valeurs": {
+      "choix_technologique": "choix_technologique",
+      "frontiere_systeme": "frontiere_systeme",
+      "modele_donnees": "modele_donnees",
+      "integration": "integration",
+      "securite": "securite",
+      "infrastructure": "infrastructure",
+      "pattern_transverse": "pattern_transverse",
+      "composante_logicielle": "composante_logicielle",
+      "interface_composante": "interface_composante",
+      "dependance_composante": "dependance_composante",
+      "style_architectural": "style_architectural",
+      "patron_well_architected": "patron_well_architected",
+      "pilier_well_architected": "pilier_well_architected",
+      "effort_cout": "effort_cout",
+      "risque": "risque",
+      "infrastructure_cloud": "infrastructure_cloud",
+      "loi_reglementation": "loi_reglementation",
+      "besoin_affaires": "besoin_affaires",
+      "architecture_entreprise": "architecture_entreprise"
+    }
+  },
+  "intitules": {
+    "choix_technologique": "Choix technologique",
+    "frontiere_systeme": "Frontière de système",
+    "modele_donnees": "Modèle de données",
+    "integration": "Intégration",
+    "securite": "Sécurité",
+    "infrastructure": "Infrastructure",
+    "pattern_transverse": "Patron transverse",
+    "composante_logicielle": "Composante logicielle",
+    "interface_composante": "Interface entre composantes",
+    "dependance_composante": "Dépendance entre composantes",
+    "style_architectural": "Style architectural",
+    "patron_well_architected": "Patron Well-Architected",
+    "pilier_well_architected": "Pilier Well-Architected",
+    "effort_cout": "Effort et coûts",
+    "risque": "Risque",
+    "infrastructure_cloud": "Infrastructure cloud",
+    "loi_reglementation": "Lois et réglementations",
+    "besoin_affaires": "Besoin d'affaires",
+    "architecture_entreprise": "Architecture d'entreprise"
+  },
+  "questions": {
+    "choix_technologique": {
+      "type": "noul",
+      "instructions": "La demande introduit-elle ou change-t-elle un choix technologique (langage, cadriciel, base de données, produit, service géré) ?"
+    },
+    "frontiere_systeme": {
+      "type": "noul",
+      "instructions": "La demande crée-t-elle, déplace-t-elle ou supprime-t-elle une frontière de système ou une responsabilité entre systèmes ?"
+    },
+    "modele_donnees": {
+      "type": "noul",
+      "instructions": "La demande modifie-t-elle un modèle de données, un schéma, ou la propriété ou la classification de données ?"
+    },
+    "integration": {
+      "type": "noul",
+      "instructions": "La demande ajoute-t-elle ou modifie-t-elle une intégration, une interface ou un format d'échange avec un autre système ?"
+    },
+    "securite": {
+      "type": "noul",
+      "instructions": "La demande modifie-t-elle un mécanisme de sécurité (authentification, autorisation, chiffrement, secrets, exposition réseau) ?"
+    },
+    "infrastructure": {
+      "type": "noul",
+      "instructions": "La demande modifie-t-elle l'infrastructure, l'hébergement, le déploiement ou la topologie réseau ?"
+    },
+    "pattern_transverse": {
+      "type": "noul",
+      "instructions": "La demande introduit-elle ou change-t-elle un patron transverse (journalisation, observabilité, gestion d'erreurs, messagerie asynchrone, multi-locataire) ?"
+    },
+    "composante_logicielle": {
+      "type": "noul",
+      "instructions": "La demande ajoute-t-elle, modifie-t-elle la responsabilité de, ou supprime-t-elle une composante logicielle (module, service, bibliothèque interne, couche) ?"
+    },
+    "interface_composante": {
+      "type": "noul",
+      "instructions": "La demande modifie-t-elle l'interface ou le contrat entre composantes logicielles d'une même application (API interne, événement, signature publique) ?"
+    },
+    "dependance_composante": {
+      "type": "noul",
+      "instructions": "La demande ajoute-t-elle, retire-t-elle ou inverse-t-elle une dépendance entre composantes logicielles, ou une dépendance externe structurante ?"
+    },
+    "style_architectural": {
+      "type": "noul",
+      "instructions": "La demande change-t-elle le style ou le découpage architectural de l'application (couches, hexagonal, monolithe modulaire, microservices, événementiel) ?"
+    },
+    "patron_well_architected": {
+      "type": "noul",
+      "instructions": "La demande introduit-elle, remplace-t-elle ou retire-t-elle un patron d'architecture du Well-Architected Framework (disjoncteur, nouvelle tentative, cache, file d'attente, partitionnement, CQRS, réplication) ?"
+    },
+    "pilier_well_architected": {
+      "type": "noul",
+      "instructions": "La demande change-t-elle une cible ou un compromis d'un pilier du Well-Architected Framework (excellence opérationnelle, fiabilité dont RTO / RPO et disponibilité, efficacité des performances, optimisation des coûts, durabilité) ?"
+    },
+    "effort_cout": {
+      "type": "noul",
+      "instructions": "La demande change-t-elle de façon notable l'effort de réalisation ou le coût (budget, licences, coût d'exploitation ou d'hébergement) ?"
+    },
+    "risque": {
+      "type": "noul",
+      "instructions": "La demande introduit-elle un risque nouveau ou accru (technique, opérationnel, fournisseur, délai, conformité) qui devra être accepté ou atténué ?"
+    },
+    "infrastructure_cloud": {
+      "type": "noul",
+      "instructions": "La demande ajoute-t-elle, change-t-elle ou retire-t-elle un service, un fournisseur, une région, un compte ou un modèle de service cloud (IaaS, PaaS, SaaS, multi-cloud, hybride) ?"
+    },
+    "loi_reglementation": {
+      "type": "noul",
+      "instructions": "La demande touche-t-elle une obligation légale, réglementaire ou contractuelle (Loi 25, LPRPDE, RGPD, PCI DSS, résidence des données, accessibilité, conservation) ?"
+    },
+    "besoin_affaires": {
+      "type": "noul",
+      "instructions": "La demande change-t-elle un besoin d'affaires, un objectif, un processus d'affaires ou une exigence déjà retenus ?"
+    },
+    "architecture_entreprise": {
+      "type": "noul",
+      "instructions": "La demande crée-t-elle un écart avec les principes, standards, catalogue ou feuille de route de l'architecture d'entreprise du client, ou demande-t-elle une dérogation ?"
+    }
+  }
+}

@@ -58,12 +58,12 @@ Répartition :
 
 ### Step 3 — Flux impact structurant (ADR d'abord, livrables en sous-issues)
 
-Verdict d'impact structurant = **`Oui`** ([`scope-definition`](../ideation/scope-definition.md), détail au [`intake-framing`](intake-framing.md), Step 4) ⇒ l'ordre est **inversé** : **rien n'est créé avant l'ADR**.
+Verdict d'impact structurant en vigueur = **`Oui`** (`structural_impact.py lire` ; [`scope-definition`](../ideation/scope-definition.md), détail au [`intake-framing`](intake-framing.md), Step 4) ⇒ l'ordre est **inversé** : **rien n'est créé avant l'ADR**.
 
 - L'**issue ADR** est créée en premier ; elle devient l'**issue parente** de la décision.
 - Les livrables n'existent qu'**après acceptation humaine**, en **sous-issues (enfants)** de l'ADR.
 - Plusieurs décisions structurantes ⇒ ce flux s'applique **une fois par ADR**.
-- Doute sur le verdict ⇒ halt-and-ask.
+- Verdict encore `a_confirmer` ou illisible (`lire` en code non nul) ⇒ halt-and-ask ; il vaut `Oui` tant que l'humain ne l'abaisse pas.
 
 > **Ordre invariant : OpenSpec (le cas échéant) → ADR, jamais l'inverse.**
 > - La proposition est rédigée et validée ligne par ligne **avant** la création de l'ADR ([`openspec-proposal`](openspec-proposal.md)).
