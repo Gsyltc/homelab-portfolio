@@ -45,6 +45,27 @@ class TestEnvDiff(unittest.TestCase):
         compose = '"services":\n  a:\n    image: x:$TAG\n    environment:\n      A: 1\n'
         self.assertEqual(self.diff(compose, compose.replace("$TAG", "$TAG2")), [("supprimee", "TAG"), ("ajoutee", "TAG2")])
 
+    def test_cle_etiquetee_ou_ancree_et_bom(self):
+        for key in ("!!str environment:", "&k environment:", "- !x environment:", "*k :", "- - !x environment:",
+                    "!" + "t" * 200 + " environment:", "&a !b !c !d !e environment:", "!!str\n    environment:"):
+            text = f"services:\n  a:\n    image: x:${{TAG}}\n    {key}\n      NEW: 2\n"
+            with self.subTest(key=key), self.assertRaises(env_diff.Unavailable):
+                self.diff(text, text)
+        before = "\ufeffservices:\n  a:\n    environment:\n      A: 1\n"
+        self.assertEqual(self.diff(before, before + "      B: 2\n"), [("ajoutee", "B")])
+        script = "services:\n  a:\n    environment:\n      A: &v 1\n    command: |\n      && echo ok\n"
+        self.assertEqual(self.diff(script, script), [])
+
+    def test_services_cache_et_double_bom(self):
+        body = "\n  a:\n    command: |\n      FOO=1\n    environment:\n      A: 1\n"
+        for head in ("? services\n:", "&s services:", "!!str services:", "{services:", "  services:", '"servic\\x65s":'):
+            with self.subTest(head=head), self.assertRaises(env_diff.Unavailable):
+                self.diff(head + body, head + body + "      NEW: 2\n")
+        with self.assertRaises(env_diff.Unavailable):
+            self.diff("\ufeff\ufeffA=1\n", "\ufeff\ufeffA=2\n")
+        with self.assertRaises(env_diff.Unavailable):
+            self.diff("X=1\n\ufeffA=1\n", "X=1\n\ufeffA=2\n")
+
     def test_sources_non_lues_et_bornes(self):
         for extra in ("    env_file: .env\n", "    extends:\n      file: b.yml\n", "include:\n  - b.yml\n"):
             with self.subTest(extra=extra), self.assertRaises(env_diff.Unavailable):

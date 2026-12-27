@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -19,6 +20,13 @@ import existing_config  # noqa: E402
 import fqdn  # noqa: E402
 import preselection_complete  # noqa: E402
 import required_parameters  # noqa: E402
+import adr_service_sections  # noqa: E402
+import gate_candidates  # noqa: E402
+import proxmox_script_lookup  # noqa: E402
+import stack_detection  # noqa: E402
+import vault_placeholder_absent  # noqa: E402
+import vault_secret_exists  # noqa: E402
+from sensorlib import common, parametres  # noqa: E402
 from sensorlib.secrets import secret_gaps  # noqa: E402
 
 TFVARS = '''name = "sync-in"
@@ -74,6 +82,35 @@ class TestAdrStatus(Base):
             self.assertEqual(self.code(), 2, text)
         self.write("architecture/decisions/apps/note.md", self.adr())
         self.assertEqual(self.code("architecture/decisions/apps/note.md"), 2)
+
+    def test_status_hidden_in_code_or_comment(self):
+        for tail in ("\n```\n## Status\n\nAccepted\n", "\n~~~\n## Status\n\nAccepted\n",
+                     "\n```\n## Status\n\nAccepted\n```\n"):
+            self.write(self.REL, self.adr("Proposed") + tail)
+            self.assertEqual(self.code(), 2, tail)
+        for text in (self.adr().replace("## Status", "```\n## Status") + "```\n",
+                     self.adr().replace("## Status", "<!--\n## Status") + "-->\n",
+                     self.adr() + "\n```\nouvert\n"):
+            self.write(self.REL, text)
+            self.assertEqual(self.code(), 2, text)
+
+    def test_unclosed_comment_and_long_fence(self):
+        unclosed = self.adr().replace("## Status", "<!-- x\n## Status")
+        nested = self.adr().replace("## Status", "````\n```\n## Status") .replace("Accepted", "Accepted\n```\n````", 1)
+        for text in (unclosed, nested):
+            self.write(self.REL, text)
+            self.assertEqual(self.code(), 2, text)
+
+    def test_indented_fence_tab_title_and_raw_html(self):
+        ok = self.adr()
+        for text in (ok.replace("## Status", "```\ncode\n    ```\n## Status"),
+                     ok.replace("## Status", "```\ncode\n\t```\n## Status"),
+                     ok.replace("## Status", "\t## Status"),
+                     *(ok.replace("## Status", f"<{tag}>\n## Status") for tag in ("pre", "script", "STYLE", "textarea"))):
+            self.write(self.REL, text)
+            self.assertEqual(self.code(), 2, text)
+        self.write(self.REL, ok + "\n- item\n\n      ```\n      x\n      ```\n")
+        self.assertEqual(self.code(), 0)
 
     def test_link_outside(self):
         self.write("ailleurs.md", self.adr())
@@ -230,6 +267,79 @@ class TestInducedKeysAndSecrets(Base):
         for ok in ("jeton API, token : lecture seule", "client secret OIDC", "https://sync.example.test/cb",
                    "/mnt/datas/${ENVIRONMENT}/services/nom-de-stack-tres-long-pour-le-test"):
             self.assertEqual(secret_gaps({"besoin": ok}), [], ok)
+
+
+class TestReviewGaps(Base):
+    def test_reference_must_be_the_whole_value(self):
+        for bad in ("password: ${X}hunter2secret99", "password: <a>realsecret123", "password: $ABC-secret123x",
+                    "password: ${X},realsecret123"):
+            self.assertTrue(secret_gaps({"besoin": bad}), bad)
+        for ok in ("password: ${DB_PASS}.", "password: <mot de passe>**", "{password: ${X}}", "token: $TOKEN, ensuite"):
+            self.assertEqual(secret_gaps({"besoin": ok}), [], ok)
+
+    def test_long_lines_stay_fast(self):
+        for unit in ("pass_", "secret-", "PVEAPIToken=", "pass: ", "a.", "a-", "eyJ-", "pwd=", "a://", "token:<",
+                     "pwd='", "eyJ" + "a" * 20 + "."):
+            start = time.monotonic()
+            secret_gaps({"besoin": unit * (100_000 // len(unit))})
+            self.assertLess(time.monotonic() - start, 5, unit)
+
+    def test_long_configuration_stays_fast(self):
+        for text in ("\n" * 100_000, "REDIS_" * 20_000, "/" + "x\n" * 50_000, "service_url = [" * 5_000, '\\"' * 50_000, "/*" * 50_000):
+            start = time.monotonic()
+            existing_config.uses_valkey(text)
+            existing_config.HCL_RE.sub("", text)
+            existing_config._scalar(text, "kuma_level")
+            existing_config._fqdns(text)
+            self.assertLess(time.monotonic() - start, 5, text[:20])
+
+    def test_long_names_are_still_detected(self):
+        name = "DB_PASSWORD_FOR_THE_DATABASE_OF_THE_NEW_SERVICE_STACK_PROD"
+        self.assertTrue(secret_gaps({"besoin": name + "=abc123def"}))
+        self.assertEqual(secret_gaps({"besoin": name + "_FILE=/run/secrets/db1"}), [])
+
+    def test_unclosed_comments_and_service_url_stay_fast(self):
+        for text in ("<!--" * 50_000, "service_url = [\n" * 20_000):
+            start = time.monotonic()
+            common.strip_comments(text)
+            existing_config._fqdns(text)
+            self.assertLess(time.monotonic() - start, 5, text[:20])
+
+    def test_too_long_text_is_a_gap(self):
+        long = "x" * 200_001
+        for node in ({"besoin": long}, {long: "a"}):
+            self.assertIn("trop long", " ".join(secret_gaps(node)))
+        self.assertIn("trop long", " ".join(adr_service_sections.check_secrets(long)))
+
+    def test_heading_stays_fast(self):
+        start = time.monotonic()
+        found = common.sections("# a" + " " * 100_000 + "b\n## Titre ##  \n")
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertEqual(found[-1].title, "Titre")
+
+    def test_final_newline_is_refused(self):
+        self.assertNotIn("abc\n", " ".join(secret_gaps({"abc\n": "password: abc123def"})))
+        for rx, value in ((parametres.VAULT_NAME_RE, "A"), (parametres.VERSION_NAME_RE, "VERSION_A"),
+                          (parametres.VERSION_VALUE_RE, "1.2.3"), (parametres.HOST_RE, "a.example.test"),
+                          (required_parameters.STACK_RE, "abc"), (required_parameters.ICON_RE, "x"),
+                          (required_parameters.VERSION_NAME_RE, "VERSION_A"), (fqdn.SUBDOMAIN_RE, "a"),
+                          (adr_service_sections.SLUG_RE, "svc"), (adr_service_sections.DATE_RE, "2026-01-01"),
+                          (adr_service_sections.NAME_RE, "0001-x.md"), (stack_detection.SERVICE_RE, "svc"),
+                          (preselection_complete.URL_RE, "https://a"),
+                          (preselection_complete.PROXMOX_RE, "https://community-scripts.org/scripts/x"),
+                          (proxmox_script_lookup.UPSTREAM_RE, "o/r"), (proxmox_script_lookup.NAME_RE, "ab"),
+                          (vault_placeholder_absent.VERSION_KEY_RE, "VERSION"), (gate_candidates.SLUG, "a"),
+                          (vault_secret_exists._WELL_FORMED, "vault:a/b")):
+            self.assertTrue(rx.fullmatch(value))
+            self.assertIsNone(rx.fullmatch(value + "\n"))
+
+    def test_valkey_false_positives(self):
+        for line in ('APP_NO_REDIS: "1"', 'REDIS_ENABLED: "false"', "- ENABLE_VALKEY=0", '- "REDIS_ENABLED=off"',
+                     "REDIS_HOST=", 'REDIS_ENABLED: "disabled"', "REDIS_ENABLED: null", 'SKIP_REDIS: "true"', "image: foo/redis-commander:1", "image: ghcr.io/x/app:no-redis"):
+            self.assertFalse(existing_config.uses_valkey(line), line)
+        for line in ("image: redis:7", 'image: "docker.io/valkey/valkey@sha256:ab"', "image: ${REG}/redis:${TAG:-7}",
+                     "REDIS_HOST: cache", "- REDIS_ENABLED=true", "- REDIS_PORT=6379", 'REDIS_DB: "0x"'):
+            self.assertTrue(existing_config.uses_valkey(line), line)
 
 
 if __name__ == "__main__":

@@ -100,7 +100,7 @@ Ce stage n'effectue ni commit ni push. Consigner sur l'issue le chemin du fichie
 
 ## Contrôle avant le Cadrage
 
-Exécuté par [`preselection`](../cadrage/preselection.md) et [`required-parameters-collection`](../cadrage/required-parameters-collection.md) quand `adr_service` existe :
+Exécuté par [`preselection`](../cadrage/preselection.md) et [`required-parameters-collection`](../cadrage/required-parameters-collection.md) quand `adr_service` existe. Avant l'appel, le chemin de l'ADR respecte `^[A-Za-z0-9/._-]+$` ; sinon halt-and-ask, sans lancer la commande :
 
 ```bash
 python3 "$CORE_HOME/homelab/scripts/adr_status.py" --root "${WORK_DIRECTORY}" --adr "<chemin de l'ADR consigné au Step 7>"

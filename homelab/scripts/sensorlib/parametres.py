@@ -34,7 +34,7 @@ def unknown_keys(obj: dict, allowed: set[str], where: str, gaps: list[str]) -> N
 def check_fqdn(fqdn, gaps: list[str], missing_src: list[str], where: str = "fqdn") -> None:
     if not nonempty_str(fqdn):
         gaps.append(f"{where} : requis (déduit : <stack_name>.<domaine du homelab>)")
-    elif not HOST_RE.match(fqdn):
+    elif not HOST_RE.fullmatch(fqdn):
         gaps.append(f"{where} : nom de domaine complet invalide")
     else:
         domain = homelab_domain()
@@ -61,7 +61,7 @@ def check_storage(storage, stack, gaps: list[str], missing_src: list[str]) -> No
     name = re.escape(stack) if nonempty_str(stack) else r"[^/]+"
     path_re = re.compile(rf"^/mnt/datas/(?:\$\{{ENVIRONMENT\}}|[a-z]+)/(?:services|databases)/{name}$")
     for i, p in enumerate(paths):
-        if not (isinstance(p, str) and path_re.match(p)):
+        if not (isinstance(p, str) and path_re.fullmatch(p)):
             gaps.append(f"storage.paths[{i}] : attendu /mnt/datas/${{ENVIRONMENT}}/<services|databases>/<stack_name>")
 
 
@@ -84,9 +84,9 @@ def check_vault(vault, gaps: list[str], artefact: str = "parametres.json", allow
                 continue
             nom = e.get("nom")
             version_key = (allow_version_value and k == "variables" and isinstance(nom, str)
-                           and VERSION_NAME_RE.match(nom) is not None)
+                           and VERSION_NAME_RE.fullmatch(nom) is not None)
             unknown_keys(e, VAULT_ENTRY_KEYS | ({"valeur"} if version_key else set()), f"{where}.", gaps)
-            if not (isinstance(nom, str) and VAULT_NAME_RE.match(nom)):
+            if not (isinstance(nom, str) and VAULT_NAME_RE.fullmatch(nom)):
                 gaps.append(f"{where}.nom : nom de clé attendu (lettre ou _ en tête, puis lettres, chiffres, _ . -), jamais une valeur")
             elif nom in seen:
                 gaps.append(f"{where}.nom : doublon dans vault.{k}")
@@ -105,7 +105,7 @@ def check_vault(vault, gaps: list[str], artefact: str = "parametres.json", allow
                 gaps.append(f"{where}.etat : requis, valeurs {sorted(ETATS)}")
             if version_key and "valeur" in e:
                 val = e["valeur"]
-                if not (isinstance(val, str) and VERSION_VALUE_RE.match(val)):
+                if not (isinstance(val, str) and VERSION_VALUE_RE.fullmatch(val)):
                     gaps.append(f"{where}.valeur : version attendue (lettres, chiffres, . _ + -, 64 caractères au plus)")
                 elif cat != "variable":
                     gaps.append(f"{where}.categorie : « variable » requis pour la clé de version")

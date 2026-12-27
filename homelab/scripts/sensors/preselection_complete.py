@@ -90,9 +90,9 @@ def _check_cibles(c, gaps: list[str]) -> None:
             gaps.append("cibles.proxmox : objet {script, source} attendu")
         else:
             _unknown(proxmox, {"script", "source"}, "cibles.proxmox.", gaps)
-            if not (_str(proxmox.get("script")) and PROXMOX_RE.match(proxmox["script"])):
+            if not (_str(proxmox.get("script")) and PROXMOX_RE.fullmatch(proxmox["script"])):
                 gaps.append("cibles.proxmox.script : URL ct/<slug>.sh du dépôt community-scripts/ProxmoxVE attendue")
-            if not (_str(proxmox.get("source")) and URL_RE.match(proxmox["source"])):
+            if not (_str(proxmox.get("source")) and URL_RE.fullmatch(proxmox["source"])):
                 gaps.append("cibles.proxmox.source : URL de la ligne `# Source:` du script requise (écarte les homonymes)")
     variantes = c.get("variantes_testees")
     if not (isinstance(variantes, list) and variantes and all(_str(v) for v in variantes)):

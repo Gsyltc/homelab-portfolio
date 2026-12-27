@@ -48,7 +48,7 @@ Prérequis ADR : si `adr_service` existe, lancer le [contrôle avant le Cadrage]
 2. Cible retenue : `arbitrage_swarm_proxmox` (choix de l'humain au gate léger), sinon la cible actuelle de la stack existante, sinon la seule cible disponible. Docker et Proxmox disponibles sans choix de l'humain : ne pas choisir, le lui demander ([`stage-protocol`](../../protocols/stage-protocol.md), halt-and-ask).
 3. Scope : `scope_confirme`, sinon `scope_propose`.
 
-Stack existante (`detection_stack_existante_vs_nouvelle`) : Laya n'est pas démarré. Lire les valeurs en place :
+Stack existante (`detection_stack_existante_vs_nouvelle`) : Laya n'est pas démarré. Lire les valeurs en place. Avant l'appel, `<stack>` respecte `^[a-z0-9-]+$` ; sinon halt-and-ask, sans lancer la commande :
 
 ```bash
 python3 "$CORE_HOME/homelab/scripts/existing_config.py" --work-dir "${WORK_DIRECTORY}" --stack "<stack>" --cible <docker-swarm|proxmox>
@@ -119,7 +119,7 @@ N'arrête que le serveur démarré par le script. Code 2 : corriger l'entrée (m
 ### Step 4 — FQDN (`fqdn`)
 
 - Stack existante : section `fqdn` du script (Step 1).
-- Nouvelle stack : `<stack_name>.<domaine du homelab>` ([`environnement-homelab`](../../protocols/environnement-homelab.md), source unique), calculé par `python3 "$CORE_HOME/homelab/scripts/fqdn.py" --stack "<stack>" [--sous-domaine "<préfixe>"]`. `--sous-domaine` : convention différente des stacks existantes. Code 2 : aucun FQDN, halt-and-ask.
+- Nouvelle stack : `<stack_name>.<domaine du homelab>` ([`environnement-homelab`](../../protocols/environnement-homelab.md), source unique), calculé par `python3 "$CORE_HOME/homelab/scripts/fqdn.py" --stack "<stack>" [--sous-domaine "<préfixe>"]`. `--sous-domaine` : convention différente des stacks existantes. Avant l'appel, `<stack>` respecte `^[a-z0-9-]+$` et `<préfixe>` `^[a-z0-9.-]+$` ; sinon halt-and-ask, sans lancer la commande. Code 2 : aucun FQDN, halt-and-ask.
 - Nouvelle stack : `deduit: true`, sauf deux noms plausibles : `alternatives`. Stack existante à plusieurs URL : aucune proposition (Step 1).
 - Un `Modify` limité au sous-domaine se recompose avec `--sous-domaine`.
 

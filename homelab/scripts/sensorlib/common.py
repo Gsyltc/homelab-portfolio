@@ -164,9 +164,8 @@ def list_files(root: Path, pattern: str | None) -> list[str]:
 # Markdown
 # --------------------------------------------------------------------------- #
 
-_COMMENT = re.compile(r"<!--.*?-->", re.S)
-_FENCE = re.compile(r"^\s*(```|~~~)")
-_HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+_FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})")
+_HEADING = re.compile(r"^(#{1,6})\s+(.*)$")  # suite de `#` retirée ensuite : temps linéaire
 
 
 def read_text(root: Path, rel: str) -> str:
@@ -175,7 +174,26 @@ def read_text(root: Path, rel: str) -> str:
 
 def strip_comments(text: str) -> str:
     """Retire les commentaires HTML en conservant les retours à la ligne (numéros de ligne stables)."""
-    return _COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    parts, pos = [], 0
+    while True:  # recherche linéaire : un `<!--` non fermé ne fait pas relire la suite à chaque occurrence
+        start = text.find("<!--", pos)
+        end = text.find("-->", start + 4) if start >= 0 else -1
+        if end < 0:
+            parts.append(text[pos:])
+            return "".join(parts)
+        parts += [text[pos:start], "\n" * text.count("\n", start, end + 3)]
+        pos = end + 3
+
+
+def _indent(line: str) -> int:
+    lead = line[: len(line) - len(line.lstrip())]
+    return len(lead.expandtabs(4))
+
+
+def _closes(line: str, fence: str, indent: int) -> bool:
+    """Clôture : même caractère, au moins aussi longue, sans rien après, au plus 3 colonnes après l'ouverture."""
+    mark = line.strip()
+    return len(mark) >= len(fence) and mark == fence[0] * len(mark) and _indent(line) <= indent + 3
 
 
 def strip_front_matter(text: str) -> str:
@@ -185,15 +203,15 @@ def strip_front_matter(text: str) -> str:
 
 def code_mask(lines: list[str]) -> list[bool]:
     """True pour chaque ligne située dans un bloc de code clôturé (délimiteurs inclus)."""
-    mask, fence = [], None
+    mask, fence, indent = [], None, 0
     for line in lines:
         m = _FENCE.match(line)
         if fence is None and m:
-            fence = m.group(1)
+            fence, indent = m.group(2), _indent(line)
             mask.append(True)
         elif fence is not None:
             mask.append(True)
-            if m and m.group(1) == fence:
+            if _closes(line, fence, indent):
                 fence = None
         else:
             mask.append(False)
@@ -202,12 +220,12 @@ def code_mask(lines: list[str]) -> list[bool]:
 
 def unterminated_fence(lines: list[str]) -> int | None:
     """Numéro (1-based) de la ligne ouvrant un bloc de code jamais refermé, sinon None."""
-    fence, start = None, 0
+    fence, start, indent = None, 0, 0
     for i, line in enumerate(lines, 1):
         m = _FENCE.match(line)
         if m and fence is None:
-            fence, start = m.group(1), i
-        elif m and m.group(1) == fence:
+            fence, start, indent = m.group(2), i, _indent(line)
+        elif fence is not None and _closes(line, fence, indent):
             fence = None
     return start if fence else None
 
@@ -237,7 +255,7 @@ def sections(text: str) -> list[Section]:
         if not mask[i]:
             m = _HEADING.match(line)
             if m:
-                heads.append((i, len(m.group(1)), m.group(2)))
+                heads.append((i, len(m.group(1)), m.group(2).rstrip().rstrip("#").rstrip()))
     out: list[Section] = []
     for idx, (i, level, title) in enumerate(heads):
         end = len(lines)

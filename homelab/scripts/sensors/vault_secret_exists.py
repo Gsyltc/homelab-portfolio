@@ -42,7 +42,7 @@ def run(ctx: Ctx) -> list[Result]:
         gaps: list[str] = []
         for ref in refs:
             # on ne restitue QUE le chemin de référence, jamais la valeur (invariant Homelab)
-            if not _WELL_FORMED.match(ref):
+            if not _WELL_FORMED.fullmatch(ref):
                 gaps.append(f"{rel} — référence Vault mal formée « {ref} » (chemin non exploitable)")
         results.append(res(sid, rel, gaps,
                            f"{len(refs)} référence(s) Vault bien formée(s) — existence à confirmer par homelab-vault-access (présence seule)",

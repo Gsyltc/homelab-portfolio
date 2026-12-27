@@ -78,7 +78,7 @@ def variants(stack: str, upstream: str | None, extra: list[str]) -> list[str]:
         names += [base, base.replace("-", "_"), base.replace("_", "-"), re.sub(r"[-_.]", "", base)]
     out: list[str] = []
     for n in names:
-        if n not in out and len(n) >= MIN_VARIANT and NAME_RE.match(n):
+        if n not in out and len(n) >= MIN_VARIANT and NAME_RE.fullmatch(n):
             out.append(n)
     return out
 
@@ -112,7 +112,7 @@ def lookup(stack: str, upstream: str | None, extra: list[str], fetch: Fetch = fe
         out.update(resultat="indisponible", motif="liste de ct/ inaccessible : « aucun script » ne peut pas être conclu")
         return out
 
-    low = {s.lower(): s for s in listed if NAME_RE.match(s.lower())}
+    low = {s.lower(): s for s in listed if NAME_RE.fullmatch(s.lower())}
     slugs = [low[n] for n in names if n in low]  # correspondances exactes d'abord
     slugs += sorted(s for k, s in low.items() if s not in slugs and any(n in k for n in names))
     slugs += [n for n in names if n not in low and n not in slugs]  # essai direct (liste tronquée par l'API)
@@ -149,7 +149,7 @@ def main(argv: list[str] | None = None, fetch: Fetch = fetch_http) -> int:
     try:
         upstream = re.sub(r"^https://github\.com/", "", args.upstream.strip()).removesuffix(".git").strip("/") \
             if args.upstream else None
-        if upstream and not UPSTREAM_RE.match(upstream):
+        if upstream and not UPSTREAM_RE.fullmatch(upstream):
             raise InputError("--upstream : OWNER/REPO ou URL https://github.com/OWNER/REPO")
         result = lookup(args.stack, upstream, args.variante, fetch)
     except InputError as e:
