@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Sensor `checklist-progress` — applique le bloc `checks` de `core/sensors/sensors/checklist-progress.md`.
 
-Il **constate** l'avancement porté par le fichier d'état de la checklist d'architecture
-(`documentation/00-checklist-architecture.md`) et le **restitue** : % global de la solution,
-% du cadrage, % des besoins (MoSCoW), % des livrables. Il ne **décide** ni n'**écrit** rien
-(advisory ; aucun auto-accept). La mécanique du calcul (barème 80/10/10, agrégation) reste la
-source unique du protocole `core/common/protocols/architecture-checklist.md` : ce sensor lit les
-% déjà portés dans le fichier d'état, il ne les recalcule pas.
+Il **restitue** l'avancement porté par le fichier d'état de la checklist d'architecture
+(`documentation/00-checklist-architecture.md`) : % global de la solution, % du cadrage, % des
+besoins (MoSCoW), % des livrables. Il le **compare** au calcul de `core/scripts/checklist_score.py`
+(barème, agrégation et gate : source unique du protocole `core/common/protocols/architecture-checklist.md`)
+et restitue les % calculés et le verdict du gate. Un % porté différent du % calculé ⇒ `⚠️`.
+Il ne **décide** ni n'**écrit** rien (advisory ; aucun auto-accept).
 
-Fichier absent / illisible / sans avancement lisible ⇒ `⛔ indisponible` (SG-2, jamais lu comme
-conforme).
+Issue : chaque `.a-valider/<issue>/` portant `revue_pair.json` ou `impacts_securite.json` ; aucune ⇒ issue
+par défaut (revue pair à 0, Loi 25 inconnue).
+Fichier absent / illisible / sans avancement lisible, ou calcul impossible ⇒ `⛔ indisponible` (SG-2,
+jamais lu comme conforme).
 
 Exécution seule : `python3 core/scripts/sensors/checklist_progress.py --root <projet> [--path <fichier>...] [--format json]`
 (advisory : code retour 0 ; `--strict` renvoie 1 en cas d'écart ou de ⛔, usage CI).
@@ -23,7 +25,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sensorlib.common import OK, UNAVAILABLE, Result, sections  # noqa: E402
+import checklist_score  # noqa: E402
+from security_impact import InputError  # noqa: E402
+from sensorlib import review  # noqa: E402
+from sensorlib.common import GAP, OK, UNAVAILABLE, Result, sections  # noqa: E402
 from sensorlib.context import Ctx  # noqa: E402
 
 ID = "checklist-progress"
@@ -50,6 +55,40 @@ def _section_pct(title: str) -> int | None:
         return None
     val = int(m.group(1))
     return val if 0 <= val <= 100 else None
+
+
+def issues(root: Path) -> list[str]:
+    """Issues portant un `revue_pair.json` ou un `impacts_securite.json` (hors lien symbolique) ; aucune ⇒ défaut."""
+    base = root / review.REVIEW_DIR
+    found = []
+    if base.is_dir() and not base.is_symlink():
+        for d in sorted(base.iterdir()):
+            files = [d / n for n in (checklist_score.peer_review.OUTPUT_NAME, checklist_score.IMPACTS_NAME)]
+            if not d.is_symlink() and d.is_dir() and any(f.is_file() and not f.is_symlink() for f in files):
+                try:
+                    found.append(review.check_issue(d.name))
+                except review.ReviewError:
+                    continue
+    return found or [review.DEFAULT_ISSUE]
+
+
+def calculated(root: Path) -> tuple[list[str], list[str], str | None]:
+    """(constats, écarts, motif d'indisponibilité) du calcul, issue par issue."""
+    findings: list[str] = []
+    gaps: list[str] = []
+    for issue in issues(root):
+        try:
+            _, out = checklist_score.compute(root, issue)
+        except InputError as exc:
+            return [], [], str(exc)
+        gate = out["gate"]
+        motifs = f" ({', '.join(gate['motifs'])})" if gate["motifs"] else ""
+        findings.append(f"[{issue}] calculé : solution {out['global']['pourcentage']} % | "
+                        + " | ".join(f"{s.split(' ')[0].casefold()} {v['pourcentage']} %"
+                                     for s, v in out["sections"].items())
+                        + f" — gate {gate['verdict']}{motifs}, décision humaine requise")
+        gaps += [f"[{issue}] {e}" for e in out["ecarts"]]
+    return findings, gaps, None
 
 
 def run(ctx: Ctx) -> list[Result]:
@@ -102,6 +141,13 @@ def run(ctx: Ctx) -> list[Result]:
     not_read = ([] if glob is not None else ["global"]) + [k for k, _ in SECTIONS if k not in found]
     if not_read:
         findings.append(f"avancement(s) non lu(s) dans le fichier d'état : {', '.join(not_read)}")
+    calc, gaps, unavailable = calculated(ctx.root)
+    if unavailable:
+        return [Result(sid, STATE_FILE, UNAVAILABLE, "indisponible : calcul de la checklist impossible", [unavailable])]
+    findings += calc
+    if gaps:
+        return [Result(sid, STATE_FILE, GAP, f"{summary} — écart porté / calculé : {len(gaps)} point(s)",
+                       findings + gaps)]
     return [Result(sid, STATE_FILE, OK, summary, findings)]
 
 

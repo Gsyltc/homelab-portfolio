@@ -252,15 +252,32 @@ class SensorTests(unittest.TestCase):
             "## Projets — 10 %\n",
         )
         r = self.p.fire("checklist-progress")[0]
-        self.assertEqual(r.verdict, OK)
         joined = "\n".join([r.summary, *r.findings])
         self.assertIn("solution 42 %", r.summary)
         self.assertIn("avancement global de la solution : 42 %", joined)
         self.assertIn("avancement du cadrage : 80 %", joined)
         self.assertIn("avancement des besoins (MoSCoW) : 35 %", joined)
         self.assertIn("avancement des livrables : 20 %", joined)
-        # Le sensor constate : il n'écrit rien, n'émet jamais ⚠️ (avancement bas = fait, pas écart).
-        self.assertNotEqual(r.verdict, GAP)
+        # Les % portés ne sont pas ceux du calcul (aucun élément lisible) ⇒ ⚠️, gate bloqué, décision humaine.
+        self.assertEqual(r.verdict, GAP)
+        self.assertIn("% global porté 42 ≠ calculé 0 %", joined)
+        self.assertIn("gate bloque", joined)
+        self.assertIn("décision humaine requise", joined)
+
+    def test_checklist_progress_etat_conforme_au_calcul(self) -> None:
+        # Gabarit initial, Loi 25 non activée : % portés = % calculés ⇒ ✅ (un avancement bas n'est pas un écart).
+        template = (Path(__file__).resolve().parents[3] / "plugins" / "architecture-assistant" / "skills" / "architecture-solution-gabarits"
+                    / "gabarits" / "00-checklist-architecture.md")
+        self.p.write("documentation/00-checklist-architecture.md", template.read_text(encoding="utf-8"))
+        self.p.write(".a-valider/HOM-1/impacts_securite.json", '{"impacts": [], "packs": [{"nom": "owasp"}]}')
+        r = self.p.fire("checklist-progress")[0]
+        self.assertEqual(r.verdict, OK, r.findings)
+        self.assertIn("[HOM-1] calculé : solution 0 %", "\n".join(r.findings))
+        # Loi 25 activée : Arrimages porté sur 5 rôles au lieu de 6 ⇒ ⚠️.
+        self.p.write(".a-valider/HOM-1/impacts_securite.json", '{"impacts": [], "packs": [{"nom": "loi-25"}]}')
+        r = self.p.fire("checklist-progress")[0]
+        self.assertEqual(r.verdict, GAP)
+        self.assertIn("6 rôles mandatory", "\n".join(r.findings))
 
     def test_claim_sources(self) -> None:
         self.p.write("decisions/0001-x.md", ADR)

@@ -59,7 +59,9 @@ Chaque élément est noté **en pourcentage** selon un barème **homogène** à 
           + 10 × (acceptation humaine)
 ```
 
-où `revue pair réalisée` et `acceptation humaine` valent `0` ou `1`. Résultat arrondi à l'entier.
+où `revue pair réalisée` et `acceptation humaine` valent `0` ou `1`. Résultat calculé sur la fraction exacte, puis arrondi à l'entier **au demi supérieur** (`82,5 → 83`).
+
+**Calcul** : `python3 core/scripts/checklist_score.py calculer --projet <projet> --issue <issue>`, en lecture seule. Le script applique cette section sans la redéfinir : il lit les faits constatés du fichier d'état (conformité, `couverts / total`, sections conformes, rôles, acceptation), la part revue pair rendue par `peer_review.py lire` et l'activation de la Loi 25, puis rend le % de chaque élément, de chaque section, le % global, le verdict du gate et chaque écart avec les % portés. Il ne juge aucune conformité (section 6). Le coordinateur ne calcule aucun % : il reporte ceux que rend le script.
 
 - **Part 80 % — conformité des sections.** `sections conformes / total sections mandatory` est la proportion des **sous-éléments mandatory** présents et conformes (section 6) :
   - pour un **livrable** (section Livrables) : ses **sections mandatory** d'après le contrat **source unique** [`required-sections-architecture`](../../sensors/sensors/required-sections-architecture.md) ;
@@ -94,27 +96,27 @@ Le `total sections mandatory` d'un livrable est celui du contrat `required-secti
 
 ### Agrégation (section et global)
 
-- **% section** = **moyenne** des % de ses éléments, arrondie à l'entier.
-- **% global** = **moyenne** des % de **tous** les éléments, toutes sections confondues, arrondie à l'entier.
+- **% section** = **moyenne** des % entiers de ses éléments, arrondie à l'entier au demi supérieur.
+- **% global** = **moyenne** des % entiers de **tous** les éléments, toutes sections confondues, arrondie de même.
 
 ### Gate de planification / réalisation
 
-Le % sert de **gate** au lancement de la planification / réalisation :
+Le **% global** calculé (arrondi) sert de **gate** au lancement de la planification / réalisation :
 
-- **`< 80 %` ⇒ bloqué** : le lancement n'est pas autorisé.
+- **`< 80 %` ⇒ bloqué** : le lancement n'est pas autorisé. Un élément dont un fait est illisible (`non_evalue` : ligne ou colonne absente, `0 / n`, total nul, valeur inconnue) bloque aussi : sa part est à `0` et rien n'est présumé.
 - **`≥ 80 %` ⇒ déblocage possible** : le lancement devient autorisable, **soumis à décision humaine**. Le seuil est une condition **nécessaire, non suffisante** — il ne remplace **ni** la validation humaine **ni** le contrôle sécurité. La revue pair (+10 %) et l'acceptation (+10 %) peuvent se poursuivre **en parallèle** après déblocage.
 
 ## 4. Mise à jour (écriture) — composantes du %
 
 Le % d'un élément n'évolue que par la mise à jour de ses **trois composantes**, chacune sur un fait **vérifié** :
 
-1. **Part 80 % (sections conformes)** — recalculée après **vérification de conformité** (section 6) du ou des documents attendus. Une section ne compte comme conforme que si elle est **présente et non vide** ; en cas de doute, elle **ne compte pas** (« ne jamais deviner »).
+1. **Part 80 % (sections conformes)** — le fait constaté (`n / total`, `conforme`, rôles) est reporté après **vérification de conformité** (section 6) du ou des documents attendus ; la part est rendue par `checklist_score.py`. Une section ne compte comme conforme que si elle est **présente et non vide** ; en cas de doute, elle **ne compte pas** (« ne jamais deviner »).
 2. **Part +10 % (revue pair)** — ajoutée sur l'**annonce humaine**, sur l'issue, de la revue par un **pair humain** (prédicat : section 3), telle que la rend `peer_review.py lire`.
 3. **Part +10 % (acceptation humaine)** — ajoutée **uniquement** sur **annonce explicite de l'humain** que l'élément est accepté (gate de validation humaine granulaire — source unique [`../conductor.md`](../conductor.md), « La boucle aux gates : Keep / Modify / Redo »). Une validation d'agent ne suffit **jamais**.
 
 L'acceptation humaine (+10 %) est le **seul** chemin vers **100 %** : aucun scope, aucune règle apprise, aucun sensor advisory ne s'y substitue. Si l'humain **rejette** (❌ Redo) un élément ou son livrable, le motif est tracé sur l'issue et la part acceptation **reste à 0** jusqu'à reprise.
 
-En **cas de doute** sur la conformité d'une section ou sur l'intention humaine : **ne pas compter la part concernée**, informer l'humain et attendre. Chaque changement de % (et sa composante) est tracé sur l'issue **avant** report dans le fichier d'état : objet, ancien % → nouveau %, composante modifiée, verdict de conformité, référence du ou des documents.
+En **cas de doute** sur la conformité d'une section ou sur l'intention humaine : **ne pas compter la part concernée**, informer l'humain et attendre. Chaque changement de % (et sa composante) est tracé sur l'issue **avant** report dans le fichier d'état : objet, ancien % → nouveau %, composante modifiée, verdict de conformité, référence du ou des documents. Les % reportés (élément, section, global) sont ceux que rend `checklist_score.py calculer` ; un écart qu'il signale est corrigé avant le gate.
 
 ## 5. Lecture — sur demande humaine
 
@@ -123,7 +125,7 @@ Sur demande, le coordinateur affiche, en **prose réduite** (source unique [`out
 - **chaque section** avec son **% d'avancement** ;
 - pour **chaque élément**, son **% d'avancement** et, pour les Livrables, le **détail des trois composantes** (sections conformes / total, revue pair, acceptation) le cas échéant ;
 - le **% global** ;
-- pour les éléments soumis au **gate** planification / réalisation, l'indication **bloqué (`< 80 %`)** ou **déblocable (`≥ 80 %`)**.
+- l'indication du **gate** planification / réalisation, **bloqué** ou **déblocable**, telle que la rend `checklist_score.py` (avec ses motifs).
 
 Le fichier d'état comme la lecture présentent l'**état**, jamais le **calcul** : conformité constatée (`n / total` sections), revue pair, acceptation humaine et % de l'élément — **aucun rappel de formule ni d'opération** (par exemple `Part 80 % = 80 × …` est proscrit dans la checklist). La mécanique du barème reste dans ce protocole.
 
