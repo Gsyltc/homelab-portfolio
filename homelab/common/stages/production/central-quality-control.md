@@ -33,7 +33,7 @@ Rendre la synthèse unique QA + sécurité et le branchement par gravité, puis 
 
 ### Step 0 — Barrière de stage : ne démarrer qu'après la revue unique
 
-Le contrôle qualité central **ne démarre que lorsque** les tâches de production (Docker **et** Terraform) et de revue (QA **et** sécurité) sont closes. Tâche rouverte pour correctifs : barrière non franchie. Cycle de statut et jointure : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+Le contrôle qualité central **ne démarre que lorsque** les tâches de production de la voie suivie (Docker, Terraform ou les deux) et de revue (QA **et** sécurité) sont closes. Tâche rouverte pour correctifs : barrière non franchie. Cycle de statut et jointure : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 ### Step 0 bis — Synthèse unique et branchement par gravité
 
@@ -59,7 +59,7 @@ Le Tech Lead vérifie uniquement : (a) le livrable répond-il à la demande et a
 
 ### Step 2 — Ordre imposé et renvoi
 
-Tout livrable, **compose ET Terraform**, passe par l'Analyste QA ([`quality-assurance.md`](quality-assurance.md)) **avant** cet aiguillage.
+**Tout livrable** de la [voie suivie](../../protocols/scopes-and-axes.md) (compose, Terraform ou les deux) passe par l'Analyste QA ([`quality-assurance.md`](quality-assurance.md)) **avant** cet aiguillage.
 
 Le Tech Lead ne réalise **jamais** lui-même :
 

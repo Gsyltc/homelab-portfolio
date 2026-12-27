@@ -7,7 +7,7 @@ Trois natures de revue coexistent dans le workflow Homelab, distinctes et non su
 Portée : aiguillage **GO / RENVOI** au niveau macro. Le Tech Lead vérifie uniquement : (a) le livrable répond-il à la demande et aux paramètres collectés ? (b) est-il du bon type et présent (fichier compose / `.tfvars` contenant les sections attendues, pas un rapport vide) ? (c) un secret en clair saute-t-il aux yeux ? (d) le compte-rendu du spécialiste signale-t-il un blocage ?
 
 - **Jamais** la validité syntaxique, la compatibilité applicative, le hardening ou la cohérence Traefik : ces analyses appartiennent au Spécialiste Docker / Spécialiste Terraform (production / correctif) et à l'Analyste QA (vérification technique).
-- **Ordre imposé** : tout livrable — **compose ET Terraform** — passe par l'Analyste QA **avant** l'aiguillage du Tech Lead.
+- **Ordre imposé** : **tout livrable** de la [voie suivie](scopes-and-axes.md) (compose, Terraform ou les deux) passe par l'Analyste QA **avant** l'aiguillage du Tech Lead.
 - Doute technique → renvoyer au spécialiste en décrivant le **symptôme** observé (« l'authentification risque d'échouer »), **sans** fournir de diagnostic ni de solution.
 - **Classe** `review_class: advisory`. Le contrôle qualité central **ne remplace jamais** le contrôle sécurité ni la validation humaine.
 
@@ -15,7 +15,7 @@ Portée : aiguillage **GO / RENVOI** au niveau macro. Le Tech Lead vérifie uniq
 
 Portée : sécurité de base d'un homelab (secrets, exposition réseau, permissions, durcissement Docker/Swarm, cohérence Traefik, absence de `${SNI}`). **Aucune notion de Loi 25 / PCI DSS / GDPR / LPRPDE.**
 
-- **Analyste QA** : contrôle sécurité **technique** (revue adversariale) sur **les deux livrables** (docker-compose et configuration Terraform).
+- **Analyste QA** : contrôle sécurité **technique** (revue adversariale) sur **chaque livrable** de la voie suivie (docker-compose, configuration Terraform ou les deux).
   - Docker : hardening, secrets `_FILE`, exposition, permissions, cohérence Traefik via `traefik-manager-read`.
   - Terraform : structure HCL, cohérence des variables, absence de `${SNI}` (skill `terraform-qa`).
   - Il **contrôle et classifie** (critical / warning / info) : tout défaut est consigné dans son rapport YAML (`verdict = RENVOI`, points autosuffisants), jamais adressé au spécialiste.

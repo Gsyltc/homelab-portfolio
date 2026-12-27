@@ -61,7 +61,7 @@ flowchart TD
     P0 -.->|observer - verrouiller - journaliser - aucune question| P0
     P1 -.->|QUOI - gate leger poste seulement s'il reste une decision| P1
     P2 -.->|COMMENT - pre-selections puis gate granulaire| P2
-    P3 -.->|arbitrage des impacts significatifs puis validation finale - halt-and-ask sur echec| P3
+    P3 -.->|production, revue unique, arbitrage des impacts significatifs - halt-and-ask sur echec| P3
     P4 -.->|validation humaine explicite + une autorisation par action| P4
     P5 -.->|actions reelles autorisees - lancement Kestra sur accord explicite - rollback si destructif| P5
 ```
@@ -84,7 +84,7 @@ flowchart TD
   | Home Assistant | [`home-assistant-documentation`](stages/ideation/home-assistant-documentation.md) | [`home-assistant-proposal`](stages/cadrage/home-assistant-proposal.md) | [`home-assistant-produce`](stages/production/home-assistant-produce.md) | [`home-assistant-application`](stages/deploiement/home-assistant-application.md) |
 
 - **Reprise n8n et Home Assistant, lecture → écriture** : seul l'humain la déclenche, par une demande de modification sur l'issue, y compris rouverte après la clôture. Le scope passe à `n8n-ecriture` ou `home-assistant-ecriture` sans nouveau gate léger (la demande vaut confirmation) et le Tech Lead relance au Cadrage (`n8n-proposal` ou `home-assistant-proposal`), sur la base du rapport. Les Experts n8n et Home Assistant n'écrivent jamais de leur propre initiative.
-- **Parcours `service-version-update`** : analyse d'impact de version en Idéation, sans gate propre ; un enjeu relevé est un halt (issue bloquée), jamais un gate ; le gate léger unique est celui de `version-update-approval` (`human_gate: light`), qui porte aussi l'acceptation nommée de l'enjeu. Identité et garde-fous : [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
+- **Parcours `service-version-update`** : analyse d'impact de version en Idéation, sans gate propre ; un enjeu relevé est un halt (issue bloquée), jamais un gate ; le gate léger unique est celui de `version-update-approval` (`human_gate: light`), qui présente aussi l'enjeu déjà accepté et ne remplace pas l'acceptation dédiée. Identité et garde-fous : [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
 
 ---
 
@@ -358,7 +358,7 @@ sequenceDiagram
 
 ### Amorçage et contexte
 
-- ☑ Amorçage fait (`$CORE_HOME` posé) ; Initialisation close : domaine détecté, verrou de stack posé, lien de documentation consigné, aucune question posée
+- ☑ Amorçage fait (`$CORE_HOME` posé) ; Initialisation close : domaine détecté, verrou de stack posé, aucune question posée
 
 ### Validation et contrôle
 
