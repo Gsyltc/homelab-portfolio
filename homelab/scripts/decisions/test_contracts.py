@@ -24,6 +24,11 @@ import laya_journal  # noqa: E402
 import laya_measure as measure  # noqa: E402
 import laya_rules as rules  # noqa: E402
 
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "sensors"))
+import preselection_complete  # noqa: E402
+from sensorlib import decisions as sensor_decisions  # noqa: E402
+
 STAGE = REPO / "homelab" / "common" / "stages" / "cadrage" / "preselection.md"
 
 
@@ -228,10 +233,31 @@ class VersionImpactTests(unittest.TestCase):
 
     def test_ce_n_est_pas_une_preselection(self):
         """Aucun script ni stage de pré-sélection ne porte cette décision."""
-        for text in ((HERE.parent / "laya_preselection.py").read_text(encoding="utf-8"), STAGE.read_text(encoding="utf-8")):
+        body = STAGE.read_text(encoding="utf-8").split("---\n", 2)[2]  # la condition du front-matter cite le scope exclu
+        for text in ((HERE.parent / "laya_preselection.py").read_text(encoding="utf-8"), body):
             self.assertNotIn("version-impact", text)
             self.assertNotIn("service-version-update", text)
         self.assertFalse((HERE.parent / "version_impact.py").exists())
+
+
+class SensorParityTests(unittest.TestCase):
+    """Parité contrat ↔ sensor `preselection-complete` pour D5, D6, D7 et D9."""
+
+    def test_valeurs_du_sensor_issues_des_contrats(self):
+        cases = {"auth": {"none", "local", "forwardauth", "oidc"},
+                 "database": {"postgres", "mysql", "mariadb", "mongodb", "none"},
+                 "kuma": {"FATAL", "ERROR", "WARN", "INFO"},
+                 "valkey": {"true", "false"}}
+        for section, values in cases.items():
+            with self.subTest(section=section):
+                self.assertEqual(preselection_complete.section_values(section), values)
+
+    def test_contrat_illisible_est_un_ecart(self):
+        with mock.patch.object(sensor_decisions, "DECISIONS_DIR", HERE / "absent"):
+            gaps = preselection_complete.check({})
+        for section in preselection_complete.CONTRACTS:
+            with self.subTest(section=section):
+                self.assertIn(f"{section} : valeurs illisibles", "\n".join(gaps))
 
 
 class DatabaseTests(unittest.TestCase):
