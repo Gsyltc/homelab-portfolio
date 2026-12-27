@@ -33,7 +33,7 @@ Consigner sur l'issue l'entrée **brute** de la demande, non résumée (`demande
 
 ### Step 2 — Charger les règles (chargement paresseux)
 
-Voir [`homelab/rules/`](../../../rules/README.md).
+Voir [`learning-loop.md`](../../protocols/learning-loop.md).
 
 1. Couche `global` : charger.
 2. Couche `stack` : si un fichier de [`homelab/rules/stacks/`](../../../rules/stacks/) porte le nom de la stack citée dans la demande, le charger. La stack est identifiée seulement par ce nom de fichier existant (hors `_template.md`), jamais par un chemin construit à partir du texte de la demande. Aucun fichier correspondant : rien à charger.

@@ -57,7 +57,7 @@ Doute (mot `flux` / `workflow` absent, verbes contradictoires ou absents) : prop
 
 Doute (objet absent, verbes contradictoires ou absents) : proposer `home-assistant-lecture`, jamais `home-assistant-ecriture`, et produire `scope_a_arbitrer`.
 
-**Autres domaines** : auto-détecter le scope par mots-clés (FR / EN, champ `keywords:` des fichiers [`homelab/scopes/`](../../../scopes/README.md)), en s'appuyant sur `detection_stack_existante_vs_nouvelle` et `type_service_detecte`. En cas de correspondances multiples, **le niveau le plus élevé l'emporte** (voir [`../../protocols/scopes-and-axes.md`](../../protocols/scopes-and-axes.md)). **Le doute ne bascule jamais vers `config-change`.**
+**Autres domaines** : auto-détecter le scope par mots-clés (FR / EN, champ `keywords:` des fichiers [`homelab/scopes/`](../../../scopes/)), en s'appuyant sur `detection_stack_existante_vs_nouvelle` et `type_service_detecte`. En cas de correspondances multiples, **le niveau le plus élevé l'emporte** (voir [`../../protocols/scopes-and-axes.md`](../../protocols/scopes-and-axes.md)). **Le doute ne bascule jamais vers `config-change`.**
 
 Produire `scope_a_arbitrer` (stack : aucune correspondance, détection en échec ou correspondances multiples ; n8n et Home Assistant : doute ci-dessus) : la ligne de scope est alors une décision du gate léger ([`intent-scope-approval`](intent-scope-approval.md) Step 1). Détection nette : ne pas le produire.
 

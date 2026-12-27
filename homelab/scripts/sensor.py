@@ -16,7 +16,7 @@ d'un manifeste et `blocking_on_scope` / `conditional_on_scope` d'une frontière 
 condition est fausse est sans objet ; une dimension non fournie ne masque jamais l'artefact.
 `--condition` se répète, y compris pour une même dimension (ex. `autorisation=vault`, `autorisation=kestra`).
 
-Contrat (README.md) : **advisory**, code retour 0 même en écart (⚠️) ou ⛔, sauf erreur
+Contrat (homelab/common/protocols/sensors-execution.md) : **advisory**, code retour 0 même en écart (⚠️) ou ⛔, sauf erreur
 d'usage (2). `--strict` renvoie 1 s'il y a un écart ou un ⛔ (usage CI uniquement).
 Indisponible ≠ conforme (SG-2) ; source = manifeste @ commit (SG-5) ; parsing statique (SG-4).
 Aucun sensor n'expose jamais la **valeur** d'un secret (invariant Homelab).

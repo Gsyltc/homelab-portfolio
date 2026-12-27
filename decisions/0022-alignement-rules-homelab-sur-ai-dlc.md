@@ -142,6 +142,10 @@ Remplacer la précédence `global > stack > phase > scope` par une simple concat
 - **IMP-005** : Aucune règle écrite dans `homelab/rules/` par cet ADR (structure uniquement) ; la boucle d'apprentissage (capture → confirmation → contrôle de conflit) et les clauses SEC-1..5 restent inchangées. L'articulation `SENSOR_PROPOSED` → liaison de sensor est déférée au **Stage 5 (ALI-213)**.
 - **IMP-006** : Aucune modification de la posture de sécurité ni d'un garde-fou de gouvernance. Les garde-fous absolus sont seulement **formalisés / explicités** comme non surchargeables (déjà en vigueur en données `RULE-GL-*` et en prose README).
 
+## Historique des amendements
+
+- 2026-12-27 : le contrôle de conflit à l'admission est documenté dans `homelab/common/protocols/learning-loop.md` et `governance-security.md`, et non plus au README `homelab/rules/`. Sans changement de décision (HOM-602).
+
 ## Références
 
 - **REF-001** : Issue ALI-212 (Stage 4 — Rules Homelab : chaîne de couches, précédence, garde-fous non surchargeables) ; issue parente ALI-208.

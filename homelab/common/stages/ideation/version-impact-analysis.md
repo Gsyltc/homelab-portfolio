@@ -135,4 +135,4 @@ Upstream targets: `detection_stack_existante_vs_nouvelle`, `type_service_detecte
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Le halt d'impact de version est un invariant non abaissable ([`rules/README.md`](../../../rules/README.md), SEC-1) : aucune règle apprise ne le lève. Le contrat `version-impact`, sa preuve et la règle de halt changent par ADR, après confirmation humaine et contrôle sécurité. Aucune remontée propre à ce stage.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Le halt d'impact de version est un invariant non abaissable ([`governance-security.md`](../../protocols/governance-security.md), SEC-1) : aucune règle apprise ne le lève. Le contrat `version-impact`, sa preuve et la règle de halt changent par ADR, après confirmation humaine et contrôle sécurité. Aucune remontée propre à ce stage.

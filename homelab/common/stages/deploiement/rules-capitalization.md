@@ -23,7 +23,7 @@ outputs: "Message séparé des règles proposées (structurantes ou récurrentes
 
 ## Objectif
 
-Qualifier les candidats-règles captés pendant le workflow, proposer à l'humain les seuls candidats structurants ou récurrents, puis écrire les règles confirmées. Qualification, récapitulatif et signature : [`homelab/rules/README.md`](../../../rules/README.md#qualification-des-candidats).
+Qualifier les candidats-règles captés pendant le workflow, proposer à l'humain les seuls candidats structurants ou récurrents, puis écrire les règles confirmées. Qualification, récapitulatif et signature : [`learning-loop.md`](../../protocols/learning-loop.md#qualification-des-candidats).
 
 ## Steps
 

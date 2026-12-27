@@ -36,7 +36,7 @@ Laya extrait des faits, la règle du contrat tranche : le modèle ne choisit jam
 | Groupe additionnel OIDC | `groupe_additionnel` | `main-group-preselection` (mêmes réponses) | Présentation du service |
 | Valkey | `valkey` | `valkey-need-preselection` | Prérequis, architecture ou installation (`requirements`, `architecture`, `install`, `configuration`) : les pages d'authentification ou de base de données citent rarement Redis. Redis ou Valkey donnent le même résultat. Docker Swarm et Proxmox |
 
-Garde de preuve, échec fermé et journal : skill `laya`. Présentation du service : README du projet, accueil de la documentation. Une page d'authentification ou de base de données parle d'un thème, pas de la fonction du service.
+Garde de preuve, échec fermé et journal : skill `laya`. Présentation du service : page de présentation du service (accueil de la documentation officielle). Une page d'authentification ou de base de données parle d'un thème, pas de la fonction du service.
 
 ## Steps
 

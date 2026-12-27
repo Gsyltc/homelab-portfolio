@@ -55,4 +55,4 @@ Sensor version-impact-checks — <version>   (source : homelab/sensors/sensors/v
 
 ## Garde-fou
 
-Ne remplace ni la validation humaine ni le contrôle sécurité (SG-3). Lecture seule du système de fichiers, aucune écriture, aucun réseau (SG-4). Le halt d'impact de version reste un invariant non abaissable ([`rules/README.md`](../../rules/README.md), SEC-1).
+Ne remplace ni la validation humaine ni le contrôle sécurité (SG-3). Lecture seule du système de fichiers, aucune écriture, aucun réseau (SG-4). Le halt d'impact de version reste un invariant non abaissable ([`governance-security.md`](../../common/protocols/governance-security.md), SEC-1).

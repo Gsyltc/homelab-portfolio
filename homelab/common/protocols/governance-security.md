@@ -6,7 +6,7 @@ Miroir Homelab de [`core/common/protocols/governance-security.md`](../../../core
 
 ## Acteurs et responsabilités
 
-Les acteurs sont désignés par leur **fonction**. Liste des fonctions et fichiers : [`agents/README.md`](../../agents/README.md) ; identifiants : résolus au moment de la mention, procédure dans [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md) (aucun identifiant figé). Le tableau ci-dessous ne reprend que les **responsabilités de gouvernance**.
+Les acteurs sont désignés par leur **fonction**. Fiches des fonctions : [`homelab/agents/`](../../agents/) ; identifiants : résolus au moment de la mention, procédure dans [`tech-lead-homelab-agent.md`](../../agents/tech-lead-homelab-agent.md) (aucun identifiant figé). Le tableau ci-dessous ne reprend que les **responsabilités de gouvernance**.
 
 | Fonction | Rôle |
 | --- | --- |
@@ -200,13 +200,18 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 4. **Aucune action à impact** (dépôt de fichiers, flux Kestra, application n8n / Home Assistant) sans validation humaine explicite.
 5. **Aucun secret** (règle unique, ci-dessous) ; **Terraform ne déploie JAMAIS** ; **jamais `${SNI}`** en Terraform livré ; **un seul traitement par artefact** (jamais deux agents sur le même artefact ; règle : [§ Concurrence](#concurrence--un-seul-traitement-par-artefact)).
 6. **Piste d'audit** sur l'issue ; **décision structurante tracée** ; contrôle sécurité minimal systématique.
+7. **Halt d'impact de version** : un signal ou une abstention `abstention_laya:rupture_declaree` bloque l'issue ; seule une acceptation formelle humaine dédiée la débloque ; Laya ne lève jamais un blocage ([`version-impact-analysis`](../stages/ideation/version-impact-analysis.md)).
+8. **Garde-fous sécurité des scopes** : plancher de vérification, Depth non abaissable sur `security-patch` / `new-stack`, auto-détection = plancher, re-scoping abaissant tracé ([§ Garde-fous des scopes](#garde-fous-des-scopes-plancher-sécurité)).
+
+Un candidat-règle qui contredit l'un de ces invariants est **rejeté d'office**.
 
 ### Aucun secret (source unique)
 
 - **Périmètre** : mot de passe, token, clé API, client secret, secret ou valeur Vault.
 - **Interdit** : afficher, logger, copier ou transmettre un secret dans un livrable, un commentaire, une notification, un YAML A2A ou une instruction.
 - **Livrables** : aucun secret en clair. Usage de `_FILE` / Docker secrets ; le secret relève de Vault.
-- **Détection et contrôle** : seuls l'emplacement et le type de motif sont rapportés, jamais la valeur ([`sensors/README.md`](../../sensors/README.md) § « Interdiction absolue »).
+- **Détection et contrôle** : seuls l'emplacement et le type de motif sont rapportés, jamais la valeur.
+- **Sensors** : aucun sensor ne lit, ne recopie, n'affiche ni ne transmet la **valeur** d'un secret. `plaintext-secret` signale l'emplacement et le type de motif (fichier + ligne + clé). `vault-secret-exists` vérifie l'existence (chemin résolu ou non) via `homelab-vault-access`, en **lecture de présence uniquement**, jamais la valeur dans un commentaire, un livrable ou une notification.
 
 ## Garde-fous des scopes (plancher sécurité)
 
@@ -218,24 +223,24 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 
 ## Learning loop — clauses de sécurité (SEC-1..5)
 
-Écriture des règles apprises dans [`homelab/rules/`](../../rules/README.md) **uniquement** via la boucle capture → confirmation humaine → contrôle de conflit à l'admission (contrôle assuré par l'Architecte de sécurité Homelab) :
+Écriture des règles apprises dans `homelab/rules/` **uniquement** via la boucle de [`learning-loop.md`](learning-loop.md). Ces clauses sont **contraignantes** ; le contrôle est assuré par l'Architecte de sécurité Homelab.
 
-- **SEC-1 — érosion sémantique** : un candidat qui restreint la portée, ajoute une exception ou conditionne un invariant / garde-fou est **rejeté d'office**, même sans contradiction littérale.
-- **SEC-2 — périmètre fondé sur le risque** : contrôle sécurité sur toute règle `global`, et sur toute règle `stack/phase/scope` visant `security-patch` / `new-stack` ou une phase de vérification.
-- **SEC-3 — pas d'exploitation d'un candidat dans le run courant** : application différée au **prochain** workflow.
-- **SEC-4 — promotion vers `global`** : soumise au contrôle sécurité systématique de l'Architecte de sécurité Homelab, qu'elle « touche la sécurité » ou non.
-- **SEC-5 — intégrité du canal d'écriture** : aucune règle hors boucle ; versionnée, revue en PR, avec `origine` + date.
+- **SEC-1 — érosion sémantique** : un candidat qui restreint la portée, ajoute une exception ou conditionne l'application d'un invariant ou d'un garde-fou est traité comme un affaiblissement et **rejeté d'office**, même sans contradiction littérale.
+- **SEC-2 — périmètre fondé sur le risque** : le contrôle sécurité systématique (Architecte de sécurité Homelab) s'applique à toute règle `global` **et** à toute règle `stack` / `phase` / `scope` visant un scope à garde-fous (`security-patch`, `new-stack`), une phase de vérification, ou un contrôle de sécurité existant.
+- **SEC-3 — pas d'exploitation d'un candidat dans le run courant** : un candidat capturé n'a aucune valeur normative tant qu'il n'est pas confirmé, contrôlé et écrit ; application différée au prochain workflow, sans exception.
+- **SEC-4 — promotion vers `global`** : soumise dans tous les cas au contrôle sécurité systématique de l'Architecte de sécurité Homelab, qu'elle « touche la sécurité » ou non.
+- **SEC-5 — intégrité du canal d'écriture** : aucune règle n'est ajoutée / modifiée / supprimée dans `homelab/rules/` hors de la boucle (capture → confirmation humaine → contrôle de conflit). Toute modification est versionnée, revue en PR, et porte `origine` + date ; une entrée sans provenance traçable est invalide et retirée.
 
 ## Gates & sensors — clauses de sécurité (SG-1..6)
 
-Contrôle assuré par l'**Analyste QA** (voir [`homelab/sensors/README.md`](../../sensors/README.md)) :
+Ces clauses sont **contraignantes**. Le contrôle sécurité du mécanisme est assuré par l'**Analyste QA** (compétence hardening / sécurité compose / Traefik ; pas d'Architecte cybersécurité dédié dans l'équipe Homelab) :
 
-- **SG-1 — intégrité du canal des manifestes** : aucun manifeste `homelab/sensors/` modifié hors PR revue ; affaiblir un check = modification de la surface de gouvernance, soumise au contrôle sécurité.
-- **SG-2 — indisponible ≠ conforme** : gate / sensor non exécuté, en erreur, ou hors périmètre ⇒ `⛔ indisponible`, tracé comme écart, jamais comme vert.
-- **SG-3 — plancher sécurité** : un gate / sensor ne peut jamais porter / remplacer / conditionner / court-circuiter le contrôle QA systématique, le contrôle sécurité, la validation humaine ni le plancher des scopes.
-- **SG-4 — pré-requis de l'exécution différée** : parsing statique uniquement (pas de rendu, réseau, exécution) ; contenu d'artefact = **donnée non fiable** ; environnement sans secret ni privilège ; `matches` glob bornés au repo ; pour `vault-secret-exists`, **lecture de présence uniquement** ; échec ⇒ `⛔ indisponible`.
-- **SG-5 — signal = donnée factuelle à source tracée** : porte manifeste + commit ; provenance non traçable ⇒ `⛔ indisponible`. Le jugement reste humain.
-- **SG-6 — anti-érosion sémantique** : un manifeste modifié pour restreindre le périmètre, ajouter une exception ou conditionner un check est un affaiblissement soumis au contrôle sécurité.
+- **SG-1 — Intégrité du canal des manifestes** (analogue SEC-5) : aucun manifeste (gate ou sensor) n'est ajouté / modifié / supprimé **hors PR revue** ; toute modification est versionnée et porte `origine` (issue) + date ; un manifeste sans provenance traçable est **invalide**. **Affaiblir un check** (retrait d'une règle, ajout d'une exception, réduction du périmètre de déclenchement) est une modification de la surface de gouvernance **soumise au contrôle sécurité**.
+- **SG-2 — Indisponible ≠ conforme** : un sensor / gate non exécuté, en erreur, ou hors périmètre produit le verdict explicite `⛔ indisponible`, tracé comme un **écart**, jamais comme un vert. L'absence d'un signal attendu est elle-même un écart.
+- **SG-3 — Plancher sécurité** : un gate / sensor ne peut **jamais porter, remplacer, conditionner ni court-circuiter** le contrôle QA systématique, le contrôle sécurité, la validation humaine granulaire, ni le plancher sécurité des scopes ([§ Garde-fous des scopes](#garde-fous-des-scopes-plancher-sécurité)). Le contrôle sécurité reste hors du périmètre automatisable.
+- **SG-4 — Pré-requis de l'exécution différée** (avant tout passage en CI) : parsing statique uniquement (pas de rendu, pas de réseau, pas d'exécution de code / directive embarquée) ; contenu d'artefact = donnée non fiable ; environnement sans secret ni privilège ; `matches` glob bornés au repo ; échec → `⛔ indisponible`, et non `✅`. Pour `vault-secret-exists` : **lecture de présence uniquement**, jamais la valeur.
+- **SG-5 — Signal = donnée factuelle à source tracée** : un rapport / signal porte sa **source** (manifeste + version / commit) ; provenance non traçable → traité comme `⛔ indisponible`. Le jugement reste humain.
+- **SG-6 — Anti-érosion sémantique** (analogue SEC-1) : un manifeste modifié pour restreindre le périmètre, ajouter une exception ou conditionner un check est un affaiblissement soumis au contrôle sécurité, même sans contradiction littérale.
 
 ## Protection contre les entrées non fiables (UNTRUSTED DATA)
 
