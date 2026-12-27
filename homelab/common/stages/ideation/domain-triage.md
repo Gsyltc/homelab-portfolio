@@ -23,7 +23,7 @@ outputs: "Domaine décidé (stack, n8n, home-assistant) ; pour une demande ambig
 
 ## Objectif
 
-Décider le domaine de la demande (`stack`, `n8n` ou `home-assistant`) avant tout autre stage d'Idéation. Une demande n8n ou Home Assistant suit ensuite les mêmes stages qu'une stack, sans délégation à un Expert. Aucune question hors gate : un cas non tranché devient une ligne du gate léger.
+Décider le domaine de la demande (`stack`, `n8n` ou `home-assistant`) avant tout autre stage d'Idéation. Le triage ne délègue rien ; sous n8n ou Home Assistant, l'Expert intervient en lecture seule à son stage de documentation. Aucune question hors gate : un cas non tranché devient une ligne du gate léger.
 
 ## Garde-fous
 
@@ -69,7 +69,7 @@ Le domaine suit la plateforme nommée avec l'objet, d'après le libellé seul.
 
 ### Step 4 — Poser l'étiquette et consigner
 
-Domaine `home-assistant` : poser l'étiquette de domaine Home Assistant ([`plateforme`](../../protocols/plateforme.md) § Étiquettes). La demande poursuit l'Idéation : aucune délégation à l'Expert à ce stage. Domaine tranché par l'humain : étiquette posée dès sa réponse à la ligne de domaine.
+Domaine `home-assistant` : poser l'étiquette de domaine Home Assistant ([`plateforme`](../../protocols/plateforme.md) § Étiquettes). La demande poursuit l'Idéation : aucune délégation à l'Expert à ce stage, il intervient à son stage de documentation. Domaine tranché par l'humain : étiquette posée dès sa réponse à la ligne de domaine.
 
 Consigner le domaine et, pour un cas non tranché, la ligne de domaine sur l'issue (piste d'audit).
 

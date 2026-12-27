@@ -50,7 +50,7 @@ flowchart TD
 - **Stack docker compose à plusieurs services avec des versions distinctes** : **une clé
   `VERSION_<NOM_DU_SERVICE>` par service** (nom en majuscules, ex. `VERSION_PROMETHEUS`,
   `VERSION_ALERTMANAGER`), référencée dans le compose par `${VERSION_<NOM_DU_SERVICE>}` (sans valeur par défaut).
-  Ce sont ces clés qui sont lues (Idéation) et écrites (Validation). Les anciens noms
+  Ce sont ces clés qui sont lues (Idéation), autorisées à l'écriture en Validation (`autorisation_ecriture_version`) et écrites en Déploiement ([`version-update-application`](../common/stages/deploiement/version-update-application.md)). Les anciens noms
   spécifiques (`DOCKER_<X>_IMAGE`…) ne sont plus utilisés.
 
 - Si certains services d'une stack partagent la même version, ils partagent `VERSION` ; seuls les

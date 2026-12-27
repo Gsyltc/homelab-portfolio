@@ -40,7 +40,7 @@ L'escalade sécurité critique/majeure est levée en amont : [`central-quality-c
 
 Avant, le Tech Lead lance `workspace-resolved` : sur écart, l'humain n'est pas sollicité et l'issue est bloquée (statut bloqué).
 
-Quand Docker et Terraform sont contrôlés et conformes **et** que la revue sécurité ([`security-delegation`](../production/security-delegation.md)) est close, le Tech Lead passe l'issue **en revue** (primitive « Statut » : [`plateforme.md`](../../protocols/plateforme.md)). **« En revue » signifie « prêt à être revu par l'humain »** et l'issue y demeure jusqu'à ce que l'humain statue.
+Quand chaque livrable de la [voie suivie](../../protocols/scopes-and-axes.md) (compose, Terraform ou les deux) est contrôlé et conforme **et** que la revue sécurité ([`security-delegation`](../production/security-delegation.md)) est close, le Tech Lead passe l'issue **en revue** (primitive « Statut » : [`plateforme.md`](../../protocols/plateforme.md)). **« En revue » signifie « prêt à être revu par l'humain »** et l'issue y demeure jusqu'à ce que l'humain statue.
 
 ### Step 2 — Demander la notification (Tech Lead uniquement)
 
@@ -48,7 +48,7 @@ Le Tech Lead demande à l'**Agent de notifications** (mention valide) une notifi
 
 ### Step 3 — Soumettre la configuration complète
 
-Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terraform), fichiers téléchargeables à l'appui, et demande une **validation explicite** en **un seul message** ([`output-format`](../../protocols/output-format.md)). Ce message porte **quatre groupes de décisions**, chacune validée séparément (Keep / Modify / Redo) :
+Le Tech Lead soumet à l'humain la **configuration complète** (chaque livrable de la voie suivie), fichiers téléchargeables à l'appui, et demande une **validation explicite** en **un seul message** ([`output-format`](../../protocols/output-format.md)). Ce message porte **quatre groupes de décisions**, chacune validée séparément (Keep / Modify / Redo) :
 
 1. **Livrables** : une décision par fichier (compose, `.tfvars`), avec leurs points d'information.
 2. **Dépôt et mise à disposition par Git** ([`file-deposit`](../deploiement/file-deposit.md) Step 1, puis [`remote-push`](../deploiement/remote-push.md)) : chemins de destination proposés, dépôt distant, branche dédiée à créer et **branche cible**, avec **proposition par défaut : ✅ `Commit + Push + PR/MR`** (branche dédiée, commit, push sans force, ouverture de la PR GitHub / MR GitLab et remontée du lien). **Redo : `Commit seul`** (commit sur la branche dédiée, sans push ni PR / MR). **Modify : l'humain peut décider autre chose** (ex. commit + push sans PR / MR). Un seul accord couvre exactement le niveau de livraison retenu, les chemins, le dépôt et la branche ; toute modification après l'accord l'annule. **Cet accord n'autorise jamais la fusion** : la fusion demande toujours une seconde approbation humaine explicite, distincte et postérieure.
@@ -73,7 +73,7 @@ Le Tech Lead soumet à l'humain la **configuration complète** (Docker + Terrafo
 
 Ce gate revalide l'ensemble des livrables, y compris les valeurs déjà validées au gate léger.
 
-Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault, au déploiement ni à la fusion : les décisions 3 et 4 sont répondues à part, et la fusion demande une seconde approbation humaine explicite après la remontée du lien PR/MR ou du commit. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et les deux accords de [`kestra-deployment`](../deploiement/kestra-deployment.md) s'appliquent. **L'issue reste en revue** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
+Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault, au déploiement ni à la fusion : les décisions 3 et 4 sont répondues à part, et la fusion demande une seconde approbation humaine explicite après la remontée du lien PR/MR ou du commit. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et l'accord unique de [`kestra-deployment`](../deploiement/kestra-deployment.md) s'appliquent. **L'issue reste en revue** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
 
 ### Step 3 bis — Lire les réponses et capter les candidats
 

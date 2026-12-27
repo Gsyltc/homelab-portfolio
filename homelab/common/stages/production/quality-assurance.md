@@ -25,7 +25,7 @@ outputs: "Rapport QA YAML par livrable (compose : syntaxe, Swarm, hardening, Tra
 
 ## Objectif
 
-Vérifier et durcir (par le contrôle) chaque livrable de la stack avant toute suite — **docker-compose ET configuration Terraform** — vérification obligatoire. **L'Analyste QA ne modifie jamais le livrable** : sur défaut, il émet un RENVOI dans son rapport YAML, adressé au Tech Lead (Step 5).
+Vérifier et durcir (par le contrôle) chaque livrable de la [voie suivie](../../protocols/scopes-and-axes.md) (docker-compose, configuration Terraform ou les deux) avant toute suite : vérification obligatoire. **L'Analyste QA ne modifie jamais le livrable** : sur défaut, il émet un RENVOI dans son rapport YAML, adressé au Tech Lead (Step 5).
 
 > **Périmètre par scope.** Sur `new-stack` / `stack-update` / `security-patch` : l'Analyste QA vérifie le Terraform **et** le compose, et — ces deux livrables étant produits **en parallèle** — porte explicitement la **réconciliation de leur cohérence croisée** (domaine / FQDN, auth, réseau Traefik) ; tout désaccord est rapporté au Tech Lead (synthèse unique, cf. Step 5). Sous `infra-terraform` : il vérifie **uniquement le Terraform** (aucun compose n'est produit). Sous `config-change` : au juste nécessaire selon les livrables présents.
 
@@ -80,7 +80,7 @@ Règles propres au volet Docker :
 
 - La skill `dockerfile-validator` s'applique **uniquement aux stacks *build-from-source*** (`Dockerfile` construit localement, `build:` dans le compose) : elle valide alors le `Dockerfile`.
 - Stack tirant des **images publiées** : `dockerfile-validator` ne s'applique pas.
-- L'Analyste QA porte le **contrôle sécurité technique** (revue adversariale) sur les deux livrables.
+- L'Analyste QA porte le **contrôle sécurité technique** (revue adversariale) sur chaque livrable de la voie suivie.
 - Sur `security-patch` / `new-stack` : vérification `renforcé`, non abaissable.
 
 ### Step 4 — Cohérence Traefik

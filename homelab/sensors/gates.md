@@ -162,7 +162,7 @@ boundaries:
     artefacts_requis:
       - livrable_tfvars                    # config Terraform .tfvars — produit en parallèle du compose — bloquant sur new-stack / infra-terraform (voir blocking_on_scope)
       - livrable_compose                   # docker-compose téléchargeable (produit en parallèle du Terraform)
-      - rapport_qa                         # vérification QA (Analyste QA) rendue et contrôlée — Terraform ET compose
+      - rapport_qa                         # vérification QA (Analyste QA) rendue et contrôlée — compose et / ou Terraform selon la voie suivie
       - controle_qualite_central_go        # aiguillage GO du Tech Lead
       - controle_securite_posture          # jugement de posture de l'Architecte de sécurité Homelab, produit AVANT la Validation
       - proposition_n8n                    # proposition de l'Expert n8n : modifications, diagramme et appels (écriture) ou rapport d'analyse (lecture)
@@ -311,6 +311,6 @@ Sensors de gate :   # une ligne par sensor du champ sensors: de la frontière �
 
 > **Sensors de gate — non contournables.**
 >
-> - La ligne `Sensors de gate` reprend **chaque** id du champ `sensors:` de la frontière franchie (ex. `yaml-validity`, `swarm-deploy-section`, `plaintext-secret`, `terraform-no-sni`, `traefik-coherence` à `phase3-phase4` ; `vault-secret-exists` à `phase5-cloture`).
+> - La ligne `Sensors de gate` reprend **chaque** id du champ `sensors:` de la frontière franchie (ex. `version-livrables` à `phase3-phase4` ; `vault-secret-exists` à `phase5-cloture`).
 > - Un sensor déclaré non exécuté est `⛔ indisponible`, **jamais omis ni lu comme conforme** (SG-2).
 > - Cette ligne montre, au gate, que chaque sensor de gate a été vérifié. C'est le pendant, côté frontière de phase, du rapport de sensor à l'écriture (`protocols/stage-protocol.md` § 4).
