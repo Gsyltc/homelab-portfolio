@@ -2,7 +2,7 @@
 
 Source unique des scopes, des axes et de la matrice stage × scope, référencée par le [`conductor.md`](../conductor.md) et les fiches de stage. Le routage repose sur un **scope** nommé (parcours d'étapes déterministe et auditable) et deux **axes indépendants** : **Depth** (détail des artefacts) et **Stratégie de vérification** (intensité de la vérification QA).
 
-> **Identité et appartenance.** L'**identité** de chaque scope (nom, `depth`, `verification`, `keywords`, `branch`) est portée par un fichier [`../../scopes/<name>.md`](../../scopes/README.md) : en cas d'écart, **ce fichier fait foi**. L'**appartenance** (quels stages tournent sous un scope) est portée par le champ `scopes:` des fiches de stage ; la matrice ci-dessous en est la vue lisible.
+> **Identité et appartenance.** L'**identité** de chaque scope (nom, `depth`, `verification`, `keywords`, `branch`) est portée par un fichier [`../../scopes/<name>.md`](../../scopes/) : en cas d'écart, **ce fichier fait foi**. L'**appartenance** (quels stages tournent sous un scope) est portée par le champ `scopes:` des fiches de stage ; la matrice ci-dessous en est la vue lisible.
 
 ## Table des scopes
 

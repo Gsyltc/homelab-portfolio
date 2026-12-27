@@ -12,7 +12,7 @@ origine: ALI-204
 
 # Sensor `yaml-validity` — validité YAML du docker-compose *(prioritaire)*
 
-Check déterministe déclenché **à l'écriture** (`fire_on: write`) d'un livrable compose : vérifie que le fichier **parse en YAML valide** (feedback incrémental rapide, avant l'Analyste QA). **Advisory** (`default_severity: advisory`). Recouvre le niveau de vérification `advisory` de l'axe de vérification (`homelab/scopes/README.md` : « validité YAML + cohérence de base »).
+Check déterministe déclenché **à l'écriture** (`fire_on: write`) d'un livrable compose : vérifie que le fichier **parse en YAML valide** (feedback incrémental rapide, avant l'Analyste QA). **Advisory** (`default_severity: advisory`). Recouvre le niveau de vérification `advisory` de l'axe de vérification ([`scopes-and-axes.md`](../../common/protocols/scopes-and-axes.md) : « validité YAML + cohérence de base »).
 
 ## Contrat de vérification (`checks`)
 

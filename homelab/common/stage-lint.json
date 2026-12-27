@@ -1,4 +1,7 @@
 {
+  "enabled_rules": [
+    "readme-reference"
+  ],
   "observer_phase": "initialisation",
   "deployment_phase": "deploiement",
   "strict": true,

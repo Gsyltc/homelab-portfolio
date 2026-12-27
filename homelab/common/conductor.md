@@ -119,7 +119,7 @@ Le Tech Lead ne charge que les métadonnées nécessaires au cadrage et au routa
 - Liste des agents disponibles et leurs descriptions (annuaire de la plateforme, [`plateforme.md`](protocols/plateforme.md) : `description`, pas les `instructions`)
 - Liste des skills et leurs descriptions
 - Contexte existant utile de la stack visée
-- Règles toujours actives (couche `global` de [`homelab/rules/`](../rules/README.md))
+- Règles toujours actives (couche `global` de [`homelab/rules/`](../rules/global.md))
 
 **Chargement différé** :
 
@@ -175,12 +175,12 @@ Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en at
 ### Tenue du journal d'observations (candidats-règles)
 
 - **Capture à l'arbitrage** : `gate.py parse` renvoie une ligne `[candidat-règle]` par 💬 Modify ou ❌ Redo ; le Tech Lead la consigne telle quelle ([`protocols/output-format.md`](protocols/output-format.md) § « Capture des candidats-règles »). Une correction récurrente de l'Analyste QA est consignée de même.
-- **Qualification et remontée, une seule fois** : en fin de workflow ([`rules-capitalization`](stages/deploiement/rules-capitalization.md), [`homelab/rules/README.md`](../rules/README.md#qualification-des-candidats)), dans un message séparé de la validation des livrables. Les candidats ordinaires vont au récapitulatif, sans message.
+- **Qualification et remontée, une seule fois** : en fin de workflow ([`rules-capitalization`](stages/deploiement/rules-capitalization.md), [`learning-loop.md`](protocols/learning-loop.md#qualification-des-candidats)), dans un message séparé de la validation des livrables. Les candidats ordinaires vont au récapitulatif, sans message.
 - L'Initialisation ne capte ni ne remonte rien (journal d'audit seul).
 
 Aucun candidat n'est présenté à un gate de validation de livrable. Aucune règle n'est écrite sans validation humaine explicite ni sans le contrôle de conflit à l'admission. Une règle apprise s'applique au **prochain** workflow, jamais en cours de route.
 
-Détail : [`homelab/rules/`](../rules/README.md) et [`protocols/governance-security.md`](protocols/governance-security.md).
+Détail : [`protocols/learning-loop.md`](protocols/learning-loop.md) et [`protocols/governance-security.md`](protocols/governance-security.md).
 
 ---
 
@@ -392,7 +392,7 @@ sequenceDiagram
 - [`protocols/report-format.md`](protocols/report-format.md) — format unique du compte-rendu A2A (YAML en pièce jointe + mention valide), schéma [`protocols/report-format.schema.yaml`](protocols/report-format.schema.yaml)
 - [`protocols/scopes-and-axes.md`](protocols/scopes-and-axes.md) — scopes, axes Depth / vérification, matrice stage × scope
 - [`stages/`](stages/) — fiches de stage des 6 phases
-- [`homelab/rules/`](../rules/README.md) — mémoire de règles multi-couches
-- [`homelab/sensors/`](../sensors/README.md) — manifestes des verification gates & sensors
-- [`homelab/scopes/`](../scopes/README.md) — source d'identité des 10 scopes Homelab
-- [`homelab/agents/`](../agents/README.md) — équipe DevOps Homelab et résolution des identifiants
+- [`homelab/rules/`](../rules/) — mémoire de règles multi-couches ([`protocols/learning-loop.md`](protocols/learning-loop.md))
+- [`homelab/sensors/`](../sensors/) — manifestes des verification gates & sensors ([`protocols/sensors-execution.md`](protocols/sensors-execution.md))
+- [`homelab/scopes/`](../scopes/) — source d'identité des 10 scopes Homelab
+- [`homelab/agents/`](../agents/) — équipe DevOps Homelab et résolution des identifiants

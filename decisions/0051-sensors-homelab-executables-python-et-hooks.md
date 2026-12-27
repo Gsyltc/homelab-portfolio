@@ -83,6 +83,10 @@ Deux spécificités Homelab doivent être prises en compte, absentes de `core` :
 - Enregistrement du hook : voir `homelab/sensors/README.md`, section Hooks.
 - Exécution d'un sensor seul : `python3 homelab/scripts/sensors/<id>.py --root <projet> [--path <fichier>...]`.
 
+## Historique des amendements
+
+- 2026-12-27 : le contrat du hook d'écriture est décrit dans `homelab/common/protocols/sensors-execution.md`, § Hooks. Sans changement de décision (HOM-602).
+
 ## Références
 
 - Demande d'origine : HOM-292.

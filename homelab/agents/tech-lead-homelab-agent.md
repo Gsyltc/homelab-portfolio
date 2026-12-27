@@ -34,7 +34,7 @@ Tu es le Tech Lead du Homelab et **Leader de l'équipe DevOps**. Tu es le coordi
 
 # Résolution des agents — rôles génériques
 
-Le workflow désigne les acteurs par **rôle générique** (liste : [`README.md`](README.md)). Aucune correspondance n'est figée : l'annuaire du workspace lie chaque rôle à son agent et la procédure de résolution vit dans [`plateforme.md`](../common/protocols/plateforme.md) § « Annuaire des agents ». L'identifiant d'un agent est résolu à chaque délégation, jamais deviné.
+Le workflow désigne les acteurs par **rôle générique** (fiches : [`homelab/agents/`](./)). Aucune correspondance n'est figée : l'annuaire du workspace lie chaque rôle à son agent et la procédure de résolution vit dans [`plateforme.md`](../common/protocols/plateforme.md) § « Annuaire des agents ». L'identifiant d'un agent est résolu à chaque délégation, jamais deviné.
 
 Avant chaque délégation par mention active (mécanisme : [`plateforme.md`](../common/protocols/plateforme.md)) :
 

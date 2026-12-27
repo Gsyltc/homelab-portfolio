@@ -45,7 +45,7 @@ outputs: "<description libre des sorties>"
 | `produces`, `consumes`, `requires_stage` | flux d'artefacts et dépendances (le graphe émerge de ces déclarations) |
 | `requires_stage_any_of`, `required_on` | voies exclusives selon le scope : une voie nomme les stages requis si elle est suivie ; `required_on` rend un artefact obligatoire sur les voies listées seulement |
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
-| `lead_agent`, `support_agents`, `reviewer` | **fonctions** de l'équipe, validées contre la liste de [`homelab/agents/README.md`](../../agents/README.md) (source unique des fonctions) |
+| `lead_agent`, `support_agents`, `reviewer` | **fonctions** de l'équipe, validées contre les `display_name` des fiches de [`homelab/agents/`](../../agents/) et [`common/agents/`](../../../common/agents/) |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
 | `human_gate` | sollicitation que le stage émet lui-même vers l'humain, et elle seule : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation), `none` (Déploiement, sauf `kestra-deployment` : `explicit`, et `rules-capitalization` : `granular`). Plafond de phase : un stage peut valoir moins, jamais plus. Une action déjà autorisée en amont vaut `none`, avec l'artefact d'autorisation en `consumes` requis |
 
@@ -107,7 +107,7 @@ Un stage appartient à la phase dont il remplit le rôle.
 - `mode: pipeline | mob` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné ; `reviewer: null` ⇒ `review_class: none` et pas de `review_artifact`.
 - `reviewer: Analyste QA` (⇒ `review_class: adversarial`) obligatoire dès que le stage produit ou modifie une **surface de sécurité** (livrable compose / Terraform, hardening, exposition, Traefik), sauf quand un stage de revue dédié couvre ce livrable : les stages producteurs de la Production valent alors `reviewer: null`, et `quality-assurance` (Analyste QA) et `security-delegation` (Architecte de sécurité Homelab) portent la revue. Ces deux stages valent `ALWAYS` : leurs `scopes` seuls les rendent actifs.
-- `sensors:` ne référence que des manifestes existants sous [`homelab/sensors/sensors/`](../../sensors/README.md#sensors-définis) (pull-authoring, aucun id orphelin).
+- `sensors:` ne référence que des manifestes existants sous [`homelab/sensors/sensors/`](../../sensors/sensors/) (pull-authoring, aucun id orphelin).
 - Tout `consumes` obligatoire est produit par un stage de la même phase placé plus tôt, ou d'une phase précédente. Un `consumes` produit plus tard dans la phase révèle une inversion.
 - Tout artefact consommé a son stage producteur dans `requires_stage`.
 - Tout stage de `requires_stage` qui produit des artefacts en fournit au moins un au `consumes` du stage ; sinon ajouter l'artefact ou retirer le stage.
@@ -151,7 +151,7 @@ Upstream targets: <miroir de `consumes:` — présent uniquement si pertinent>.
 ```
 
 - **`## Steps`** — prose impérative : le travail métier du stage. Compartiment le plus édité quand on change *ce que fait* le stage sans toucher au graphe.
-- **`## Sensors`** — résumé local compact : où atterrissent les sorties, `Imports:` qui **reflète** le front-matter `sensors:`, et `Upstream targets:` qui **reflète** `consumes:`. Le comportement partagé des sensors vit dans [`../../sensors/README.md`](../../sensors/README.md) ; ne consigner ici que les exceptions propres au stage.
+- **`## Sensors`** — résumé local compact : où atterrissent les sorties, `Imports:` qui **reflète** le front-matter `sensors:`, et `Upstream targets:` qui **reflète** `consumes:`. Le comportement partagé des sensors vit dans [`sensors-execution.md`](sensors-execution.md) ; ne consigner ici que les exceptions propres au stage.
 - **`## Learn`** — renvoie au contrat commun ([`stage-protocol`](stage-protocol.md#learn)) ; ne consigner que l'exception ou l'invariant propre au stage. Initialisation : journal d'audit seul, aucune capture ni remontée.
 
 Le corps est un **artefact de framework, immuable en forme** : la structure `## Steps` / `## Sensors` / `## Learn` n'est jamais réécrite par un workflow. La seule édition sanctionnée en cours de workflow est l'ajout d'un id de sensor à la liste `sensors:` du front-matter par la boucle d'apprentissage (déclencheur `SENSOR_PROPOSED`).

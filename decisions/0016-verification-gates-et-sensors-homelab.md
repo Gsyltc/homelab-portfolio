@@ -128,6 +128,7 @@ Faire de `traefik-coherence` un analyseur Traefik autonome.
 ## Historique des amendements
 
 - 2026-12-16 : le lien vers `docs/homelab-workflow.md` (fichier supprimé) est retiré ; le nom reste en code. Sans changement de décision (HOM-508).
+- 2026-12-27 : l'exécution des sensors est décrite dans `homelab/common/protocols/sensors-execution.md`, les clauses SG-1..6 dans `governance-security.md`. Sans changement de décision (HOM-602).
 
 ## Références
 

@@ -74,6 +74,7 @@ Statu quo.
 ## Historique des amendements
 
 - 2026-12-16 : le lien de REF-002 vise `homelab/common/stages/deploiement/closure.md` ([ADR-0091](0091-phase-deploiement-distincte-de-la-validation.md)). Sans changement de décision (HOM-508).
+- 2026-12-27 : la qualification et le récapitulatif sont décrits dans `homelab/common/protocols/learning-loop.md`. Sans changement de décision (HOM-602).
 
 ## Références
 

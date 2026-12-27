@@ -21,7 +21,7 @@ flowchart LR
 - Vérifier que les `requires_stage` sont satisfaits et que les artefacts `consumes` (marqués `required: true`) existent. Sinon : **halt-and-ask** (ne jamais deviner).
 - Verrou de concurrence : posé à l'ouverture, affiné par artefact à la délégation, effacé au retour contrôlé. Règle unique : [`governance-security.md`](governance-security.md) § Concurrence. Verrou occupé par un autre traitement sur le même artefact : mise en file et attente de la libération.
 - Charger, **à la demande**, uniquement le contexte nécessaire au stage (chargement optimisé — voir [`conductor.md`](../conductor.md)).
-- **À réception d'une délégation, le délégataire recharge sa fiche de stage (le *quoi* de son étape) et les protocoles qu'elle cite** — ceux listés dans le message A2A `delegation` —, rien d'autre. Chargement ciblé et paresseux ; ne pas relire le workflow en entier. Le champ `core_home` (= `$CORE_HOME`) évite de re-chercher le harnais (convention d'invocation : [`../../sensors/README.md`](../../sensors/README.md)).
+- **À réception d'une délégation, le délégataire recharge sa fiche de stage (le *quoi* de son étape) et les protocoles qu'elle cite** — ceux listés dans le message A2A `delegation` —, rien d'autre. Chargement ciblé et paresseux ; ne pas relire le workflow en entier. Le champ `core_home` (= `$CORE_HOME`) évite de re-chercher le harnais (convention d'invocation : [`sensors-execution.md`](sensors-execution.md)).
 
 ### 2. Délégation A2A (si `mode: subagent | pipeline | mob`)
 
@@ -75,12 +75,12 @@ Les verdicts voyagent dans ce **YAML joint** (le reviewer les porte dans le cham
 > - Le harnais (`homelab/scripts/sensor.py`, manifestes `homelab/sensors/`, hook `homelab/sensors/hooks/post_write.py`) vit dans le **checkout `homelab-portfolio`**, jamais dans le dépôt du projet vérifié.
 > - Les sensors se lancent **depuis ce checkout** : chemin **ancré** sur `$CORE_HOME` (racine du checkout), et `--root <projet>` pointe le dépôt à vérifier.
 > - Un chemin **relatif** (`homelab/scripts/sensor.py`) ne se résout que si le répertoire courant est ce checkout.
-> - Détail et exemples : [`../../sensors/README.md`](../../sensors/README.md).
+> - Détail : [`sensors-execution.md`](sensors-execution.md).
 
 Règles non contournables :
 
 - **Chaque sensor déclaré fait l'objet d'une entrée distincte dans `sensors_resultats`** — aucun regroupement ni omission (SG-2 : silence = écart).
-- **`⛔ indisponible`** s'applique lorsque le script ne peut pas s'exécuter (Python absent, erreur, périmètre vide — voir [`../../sensors/README.md`](../../sensors/README.md)) : l'agent reprend le motif donné par le script et le reporte avec ce verdict. Un sensor non exécuté est toujours un verdict `indisponible`, **jamais un silence** ni une vérification en prose.
+- **`⛔ indisponible`** s'applique lorsque le script ne peut pas s'exécuter (Python absent, erreur, périmètre vide — voir [`sensors-execution.md`](sensors-execution.md)) : l'agent reprend le motif donné par le script et le reporte avec ce verdict. Un sensor non exécuté est toujours un verdict `indisponible`, **jamais un silence** ni une vérification en prose.
 - **`⚠️ écart`** : l'agent décrit l'écart en une ligne et continue (advisory) ; il **ne devance pas** la décision humaine mais la documente pour la validation humaine granulaire (temps 6).
 - **Advisory par défaut** — n'autorise aucun raccourci, ne vaut pas validation (SG-1..6). **Exception** : `plaintext-secret` / `terraform-no-sni` sont **bloquants sur `security-patch` / `new-stack`** — une détection arrête l'avancée jusqu'à correction ou levée humaine explicite tracée.
 - Les sensors `fire_on: write` (ex. `yaml-validity`, `plaintext-secret`, `terraform-no-sni`) sont invoqués **à chaque écriture** de l'artefact concerné, pas seulement en fin de stage.
@@ -125,7 +125,7 @@ Chaque sous-issue suit deux statuts :
 
 ## Learn
 
-Contrat commun de la boucle d'apprentissage ([`homelab/rules/`](../../rules/README.md)). Le `## Learn` d'une fiche ne porte que l'exception ou l'invariant du stage.
+Contrat commun de la boucle d'apprentissage ([`learning-loop.md`](learning-loop.md)). Le `## Learn` d'une fiche ne porte que l'exception ou l'invariant du stage.
 
 - Capture à l'arbitrage (`gate.py parse`), consignée au journal de l'issue.
 - Qualification et remontée une seule fois, en fin de workflow, message séparé ([`rules-capitalization`](../stages/deploiement/rules-capitalization.md)). Jamais à un gate de livrable.

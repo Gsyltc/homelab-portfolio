@@ -124,6 +124,10 @@ Conserver le fonctionnement actuel sans capitalisation.
 - **IMP-005** : La couche `phase` sera étendue de 3 à 5 fichiers au Stage 5 (ALI-205 — passage à 5 phases).
 - **IMP-006** : Nouveau rôle **Architecte de sécurité Homelab** scaffoldé (`homelab/agents/security-architect-homelab-agent.md`, périmètre sécurité de base d'un homelab, sans conformité réglementaire), contrôleur sécurité de la couche `global` et des règles sécurité (SEC-2 / SEC-4). Ajouté au roster `homelab/agents/README.md`. **Décision humaine (ALI-203, 2026-09-03) : ne PAS créer l'agent Multica correspondant.** Le rôle vit uniquement comme **définition documentaire** (fiche + référence dans les artefacts) ; aucun agent Multica exécutable n'est instancié, aucun UUID A2A n'est attribué. Si le besoin d'un agent exécutable émerge plus tard, il fera l'objet d'une décision et d'une création explicites.
 
+## Historique des amendements
+
+- 2026-12-27 : le contrat de la boucle d'apprentissage et le format des règles vivent dans `homelab/common/protocols/learning-loop.md`. Sans changement de décision (HOM-602).
+
 ## Références
 
 - **REF-001** : Issue ALI-203 (Stage 3 — Learning loop + règles persistantes Homelab) ; issue parente ALI-200.

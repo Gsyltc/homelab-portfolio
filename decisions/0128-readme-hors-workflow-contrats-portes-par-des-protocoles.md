@@ -117,6 +117,8 @@ Les README sont retirés, leur contenu va dans les protocoles.
 
 ## Historique des amendements
 
+- 2026-12-27 : la décision s'applique aussi au workflow `homelab`. Ses contrats passent dans `homelab/common/protocols/learning-loop.md`, `sensors-execution.md` et `governance-security.md` ; les README `homelab/rules/` et `homelab/sensors/` gardent l'explication humaine ; la règle `readme-reference` est activée (HOM-602).
+
 ## Références
 
 - **REF-001** : [ADR-0004 - Boucle d'apprentissage et règles persistantes multi-couches](0004-boucle-apprentissage-et-regles-persistantes.md)

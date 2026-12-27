@@ -5,7 +5,7 @@ Point d'entrée **unique et agnostique du harnais** : lit le JSON de hook sur st
 (Claude Code `PostToolUse`, Kiro CLI `postToolUse`, ou tout harnais fournissant
 `tool_input.file_path`), délègue à `homelab/scripts/sensor.py hook`, et sort **toujours 0**.
 
-Exemples d'enregistrement : `homelab/sensors/README.md` (§ Hooks).
+Contrat et exemple d'enregistrement : `homelab/common/protocols/sensors-execution.md` (§ Hooks).
 """
 import subprocess
 import sys

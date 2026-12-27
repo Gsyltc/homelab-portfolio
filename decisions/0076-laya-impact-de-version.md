@@ -78,6 +78,7 @@ Accepter `version-impact` v4 et le **déplacer en Initialisation** : un seul sta
 ## Historique des amendements
 
 - 2026-12-16 : les liens vers `version-impact-analysis` visent la fiche actuelle, en Idéation ([ADR-0085](0085-analyse-d-impact-de-version-en-ideation.md)). Le texte décrit le déplacement en Initialisation tel qu'il était décidé. Sans changement de décision (HOM-508).
+- 2026-12-27 : l'invariant du halt d'impact de version est dans `homelab/common/protocols/governance-security.md`, § Invariants non contournables. Sans changement de décision (HOM-602).
 
 ## Références
 

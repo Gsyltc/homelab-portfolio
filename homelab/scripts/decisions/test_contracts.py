@@ -199,7 +199,7 @@ class VersionImpactTests(unittest.TestCase):
         for text in ("avant et indépendants de Laya", "jamais OK", "auteur de type **humain**", "postérieur", "les deux sources lues intégralement"):
             with self.subTest(stage=text):
                 self.assertIn(text, stage)
-        for path in ("rules/README.md", "rules/global.md"):
+        for path in ("common/protocols/governance-security.md", "rules/global.md"):
             with self.subTest(rules=path):
                 self.assertIn("abstention_laya:rupture_declaree", (REPO / "homelab" / path).read_text(encoding="utf-8"))
 
