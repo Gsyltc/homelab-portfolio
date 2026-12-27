@@ -762,13 +762,13 @@ class CompartimentsTest(CoreRulesCase):
 
 
 class AutresWorkflowsTest(unittest.TestCase):
-    """`homelab` et `matching-cv-ao` n'activent aucune règle facultative : leur contrôle ne change pas."""
+    """`homelab` n'active que `readme-reference`, `matching-cv-ao` aucune règle facultative."""
 
-    def test_aucune_cle_enabled_rules_hors_core(self) -> None:
-        for wf in ("homelab", "matching-cv-ao"):
+    def test_regles_facultatives_hors_core(self) -> None:
+        for wf, expected in (("homelab", ["readme-reference"]), ("matching-cv-ao", [])):
             cfg = REPO / wf / "common" / "stage-lint.json"
             if cfg.is_file():
-                self.assertNotIn("enabled_rules", json.loads(cfg.read_text(encoding="utf-8")), wf)
+                self.assertEqual(json.loads(cfg.read_text(encoding="utf-8")).get("enabled_rules", []), expected, wf)
 
     def test_core_conforme_et_strict(self) -> None:
         self.assertTrue(stage_lint.strict_workflow(REPO, "core"))
