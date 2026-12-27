@@ -37,7 +37,7 @@ name: <scope>                 # requis — nom du scope (= stem du fichier)
 depth: minimal|standard|comprehensive   # requis — détail des artefacts par défaut
 verification: advisory|standard|renforcé # requis (maison) — niveau de vérification par défaut
 review_cap: advisory                   # optionnel — plafond de classe de revue ; absent = pas d'abaissement
-keywords: [ ... ]             # optionnel — déclencheurs d'auto-détection FR / EN (liste plate)
+keywords: [ ... ]             # optionnel — signal de détection FR / EN (liste plate) ; seul, un doute
 description: "<une ligne>"    # optionnel — libellé court (vue d'aide / lisible)
 skeleton: on|off              # optionnel — cérémonie walking-skeleton en Construction
 ```
@@ -58,8 +58,8 @@ Rappel des invariants (détail : [`../common/protocols/governance-security.md`](
   minimal (OWASP / STRIDE) — **aucun scope ne les désactive**.
 - Sur `security-patch` / `enterprise` : `depth` ≥ `standard` et `verification` ≥ `renforcé` ;
   aucun `review_cap` abaissant.
-- Auto-détection = **plancher** : la confirmation humaine peut monter le contrôle, jamais le
-  descendre sans validation tracée.
+- Scope calculé = **plancher** : la confirmation humaine peut monter le contrôle, jamais le
+  descendre sans validation tracée (`scope_detection.py retenir` marque `sous_plancher`).
 
 ## Non applicable ici (tooling amont)
 

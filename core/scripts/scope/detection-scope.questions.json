@@ -1,0 +1,61 @@
+{
+  "id": "detection-scope",
+  "version": 1,
+  "min_confidence": 0.9,
+  "max_len": 8192,
+  "model": "multilingual",
+  "regle": {
+    "type": "tous_les_oui",
+    "artefact": "detection_scope_laya",
+    "cle": "scopes",
+    "motif_aucun": "aucun_scope_detecte",
+    "valeurs": {
+      "security_patch": "security-patch",
+      "enterprise": "enterprise",
+      "infra": "infra",
+      "feature": "feature",
+      "mvp": "mvp",
+      "poc": "poc",
+      "express": "express"
+    }
+  },
+  "intitules": {
+    "security_patch": "Correction ou durcissement de sécurité",
+    "enterprise": "Chantier structurant ou conformité",
+    "infra": "Infrastructure ou plateforme",
+    "feature": "Ajout ou évolution fonctionnelle",
+    "mvp": "Produit minimum viable",
+    "poc": "Preuve de concept jetable",
+    "express": "Petit changement à faible risque"
+  },
+  "questions": {
+    "security_patch": {
+      "type": "noul",
+      "instructions": "La demande vise-t-elle à corriger une vulnérabilité, une faille ou une non-conformité de sécurité, ou à durcir un système existant ?"
+    },
+    "enterprise": {
+      "type": "noul",
+      "instructions": "La demande est-elle un chantier structurant à fort impact, ou porte-t-elle un enjeu de conformité réglementaire (Loi 25, LPRPDE, RGPD, PCI DSS) ?"
+    },
+    "infra": {
+      "type": "noul",
+      "instructions": "La demande porte-t-elle principalement sur l'infrastructure ou la plateforme (cloud, réseau, serveurs, administration Windows, migration, déploiement) ?"
+    },
+    "feature": {
+      "type": "noul",
+      "instructions": "La demande ajoute-t-elle ou fait-elle évoluer une fonctionnalité d'un système existant ?"
+    },
+    "mvp": {
+      "type": "noul",
+      "instructions": "La demande vise-t-elle un produit minimum viable, limité au cœur de valeur ?"
+    },
+    "poc": {
+      "type": "noul",
+      "instructions": "La demande est-elle une preuve de concept ou un prototype jetable, explicitement non destiné à la production ?"
+    },
+    "express": {
+      "type": "noul",
+      "instructions": "La demande est-elle un petit changement clair, localisé et à faible risque, sans déploiement ni action sur un environnement ?"
+    }
+  }
+}
