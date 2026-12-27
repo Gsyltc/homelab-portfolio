@@ -116,4 +116,4 @@ Nombre de gates humains d'un travail, du minimum au maximum. Vue contrôlée par
 | --- | --- | --- | --- |
 | `poc` | 2 à 3 | `intent-scope-approval`, `consolidation-handoff` | `design-and-decisions` (avec ADR) |
 | `express` | 2 à 4 | `intent-scope-approval`, `consolidation-handoff` | `design-and-decisions` (avec ADR), `deployment-under-validation` (avec déploiement ou administration) |
-| `standard`, `feature`, `infra`, `security-patch`, `mvp`, `enterprise` | 3 à 5 | `intent-scope-approval`, `design-and-decisions`, `consolidation-handoff` | `openspec-proposal` (OpenSpec actif, par défaut), `deployment-under-validation` (avec déploiement ou administration) |
+| `standard`, `feature`, `infra`, `security-patch`, `mvp`, `enterprise` | 3 à 5 | `intent-scope-approval`, `design-and-decisions`, `consolidation-handoff` | `openspec-proposal` (méthodologie du projet = OpenSpec), `deployment-under-validation` (avec déploiement ou administration) |

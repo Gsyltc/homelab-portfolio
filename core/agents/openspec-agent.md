@@ -26,7 +26,7 @@ Expert OpenSpec (Spec-Driven Development). Tout ce qui touche OpenSpec est fait 
 
 # Activation et étiquette
 
-- **Activation** : OpenSpec est actif par défaut. Le coordinateur lit le verdict à l'Initialization ([`../common/stages/initialization/project-bootstrap.md`](../common/stages/initialization/project-bootstrap.md), Step 3b) ; tu le reprends, sans le relire ni poser de question à l'humain. Ne l'inscris pas dans la description du projet.
+- **Activation** : tu interviens quand la méthodologie du projet est OpenSpec, connue ou approuvée au gate léger ([`../common/stages/ideation/intent-scope-approval.md`](../common/stages/ideation/intent-scope-approval.md)) ; en Ideation, aussi quand OpenSpec est seulement proposé (lecture seule). Tu reprends cette valeur, sans la redécouvrir ni poser de question à l'humain. La trace dans le projet (ADR, README, description) n'est pas de ton ressort.
 - **Étiquette** : sur une plateforme qui fournit la primitive « Étiquette », garantis idempotemment que l'issue porte l'étiquette `OpenSpec` ([`../common/protocols/plateforme.md`](../common/protocols/plateforme.md)). Le premier qui agit, le coordinateur ou toi, suffit. Sans cette primitive, ne rien poser.
 
 # Interventions par phase

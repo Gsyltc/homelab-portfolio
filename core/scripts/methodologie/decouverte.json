@@ -1,0 +1,28 @@
+{
+  "id": "methodologie-decouverte",
+  "version": 1,
+  "proposition": "OpenSpec",
+  "aucune": "Aucune",
+  "sources": {
+    "avec_description": [
+      "description",
+      "adr"
+    ],
+    "sans_description": [
+      "readme",
+      "adr"
+    ]
+  },
+  "motifs": {
+    "description": "^[\\s>*_-]*M[ée]thodologie\\s*-\\s*(?P<nom>\\S[^\\n]*)$",
+    "readme_section": "^##\\s+M[ée]thodologie\\s*$",
+    "readme_ligne": "^[\\s>*_-]*M[ée]thodologie du projet\\s*:\\s*(?P<nom>\\S[^\\n]*)$",
+    "adr_titre": "^#\\s+M[ée]thodologie de projet\\s*-\\s*(?P<nom>\\S[^\\n]*)$",
+    "adr_statut": "accepted"
+  },
+  "nom": "^[A-Za-z0-9À-ÖØ-öø-ÿ][A-Za-z0-9À-ÖØ-öø-ÿ.+_-]{0,31}$",
+  "repertoires": {
+    "OpenSpec": "openspec/"
+  },
+  "longueur_ligne_max": 256
+}

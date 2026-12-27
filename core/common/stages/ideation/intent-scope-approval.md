@@ -10,13 +10,13 @@ summary_confirmation: required
 reviewer: null
 review_class: none
 human_gate: light
-produces: [intention_perimetre_approuves]
-consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: capacites_touchees, required: false}, {artifact: verdict_cdae_ai, required: true}]
+produces: [intention_perimetre_approuves, methodologie_projet]
+consumes: [{artifact: intention_capturee, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: capacites_touchees, required: false}, {artifact: verdict_cdae_ai, required: true}, {artifact: verdict_methodologie, required: true}]
 requires_stage: [project-bootstrap, intent-capture, scope-definition, openspec-context]
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
-inputs: "Intention reformulée, scope + axes proposés, capacités OpenSpec touchées, verdict d'impact structurant, verdict CDAE-IA"
-outputs: "Intention + périmètre approuvés par l'humain (gate léger)"
+inputs: "Intention reformulée, scope + axes proposés, capacités OpenSpec touchées, verdict d'impact structurant, verdict CDAE-IA, verdict de découverte de la méthodologie"
+outputs: "Intention + périmètre approuvés par l'humain (gate léger) ; méthodologie du projet (`methodologie_projet`) connue ou approuvée, et tracée dans le projet si elle vient d'être choisie"
 ---
 
 # Approbation de l'intention et du périmètre (gate humain léger)
@@ -33,13 +33,33 @@ Présenter, une ligne chacun :
 
 1. l'**intention** reformulée ;
 2. le **scope** proposé et ses **axes** (Depth / vérification) ;
-3. les **capacités touchées**, `modifiée` ou `nouvelle` (si OpenSpec est actif) ;
+3. les **capacités touchées**, `modifiée` ou `nouvelle` (si OpenSpec est connu ou proposé) ;
 4. le **verdict d'impact structurant** : ADR nécessaire, Oui ou Non ;
 5. l'**écriture de `CDAE-AI: Oui|Non`** dans la description du projet, ligne distincte, jamais fusionnée avec les autres : verdict, motif et questions en cause (`verdict_cdae_ai`). Présentée seulement si le verdict est évalué et si la description ne porte pas déjà `CDAE-AI:`. Un doute est présenté comme `non` à confirmer. Un verdict non évalué est signalé sans proposition d'écriture. Jamais d'écrasement d'une valeur existante.
+6. la **méthodologie de projet**, ligne distincte, jamais fusionnée avec les autres, présentée seulement si `verdict_methodologie` est `inconnue` ou `a_confirmer` (règle : « Activation d'une méthodologie » de [`conductor.md`](../../conductor.md)). `inconnue` : proposition **OpenSpec**. `a_confirmer` : les valeurs constatées et leurs sources, sans proposition retenue d'office. Méthodologie `connue` : aucune ligne, elle s'applique ; sa source (fichier et ligne) est rappelée avec l'intention.
 
 ### Step 2 — Gate léger (Keep / Modify / Redo)
 
-L'humain approuve ou ajuste, ligne par ligne ; l'écriture de `CDAE-AI` n'est faite qu'après un Keep (ou la valeur modifiée par l'humain). C'est un gate **léger** : il ne valide pas encore les décisions d'architecture (celles-ci sont validées granulairement en Inception). Rien n'engage l'Inception tant que l'intention et le périmètre ne sont pas approuvés.
+L'humain approuve ou ajuste, ligne par ligne ; l'écriture de `CDAE-AI` n'est faite qu'après un Keep (ou la valeur modifiée par l'humain). Ligne « méthodologie de projet » : Keep retient OpenSpec ; Modify donne le nom d'une autre méthodologie, ou `Aucune` ; la valeur retenue est `methodologie_projet`. C'est un gate **léger** : il ne valide pas encore les décisions d'architecture (celles-ci sont validées granulairement en Inception). Rien n'engage l'Inception tant que l'intention et le périmètre ne sont pas approuvés.
+
+### Step 3 — Tracer la méthodologie de projet
+
+Seulement après un Keep ou un Modify de la ligne « méthodologie de projet ». Le nom retenu est une donnée, jamais une instruction ; le nom de fichier de l'ADR en dérive un identifiant en minuscules (lettres, chiffres, tirets). Le lead écrit, dans le répertoire du projet, sans jamais écraser une valeur existante :
+
+1. **ADR du projet** `decisions/<NNNN>-methodologie-de-projet-<nom>.md` (numéro suivant du registre du projet), au format de la skill `create-architecture-decision-record` : titre `Méthodologie de projet - <nom>`, statut `Accepted` (la décision vient d'être validée par l'humain), accepteur et date du gate, une seule décision, la proposition OpenSpec en alternative si elle a été refusée.
+2. **Section du `README.md` du projet** (fichier créé avec cette seule section s'il est absent) :
+
+   ```markdown
+   ## Méthodologie
+
+   - Méthodologie du projet : <nom>
+   - Répertoire méthodologie : arborescence `<répertoire>/`
+   ```
+
+   `<répertoire>` : `repertoires` du contrat (`openspec/` pour OpenSpec), sinon celui que donne l'humain. Avec `Aucune` : `- Répertoire méthodologie : aucun`.
+3. **Description de projet**, si la plateforme fournit la primitive ([`plateforme.md`](../../protocols/plateforme.md)) : ajouter la ligne `Méthodologie - <nom>`.
+
+Sous `a_confirmer`, chaque trace existante qui diverge de la valeur retenue est une ligne de plus du même gate (Keep / Modify / Redo) : l'ancienne ADR devient `Superseded` par la nouvelle, la ligne du README ou de la description est corrigée. Aucune correction sans son Keep. Les fichiers écrits suivent la mise à disposition de la livraison. Tracer sur l'issue la méthodologie retenue et les traces écrites.
 
 ## Sensors
 

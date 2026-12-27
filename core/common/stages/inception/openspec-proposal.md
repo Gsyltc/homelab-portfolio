@@ -2,7 +2,7 @@
 slug: openspec-proposal
 phase: inception
 execution: CONDITIONAL
-condition: "OpenSpec actif (verdict de méthodologie de project-bootstrap ; actif par défaut)"
+condition: "Méthodologie du projet = OpenSpec (`methodologie_projet` : connue, ou approuvée au gate d'intent-scope-approval)"
 lead_agent: OpenSpec Expert
 support_agents: [Architecte de solution]
 mode: subagent
@@ -12,12 +12,12 @@ review_class: none
 human_gate: granular
 gate_par_scope: {poc: none, express: none}
 produces: [proposition_openspec, impacts_securite]
-consumes: [{artifact: besoins_traces, required: true}, {artifact: verdict_methodologie, required: true}, {artifact: capacites_touchees, required: false}]
-requires_stage: [requirements-analysis, project-bootstrap, openspec-context]
+consumes: [{artifact: besoins_traces, required: true}, {artifact: methodologie_projet, required: true}, {artifact: capacites_touchees, required: false}]
+requires_stage: [requirements-analysis, intent-scope-approval, openspec-context]
 sensors: [openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 scopes_alleges: [poc, express]
-inputs: "Besoins tracés (BA-…, MoSCoW), capacités touchées, verdict de méthodologie"
+inputs: "Besoins tracés (BA-…, MoSCoW), capacités touchées, méthodologie du projet"
 outputs: "Change OpenSpec (proposal, design, tasks rangées par groupes de tâches liées, deltas EARS) rattaché aux BA-… / EX-…, avec les exigences de sécurité issues des impacts identifiés sur le brouillon (impacts_securite) et le rapport de la revue de sécurité ciblée si elle est requise, conforme au sensor openspec-valide, validé ligne par ligne par l'humain avant l'ADR (sous express et poc : au gate de l'ADR, ou de consolidation-handoff sans ADR)"
 ---
 

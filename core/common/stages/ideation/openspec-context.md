@@ -2,7 +2,7 @@
 slug: openspec-context
 phase: ideation
 execution: CONDITIONAL
-condition: "OpenSpec actif (verdict de méthodologie de project-bootstrap ; actif par défaut) et au moins une capacité sous `openspec/specs/`"
+condition: "OpenSpec connu ou proposé (verdict de méthodologie de project-bootstrap : `connue` OpenSpec, `inconnue`, ou `a_confirmer` avec OpenSpec parmi les valeurs) et au moins une capacité sous `openspec/specs/`"
 lead_agent: OpenSpec Expert
 support_agents: []
 mode: inline

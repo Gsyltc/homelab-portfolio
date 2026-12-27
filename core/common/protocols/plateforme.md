@@ -16,7 +16,7 @@ Primitives dont le workflow dépend et leur mise en œuvre. Seules les primitive
 | **Piste d'audit** | Fil de commentaires de l'issue, jamais écrasé | Traçabilité de chaque étape |
 | **Pièce jointe** | Fichier attaché à l'issue, récupéré par un accès authentifié | Messages A2A, livrables, rapports |
 | **Étiquette de notification** | Valeur constante portée par la notification de l'Agent de notifications | Notifications ([`governance-security.md`](governance-security.md)) |
-| **Description de projet** | Champ de description du projet, porteur de marqueurs (`Git: Oui`) | Initialisation |
+| **Description de projet** | Champ de description du projet, porteur de marqueurs (`Git: Oui`, `Méthodologie - <nom>`) | Initialisation, trace de la méthodologie de projet |
 | **Espace documentaire** | Espace partagé de documents du workspace (publier, mettre à jour, rechercher, retirer). Le dépôt reste la source : l'espace ne reçoit que des copies, à sens unique | Checklist d'architecture, ADR proposées, livrables d'architecture à relire |
 
 ## Jointure d'étape
