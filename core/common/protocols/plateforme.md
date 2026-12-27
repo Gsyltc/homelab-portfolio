@@ -65,6 +65,7 @@ Règles :
 - **Mention d'agent** : `[@Label](mention://agent/<uuid>)`. **Mention humaine** : `[@Nom](mention://member/<user_id>)`. Sans lien valide (`@nom`, placeholder), personne n'est déclenché ni notifié.
 - **Accusé de déclenchement** : champ `trigger_outcomes` de la réponse de `multica issue comment add`. Correspondance : accepté = déclenchement effectif, refusé = `blocked`, regroupé = `coalesced`, différé = `deferred`.
 - **Statut** : `multica issue status <id> <statut>`. Correspondance : à faire = `todo`, en réserve = `backlog`, en cours = `in_progress`, en revue = `in_review`, bloqué = `blocked`, terminé = `done`, annulé = `cancelled`. Statuts personnalisés : **ADR Proposée** = `adr_propos_e` (catégorie `in_progress`), **ADR Acceptée** = `adr_accept_e` (catégorie `done`).
+- **Enregistrement d'un commentaire** (lu par `peer_review.py --annonce`) : `multica issue comment list <issue-id> --thread <comment-id> --output json > <projet>/.a-valider/<issue>/annonce-<comment-id>.json`, sans retouche, puis `--commentaire <comment-id>`. Champs lus : `id`, `author_type` (`member` = humain), `author_id`, `content` ; mention humaine `[@Nom](mention://member/<user_id>)`.
 - **Pièces jointes** : `multica attachment` (voir `multica attachment --help`) ; ne jamais ouvrir directement une URL de ressource.
 - **Description de projet** : `multica project update`.
 - **Étiquette de notification** : le tag de l'Agent de notifications est `Issue Multica` (constante).
