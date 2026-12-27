@@ -25,4 +25,4 @@ Règles communes : [`README.md`](../README.md). Moteur : skill `laya`. Stage : [
 - **Édition payante** : le champ `exclusion_payante` (signal d'offre payante à moins de 150 caractères d'un terme du mode : OIDC ou OAuth, SAML, LDAP) exclut ce mode ; la chaîne continue et l'exclusion est consignée (`decision.exclusions`, `preuve.edition_payante` par mode). Laya ne distingue pas l'édition : lecture lexicale. Le signal doit figurer dans l'extrait : fournir aussi la page des éditions ou tarifs de l'outil (`--page`).
 - `saml` et `ldap` ne sont pas implémentés en aval : la règle les renvoie à l'humain, jamais recommandés.
 
-Tests : [`test_contract_auth.py`](../test_contract_auth.py) (réponses simulées, aucun réseau). `run_actualbudget_excerpt_test.py` rejoue un cas réel (Actual Budget) avec le checkpoint local (`HF_HUB_OFFLINE=1`) ; ses résultats ne sont pas des livrables. `laya.schema.json` décrit l'artefact.
+Tests : [`test_contract_auth.py`](../test_contract_auth.py) (réponses simulées, aucun réseau). `laya.schema.json` décrit l'artefact.

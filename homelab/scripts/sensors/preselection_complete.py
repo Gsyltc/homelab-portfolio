@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sensorlib.common import OK, UNAVAILABLE, Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
+from sensorlib.decisions import contract_name, contract_values  # noqa: E402
 from sensorlib.environnement import ENV_NAME, traefik_networks  # noqa: E402
 from sensorlib.groups import D8_NAME, authentik_groups  # noqa: E402
 from sensorlib.parametres import check_fqdn, check_storage, check_vault  # noqa: E402
@@ -29,10 +30,11 @@ ID = "preselection-complete"
 
 SECTIONS = {"cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey",
             "fqdn", "storage", "vault"}
-AUTH_TYPES = {"none", "local", "forwardauth", "oidc"}
-DATABASES = {"postgres", "mysql", "mariadb", "mongodb", "none"}
-KUMA_LEVELS = {"FATAL", "ERROR", "WARN", "INFO"}
-VALKEY_VALUES = {"true", "false"}
+# Section -> contrat qui porte ses valeurs.
+CONTRACTS = {"auth": "auth-preselection", "database": "database-preselection",
+             "kuma": "kuma-level-preselection", "valkey": "valkey-need-preselection"}
+# Valeurs admises que le contrat ne recommande jamais : `none` = service sans authentification.
+EXTRA_VALUES = {"auth": {"none"}}
 TARGETS = {"docker-swarm", "proxmox"}
 
 URL_RE = re.compile(r"^https?://\S+$")
@@ -206,6 +208,20 @@ def _check_not_applicable(name: str, sec, gaps: list[str]) -> bool:
     return True
 
 
+def section_values(section: str) -> set[str] | None:
+    """Valeurs admises de la section ; None si son contrat est illisible."""
+    values = contract_values(CONTRACTS[section])
+    return None if values is None else values | EXTRA_VALUES.get(section, set())
+
+
+def _check_decision(section: str, p: dict, gaps: list[str], warnings: list[str]) -> None:
+    allowed = section_values(section)
+    if allowed is None:
+        gaps.append(f"{section} : valeurs illisibles ({contract_name(CONTRACTS[section])})")
+    else:
+        _check_choice(section, p.get(section), allowed, "preselection", gaps, warnings)
+
+
 def check(p: dict, warnings: list[str] | None = None, stack: str | None = None) -> list[str]:
     """Écarts de `p` ; les avertissements (informatifs) sont ajoutés à `warnings` s'il est fourni.
 
@@ -216,15 +232,15 @@ def check(p: dict, warnings: list[str] | None = None, stack: str | None = None) 
     _unknown(p, SECTIONS, "", gaps)
     _walk(p, "", gaps)
     _check_cibles(p.get("cibles"), gaps)
-    _check_choice("auth", p.get("auth"), AUTH_TYPES, "preselection", gaps, warnings)
-    _check_choice("database", p.get("database"), DATABASES, "preselection", gaps, warnings)
+    _check_decision("auth", p, gaps, warnings)
+    _check_decision("database", p, gaps, warnings)
     nets = traefik_networks()
     if nets is None:
         gaps.append(f"reseau : liste des réseaux Traefik illisible ({ENV_NAME})")
     else:
         _check_choice("reseau", p.get("reseau"), nets, "preselection", gaps, warnings)
-    _check_choice("kuma", p.get("kuma"), KUMA_LEVELS, "preselection", gaps, warnings)
-    _check_choice("valkey", p.get("valkey"), VALKEY_VALUES, "preselection", gaps, warnings)
+    _check_decision("kuma", p, gaps, warnings)
+    _check_decision("valkey", p, gaps, warnings)
     groups = authentik_groups()
     if groups is None:
         gaps.append(f"main_group : liste des groupes Authentik illisible ({D8_NAME})")

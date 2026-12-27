@@ -87,7 +87,7 @@ Le script démarre le service (skill `laya`, une fois), attend sa disponibilité
 
 | Cas | Section écrite |
 | --- | --- |
-| `route: auto` | `recommande`, plus `alternatives` (kuma et groupes : les autres valeurs ; authentification et base : les autres réponses « oui »), ou `deduit: true` si l'extrait ne parle pas du sujet (valeur de repli du contrat) ; `justification` cite le motif et les exclusions d'édition payante |
+| `route: auto` | `recommande`, plus `alternatives` (kuma, groupes et Valkey : les autres valeurs ; authentification et base : les autres réponses « oui »). Authentification seule : `deduit: true` à la place si l'extrait ne parle pas du sujet (motif `defaut_forwardauth_sans_information`). `justification` cite le motif et les exclusions d'édition payante |
 | `route: review`, abstention, échec du canal, contrat invalide | `options` : toutes les valeurs du contrat, aucune `recommande` |
 | Service indisponible après `--delai` (180 s) | **Mode dégradé** : `options` pour toutes les décisions applicables, motif `mode_degrade` |
 | `main_group` | `sans_objet` si la cible n'est pas Docker Swarm, ou si ni `forwardauth` ni `oidc` n'est possible |

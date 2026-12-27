@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://homelab.local/schemas/laya.json",
+  "$id": "https://homelab.local/schemas/laya-auth.json",
   "title": "auth_type_preselectionne_laya",
   "description": "Artefact du canal Laya.",
   "type": "object",
