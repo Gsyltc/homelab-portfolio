@@ -1,6 +1,6 @@
 # Protocole — format de retour vers l'humain (Homelab)
 
-**Source unique** du format des commentaires **destinés à l'humain** du workflow `homelab` : gate léger de QUOI, demande de paramètres du Cadrage, présentation de gate, arbitrage, clôture. Il est l'équivalent Homelab du protocole [`core/common/protocols/output-format.md`](../../../core/common/protocols/output-format.md), adapté au Homelab : pré-sélections, FQDN, Vault, NFS, Traefik, sensors et gates de phase.
+**Source unique** du format des commentaires **destinés à l'humain** du workflow `homelab` : gate léger de QUOI, demande de paramètres du Cadrage, présentation de gate, arbitrage, clôture. Il traite aussi les pré-sélections, le FQDN, Vault, NFS, Traefik, les sensors et les gates de phase.
 
 Ce protocole fixe la **forme** (structure, concision, proposition par défaut). Il ne change **ni** la boucle Keep / Modify / Redo ([`conductor.md`](../conductor.md)), **ni** la mention humaine et la gate ([`governance-security.md`](governance-security.md) § « Règle A2A »), **ni** la clôture de la boucle A2A ([`stage-protocol.md`](stage-protocol.md)).
 

@@ -2,7 +2,7 @@
 
 Protocole transverse du workflow Homelab : gouvernance multi-agents, contrôle sécurité systématique, concurrence (un seul traitement par artefact), invariants non contournables et garde-fous. Il est adapté à un moteur A2A (mentions actives, accusé de déclenchement, statut d'issue, verrou, piste d'audit sur l'issue) ; mécanismes concrets : [`plateforme.md`](plateforme.md).
 
-Miroir Homelab de [`core/common/protocols/governance-security.md`](../../../core/common/protocols/governance-security.md). **Le Homelab n'a aucune notion de Loi 25, PCI DSS, GDPR/RGPD, LPRPDE** — ces normes ne s'appliquent pas ici ; le périmètre sécurité est la **sécurité de base d'un homelab** (secrets, exposition réseau, permissions, durcissement Docker/Swarm, Traefik).
+**Le Homelab n'a aucune notion de Loi 25, PCI DSS, GDPR/RGPD, LPRPDE** — ces normes ne s'appliquent pas ici ; le périmètre sécurité est la **sécurité de base d'un homelab** (secrets, exposition réseau, permissions, durcissement Docker/Swarm, Traefik).
 
 ## Acteurs et responsabilités
 

@@ -30,7 +30,7 @@ Contrôler les valeurs Vault, vérifier l'accès Kestra, puis recueillir un acco
 
 ### Step 0 — Garde-fou absolu
 
-**Aucun lancement du flux `configure_service` sans approbation humaine explicite postérieure à un contrôle conforme.** Action à impact → jamais autonome (invariant). Un « oui » antérieur au contrôle ne peut jamais déclencher un lancement.
+**Aucun lancement du flux `configure_service` sans approbation humaine explicite postérieure à un contrôle conforme.** Action à impact → jamais sans accord humain explicite (invariant). Un « oui » antérieur au contrôle ne peut jamais déclencher un lancement.
 
 ### Step 0 bis — Pré-requis selon le scope (exclusifs)
 

@@ -65,7 +65,7 @@ Après une analyse d'impact **OK** (aucun breaking change, aucun enjeu de config
 point de validation **léger** gouverne les temps 2 et 3. Sur acceptation, l'écriture Vault de
 `VERSION` est autorisée et l'intention de déployer est consignée, en une seule étape. Le lancement Kestra n'est pas couvert : il exige un accord distinct, recueilli après contrôle des valeurs. Ce gate `light` est porté par le stage
 [`version-update-approval`](../common/stages/validation/version-update-approval.md) ; l'écriture puis le lancement sont exécutés ensuite en phase Déploiement ([`version-update-application`](../common/stages/deploiement/version-update-application.md)) ; il reste
-**non supprimable** (aucune action à impact n'est autonome — invariant du conductor).
+**non supprimable** (aucune action à impact sans accord humain explicite — invariant du conductor).
 
 ## Exception d'écriture Vault étroite
 

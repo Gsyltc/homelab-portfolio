@@ -2,11 +2,9 @@
 
 Gabarit de règles **rattachées à une stack** (portainer, traefik, gitea, …). Copier ce fichier en `stacks/<stack>.md`. Chargé au démarrage, uniquement pour la **stack courante**.
 
-Pendant Homelab de [`../../core/rules/projects/_template.md`](../../../core/rules/projects/_template.md).
-
 Précédence : sous `global`, au-dessus de `phase` et `scope`. Une règle stack ne peut pas contredire une règle `global` sans arbitrage humain.
 
-> **Convention** (alignée sur le contrat amont et `core/rules/`) : ranger les règles sous des **rubriques topicales** en prose (voir exemples ci-dessous — à créer / renommer selon la stack). Chaque règle garde un identifiant `RULE-ST-NNN`, sa portée, son origine et sa date (traçabilité, clause SEC-5). N'ouvrir une couche `stack` que pour un **écart durable** de cette stack vis-à-vis des conventions globales ; sinon la règle relève de `global`.
+> **Convention** (alignée sur le contrat amont) : ranger les règles sous des **rubriques topicales** en prose (voir exemples ci-dessous — à créer / renommer selon la stack). Chaque règle garde un identifiant `RULE-ST-NNN`, sa portée, son origine et sa date (traçabilité, clause SEC-5). N'ouvrir une couche `stack` que pour un **écart durable** de cette stack vis-à-vis des conventions globales ; sinon la règle relève de `global`.
 
 ## Conventions Docker/Swarm
 

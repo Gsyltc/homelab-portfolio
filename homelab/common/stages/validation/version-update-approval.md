@@ -49,8 +49,8 @@ Un refus ou une demande d'ajustement du scope ou de l'intention n'engage rien : 
 **Précondition** : si l'analyse a bloqué l'issue (halt), ce stage ne démarre que si l'acceptation formelle dédiée est tracée sur l'issue ([`version-impact-analysis`](../ideation/version-impact-analysis.md) Step 4) et le sensor [`version-impact-acceptance`](../../../sensors/sensors/version-impact-acceptance.md) est ✅ (gate `phase1-sortie-version-update`) ; sinon, rien n'est présenté ni écrit.
 
 C'est un gate **léger** (`human_gate: light`) et **unique** : **une seule**
-acceptation couvre l'écriture et l'intention de déployer. Il reste **non supprimable** — aucune action à impact n'est
-autonome (invariant du conductor). Ce gate ne vaut pas l'acceptation dédiée d'un enjeu : un Keep ne la remplace pas. Rien n'est écrit ni déployé tant que l'humain n'a pas accepté.
+acceptation couvre l'écriture et l'intention de déployer. Il reste **non supprimable** — aucune action à impact sans
+accord humain explicite (invariant du conductor). Ce gate ne vaut pas l'acceptation dédiée d'un enjeu : un Keep ne la remplace pas. Rien n'est écrit ni déployé tant que l'humain n'a pas accepté.
 
 ## Sensors
 

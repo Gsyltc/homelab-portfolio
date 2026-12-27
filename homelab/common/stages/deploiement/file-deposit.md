@@ -2,7 +2,7 @@
 slug: file-deposit
 phase: deploiement
 execution: CONDITIONAL
-condition: "Après validation humaine explicite (autorisation du dépôt) — N/A pour branches n8n / HA"
+condition: "Après validation humaine explicite (autorisation du dépôt) — N/A pour les scopes n8n-* et home-assistant-*"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline

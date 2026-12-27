@@ -24,4 +24,4 @@ keywords: [ ... ]             # optionnel — déclencheurs d'auto-détection FR
 description: "<une ligne>"    # optionnel — libellé court
 ```
 
-Le corps Markdown qui suit le front-matter porte l'intention en prose : pourquoi ces stages, pourquoi certains sont allégés, ignorés ou renforcés.
+Le corps Markdown qui suit le front-matter porte l'intention en prose : pourquoi ces stages, pourquoi certains sont raccourcis, ignorés ou renforcés.

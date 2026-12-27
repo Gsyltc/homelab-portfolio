@@ -3,14 +3,13 @@ name: config-change
 depth: minimal
 verification: advisory
 keywords: [variable, valeur, paramètre existant, ajuster valeur, config-change, changement de variable, retouche]
-description: "Modification d'une variable existante sans impact sécurité (≈ ancien « allégé ») — allégé, Depth minimale, QA advisory"
+description: "Modification d'une variable existante sans impact sécurité — chemin court, Depth minimale, QA advisory"
 ---
 
 # Scope `config-change`
 
 Modification d'une **variable existante** (valeur d'un paramètre déjà en place), **sans aucun
-impact sécurité**. C'est l'héritier direct de l'ancien **« traitement allégé »** de la grille
-binaire : parcours resserré, moins de contrôles intermédiaires, mais **jamais** de transfert de
+impact sécurité**. Chemin court : parcours resserré, moins de contrôles intermédiaires, mais **jamais** de transfert de
 responsabilité vers le Tech Lead ni de levée de la validation humaine avant action à impact.
 
 Axes par défaut : Depth **`minimal`** (on ne réécrit que ce qui change) et vérification

@@ -2,7 +2,7 @@
 
 Manifeste déclaratif des **verification gates** du workflow Homelab, référencés par le triptyque `homelab/common/` (source unique — voir `conductor.md`, « Verification gates aux frontières de phases ») et exécutés aux **frontières de phases** par le **Tech Lead Homelab**. **Advisory** : produit un « Rapport de vérification » sur l'issue, **ne bloque jamais** la validation humaine granulaire (sauf exception ci-dessous).
 
-Pendant Homelab de `core/sensors/gates.md` : même forme déclarative, **frontières et artefacts spécifiques au Homelab** (documentation officielle, paramètres requis, livrables `.tfvars` + compose, vérification QA (Analyste QA)).
+Ce manifeste est déclaratif, avec des **frontières et artefacts spécifiques au Homelab** (documentation officielle, paramètres requis, livrables `.tfvars` + compose, vérification QA (Analyste QA)).
 
 À chaque **frontière de phase**, en amont de la validation humaine, trois contrôles déterministes :
 
