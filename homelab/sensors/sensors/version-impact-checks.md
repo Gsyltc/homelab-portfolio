@@ -32,7 +32,7 @@ Constat exécuté par [`version-impact-analysis`](../../common/stages/ideation/v
 
 - `versions` : chaque version stable après `actuelle` jusqu'à `visee` incluse, sans doublon. Le sensor ne vérifie pas que la liste est complète.
 - `changelog: null` : le dépôt n'a aucune section pour cette version.
-- `declaratif` : fichier déclaratif amont aux deux versions, ou `null`. Comparé par [`env_diff.py`](../../scripts/env_diff.py) ; `env_file`, `extends`, `include`, clé complexe ou à échappement, ligne ou nom trop long : diff indisponible. 200 noms au plus sont émis.
+- `declaratif` : fichier déclaratif amont aux deux versions, ou `null`. Comparé par [`env_diff.py`](../../scripts/env_diff.py) ; `env_file`, `extends`, `include`, clé complexe, à échappement, étiquetée, ancrée ou donnée par alias, ligne ou nom trop long : diff indisponible. 200 noms au plus sont émis.
 
 Chaque source est un fichier ordinaire (lien symbolique refusé), jamais exécuté ni recopié.
 

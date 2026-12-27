@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sensorlib.common import Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
-from sensorlib.secrets import SECRET_PATTERNS, normalize  # noqa: E402
+from sensorlib.secrets import MAX_CHARS, SECRET_PATTERNS, TOO_LONG, normalize  # noqa: E402
 
 ID = "adr-service-sections"
 KEYS = ["auteurs", "parties_prenantes", "accepte_par", "accepte_le", "supersedes", "superseded_by"]
@@ -82,11 +82,13 @@ def check_location(path: Path) -> list[str]:
     rest = path.resolve().relative_to(base).parts
     if len(rest) != 3:
         return ["emplacement : attendu `architecture/decisions/<domaine>/<service>/NNNN-slug.md`"]
-    return [f"emplacement : `{name}` hors de `[a-z0-9-]+`" for name in rest[:2] if not SLUG_RE.match(name.lower()) or name != name.lower()]
+    return [f"emplacement : `{name}` hors de `[a-z0-9-]+`" for name in rest[:2] if not SLUG_RE.fullmatch(name.lower()) or name != name.lower()]
 
 
 def check_secrets(text: str) -> list[str]:
     """Emplacement et type seulement, jamais la valeur détectée."""
+    if len(text) > MAX_CHARS:
+        return [f"secrets : {TOO_LONG}"]
     gaps = []
     for n, line in enumerate(text.split("\n"), 1):
         for label, rx in SECRET_PATTERNS:
@@ -114,9 +116,9 @@ def check_one(root: Path, rel: str, text: str) -> list[str]:
     if status and status not in STATUSES:
         gaps.append(f"Status : `{status}` invalide (une valeur parmi {', '.join(sorted(STATUSES))})")
     date = sec.get("Date de création", "")
-    if date and not DATE_RE.match(date):
+    if date and not DATE_RE.fullmatch(date):
         gaps.append(f"Date de création : `{date}` hors format YYYY-MM-DD")
-    m = NAME_RE.match(path.name)
+    m = NAME_RE.fullmatch(path.name)
     if not m:
         gaps.append("nom de fichier : attendu NNNN-slug.md (slug en minuscules, sans accent)")
     else:

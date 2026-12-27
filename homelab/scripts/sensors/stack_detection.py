@@ -50,7 +50,7 @@ def detect(work_value: str | None, service_value: str | None) -> Result:
         return Result(ID, WORK_VAR, UNAVAILABLE,
                       f"indisponible : {WORK_VAR} non résolue (contrôle : sensor workspace-resolved)")
     service = (service_value or "").strip()
-    if not SERVICE_RE.match(service):
+    if not SERVICE_RE.fullmatch(service):
         return Result(ID, SERVICE_VAR, UNAVAILABLE,
                       f"indisponible : {SERVICE_VAR} absent ou invalide (minuscules, chiffres et tirets)")
     found = locate(Path(work_raw), service)

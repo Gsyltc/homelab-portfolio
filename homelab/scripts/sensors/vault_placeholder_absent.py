@@ -66,7 +66,7 @@ def _load_parametres(text: str, name: str = "parametres.json") -> tuple[dict | N
 
 def _stack_name(params: dict) -> str | None:
     name = params.get("stack_name")
-    if isinstance(name, str) and re.match(r"^[a-z0-9][a-z0-9_-]*$", name):
+    if isinstance(name, str) and re.fullmatch(r"^[a-z0-9][a-z0-9_-]*$", name):
         return name
     return None
 
@@ -89,7 +89,7 @@ def _expected_keys(params: dict) -> tuple[dict[str, set[str]], list[str]]:
                 errors.append(f"vault.{section}[{i}] illisible")
                 continue
             nom = entry.get("nom")
-            if isinstance(nom, str) and re.match(r"^[A-Za-z_][A-Za-z0-9_.-]{0,127}$", nom):
+            if isinstance(nom, str) and re.fullmatch(r"^[A-Za-z_][A-Za-z0-9_.-]{0,127}$", nom):
                 expected[mount].add(nom)
             else:
                 errors.append(f"vault.{section}[{i}].nom illisible")
@@ -104,7 +104,7 @@ def _expected_version_keys(data: dict) -> tuple[dict[str, set[str]], list[str]]:
         return expected, ["cles illisible ou vide"]
     errors: list[str] = []
     for i, nom in enumerate(cles):
-        if isinstance(nom, str) and VERSION_KEY_RE.match(nom):
+        if isinstance(nom, str) and VERSION_KEY_RE.fullmatch(nom):
             expected["env_variables"].add(nom)
         else:
             errors.append(f"cles[{i}] illisible (VERSION ou VERSION_<SERVICE> attendu)")

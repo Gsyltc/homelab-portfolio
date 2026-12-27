@@ -7,17 +7,19 @@ import unicodedata
 
 _NAME = (r"(?:secret|password|passwd|pwd|passphrase|pass|token|credential|api[_-]?key|private[_-]?key|secret[_-]?key|"
          r"mot de passe)")
-# Exemptions : référence fermée (`${NOM}`, `$NOM`, `<...>`, `vault:`), jamais un simple préfixe.
-_REF = r"(?!\$\{[A-Za-z_]\w*\}|(?-i:\$[A-Z_][A-Z0-9_]*(?![A-Za-z0-9_]))|<[^<>\n]*>|vault:)"
+# Exemptions : référence qui forme toute la valeur (`${NOM}`, `$NOM`, `<...>`), ou chemin `vault:`.
+_END = r"(?=[,;.)\]}|*]*(?:[\s\"'`]|$))"  # ponctuation fermante admise, rien d'autre
+_REF = (r"(?!(?:\$\{[A-Za-z_]\w*\}|(?-i:\$[A-Z_][A-Z0-9_]*(?![A-Za-z0-9_]))|<[^<>\n]*>)" + _END + r"|vault:)")
 # Mot-clé, suffixe de nom admis (`SECRET_KEY`, `DB_PASSWORD_PROD`) sauf la convention `_FILE`.
-_ASSIGN = (r"(?i)(?<![a-z])" + _NAME + r"s?(?![a-z0-9_-]*_file\b)(?:[_-]?key)?(?:[_-][a-z0-9]+)*[\"'`]?\s*[:=]\s*" + _REF)
+# Répétitions bornées : sans borne, le temps croît avec le carré de la longueur de ligne.
+_ASSIGN = (r"(?i)(?<![a-z])" + _NAME + r"s?(?![a-z0-9_-]{0,210}_file\b)(?:[_-]?key)?(?:[_-][a-z0-9_-]{0,200})?[\"'`]?\s*[:=]\s*" + _REF)
 _FORMS = [
-    ("identifiants dans une URL", re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:[^\s/@]{3,}@")),
+    ("identifiants dans une URL", re.compile(r"\b[a-z][a-z0-9+.-]{0,31}://[^\s/:@]*:[^\s/@]{3,}@")),
     ("jeton GitHub", re.compile(r"\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}")),
     ("jeton GitLab", re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}")),
-    ("jeton JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}")),
+    ("jeton JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{10,2048}\.[A-Za-z0-9_-]{10,2048}\.[A-Za-z0-9_-]{5,}")),
     ("jeton Vault", re.compile(r"\bhvs\.[A-Za-z0-9_-]{20,}")),
-    ("jeton Proxmox", re.compile(r"PVEAPIToken=\S+=[0-9a-fA-F-]{36}")),
+    ("jeton Proxmox", re.compile(r"PVEAPIToken=\S{1,200}=[0-9a-fA-F-]{36}")),
     ("jeton Bearer", re.compile(r"\bBearer\s+(?=[A-Za-z._~+/=-]*[0-9])[A-Za-z0-9._~+/=-]{16,}")),
     ("jeton Slack", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}")),
     ("clé Stripe", re.compile(r"\bsk_live_[A-Za-z0-9]{16,}")),
@@ -32,7 +34,9 @@ SECRET_PATTERNS = [(_LABEL, re.compile(_ASSIGN + _QUOTED + r"|[^\s\"'`]{6,})"))]
 # pas une) ; durées et versions sont ignorées.
 _NOT_SECRET = r"(?!(?:\d+(?:ms|s|m|h|d)|v?\d+(?:\.\d+)+(?:-[a-z]+\d*)?)(?![^\s,;)]))"
 VALUE_PATTERNS = [(_LABEL, re.compile(
-    _ASSIGN + _QUOTED + r"|" + _NOT_SECRET + r"(?=[^\s\"'`]*[0-9!@#$%^&*+=])[^\s\"'`]{6,})"))] + _FORMS
+    _ASSIGN + _QUOTED + r"|" + _NOT_SECRET + r"(?=[^\s\"'`]{0,256}[0-9!@#$%^&*+=])[^\s\"'`]{6,})"))] + _FORMS
+MAX_CHARS = 200_000  # au-delà : écart, texte non analysé (échec fermé)
+TOO_LONG = "texte trop long, non analysé"
 _SAFE_KEY = re.compile(r"^[A-Za-z_]{1,40}$")
 
 
@@ -46,8 +50,11 @@ def secret_gaps(node, path: str = "") -> list[str]:
     if isinstance(node, dict):
         gaps: list[str] = []
         for k, v in node.items():
+            if len(k) > MAX_CHARS:
+                gaps.append(f"{path or '<racine>'} : nom de clé, {TOO_LONG}")
+                continue
             leaked = [label for label, rx in _FORMS if rx.search(normalize(k))]
-            name = k if _SAFE_KEY.match(k) and not leaked else "<clé>"
+            name = k if _SAFE_KEY.fullmatch(k) and not leaked else "<clé>"
             sub = f"{path}.{name}" if path else name
             gaps += [f"{sub} : identifiant en clair dans un nom de clé ({label})" for label in leaked]
             gaps += secret_gaps(v, sub)
@@ -56,6 +63,8 @@ def secret_gaps(node, path: str = "") -> list[str]:
         return [g for i, v in enumerate(node) for g in secret_gaps(v, f"{path}[{i}]")]
     if not isinstance(node, str):
         return []
+    if len(node) > MAX_CHARS:
+        return [f"{path} : {TOO_LONG}"]
     text = normalize(node)
     return [f"{path} : identifiant en clair ({label}, valeur non affichée)"
             for label, rx in VALUE_PATTERNS if rx.search(text)]

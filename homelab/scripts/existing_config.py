@@ -35,21 +35,27 @@ from stack_detection import SERVICE_RE, locate  # noqa: E402
 SWARM, PROXMOX = "docker-swarm", "proxmox"
 TFVARS_DIRS = {SWARM: "terraform/swarm", PROXMOX: "terraform/services"}
 NETWORK_RE = re.compile(r"traefik\.swarm\.network\s*[=:]\s*[\"']?([^\s\"',\]]+)")
-# Connexion à Valkey ou Redis : image, variable, hôte, URL ou nom de service.
+# Connexion à Valkey ou Redis : image, URL, hôte ou nom de service. Les variables sont lues ligne par ligne :
+# aucun motif ne recule sur une longue entrée.
 VALKEY_RE = re.compile(
-    r"(?im)^\s*image\s*:.*(?:redis|valkey)"
-    r"|^\s*(?:-\s*)?[\"']?(?!NO_|DISABLE)[A-Z0-9_]*(?:REDIS|VALKEY)[A-Z0-9_]*\s*[:=]"
+    r"(?im)^[ \t]*image[ \t]*:[ \t]*[\"']?(?:[^\s\"']*/)?(?:redis|valkey)(?:[:@][^\s\"']*)?[\"']?[ \t]*$"
     r"|\b(?:redis|valkey)s?://"
-    r"|[:=]\s*[\"']?(?:redis|valkey)[\"']?\s*$"
-    r"|^  (?:redis|valkey)\s*:\s*$")
-HCL_RE = re.compile(r'("(?:\\.|[^"\\\n])*")|/\*.*?\*/|(?:#|//)[^\n]*|(/\*)', re.S)
+    r"|[:=][ \t]*[\"']?(?:redis|valkey)[\"']?[ \t]*$"
+    r"|^  (?:redis|valkey)[ \t]*:[ \t]*$")
+VARIABLE_RE = re.compile(r"(?i)[ \t]*(?:-[ \t]*)?[\"']?([A-Z0-9_]+)[\"']?[ \t]*[:=](.*)")
+NEGATION_RE = re.compile(r"(?i)(?<![A-Z0-9])(?:NO|SKIP|WITHOUT)_|DISABLE")
+FALSE_VALUES = {"", "false", "0", "no", "n", "off", "disabled", "none", "null", "~"}
+# Chaîne ou bloc non fermé : consommé d'un seul tenant, sinon le temps croît avec le carré de la longueur.
+HCL_RE = re.compile(r'("(?:\\.|[^"\\\n])*"?)|/\*(?:.*?\*/|(.*))|(?:#|//)[^\n]*', re.S)
+MAX_BYTES = 1_000_000  # au-delà : fichier non lu
+SERVICE_URL_RE = re.compile(r"^[ \t]*service_url\s*=\s*\[", re.M)
 URL_HOST_RE = re.compile(r"https?://([^/\"'\s:]+)")
 
 
 def _read(work: Path, rel: str) -> str | None:
     """Texte sans commentaires ; None si absent, illisible, hors de `work` ou commentaire non fermé."""
     path = (work / rel).resolve()
-    if work.resolve() not in path.parents or not path.is_file():
+    if work.resolve() not in path.parents or not path.is_file() or path.stat().st_size > MAX_BYTES:
         return None
     try:
         text = path.read_text(encoding="utf-8")
@@ -60,11 +66,26 @@ def _read(work: Path, rel: str) -> str | None:
     unclosed = []
 
     def clean(match: re.Match) -> str:
-        unclosed.extend([True] if match.group(2) else [])
+        unclosed.extend([True] if match.group(2) is not None else [])
         return match.group(1) or ""
 
     text = HCL_RE.sub(clean, text)
     return None if unclosed else text
+
+
+def uses_valkey(text: str) -> bool:
+    """Connexion reconnue ; une variable niée, vide ou fausse ne compte pas."""
+    if VALKEY_RE.search(text):
+        return True
+    for line in text.splitlines():
+        m = VARIABLE_RE.match(line)
+        if not m:
+            continue
+        name, value = m.group(1), m.group(2).strip().strip("\"'").strip()
+        upper = name.upper()
+        if ("REDIS" in upper or "VALKEY" in upper) and not NEGATION_RE.search(name) and value.lower() not in FALSE_VALUES:
+            return True
+    return False
 
 
 def _single(values: list[str], allowed: set[str] | None) -> tuple[str | None, str]:
@@ -80,12 +101,13 @@ def _single(values: list[str], allowed: set[str] | None) -> tuple[str | None, st
 
 
 def _scalar(text: str, key: str) -> list[str]:
-    return re.findall(rf'^\s*{key}\s*=\s*"([^"\n]*)"', text, re.M)
+    return re.findall(rf'^[ \t]*{key}[ \t]*=[ \t]*"([^"\n]*)"', text, re.M)
 
 
 def _fqdns(text: str) -> list[str]:
-    block = re.search(r"^\s*service_url\s*=\s*\[(.*?)\]", text, re.M | re.S)
-    return URL_HOST_RE.findall(block.group(1)) if block else []
+    start = SERVICE_URL_RE.search(text)
+    end = text.find("]", start.end()) if start else -1
+    return URL_HOST_RE.findall(text[start.end():end]) if end >= 0 else []
 
 
 def _valid_fqdn(value: str) -> bool:
@@ -143,7 +165,7 @@ def read(work: Path, stack: str, target: str) -> dict | None:
             unread.update({"reseau": reason, "valkey": reason})
         else:
             keep("reseau", *_single(NETWORK_RE.findall(texts[0]), traefik_networks()), composes[0])
-            keep("valkey", "true" if VALKEY_RE.search(texts[0]) else None, "non déterminé", composes[0])
+            keep("valkey", "true" if uses_valkey(texts[0]) else None, "non déterminé", composes[0])
     return {"stack": stack, "cible": target, "sections": sections, "non_lues": unread}
 
 
@@ -153,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stack", required=True, help="nom de la stack")
     ap.add_argument("--cible", required=True, choices=(SWARM, PROXMOX))
     args = ap.parse_args(argv)
-    out = read(args.work_dir, args.stack, args.cible) if SERVICE_RE.match(args.stack) else None
+    out = read(args.work_dir, args.stack, args.cible) if SERVICE_RE.fullmatch(args.stack) else None
     if out is None:
         print("stack introuvable ou nom invalide : aucune valeur lue", file=sys.stderr)
         return 2

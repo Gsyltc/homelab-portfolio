@@ -17,8 +17,32 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "sensors"))
 
-from adr_service_sections import STATUSES, check_location, sections, split_front  # noqa: E402
-from sensorlib.common import code_mask  # noqa: E402
+from adr_service_sections import STATUSES, check_location, split_front  # noqa: E402
+from sensorlib.common import code_mask, strip_comments, unterminated_fence  # noqa: E402
+
+STATUS_TITLE_RE = re.compile(r"^ {0,3}##\s+Status\s*$")
+ANY_STATUS_TITLE_RE = re.compile(r"^\s*##\s+Status\s*$")  # compte aussi les titres en retrait
+RAW_HTML_RE = re.compile(r"\s*<(?:pre|script|style|textarea)(?![\w-])", re.I)  # bloc HTML : titres non rendus
+
+
+def status_of(body: str) -> str | None:
+    """Valeur de l'unique `## Status` ; None si ambigu. Un titre cité (code, commentaire) compte aussi."""
+    lines = body.split("\n")
+    found = [i for i, ln in enumerate(lines) if ANY_STATUS_TITLE_RE.match(ln)]
+    if len(found) != 1 or unterminated_fence(lines) is not None:
+        return None
+    start = found[0]
+    visible = strip_comments(body).split("\n")
+    if any(RAW_HTML_RE.match(ln) for ln, code in zip(visible[:start], code_mask(lines)) if not code):
+        return None
+    if code_mask(lines)[start] or not STATUS_TITLE_RE.match(visible[start]) or any("<!--" in ln for ln in visible):
+        return None
+    value = []
+    for line in visible[start + 1:]:
+        if line.startswith("## "):
+            break
+        value.append(line)
+    return "\n".join(value).strip()
 
 
 def check(root: Path, adr: Path) -> tuple[int, str]:
@@ -35,11 +59,9 @@ def check(root: Path, adr: Path) -> tuple[int, str]:
     front, body = split_front(text)
     if front is None:
         return 2, "front matter absent"
-    lines = body.split("\n")
-    titles = [ln for ln, code in zip(lines, code_mask(lines)) if not code and re.match(r"^##\s+Status\s*$", ln)]
-    status = sections(body).get("Status", "")
-    if len(titles) != 1 or status not in STATUSES:
-        return 2, "`## Status` absent, multiple ou invalide"
+    status = status_of(body)
+    if status not in STATUSES:
+        return 2, "`## Status` absent, multiple, invalide ou bloc de code non refermé"
     return (0 if status == "Accepted" else 1), f"Status : {status}"
 
 

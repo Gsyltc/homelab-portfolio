@@ -191,7 +191,7 @@ def register_decision(reg: dict, row: dict, n: int, gate: str) -> dict:
     if not ident:
         signature, stage = need(row, n, "signature", "stage")
         for label, value in (("signature", signature), ("stage", stage)):
-            if not SLUG.match(value):
+            if not SLUG.fullmatch(value):
                 raise GateError(f"ligne {n} : {label} invalide (minuscules, chiffres et tirets, 64 caractères au plus)")
         check_light_signature(signature, n, gate)
         fields.update(signature=signature, stage=stage, secret=row.get("secret") is True)

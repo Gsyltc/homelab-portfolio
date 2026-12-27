@@ -26,6 +26,9 @@ INTERPOLATION_RE = re.compile(rf"(?<!\$)\$(\{{?)({NAME})")
 UNREAD_RE = re.compile(r"""(?<![\w.-])["']?(?:env_file|extends|include)["']?\s*:|^(?:-\s*)?\?(?:\s|$)""")
 HIDDEN_ENV_RE = re.compile(r"""["']environment["']\s*:|[{,]\s*environment\s*:""")
 ESCAPED_KEY_RE = re.compile(r'"[^"\\]*\\[^"]*"\s*:')  # clé à échappement : nom réel non lu
+SERVICES_RE = re.compile(r"""^["']?services["']?\s*:""", re.M)
+OTHER_SERVICES_RE = re.compile(r"""(?<![\w.-])["']?services["']?\s*:(?=\s|$|[{\[])""")
+KEY_END_RE = re.compile(r":(?:\s|$)")
 ITEM_RE = re.compile(rf"""^-\s*(["']?)({NAME})(?:=(.*?))?\1$""")
 KEY_RE = re.compile(rf"""^(["']?)({NAME})\1\s*:(?:\s+(.*))?$""")
 
@@ -62,7 +65,9 @@ def _read(path: str | Path) -> str:
         raise Unavailable("fichier illisible") from None
     if len(data) > MAX_BYTES:
         raise Unavailable("fichier trop volumineux")
-    text = data.decode("utf-8", errors="replace")
+    text = data.decode("utf-8-sig", errors="replace")
+    if "\ufeff" in text:
+        raise Unavailable("marque d'ordre des octets hors de la première position")
     if any(len(line) > MAX_LINE for line in text.splitlines()):
         raise Unavailable("ligne trop longue")
     return text
@@ -91,6 +96,17 @@ def _interpolations(line: str):
         yield m.group(2), line[m.end():end if end != -1 else None]
 
 
+def _hidden_key(line: str) -> bool:
+    """Clé étiquetée, ancrée ou donnée par alias : son nom réel n'est pas lu. Temps linéaire."""
+    body = line
+    while body[:1] == "-" and body[1:2] in ("", " ", "\t"):
+        body = body[1:].lstrip()
+    if body == line and body and all(token[0] in "!&" for token in body.split()):
+        return True  # propriété seule, la clé est à la ligne suivante
+    segments = [body, *re.split(r"[{\[,]", body)[1:]]
+    return any(s.lstrip()[:1] in ("!", "&", "*") and KEY_END_RE.search(s) for s in segments)
+
+
 def _compose(text: str) -> dict[str, tuple]:
     interpolated: dict[str, set[str]] = {}
     declared: dict[str, list[str]] = {}  # une entrée par déclaration : un retrait dans un seul service se voit
@@ -103,6 +119,8 @@ def _compose(text: str) -> dict[str, tuple]:
             raise Unavailable("env_file, extends, include ou clé complexe non lus")
         if HIDDEN_ENV_RE.search(line):
             raise Unavailable("clé environment entre guillemets ou en ligne, non lue")
+        if _hidden_key(line):
+            raise Unavailable("clé étiquetée, ancrée ou donnée par alias, non lue")
         for name, default in _interpolations(line):
             interpolated.setdefault(name, set()).add(default)
         if ESCAPED_KEY_RE.search(line):
@@ -123,8 +141,13 @@ def _compose(text: str) -> dict[str, tuple]:
 
 
 def variables(text: str) -> tuple[str, dict]:
-    if re.search(r"""^["']?services["']?\s*:""", text, re.M):
+    if SERVICES_RE.search(text):
         return "compose", _compose(text)
+    for line in map(str.strip, text.splitlines()):
+        if line.startswith("#"):
+            continue
+        if UNREAD_RE.search(line) or OTHER_SERVICES_RE.search(line) or _hidden_key(line) or (line.startswith('"') and ESCAPED_KEY_RE.search(line)):
+            raise Unavailable("clé services sous une forme non lue")
     return "env", _dotenv(text)
 
 

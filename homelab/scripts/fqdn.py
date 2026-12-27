@@ -28,10 +28,10 @@ def derive(prefix: str) -> str:
     domain = homelab_domain()
     if domain is None:
         raise ValueError(f"domaine du homelab absent (variable {DOMAIN_VAR} non définie)")
-    if not SUBDOMAIN_RE.match(prefix) or prefix == domain or prefix.endswith("." + domain):
+    if not SUBDOMAIN_RE.fullmatch(prefix) or prefix == domain or prefix.endswith("." + domain):
         raise ValueError("sous-domaine invalide : libellés en minuscules, chiffres et tirets, sans le domaine")
     fqdn = f"{prefix}.{domain}"
-    if not HOST_RE.match(fqdn):
+    if not HOST_RE.fullmatch(fqdn):
         raise ValueError("FQDN invalide")
     return fqdn
 

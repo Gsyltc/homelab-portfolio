@@ -101,7 +101,7 @@ def check(params: dict, scope: str | None = None) -> tuple[list[str], list[str]]
     stack = params.get("stack_name")
     if not _nonempty_str(stack):
         gaps.append("stack_name : requis")
-    elif not STACK_RE.match(stack):
+    elif not STACK_RE.fullmatch(stack):
         gaps.append("stack_name : minuscules, chiffres et tirets uniquement")
 
     cible = params.get("cible")
@@ -160,7 +160,7 @@ def _check_induced_keys(vault, cible, auth, scope: str | None, gaps: list[str]) 
         return
     names = [e.get("nom") for e in vault.get("variables") or [] if isinstance(e, dict)]
     if cible == "swarm" and scope != "infra-terraform" \
-            and not any(isinstance(n, str) and VERSION_NAME_RE.match(n) for n in names):
+            and not any(isinstance(n, str) and VERSION_NAME_RE.fullmatch(n) for n in names):
         gaps.append("vault.variables : clé de version requise sur Docker Swarm (VERSION ou VERSION_<SERVICE>)")
     if auth == "oidc" and vault.get("secrets") == []:
         gaps.append("vault.secrets : au moins un secret requis si auth_type = oidc (secret du client)")
@@ -191,7 +191,7 @@ def _check_terraform(params: dict, cible: str, auth, gaps: list[str], missing_sr
     if cible != "swarm":
         return  # icons, groupes et publisher : Docker Swarm seulement
     icons = tf.get("icons")
-    if not (isinstance(icons, str) and ICON_RE.match(icons)):
+    if not (isinstance(icons, str) and ICON_RE.fullmatch(icons)):
         gaps.append("terraform.icons : requis, nom d'icône de dashboard-icons (minuscules, chiffres, . _ -)")
     group, extra = tf.get("main_group"), tf.get("oauth_additionnal_mapping")
     groups = authentik_groups() if (group is not None or extra is not None) else set()
