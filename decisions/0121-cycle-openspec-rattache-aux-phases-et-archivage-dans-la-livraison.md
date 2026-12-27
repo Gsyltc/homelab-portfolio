@@ -149,6 +149,7 @@ Action distincte après la livraison, ou specs vivantes inchangées sans déploi
 
 - 2026-12-19 : décisions 4 et 5, le contexte OpenSpec passe en `inline` et est sauté quand `openspec/specs/` est absent ou sans capacité ; la proposition OpenSpec s'exécute `inline` sous `poc` et `express` (le mode du front-matter reste `subagent`). Aucun gate ajouté ou retiré. Voir [ADR-0130](0130-openspec-allege-inline-saute-sans-specs-et-lot-explicite-sous-poc-et-express.md).
 - 2026-12-19 : point 6, sous `express` et `poc`, le gate de la spécification est absent : ses lignes sont portées par le gate de l'ADR quand il y a une ADR (la spécification reste validée avant l'ADR), sinon par le gate unique de Construction. Le gate de l'ADR est conservé sous ces scopes. Voir [ADR-0131](0131-gates-dinception-sous-poc-et-express-et-controle-final-toujours-produit.md).
+- 2026-12-26 : décision 2, détection remplacée par [ADR-0138](0138-methodologie-de-projet-decouverte-proposee-puis-tracee.md) : `project-bootstrap` découvre la méthodologie par un script (sources : description de projet ou README, puis ADR du projet), sans l'étiquette ni la demande explicite ; la méthodologie inconnue est proposée au gate léger d'Ideation, puis écrite dans le projet (ADR, README, description), ce qui remplace la règle « verdict non inscrit dans la description ». Le rattachement du cycle OpenSpec aux phases est inchangé.
 
 ## Références
 

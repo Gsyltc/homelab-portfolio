@@ -30,7 +30,7 @@ Source unique des instructions du **coordinateur** du workflow d'architecture A2
 > - En fin de tâche, l'agent délégataire passe l'issue au statut en revue et pose la mention active vers l'Architecture Solution & Intégration : elle réveille le coordinateur et ferme la boucle.
 > - Source unique : « Checklist de sortie de stage » de [`protocols/stage-protocol.md`](protocols/stage-protocol.md) ; voir aussi [`protocols/governance-security.md`](protocols/governance-security.md) (« Règle A2A »).
 
-Le workflow applique **OpenSpec par défaut** ; il reste ouvert aux autres méthodologies (BMAD, autre), qui s'activent sur déclaration et désactivent OpenSpec (voir « Activation d'une méthodologie »).
+Le workflow **propose OpenSpec** quand la méthodologie du projet est inconnue ; il reste ouvert aux autres méthodologies (BMAD, autre) et à l'absence de méthodologie, choisies par l'humain puis tracées dans le projet (voir « Activation d'une méthodologie »).
 
 ---
 
@@ -71,7 +71,7 @@ flowchart TD
 | Phase | N° | Stages (fiches) | Gate humain |
 | --- | --- | --- | --- |
 | **Initialization** | 0 | [`project-bootstrap`](stages/initialization/project-bootstrap.md) | Non (bootstrap sans question) |
-| **Ideation** | 1 | [`intent-capture`](stages/ideation/intent-capture.md) · [`feasibility-constraints`](stages/ideation/feasibility-constraints.md) · [`openspec-context`](stages/ideation/openspec-context.md) *(OpenSpec actif et specs présentes)* · [`scope-definition`](stages/ideation/scope-definition.md) · [`mockups`](stages/ideation/mockups.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Approbation intention + périmètre, puis écriture de `CDAE-AI` (léger) |
+| **Ideation** | 1 | [`intent-capture`](stages/ideation/intent-capture.md) · [`feasibility-constraints`](stages/ideation/feasibility-constraints.md) · [`openspec-context`](stages/ideation/openspec-context.md) *(OpenSpec actif et specs présentes)* · [`scope-definition`](stages/ideation/scope-definition.md) · [`mockups`](stages/ideation/mockups.md) · [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) | Approbation intention + périmètre, puis écriture de `CDAE-AI` et trace de la méthodologie de projet si elle était inconnue (léger) |
 | **Inception** | 2 | [`intake-framing`](stages/inception/intake-framing.md) · [`existing-context-loading`](stages/inception/existing-context-loading.md) · [`requirements-analysis`](stages/inception/requirements-analysis.md) · [`openspec-proposal`](stages/inception/openspec-proposal.md) *(OpenSpec actif)* · [`deliverables-breakdown`](stages/inception/deliverables-breakdown.md) · [`design-and-decisions`](stages/inception/design-and-decisions.md) | Validation granulaire humaine : registre, spécification OpenSpec, puis ADR ou choix de conception. Sous `poc` et `express` : pas de gate de la spécification ; gate de l'ADR seulement avec ADR (il porte alors les lignes de la spécification), sinon lignes au gate unique de Construction |
 | **Construction** | 3 | [`walking-skeleton`](stages/construction/walking-skeleton.md) · [`detailed-deliverables`](stages/construction/detailed-deliverables.md) · [`security-consistency-check`](stages/construction/security-consistency-check.md) · [`consolidation-handoff`](stages/construction/consolidation-handoff.md) · [`delivery-handoff`](stages/construction/delivery-handoff.md) | Gate granulaire unique, porté par `consolidation-handoff` (`walking-skeleton`, `detailed-deliverables` et `delivery-handoff` sans gate) |
 | **Operation** | 4 | [`deployment-under-validation`](stages/operation/deployment-under-validation.md) · [`completion-notification`](stages/operation/completion-notification.md) | Validation humaine explicite |
@@ -96,7 +96,7 @@ Ordre unique, non ambigu. Les étapes 0 et 1 sont la **seule** « première chos
    verdict CDAE-IA, brownfield / greenfield, piste d'audit (stages/initialization/project-bootstrap.md).
 3. Charger le contexte existant en LÉGER (lazy loading, voir ci-dessous) : documentation,
    décisions, diagrammes, contraintes — index/sommaires/descriptions, pas les corps.
-4. Reprendre le verdict de méthodologie tracé par project-bootstrap (OpenSpec par défaut — voir « Activation d'une méthodologie »).
+4. Reprendre le verdict de méthodologie tracé par project-bootstrap (inconnue : OpenSpec proposé au gate léger — voir « Activation d'une méthodologie »).
 ```
 
 > **Propagation de `$CORE_HOME`.** À chaque délégation, le coordinateur **transmet `$CORE_HOME`** dans le message A2A `delegation` (champ `core_home: <chemin du checkout>`), pour que le délégataire lance sensors, gates et hook d'écriture **sans re-chercher le harnais**. Le délégataire indique de plus la (les) **fiche(s) de stage et protocole(s)** à charger pour sa mission (chargement paresseux ciblé, pas de lecture intégrale).
@@ -125,28 +125,29 @@ Objectif : préserver la fenêtre de contexte.
 
 ## Activation d'une méthodologie
 
-**OpenSpec est actif par défaut.** Absence de déclaration = actif, **sans question** à l'humain.
+La méthodologie du projet est **découverte** à l'Initialization, **proposée** à l'humain si elle est inconnue, puis **tracée** dans le projet. Sources, motifs, ordre et états : contrat `core/scripts/methodologie/decouverte.json` et script `core/scripts/methodology_verdict.py`, source unique ([`project-bootstrap`](stages/initialization/project-bootstrap.md), Step 3b).
 
-OpenSpec est désactivé par une déclaration reconnue :
+- **Découverte**, sans question : avec la primitive « Description de projet » ([`protocols/plateforme.md`](protocols/plateforme.md)), la description puis l'ADR du projet ; sinon la section `## Méthodologie` du `README.md` du projet puis l'ADR du projet (titre `Méthodologie de projet - <nom>`, statut `Accepted`). Aucun autre marqueur, étiquette ni demande n'est une source.
+- **`connue`** ⇒ la méthodologie est appliquée, sans question (`Aucune` est une valeur connue).
+- **`inconnue`** ⇒ OpenSpec est **proposé** à la première itération de la découverte : ligne distincte « Méthodologie de projet » du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md)). Keep : OpenSpec. Modify : une autre méthodologie, ou `Aucune`.
+- **`a_confirmer`** (sources divergentes) ⇒ même ligne, avec les valeurs constatées. Aucun choix silencieux.
+- **Trace** après Keep ou Modify : ADR du projet `Méthodologie de projet - <nom>`, section `## Méthodologie` du README et, avec la primitive, ligne `Méthodologie - <nom>` de la description ; jamais d'écrasement ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md), Step 3).
 
-- `OpenSpec: Non`, ou `Méthodologie: <autre>` (ex. `Méthodologie: BMAD`) ;
-- lue dans la **description du projet** ; pour cette règle ;
-- dans une même source, la désactivation l'emporte ;
-- l'**étiquette de méthodologie** de l'issue et une **demande explicite** de l'humain sont aussi des sources reconnues (variantes historiques `OpenSpec: Oui` / `Méthodologie: OpenSpec` : actif).
+« OpenSpec actif » signifie : méthodologie du projet = OpenSpec (connue, ou approuvée au gate). Avant le gate, l'état `inconnue` vaut proposition OpenSpec pour la seule lecture du contexte ([`openspec-context`](stages/ideation/openspec-context.md)) ; rien d'OpenSpec n'est écrit avant le Keep. « OpenSpec désactivé » couvre `Aucune` et toute autre méthodologie.
 
-Selon le cas :
+Selon la méthodologie retenue :
 
-- **OpenSpec actif** (défaut) ⇒ fonction **OpenSpec Expert** : tout ce qui touche OpenSpec est fait par lui.
+- **OpenSpec** ⇒ fonction **OpenSpec Expert** : tout ce qui touche OpenSpec est fait par lui.
   - Ideation : contexte, capacités touchées, lecture seule, `inline` ; sauté sans spec existante ([`openspec-context`](stages/ideation/openspec-context.md)).
   - Inception : proposition OpenSpec (proposal / design / tasks rangées en groupes / deltas EARS ; termes en MAJUSCULES conservés en anglais : `## ADDED/MODIFIED/REMOVED Requirements`, `WHEN`, `THEN`, `SHALL`, `GIVEN`), validée par l'humain **avant** l'ADR ([`openspec-proposal`](stages/inception/openspec-proposal.md)).
   - Construction : sensor `openspec-valide` et correctifs au contrôle final ; archivage à la livraison quand il n'y a pas de déploiement ([`delivery-handoff`](stages/construction/delivery-handoff.md), Step 1b).
   - Operation : archivage après déploiement validé ([`deployment-under-validation`](stages/operation/deployment-under-validation.md), Step 5).
   - Sous `express` et `poc` : proposition **minimale** (Depth `minimal`), sans exemption.
   - Toute issue confiée à l'OpenSpec Expert porte l'étiquette `OpenSpec` si la plateforme en fournit ([`protocols/plateforme.md`](protocols/plateforme.md), primitive « Étiquette »).
-- **Autre méthodologie déclarée (BMAD…)** ⇒ appliquer le cycle demandé ; déléguer s'il existe un spécialiste, sinon le signaler à l'humain.
-- **OpenSpec désactivé, aucune autre méthodologie** ⇒ parcours d'architecture standard (documentation + décisions structurantes + diagrammes produits par les architectes).
+- **Autre méthodologie (BMAD…)** ⇒ appliquer le cycle demandé ; déléguer s'il existe un spécialiste, sinon le signaler à l'humain.
+- **`Aucune`** ⇒ parcours d'architecture standard (documentation + décisions structurantes + diagrammes produits par les architectes).
 
-Le verdict est lu et tracé sur l'issue (piste d'audit) à l'Initialization ([`project-bootstrap`](stages/initialization/project-bootstrap.md), Step 3b). Il n'est pas inscrit dans la description du projet.
+Le verdict de découverte est tracé sur l'issue (piste d'audit) à l'Initialization ; la méthodologie approuvée l'est au gate léger d'Ideation.
 
 > La **gouvernance A2A reste identique** quelle que soit la méthodologie : coordination par le coordinateur, contrôle sécurité systématique, décisions structurantes obligatoires, validation humaine granulaire, mise à disposition par l'Experte d'archivage, notification par l'Agent de notifications ([`protocols/governance-security.md`](protocols/governance-security.md)).
 

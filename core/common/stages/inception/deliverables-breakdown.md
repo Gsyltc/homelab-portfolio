@@ -54,7 +54,7 @@ Répartition :
   - Le livrable couvre l'**analyse de sécurité ET la mise à jour de la documentation d'architecture de sécurité** (`documentation/architecture-securite/`).
   - Un impact de sécurité émergent en production n'ouvre pas de sous-tâche : voir [`detailed-deliverables`](../construction/detailed-deliverables.md), Step 2.
 
-> **Pré-requis — verdict de méthodologie.** Le coordinateur lit le verdict tracé à l'Initialization ([`project-bootstrap`](../initialization/project-bootstrap.md), Step 3b) avant de découper. Il ne pose aucune question à l'humain.
+> **Pré-requis — méthodologie du projet.** Le coordinateur lit la méthodologie connue ou approuvée au gate léger ([`intent-scope-approval`](../ideation/intent-scope-approval.md)) avant de découper. Il ne pose aucune question à l'humain.
 
 ### Step 3 — Flux impact structurant (ADR d'abord, livrables en sous-issues)
 

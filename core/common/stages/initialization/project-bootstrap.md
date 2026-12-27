@@ -16,7 +16,7 @@ requires_stage: []
 sensors: []
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Demande brute, contexte du workspace, description du projet"
-outputs: "Répertoire projet confirmé, checklist d'architecture présente, contexte Git et brownfield / greenfield consignés, verdict de méthodologie (OpenSpec par défaut, désactivé, ou autre méthodologie déclarée) tracé, verdict d'éligibilité CDAE-IA (`oui` ou `non`) tracé, piste d'audit ouverte, règles toujours actives chargées"
+outputs: "Répertoire projet confirmé, checklist d'architecture présente, contexte Git et brownfield / greenfield consignés, verdict de découverte de la méthodologie (`connue`, `inconnue` ou `a_confirmer`) tracé, verdict d'éligibilité CDAE-IA (`oui` ou `non`) tracé, piste d'audit ouverte, règles toujours actives chargées"
 ---
 
 # Amorçage du projet
@@ -51,19 +51,21 @@ Lire la description du projet (description du projet, [`plateforme.md`](../../pr
   - `.git/` présent → **ajouter `Git: Oui`** à la description du projet ([`plateforme.md`](../../protocols/plateforme.md)) et consigner le fait ;
   - `.git/` absent → **ajouter `Git: Non`** à la description du projet, ne créer aucune branche, et consigner le fait.
 
-L'écriture dans la description est un simple enrichissement de fait détecté (même pattern que l'inscription d'une méthodologie) ; elle n'écrase pas la description existante et n'appelle pas de gate humain.
+L'écriture dans la description est un simple enrichissement de fait détecté ; elle n'écrase pas la description existante et n'appelle pas de gate humain.
 
-### Step 3b — Statuer sur la méthodologie (activation)
+### Step 3b — Découvrir la méthodologie
 
-Appliquer la règle « Activation d'une méthodologie » de [`conductor.md`](../../conductor.md), source unique, à la description du projet lue au Step 3, à l'étiquette de méthodologie de l'issue et à la demande explicite de l'humain. Cette règle ne lit pas le `README.md` du projet.
+Appliquer la règle « Activation d'une méthodologie » de [`conductor.md`](../../conductor.md) par le script, sans interprétation :
 
-- Produire un **verdict explicite** : OpenSpec actif (défaut), OpenSpec désactivé, ou autre méthodologie déclarée.
-- Le tracer sur l'issue (piste d'audit).
-- Aucune question à l'humain, aucune écriture dans la description du projet.
+- Avec la primitive « Description de projet » ([`plateforme.md`](../../protocols/plateforme.md)) : déposer la description lue au Step 3 dans `<projet>/.a-valider/<issue>/description-projet.md` (même fichier qu'au Step 3c), puis lancer `python3 "$CORE_HOME/core/scripts/methodology_verdict.py" evaluer --projet <répertoire du projet> --issue <id de l'issue> --description .a-valider/<issue>/description-projet.md`.
+- Sans cette primitive : lancer la même commande sans `--description` ; le script lit alors le `README.md` du projet, puis `decisions/`.
+- Sortie : `.a-valider/<issue>/verdict_methodologie.json` (artefact `verdict_methodologie`) : état `connue`, `inconnue` ou `a_confirmer`, méthodologie, source retenue, déclarations constatées.
+- Tracer sur l'issue l'état, la méthodologie ou la proposition, et la source avec son fichier et sa ligne (piste d'audit). Code retour 2 : tracer l'erreur et l'état `a_confirmer` (sources non lues), sans bloquer Initialization.
+- Aucune question à l'humain, aucune écriture dans la description, le README ni `decisions/` : la proposition et la trace ont lieu au gate d'[`intent-scope-approval`](../ideation/intent-scope-approval.md).
 
 ### Step 3c — Calculer le verdict d'éligibilité CDAE-IA
 
-Déposer la description du projet lue au Step 3 dans `<projet>/.a-valider/<issue>/description-projet.md`, puis lancer `python3 "$CORE_HOME/core/scripts/cdae_eligibility.py" evaluer --projet <répertoire du projet> --issue <id de l'issue> --description .a-valider/<issue>/description-projet.md --laya-dir <scripts/ de la skill laya>` (`--description` : chemin relatif au projet). Arrêter ensuite le service : `python3 <scripts/ de la skill laya>/laya_ensure.py stop`.
+Déposer la description du projet lue au Step 3 dans `<projet>/.a-valider/<issue>/description-projet.md` (s'il n'y est pas déjà), puis lancer `python3 "$CORE_HOME/core/scripts/cdae_eligibility.py" evaluer --projet <répertoire du projet> --issue <id de l'issue> --description .a-valider/<issue>/description-projet.md --laya-dir <scripts/ de la skill laya>` (`--description` : chemin relatif au projet). Arrêter ensuite le service : `python3 <scripts/ de la skill laya>/laya_ensure.py stop`.
 
 - Une déclaration `CDAE-AI: Oui` ou `CDAE-AI: Non` dans la description prime : verdict déclaré, Laya n'est pas appelé.
 - Sinon Laya lit la description, le `README.md` du projet et celui du client, et répond au contrat `core/scripts/cdae/cdae-ia.questions.json` (une question par critère société, employés et activités de la skill `cdae-ai-eligibilite`, source unique). `oui` seulement si toutes les questions sont « oui » sans doute ; sinon `non`.
@@ -90,7 +92,7 @@ Consigner le contexte détecté (répertoire, Git, brownfield / greenfield). Auc
 
 Outputs:
 
-- répertoire confirmé, contexte Git, verdict de méthodologie, verdict CDAE-IA (`verdict_cdae_ai.json`) et brownfield / greenfield consignés sur l'issue ;
+- répertoire confirmé, contexte Git, verdict de méthodologie (`verdict_methodologie.json`), verdict CDAE-IA (`verdict_cdae_ai.json`) et brownfield / greenfield consignés sur l'issue ;
 - présence de la checklist d'architecture (`documentation/00-checklist-architecture.md`) vérifiée et, **si absente**, initialisée par délégation ;
 - piste d'audit ouverte, règles actives chargées.
 
