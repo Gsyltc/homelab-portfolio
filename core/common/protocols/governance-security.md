@@ -222,6 +222,7 @@ Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute 
 - **`express`** : aucun allègement sur action à impact ; dès déploiement, `security-consistency-check` lance ses revues et la vérification est ≥ `standard`. Sans déploiement, le stage consigne « sans objet : plancher OWASP / STRIDE actif ».
 - **`poc`** : jetable, **non promouvable** tel quel ; toute reprise re-déclenche le contrôle sécurité complet du scope cible.
 - **Re-scoping abaissant le contrôle** d'un travail sécuritaire ⇒ validation humaine explicite tracée (STRIDE : Elevation of Privilege / Tampering sur le routage). Le scope calculé par `core/scripts/scope_detection.py` est un plancher, jamais un plafond : un doute ne fait que monter le contrôle, et un scope retenu en dessous est marqué `sous_plancher` avec la référence du commentaire de l'humain.
+- **Override d'axe** (Depth, vérification) : relever seulement, calculé par `scope_detection.py` (détail : [`scopes-and-axes.md`](scopes-and-axes.md), « Points d'override »).
 - Détail : [`scopes-and-axes.md`](scopes-and-axes.md).
 
 ## Learning loop — clauses de sécurité (SEC-1..5)

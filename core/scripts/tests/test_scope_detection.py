@@ -273,6 +273,183 @@ class RetainTests(Base):
         self.assertIn("retenir", [h["action"] for h in history])
 
 
+class AdjustTests(Base):
+    def ajuster(self, axe: str, value: str, point: str = "confirmation", *extra: str) -> tuple[int, dict, str]:
+        return self.cmd("ajuster", f"--{axe}", value, "--point", point, "--motif", "demande de l'humain", *extra)
+
+    def test_relever_depth_et_verification(self):
+        self.scenario(artefact(["express"]))
+        self.evaluer()
+        code, report, _ = self.ajuster("depth", "standard", "invocation")
+        self.assertEqual((code, report["axes_en_vigueur"]["depth"], report["axes_releves"]["depth"]), (0, "standard", "standard"))
+        self.assertEqual(report["axes_en_vigueur"]["review_cap"], "advisory", "relever la Depth ne change pas le plafond")
+        self.assertTrue(report["avertissements"])
+        code, report, _ = self.ajuster("verification", "renforcé", "gate", "--reference", "c-9")
+        self.assertEqual((code, report["axes_en_vigueur"]["verification"], report["axes_en_vigueur"]["review_cap"]),
+                         (0, "renforcé", None))
+        last = self.output()["historique"][-1]
+        self.assertEqual((last["action"], last["point"], last["axe"], last["avant"], last["apres"], last["reference"]),
+                         ("ajuster", "gate", "verification", "standard", "renforcé", "c-9"))
+
+    def test_poc_verification_relevee_recalcule_le_plafond(self):
+        self.scenario(artefact(["poc"]))
+        self.evaluer()
+        _, report, _ = self.ajuster("verification", "standard")
+        self.assertEqual((report["axes_en_vigueur"]["verification"], report["axes_en_vigueur"]["review_cap"]),
+                         ("standard", SCHEMA["review_cap_by_verification"]["standard"]))
+
+    def test_egal_ou_plus_bas_refuse(self):
+        self.scenario(artefact(["infra"]))
+        self.evaluer()
+        before = self.out_path.read_bytes()
+        for axe, value in (("verification", "renforcé"), ("verification", "advisory"), ("depth", "standard"),
+                           ("depth", "minimal")):
+            code, _, err = self.ajuster(axe, value)
+            self.assertEqual(code, 2, (axe, value))
+            self.assertIn("retenir", err)
+        self.assertEqual(self.out_path.read_bytes(), before, "rien d'écrit")
+
+    def test_entrees_invalides(self):
+        self.evaluer()
+        self.assertEqual(self.ajuster("depth", "maximal")[0], 2)
+        self.assertEqual(self.cmd("ajuster", "--depth", "comprehensive", "--point", "gate", "--motif", " ")[0], 2)
+        self.assertEqual(self.cmd("ajuster", "--depth", "comprehensive", "--point", "gate", "--motif", "a\nb")[0], 2)
+        self.assertEqual(self.ajuster("depth", "comprehensive", "gate", "--reference", "a b")[0], 2)
+        with redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                sd.main(["ajuster", "--projet", str(self.projet), "--depth", "standard", "--verification", "renforcé",
+                         "--point", "gate", "--motif", "x"])
+            with self.assertRaises(SystemExit):
+                sd.main(["ajuster", "--projet", str(self.projet), "--depth", "standard", "--point", "autre", "--motif", "x"])
+        self.assertEqual(self.output()["axes_releves"], {"depth": None, "verification": None})
+
+    def test_fichier_absent_ou_modifie(self):
+        self.assertEqual(self.ajuster("depth", "comprehensive")[0], 2)
+        self.evaluer()
+        data = self.output()
+        data["axes_releves"] = {"depth": "comprehensive", "verification": None}
+        self.out_path.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(self.cmd("lire")[0], 1, "axes_releves écrit hors script : empreinte")
+        self.assertEqual(self.ajuster("verification", "renforcé")[0], 2)
+
+    def test_re_scoping_descendant_conserve_le_releve(self):
+        self.scenario(artefact(["feature"]))
+        self.evaluer()
+        self.ajuster("verification", "renforcé")
+        self.ajuster("depth", "comprehensive")
+        _, report, _ = self.cmd("retenir", "--scope", "express", "--reference", "c-1")
+        self.assertTrue(report["sous_plancher"])
+        self.assertEqual(report["axes_en_vigueur"], {"depth": "comprehensive", "verification": "renforcé", "review_cap": None})
+        self.assertEqual(self.ajuster("verification", "standard")[0], 2, "toujours relever seulement")
+
+    def test_relance_conserve_le_releve(self):
+        self.evaluer()
+        self.ajuster("depth", "comprehensive", "invocation")
+        self.scenario(artefact(["express"]))
+        code, report, _ = self.evaluer()
+        self.assertEqual((code, report["axes_en_vigueur"]["depth"]), (0, "comprehensive"))
+        code, report, _ = self.cmd("lire")
+        self.assertEqual((code, report["axes_releves"]["depth"]), (0, "comprehensive"))
+
+    def test_scope_plus_haut_absorbe_le_releve(self):
+        self.evaluer()
+        self.ajuster("verification", "renforcé")
+        _, report, _ = self.cmd("retenir", "--scope", "enterprise", "--reference", "c-1")
+        self.assertEqual(report["axes_en_vigueur"], {"depth": "comprehensive", "verification": "renforcé", "review_cap": None})
+
+    def test_lire_sans_releve(self):
+        self.scenario(artefact(["poc"]))
+        self.evaluer()
+        _, report, _ = self.cmd("lire")
+        self.assertEqual(report["axes_en_vigueur"], {"depth": "minimal", "verification": "advisory", "review_cap": "advisory"})
+
+    def test_fichier_ancien_sans_axes_releves(self):
+        self.evaluer()
+        data = self.output()
+        del data["axes_releves"]
+        data["empreinte"] = sd.fingerprint(data)
+        self.out_path.write_text(json.dumps(data), encoding="utf-8")
+        code, report, _ = self.cmd("lire")
+        self.assertEqual((code, report["axes_releves"]), (0, {"depth": None, "verification": None}))
+        self.assertEqual(self.ajuster("depth", "comprehensive")[0], 0)
+
+    def test_plancher_defensif_scope_garde(self):
+        self.scenario(artefact(["security-patch"]))
+        self.evaluer()
+        before = self.out_path.read_bytes()
+        model = sd.load_model()
+        model["scopes"]["security-patch"] = {**model["scopes"]["security-patch"], "verification": "standard"}
+        original = sd.load_model
+        sd.load_model = lambda: model
+        self.addCleanup(setattr, sd, "load_model", original)
+        code, _, err = self.ajuster("depth", "comprehensive")
+        self.assertEqual(code, 2)
+        self.assertIn("plancher", err)
+        model["scopes"]["security-patch"] = {**original()["scopes"]["security-patch"], "review_cap": "advisory"}
+        code, _, err = self.cmd("retenir", "--scope", "security-patch", "--reference", "c-1")
+        self.assertEqual(code, 2)
+        self.assertIn("review_cap", err)
+        self.assertEqual(self.out_path.read_bytes(), before, "rien d'écrit")
+
+    def test_motif_caracteres_de_controle_refuses(self):
+        self.evaluer()
+        for motif in ("a\u2028b", "a\x1bb", "a\u200eb"):
+            self.assertEqual(self.cmd("ajuster", "--depth", "comprehensive", "--point", "gate", "--motif", motif)[0], 2,
+                             repr(motif))
+
+    def test_ecriture_concurrente_pendant_evaluer(self):
+        self.evaluer()
+        original = sd.ensure_service
+
+        def concurrent(*args, **kwargs):
+            self.assertEqual(self.ajuster("verification", "renforcé")[0], 0)
+            return original(*args, **kwargs)
+
+        sd.ensure_service = concurrent
+        self.addCleanup(setattr, sd, "ensure_service", original)
+        code, _, err = self.evaluer()
+        self.assertEqual(code, 2)
+        self.assertIn("ecriture_concurrente", err)
+        data = self.output()
+        self.assertEqual(data["axes_releves"]["verification"], "renforcé", "le relèvement n'est pas perdu")
+        self.assertEqual(data["historique"][-1]["action"], "ajuster")
+        sd.ensure_service = original
+        self.assertEqual(self.evaluer()[1]["axes_en_vigueur"]["verification"], "renforcé")
+
+    def test_creation_concurrente_refusee(self):
+        original = sd.ensure_service
+
+        def concurrent(*args, **kwargs):
+            sd.ensure_service = original
+            self.assertEqual(self.evaluer()[0], 0)
+            return original(*args, **kwargs)
+
+        sd.ensure_service = concurrent
+        self.addCleanup(setattr, sd, "ensure_service", original)
+        self.assertEqual(self.evaluer()[0], 2)
+
+    def test_verrou_lien_symbolique_refuse(self):
+        self.evaluer()
+        before = self.out_path.read_bytes()
+        lock = self.out_path.parent / f".{sd.OUTPUT_NAME}.lock"
+        lock.unlink()
+        os.symlink(self.root / "ailleurs", lock)
+        code, _, err = self.ajuster("depth", "comprehensive")
+        self.assertEqual(code, 2)
+        self.assertIn("verrou", err)
+        self.assertEqual(self.out_path.read_bytes(), before)
+        self.assertFalse((self.root / "ailleurs").exists())
+
+    def test_entrees_ajuster_jamais_evincees(self):
+        self.evaluer()
+        self.ajuster("depth", "comprehensive")
+        data = self.output()
+        data["historique"] += [{"action": "evaluer"}] * (sd.MAX_HISTORY + 5)
+        sd.write_output(self.out_path, data)
+        self.evaluer()
+        self.assertIn("ajuster", [h["action"] for h in self.output()["historique"]])
+
+
 class ReadTests(Base):
     def test_lire(self):
         self.scenario(artefact(["mvp"]))

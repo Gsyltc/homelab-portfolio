@@ -4,6 +4,8 @@
   scope_detection.py evaluer --projet P --issue I --demande F [--laya-dir L] [--delai 180] [--limite 12000]
                              [--task T] [--stack S]
   scope_detection.py retenir --projet P --issue I --scope S --reference RÉF
+  scope_detection.py ajuster --projet P --issue I (--depth D | --verification V) --point invocation|confirmation|gate
+                             --motif M [--reference RÉF]
   scope_detection.py lire    --projet P --issue I
 
 Données lues à chaque appel, jamais recopiées : `scope_schema` de `core/common/stage-lint.json` (`priority`, `default`,
@@ -25,13 +27,25 @@ Relance : `evaluer` ne change jamais `scope_retenu` ; le scope proposé ne fait 
 contrôle égal, le plus prioritaire reste). `retenir` trace le Keep ou le Modify du gate léger avec la référence du
 commentaire de l'humain ; il marque `sous_plancher` un scope moins contrôlé que la proposition ou que le scope déjà
 retenu, ou qui quitte un scope gardé (`scope_schema.guarded`). Le script ne vérifie que la forme de la référence : son
-auteur est vérifié par le coordinateur. `lire` rend le scope en vigueur ; fichier absent, refusé, illisible ou modifié
-(empreinte) : aucun scope, code 1.
+auteur est vérifié par le coordinateur. `lire` rend le scope en vigueur et ses axes en vigueur ; fichier absent,
+refusé, illisible ou modifié (empreinte) : aucun scope, code 1.
+
+Overrides d'axes (`ajuster`) : relever seulement. Une valeur strictement plus haute que la valeur en vigueur (ordre de
+`enums`) est retenue dans `axes_releves` et tracée ; égale ou plus basse : refus, code 2, rien d'écrit. Abaisser le
+contrôle passe uniquement par un re-scoping (`retenir`). Axes en vigueur : pour chaque axe, le maximum entre la valeur du
+scope en vigueur et la valeur relevée ; un re-scoping ne fait jamais tomber un relèvement. `review_cap` en vigueur :
+celui du scope, sauf vérification relevée (alors `review_cap_by_verification`). Planchers des scopes gardés
+(`guarded`) contrôlés à chaque écriture : axes en vigueur sous plancher ou `review_cap` non nul ⇒ code 2, rien d'écrit.
+
+Écriture : sous verrou exclusif voisin, et seulement si l'empreinte du fichier est celle lue au départ ; sinon code 2,
+rien d'écrit (une écriture concurrente ne perd jamais un relèvement ni une retenue). L'empreinte détecte une écriture
+hors script, pas une falsification délibérée qui la recalcule. Sans verrou POSIX (`fcntl`), seule la comparaison
+d'empreinte protège.
 
 Écrit `<projet>/.a-valider/<issue>/verdict_scope.json`. L'intention est une donnée non fiable : lecture confinée au
 projet, sans lien symbolique, taille bornée ; aucun extrait en sortie. Seuil provisoire, calibration différée.
 
-Codes retour : 0 ; 1 (`lire` : aucun scope en vigueur) ; 2 (entrée invalide, rien d'écrit). Python >= 3.9, stdlib.
+Codes retour : 0 ; 1 (`lire` : aucun scope en vigueur) ; 2 (entrée invalide, override refusé ou plancher d'un scope gardé, rien d'écrit). Python >= 3.9, stdlib.
 """
 
 from __future__ import annotations
@@ -44,9 +58,15 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - plateforme sans verrou POSIX
+    fcntl = None  # type: ignore[assignment]
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -66,7 +86,10 @@ MAX_OUTPUT_BYTES = 1_048_576
 MAX_HISTORY = 200
 _REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/#-]{2,79}$")
 _FM_LINE = re.compile(r"^([a-z_]+):\s*(.*)$")
-HUMAN_ACTIONS = frozenset({"retenir"})
+HUMAN_ACTIONS = frozenset({"retenir", "ajuster"})
+AXES = ("depth", "verification")
+POINTS = ("invocation", "confirmation", "gate")
+MAX_MOTIF = 200
 FIELDS = ("scope_propose", "motif", "evalue", "a_confirmer", "oui", "doutes", "mots_cles", "candidats",
           "scope_retenu", "reference", "sous_plancher")
 
@@ -119,8 +142,11 @@ def load_model() -> dict[str, Any]:
     if (rule.get("type") != "tous_les_oui" or list(values) != list(contract.get("questions") or {})
             or sorted(values.values()) != sorted(n for n in priority if n != default)):
         raise InputError("contrat invalide : règle `tous_les_oui` et une question par scope hors défaut attendues")
+    guarded = schema.get("guarded") or {}
     return {"schema": schema, "priority": priority, "default": default, "scopes": scopes, "contract": contract,
-            "guarded": list((schema.get("guarded") or {}).get("scopes") or [])}
+            "enums": {k: list(enums[k]) for k in AXES}, "cap_by_verification": dict(schema["review_cap_by_verification"]),
+            "guarded": list(guarded.get("scopes") or []),
+            "floors": {"depth": guarded.get("min_depth"), "verification": guarded.get("min_verification")}}
 
 
 def rank(model: dict[str, Any], name: str) -> tuple[int, int, int]:
@@ -193,7 +219,8 @@ def below_floor(model: dict[str, Any], chosen: str, refs: list[str]) -> bool:
 def merge(model: dict[str, Any], prev: dict[str, Any] | None, new: dict[str, Any], warnings: list[str]) -> dict[str, Any]:
     """Relance monotone : la proposition ne descend jamais ; le scope retenu par l'humain ne change jamais."""
     out = dict(new)
-    out.update({"scope_retenu": None, "reference": None, "sous_plancher": False})
+    out.update({"scope_retenu": None, "reference": None, "sous_plancher": False,
+                "axes_releves": dict((prev or {}).get("axes_releves") or empty_raised())})
     if prev is None:
         return out
     if _key(model, prev["scope_propose"]) > _key(model, new["scope_propose"]):
@@ -209,8 +236,48 @@ def merge(model: dict[str, Any], prev: dict[str, Any] | None, new: dict[str, Any
     return out
 
 
+def empty_raised() -> dict[str, Any]:
+    return {k: None for k in AXES}
+
+
+def current_scope(data: dict[str, Any]) -> str:
+    return data.get("scope_retenu") or data["scope_propose"]
+
+
+def effective_axes(model: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+    """Axes en vigueur : maximum (ordre de `enums`) entre le scope en vigueur et les relèvements ; plafond recalculé."""
+    base = model["scopes"][current_scope(data)]
+    raised = data.get("axes_releves") or {}
+    out: dict[str, Any] = {}
+    for key in AXES:
+        order, value = model["enums"][key], base[key]
+        if raised.get(key) in order and order.index(raised[key]) > order.index(value):
+            value = raised[key]
+        out[key] = value
+    order = model["enums"]["verification"]
+    lifted = order.index(out["verification"]) > order.index(base["verification"])
+    out["review_cap"] = model["cap_by_verification"].get(out["verification"]) if lifted else base["review_cap"]
+    return out
+
+
+def check_floors(model: dict[str, Any], data: dict[str, Any]) -> None:
+    """Contrôle défensif des scopes gardés à chaque écriture (impossible quand `schema-scopes` passe)."""
+    name = current_scope(data)
+    if name not in model["guarded"]:
+        return
+    eff = effective_axes(model, data)
+    for key in AXES:
+        floor, order = model["floors"][key], model["enums"][key]
+        if floor in order and order.index(eff[key]) < order.index(floor):
+            raise InputError(f"scope gardé `{name}` : `{key}: {eff[key]}` sous le plancher `{floor}`, rien d'écrit")
+    if eff["review_cap"] is not None:
+        raise InputError(f"scope gardé `{name}` : `review_cap: {eff['review_cap']}` interdit, rien d'écrit")
+
+
 def fingerprint(data: dict[str, Any]) -> str:
     body = {k: data.get(k) for k in FIELDS}
+    if "axes_releves" in data:
+        body["axes_releves"] = data["axes_releves"]
     body["historique"] = data.get("historique")
     return sha16(json.dumps(body, ensure_ascii=False, sort_keys=True))
 
@@ -226,8 +293,11 @@ def read_existing(model: dict[str, Any], path: Path) -> tuple[dict[str, Any] | N
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None, "fichier_illisible"
+    raised = data.get("axes_releves") if isinstance(data, dict) else None
     if (not isinstance(data, dict) or data.get("scope_propose") not in model["scopes"]
-            or data.get("scope_retenu") not in (None, *model["scopes"]) or not isinstance(data.get("historique"), list)):
+            or data.get("scope_retenu") not in (None, *model["scopes"]) or not isinstance(data.get("historique"), list)
+            or not (raised is None or (isinstance(raised, dict) and set(raised) <= set(AXES)
+                                       and all(v is None or v in model["enums"][k] for k, v in raised.items())))):
         return None, "fichier_invalide"
     if data.get("empreinte") != fingerprint(data):
         return None, "fichier_modifie"
@@ -241,8 +311,10 @@ def existing_or_fail(model: dict[str, Any], path: Path) -> dict[str, Any] | None
     return data
 
 
-def write_output(path: Path, data: dict[str, Any]) -> None:
+def write_output(path: Path, data: dict[str, Any], model: dict[str, Any] | None = None) -> None:
     """Écriture atomique par fichier temporaire exclusif ; entrées humaines de l'historique jamais évincées."""
+    if model is not None:
+        check_floors(model, data)
     history = data["historique"]
     if len(history) > MAX_HISTORY:
         human = [h for h in history if h.get("action") in HUMAN_ACTIONS]
@@ -260,6 +332,32 @@ def write_output(path: Path, data: dict[str, Any]) -> None:
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise
+
+
+@contextmanager
+def _locked(path: Path) -> Iterator[None]:
+    """Verrou exclusif voisin du fichier d'état, tenu de la comparaison à l'écriture."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(path.parent / f".{path.name}.lock", os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    except OSError as exc:
+        raise InputError(f"verrou de {OUTPUT_NAME} refusé ({type(exc).__name__}) : rien d'écrit") from exc
+    try:
+        if fcntl is not None:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
+def commit(model: dict[str, Any], path: Path, prev: dict[str, Any] | None, data: dict[str, Any]) -> None:
+    """Écrit seulement si le fichier n'a pas changé depuis sa lecture (empreinte) : aucune mise à jour perdue."""
+    with _locked(path):
+        current, cause = read_existing(model, path)
+        if cause or (current or {}).get("empreinte") != (prev or {}).get("empreinte"):
+            raise InputError(f"{OUTPUT_NAME} modifié pendant l'opération ({cause or 'ecriture_concurrente'}) : "
+                             "rien d'écrit, relancer la commande")
+        write_output(path, data, model)
 
 
 def axes(model: dict[str, Any], name: str | None) -> dict[str, Any] | None:
@@ -336,7 +434,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
                  "avertissements": warnings})
     data["historique"].append({"le": data["genere_le"], "action": "evaluer", "scope_propose": verdict["scope_propose"],
                                "motif": verdict["motif"], "passage": new["motif"]})
-    write_output(out_path, data)
+    commit(model, out_path, prev, data)
     return report(model, data, out_path, trace.get("journal"))
 
 
@@ -359,13 +457,47 @@ def retain(args: argparse.Namespace) -> dict[str, Any]:
     under = below_floor(model, args.scope, refs)
     data = base_document(model, issue, prev)
     data.update({k: prev.get(k) for k in FIELDS})
+    data["axes_releves"] = dict(prev.get("axes_releves") or empty_raised())
     data.update({"scope_retenu": args.scope, "reference": args.reference, "sous_plancher": under, "a_confirmer": False,
                  "axes": axes(model, prev["scope_propose"]), "service": prev.get("service"),
                  "sources": prev.get("sources") or [], "avertissements": []})
     data["historique"].append({"le": data["genere_le"], "action": "retenir", "scope_retenu": args.scope,
                                "reference": args.reference, "avant": prev.get("scope_retenu") or prev["scope_propose"],
                                "sous_plancher": under})
-    write_output(out_path, data)
+    commit(model, out_path, prev, data)
+    return report(model, data, out_path, None)
+
+
+def adjust(args: argparse.Namespace) -> dict[str, Any]:
+    """Override d'un axe : relever seulement ; égal ou plus bas refusé (abaisser passe par `retenir`)."""
+    _, issue, out_path = project_and_path(args)
+    if args.reference is not None:
+        check_reference(args.reference)
+    motif = (args.motif or "").strip()
+    if not motif or len(motif) > MAX_MOTIF or any(unicodedata.category(c)[0] == "C" or unicodedata.category(c) in ("Zl", "Zp")
+                                                  for c in motif):
+        raise InputError(f"--motif : une ligne non vide, {MAX_MOTIF} caractères au plus")
+    key, value = ("depth", args.depth) if args.depth is not None else ("verification", args.verification)
+    model = load_model()
+    order = model["enums"][key]
+    if value not in order:
+        raise InputError(f"--{key} : valeur hors énumération ({', '.join(order)})")
+    prev = existing_or_fail(model, out_path)
+    if prev is None:
+        raise InputError(f"{OUTPUT_NAME} absent : lancer `evaluer` avant d'ajuster un axe")
+    before = effective_axes(model, prev)[key]
+    if order.index(value) <= order.index(before):
+        raise InputError(f"`{key}: {value}` n'est pas plus haut que la valeur en vigueur `{before}` : un override ne fait "
+                         "que relever ; abaisser le contrôle passe par un re-scoping tracé (`retenir --reference`)")
+    data = base_document(model, issue, prev)
+    data.update({k: prev.get(k) for k in FIELDS})
+    data["axes_releves"] = {**empty_raised(), **(prev.get("axes_releves") or {}), key: value}
+    data.update({"axes": axes(model, prev["scope_propose"]), "service": prev.get("service"),
+                 "sources": prev.get("sources") or [],
+                 "avertissements": [f"axe relevé : `{key}` {before} → {value} ({args.point}) : à signaler à l'humain"]})
+    data["historique"].append({"le": data["genere_le"], "action": "ajuster", "point": args.point, "axe": key,
+                               "avant": before, "apres": value, "motif": motif, "reference": args.reference})
+    commit(model, out_path, prev, data)
     return report(model, data, out_path, None)
 
 
@@ -388,7 +520,9 @@ def read_scope(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
 
 def report(model: dict[str, Any], data: dict[str, Any], out_path: Path, journal: str | None) -> dict[str, Any]:
     current = data.get("scope_retenu") or data["scope_propose"]
-    out = {"scope": current, "retenu": bool(data.get("scope_retenu")), "axes_scope": axes(model, current)}
+    out = {"scope": current, "retenu": bool(data.get("scope_retenu")), "axes_scope": axes(model, current),
+           "axes_en_vigueur": effective_axes(model, data),
+           "axes_releves": dict(data.get("axes_releves") or empty_raised())}
     out.update({k: data.get(k) for k in FIELDS})
     out.update({"axes": axes(model, data["scope_propose"]), "sortie": str(out_path), "service": data.get("service"),
                 "journal": journal, "avertissements": data.get("avertissements") or [], "calibration": NOTE})
@@ -415,6 +549,14 @@ def main(argv: list[str] | None = None) -> int:
     common(p)
     p.add_argument("--scope", required=True, help="scope retenu par l'humain au gate léger")
     p.add_argument("--reference", required=True, help="identifiant du commentaire de l'humain")
+    p = sub.add_parser("ajuster")
+    common(p)
+    axis = p.add_mutually_exclusive_group(required=True)
+    axis.add_argument("--depth", help="Depth relevée (valeur de `scope_schema.enums.depth`)")
+    axis.add_argument("--verification", help="vérification relevée (valeur de `scope_schema.enums.verification`)")
+    p.add_argument("--point", required=True, choices=POINTS, help="point d'override")
+    p.add_argument("--motif", required=True, help="motif du relèvement (une ligne)")
+    p.add_argument("--reference", help="identifiant du commentaire de l'humain, s'il en est à l'origine")
     p = sub.add_parser("lire")
     common(p)
     args = parser.parse_args(argv)
@@ -422,7 +564,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.commande == "lire":
             code, result = read_scope(args)
         else:
-            code, result = 0, {"evaluer": evaluate, "retenir": retain}[args.commande](args)
+            code, result = 0, {"evaluer": evaluate, "retenir": retain, "ajuster": adjust}[args.commande](args)
     except (InputError, review.ReviewError) as exc:
         sys.stderr.write(f"scope_detection : {exc}\n")
         return 2

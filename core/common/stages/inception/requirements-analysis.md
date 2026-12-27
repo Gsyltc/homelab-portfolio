@@ -34,7 +34,7 @@ Recueillir les besoins au niveau de détail dicté par l'axe Depth.
 - **Standard** : besoins fonctionnels et non fonctionnels (performance, sécurité, scalabilité, portabilité, maintenabilité).
 - **Complète** : haut risque — besoins détaillés avec traçabilité.
 
-Sous `poc` et `express`, la Depth par défaut est `minimal` (fichier de scope) : niveau **Minimale**, sauf Depth relevée à la confirmation du scope.
+La Depth appliquée est `axes_en_vigueur.depth` de `python3 "$CORE_HOME/core/scripts/scope_detection.py" lire --projet <répertoire du projet> --issue <id de l'issue>` (`minimal` ⇒ **Minimale**, `standard` ⇒ **Standard**, `comprehensive` ⇒ **Complète**). Sous `poc` et `express`, elle vaut `minimal` sauf relèvement. Code non nul de `lire` : aucune Depth en vigueur, halt-and-ask.
 
 ### Step 1b — Registre : identifiants, priorité MoSCoW et domaine
 

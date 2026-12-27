@@ -142,7 +142,7 @@ Selon la méthodologie retenue :
   - Inception : proposition OpenSpec (proposal / design / tasks rangées en groupes / deltas EARS ; termes en MAJUSCULES conservés en anglais : `## ADDED/MODIFIED/REMOVED Requirements`, `WHEN`, `THEN`, `SHALL`, `GIVEN`), validée par l'humain **avant** l'ADR ([`openspec-proposal`](stages/inception/openspec-proposal.md)).
   - Construction : sensor `openspec-valide` et correctifs au contrôle final ; archivage à la livraison quand il n'y a pas de déploiement ([`delivery-handoff`](stages/construction/delivery-handoff.md), Step 1b).
   - Operation : archivage après déploiement validé ([`deployment-under-validation`](stages/operation/deployment-under-validation.md), Step 5).
-  - Sous `express` et `poc` : proposition **minimale** (Depth `minimal`), sans exemption.
+  - Sous `express` et `poc` : proposition **minimale** (Depth `minimal`, sauf relèvement : `axes_en_vigueur` de `scope_detection.py lire`), sans exemption.
   - Toute issue confiée à l'OpenSpec Expert porte l'étiquette `OpenSpec` si la plateforme en fournit ([`protocols/plateforme.md`](protocols/plateforme.md), primitive « Étiquette »).
 - **Autre méthodologie (BMAD…)** ⇒ appliquer le cycle demandé ; déléguer s'il existe un spécialiste, sinon le signaler à l'humain.
 - **`Aucune`** ⇒ parcours d'architecture standard (documentation + décisions structurantes + diagrammes produits par les architectes).
