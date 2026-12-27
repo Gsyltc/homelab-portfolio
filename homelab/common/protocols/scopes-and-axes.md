@@ -95,7 +95,7 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 |  | [`closure`](../stages/deploiement/closure.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 |  | [`rules-capitalization`](../stages/deploiement/rules-capitalization.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-> **Stages exécutés avant `scope-detection`.** Le scope n'est pas encore connu : `scopes:` liste les 10 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes d'Initialisation, `domain-triage` et `intent-capture` se lisent ainsi.
+> **Stages exécutés avant que le scope soit connu.** `scopes:` liste les 10 scopes et la `condition` du stage (domaine) porte le filtre. Les lignes d'Initialisation, `domain-triage`, `intent-capture` et `scope-detection` se lisent ainsi.
 
 > **Voies d'Idéation.** `intent-scope-approval` suit une seule voie (`requires_stage_any_of`), selon le domaine :
 >
@@ -122,6 +122,6 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 > - Les stages de production d'artefacts (`terraform-configuration`, `docker-compose-creation`, `quality-assurance`) sont **ignorés** : la mise à jour réutilise le fichier Terraform **existant** du service.
 > - Enjeu sécurité sur la montée de version : le scope bascule sur `security-patch` (report de priorité).
 
-**Ce que change chaque scope.** Un scope à chemin court (`config-change`) réduit le **nombre d'étapes** (Idéation resserrée, cadrage resserré, moins de contrôles intermédiaires) ; les scopes complets appliquent l'intégralité des phases. Dans tous les cas, la validation humaine avant toute action à impact et la répartition des rôles restent inchangées. **Un scope joue sur le nombre d'étapes, jamais sur qui les exécute** : raccourcir le parcours ne transfère jamais la responsabilité d'un spécialiste vers le Tech Lead.
+**Ce que change chaque scope.** Le chemin court (`config-change`) ignore le seul stage `terraform-configuration`, avec une Depth `minimal` et une vérification `advisory`. Dans tous les cas, la validation humaine avant toute action à impact et la répartition des rôles restent inchangées. **Un scope joue sur le nombre d'étapes, jamais sur qui les exécute** : raccourcir le parcours ne transfère jamais la responsabilité d'un spécialiste vers le Tech Lead.
 
 Affectation des agents par scope, renforcements sécurité (`security-patch` / `new-stack` plancher renforcé + sensors bloquants) : voir [`governance-security.md`](governance-security.md).

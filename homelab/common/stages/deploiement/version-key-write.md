@@ -11,11 +11,11 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [cle_version_ecrite]
-consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: depot_fichiers_confirme, required: true}]
-requires_stage: [required-parameters-collection, file-deposit]
+consumes: [{artifact: validation_humaine_explicite, required: true}, {artifact: parametres_requis_complets, required: true}, {artifact: depot_fichiers_confirme, required: true}]
+requires_stage: [required-parameters-collection, human-granular-validation, file-deposit]
 sensors: [vault-secret-exists]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
-inputs: "Version validée au Cadrage (`parametres.json`, clé de version de `vault.variables`) + dépôt des fichiers confirmé"
+inputs: "Version validée au Cadrage (`parametres.json`, clé de version de `vault.variables`) + validation des livrables + dépôt des fichiers confirmé"
 outputs: "Clé de version créée dans Vault (création seule), statut par clé consigné sur l'issue ; `parametres.json` conservé jusqu'à `closure`"
 ---
 
@@ -23,12 +23,13 @@ outputs: "Clé de version créée dans Vault (création seule), statut par clé 
 
 ## Objectif
 
-Créer dans Vault la clé de version que le compose référence (`${VERSION}`), sur la version validée au Cadrage. Aucune sollicitation de l'humain : la validation de la version au gate du Cadrage vaut accord. Seule cette clé est écrite ; les autres clés relèvent de [`vault-keys-write`](vault-keys-write.md).
+Créer dans Vault la clé de version que le compose référence (`${VERSION}`), sur la version validée au Cadrage. Aucune sollicitation de l'humain : la validation de la version au gate du Cadrage et celle des livrables ([`human-granular-validation`](../validation/human-granular-validation.md)) valent accord. Seule cette clé est écrite ; les autres clés relèvent de [`vault-keys-write`](vault-keys-write.md).
 
 ## Steps
 
 ### Step 1 — Contrôler avant d'écrire
 
+- Sans `validation_humaine_explicite` ou sans `depot_fichiers_confirme`, ne rien écrire.
 - Lancer `required-parameters` sur `.a-valider/<id-tâche>/<stack>/parametres.json` : forme de `vault` et valeur de la clé de version. Sur écart, ne rien écrire (retour au Cadrage).
 - Relever l'empreinte de la version validée : celle montrée avec la ligne `version` du Cadrage et consignée sur l'issue ([`required-parameters-collection`](../cadrage/required-parameters-collection.md) Step 9). Une version modifiée depuis cette validation produit une autre empreinte : l'écriture est refusée et la version revalidée au Cadrage.
 

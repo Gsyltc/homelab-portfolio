@@ -40,6 +40,8 @@ Règles facultatives, actives seulement si `<workflow>/common/stage-lint.json` l
   matrice-scopes         matrice stage × scope (`scope_matrix`, chemin relatif au workflow) : ❌ sur un stage actif,
                          ✅ ou ➖ sur un stage inactif, ✅ sur un scope de `scopes_alleges`, ➖ hors `scopes_alleges`,
                          ligne illisible, stage à scopes restreints sans ligne nommée
+  autorisation-validation  stage de `deployment_phase` (hors `autorisation_exempt`) qui n'exige (`required: true` ou
+                         `required_on`) aucun artefact produit dans `validation_phase`
   gate-artefact          artefact de `artefacts_requis` de `<workflow>/sensors/gates.md` sans stage producteur
   agent-inconnu          `lead_agent`, `reviewer` ou `support_agents` absent des `display_name` de
                          `<workflow>/agents/` et `common/agents/`
@@ -109,10 +111,10 @@ RULES = (
     "garde-fou-ordre", "voie-invalide", "renvoi-invalide",
     "scope-prerequis", "voie-scope", "voie-artefact", "gate-plafond", "imports-miroir", "tolerance",
     "matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages", "readme-reference",
-    "interventions-humaines", "schema-scopes", "compartiments",
+    "interventions-humaines", "schema-scopes", "compartiments", "autorisation-validation",
 )
 OPTIONAL_RULES = ("matrice-scopes", "gate-artefact", "agent-inconnu", "adr-dans-workflow", "conducteur-stages",
-                  "readme-reference", "interventions-humaines", "schema-scopes", "compartiments")
+                  "readme-reference", "interventions-humaines", "schema-scopes", "compartiments", "autorisation-validation")
 GATES = ("none", "light", "granular", "explicit")
 GATE_SCOPE_VALUES = ("none", "conditional")
 
@@ -653,6 +655,8 @@ def _workflow_rules(root: Path, wf: str, stages: list, producers: dict, enabled:
         devs += _check_conductor(root, wf, valid, unavailable)
     if "readme-reference" in enabled:
         devs += _check_readme_refs(root, wf)
+    if "autorisation-validation" in enabled:
+        devs += _check_validation_authorizations(root, wf, valid, producers, unavailable)
     if "interventions-humaines" in enabled:
         devs += _check_interventions(root, wf, valid, unavailable)
     if "schema-scopes" in enabled:
@@ -1071,6 +1075,32 @@ def _check_gate_artifacts(root: Path, wf: str, producers: dict) -> list:
                       f"`{art}` exigé par la frontière « {boundary} » sans stage producteur : "
                       "ajouter l'artefact au `produces` du stage qui le produit, ou le retirer de `artefacts_requis`", wf)
             for art, (line, boundary) in gate_artifact_lines(root, wf).items() if art not in producers]
+
+
+def _check_validation_authorizations(root: Path, wf: str, stages: list, producers: dict, unavailable: list) -> list:
+    """Chaque stage de déploiement exige (`required: true` ou `required_on`) un artefact produit en Validation.
+
+    Phases lues dans `deployment_phase` et `validation_phase` ; `autorisation_exempt` liste les stages
+    sans action à autoriser.
+    """
+    deployment, validation = deployment_phase(root, wf), _phase_config(root, wf, "validation_phase")
+    exempt = _config(root, wf, "autorisation_exempt")
+    exempt = [] if exempt is None else exempt
+    if not deployment or not validation or not (isinstance(exempt, list) and all(isinstance(s, str) for s in exempt)):
+        unavailable.append(f"{wf} : `autorisation-validation` attend `deployment_phase`, `validation_phase` "
+                           "et, si présent, une liste de slugs `autorisation_exempt`")
+        return []
+    devs: list = []
+    for st in stages:
+        if st.folder != deployment or st.slug in exempt:
+            continue
+        needed = {a for a, required in st.consumed() if required} | set(st.required_on())
+        if not any(p.folder == validation for art in needed for p in producers.get(art, [])):
+            devs.append(Deviation(
+                "autorisation-validation", st.rel, st.meta_lines.get("consumes", 1),
+                f"aucun artefact de la phase `{validation}` exigé : ajouter à `consumes` l'artefact "
+                "d'autorisation (`required: true` ou `required_on`)", st.workflow, st.folder))
+    return devs
 
 
 def _agent_names(root: Path, wf: str) -> set:

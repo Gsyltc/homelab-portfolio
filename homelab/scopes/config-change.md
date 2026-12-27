@@ -9,7 +9,7 @@ description: "Modification d'une variable existante sans impact sécurité — c
 # Scope `config-change`
 
 Modification d'une **variable existante** (valeur d'un paramètre déjà en place), **sans aucun
-impact sécurité**. Chemin court : parcours resserré, moins de contrôles intermédiaires, mais **jamais** de transfert de
+impact sécurité**. Chemin court : seul le stage `terraform-configuration` est ignoré, mais **jamais** de transfert de
 responsabilité vers le Tech Lead ni de levée de la validation humaine avant action à impact.
 
 Axes par défaut : Depth **`minimal`** (on ne réécrit que ce qui change) et vérification

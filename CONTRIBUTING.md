@@ -120,6 +120,7 @@ python3 -m unittest discover -s scripts/tests
 | `imports-miroir` | `Imports:` différent de `sensors:` : ajouter ou supprimer l'id |
 | `tolerance` | entrée de `tolerated` mal formée ou sans écart : compléter ou supprimer |
 | `matrice-scopes` *(facultative)* | matrice stage × scope (`scope_matrix`) en désaccord avec les `scopes` de la fiche et les `scopes_alleges` de la fiche (❌ sur un stage actif, ✅ ou ➖ sur un stage inactif, ✅ sur un scope allégé, ➖ hors `scopes_alleges`), ligne illisible, stage à scopes restreints sans ligne nommée : la fiche fait foi |
+| `autorisation-validation` *(facultative)* | stage de `deployment_phase` (hors `autorisation_exempt`) qui n'exige aucun artefact produit dans `validation_phase` : ajouter l'autorisation à `consumes` (`required: true` ou `required_on`). Activée pour `homelab` |
 | `gate-artefact` *(facultative)* | artefact de `artefacts_requis` (`<workflow>/sensors/gates.md`) sans stage producteur : l'ajouter au `produces` du stage ou le retirer de la frontière |
 | `agent-inconnu` *(facultative)* | `lead_agent`, `reviewer` ou `support_agents` absent des `display_name` de `<workflow>/agents/` et `common/agents/` |
 | `adr-dans-workflow` *(facultative)* | numéro ou lien d'ADR dans un `.md` ou `.json` du workflow, hors `README.md` et `scripts/` : le lien composant → ADR vit dans `decisions/` |
