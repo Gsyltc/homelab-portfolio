@@ -21,7 +21,7 @@ Défaut : `standard`. **Invariants non négociables quel que soit le scope** (au
 
 ## Auto-détection & désambiguïsation
 
-Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** avant démarrage (jamais de démarrage silencieux). Les mots-clés déclencheurs sont **déclarés en données** dans le champ `keywords:` de chaque fichier [`../../scopes/<name>.md`](../../scopes/) (source d'identité). Ordre de priorité en cas de correspondances multiples :
+Scope proposé **calculé** par `core/scripts/scope_detection.py` à [`scope-definition`](../stages/ideation/scope-definition.md), puis **confirmé explicitement** avant démarrage (jamais de démarrage silencieux) au gate léger ([`intent-scope-approval`](../stages/ideation/intent-scope-approval.md)), qui trace le scope retenu. Le script combine un contrat Laya (une question par scope hors défaut) et les mots-clés déclarés en données dans le champ `keywords:` de chaque fichier [`../../scopes/<name>.md`](../../scopes/) : un mot-clé seul n'est qu'un doute. Plancher : un doute ne fait que monter le contrôle ; `poc` et `express` ne sont proposés que sur un résultat sûr. Règle complète : source unique dans le script. Ordre de priorité en cas de correspondances multiples :
 
 `security-patch` > `enterprise` > `infra` > `feature` > `mvp` > `poc` > `express` > `standard`
 

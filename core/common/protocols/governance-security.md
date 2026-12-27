@@ -221,7 +221,7 @@ Chaque fois qu'un agent notifie l'humain (mention humaine sur blocage, ou toute 
 - **`enterprise`** : classification des données et applicabilité des normes tracées dans le registre de décisions (y compris « aucune norme requise ») ; Depth ≥ `standard` ; revue de sécurité de l'ADR **complète**.
 - **`express`** : aucun allègement sur action à impact ; dès déploiement, `security-consistency-check` lance ses revues et la vérification est ≥ `standard`. Sans déploiement, le stage consigne « sans objet : plancher OWASP / STRIDE actif ».
 - **`poc`** : jetable, **non promouvable** tel quel ; toute reprise re-déclenche le contrôle sécurité complet du scope cible.
-- **Re-scoping abaissant le contrôle** d'un travail sécuritaire ⇒ validation humaine explicite tracée (STRIDE : Elevation of Privilege / Tampering sur le routage). L'auto-détection est un plancher, jamais un plafond.
+- **Re-scoping abaissant le contrôle** d'un travail sécuritaire ⇒ validation humaine explicite tracée (STRIDE : Elevation of Privilege / Tampering sur le routage). Le scope calculé par `core/scripts/scope_detection.py` est un plancher, jamais un plafond : un doute ne fait que monter le contrôle, et un scope retenu en dessous est marqué `sous_plancher` avec la référence du commentaire de l'humain.
 - Détail : [`scopes-and-axes.md`](scopes-and-axes.md).
 
 ## Learning loop — clauses de sécurité (SEC-1..5)

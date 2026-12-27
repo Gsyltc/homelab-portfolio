@@ -100,6 +100,10 @@ Permettre l'ajustement des deux axes dans les deux sens sans restriction.
 - **IMP-003** : Le passage structurel aux 5 phases AI-DLC est traité à un stage ultérieur ; la matrice s'adossera alors à la nouvelle ossature de phases.
 - **IMP-004** : Contrôle sécurité (Architecte cybersécurité) réalisé sur les scopes touchant la sécurité (`security-patch`, `enterprise`, `poc`, `express`) — section validée sous réserve de R1→R3 (haute priorité) et R4→R8 (recommandés), tous intégrés. Analyse conduite sous OWASP / STRIDE (aucune norme spécifique demandée pour ce contrôle).
 
+## Historique des amendements
+
+- 2026-12-27 : partie « Auto-détection » remplacée par [ADR-0140](0140-scope-propose-par-classification-laya-avec-plancher.md) : le scope proposé est calculé par un script sur contrat Laya (une question par scope hors défaut), les mots-clés des fichiers de scope ne sont plus qu'un signal (seul, un doute) ; l'ordre de priorité et le défaut sont conservés ; un doute ne fait que monter le contrôle et `poc` / `express` ne sont proposés que sur un résultat sûr ; le scope retenu au gate est tracé avec la référence du commentaire de l'humain. Confirmation explicite avant démarrage, R3 et R8 inchangés (R8 est désormais porté par le script).
+
 ## Références
 
 - **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
