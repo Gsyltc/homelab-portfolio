@@ -91,6 +91,7 @@ Rendre le sensor bloquant sous le seuil du gate planification / réalisation.
 ## Historique des amendements
 
 - 2026-12-16 : décision 3 (rattachement aux quatre stages de Construction à gate granulaire) remplacée par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md) : `checklist-progress` est rattaché au seul gate granulaire de la Construction, `consolidation-handoff`. Le sensor, son script et son contrat sont inchangés.
+- 2026-12-27 : décisions 2 et 4 (« lit et restitue, ne recalcule rien », « n'émet jamais `⚠️` ») remplacées en partie par l'[ADR-0143](0143-bareme-checklist-et-gate-calcules-par-script.md) : le sensor appelle `checklist_score.py`, restitue les % calculés et le verdict du gate, et émet `⚠️` quand un % porté diffère du % calculé. Il reste advisory et n'écrit rien.
 
 ## Références
 
