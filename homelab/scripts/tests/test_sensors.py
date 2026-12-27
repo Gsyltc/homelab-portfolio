@@ -664,8 +664,26 @@ class TestVersionImpactAcceptance(unittest.TestCase):
                                 "version": "2.0.0", "enjeux": ["rupture"]}}
 
     def run_with(self, data) -> dict:
+        if "rapport" not in data:
+            version, halt = data.get("version_cible"), data.get("halt") is True
+            report = {"type": "Docker Swarm", "diff_variables": "realise", "services": [
+                {"nom": "app", "cle": "VERSION", "actuelle": "1.0.0", "visee": version, "versions_lues": [version]}]}
+            if halt:
+                report |= {"changements": [{"changement": "a", "action": "b"}], "recommandation": "x"}
+            data = {**data, "rapport": report}
         self.p.write(self.REL, json.dumps(data))
         return fire(self.p.root, "version-impact-acceptance", [self.REL])
+
+    def test_halt_controle_apres_report_vers_security_patch(self):
+        data = self.halted()
+        del data["acceptation"]
+        self.p.write(self.REL, json.dumps(data))
+        _, out = sensor.run_gate("phase1-sortie", self.p.root, "security-patch", set(), "test", ".a-valider/" + "/".join(Path(self.REL).parts[1:-1]))
+        self.assertIn("version-impact-acceptance [BLOQUANT] : ⚠️", out)
+
+    def test_sans_fichier_hors_mise_a_jour_sans_objet(self):
+        _, out = sensor.run_gate("phase1-sortie", self.p.root, "new-stack", set(), "test", ".a-valider/T-1/app")
+        self.assertIn("version-impact-acceptance [BLOQUANT] : ✅", out)
 
     def findings(self, rep: dict) -> str:
         return " ".join(f for r in rep["results"] for f in r["findings"])

@@ -41,7 +41,7 @@ Scope auto-détecté par mots-clés (FR / EN) puis **confirmé explicitement** a
 
 **Scopes Home Assistant.** `home-assistant-ecriture` et `home-assistant-lecture` sont détectés sous le domaine `home-assistant` seulement ([`scope-detection`](../stages/ideation/scope-detection.md)) : ils ne concurrencent pas les scopes de stack. Objet (`automatisation`, `scène`, `script`, `entité`, `appareil`) absent, verbes contradictoires ou absents : `home-assistant-lecture` (défaut), avec `scope_a_arbitrer`.
 
-**`service-version-update` vs `stack-update`.** `service-version-update` est une **spécialisation ciblée** de `stack-update` : il l'emporte dès qu'un déclencheur « nouvelle version / montée de version / release » vise un service **existant**. Il reste **sous** `security-patch` : si la montée de version porte un enjeu sécurité (CVE, auth, exposition, secrets), `security-patch` l'emporte et impose son plancher renforcé.
+**`service-version-update` vs `stack-update`.** `service-version-update` est une **spécialisation ciblée** de `stack-update` : il l'emporte dès qu'un déclencheur « nouvelle version / montée de version / release » vise un service **existant**. Il reste **sous** `security-patch` : si la montée de version porte un enjeu sécurité (CVE, auth, exposition, secrets), `security-patch` l'emporte et impose son plancher renforcé ; un halt en cours est d'abord levé par l'acceptation dédiée.
 
 **Le doute ne bascule jamais vers `config-change`** : dès qu'un seul déclencheur d'un scope plus élevé s'applique, ou en cas de doute sur l'impact sécurité, le scope supérieur s'impose. L'auto-détection est un **plancher** : la confirmation humaine peut monter le contrôle, et ne le descend pas sans trace.
 
@@ -120,7 +120,7 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 >   - `version-update-approval` **porte le gate léger unique**.
 >   - Sur une **seule** acceptation humaine, `version-update-application` écrit `VERSION` dans Vault, puis `kestra-deployment` déploie.
 > - Les stages de production d'artefacts (`terraform-configuration`, `docker-compose-creation`, `quality-assurance`) sont **ignorés** : la mise à jour réutilise le fichier Terraform **existant** du service.
-> - Enjeu sécurité sur la montée de version : le scope bascule sur `security-patch` (report de priorité).
+> - Enjeu sécurité sur la montée de version : le scope bascule sur `security-patch` (report de priorité), après l'acceptation dédiée si un halt est en cours.
 
 **Ce que change chaque scope.** Le chemin court (`config-change`) ignore le seul stage `terraform-configuration`, avec une Depth `minimal` et une vérification `advisory`. Dans tous les cas, la validation humaine avant toute action à impact et la répartition des rôles restent inchangées. **Un scope joue sur le nombre d'étapes, jamais sur qui les exécute** : raccourcir le parcours ne transfère jamais la responsabilité d'un spécialiste vers le Tech Lead.
 

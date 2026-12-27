@@ -21,13 +21,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sensorlib.common import OK, UNAVAILABLE, Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
+from version_report import validate as validate_report  # noqa: E402
 
 ID = "version-impact-acceptance"
-KEYS = {"version_cible", "controles", "enjeux", "halt", "blocage", "acceptation"}
+KEYS = {"version_cible", "controles", "enjeux", "halt", "blocage", "acceptation", "rapport"}
 # Motifs du sensor `version-impact-checks` (source : homelab/sensors/sensors/version-impact-checks.md)
-MOTIFS = {"rupture_declaree", "pre_version", "source_introuvable", "source_vide", "source_tronquee"}
+MOTIFS = {"rupture_declaree", "pre_version", "source_introuvable", "source_vide", "source_tronquee",
+          "variable_env", "impact_securite"}
+# Enjeu que chaque motif impose (table du stage `version-impact-analysis`, Step 3)
+ENJEU_DU_MOTIF = {"rupture_declaree": "rupture", "pre_version": "non_stable", "source_introuvable": "source_incomplete",
+                  "source_vide": "source_incomplete", "source_tronquee": "source_incomplete",
+                  "variable_env": "variable_env", "impact_securite": "impact_securite"}
 BLOCAGE_KEYS = {"commentaire", "date"}
-ACCEPTATION_KEYS = {"par", "commentaire", "date", "version", "enjeux"}
+ACCEPTATION_KEYS = {"par", "commentaire", "date", "version", "versions", "enjeux"}
 
 
 def _str(v) -> bool:
@@ -67,6 +73,13 @@ def _check_acceptation(acc, p: dict, blocage: dict, gaps: list[str]) -> None:
         gaps.append("acceptation.date : doit être postérieure au blocage")
     if acc.get("version") != p.get("version_cible"):
         gaps.append("acceptation.version : doit être la version cible analysée (nouvelle version : nouvelle acceptation)")
+    report = p.get("rapport")
+    services = report.get("services") if isinstance(report, dict) else None
+    targets = {s["visee"] for s in services if isinstance(s, dict) and isinstance(s.get("visee"), str)} if isinstance(services, list) else set()
+    if len(targets) > 1:
+        versions = acc.get("versions")
+        if not (isinstance(versions, list) and all(isinstance(v, str) for v in versions) and targets <= set(versions)):
+            gaps.append("acceptation.versions : chaque version visée doit être nommée")
     named = acc.get("enjeux")
     if not (isinstance(named, list) and set(p.get("enjeux") or []) <= set(named)):
         gaps.append("acceptation.enjeux : chaque enjeu relevé doit être nommé (une acceptation ne couvre que les enjeux qu'elle nomme)")
@@ -86,6 +99,10 @@ def check(p: dict) -> list[str]:
     if not (isinstance(issues, list) and all(_str(i) for i in issues) and len(set(issues)) == len(issues)):
         gaps.append("enjeux : liste (éventuellement vide) de signaux distincts")
         issues = []
+    gaps += validate_report(p)
+    for m in motifs:
+        if ENJEU_DU_MOTIF[m] not in issues:
+            gaps.append(f"enjeux : le motif {m} impose l'enjeu {ENJEU_DU_MOTIF[m]}")
     halt = p.get("halt")
     if not isinstance(halt, bool):
         gaps.append("halt : booléen requis")

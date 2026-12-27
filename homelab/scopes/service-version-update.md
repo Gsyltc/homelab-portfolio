@@ -33,7 +33,8 @@ en **trois temps** :
 ```mermaid
 flowchart TD
     IA[version-impact-analysis - IDEATION] -->|enjeu : breaking change / version non stable / migration| BL[Issue bloquee - arbitrage humain]
-    IA -->|impact securite| SP[Report de priorite - scope security-patch]
+    IA -->|impact securite sans halt| SP[Report de priorite - scope security-patch]
+    BL -->|acceptation dediee, impact securite| SP
     IA -->|analyse OK| VA[version-update-approval - VALIDATION]
     VA -->|gate leger unique - une seule acceptation| GATE{Humain accepte ?}
     GATE -->|non| NO[Aucune ecriture - aucun deploiement]
@@ -80,7 +81,7 @@ n'est **jamais** affichée, loggée ni transmise ; l'écriture est tracée sur l
 Si la montée de version a un **impact sécurité** (correctif de CVE, durcissement, changement
 d'authentification / d'exposition / de secrets), `security-patch` **l'emporte** sur ce scope dans
 l'ordre de désambiguïsation : le plancher `comprehensive` / `renforcé` et les sensors sécurité
-bloquants s'appliquent alors. `service-version-update` ne vaut que pour une montée de version
+bloquants s'appliquent alors. Un halt en cours précède ce report : il reste à lever par l'acceptation dédiée. `service-version-update` ne vaut que pour une montée de version
 **sans** enjeu sécurité propre.
 
 Axes par défaut : Depth `standard`, vérification `standard` (analyse d'impact de version,
