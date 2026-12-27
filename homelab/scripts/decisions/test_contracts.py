@@ -201,7 +201,7 @@ class VersionImpactTests(unittest.TestCase):
     def test_halt_ferme_independant_de_laya_et_invariant_non_abaissable(self):
         """Échec fermé (Laya indisponible), acceptation humaine précise, invariant dans la mémoire de règles."""
         stage = (REPO / "homelab" / "common" / "stages" / "ideation" / "version-impact-analysis.md").read_text(encoding="utf-8")
-        for text in ("avant et indépendants de Laya", "jamais OK", "auteur de type **humain**", "postérieur", "les deux sources lues intégralement"):
+        for text in ("avant et indépendants de Laya", "jamais OK", "auteur de type **humain**", "postérieur", "toutes les sources déclarées lues intégralement"):
             with self.subTest(stage=text):
                 self.assertIn(text, stage)
         for path in ("common/protocols/governance-security.md", "rules/global.md"):

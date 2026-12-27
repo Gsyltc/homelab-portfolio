@@ -159,6 +159,9 @@ def run_sensor(sid: str, root: Path, paths: list[str] | None, manifests: dict[st
         targets, explicit = [], False
     elif paths is None:
         targets, explicit = [t for t in list_files(root, m.matches) if in_scope(t, scope_dir, extra)], False
+        only = m.meta.get("absent_hors_scope")  # artefact attendu sous ce seul scope, contrôlé ailleurs s'il existe
+        if only and not targets and scope not in (None, only):
+            return [Result(sid, scope_dir or "-", OK, f"sans objet : aucun fichier à contrôler hors scope {only}")]
         if scope_dir is not None and not targets:
             return [Result(sid, scope_dir, UNAVAILABLE, f"indisponible : aucun fichier concerné dans {scope_dir}")]
     else:

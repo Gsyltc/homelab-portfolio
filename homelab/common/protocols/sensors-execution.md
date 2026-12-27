@@ -35,7 +35,7 @@ Le code retour est **0** même en écart (advisory). `--strict` renvoie 1 en cas
   - `version-livrables` : versions des livrables au gate `phase3-phase4` et avant le dépôt ; `versions.json` est produit par `homelab/scripts/versions.py` ;
   - `required-parameters` : contrôle de `parametres.json` au gate `phase2-sortie` ;
   - `preselection-complete` : contrôle de `preselection.json` du Cadrage, avant `required-parameters`, gate `phase2-sortie` ;
-  - `version-impact-acceptance` (bloquant sur tous les scopes) : acceptation formelle dédiée de l'humain après un halt d'impact de version, gate `phase1-sortie-version-update`.
+  - `version-impact-acceptance` (bloquant sur tous les scopes) : acceptation formelle dédiée de l'humain après un halt d'impact de version, gates `phase1-sortie-version-update` et `phase1-sortie` (analyse présente, y compris après report vers `security-patch`).
 
 Sensors de faits branchés à la sortie de l'Initialisation (`phase0-sortie`) : `workspace-resolved` (bloquant), `stack-detection`, `domain-detection`. `version-impact-checks` est branché à `phase1-sortie-version-update`.
 

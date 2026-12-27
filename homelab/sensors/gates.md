@@ -98,7 +98,7 @@ boundaries:
       documentation_home_assistant: home-assistant-documentation
       adr_service: service-adr
     checks: [artefacts-presents]
-    sensors: [adr-service-sections]        # forme des ADR de service au modèle (advisory)
+    sensors: [adr-service-sections, version-impact-acceptance]  # forme des ADR de service (advisory) ; acceptation d'un halt de version, bloquante, aussi après report vers security-patch
     blocking_on_scope:
       - artifact: cible_retenue
         scopes: [new-stack, infra-terraform]
@@ -134,7 +134,7 @@ boundaries:
     conditional_on_scope:
       - artifact: analyse_impact_version
         scopes: [service-version-update]
-    sensors: [version-impact-checks, version-impact-acceptance]  # acceptation bloquante, tous scopes : halt levé par l'humain seul ; s'ajoute à phase1-sortie
+    sensors: [version-impact-checks, version-impact-acceptance]  # acceptation bloquante, tous scopes : halt levé par l'humain seul, avant tout report vers security-patch ; s'ajoute à phase1-sortie
 
   - id: phase2-sortie
     frontiere: "Sortie de la Phase 2 (Cadrage) : le COMMENT, contrat de la Production"

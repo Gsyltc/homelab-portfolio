@@ -79,6 +79,7 @@ Accepter `version-impact` v4 et le **déplacer en Initialisation** : un seul sta
 
 - 2026-12-16 : les liens vers `version-impact-analysis` visent la fiche actuelle, en Idéation ([ADR-0085](0085-analyse-d-impact-de-version-en-ideation.md)). Le texte décrit le déplacement en Initialisation tel qu'il était décidé. Sans changement de décision (HOM-508).
 - 2026-12-27 : l'invariant du halt d'impact de version est dans `homelab/common/protocols/governance-security.md`, § Invariants non contournables. Sans changement de décision (HOM-602).
+- 2026-12-27 : remplacement partiel par l'[ADR-0146](0146-controles-deterministes-de-l-analyse-d-impact-de-version.md). La ligne « Sources » qui limite les preuves à la version cible ne s'applique plus : les notes de toutes les versions traversées comptent. Le reste est inchangé.
 
 ## Références
 
