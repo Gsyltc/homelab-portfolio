@@ -140,6 +140,8 @@ sequenceDiagram
 
 ## Références
 
+Les fichiers `README.md` situés dans les dossiers du workflow sont **hors workflow** : explication pour les humains, jamais une source ni une référence d'agent.
+
 - [stage-definition](protocols/stage-definition.md) — schéma d'une fiche de stage.
 - [stage-protocol](protocols/stage-protocol.md) — cycle générique d'exécution.
 - [governance-security](protocols/governance-security.md) — acteurs, communication, garde-fous.
