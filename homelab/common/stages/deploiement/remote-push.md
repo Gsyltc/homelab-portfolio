@@ -23,7 +23,7 @@ outputs: "Livraison autorisée par la décision 2 (par défaut commit + push + P
 
 ## Objectif
 
-Exécuter exactement la livraison autorisée à la décision 2 de [`human-granular-validation`](../validation/human-granular-validation.md) Step 3 : par défaut **commit + push + PR/MR** (GitHub et GitLab de façon symétrique), en Redo **commit seul**, en Modify ce que l'humain a décidé. Aucune sollicitation de l'humain ici : l'autorisation (`autorisation_depot`) couvre le niveau retenu, le dépôt distant et la branche. La fusion est **toujours** soumise à une seconde approbation humaine explicite ; aucun agent ne fusionne.
+Exécuter exactement la livraison autorisée à la décision 2 de [`human-granular-validation`](../validation/human-granular-validation.md) Step 3 : par défaut **commit + push + PR/MR** (GitHub et GitLab de façon symétrique), **commit seul** s'il a été proposé après `Rejeter` puis accepté, après `Corriger` ce que l'humain a décidé. Aucune sollicitation de l'humain ici : l'autorisation (`autorisation_depot`) couvre le niveau retenu, le dépôt distant et la branche. La fusion est **toujours** soumise à une seconde approbation humaine explicite ; aucun agent ne fusionne.
 
 ## Steps
 
@@ -42,7 +42,7 @@ Le Tech Lead délègue à l'**Experte d'archivage** (mention active, identifiant
 - fichiers déposés, avec leur chemin relatif dans le dépôt ;
 - dépôt distant, branche de base et **branche cible** résolue ;
 - nom de la branche dédiée à créer : une branche nouvelle par issue, suivant la convention du dépôt, contenant l'identifiant de l'issue et la stack ;
-- **livraison attendue** : `pr` (par défaut), `commit-seul` (Redo) ou la livraison exactement autorisée en Modify ;
+- **livraison attendue** : `pr` (par défaut), `commit-seul` (accepté après `Rejeter`) ou la livraison exactement autorisée après `Corriger` ;
 - accord humain explicite : `autorisation_depot`, qui n'autorise **jamais** la fusion ;
 - message de commit, identité du commit et prérequis techniques d'authentification (jeton fourni par l'environnement, hors dépôt).
 

@@ -109,12 +109,12 @@ class JournalTests(unittest.TestCase):
     def test_verdict_invalide(self):
         self.record("T1", "stack-a", artefact())
         before = Path(self.journal).read_text(encoding="utf-8")
-        self.assertEqual(self.verdict("T1", "stack-a", "modify")[0], 2)  # modify sans valeur
-        self.assertEqual(self.verdict("T1", "stack-a", "keep", "inconnu")[0], 2)
+        self.assertEqual(self.verdict("T1", "stack-a", "corriger")[0], 2)  # corriger sans valeur
+        self.assertEqual(self.verdict("T1", "stack-a", "accepter", "inconnu")[0], 2)
         self.assertEqual(Path(self.journal).read_text(encoding="utf-8"), before)
 
     def test_verdict_sans_passage_refuse(self):
-        code, _, err = self.verdict("T1", "stack-a", "keep")
+        code, _, err = self.verdict("T1", "stack-a", "accepter")
         self.assertEqual(code, 2)
         self.assertIn("aucun passage", err)
         self.assertFalse(Path(self.journal).exists())
@@ -123,27 +123,27 @@ class JournalTests(unittest.TestCase):
         self.record("T", "s", artefact(), decision="auth")
         self.record("T", "s", artefact(value="X", name="autre_laya", key="niveau"), decision="niveau", key="niveau",
                     artefact="autre_laya", values={"q_oidc": "X"})
-        self.assertEqual(self.verdict("T", "s", "modify", "forwardauth", decision="auth")[0], 0)
-        self.assertEqual(self.verdict("T", "s", "modify", "forwardauth", decision="niveau")[0], 2)
-        self.assertEqual(self.verdict("T", "s", "modify", "X", decision="niveau")[0], 0)
+        self.assertEqual(self.verdict("T", "s", "corriger", "forwardauth", decision="auth")[0], 0)
+        self.assertEqual(self.verdict("T", "s", "corriger", "forwardauth", decision="niveau")[0], 2)
+        self.assertEqual(self.verdict("T", "s", "corriger", "X", decision="niveau")[0], 0)
 
     def test_ajout_seul(self):
         self.record("T1", "stack-a", artefact())
-        self.verdict("T1", "stack-a", "keep")
-        self.verdict("T1", "stack-a", "modify", "forwardauth")
+        self.verdict("T1", "stack-a", "accepter")
+        self.verdict("T1", "stack-a", "corriger", "forwardauth")
         lines = Path(self.journal).read_text(encoding="utf-8").splitlines()
         self.assertEqual([json.loads(x)["type"] for x in lines], ["passage", "verdict", "verdict"])
 
     def test_dernier_verdict_prime(self):
         self.record("T1", "stack-a", artefact())
-        self.verdict("T1", "stack-a", "keep")
-        self.verdict("T1", "stack-a", "modify", "forwardauth")
+        self.verdict("T1", "stack-a", "accepter")
+        self.verdict("T1", "stack-a", "corriger", "forwardauth")
         item = lj.joined(lj.read(Path(self.journal)))[0]
         self.assertEqual(lj.final_value(item), "forwardauth")
 
     def test_rapport_echantillon_insuffisant(self):
         self.record("T1", "stack-a", artefact())
-        self.verdict("T1", "stack-a", "keep")
+        self.verdict("T1", "stack-a", "accepter")
         code, out, _ = run("--journal", self.journal, "report")
         self.assertEqual(code, 0)
         self.assertIn("échantillon insuffisant", out)
@@ -154,7 +154,7 @@ class JournalTests(unittest.TestCase):
             stack = f"s{i}"
             self.record("T", stack, artefact(confidence=confidence))
             wrong = confidence == 0.88
-            self.verdict("T", stack, "modify" if wrong else "keep", "forwardauth" if wrong else None)
+            self.verdict("T", stack, "corriger" if wrong else "accepter", "forwardauth" if wrong else None)
         code, out, _ = run("--journal", self.journal, "report", "--min-verdicts", "5", "--json")
         self.assertEqual(code, 0)
         threshold = json.loads(out)["auth"]["seuils"]["q_oidc"]
@@ -164,13 +164,13 @@ class JournalTests(unittest.TestCase):
     def test_aucune_correction_seuil_inchange(self):
         for i in range(5):
             self.record("T", f"s{i}", artefact())
-            self.verdict("T", f"s{i}", "keep")
+            self.verdict("T", f"s{i}", "accepter")
         _, out, _ = run("--journal", self.journal, "report", "--min-verdicts", "5", "--json")
         self.assertIn("seuil inchangé", json.loads(out)["auth"]["seuils"]["q_oidc"]["motif"])
 
     def test_garde_a_revoir(self):
         self.record("T", "stackx", artefact(value="humain", route="review", motif="abstention_laya:q_oidc", proof=False))
-        self.verdict("T", "stackx", "modify", "oidc")
+        self.verdict("T", "stackx", "corriger", "oidc")
         _, out, _ = run("--journal", self.journal, "report", "--json")
         self.assertEqual(json.loads(out)["auth"]["gardes_a_revoir"], {"q_oidc": ["stackx"]})
 
@@ -179,15 +179,15 @@ class JournalTests(unittest.TestCase):
         art = artefact(value="humain", route="review", motif="rien", name="niveau_laya", key="niveau", proof=False)
         art["preuve"]["reponses"] = {n: {**PROOF, "preuve_trouvee": False} for n in values}
         self.record("T", "stackx", art, decision="niveau", key="niveau", artefact="niveau_laya", values=values)
-        self.verdict("T", "stackx", "modify", "FATAL", decision="niveau")
+        self.verdict("T", "stackx", "corriger", "FATAL", decision="niveau")
         _, out, _ = run("--journal", self.journal, "report", "--json")
         self.assertEqual(json.loads(out)["niveau"]["gardes_a_revoir"], {"a": ["stackx"], "b": ["stackx"]})
 
     def test_rapport_par_decision_dans_l_ordre_du_journal(self):
         self.record("T", "s", artefact(), decision="zeta")
         self.record("T", "s", artefact(), decision="alpha")
-        self.verdict("T", "s", "keep", decision="zeta")
-        self.verdict("T", "s", "keep", decision="alpha")
+        self.verdict("T", "s", "accepter", decision="zeta")
+        self.verdict("T", "s", "accepter", decision="alpha")
         _, out, _ = run("--journal", self.journal, "report", "--json")
         self.assertEqual(list(json.loads(out)), ["zeta", "alpha"])
         self.assertEqual(json.loads(out)["alpha"]["auto"], 1)
@@ -198,19 +198,28 @@ class JournalTests(unittest.TestCase):
         entry = json.loads(path.read_text(encoding="utf-8"))
         del entry["valeurs"]
         path.write_text(json.dumps(entry) + "\n" + json.dumps(
-            {"type": "verdict", "horodatage": "2026-01-01T00:00:00", "tache": "T", "stack": "s", "decision": "auth", "verdict": "keep", "valeur": None}) + "\n", encoding="utf-8")
+            {"type": "verdict", "horodatage": "2026-01-01T00:00:00", "tache": "T", "stack": "s", "decision": "auth", "verdict": "accepter", "valeur": None}) + "\n", encoding="utf-8")
         code, out, _ = run("--journal", self.journal, "report", "--json")
         self.assertEqual((code, json.loads(out)["auth"]["gardes_a_revoir"]), (0, {}))
+
+    def test_verdicts_anciens_lus_comme_les_nouveaux(self):
+        self.record("T", "s", artefact())
+        for old, new in (("keep", "accepter"), ("modify", "corriger"), ("redo", "rejeter")):
+            with self.subTest(old=old):
+                with self.assertRaises(SystemExit):
+                    self.verdict("T", "s", old)
+                entry = {"type": "verdict", "tache": "T", "stack": "s", "decision": "auth", "verdict": old, "valeur": None}
+                self.assertEqual(lj.joined(lj.read(Path(self.journal)) + [entry])[0]["verdict"]["verdict"], new)
 
     def test_passage_multi_etiquettes_hors_scoring_sans_plantage(self):
         values = {"q_oidc": "A", "q_saml": "B"}
         multi = artefact(value=["A"], route="review", motif="abstention_laya:q_saml", name="etiq_laya", key="etiq", proof=False)
         multi["decision"]["doutes"] = ["q_saml"]
         self.record("T", "multi", multi, decision="etiq", key="etiq", artefact="etiq_laya", values=values, rule_type="tous_les_oui")
-        self.verdict("T", "multi", "keep", decision="etiq")
+        self.verdict("T", "multi", "accepter", decision="etiq")
         failed = artefact(value="humain", route="review", motif="echec_canal_laya", name="etiq_laya", key="etiq", proof=False)
         self.record("T", "simple", failed, decision="etiq", key="etiq", artefact="etiq_laya", values=values, rule_type="tous_les_oui")
-        self.verdict("T", "simple", "keep", decision="etiq")
+        self.verdict("T", "simple", "accepter", decision="etiq")
         code, out, _ = run("--journal", self.journal, "report", "--json")
         summary = json.loads(out)["etiq"]
         self.assertEqual((code, summary["passages"], summary["multi_etiquettes"], summary["verdicts"], summary["renvois_humain"]),
@@ -221,7 +230,7 @@ class JournalTests(unittest.TestCase):
 
     def test_rapport_sans_multi_etiquettes_compte_zero(self):
         self.record("T", "s", artefact())
-        self.verdict("T", "s", "keep")
+        self.verdict("T", "s", "accepter")
         _, out, _ = run("--journal", self.journal, "report", "--json")
         self.assertEqual(json.loads(out)["auth"]["multi_etiquettes"], 0)
 
@@ -234,9 +243,9 @@ class JournalTests(unittest.TestCase):
 
     def test_rapport_ignore_les_passages_d_un_autre_contrat(self):
         self.record("T", "ancien", artefact(fingerprint="f0"))
-        self.verdict("T", "ancien", "modify", "forwardauth")
+        self.verdict("T", "ancien", "corriger", "forwardauth")
         self.record("T", "recent", artefact(fingerprint="f1"))
-        self.verdict("T", "recent", "keep")
+        self.verdict("T", "recent", "accepter")
         _, out, _ = run("--journal", self.journal, "report", "--json")
         summary = json.loads(out)["auth"]
         self.assertEqual((summary["passages"], summary["autres_contrats"], summary["auto_corriges"]), (1, 1, 0))

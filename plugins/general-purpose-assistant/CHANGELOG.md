@@ -5,6 +5,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 
 ## [Non publié]
 
+### Changed
+- **Skill `laya` : verdicts `accepter`, `corriger`, `rejeter`** (HOM-709, ADR-0155). `laya_journal.py verdict` n'accepte plus `keep`, `modify`, `redo` ; ceux déjà consignés restent lus.
+
 ### Added
 - **Skill `laya` : évaluateur `tous_les_oui`** (HOM-497). Règle multi-étiquettes du contrat : `decision.<cle>` liste tous les « oui » confiants (ordre du contrat, sans doublon), `decision.doutes` les questions en doute ; route `auto` sans doute, `review` sinon, liste vide et `auto` si aucun « oui » (`motif_aucun`). Garde de preuve, seuil sur `answer_confidence`, échec fermé, artefact et empreinte inchangés ; contrat refusé avec `sans_information`, `information_minimale`, `secondaires`, `marge`, `defaut`, `etapes` ou une `cle` réservée. `laya_journal.py report` compte à part (`multi_etiquettes`) les passages à valeur liste, sans seuil ni garde (plantage évité). Tests : évaluateur, contrat, artefact sur faux serveur, journal (139 → 171).
 - **Skill `workflow-modification`** (HOM-475) : flux de modification d'un workflow (décisions ciblées par `adr_index.py`, carte `workflow_map.py`, fiche de changement, ADR si structurant, deux accords humains), mise à jour de l'index local des ADR, règles de rédaction des fichiers de workflow et protocole Multica en `references/`.

@@ -11,7 +11,7 @@ Questions, usages et groupes : stage [`preselection`](../../../common/stages/cad
 
 - Le « oui » de plus fort score donne le groupe. Moindre privilège : le groupe le plus restreint dont le score est à moins de 0,05 du meilleur l'emporte (les scores de Laya sont presque tous proches de 1).
 - Une question en doute (abstention, confiance basse) est écartée tant qu'un « oui » existe. Sans « oui » : `humain` / `review` (échec fermé), jamais de groupe par défaut.
-- Le groupe est une proposition : l'humain l'ajuste au gate (Keep / Modify / Redo). Un groupe trop large élargit l'accès à l'application : la proposition n'est jamais validée implicitement.
+- Le groupe est une proposition : l'humain l'ajuste au gate (Accepter / Corriger / Rejeter). Un groupe trop large élargit l'accès à l'application : la proposition n'est jamais validée implicitement.
 - **Garde de preuve** : chaque question porte un champ `preuve`. Terme absent de l'extrait : réponse « non », quel que soit le score. Le champ n'est pas envoyé au serveur ; `preuve_trouvee` est consigné par question.
 - Pages à fournir : présentation du service, comme pour D7.
 - **Groupe additionnel** (`oauth_additionnal_mapping`, mode choix) : mêmes trois questions. Les autres groupes en « oui » sont proposés (`groupe_additionnel`, score décroissant, vide si le groupe principal est renvoyé à l'humain). Laya ne choisit jamais : l'humain retient un groupe proposé ou aucun.

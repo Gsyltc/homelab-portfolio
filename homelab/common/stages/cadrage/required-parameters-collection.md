@@ -138,7 +138,7 @@ python3 "$CORE_HOME/homelab/scripts/sensor.py" --root "${WORK_DIRECTORY}" fire r
 
 **Un seul message de confirmation** : gate `parametres`, type `granular`, format [`output-format`](../../protocols/output-format.md) §4. Ordre :
 
-1. **Éléments déduits de l'Idéation** (première ligne) : si le gate léger n'a pas été posté, reprendre `elements_deduits_ideation` (intention, scope, axes, cible) avec leur source. Chaque ligne est validée séparément, aucun Keep implicite. Gate léger posté : rien à reprendre.
+1. **Éléments déduits de l'Idéation** (première ligne) : si le gate léger n'a pas été posté, reprendre `elements_deduits_ideation` (intention, scope, axes, cible) avec leur source. Chaque ligne est validée séparément, aucun accord implicite. Gate léger posté : rien à reprendre.
 2. Lignes de `preselection.json`, puis paramètres d'origine **Cadrage** (`${oidc_params}` si `oidc`, `icons`, `publisher`).
 3. Blocs « Sources et intégrations » (Step 4), puis « Paramètres déduits », « Valeurs Vault » et « Actions humaines à réaliser » ([`output-format`](../../protocols/output-format.md) §4).
 4. Dépendances (Step 6) dans la décision de la valeur dont elles dépendent.
@@ -148,13 +148,13 @@ Les valeurs déjà validées au gate léger sont reprises sans redemander. Le me
 ### Step 10 — Lire les réponses, capter les candidats et consigner les verdicts Laya
 
 1. Lire la réponse par `gate.py parse` et consigner chaque ligne `candidats` sur l'issue. Signature de chaque ligne `decision` : nom du paramètre en minuscules et tirets (`fqdn`, `storage`, `icons`…) ; `stage: required-parameters-collection`, ou `stage: preselection` pour une ligne de `preselection.json`. Les lignes qui portent une clé Vault sont `secret: true`, sauf la ligne `version` (`secret: false`). Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
-2. Pour chaque ligne de `preselection.json` pré-sélectionnée par Laya (`auth`, `database`, `kuma`, `groupe`, `valkey`), skill `laya`, journal : consigner le verdict de l'humain (`keep`, `modify` ou `redo`) avec la tâche, la stack, la décision et, pour `modify`, la valeur retenue. Le service est déjà arrêté ([`preselection`](preselection.md) Step 2) : le journal n'en a pas besoin.
-   - `modify` exige la valeur retenue. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
+2. Pour chaque ligne de `preselection.json` pré-sélectionnée par Laya (`auth`, `database`, `kuma`, `groupe`, `valkey`), skill `laya`, journal : consigner le verdict de l'humain (`accepter`, `corriger` ou `rejeter`) avec la tâche, la stack, la décision et, pour `corriger`, la valeur retenue. Le service est déjà arrêté ([`preselection`](preselection.md) Step 2) : le journal n'en a pas besoin.
+   - `corriger` exige la valeur retenue. Un nouveau verdict remplace le précédent. Aucune ligne Laya : rien à consigner.
    - Rapport de scoring à 20 verdicts : [`rules-capitalization`](../deploiement/rules-capitalization.md) Step 1.
 
 ### Step 11 — Mettre à jour et passer le gate
 
-1. Appliquer chaque `Modify` ou `Redo` à `parametres.json`, puis relancer le sensor (Step 8). Un `Modify` de `auth`, `database` ou `fqdn` recalcule les clés Vault induites ([`preselection`](preselection.md) Step 6). Un `Modify` de la cible ou du scope reprend [`preselection`](preselection.md) aux sections concernées avant la réécriture.
+1. Appliquer chaque `Corriger` ou `Rejeter` à `parametres.json`, puis relancer le sensor (Step 8). Un `Corriger` de `auth`, `database` ou `fqdn` recalcule les clés Vault induites ([`preselection`](preselection.md) Step 6). Un `Corriger` de la cible ou du scope reprend [`preselection`](preselection.md) aux sections concernées avant la réécriture.
 2. Re-présenter les lignes modifiées dans le même gate, avec leur identifiant.
 3. Toutes les lignes validées : produire `parametres_requis_complets` (dont `auth_type`, figé ou arbitré par l'humain) et `scope_confirme`. Gate léger posté : `scope_confirme` est repris tel quel.
 4. Sortie du Cadrage : gate `phase2-sortie`, [`homelab/sensors/gates.md`](../../../sensors/gates.md).

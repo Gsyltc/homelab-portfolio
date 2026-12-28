@@ -6,13 +6,13 @@
 
 ```bash
 python3 scripts/laya_journal.py record  --task <id> --stack <nom> --decision <nom> --contract <contrat.json> --artefact <artefact.json>
-python3 scripts/laya_journal.py verdict --task <id> --stack <nom> --decision <nom> --verdict <keep|modify|redo> [--valeur <v>]
+python3 scripts/laya_journal.py verdict --task <id> --stack <nom> --decision <nom> --verdict <accepter|corriger|rejeter> [--valeur <v>]
 python3 scripts/laya_journal.py report  [--min-verdicts 20] [--json] [--all-contracts]
 ```
 
 - `--decision` : nom libre fourni par l'appelant. Il regroupe les passages d'une même décision.
 - `record` lit dans le contrat la clé de valeur, le nom d'artefact attendu (un autre artefact est refusé) et les questions qui portent chaque valeur. Elles sont consignées avec le passage (`valeurs`).
-- `verdict` exige un passage consigné pour (`--task`, `--stack`, `--decision`). `modify` exige `--valeur`, qui doit être une valeur du contrat de ce passage. Un nouveau verdict remplace le précédent.
+- `verdict` exige un passage consigné pour (`--task`, `--stack`, `--decision`). `corriger` exige `--valeur`, qui doit être une valeur du contrat de ce passage. Un nouveau verdict remplace le précédent. Les verdicts `keep`, `modify`, `redo` déjà consignés sont lus comme `accepter`, `corriger`, `rejeter`.
 - `--journal <fichier>` remplace le journal par défaut (refusé dans un dépôt git).
 
 ## Contenu du journal

@@ -42,8 +42,8 @@ Le contrôle qualité central **ne démarre que lorsque** les tâches de product
 Au réveil unique, le Tech Lead lit les deux rapports et rend la **synthèse unique** ([`reviewer.md`](../../protocols/reviewer.md) § Parcours de revue unique, étape 4), puis branche par gravité :
 
 - **Au moins un constat critique / majeur, ou un point à décision humaine** (`verdict = BLOQUE`, `arbitrage_requis: true`). Issue bloquée. Le Tech Lead présente **toute la synthèse en un message** ([`output-format`](../../protocols/output-format.md), proposition par défaut par décision) ; l'humain tranche élément par élément :
-  - **Modify** → un seul lot de correctifs par livrable (Docker / Terraform), puis nouvelle étape de revue sur les éléments corrigés (étape 6 du parcours).
-  - **Redo** → retour en Production sur le livrable concerné, même boucle.
+  - **Corriger** → un seul lot de correctifs par livrable (Docker / Terraform), puis nouvelle étape de revue sur les éléments corrigés (étape 6 du parcours).
+  - **Rejeter** → retour en Production sur le livrable concerné pour une autre proposition, même boucle. L'écart reste ouvert.
 
   Lecture de la réponse : `gate.py parse`, chaque ligne `candidats` consignée sur l'issue ; signature `securite-<domaine_correction>`, `stage: central-quality-control` ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »). Le gate ne s'ouvre que dans ce cas.
 - **Constats non critiques seulement, sans décision humaine.** Aucune question : un seul lot de correctifs par livrable, puis nouvelle étape de revue sur les éléments corrigés. Les constats mineurs restants sont listés dans la [validation humaine granulaire](../validation/human-granular-validation.md).

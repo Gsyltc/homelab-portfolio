@@ -37,7 +37,8 @@ from laya_private import PrivateDataError, ensure_outside_git, private_file  # n
 from laya_rules import LayaError, check_rule, value_questions  # noqa: E402
 
 
-VERDICTS = ("keep", "modify", "redo")
+VERDICTS = ("accepter", "corriger", "rejeter")
+LEGACY_VERDICTS = {"keep": "accepter", "modify": "corriger", "redo": "rejeter"}  # journaux existants, en lecture
 MIN_VERDICTS = 20
 
 
@@ -119,8 +120,8 @@ def verdict_entry(task: str, stack: str, decision: str, verdict: str, value: str
         raise JournalError(f"aucun passage consigné pour {task} / {stack} / {decision}")
     if value is not None and value not in (passage.get("valeurs") or {}):
         raise JournalError(f"valeur inconnue pour {decision} : {value}")
-    if verdict == "modify" and value is None:
-        raise JournalError("modify exige --valeur")
+    if verdict == "corriger" and value is None:
+        raise JournalError("corriger exige --valeur")
     return {"type": "verdict", "horodatage": now(), "tache": task, "stack": stack,
             "decision": decision, "verdict": verdict, "valeur": value}
 
@@ -134,7 +135,7 @@ def joined(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if entry.get("type") == "passage":
             passages[key] = entry
         elif entry.get("type") == "verdict":
-            verdicts[key] = entry
+            verdicts[key] = {**entry, "verdict": LEGACY_VERDICTS.get(entry.get("verdict"), entry.get("verdict"))}
     return [{"passage": p, "verdict": verdicts.get(key)} for key, p in passages.items()]
 
 
@@ -145,11 +146,11 @@ def current_contract(rows: list[dict[str, Any]]) -> tuple[Any, Any]:
 
 
 def final_value(item: dict[str, Any]) -> str | None:
-    """Valeur retenue par l'humain : `keep` garde celle de Laya, `modify` la sienne, `redo` aucune."""
+    """Valeur retenue par l'humain : `accepter` garde celle de Laya, `corriger` la sienne, `rejeter` aucune."""
     verdict, passage = item["verdict"], item["passage"]
-    if verdict is None or verdict["verdict"] == "redo":
+    if verdict is None or verdict["verdict"] == "rejeter":
         return None
-    return verdict["valeur"] if verdict["verdict"] == "modify" else passage["resultat"]["valeur"]
+    return verdict["valeur"] if verdict["verdict"] == "corriger" else passage["resultat"]["valeur"]
 
 
 def proposals(rows: list[dict[str, Any]], min_verdicts: int) -> dict[str, Any]:

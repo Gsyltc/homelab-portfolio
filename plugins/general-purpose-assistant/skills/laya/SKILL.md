@@ -152,7 +152,7 @@ JSON, `stdout` ou `--out`.
 
 ```bash
 python3 scripts/laya_journal.py record  --task <id> --stack <nom> --decision <nom> --contract <contrat.json> --artefact <artefact.json>
-python3 scripts/laya_journal.py verdict --task <id> --stack <nom> --decision <nom> --verdict <keep|modify|redo> [--valeur <v>]
+python3 scripts/laya_journal.py verdict --task <id> --stack <nom> --decision <nom> --verdict <accepter|corriger|rejeter> [--valeur <v>]
 python3 scripts/laya_journal.py report  [--min-verdicts 20] [--json]
 ```
 

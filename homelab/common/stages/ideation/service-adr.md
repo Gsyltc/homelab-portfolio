@@ -66,24 +66,27 @@ Deux revues, l'une après l'autre, chacune par une tâche de revue distincte, ja
 1. **Analyste QA** : cohérence avec les ADR existantes, absence de conflit, complétude de la recherche de remplacement, conformité au modèle.
 2. **Architecte de sécurité Homelab** : exposition, authentification, secrets, données, impacts de sécurité du service ajouté ou retiré. Revue adversariale (plancher SG-3).
 
-Chaque reviewer joint son rapport et clôt sa tâche. Aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un Modify ou Redo de l'humain (Step 6). Ses notes sont reportées **telles quelles** par l'auteur dans `## Notes d'implémentation` (`IMP-NNN`, marquées `[cohérence]` ou `[sécurité]`). Un désaccord avec une note est signalé au reviewer, pas tranché seul.
+Chaque reviewer joint son rapport et clôt sa tâche. Aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un `Corriger` ou un `Rejeter` de l'humain (Step 6). Ses notes sont reportées **telles quelles** par l'auteur dans `## Notes d'implémentation` (`IMP-NNN`, marquées `[cohérence]` ou `[sécurité]`). Un désaccord avec une note est signalé au reviewer, pas tranché seul.
 
 ### Step 6 — Gate granulaire de QUOI
 
-Un seul message, au format [`output-format`](../../protocols/output-format.md) §2 et §3, une ligne par choix, chacune validée séparément (Keep / Modify / Redo, réponse « Keep sauf … » admise) :
+Un seul message, au format [`output-format`](../../protocols/output-format.md) §2 et §3, une ligne par choix, chacune validée séparément (Accepter / Corriger / Rejeter, réponse « Accepter sauf … » admise) :
 
 - le service et son domaine (domaine absent : création demandée) ;
 - la décision (ajout ou retrait) et sa justification ;
 - chaque candidat de remplacement, avec son pour / contre ;
 - chaque lien vers une ADR active, avec son verdict ;
 - le passage de l'ancienne ADR à `Superseded` (remplacement seulement) : décidé ici, appliqué après la confirmation humaine du retrait ([`closure`](../deploiement/closure.md) Step 2) ;
-- les notes d'implémentation des deux revues, avec les rapports joints.
+- les notes d'implémentation de sécurité, avec le rapport joint ;
+- les notes d'implémentation de cohérence, avec le rapport joint.
+
+`Rejeter` refuse l'ADR sur trois lignes : le service et son domaine, la décision et sa justification, les notes de sécurité. Chacune l'annonce dans la colonne `Impact` (« Rejeter refuse l'ADR »). Sur les autres lignes, une autre proposition est présentée.
 
 L'humain décide :
 
-- **Keep** : `## Status` passe à `Accepted` ; renseigner `accepte_par` et `accepte_le`. Le workflow continue au Cadrage.
-- **Refus** : `## Status` passe à `Rejected` ; les raisons du refus et ce qui pourrait changer l'avis sont ajoutés à `Contexte` / `Alternatives étudiées` avant le passage au statut. Aucune production, aucun déploiement ; le Cadrage ne s'exécute pas. L'issue n'est pas terminée avant le Step 7 : la trace d'un refus n'est durable qu'une fois l'ADR commitée.
-- **Modify / Redo** : reprendre à l'étape concernée. Toute modification du contenu de l'ADR, sans exception, rejoue les deux revues du Step 5, la revue de sécurité comprise (plancher SG-3).
+- **`Accepter` sur toutes les lignes** : `## Status` passe à `Accepted` ; renseigner `accepte_par` et `accepte_le`. Le workflow continue au Cadrage.
+- **`Rejeter` sur une ligne qui refuse l'ADR** (prime sur les autres réponses) : `## Status` passe à `Rejected` ; les raisons du refus et ce qui pourrait changer l'avis sont ajoutés à `Contexte` / `Alternatives étudiées` avant le passage au statut. Aucune production, aucun déploiement ; le Cadrage ne s'exécute pas. L'issue n'est pas terminée avant le Step 7 : la trace d'un refus n'est durable qu'une fois l'ADR commitée.
+- **`Corriger`, ou `Rejeter` sur une autre ligne** : reprendre à l'étape concernée, avec une autre proposition après `Rejeter`. Toute modification du contenu de l'ADR, sans exception, rejoue les deux revues du Step 5, la revue de sécurité comprise (plancher SG-3).
 
 Une ADR `Accepted` est immuable : toute évolution passe par `## Historique des amendements` ou par une nouvelle ADR.
 
@@ -116,4 +119,4 @@ Upstream targets: `type_demande_service` (`intent-capture`), `domaine_detecte` (
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Modify et Redo captées au Step 8.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Corriger et Rejeter captées au Step 8.

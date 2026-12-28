@@ -11,7 +11,7 @@
   parse --dir D [--input F] [--dry-run]
       Réponse humaine (stdin ou --input) -> JSON structuré. Ambiguïté : question de
       clarification, jamais de devinette. Les réponses résolues sont écrites au registre.
-      Chaque Modify ou Redo résolu produit une ligne `[candidat-règle]` (clé `candidats`).
+      Chaque Corriger ou Rejeter résolu produit une ligne `[candidat-règle]` (clé `candidats`).
 
 Registre : `<D>/decisions.json`, `D` = `.a-valider/<id-tâche>/<stack>`. Numérotation globale :
 aucun identifiant n'est réutilisé. Python >= 3.9, bibliothèque standard uniquement.
@@ -61,9 +61,9 @@ SUBJECTS = {"validation-n8n": "le flux", "validation-home-assistant": "l'éléme
 VERDICTS = {"conforme": "✅ conforme", "ecart": "⚠️ écart", "indisponible": "⛔ indisponible"}
 VAULT_MOTIFS = {"absente", "vide", "tiret", "to_change", "indisponible"}
 VERBS = {
-    "keep": "keep", "valider": "keep", "valide": "keep", "✅": "keep",
-    "modify": "modify", "modifier": "modify", "modif": "modify", "💬": "modify",
-    "redo": "redo", "refaire": "redo", "rejeter": "redo", "❌": "redo",
+    "accepter": "accepter", "accepte": "accepter", "✅": "accepter",
+    "corriger": "corriger", "corrige": "corriger", "💬": "corriger",
+    "rejeter": "rejeter", "rejete": "rejeter", "❌": "rejeter",
 }
 
 
@@ -298,7 +298,7 @@ def message(args, rows: list[dict], reg: dict, phase: str) -> str:
         out += ["| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |", "| --- | --- | --- | --- | --- | --- |"]
         for d in decisions:
             out.append(f"| {d['id']} | {cell(d['contexte'])} | {cell(d['proposition'])} | {cell(d['alternatives'] or '—')} | "
-                       f"{cell(d['impact'] or '—')} | Keep / Modify (<valeur>) / Redo |")
+                       f"{cell(d['impact'] or '—')} | Accepter / Corriger (<valeur>) / Rejeter |")
     if deduits:
         out += ["", "## Paramètres déduits", "", "| Paramètre | Valeur | Source |", "| --- | --- | --- |", *deduits]
     if vaults:
@@ -364,7 +364,7 @@ _SAUF = re.compile(r"(?is)^\s*(\S+)\s+(?:sauf|except\w*)\b(.*)$")
 
 
 def split_value(rest: str) -> tuple[str | None, str]:
-    """`Modify : x` -> (verbe, valeur). Verbe absent -> (None, texte)."""
+    """`Corriger : x` -> (verbe, valeur). Verbe absent -> (None, texte)."""
     rest = rest.strip()
     m = re.match(r"(\S+)\s*(.*)$", rest, re.S)
     if not m:
@@ -392,7 +392,7 @@ def parse_items(text: str) -> tuple[list[dict], list[str]]:
         head = re.match(r"(?i)^(.*?)(?=\bD\d+\b)", first, re.S)
         prefix = head.group(1) if head else first
         if any(verb_of(w) for w in re.findall(r"[^\s,;:]+", prefix)):
-            questions.append("Écrire « D<n> Keep / Modify : <valeur> / Redo » : le verbe doit suivre l'identifiant.")
+            questions.append("Écrire « D<n> Accepter / Corriger : <valeur> / Rejeter » : le verbe doit suivre l'identifiant.")
             return items, questions
         parts[0] = first[len(prefix):]
         if not parts[0]:
@@ -407,13 +407,13 @@ def parse_items(text: str) -> tuple[list[dict], list[str]]:
             carry += ids
             continue
         if verb is None:
-            questions.append(f"{', '.join(carry + ids)} : réponse non reconnue (Keep, Modify : <valeur> ou Redo).")
+            questions.append(f"{', '.join(carry + ids)} : réponse non reconnue (Accepter, Corriger : <valeur> ou Rejeter).")
             carry = []
             continue
         items.append({"ids": carry + ids, "verbe": verb, "valeur": value})
         carry = []
     if carry:
-        questions.append(f"{', '.join(carry)} : réponse manquante (Keep, Modify : <valeur> ou Redo).")
+        questions.append(f"{', '.join(carry)} : réponse manquante (Accepter, Corriger : <valeur> ou Rejeter).")
     return items, questions
 
 
@@ -431,19 +431,19 @@ def interpret(text: str, reg: dict) -> dict:
             return
         if ident in contested:
             return
-        value = "" if verb == "keep" else value  # Keep : le texte libre n'est pas une valeur
+        value = "" if verb == "accepter" else value  # Accepter : le texte libre n'est pas une valeur
         if ident in answers and (answers[ident]["reponse"], answers[ident]["valeur"]) != (verb, value):
             questions.append(f"{ident} : réponses contradictoires, laquelle retenir ?")
             del answers[ident]
             contested.add(ident)
             return
-        if verb == "modify" and not value:
-            questions.append(f"{ident} : Modify sans valeur, quelle valeur retenir ?")
+        if verb == "corriger" and not value:
+            questions.append(f"{ident} : Corriger sans valeur, quelle valeur retenir ?")
             return
         answers[ident] = {"id": ident, "reponse": verb, "valeur": value}
 
     sauf = _SAUF.match(text)
-    if sauf and verb_of(sauf.group(1)) == "keep":
+    if sauf and verb_of(sauf.group(1)) == "accepter":
         items, qs = parse_items(sauf.group(2))
         questions += qs
         excepted = {i for it in items for i in it["ids"]}
@@ -451,14 +451,14 @@ def interpret(text: str, reg: dict) -> dict:
             questions.append("« sauf » sans identifiant : lesquelles sont à exclure ?")
         for it in items:
             for ident in it["ids"]:
-                if it["verbe"] == "keep":
-                    questions.append(f"{ident} : « sauf » et Keep se contredisent.")
+                if it["verbe"] == "accepter":
+                    questions.append(f"{ident} : « sauf » et Accepter se contredisent.")
                 else:
                     record(ident, it["verbe"], it["valeur"])
         if excepted and not questions:
             for ident in pend:
                 if ident not in excepted:
-                    answers[ident] = {"id": ident, "reponse": "keep", "valeur": ""}
+                    answers[ident] = {"id": ident, "reponse": "accepter", "valeur": ""}
     else:
         items, qs = parse_items(text)
         questions += qs
@@ -467,9 +467,9 @@ def interpret(text: str, reg: dict) -> dict:
             if verb and len(pend) == 1:
                 record(next(iter(pend)), verb, value)
             elif verb:
-                questions.append("Une réponse globale n'est pas acceptée : répondre par identifiant (D<n> Keep / Modify : … / Redo).")
+                questions.append("Une réponse globale n'est pas acceptée : répondre par identifiant (D<n> Accepter / Corriger : … / Rejeter).")
             else:
-                questions.append("Aucune réponse reconnue : écrire « D<n> Keep / Modify : <valeur> / Redo ».")
+                questions.append("Aucune réponse reconnue : écrire « D<n> Accepter / Corriger : <valeur> / Rejeter ».")
         for it in items:
             for ident in it["ids"]:
                 record(ident, it["verbe"], it["valeur"])
@@ -490,12 +490,12 @@ def apply_answers(reg: dict, answers: list[dict]) -> None:
         dec = find(reg, a["id"])
         entry = {"reponse": a["reponse"], "valeur": a["valeur"], "le": stamp}
         dec["historique"].append(entry)
-        dec["statut"] = VALIDATED if a["reponse"] == "keep" else TO_REPRESENT
+        dec["statut"] = VALIDATED if a["reponse"] == "accepter" else TO_REPRESENT
 
 
 def candidates(reg: dict, answers: list[dict]) -> list[str]:
     stamp = now()
-    return [candidate_line(find(reg, a["id"]), a, stamp, looks_secret) for a in answers if a["reponse"] != "keep"]
+    return [candidate_line(find(reg, a["id"]), a, stamp, looks_secret) for a in answers if a["reponse"] != "accepter"]
 
 
 def cmd_parse(args) -> int:

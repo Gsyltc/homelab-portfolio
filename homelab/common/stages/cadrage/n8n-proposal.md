@@ -23,7 +23,7 @@ outputs: "Demande ciblée : flux, éléments à modifier ou corriger, ruptures e
 
 ## Objectif
 
-Cibler la demande d'écriture et en montrer les impacts avant toute production : une proposition de cadrage, une décision Keep / Modify / Redo par élément. **Aucune lecture MCP** : la documentation du flux est la seule source.
+Cibler la demande d'écriture et en montrer les impacts avant toute production : une proposition de cadrage, une décision Accepter / Corriger / Rejeter par élément. **Aucune lecture MCP** : la documentation du flux est la seule source.
 
 ## Steps
 
@@ -67,7 +67,7 @@ Chaque décision porte la signature `n8n-cible`, `n8n-element-<n>` ou `n8n-piste
 ### Step 7 — Lire les réponses
 
 1. Lire la réponse par `gate.py parse`, consigner les `candidats` sur l'issue ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »).
-2. `Modify` ou `Redo` : l'Expert n8n révise `cadrage-n8n.md`, le Tech Lead re-présente les lignes concernées dans le même gate.
+2. `Corriger` ou `Rejeter` : l'Expert n8n révise `cadrage-n8n.md`, le Tech Lead re-présente les lignes concernées dans le même gate.
 3. Toutes les lignes validées : produire `cadrage_n8n` (cible, éléments à modifier ou corriger, suggestions retenues).
 
 Fin de mission : [`producer-report`](../../protocols/producer-report.md).

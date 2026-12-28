@@ -10,7 +10,7 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | **Déclenchement** | Un agent est réveillé par une **mention active** vers son identifiant — jamais par un simple texte. La mention de l'humain suit le même principe | Délégation et retour A2A, gate humaine |
 | **Accusé de déclenchement** | Retour de la plateforme après une mention : déclenchement **accepté**, **refusé**, **regroupé** ou **différé**. Seul « accepté » démarre l'agent | Contrôle après chaque mention ([`governance-security.md`](governance-security.md) § Règle A2A) |
 | **Piste d'audit** | Fil de commentaires de l'issue, jamais écrasé ni remplacé par un fichier | Traçabilité de chaque étape |
-| **Gate humaine** | Point où l'humain décide (Keep / Modify / Redo, validation explicite) | Validation granulaire et livraison |
+| **Gate humaine** | Point où l'humain décide (Accepter / Corriger / Rejeter, validation explicite) | Validation granulaire et livraison |
 | **Statut** | État de l'issue, en cinq termes neutres : **à faire**, **en cours**, **en revue** (prêt pour la revue humaine), **bloqué**, **terminé**. Seuls ces termes sont employés dans le workflow | Suivi visuel de l'avancement |
 | **Notification** | Message court à l'humain, hors fil de l'issue | Alerte à chaque gate humaine ([`output-format.md`](output-format.md) § 5) |
 | **Marqueur d'issue** | Paire clé / valeur portée par l'issue, lisible depuis une autre issue | Verrou de concurrence ([`governance-security.md`](governance-security.md) § Concurrence) |

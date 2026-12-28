@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`homelab` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-709, ADR-0155). Elles remplacent `Keep`, `Modify`, `Redo` ; les anciens mots et leurs synonymes (`valider`, `modifier`, `refaire`) ne sont plus reconnus. À la livraison Git, `Rejeter` fait proposer `Commit seul`. Au gate de l'ADR de service, `Rejeter` refuse l'ADR sur le service, la décision et les notes de sécurité.
 - **`core` : `Rejeter` propose une alternative** (HOM-703, ADR-0154). L'élément reste à valider. Sur la décision, un choix ou un impact de sécurité d'une ADR, `Rejeter` refuse toujours l'ADR.
 - **`core` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-703, ADR-0153). Elles remplacent `Keep`, `Modify`, `Redo`. L'effet de `Rejeter` est celui de l'ADR-0154, ci-dessus.
 

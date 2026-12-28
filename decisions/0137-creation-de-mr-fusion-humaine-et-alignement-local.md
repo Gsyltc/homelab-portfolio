@@ -121,6 +121,10 @@ Comparaison (référence : la décision retenue, notes −1 / 0 / +1 multipliée
 - **IMP-007** : entrées `CHANGELOG.md` et `plugins/architecture-assistant/CHANGELOG.md`.
 - **IMP-008** : contrôles avant livraison : `stage_lint`, `validate_agents.py`, `validate_skill_workflow.py`, tests, `workflow_check homelab`, `adr_index.py check`, carte `workflow_map.py homelab` avant / après, puis deux revues indépendantes ; accord de livraison distinct avant commit, push et MR.
 
+## Historique des amendements
+
+- `2026-12-27` — Remplacée en partie par [ADR-0155](0155-reponses-de-validation-homelab-accepter-corriger-rejeter.md) : les réponses à la gate de livraison ; après `Rejeter`, `Commit seul` est proposé et attend `Accepter`.
+
 ## Références
 
 - **REF-001** : [ADR-0112 - Push vers le dépôt distant après le dépôt des fichiers (Homelab)](0112-push-distant-apres-depot-des-fichiers-homelab.md) — remplace en partie
