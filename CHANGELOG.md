@@ -8,7 +8,10 @@ ce fichier en donne la lecture chronologique côté produit.
 
 ## [Non publié]
 
+## [v2.2-portfolio] — 2026-12-27
+
 ### Changed
+- **Guides d'utilisation des trois workflows mis à jour** (HOM-727) : `core` v2.3, `homelab` v2.2, `matching-cv-ao` v2.0. Le gabarit du guide `core` est mis à jour en même temps que son PDF.
 - **ADR : correction de forme** (HOM-688, ADR-0150 ; sans ADR). Décisions inchangées, chaque correction tracée dans l'historique de l'ADR. Sections absentes ajoutées avec la mention « Non consigné à la rédaction ». Fichier de l'ADR-0001 renommé en `0001-alignement-core-workflow-sur-ai-dlc-2-0.md`. L'ADR-0032 « adaptation du CV selon le mandat » devient l'ADR-0156. Le plan d'application de l'ADR-0039 passe dans `docs/`.
 - **`matching-cv-ao` : clauses de sécurité SG-1 à SG-6 des gates et sensors** (HOM-722 ; sans ADR). Ajoutées au protocole de gouvernance. Les manifestes portent `origine` et `date` ; chaque verdict cite sa source `<manifeste> @ <commit>`.
 - **`matching-cv-ao` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-710). Elles remplacent `Keep`, `Modify`, `Redo`. `Rejeter` fait proposer une alternative ; `Corriger : exclure` écarte un profil ; à la validation d'une ADR, `Rejeter` sur la décision, un choix ou un impact de sécurité la refuse.
