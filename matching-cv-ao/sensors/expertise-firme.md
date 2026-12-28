@@ -18,6 +18,8 @@ Le référentiel `clients/<nom-client>.yaml` est **maintenu par le Gestionnaire 
 type: sensor
 id: expertise-firme
 nature: advisory
+origine: HOM-722  # provenance régularisée, manifeste antérieur
+date: "2026-12-27"
 bloquant: false
 frontiere: "Analyse → Matching"
 artefact_controle: ao-expertise-firme
@@ -46,7 +48,7 @@ portee: "objet expertise_firme de l'AO (lorsque exigee = oui)"
 Posté en commentaire sur l'issue, à la frontière Analyse → Matching, avant la validation humaine. Verdicts : `✅` conforme · `⚠️` écart / minimums non atteints · `⛔` indisponible.
 
 ```
-Rapport d'expertise de firme — Analyse → Matching   (source : matching-cv-ao/sensors/expertise-firme.md)
+Rapport d'expertise de firme — Analyse → Matching   (source : matching-cv-ao/sensors/expertise-firme.md @ <commit>)
 - expertise exigée par l'AO : oui | non | non_precise
 - expertise-objet-present : ✅ | ⚠️ <objet manquant/incomplet> | ⛔ <indisponible>
 - couverture-appuyee-referentiel : ✅ | ⚠️ <critère sans preuve dans clients/*.yaml> | ⛔ <référentiel clients/ vide>

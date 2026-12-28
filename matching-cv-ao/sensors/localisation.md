@@ -21,6 +21,8 @@ Cette localisation est la base du **critère de proximité géographique** : lor
 type: sensor
 id: localisation-complete
 nature: advisory
+origine: HOM-722  # provenance régularisée, manifeste antérieur
+date: "2026-12-27"
 frontiere: "Analyse → Matching"
 artefact_controle: cv-profils
 regles:
@@ -44,7 +46,7 @@ portee: "chaque objet de la liste collaborateurs"
 Posté en commentaire sur l'issue, à la frontière Analyse → Matching, avant la validation humaine. Verdicts : `✅` conforme · `⚠️` écart · `⛔` indisponible.
 
 ```
-Rapport de localisation — Analyse → Matching   (source : matching-cv-ao/sensors/localisation.md)
+Rapport de localisation — Analyse → Matching   (source : matching-cv-ao/sensors/localisation.md @ <commit>)
 - <collaborateur> :
   - ville-presente : ✅ | ⚠️ <ville manquante — signalement au Coordinateur> | ⛔ <indisponible>
   - source-valide : ✅ | ⚠️ <source absente/hors énumération> | ⛔ <indisponible>

@@ -19,6 +19,8 @@ L'objet `mifi` est **mandatory**. Un profil sans objet `mifi`, ou dont `equivale
 type: sensor
 id: equivalence-mifi
 nature: advisory
+origine: HOM-722  # provenance régularisée, manifeste antérieur
+date: "2026-12-27"
 frontiere: "Analyse → Matching"
 artefact_controle: cv-profils
 regles:
@@ -49,7 +51,7 @@ portee: "chaque objet de la liste collaborateurs"
 Posté en commentaire sur l'issue, à la frontière Analyse → Matching, avant la validation humaine. Verdicts : `✅` conforme · `⚠️` écart / à vérifier · `⛔` indisponible.
 
 ```
-Rapport d'équivalence MIFI — Analyse → Matching   (source : matching-cv-ao/sensors/equivalence-mifi.md)
+Rapport d'équivalence MIFI — Analyse → Matching   (source : matching-cv-ao/sensors/equivalence-mifi.md @ <commit>)
 - <collaborateur> :
   - mifi-present : ✅ | ⚠️ <objet mifi manquant> | ⛔ <indisponible>
   - equivalence-requise-valide : ✅ | ⚠️ <absente/hors énumération> | ⛔ <indisponible>

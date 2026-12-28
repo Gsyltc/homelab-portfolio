@@ -20,6 +20,7 @@ Manifeste déclaratif des **verification gates** du workflow Matching AO ↔ CV.
 type: verification-gates
 nature: advisory
 origine: AUQU-6
+date: "2026-09-08"
 boundaries:
   - id: initialisation-analyse
     frontiere: "Initialisation → Analyse"
@@ -66,13 +67,13 @@ Le « Rapport de vérification » est un **artefact YAML joint à l'issue** (typ
 type: rapport-verification
 stage: <frontière, ex. analyse-matching>
 verdicts:
-  - {check: artefacts-presents, statut: ok | ecart | indisponible, detail: "<artefact manquant si écart>"}
-  - {check: liaison-tracabilite, statut: ok | ecart | indisponible, detail: "<exigence sans profil si écart>"}
-  - {check: absence-orphelin, statut: ok | ecart | indisponible, detail: "<profil orphelin si écart>"}
-  - {check: disponibilite-complete, statut: ok | ecart | indisponible, detail: "<collaborateur sans date_disponibilite / taux_utilisation> (frontière Analyse → Matching ; détail : matching-cv-ao/sensors/disponibilite.md)"}
-  - {check: equivalence-mifi, statut: ok | ecart | indisponible, detail: "<collaborateur sans objet mifi cohérent / en a_verifier> (frontière Analyse → Matching ; détail : matching-cv-ao/sensors/equivalence-mifi.md)"}
-  - {check: localisation-complete, statut: ok | ecart | indisponible, detail: "<collaborateur sans ville (localisation.ville) — signalement au Coordinateur (gate)> (frontière Analyse → Matching ; détail : matching-cv-ao/sensors/localisation.md)"}
-  - {check: expertise-firme, statut: ok | ecart | indisponible, detail: "conforme / non exigée | minimums non atteints ou indéterminable (gate humaine légère, non bloquante) (frontière Analyse → Matching ; détail : matching-cv-ao/sensors/expertise-firme.md)"}
+  - {check: artefacts-presents, statut: ok | ecart | indisponible, source: "<manifeste> @ <commit>", detail: "<artefact manquant si écart>"}
+  - {check: liaison-tracabilite, statut: ok | ecart | indisponible, source: "<manifeste> @ <commit>", detail: "<exigence sans profil si écart>"}
+  - {check: absence-orphelin, statut: ok | ecart | indisponible, source: "<manifeste> @ <commit>", detail: "<profil orphelin si écart>"}
+  - {check: disponibilite-complete, statut: ok | ecart | indisponible, source: "<manifeste> @ <commit>", detail: "<collaborateur sans date_disponibilite / taux_utilisation> (frontière Analyse → Matching ; détail : matching-cv-ao/sensors/disponibilite.md)"}
+  - {check: equivalence-mifi, statut: ok | ecart | indisponible, source: "<manifeste> @ <commit>", detail: "<collaborateur sans objet mifi cohérent / en a_verifier> (frontière Analyse → Matching ; détail : matching-cv-ao/sensors/equivalence-mifi.md)"}
+  - {check: localisation-complete, statut: ok | ecart | indisponible, source: "<manifeste> @ <commit>", detail: "<collaborateur sans ville (localisation.ville) — signalement au Coordinateur (gate)> (frontière Analyse → Matching ; détail : matching-cv-ao/sensors/localisation.md)"}
+  - {check: expertise-firme, statut: ok | ecart | indisponible, source: "<manifeste> @ <commit>", detail: "conforme / non exigée | minimums non atteints ou indéterminable (gate humaine légère, non bloquante) (frontière Analyse → Matching ; détail : matching-cv-ao/sensors/expertise-firme.md)"}
 ```
 
 > **Validité YAML** : en notation *flow* (`{...}`), toute valeur `detail` contenant `:` suivi d'un espace, une virgule, `${...}`, `{` ou `}` est **mise entre guillemets** (règle définie dans [governance-security](../common/protocols/governance-security.md)). Les `detail` vides sont **omis**.
