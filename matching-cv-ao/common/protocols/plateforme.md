@@ -10,7 +10,7 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | **Déclenchement** | Un agent est réveillé par un **lien de mention actif** vers son identifiant — jamais par un simple texte en clair | Délégation et retour A2A |
 | **Artefact joint** | Fichier structuré (YAML) attaché au fil, portant une mission, un livrable ou un rapport | Seul support des échanges agent ↔ agent |
 | **Piste d'audit** | Fil de commentaires de l'issue, jamais écrasé ni remplacé par un fichier | Traçabilité de chaque étape |
-| **Gate humaine** | Point où l'humain décide (Keep / Modify / Redo, validation explicite) | Validation granulaire et livraison |
+| **Gate humaine** | Point où l'humain décide (Accepter / Corriger / Rejeter) | Validation granulaire et livraison |
 | **Statut** | État de l'issue : à faire, en cours, en revue, bloqué, terminé | Suivi visuel de l'avancement |
 
 **Règle d'agnosticité** : aucun texte du workflow ne code en dur un nom d'outil, une syntaxe de lien, un identifiant ou une commande. Il décrit l'intention ; la mise en œuvre est déléguée à ce protocole.

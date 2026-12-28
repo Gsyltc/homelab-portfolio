@@ -143,7 +143,7 @@ Référentiel partagé : **un fichier par client** dans `${ROOT_DIRECTORY}/clien
 Définie une seule fois dans [governance-security](common/protocols/governance-security.md) :
 - **Agent ↔ Agent** : **YAML joint** (message A2A, format compact) + commentaire minimal (mention active + nom du fichier). La mission (objectif, périmètre, critères d'acceptation) et le livrable vivent **dans le YAML**, jamais en prose dans le fil.
 - **Retour** : YAML `retour` joint + **mention active de l'assigneur en dernière action** ; c'est ce lien qui déclenche la reprise (une réponse en clair ne déclenche rien).
-- **Agent ↔ Humain** : **gate focalisée sur la décision** — décision en tête, faits-clés bornés, options Keep / Modify / Redo, renvoi au YAML joint pour le détail ; close par une **mention humaine active** obligatoire. Jamais de recopie/reformulation intégrale du YAML, jamais un simple pointeur.
+- **Agent ↔ Humain** : **gate focalisée sur la décision** — décision en tête, faits-clés bornés, options Accepter / Corriger / Rejeter, renvoi au YAML joint pour le détail ; close par une **mention humaine active** obligatoire. Jamais de recopie/reformulation intégrale du YAML, jamais un simple pointeur.
 
 Les mécanismes concrets (syntaxe de mention, pièces jointes, statuts, vérification du déclenchement) sont dans [plateforme](common/protocols/plateforme.md).
 
@@ -169,7 +169,7 @@ Les mécanismes concrets (syntaxe de mention, pièces jointes, statuts, vérific
 2. Fournir le PDF d'AO en pièce jointe.
 3. Le workflow se déroule avec des points de validation humaine.
 4. Fournir la grille quand elle est demandée.
-5. Valider les profils un par un (Keep / Modify / Redo).
+5. Valider les profils un par un (Accepter / Corriger / Rejeter).
 6. Valider la livraison finale.
 
 ## Plateforme d'exécution
