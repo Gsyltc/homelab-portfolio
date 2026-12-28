@@ -10,13 +10,13 @@ severity_overrides:
 description: "Détecte des motifs de secret en clair (mot de passe / token / clé API) dans les livrables compose et Terraform."
 category: security
 fire_on: write
-matches: "{**/*.yml,**/*.yaml,**/*.tf,**/*.tfvars}"
+matches: "{**/*.yml,**/*.yaml,**/*.tf,**/*.tfvars,**/architecture/decisions/**/*.md}"
 origine: ALI-204
 ---
 
 # Sensor `plaintext-secret` — détection de secret en clair *(prioritaire, sécurité)*
 
-Check déterministe déclenché **à l'écriture** (`fire_on: write`) : détecte des **motifs de secret en clair** (mot de passe, token, clé API) dans un livrable compose ou Terraform. **Advisory par défaut**, **bloquant sur `security-patch` / `new-stack`** (décision humaine + contrôle sécurité de l'Analyste QA, cf. `severity_overrides` ; SG-1). Recoupe le garde-fou absolu « aucun secret en clair » du workflow (§ langue, format et sécurité) et le contrôle macro « un secret en clair saute-t-il aux yeux ? » du Tech Lead.
+Check déterministe déclenché **à l'écriture** (`fire_on: write`) : détecte des **motifs de secret en clair** (mot de passe, token, clé API) dans un livrable compose ou Terraform, et dans une ADR de service (motifs de [`secrets.py`](../../scripts/sensorlib/secrets.py), blocs de code et tableaux compris). **Advisory par défaut**, **bloquant sur `security-patch` / `new-stack`** (décision humaine + contrôle sécurité de l'Analyste QA, cf. `severity_overrides` ; SG-1). Recoupe le garde-fou absolu « aucun secret en clair » du workflow (§ langue, format et sécurité) et le contrôle macro « un secret en clair saute-t-il aux yeux ? » du Tech Lead.
 
 ## Contrat de vérification (`checks`)
 

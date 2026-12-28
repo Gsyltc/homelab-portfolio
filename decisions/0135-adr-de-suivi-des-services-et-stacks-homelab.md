@@ -128,6 +128,7 @@ Comparaison (référence : la décision retenue, notes −1 / 0 / +1 multipliée
 - 2026-12-22 — Décision 7 : aucun parcours ne retire encore un service ; la confirmation que le service remplacé est retiré vient de l'humain, après la clôture, et déclenche seulement alors le passage de l'ancienne ADR à `Superseded`.
 - 2026-12-27 — Remplacé en partie par [ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md) : les ADR de service sont contrôlées avec la même règle que toute ADR, et non par un sensor de `homelab` (décision 8, IMP-004).
 - `2026-12-27` — Remplacée en partie par [ADR-0155](0155-reponses-de-validation-homelab-accepter-corriger-rejeter.md) : les réponses à la validation d'une ADR de service et les conditions de son refus.
+- `2026-12-28` — Remplacée en partie par [ADR-0157](0157-adr-de-service-apres-les-decisions-de-cadrage.md) : moment de l'ADR (après les paramètres de cadrage) et demandes concernées (points 1 et 5).
 
 ## Références
 

@@ -47,7 +47,7 @@ flowchart LR
 
 ### 3. Production
 
-- La fonction `lead_agent` produit les artefacts `produces`, dans la langue de l'humain, sans secret, avec les commentaires utiles des gabarits conservés.
+- La fonction `lead_agent` produit les artefacts `produces`, dans la langue de l'humain, sans secret, avec les commentaires utiles des gabarits conservés, hors bannières et commentaires champ par champ.
 - Chaque décision structurante est tracée dans le registre de décisions (`decisions/`).
 - L'agent trace son avancement sur l'issue (piste d'audit au fil de l'eau) et dépose les livrables **téléchargeables** (primitive « Pièce jointe » : [`plateforme.md`](plateforme.md)).
 - `summary_confirmation: required` : le Tech Lead confirme le résumé du stage avant d'avancer ([`stage-definition.md`](stage-definition.md#summary_confirmation--confirmation-du-résumé)). Aucune sollicitation de l'humain.

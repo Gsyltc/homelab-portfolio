@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [livrable_tfvars]
-consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: scope_confirme, required: true}]
-requires_stage: [required-parameters-collection]
+consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: scope_confirme, required: true}, {artifact: adr_service, required: false}]
+requires_stage: [required-parameters-collection, service-adr]
 sensors: [terraform-no-sni, plaintext-secret]
 scopes: [stack-update, new-stack, security-patch, infra-terraform]
 inputs: "Paramètres collectés en Cadrage"
@@ -26,6 +26,8 @@ outputs: "Fichiers .tf / .tfvars de la stack, déposés dans `${WORK_DIRECTORY}/
 Préparer les variables Terraform de la stack, sans jamais déployer. Ce stage s'exécute **en parallèle** du docker-compose ([`docker-compose-creation.md`](docker-compose-creation.md)) : les valeurs proviennent des **paramètres collectés en Cadrage**, pas d'une déduction depuis un docker-compose.
 
 ## Steps
+
+Prérequis ADR : si `adr_service` existe, lancer le [contrôle avant la Production](../cadrage/service-adr.md#contrôle-avant-la-production) ; ne rien déléguer sans code 0.
 
 ### Step 1 — Déléguer
 
@@ -43,6 +45,7 @@ Préparer uniquement les fichiers `.tf` / `.tfvars` :
 
 - **JAMAIS** `terraform init/apply/destroy` (invariant absolu).
 - **Jamais `${SNI}`** : écrire les domaines / URLs en clair.
+- Commenter en une ligne concise chaque bloc du `config.tfvars` (rôle ou raison du choix), sans bannière ni secret (skill `configuration-applications`).
 - À chaque écriture, lancer `terraform-no-sni` et `plaintext-secret` (`--scope` = `scope_confirme`) ; les verdicts vont dans `sensors_resultats` du message `retour`.
 
 Livraison :

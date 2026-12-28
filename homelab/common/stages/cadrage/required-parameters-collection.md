@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: granular
 produces: [parametres_requis_complets, scope_confirme, auth_type_fige_ou_reporte]
-consumes: [{artifact: domaine_detecte, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: preselections, required: true}, {artifact: scope_confirme, required: false}, {artifact: arbitrage_swarm_proxmox, required: false}, {artifact: elements_deduits_ideation, required: false}, {artifact: label_cible_pose, required: false}, {artifact: adr_service, required: false}]
-requires_stage: [stack-detection, scope-detection, intent-scope-approval, preselection, service-adr]
+consumes: [{artifact: domaine_detecte, required: true}, {artifact: scope_propose, required: true}, {artifact: axes_proposes, required: true}, {artifact: preselections, required: true}, {artifact: scope_confirme, required: false}, {artifact: arbitrage_swarm_proxmox, required: false}, {artifact: elements_deduits_ideation, required: false}, {artifact: label_cible_pose, required: false}]
+requires_stage: [stack-detection, scope-detection, intent-scope-approval, preselection]
 sensors: [required-parameters]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Domaine détecté (stack), scope et axes proposés ou confirmés, éléments déduits de l'Idéation, `preselection.json` (stage `preselection`)"
@@ -26,8 +26,6 @@ outputs: "parametres.json (paramètres requis complets et valides, sensor rendu 
 Réunir tous les paramètres requis avant de générer quoi que ce soit : déduire, écrire `parametres.json`, le faire contrôler par le sensor, puis présenter un seul message et capter les réponses. **Rien n'est généré tant qu'un paramètre requis manque.**
 
 ## Steps
-
-Prérequis ADR : si `adr_service` existe, lancer le [contrôle avant le Cadrage](../ideation/service-adr.md#contrôle-avant-le-cadrage) ; ne rien engager sans code 0.
 
 ### Step 1 — Entrées et paramètres
 
@@ -157,7 +155,8 @@ Les valeurs déjà validées au gate léger sont reprises sans redemander. Le me
 1. Appliquer chaque `Corriger` ou `Rejeter` à `parametres.json`, puis relancer le sensor (Step 8). Un `Corriger` de `auth`, `database` ou `fqdn` recalcule les clés Vault induites ([`preselection`](preselection.md) Step 6). Un `Corriger` de la cible ou du scope reprend [`preselection`](preselection.md) aux sections concernées avant la réécriture.
 2. Re-présenter les lignes modifiées dans le même gate, avec leur identifiant.
 3. Toutes les lignes validées : produire `parametres_requis_complets` (dont `auth_type`, figé ou arbitré par l'humain) et `scope_confirme`. Gate léger posté : `scope_confirme` est repris tel quel.
-4. Sortie du Cadrage : gate `phase2-sortie`, [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+4. Poursuivre par [`service-adr`](service-adr.md) quand sa condition est vraie.
+5. Sortie du Cadrage, après l'ADR : gate `phase2-sortie`, [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 
 ## Sensors
 

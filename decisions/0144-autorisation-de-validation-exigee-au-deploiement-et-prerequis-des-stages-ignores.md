@@ -89,6 +89,10 @@ Exprimer chaque stage conditionnel par `requires_stage_any_of`.
 - **IMP-004** : ajouter une entrée à l'historique des amendements de l'ADR-0111.
 - **IMP-005** : `CHANGELOG.md` ; `workflow_check.py homelab` sans bloquant.
 
+## Historique des amendements
+
+- `2026-12-28` — Précisé par [ADR-0157](0157-adr-de-service-apres-les-decisions-de-cadrage.md) : l'ADR de service existe aussi sur un remplacement et sur une modification qui change une décision de cadrage.
+
 ## Références
 
 - **REF-001** : [ADR-0098 - Voies exclusives](0098-voies-exclusives-requires-stage-any-of.md) — complète

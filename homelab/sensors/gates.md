@@ -85,7 +85,6 @@ boundaries:
       - cibles_disponibles                 # Docker / Proxmox consignés (domaine stack)
       - documentation_flux_n8n             # existence et documentation du flux (scopes n8n)
       - documentation_home_assistant       # existence et documentation de l'élément (scopes Home Assistant)
-      - adr_service                        # ADR de service validée (`Accepted` ou `Rejected`) ; demande d'ajout ou de retrait seulement : sinon attestation « sans objet : aucune ADR de service »
     source_stages:
       intention_capturee: intent-capture
       scope_propose: scope-detection
@@ -96,7 +95,6 @@ boundaries:
       cibles_disponibles: deployment-target-preselection
       documentation_flux_n8n: n8n-documentation
       documentation_home_assistant: home-assistant-documentation
-      adr_service: service-adr
     checks: [artefacts-presents]
     sensors: [version-impact-acceptance]  # acceptation d'un halt de version, bloquante, aussi après report vers security-patch
     blocking_on_scope:
@@ -121,8 +119,6 @@ boundaries:
         scopes: [n8n-ecriture, n8n-lecture]
       - artifact: documentation_home_assistant
         scopes: [home-assistant-ecriture, home-assistant-lecture]
-      - artifact: adr_service
-        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 
   - id: phase1-sortie-version-update
     frontiere: "Sortie de la Phase 1 (Idéation), scope service-version-update : analyse d'impact de version"
@@ -142,12 +138,16 @@ boundaries:
       - preselections                      # preselection.json
       - parametres_requis_complets         # tous les paramètres requis renseignés (${stack_name}, ${traefik_network}, …)
       - auth_type_fige_ou_reporte          # choisi automatiquement ou arbitré par l'humain
+      - adr_service                        # ADR de service validée (`Accepted` ou `Rejected`), sinon attestation « sans objet : aucune ADR de service »
     source_stages:
       preselections: preselection
       parametres_requis_complets: required-parameters-collection
       auth_type_fige_ou_reporte: required-parameters-collection
+      adr_service: service-adr
     checks: [artefacts-presents, liaison-tracabilite]
     conditional_on_scope:                  # scopes du stage producteur
+      - artifact: adr_service
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: preselections
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
       - artifact: parametres_requis_complets
