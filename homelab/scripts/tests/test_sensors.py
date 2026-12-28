@@ -188,7 +188,88 @@ class TestPlaintextSecret(unittest.TestCase):
     def test_adr_token_in_prose_detected(self):
         self.assertEqual(self.adr("Jeton : ghp_" + "a" * 30 + "\n"), GAP)
 
+    HEAD = "| Paramètre | Valeur retenue | Source |\n| --- | --- | --- |\n"
+
+    def vault(self, *names: str) -> None:
+        self.p.write(".a-valider/HOM-1/app/parametres.json",
+                     json.dumps({"vault": {"secrets": [{"nom": n} for n in names], "variables": []}}))
+
+    def test_adr_secret_parameter_rejects_free_value(self):
+        for row in ("| password | supersecret | x |", "| db_password | correcthorsebattery | x |",
+                    "| Secrets Vault | DB_PASSWORD, supersecret | x |", "| Jeton | abcdefgh | x |",
+                    "| db_password | Cadrage | Tr0ub4dor&3xx |"):
+            with self.subTest(row=row):
+                self.vault("DB_PASSWORD")
+                self.assertEqual(self.adr(self.HEAD + row + "\n"), GAP)
+
+    def test_adr_every_value_column_checked(self):
+        self.vault("DB_PASSWORD")
+        head = "| Paramètre | Valeur actuelle | Valeur retenue |\n| --- | --- | --- |\n"
+        self.assertEqual(self.adr(head + "| password | DB_PASSWORD | supersecret |\n"), GAP)
+        self.assertEqual(self.adr(head + "| password | DB_PASSWORD | DB_PASSWORD |\n"), OK)
+
+    def test_adr_only_comparison_tables_are_exempt(self):
+        for head in ("Name | Value", "Setting | Value", "Clé | Contenu", "Élément | Détail", "Variable | Défaut"):
+            with self.subTest(head=head):
+                self.assertEqual(self.adr(f"| {head} |\n| --- | --- |\n| password | supersecret |\n"), GAP)
+        self.assertEqual(self.adr("| Critère | Valeur |\n| --- | --- |\n| password | supersecret |\n"), GAP)
+
+    def test_adr_secret_name_with_suffix(self):
+        for name in ("secretKey", "SecretKey", "passwordProd", "tokenValue", "clientSecretValue", "adminPasswordHash",
+                     "apiKeyProd", "privateKeyPem", "jwtSecretKey", "rootPasswordNew", "passwordAdmin", "secretClient",
+                     "secretOidc", "secret_key", "PASSWORD_PROD"):
+            with self.subTest(name=name):
+                self.assertEqual(self.adr(self.HEAD + f"| {name} | supersecret | x |\n"), GAP)
+        self.assertEqual(self.adr(self.HEAD + "| dbPasswordFile | /opt/app/db | x |\n| Passwordless | oui | x |\n"
+                                  "| tokenizer | bpe | x |\n"), OK)
+
+    def test_adr_secret_name_variants_outside_tables(self):
+        for name in ("clientSecret", "DBPassword", "dbpassword", "authkey", "Clef API", "Clé secrète", "MDP", "MDP admin"):
+            with self.subTest(name=name):
+                self.assertEqual(self.adr(f"- {name} : Tr0ub4dor&3xx\n"), GAP)
+        self.assertEqual(self.adr("clientSecret: ${clientSecret}\nbypass: Tr0ub4dor&3xx\n"
+                                  "Secrétaire : Tr0ub4dor&3xx\n"), OK)
+
+    def test_adr_catalogue_table_accepted(self):
+        self.assertEqual(self.adr("| id | kind |\n| --- | --- |\n| `plaintext-secret` | deterministic |\n"), OK)
+
+    def test_adr_secret_name_variants(self):
+        for name in ("clientSecret", "adminPassword", "Clé privée", "Clef d'API", "MDP",
+                     "Clef API", "Clé API", "Clé secrète", "authkey", "DBPassword", "dbpassword", "clientApiKey"):
+            with self.subTest(name=name):
+                self.assertEqual(self.adr(self.HEAD + f"| {name} | supersecret | x |\n"), GAP)
+
+    def test_adr_uppercase_value_exempt_only_when_declared(self):
+        for value in ("SUPERSECRET_PROD", "A1B2C3D4_E5F6", "HUNTER2_HUNTER2"):
+            with self.subTest(value=value):
+                self.vault("DB_PASSWORD")
+                self.assertEqual(self.adr(self.HEAD + f"| password | {value} | x |\n"), GAP)
+        self.vault("DB_PASSWORD")
+        self.assertEqual(self.adr(self.HEAD + "| password | `DB_PASSWORD` | coffre |\n"), OK)
+
+    def test_adr_unreadable_vault_list_gives_no_exemption(self):
+        self.p.write(".a-valider/HOM-1/app/parametres.json", "{")
+        self.assertEqual(self.adr(self.HEAD + "| password | DB_PASSWORD | coffre |\n"), GAP)
+
+    def test_adr_formatting_and_french_labels_detected(self):
+        for body in ("- **password** : Tr0ub4dor&3xx", "Jeton : Tr0ub4dor&3xx", "Clé d'API : Tr0ub4dor&3xx",
+                     "Mot de passe administrateur : Tr0ub4dor&3xx", "Secret client OIDC : `Tr0ub4dor&3xx`",
+                     "Paramètre | Valeur\n--- | ---\npassword | supersecret",
+                     "| password | ab*cd*1 |"):
+            with self.subTest(body=body):
+                self.assertEqual(self.adr(body + "\n"), GAP)
+
+    def test_adr_legitimate_content_accepted(self):
+        self.vault("DB_PASSWORD", "OIDC_CLIENT_SECRET")
+        body = (self.HEAD + "| Secrets Vault | `DB_PASSWORD`, `OIDC_CLIENT_SECRET` | coffre |\n"
+                "| Secret client OIDC | à renseigner | doc officielle |\n| token_ttl | 24h | x |\n"
+                "| password | ${DB_PASSWORD} | x |\n| DB_PASSWORD_FILE | /opt/app/db | x |\n"
+                "| Jeton | — | x |\n\n| Critère | Option A | Option B |\n| --- | --- | --- |\n"
+                "| Secrets | fichiers | coffre |\n\ncat notes | grep token\n")
+        self.assertEqual(self.adr(body), OK)
+
     def test_adr_key_names_and_values_accepted(self):
+        self.vault("DB_PASSWORD")
         self.assertEqual(self.adr("| auth | oidc | Cadrage |\n| password | DB_PASSWORD | coffre |\n| secrets | true | Cadrage |\n| Secrets | refusés | x |\n"), OK)
 
     def test_detects_password(self):

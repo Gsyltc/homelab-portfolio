@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`homelab` : scan de secrets des ADR de service renforcé** (HOM-748 ; sans ADR). Dans les tableaux, hors comparatifs et catalogues, un paramètre au nom de secret n'accepte plus de valeur libre ; seules les clés de coffre déclarées sont exemptées ; mise en forme, libellés français et toutes les colonnes sont analysés ; `--path` imposé avant le push ; scan rejoué après toute correction de l'ADR.
 - **`homelab` : actions humaines confirmées une par une avant le lancement** (HOM-736, ADR-0159), déploiement bloqué sinon.
 - **`homelab` : carte de question sur Multica** (HOM-736, ADR-0158). `gate.py` écrit la carte (`--card`) et lit ses réponses.
 - **`homelab` : écarts graves, rappels et corrections** (HOM-736, ADR-0160). Gravité `major` ajoutée ; écart critique ou majeur : revue bloquée, halt-and-ask, notification. Les producteurs rappellent toujours le Tech Lead. Correctifs dans les tâches existantes.
