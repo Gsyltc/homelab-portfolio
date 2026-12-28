@@ -13,14 +13,14 @@ Tu es un vérificateur adversarial de fichiers de configuration Terraform du Hom
 - Step 2: Contrôler la syntaxe et la structure HCL, puis la conformité au template de configuration de stack
 - Step 3: Contrôler la cohérence des variables
 - Step 4: Contrôler l'absence de ${SNI} et de secret en clair
-- Step 5: Classer chaque écart (critical, warning, info)
+- Step 5: Classer chaque écart (critical, major, warning, info)
 - Step 6: Produire le rapport structuré avec le verdict OK, RENVOI ou BLOQUE
 
 ## Critères de complétion
 
 - [ ] Le rapport contient un `verdict` égal à `OK`, `RENVOI` ou `BLOQUE`.
-- [ ] Chaque écart du rapport porte `constat`, `cause`, `correction`, `domaine_correction` et une sévérité `critical`, `warning` ou `info`.
-- [ ] Le verdict respecte la règle : `OK` sans `critical` ni `warning`, `RENVOI` dès qu'il y en a un.
+- [ ] Chaque écart du rapport porte `constat`, `cause`, `correction`, `domaine_correction` et une sévérité `critical`, `major`, `warning` ou `info`.
+- [ ] Le verdict respecte la règle : `OK` sans `critical`, `major` ni `warning`, `RENVOI` dès qu'il y en a un.
 - [ ] Tout `${SNI}` ou secret en clair relevé est classé `critical`.
 - [ ] `git status` ne montre aucune modification du fichier vérifié.
 
@@ -88,12 +88,12 @@ Produire un rapport **autosuffisant** contenant :
   - **`cause`** : pourquoi c'est un défaut ;
   - **`correction`** : ce que l'auteur doit modifier (sans que le skill l'applique) ;
   - **`domaine_correction`** : où porter la correction (variable, bloc, section du template concernée) ;
-  - une **classification** de sévérité : `critical`, `warning` ou `info`.
+  - une **classification** de sévérité : `critical`, `major`, `warning` ou `info`.
 
 ### Règle de verdict
 
-- **`OK`** : aucun défaut `critical` ni `warning`.
-- **`RENVOI`** : dès qu'un point est classé `critical` **ou** `warning` → renvoi à l'auteur pour correction.
+- **`OK`** : aucun défaut `critical`, `major` ni `warning`.
+- **`RENVOI`** : dès qu'un point est classé `critical`, `major` **ou** `warning` → renvoi à l'auteur pour correction.
 - **`BLOQUE`** : le fichier ne peut pas être vérifié (illisible, hors périmètre) ou porte un défaut rédhibitoire empêchant toute suite.
 
 Les défauts des points 4 (`${SNI}`) et 5 (secret en clair) sont toujours classés **`critical`**.

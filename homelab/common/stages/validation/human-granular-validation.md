@@ -84,7 +84,7 @@ Lire la réponse par `gate.py parse`, puis consigner chaque ligne `candidats` (C
 Si l'humain **demande des modifications** (rejet total ou partiel), le Tech Lead :
 
 1. repasse l'issue en cours ;
-2. intègre les modifications (nouvelle itération des stages de Production concernés + re-contrôle central) ;
+2. intègre les modifications (nouvelle itération des stages de Production concernés, dans les tâches existantes rouvertes, + re-contrôle central) ;
 3. reprend aux Steps 1 et 2 (en revue, puis nouvelle notification) une fois la nouvelle version prête, avant de la soumettre à nouveau.
 
 ### Step 5 — Validation → Déploiement

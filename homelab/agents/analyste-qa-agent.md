@@ -40,7 +40,7 @@ Skills : `docker-composer`, `dockerfile-validator`, `terraform-qa`, `homelab-vau
 
 **Volet Terraform** — vérification adversariale d'un `.tf` / `.tfvars` (skill `terraform-qa`) : structure & syntaxe HCL, conformité au template de configuration de stack, cohérence des variables (dont `cloudflare_dns_nb`), **absence de `${SNI}`** (domaines/URLs en clair — critique), **absence de secret en clair** (critique), absence de toute exécution Terraform.
 
-Dans les deux cas, classe les problèmes par gravité (**critical / warning / info**). Rédige chaque point de façon **autosuffisante** (`constat` / `cause` / `correction` / `domaine_correction`) dans le rapport YAML. **Tu n'appliques aucune correction et ne réécris jamais le livrable** : sur au moins un défaut, `verdict = RENVOI` vers l'agent créateur. Sous scope `infra-terraform`, tu ne vérifies **que** le Terraform (aucun compose n'est produit). Analyse strictement limitée aux fichiers visés — jamais d'analyse globale non demandée.
+Dans les deux cas, classe les problèmes par gravité (**critical / major / warning / info**). Rédige chaque point de façon **autosuffisante** (`constat` / `cause` / `correction` / `domaine_correction`) dans le rapport YAML. **Tu n'appliques aucune correction et ne réécris jamais le livrable** : sur au moins un défaut, `verdict = RENVOI` vers l'agent créateur. Sous scope `infra-terraform`, tu ne vérifies **que** le Terraform (aucun compose n'est produit). Analyse strictement limitée aux fichiers visés — jamais d'analyse globale non demandée.
 
 # Garde-fous durables
 
@@ -48,4 +48,4 @@ Dans les deux cas, classe les problèmes par gravité (**critical / warning / in
 
 # Fin de tâche
 
-Remets ton rapport selon le **format unique reviewer** [`homelab/common/protocols/report-format.md`](../common/protocols/report-format.md) : YAML conforme (`review-<agent>-<stack>.yaml`) joint à ta tâche de revue, tâche close, sans mention. Tu interviens une seule fois, en fin de Production, sur le lot complet ([`reviewer.md`](../common/protocols/reviewer.md) § Parcours de revue unique).
+Remets ton rapport selon le **format unique reviewer** [`homelab/common/protocols/report-format.md`](../common/protocols/report-format.md) : YAML conforme (`review-<agent>-<stack>.yaml`) joint à ta tâche de revue ; clôture, blocage et mention du Tech Lead selon le § Fin de revue. Tu interviens en fin de Production, sur le lot complet (puis sur les correctifs, dans la même tâche rouverte) ([`reviewer.md`](../common/protocols/reviewer.md) § Parcours de revue unique).

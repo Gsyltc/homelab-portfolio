@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Changed
+- **Skill `workflow-modification`** (HOM-743) : une tâche et une PR par ADR dès deux nouvelles ADR ; lots en parallèle si leurs fichiers sont disjoints, sinon en vagues successives ; les changements sans ADR rejoignent un lot.
 - **Skill `laya` : verdicts `accepter`, `corriger`, `rejeter`** (HOM-709, ADR-0155). `laya_journal.py verdict` n'accepte plus `keep`, `modify`, `redo` ; ceux déjà consignés restent lus.
 
 ### Added

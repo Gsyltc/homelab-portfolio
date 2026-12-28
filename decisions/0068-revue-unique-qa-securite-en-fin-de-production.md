@@ -82,6 +82,10 @@ Une seule tâche, deux sections de rapport (QA et sécurité).
 - **IMP-002** : la re-vérification après correctifs réutilise le même mécanisme (nouvelle étape). Son remplacement par un contrôle scripté relève de HOM-354.
 - **IMP-003** : revue de l'Architecte de sécurité Homelab requise avant fusion (règle de sécurité et retour A2A touchés).
 
+## Historique des amendements
+
+- `2026-12-28` — Remplacée en partie par [ADR-0160](0160-ecarts-graves-rappels-et-corrections-dans-les-taches-existantes.md) : retour sans mention, clôture des revues et nouvelles tâches de re-revue.
+
 ## Références
 
 - **REF-001** : [Revue de lot — parcours de revue unique](../homelab/common/protocols/reviewer.md)

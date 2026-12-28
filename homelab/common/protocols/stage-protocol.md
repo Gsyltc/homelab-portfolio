@@ -37,7 +37,7 @@ flowchart LR
 - **Statut de la sous-issue déléguée** : **en cours** au démarrage (primitive « Statut » : [`plateforme.md`](plateforme.md)). Cycle complet : [« Cycle de statut des sous-issues & barrière de stage »](#cycle-de-statut-des-sous-issues--barrière-de-stage).
 - Si `mode: inline`, le Tech Lead exécute directement (supports = voix adoptées).
 - Le spécialiste appelé **rend toujours compte** au Tech Lead en fin de tâche, par une **mention active valide** de retour :
-  - un compte-rendu sans mention valide est réputé non rendu et arrête le flux ;
+  - un compte-rendu sans mention valide est réputé non rendu et arrête le flux (exception : revue des livrables, [`reviewer.md`](reviewer.md) § Fin de revue) ;
   - la mention de retour active est construite **par l'agent délégataire** (identifiant résolu dans l'annuaire, [`plateforme.md`](plateforme.md)), jamais recopié depuis la mission ;
   - l'assigneur ne pose jamais de mention active vers lui-même (anti-wake parasite) : il nomme l'agent de retour **en texte clair** ;
   - voir [`governance-security.md`](governance-security.md) § « Règle A2A ».
@@ -121,11 +121,13 @@ Un stage qui délègue via des **sous-issues** les ordonne en **étapes** (joint
 Chaque sous-issue suit deux statuts :
 
 1. **En cours** : début du travail, à l'ouverture de la sous-issue (temps 2). Le Tech Lead y remet aussi une tâche rouverte, par délégation A2A du lot de correctifs.
-2. **Terminé** : remise faite (livrable produit, ou rapport de revue joint) et compte-rendu rendu (temps 3). Le titulaire clôt lui-même sa tâche.
+2. **Terminé** : remise faite (livrable produit, ou rapport de revue joint) et compte-rendu rendu (temps 3). Le titulaire clôt lui-même sa tâche. Exception : une revue avec écart critique ou majeur passe sa tâche en **bloqué** ([`reviewer.md`](reviewer.md) § Fin de revue).
 
 > **Terminé** signifie « remise faite », jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/deploiement/closure.md`](../stages/deploiement/closure.md).
 
-**Barrière de stage.** Une étape ne démarre que lorsque les précédentes sont closes. Le Tech Lead est réveillé une seule fois, à la clôture de la dernière tâche d'une étape. Un retour partiel ne réveille personne et ne reçoit aucun commentaire.
+**Barrière de stage.** Une étape ne démarre que lorsque les précédentes sont closes. La clôture de la dernière tâche d'une étape réveille le Tech Lead ; les producteurs le rappellent aussi à chaque fin de tâche. Il n'agit qu'une fois tous les retours présents : un retour partiel ne reçoit aucun commentaire.
+
+**Corrections.** Tout correctif et toute re-revue se font dans les tâches existantes, rouvertes. Aucune nouvelle tâche.
 
 - L'aiguillage central ([`stages/production/central-quality-control.md`](../stages/production/central-quality-control.md)) ne démarre qu'après la dernière étape de revue **et** la synthèse sans point ouvert.
 - Une tâche rouverte pour correctifs rouvre la barrière.

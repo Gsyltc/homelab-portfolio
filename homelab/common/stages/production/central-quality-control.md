@@ -2,7 +2,7 @@
 slug: central-quality-control
 phase: production
 execution: ALWAYS
-condition: "Démarre uniquement après la dernière étape de revue (production et revue QA + sécurité closes) ; synthèse unique et branchement par gravité (Step 0 bis), puis aiguillage GO / RENVOI du Tech Lead sur chaque livrable une fois aucun point ouvert. Ignoré sous `service-version-update` et les scopes `n8n-*` et `home-assistant-*`"
+condition: "Démarre uniquement après la dernière étape de revue (tâches de production closes, rapports QA et sécurité remis) ; synthèse unique et branchement par gravité (Step 0 bis), puis aiguillage GO / RENVOI du Tech Lead sur chaque livrable une fois aucun point ouvert. Ignoré sous `service-version-update` et les scopes `n8n-*` et `home-assistant-*`"
 lead_agent: Tech Lead Homelab
 support_agents: []
 mode: inline
@@ -33,20 +33,20 @@ Rendre la synthèse unique QA + sécurité et le branchement par gravité, puis 
 
 ### Step 0 — Barrière de stage : ne démarrer qu'après la revue unique
 
-Le contrôle qualité central **ne démarre que lorsque** les tâches de production de la voie suivie (Docker, Terraform ou les deux) et de revue (QA **et** sécurité) sont closes. Tâche rouverte pour correctifs : barrière non franchie. Cycle de statut et jointure : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+Le contrôle qualité central **ne démarre que lorsque** les tâches de production de la voie suivie (Docker, Terraform ou les deux) sont closes et les deux revues (QA **et** sécurité) ont remis leur rapport (tâche close, ou bloquée sur écart critique ou majeur). Tâche rouverte pour correctifs : barrière non franchie. Cycle de statut et jointure : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 ### Step 0 bis — Synthèse unique et branchement par gravité
 
 **Seul le Tech Lead parle à l'humain.** L'Analyste QA et l'Architecte de sécurité ne sollicitent jamais l'humain, même sur un constat critique, bloquant ou à décision. Aucun correctif n'est délégué avant la synthèse.
 
-Au réveil unique, le Tech Lead lit les deux rapports et rend la **synthèse unique** ([`reviewer.md`](../../protocols/reviewer.md) § Parcours de revue unique, étape 4), puis branche par gravité :
+Les deux rapports remis, le Tech Lead les lit et rend la **synthèse unique** ([`reviewer.md`](../../protocols/reviewer.md) § Parcours de revue unique, étape 4), puis branche par gravité :
 
-- **Au moins un constat critique / majeur, ou un point à décision humaine** (`verdict = BLOQUE`, `arbitrage_requis: true`). Issue bloquée. Le Tech Lead présente **toute la synthèse en un message** ([`output-format`](../../protocols/output-format.md), proposition par défaut par décision) ; l'humain tranche élément par élément :
-  - **Corriger** → un seul lot de correctifs par livrable (Docker / Terraform), puis nouvelle étape de revue sur les éléments corrigés (étape 6 du parcours).
+- **Au moins un constat critique / majeur, ou un point à décision humaine** (`verdict = BLOQUE`, `arbitrage_requis: true`). Halt-and-ask : issue bloquée et humain **notifié** ([`output-format`](../../protocols/output-format.md) § 5). Le Tech Lead présente **toute la synthèse en un message** ([`output-format`](../../protocols/output-format.md), proposition par défaut par décision) ; l'humain tranche élément par élément :
+  - **Corriger** → un seul lot de correctifs par livrable (Docker / Terraform), puis re-revue des éléments corrigés (étape 6 du parcours), dans les tâches existantes rouvertes.
   - **Rejeter** → retour en Production sur le livrable concerné pour une autre proposition, même boucle. L'écart reste ouvert.
 
   Lecture de la réponse : `gate.py parse`, chaque ligne `candidats` consignée sur l'issue ; signature `securite-<domaine_correction>`, `stage: central-quality-control` ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »). Le gate ne s'ouvre que dans ce cas.
-- **Constats non critiques seulement, sans décision humaine.** Aucune question : un seul lot de correctifs par livrable, puis nouvelle étape de revue sur les éléments corrigés. Les constats mineurs restants sont listés dans la [validation humaine granulaire](../validation/human-granular-validation.md).
+- **Constats non critiques seulement, sans décision humaine.** Aucune question : un seul lot de correctifs par livrable, puis re-revue des éléments corrigés, dans les tâches existantes rouvertes. Les constats mineurs restants sont listés dans la [validation humaine granulaire](../validation/human-granular-validation.md).
 - **Aucun point ouvert.** Passage au Step 1.
 
 La revue sécurité n'est acquise que lorsqu'il ne reste aucun constat critique / majeur : la validation humaine granulaire ne reçoit que des livrables dans ce cas. Le branchement est consigné (`branchement_gravite_securite`). Quel que soit le branchement, les **invariants non contournables** restent pleins ([`governance-security.md` § Invariants non contournables](../../protocols/governance-security.md#invariants-non-contournables)).
