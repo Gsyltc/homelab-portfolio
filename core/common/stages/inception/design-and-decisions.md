@@ -105,14 +105,19 @@ Le Reviewer de cohérence vérifie la correspondance de l'ADR avec les ADR exist
 
 ### Step 5 — Validation granulaire humaine
 
-Le cadrage porte tous les choix de conception, avec ou sans OpenSpec, et il est gaté avant la Construction. Présenter **chaque choix séparément** (choix, justification, alternative) ; boucle Keep / Modify / Redo. Ne pas avancer sur un élément non validé.
+Le cadrage porte tous les choix de conception, avec ou sans OpenSpec, et il est gaté avant la Construction. Présenter **chaque choix séparément** (choix, justification, alternative) ; boucle Accepter / Corriger / Rejeter. Ne pas avancer sur un élément non validé.
 
 - **Sous `express` et `poc`** (`gate_par_scope: conditional`) : ce gate n'existe **que s'il y a une ADR**. Il porte en tête les lignes du registre ([`requirements-analysis`](requirements-analysis.md), Step 1c), des impacts de sécurité, le rapport de la revue ciblée, la spécification ([`openspec-proposal`](openspec-proposal.md), Step 7, sans gate propre sous ces scopes) et la couverture, **avant** les choix de l'ADR : la spécification est validée avant l'ADR. **Sans ADR**, aucun gate d'Inception : ces lignes et les choix non couverts vont au gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md).
-- **Impact structurant = Oui** : une ligne par choix de l'ADR (décision, alternatives, conséquences, notes d'implémentation), avec les rapports des deux revues. Keep sur l'ADR ⇒ `Accepted`. L'acceptation est ce gate, jamais une tâche.
+- **Impact structurant = Oui** : une ligne par choix de l'ADR (décision, alternatives, conséquences, notes d'implémentation), avec les rapports des deux revues. La décision sur l'ADR a sa **propre ligne** :
+  - `Accepter` sur cette ligne, tous les choix validés ⇒ `Accepted` ;
+  - `Rejeter` sur cette ligne, sur un choix ou sur un impact de sécurité (`SI-nnn`) ⇒ l'ADR est refusée, `Rejected`. Sur une autre ligne (besoin, spécification, couverture), il écarte le seul élément ;
+  - `Corriger` ⇒ l'ADR est corrigée puis re-présentée.
+
+  Le compte rendu indique sur ces lignes qu'un refus déclenche le commit, le push et la PR de l'ADR et de sa spécification abandonnée sans autre question ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). Seule une réponse humaine `Rejeter`, citée sur l'issue, vaut refus : jamais un silence ni un `Corriger`. L'acceptation est ce gate, jamais une tâche.
 - **Impact structurant = Non, OpenSpec actif** : seulement les choix de conception que la spécification validée ([`openspec-proposal`](openspec-proposal.md), `design.md`) ne couvre pas. **Aucun choix restant ⇒ aucun gate** : la validation de la spécification est la seule d'Inception.
 - **OpenSpec désactivé** : toutes les lignes de conception, comme avant.
-- **Impacts de sécurité** : une ligne par `SI-nnn` **nouveau** (ajouté par la relance du Step 1b, ou première exécution sans OpenSpec), converti en `EX-nnn` (impact, catégorie, statut, mode, confiance, exigence proposée). Les impacts déjà validés au gate de la proposition ne reviennent pas. Keep retient l'exigence ; Modify la corrige ; un impact refusé est écarté. Les lignes à confirmer sont signalées comme telles, et la calibration différée est rappelée.
-- **Couverture** (Step 1) : une ligne par verdict `non_conforme` et par dérogation proposée, et une ligne par entrée `non_couverte` ou `partielle` dont la couverture n'est pas prévue. Une dérogation n'est accordée que par un Keep explicite, tracé avec son approbateur et son échéance.
+- **Impacts de sécurité** : une ligne par `SI-nnn` **nouveau** (ajouté par la relance du Step 1b, ou première exécution sans OpenSpec), converti en `EX-nnn` (impact, catégorie, statut, mode, confiance, exigence proposée). Les impacts déjà validés au gate de la proposition ne reviennent pas. `Accepter` retient l'exigence ; `Corriger` l'ajuste ; `Rejeter` l'écarte et, quand le gate porte l'ADR, la refuse. Les lignes à confirmer sont signalées comme telles, et la calibration différée est rappelée.
+- **Couverture** (Step 1) : une ligne par verdict `non_conforme` et par dérogation proposée, et une ligne par entrée `non_couverte` ou `partielle` dont la couverture n'est pas prévue. Une dérogation n'est accordée que par un `Accepter` explicite, tracé avec son approbateur et son échéance.
 - **Premier gate granulaire d'Inception** quand OpenSpec est désactivé : en tête, les lignes du registre établies par [`requirements-analysis`](requirements-analysis.md) (Step 1c), une par entrée.
 
 ### Flux ADR — impact structurant = Oui
@@ -142,8 +147,8 @@ Le statut de l'issue ADR **reflète la phase du flux**. L'agent qui fait évolue
 | Production (mob) | `Proposed` | en cours | Le lead et les `support_agents` produisent ou corrigent l'ADR. |
 | Revues (cohérence puis sécurité) | `Proposed` | en revue | L'ADR, sortie du contrôle de forme jointe (code 0), est remise aux reviewers, l'un après l'autre. |
 | Proposée à l'humain | `Proposed` | `ADR Proposée` (statut personnalisé, catégorie en cours) | Notes d'implémentation des deux revues intégrées ; décision humaine attendue. |
-| Acceptation (Keep) | `Accepted` | bloqué (parente) | `## Status`, `accepte_par` et `accepte_le` inscrits dans l'ADR, ADR remplacée mise à jour s'il y en a une ([`stage-protocol`](../../protocols/stage-protocol.md), « Remplacement d'une ADR »), puis contrôle de forme rejoué et contrôle de statut en code 0 ; ensuite seulement le coordinateur crée et lance les sous-issues de livrable et passe l'ADR au statut bloqué. Elle reste ouverte jusqu'à la fin des sous-issues. |
-| Rejet | `Rejected` | annulé + issue d'origine annulée (cascade) | Aucun livrable créé. Si OpenSpec était actif : spécification archivée (change → `openspec/changes/archive/`, sans fusion des deltas ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). |
+| Acceptation (`Accepter`) | `Accepted` | en cours pendant l'inscription, puis bloqué (parente) | Le coordinateur sollicite l'Architecte de solution ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). `## Status`, `accepte_par` et `accepte_le` inscrits dans l'ADR, ADR remplacée mise à jour s'il y en a une ([`stage-protocol`](../../protocols/stage-protocol.md), « Remplacement d'une ADR »), puis contrôle de forme rejoué et contrôle de statut en code 0 ; ensuite seulement le coordinateur crée et lance les sous-issues de livrable et passe l'ADR au statut bloqué. Elle reste ouverte jusqu'à la fin des sous-issues. |
+| Rejet (`Rejeter`) | `Rejected` | en cours pendant l'inscription, bloqué si un rollback est à décider ou si le commit ou la PR échoue, puis annulé + issue d'origine annulée (cascade) | Aucun livrable créé. `rejete_par` et `rejete_le` inscrits, spécification abandonnée archivée sans fusion (OpenSpec actif), PR de l'ADR et de cette spécification, question de rollback pour les autres fichiers ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). |
 | Tous les livrables terminés | `Accepted` | `ADR Acceptée` (statut personnalisé, catégorie terminé), puis issue d'origine terminée | Quand toutes les sous-issues sont terminées : (1) livrables validés acheminés vers [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », mise à disposition, notification ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.4) ; (2) ADR → `ADR Acceptée` ; (3) issue d'origine débloquée → terminée, **sauf** si une entrée du registre dont elle est l'origine n'est pas couverte (elle reste ouverte jusqu'à la couverture ou un reclassement `Won't`). Aucun acte humain au-delà du gate PR. |
 
 **Règles d'application**
@@ -157,9 +162,9 @@ Le statut de l'issue ADR **reflète la phase du flux**. L'agent qui fait évolue
   - Ce garde-fou complète le plancher SG-3, sans le remplacer.
 - **Décision humaine** :
   - `ADR Proposée` **signale** qu'une décision est attendue, sans l'anticiper ; l'acceptation reste un acte humain.
-  - `## Status` passe à `Accepted` ou `Rejected` uniquement après l'arbitrage humain de l'étape 5 (Keep / Modify / Redo).
+  - `## Status` passe à `Accepted` ou `Rejected` uniquement après l'arbitrage humain de l'étape 5 (`Accepter` / `Rejeter`).
   - L'acceptation ne passe **jamais** l'issue ADR au statut terminé : `ADR Acceptée` est dérivé (tous les livrables terminés) ; le statut annulé suit un rejet.
-- **Boucles de correction** (Redo / Modify humain) : l'issue repasse au statut en cours. Les revues n'ouvrent pas de boucle.
+- **Boucles de correction** (`Corriger`) : l'issue repasse au statut en cours. Les revues n'ouvrent pas de boucle.
 - **Filiation** : l'issue ADR est parente des sous-issues de livrable ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) et enfant de l'issue d'origine, bloquée dès la création de l'ADR (Step 3.1). Les issues de la gate sont décrites dans le tableau.
 - **Invariants intacts** : décision tracée dans `decisions/`, piste d'audit sur l'issue, mention humaine obligatoire sur blocage ([`governance-security`](../../protocols/governance-security.md)).
 

@@ -77,8 +77,8 @@ flowchart TD
     A2["2 · Revue de cohérence<br/>(sans gate, notes)"] --> A3
     A3["3 · Revue de sécurité<br/>adaptée ou complète (sans gate, notes)"] --> Prop["ADR Proposée"]
     Prop --> Gate{"4 · Gate humaine granulaire<br/>acceptation de l'ADR"}
-    Gate -->|Refusée| KO["ADR → annulée<br/>issue d'origine → annulée (cascade)<br/>si OpenSpec actif : archivage des specs<br/>(change → openspec/changes/archive/, sans fusion des deltas)<br/>flux clôturé — aucun livrable"]
-    Gate -->|Acceptée| Issues["Création des sous-issues de livrables<br/>enfants de l'ADR · 1 spécialiste / architecte par issue<br/>en réserve · agent assigné · puis lancées<br/>ADR (parente) → bloquée"]
+    Gate -->|Rejeter| KO["ADR Rejected (rejete_par, rejete_le)<br/>specs abandonnées archivées sans fusion<br/>PR de l'ADR et des specs (Experte d'archivage)<br/>autres fichiers écrits : rollback oui/non ?<br/>issue ADR puis issue d'origine → annulées<br/>flux clôturé — aucun livrable"]
+    Gate -->|Accepter| Issues["Décision inscrite par l'Architecte de solution (issue ADR en cours)<br/>puis création des sous-issues de livrables<br/>enfants de l'ADR · 1 spécialiste / architecte par issue<br/>en réserve · agent assigné · puis lancées<br/>ADR (parente) → bloquée"]
     Issues --> Run["Sous-issues : cycle de livrable (production, finalisation)<br/>(statut à faire → en cours → terminé)"]
     Run --> Check{"Toutes les sous-issues terminées ?"}
     Check -->|Non| Run
@@ -103,15 +103,22 @@ Garde-fou non contournable ([`conductor`](../../conductor.md), « Garde-fous »)
 
 #### Step 3.2 — Gate humaine : accepter ou refuser
 
-- **ADR acceptée (Keep)** ⇒ l'Architecte de solution inscrit la décision dans l'ADR (`## Status` : `Accepted`, `accepte_par`, `accepte_le`), met à jour l'ADR remplacée s'il y en a une ([`stage-protocol`](../../protocols/stage-protocol.md), « Remplacement d'une ADR »), puis rejoue le contrôle de forme ; ensuite le coordinateur vérifie le statut et crée et lance les sous-issues de livrable (Step 3.3).
-- **ADR refusée** :
-  - `## Status` de l'ADR passe à `Rejected` (contrôle de forme rejoué) ; l'ADR est conservée.
-  - L'issue ADR passe au statut annulé ; aucun livrable n'est créé.
-  - L'issue d'origine est **annulée en cascade** : un refus ne la laisse jamais ouverte ni bloquée.
-  - Si OpenSpec était actif (proposition validée à `openspec-proposal`) : le coordinateur sollicite l'OpenSpec Expert pour **archiver les spécifications** de cette proposition.
-    - Le change est déplacé vers `openspec/changes/archive/AAAA-MM-JJ-<nom>/`.
-    - **Archivage de change abandonné, SANS fusion des deltas** dans les specs vivantes (`openspec/specs/<capability>/spec.md`) : rien n'est déployé.
-    - Différence avec l'archivage post-déploiement, qui fusionne les deltas ([`deployment-under-validation`](../operation/deployment-under-validation.md), Step 5).
+**Passage de main**, après la décision humaine (`Accepter` ou `Rejeter`, [`design-and-decisions`](design-and-decisions.md), Step 5) : le coordinateur passe l'issue ADR au statut en cours et sollicite l'**Architecte de solution** par mention active. Celui-ci inscrit la décision, rejoue le contrôle de forme et rend la main au coordinateur (mention active).
+
+- **ADR acceptée (`Accepter`)** :
+  - l'Architecte de solution inscrit `## Status` : `Accepted`, `accepte_par`, `accepte_le`, et met à jour l'ADR remplacée s'il y en a une ([`stage-protocol`](../../protocols/stage-protocol.md), « Remplacement d'une ADR ») ;
+  - le coordinateur vérifie le statut, puis crée et lance les sous-issues de livrable (Step 3.3).
+- **ADR refusée (`Rejeter`)** : aucun livrable n'est créé. Dans l'ordre :
+  1. L'Architecte de solution inscrit `## Status` : `Rejected`. Les clés `rejete_par` (personne qui a refusé) et `rejete_le` (date) remplacent `accepte_par` et `accepte_le`.
+  2. **Spécification abandonnée** (OpenSpec actif) : le coordinateur sollicite l'**OpenSpec Expert**, qui archive le change vers `openspec/changes/archive/AAAA-MM-JJ-<nom>/`, **sans fusion des deltas** dans les specs vivantes (rien n'est déployé). Elle est conservée avec l'ADR.
+  3. **PR sans question** : le refus vaut accord pour le commit, le push et la PR du **fichier de l'ADR et du change archivé**, rien d'autre ([`governance-security`](../../protocols/governance-security.md), invariant 5). Avant le push, le coordinateur balaye ces fichiers (secrets, données personnelles, comme avant une publication : [`governance-security`](../../protocols/governance-security.md)) ; résultat en écart, indisponible ou douteux : halt-and-ask. Il les confie à l'**Experte d'archivage** en citant la réponse humaine de refus, qui vaut l'accord explicite, branche et cible comme au [`delivery-handoff`](../construction/delivery-handoff.md), Step 2. Le merge reste soumis à l'accord humain. Projet sans Git : archivage de ces fichiers par dossier (Step 3 du même stage).
+  4. **Autres fichiers écrits** par ce travail et non commités : le coordinateur les relève dans les comptes rendus des agents et dans l'état du dépôt, puis les présente à l'humain en distinguant les fichiers créés des fichiers modifiés : « rollback : oui ou non ? », issue ADR au statut bloqué, avec mention et notification. Seul un « oui » explicite autorise un retrait : `Accepter`, `Rejeter`, un silence ou toute réponse ambiguë ne retire rien, et la question est reposée.
+     - **Oui** : le coordinateur confie à l'**Experte d'archivage** la liste validée et la procédure : sauvegarder d'abord dans le répertoire de relecture un patch de ces changements, fichiers créés compris (ou leur copie) ; supprimer les seuls fichiers créés par ce travail ; dans un fichier modifié, annuler les seuls blocs de modification de ce travail, jamais restaurer le fichier entier. Bloc dont l'origine est douteuse : ne rien retirer, le signaler.
+     - **Non** : ils restent, non commités.
+     - Projet sans Git : seuls les fichiers créés par ce travail sont supprimables, après copie ; les fichiers modifiés sont listés à l'humain, qui les reprend.
+     - Aucun autre fichier écrit : pas de question.
+  5. L'issue ADR puis l'**issue d'origine** passent au statut annulé (cascade) : un refus ne la laisse jamais ouverte ni bloquée.
+  - Commit ou PR en échec : issue ADR au statut bloqué et mention humaine, sans annulation.
   - Si l'humain reformule la décision : **nouvelle** issue d'origine et nouvelle issue ADR.
 
 #### Step 3.3 — Sous-issues de livrable, créées seulement après acceptation (enfants de l'ADR)

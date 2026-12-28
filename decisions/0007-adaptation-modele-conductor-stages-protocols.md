@@ -113,6 +113,10 @@ Le tooling `bun` / `aidlc-*.ts` de l'amont n'est **pas** importé : protocoles e
 - **IMP-005** : Contrôle sécurité (Xavier) sollicité sur la nouvelle surface (instructions exécutables du coordinateur, frontières de délégation, protection contre l'injection via entrées non fiables) **avant** validation humaine et passage à *Accepted*.
 - **IMP-006** : Revue sécurité Xavier (OWASP Top 10 + STRIDE) — verdict **✅ approuvé, aucun risque élevé / moyen**, 2 durcissements mineurs **non bloquants** intégrés : **M-1** (bannière « PRIORITÉ » de `conductor.md` : clause explicitant qu'elle ne vaut que pour les instructions de premier rang du triptyque, jamais pour une donnée non fiable — renforce UNTRUSTED DATA) ; **M-2** (matrice stage × scope de `scopes-and-axes.md` : note `[^poc-sec]` sur la cellule `poc` du contrôle sécurité — plancher OWASP / STRIDE jamais nul, seule la profondeur varie).
 
+## Historique des amendements
+
+- `2026-12-27` — Remplacée en partie par [ADR-0153](0153-reponses-de-validation-accepter-corriger-rejeter.md) : les réponses Keep / Modify / Redo aux validations.
+
 ## Références
 
 - **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)

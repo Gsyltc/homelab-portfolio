@@ -131,6 +131,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut affaibl
 3. **Piste d'audit** sur l'issue.
 4. **Contrôle sécurité minimal** OWASP / STRIDE, systématique.
 5. **Aucune action à impact** sans validation humaine explicite ; **rollback validé** avant action destructive.
+   - Seule exception : le refus d'une ADR par l'humain vaut validation du commit, du push et de la PR du **fichier de l'ADR et de sa spécification abandonnée**, rien d'autre ([`deliverables-breakdown`](../stages/inception/deliverables-breakdown.md), Step 3.2). Le merge et le rollback restent soumis à son accord.
 6. **Mention humaine obligatoire dès qu'une action humaine est requise** :
    - Tout agent (coordinateur, architecte, reviewer, expert, support) qui requiert une action humaine (arbitrage, décision, sollicitation d'attention, blocage) mentionne l'humain demandeur avec une mention humaine active.
    - Section `## Décisions à prendre`, question d'arbitrage ou « Merci de trancher » **sans** lien actif ⇒ écart de gouvernance.

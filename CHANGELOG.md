@@ -8,7 +8,11 @@ ce fichier en donne la lecture chronologique côté produit.
 
 ## [Non publié]
 
+### Changed
+- **`core` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-703, ADR-0153). Elles remplacent `Keep`, `Modify`, `Redo`. `Rejeter` écarte l'élément sans alternative ; sur la décision, un choix ou un impact de sécurité d'une ADR, il la refuse.
+
 ### Added
+- **`core` : passage de main après la décision sur une ADR, et conservation d'une ADR refusée** (HOM-703, ADR-0152). Le coordinateur sollicite l'Architecte de solution, issue ADR en cours. Une ADR refusée porte `rejete_par` et `rejete_le`, son fichier et la spécification OpenSpec abandonnée partent en PR sans question, le rollback des autres fichiers est demandé à l'humain, puis les issues sont annulées.
 - **ADR non acceptée : rien n'est engagé, dans les trois workflows** (HOM-601, ADR-0151). Copie identique de `scripts/adr_status.py` dans `core`, `homelab` et `matching-cv-ao`. `core` et `matching-cv-ao` décrivent le passage de l'ADR remplacée à `Superseded`.
 - **Contrôle unique d'un workflow** (HOM-601, ADR-0147 ; remplace en partie ADR-0133). `adr_links.py` vérifie les liens relatifs des ADR (hook et CI `validate-adr-links`) ; `workflow_check.py` l'enchaîne (`adr-liens`) et affiche le verdict et un indice de conformité indicatif, avec `--reference` pour son évolution. Les ADR communes sont contrôlées par les trois workflows. Sur un clone neuf, l'index des ADR est reconstitué (`adr_index.py reconstituer`). Les contrôles d'ADR portent sur les seules ADR du workflow ; les règles `agent-inconnu` et `conducteur-stages` sont actives sur `homelab` et `matching-cv-ao` comme sur `core`. Le contrôle n'exécute plus les suites de tests (option `--skip-tests` retirée). Deux liens cassés corrigés (ADR-0137, ADR-0144).
 

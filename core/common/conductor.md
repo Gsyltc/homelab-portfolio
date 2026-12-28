@@ -129,11 +129,11 @@ La méthodologie du projet est **découverte** à l'Initialization, **proposée*
 
 - **Découverte**, sans question : avec la primitive « Description de projet » ([`protocols/plateforme.md`](protocols/plateforme.md)), la description puis l'ADR du projet ; sinon la section `## Méthodologie` du `README.md` du projet puis l'ADR du projet (titre `Méthodologie de projet - <nom>`, statut `Accepted`). Aucun autre marqueur, étiquette ni demande n'est une source.
 - **`connue`** ⇒ la méthodologie est appliquée, sans question (`Aucune` est une valeur connue).
-- **`inconnue`** ⇒ OpenSpec est **proposé** à la première itération de la découverte : ligne distincte « Méthodologie de projet » du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md)). Keep : OpenSpec. Modify : une autre méthodologie, ou `Aucune`.
+- **`inconnue`** ⇒ OpenSpec est **proposé** à la première itération de la découverte : ligne distincte « Méthodologie de projet » du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md)). `Accepter` : OpenSpec. `Corriger` : une autre méthodologie, ou `Aucune`.
 - **`a_confirmer`** (sources divergentes) ⇒ même ligne, avec les valeurs constatées. Aucun choix silencieux.
-- **Trace** après Keep ou Modify : ADR du projet `Méthodologie de projet - <nom>`, section `## Méthodologie` du README et, avec la primitive, ligne `Méthodologie - <nom>` de la description ; jamais d'écrasement ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md), Step 3).
+- **Trace** après `Accepter` ou `Corriger` : ADR du projet `Méthodologie de projet - <nom>`, section `## Méthodologie` du README et, avec la primitive, ligne `Méthodologie - <nom>` de la description ; jamais d'écrasement ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md), Step 3).
 
-« OpenSpec actif » signifie : méthodologie du projet = OpenSpec (connue, ou approuvée au gate). Avant le gate, l'état `inconnue` vaut proposition OpenSpec pour la seule lecture du contexte ([`openspec-context`](stages/ideation/openspec-context.md)) ; rien d'OpenSpec n'est écrit avant le Keep. « OpenSpec désactivé » couvre `Aucune` et toute autre méthodologie.
+« OpenSpec actif » signifie : méthodologie du projet = OpenSpec (connue, ou approuvée au gate). Avant le gate, l'état `inconnue` vaut proposition OpenSpec pour la seule lecture du contexte ([`openspec-context`](stages/ideation/openspec-context.md)) ; rien d'OpenSpec n'est écrit avant l'`Accepter`. « OpenSpec désactivé » couvre `Aucune` et toute autre méthodologie.
 
 Selon la méthodologie retenue :
 
@@ -153,13 +153,15 @@ Le verdict de découverte est tracé sur l'issue (piste d'audit) à l'Initializa
 
 ---
 
-## La boucle aux gates : Keep / Modify / Redo
+## La boucle aux gates : Accepter / Corriger / Rejeter
 
 À chaque **validation humaine granulaire**, le coordinateur présente **chaque choix séparément** (choix, justification, alternative) et demande, **par élément** :
 
-- **✅ Keep** : validé, on avance.
-- **💬 Modify** : l'humain reformule ; le coordinateur ajuste et re-présente **cet élément seul**.
-- **❌ Redo** : rejeté ; le coordinateur propose une alternative et relance la validation **de cet élément seul**.
+- **✅ Accepter** : l'élément est validé, on avance.
+- **💬 Corriger** : le coordinateur ajuste et re-présente **cet élément seul**.
+- **❌ Rejeter** : l'élément est écarté, **sans alternative proposée** ; s'il est nécessaire à la suite, halt-and-ask.
+
+À la validation d'une ADR, `Rejeter` sur la décision, un choix ou un impact de sécurité refuse l'ADR ; sur une autre ligne, il écarte le seul élément ([`design-and-decisions`](stages/inception/design-and-decisions.md), Step 5).
 
 Jamais d'avancée sur un élément non validé. Jamais d'approbation globale « tout ou rien », y compris au gate unique de Construction ([`consolidation-handoff`](stages/construction/consolidation-handoff.md)).
 
@@ -187,7 +189,7 @@ Le verdict d'éligibilité au crédit d'impôt CDAE-IA (Québec) est calculé à
 
 **Verdict** : `oui` ou `non`. `oui` seulement si Laya répond « oui » à toutes les questions du contrat, sans doute. Un doute donne `non`, à confirmer par l'humain. Service indisponible, échec ou sources absentes : `non` « non évalué », jamais `oui`, sans blocage. Une déclaration `CDAE-AI: Oui|Non` déjà présente dans la description prime (aucun appel à Laya).
 
-**Écriture dans la description du projet** : jamais pendant Initialization. Le verdict est tracé sur l'issue ; [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) propose `CDAE-AI: Oui|Non` en ligne distincte (Keep / Modify / Redo), sauf verdict non évalué ou valeur déjà présente. L'écriture est **idempotente** (jamais d'écrasement) et reste une **action à impact** validée par l'humain.
+**Écriture dans la description du projet** : jamais pendant Initialization. Le verdict est tracé sur l'issue ; [`intent-scope-approval`](stages/ideation/intent-scope-approval.md) propose `CDAE-AI: Oui|Non` en ligne distincte (Accepter / Corriger / Rejeter), sauf verdict non évalué ou valeur déjà présente. L'écriture est **idempotente** (jamais d'écrasement) et reste une **action à impact** validée par l'humain.
 
 **Estimation du crédit** : hors `project-bootstrap`, par l'**Architecte de solution** avec la skill `cdae-ai-eligibilite`, sous `standard`, `feature`, `infra`, `mvp` et `enterprise`, produite uniquement si les trois conditions sont réunies :
 
@@ -293,7 +295,7 @@ Aucun scope, aucune règle apprise, aucun gate / sensor advisory ne peut désact
 - **Une issue par spécialiste / architecte à chaque délégation (hors revues)** : une issue dédiée par agent ([`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), Step 3) ; les revues restent des fonctions *review-only* sollicitées en place, sans issue dédiée.
 - **Piste d'audit** sur l'issue.
 - **Contrôle sécurité minimal** toujours actif (OWASP / STRIDE), systématique à chaque modification d'architecture.
-- **Aucune action à impact** sans validation humaine explicite ; **rollback validé** avant action destructive.
+- **Aucune action à impact** sans validation humaine explicite ; **rollback validé** avant action destructive. Seule exception : le refus d'une ADR vaut validation de sa PR ([`deliverables-breakdown`](stages/inception/deliverables-breakdown.md), Step 3.2).
 - **Mention humaine obligatoire sur blocage** :
   - Quel que soit l'agent, il mentionne explicitement l'humain demandeur par une mention humaine active et passe l'issue au statut bloqué.
   - Il n'avance pas tant que l'humain n'a pas tranché.
@@ -327,7 +329,7 @@ sequenceDiagram
     S->>R: Revue de sécurité ciblée de la proposition, si ciblee_requise (sans gate)
     R-->>S: Rapport joint, tâche close (un seul réveil)
     S->>H: Validation granulaire de la spécification, impacts et rapport affichés
-    H-->>S: Keep / Modify / Redo par ligne
+    H-->>S: Accepter / Corriger / Rejeter par ligne
     S->>S: Découpage en groupes de tâches
     S->>A: Délègue l'ADR, ou les livrables si impact non structurant (mention + mission)
     A->>D: Délègue les tâches données au besoin
@@ -337,7 +339,7 @@ sequenceDiagram
     A-->>S: Livrable ou ADR proposée (retour A2A)
     S->>S: Verification gate (alerte humaine si écart, non bloquant)
     S->>H: Validation granulaire, choix par choix
-    H-->>S: Keep / Modify / Redo par élément
+    H-->>S: Accepter / Corriger / Rejeter par élément
     S->>A: Sous-issues de livrable puis walking skeleton
     A-->>S: Walking skeleton (sans gate humain)
     S->>A: Production détaillée (Construction)
@@ -345,7 +347,7 @@ sequenceDiagram
     S->>R: Contrôle final : deux tâches de revue (cohérence, sécurité)
     R-->>S: Rapports joints, tâches closes (un seul réveil)
     S->>H: Gate unique : validation granulaire + ligne distincte « commit + PR : oui/non ? »
-    H-->>S: Keep / Modify / Redo par élément + autorisation de livraison
+    H-->>S: Accepter / Corriger / Rejeter par élément + autorisation de livraison
     S->>N: Mise à disposition des livrables validés (archivage ou commit + PR)
     N-->>S: Archive ou lien de PR + récapitulatif
     S->>AL: Notification de fin de réalisation
@@ -365,7 +367,7 @@ Récapitulatif vérifiable à chaque tour (pas une règle neuve — les sources 
 ```
 ☑ Amorçage fait ($CORE_HOME posé, routage AGENTS.md confirmé, répertoire + Git OK)
 ☑ Rapport de vérification (gate de phase) posté AVANT toute validation humaine
-☑ Validation humaine granulaire : chaque choix Keep / Modify / Redo séparément
+☑ Validation humaine granulaire : chaque choix Accepter / Corriger / Rejeter séparément
 ☑ Piste d'audit à jour sur l'issue (entrées brutes conservées, historique non écrasé)
 ☑ Issue parente au statut bloqué tant qu'une sous-issue / ADR enfant est ouverte
 ☑ Délégations : une issue par spécialiste, mission cadrée, UUID résolu, $CORE_HOME propagé

@@ -224,7 +224,7 @@ class MonotonyTests(Base):
 
 
 class RetainTests(Base):
-    def test_retenir_keep(self):
+    def test_retenir_accepter(self):
         self.scenario(artefact(["feature"]))
         self.evaluer()
         code, report, _ = self.cmd("retenir", "--scope", "feature", "--reference", "01a2b602-808c")

@@ -25,7 +25,7 @@ s'ajoutent). `relever` est toujours permis. `abaisser` est la seule voie de `Oui
 commentaire de l'humain (sans référence : refus, code 2). Après un abaissement, une relance ne remonte le verdict que
 sur une catégorie que l'humain n'a pas écartée ; un passage non évalué laisse la décision humaine et avertit.
 
-`confirmer` lève `a_confirmer` d'un `Oui` gardé par l'humain (Keep du gate léger), avec la même référence obligatoire.
+`confirmer` lève `a_confirmer` d'un `Oui` gardé par l'humain (`Accepter` du gate léger), avec la même référence obligatoire.
 `abaisser` et `confirmer` ne s'invoquent que sur un commentaire réel de l'humain : le script ne vérifie que la forme de la
 référence, la vérification de son auteur revient au coordinateur.
 

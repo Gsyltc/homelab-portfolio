@@ -50,7 +50,7 @@ flowchart LR
     P --> S[4 Sensors a l ecriture]
     S --> G[5 Verification gate a la frontiere]
     G --> V[6 Validation humaine granulaire]
-    V -.->|Redo / Modify| P
+    V -.->|Corriger| P
 ```
 
 ### 1. Entrée — pré-requis et contexte
@@ -85,7 +85,7 @@ Pour chaque artefact produit ou modifié, l'agent **auteur** exécute, à l'écr
 > **Où se lance un sensor (convention d'invocation).** Le harnais (`core/scripts/sensor.py`, les manifestes `core/sensors/` et le hook `core/sensors/hooks/post_write.py`) vit dans le **checkout `homelab-portfolio`** (le dépôt `core`), **jamais** dans le dépôt du projet vérifié. Les sensors se lancent **depuis ce checkout** : le script est désigné par un **chemin ancré** sur sa racine — `$CORE_HOME` = racine du checkout `homelab-portfolio` — et `--root <projet>` pointe le dépôt du projet à vérifier. Un chemin **relatif** (`core/scripts/sensor.py`) ne se résout que si le répertoire courant est déjà ce checkout ; lancé depuis le dossier du projet, il échoue en « script introuvable » (origine ORIG-425/ORIG-426). Toute commande de sensor de ce protocole suppose `$CORE_HOME` défini et pointant le checkout `core`. Les chargeurs (`ea_charger.py`, `registre_charger.py`) suivent la même convention et écrivent leurs preuves dans le répertoire de relecture `<projet>/.a-valider/<issue>/`, jamais livré (source unique : [`governance-security.md`](governance-security.md)). Le **support de restitution dépend du destinataire** :
 
 - **Handoff A2A pur (agent → agent, sans gate humaine)** : les verdicts sont portés par le champ **`sensors_resultats`** du message A2A de `retour` joint à l'issue (une entrée par sensor : `{sensor, verdict: conforme | ecart | indisponible, detail, source}`), **pas en prose dans le fil**. Schéma : source unique dans [`governance-security.md`](governance-security.md).
-- **Livrables d'architecture à relire** : avant le gate humain, publier une copie de chacun dans l'espace documentaire et en lister les titres dans le compte rendu. Après le verdict (Keep / Modify / Redo), mention humaine listant les copies à supprimer ; Modify / Redo : republier la version corrigée au gate suivant ([`plateforme.md`](plateforme.md), « Espace documentaire »).
+- **Livrables d'architecture à relire** : avant le gate humain, publier une copie de chacun dans l'espace documentaire et en lister les titres dans le compte rendu. Après le verdict (Accepter / Corriger / Rejeter), mention humaine listant les copies à supprimer ; `Corriger` : republier la version corrigée au gate suivant ([`plateforme.md`](plateforme.md), « Espace documentaire »).
 - **Gate humaine (OBLIGATOIRE)** : à **tout gate de validation humaine**, les verdicts de sensors **DOIVENT être présentés à l'humain en clair** dans la section `## Sensors` du compte rendu, au format imposé par [`output-format.md`](output-format.md) (un tableau, une ligne par sensor, verdict `✅ conforme | ⚠️ écart | ⛔ indisponible`, détail ou motif en une ligne). C'est une **information de décision destinée à l'humain**, jamais réduite ni masquée : le YAML joint ne s'y substitue **jamais**. Un gate humain présenté **sans** les sensors du stage est un **écart** (SG-2 : silence = écart ; contrôle coordinateur au gate ci-dessous). La réduction de prose A2A ne retire **rien** de ce que l'humain voit au gate.
 
 Règles non contournables :
@@ -143,7 +143,7 @@ Un écart est signalé, jamais bloquant ; `⛔ indisponible ≠ conforme` (SG-2)
 
 ### 6. Validation humaine granulaire
 - Selon `human_gate` : `none` (aucune — Initialization), `light` (approbation intention/périmètre — Ideation), `granular` (choix par choix — Inception, sauf `gate_par_scope` sous `poc` et `express` ; en Construction, **un seul gate**, celui de `consolidation-handoff`, les autres stages valent `none`), `explicit` (validation explicite + rollback si destructif — Operation).
-- Boucle **Keep / Modify / Redo** par élément (voir `conductor.md`). Sur `Modify` / `Redo`, retour au temps 3 pour l'élément concerné uniquement.
+- Boucle **Accepter / Corriger / Rejeter** par élément (voir `conductor.md`). Sur `Corriger`, retour au temps 3 pour l'élément concerné uniquement ; `Rejeter` l'écarte (voir `conductor.md`).
 
 ## Contrôle sécurité — non contournable
 Toute ADR est relue par le **Reviewer de sécurité** avant le gate d'Inception ; tout lot de Construction est contrôlé par le **Reviewer de sécurité** au contrôle final (sous `poc` et `express` sans déploiement ni action à impact : « sans objet », plancher OWASP / STRIDE actif), avant le gate unique de `consolidation-handoff`. Dans les deux cas, le contrôle précède la validation humaine et ses notes d'implémentation sont intégrées. L'absence de gate intermédiaire en Construction ne court-circuite jamais ce contrôle. Voir [`governance-security.md`](governance-security.md) et [`reviewer.md`](reviewer.md).
