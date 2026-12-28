@@ -31,7 +31,7 @@ Exécuter exactement la livraison autorisée à la décision 2 de [`human-granul
 
 - Sans `autorisation_depot`, ou si les fichiers, le dépôt distant, la branche cible ou le niveau de livraison ont changé depuis l'accord : ne rien commiter ni pousser, avertir l'humain (Step 4).
 - Lancer `workspace-resolved` : sur écart, ne rien commiter ni pousser et avertir.
-- Pour chaque fichier déposé : `sha256` identique à la version validée (contrôlé par [`file-deposit`](file-deposit.md) Step 3). `plaintext-secret` sans écart sur ces fichiers.
+- Pour chaque fichier déposé : `sha256` identique à la version validée (contrôlé par [`file-deposit`](file-deposit.md) Step 3). `plaintext-secret` sans écart sur ces fichiers, toujours désignés par `--path` : `python3 "$CORE_HOME/homelab/scripts/sensor.py" --root "${WORK_DIRECTORY}" fire plaintext-secret --path "<fichier déposé>"...` (chaque chemin entre guillemets).
 - Périmètre : les seuls fichiers déposés (compose, `config.tfvars`). Jamais `.a-valider/` ni `parametres.json`.
 - Si `pr` est attendu : vérifier les prérequis d'ouverture de la forge détectée (outil et authentification fournis par l'environnement, hors dépôt), sans jamais afficher ni journaliser de secret. Un échec d'authentification (`401`), un jeton absent ou un outil manquant est signalé comme blocage de la création de PR/MR (Step 4), sans repli sur un lien « nouvelle PR / MR ».
 

@@ -12,7 +12,22 @@ _END = r"(?=[,;.)\]}|*]*(?:[\s\"'`]|$))"  # ponctuation fermante admise, rien d'
 _REF = (r"(?!(?:\$\{[A-Za-z_]\w*\}|(?-i:\$[A-Z_][A-Z0-9_]*(?![A-Za-z0-9_]))|<[^<>\n]*>)" + _END + r"|vault:)")
 # Mot-clé, suffixe de nom admis (`SECRET_KEY`, `DB_PASSWORD_PROD`) sauf la convention `_FILE`.
 # Répétitions bornées : sans borne, le temps croît avec le carré de la longueur de ligne.
-_ASSIGN = (r"(?i)(?<![a-z])" + _NAME + r"s?(?![a-z0-9_-]{0,210}_file\b)(?:[_-]?key)?(?:[_-][a-z0-9_-]{0,200})?[\"'`]?\s*[:=]\s*" + _REF)
+def _assign(name: str) -> str:
+    return (r"(?i)(?<![a-z])" + name + r"s?(?![a-z0-9_-]{0,210}_file\b)(?:[_-]?key)?(?:[_-][a-z0-9_-]{0,200})?[\"'`]?\s*[:=]\s*" + _REF)
+
+
+_ASSIGN = _assign(_NAME)
+# Noms propres aux ADR : français, et noms collés à un préfixe (`dbpassword`, `DBPassword`, `clientSecret`).
+_GLUED = (r"[a-z]{0,40}(?:secret|password|passwd|pwd|passphrase|token|credential|api[ _-]?key|private[ _-]?key|"
+          r"access[ _-]?key|auth[ _-]?key)")
+_FRENCH = r"mdp|jeton|cl[ée]f? (?:d['’])?api|cl[ée]f? (?:secr[èe]te|priv[ée]e)"
+# Qualificatif admis après `mot de passe` / `secret` (« Secret client OIDC : … »).
+_ADR_NAME = (r"(?:(?:mot de passe|mdp|secret)s?(?:[ \t]+[\w'’-]{1,40}){1,3}|" + _FRENCH + r"|" + _GLUED + r"|"
+             + _NAME + r")")
+# Paramètre au nom de secret, dans un tableau d'ADR (hors convention `_FILE`).
+SECRET_NAME = re.compile(
+    r"(?i)(?<![a-z])(?:" + _GLUED + r"|pass|mots? de passe|" + _FRENCH + r")s?(?![a-z])"
+    r"(?![a-z0-9_-]{0,210}_file\b)")
 _FORMS = [
     ("identifiants dans une URL", re.compile(r"\b[a-z][a-z0-9+.-]{0,31}://[^\s/:@]*:[^\s/@]{3,}@")),
     ("jeton GitHub", re.compile(r"\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}")),
@@ -32,9 +47,12 @@ _QUOTED = r"(?:\"[^\"\n]{6,}\"|'[^'\n]{6,}'"
 SECRET_PATTERNS = [(_LABEL, re.compile(_ASSIGN + _QUOTED + r"|[^\s\"'`]{6,})"))] + _FORMS
 # Textes des JSON du Cadrage : hors guillemets, la valeur porte un chiffre ou un symbole (`token : lecture` n'en est
 # pas une) ; durées et versions sont ignorées.
+DURATION = re.compile(r"\d+(?:ms|s|m|h|d)")
 _NOT_SECRET = r"(?!(?:\d+(?:ms|s|m|h|d)|v?\d+(?:\.\d+)+(?:-[a-z]+\d*)?)(?![^\s,;)]))"
-VALUE_PATTERNS = [(_LABEL, re.compile(
-    _ASSIGN + _QUOTED + r"|" + _NOT_SECRET + r"(?=[^\s\"'`]{0,256}[0-9!@#$%^&*+=])[^\s\"'`]{6,})"))] + _FORMS
+_STRONG_VALUE = _QUOTED + r"|" + _NOT_SECRET + r"(?=[^\s\"'`]{0,256}[0-9!@#$%^&*+=])[^\s\"'`]{6,})"
+VALUE_PATTERNS = [(_LABEL, re.compile(_ASSIGN + _STRONG_VALUE))] + _FORMS
+# ADR de service (sensor `plaintext-secret`) : les JSON du Cadrage gardent `VALUE_PATTERNS`.
+ADR_PATTERNS = [(_LABEL, re.compile(_assign(_ADR_NAME) + _STRONG_VALUE))] + _FORMS
 MAX_CHARS = 200_000  # au-delà : écart, texte non analysé (échec fermé)
 TOO_LONG = "texte trop long, non analysé"
 _SAFE_KEY = re.compile(r"^[A-Za-z_]{1,40}$")
