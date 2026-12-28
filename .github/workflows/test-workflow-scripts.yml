@@ -1,0 +1,31 @@
+name: Test Workflow Scripts
+
+# Tests unitaires des scripts des workflows core et homelab. Sans filtre de chemins : ils lisent aussi
+# des fichiers hors de ces deux répertoires (gabarits et skills sous plugins/).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test ${{ matrix.workflow }} scripts
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        workflow: [core, homelab]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PyYAML
+        run: python3 -m pip install pyyaml
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s ${{ matrix.workflow }}/scripts/tests
