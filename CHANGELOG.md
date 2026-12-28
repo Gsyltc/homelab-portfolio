@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`matching-cv-ao` : le conducteur déclare les README des dossiers du workflow hors workflow** (HOM-758 ; sans ADR), comme celui de `core`.
 - **`homelab` : le conducteur déclare les README des dossiers du workflow hors workflow** (HOM-757 ; sans ADR), comme celui de `core`.
 - **Contrôle `readme-reference` étendu** (HOM-755, ADR-0128 amendée). Il signale aussi les chemins avec dossier écrits sans lien vers un README existant, et contrôle les agents de `common/agents/`.
 - **Guide d'utilisation `homelab` v2.3** (HOM-756) : ADR de service après le Cadrage, cartes de question, actions humaines, écarts critiques et majeurs, commentaires des livrables, scan de secrets des ADR.
