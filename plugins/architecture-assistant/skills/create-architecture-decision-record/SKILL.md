@@ -75,6 +75,7 @@ Si l'une des entrées requises n'est pas fournie ou ne peut pas être détermin�
 - **Parties prenantes.** Renseigner `parties_prenantes` dans le front matter avec les rôles ou noms de l'entrée `Stakeholders` (vide si non fournie)
 - **Clés de front matter normalisées.** Le front matter est en **tout début de fichier**, avant le titre H1, avec des clés sans accent ni espace : `auteurs`, `parties_prenantes`, `accepte_par`, `accepte_le`, `supersedes`, `superseded_by`
 - Par défaut, le nom du client et la date d'acceptation doivent restée vide. Si une instruction indique que le client a accepté l'ADR, renseigne le nom du client et la date de l'acceptation.
+- **ADR refusée.** `Status` vaut `Rejected` ; `rejete_par` (personne qui a refusé) et `rejete_le` (`YYYY-MM-DD`) remplacent `accepte_par` et `accepte_le`.
 
 L'ADR doit être enregistré dans le répertoire des adrs du projet `decisions/` en respectant la convention de nommage : `NNNN-titre.md`, où NNNN est le numéro séquentiel à 4 chiffres (en partant de 0001) suivi du slug du titre (par ex. `0001-database-selection.md`).
 

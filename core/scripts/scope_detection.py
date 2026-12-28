@@ -24,7 +24,7 @@ Règle, calculée ici et jamais par un agent :
     confirmer, motif `non_evalue:<cause>`, jamais moins contrôlé que le défaut.
 
 Relance : `evaluer` ne change jamais `scope_retenu` ; le scope proposé ne fait que monter dans l'ordre de contrôle (à
-contrôle égal, le plus prioritaire reste). `retenir` trace le Keep ou le Modify du gate léger avec la référence du
+contrôle égal, le plus prioritaire reste). `retenir` trace l'`Accepter` ou le `Corriger` du gate léger avec la référence du
 commentaire de l'humain ; il marque `sous_plancher` un scope moins contrôlé que la proposition ou que le scope déjà
 retenu, ou qui quitte un scope gardé (`scope_schema.guarded`). Le script ne vérifie que la forme de la référence : son
 auteur est vérifié par le coordinateur. `lire` rend le scope en vigueur et ses axes en vigueur ; fichier absent,

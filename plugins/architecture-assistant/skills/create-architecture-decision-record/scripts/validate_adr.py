@@ -22,6 +22,8 @@ from adr_secrets import SECRET_PATTERNS, normalize
 
 MAX_BYTES = 200_000
 ADR_META = ["auteurs", "parties_prenantes", "accepte_par", "accepte_le", "supersedes", "superseded_by"]
+# Une ADR `Rejected` peut porter ces clés à la place de celles d'acceptation.
+ADR_META_REFUS = {"accepte_par": "rejete_par", "accepte_le": "rejete_le"}
 ADR_STATUS = {"proposed", "accepted", "rejected", "superseded", "deprecated"}
 ADR_SECTIONS = ["Status", "Date de création", "Contexte", "Critères de décision", "Décision", "Conséquences",
                 "Alternatives étudiées", "Notes d'implémentation", "Références"]
@@ -311,9 +313,6 @@ def adr_gaps(text: str, path: Path | None = None, root: Path | None = None) -> l
     if not found:
         gaps.append("en-tête : front matter absent en tête de fichier (avant le titre H1)")
     meta = found[0] if found else ""
-    for key in ADR_META:
-        if not re.search(rf"^{re.escape(key)}\s*:", meta, re.M):
-            gaps.append(f"en-tête : clé « {key} » absente")
     lines = text.splitlines()
     prose = "\n".join(ln for ln, masked in zip(lines, code_mask(lines)) if not masked)
     if "<!--" in strip_comments(re.sub(r"`[^`\n]*`", "", prose)):
@@ -322,6 +321,16 @@ def adr_gaps(text: str, path: Path | None = None, root: Path | None = None) -> l
     gaps += section_gaps(secs, ADR_SECTIONS)
     status = find_section(secs, "Status")
     values = filled(status[3]) if status else []
+    for key in ADR_META:
+        keys = [key] + ([ADR_META_REFUS[key]] if values == ["Rejected"] and key in ADR_META_REFUS else [])
+        if not any(re.search(rf"^{k}\s*:", meta, re.M) for k in keys):
+            gaps.append(f"en-tête : clé « {key} » absente")
+    if values == ["Rejected"] and re.search(r"^rejete_(?:par|le)\s*:", meta, re.M):
+        for accepted, rejected in ADR_META_REFUS.items():
+            if not field(meta, rejected):
+                gaps.append(f"en-tête : « {rejected} » absent ou vide")
+            if re.search(rf"^{accepted}\s*:", meta, re.M):
+                gaps.append(f"en-tête : « {accepted} » interdit avec « {rejected} »")
     if values and (len(values) != 1 or not _STATUS_LINE.fullmatch(values[0])):
         gaps.append("« Status » : une seule ligne attendue, Proposed, Accepted, Rejected, Superseded, Deprecated "
                     "ou « Superseded par [ADR](lien) »")

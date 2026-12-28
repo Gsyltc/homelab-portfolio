@@ -111,6 +111,21 @@ class TestValidateAdr(unittest.TestCase):
         self.assertIn("« Status »", gaps("Proposed", "Proposed depuis hier"))
         self.assertIn("seule est attendue", gaps("2026-12-01", "le 2026-12-01"))
 
+    def test_cles_de_refus(self):
+        refus = VALIDE.replace('accepte_par: ""', "rejete_par: B").replace('accepte_le: ""', "rejete_le: 2026-12-02")
+        rejete = refus.replace("Proposed", "Rejected")
+        self.assertIn("vide", " ; ".join(v.adr_gaps(rejete.replace("rejete_par: B", 'rejete_par: ""'))))
+        melange = rejete.replace("rejete_par: B", 'accepte_par: ""')
+        self.assertIn("interdit", " ; ".join(v.adr_gaps(melange)))
+        self.assertEqual(v.adr_gaps(refus.replace("Proposed", "Rejected")), [])
+        self.assertEqual(v.adr_gaps(VALIDE.replace("Proposed", "Rejected")), [])
+        for status in ("Proposed", "Accepted"):
+            found = " ; ".join(v.adr_gaps(refus.replace("Proposed", status)))
+            self.assertIn("accepte_par", found, status)
+            self.assertIn("accepte_le", found, status)
+        sans_date = rejete.replace("rejete_le: 2026-12-02\n", "")
+        self.assertIn("accepte_le", " ; ".join(v.adr_gaps(sans_date)))
+
     def test_gabarit_partiellement_rempli(self):
         markers = v.template_placeholders()
         self.assertGreater(len(markers), 20)

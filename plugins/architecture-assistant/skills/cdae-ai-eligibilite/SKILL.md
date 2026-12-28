@@ -25,7 +25,7 @@ description: "Éligibilité au crédit d'impôt CDAE-IA (Développement des affa
 - [ ] La description du projet n'a aucune valeur `CDAE-AI:` écrasée (diff : au plus un ajout de ligne, aucune ligne existante modifiée).
 - [ ] Toute estimation du crédit répond à une demande explicite de l'humain, citée dans l'issue.
 - [ ] Toute estimation présentée contient la mention « non contractuel » et liste les données fournies par l'humain.
-- [ ] La validation humaine explicite (Keep) de l'écriture ou de l'estimation est consignée sur l'issue.
+- [ ] La validation humaine explicite (`Accepter`) de l'écriture ou de l'estimation est consignée sur l'issue.
 
 Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
@@ -98,9 +98,9 @@ Le verdict est tracé sur l'issue en Initialization. L'écriture dans la **descr
 1. **Verdict évalué** (`Oui`, `Non`, y compris `Non` issu d'un doute) et description **sans** information `CDAE-AI: Oui / Non` → proposer d'**ajouter** `CDAE-AI: Oui` ou `CDAE-AI: Non`.
 2. **Verdict non évalué** → ne rien proposer d'écrire.
 
-> **Idempotence** : si la description porte **déjà** une information `CDAE-AI: Oui` ou `CDAE-AI: Non`, **ne pas l'écraser**. Un changement de valeur existante passe par la validation humaine (Keep / Modify / Redo).
+> **Idempotence** : si la description porte **déjà** une information `CDAE-AI: Oui` ou `CDAE-AI: Non`, **ne pas l'écraser**. Un changement de valeur existante passe par la validation humaine (Accepter / Corriger / Rejeter).
 >
-> L'écriture dans la description du projet est une action à impact : jamais sans Keep de l'humain.
+> L'écriture dans la description du projet est une action à impact : jamais sans `Accepter` de l'humain.
 
 ---
 
