@@ -48,9 +48,10 @@ Règles facultatives, actives seulement si `<workflow>/common/stage-lint.json` l
   adr-dans-workflow      numéro ou lien d'ADR dans un `.md` ou `.json` du workflow (hors `README.md` et `scripts/`)
   conducteur-stages      le tableau des phases du conducteur (`conductor`, chemin relatif au workflow) ne liste pas
                          exactement les stages des fiches, ou les range sous une autre phase que leur dossier
-  readme-reference       fichier `.md`, `.json` ou `.py` du workflow (hors `README.md`, `tests`) qui renvoie à un
-                         `README.md` : lien vers un README existant, ou chemin qualifié par le nom du workflow ; un
-                         `README.md` nu (projet, client) n'est jamais signalé
+  readme-reference       fichier `.md`, `.json` ou `.py` du workflow ou de `common/agents/` (hors `README.md`,
+                         `tests`) qui renvoie à un `README.md` : lien ou chemin avec dossier vers un README existant,
+                         ou chemin qualifié par le nom du workflow ; un `README.md` nu (projet, client) et un chemin
+                         à variable (`<projet>/README.md`) ne sont jamais signalés
   interventions-humaines tableau des interventions humaines par scope (`interventions_table`, chemin relatif au
                          workflow ; en-tête `Scopes | Interventions | Toujours | Selon le cas`) en désaccord avec les
                          gates des fiches : scope de `<workflow>/scopes/` absent ou listé deux fois, scope inconnu,
@@ -135,6 +136,7 @@ IMPORTS_RE = re.compile(r"^Imports:\s*(.*)$")
 SENSOR_TOKEN_RE = re.compile(r"`([a-z0-9][a-z0-9-]*)`")
 CONDUCTOR_LINK_RE = re.compile(r"\]\(\s*(?:\./)?stages/([^/\s)]+)/([^/\s)#]+)\.md[^)]*\)")
 MD_LINK_TARGET_RE = re.compile(r"\]\(\s*<?([^)\s>#]+)")
+README_PATH_RE = re.compile(r"(?<![\w./<>{}$-])(?:[\w.-]+/)+README\.md\b", re.IGNORECASE)
 ADR_REF_RE = re.compile(r"\bADR[- ]?\d{2,4}\b|\bdécisions?\s+`?\[?`?\d{4}\b|decisions/\d{4}-", re.IGNORECASE)
 MATRIX_SYMBOLS = ("❌", "✅", "➖")
 NO_AGENT = ("", "none", "null", "-")
@@ -1199,27 +1201,43 @@ def _check_conductor(root: Path, wf: str, stages: list, unavailable: list) -> li
 
 
 def _check_readme_refs(root: Path, wf: str) -> list:
-    """Aucun fichier du workflow ne renvoie à un `README.md` : lien vers un README existant, ou chemin qualifié."""
-    base = root / wf
+    """Aucun fichier du workflow ni de `common/agents/` ne renvoie à un `README.md`.
+
+    Signalés : lien vers un README existant, chemin avec dossier désignant un README existant, chemin qualifié par
+    le nom du workflow.
+    """
     qualified = re.compile(rf"(?<![\w./-]){re.escape(wf)}/[^\s`'\")(\]]*README\.md\b")
     devs: list = []
-    for p in sorted(base.rglob("*")):
-        rel_parts = p.relative_to(base).parts
-        if (not p.is_file() or p.suffix not in (".md", ".json", ".py") or p.name.lower() == "readme.md"
-                or "__pycache__" in rel_parts or "tests" in rel_parts):
-            continue
-        for n, text in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
-            hit = qualified.search(text)
-            if hit is None:
-                for target in MD_LINK_TARGET_RE.findall(text):
-                    if Path(target).name.lower() == "readme.md" and (p.parent / target).resolve().is_file():
-                        hit = re.search(re.escape(target), text)
-                        break
-            if hit:
-                devs.append(Deviation("readme-reference", p.relative_to(root).as_posix(), n,
-                                      f"renvoi à un README « {hit.group(0)} » : le README est hors workflow, "
-                                      "renvoyer vers le protocole qui porte le contrat", wf))
+    for base in (root / wf, root / "common" / "agents"):
+        for p in sorted(base.rglob("*")):
+            rel_parts = p.relative_to(base).parts
+            if (not p.is_file() or p.suffix not in (".md", ".json", ".py") or p.name.lower() == "readme.md"
+                    or "__pycache__" in rel_parts or "tests" in rel_parts):
+                continue
+            for n, text in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                hit = _readme_hit(root, p, text, qualified)
+                if hit:
+                    devs.append(Deviation("readme-reference", p.relative_to(root).as_posix(), n,
+                                          f"renvoi à un README « {hit} » : le README est hors workflow, "
+                                          "renvoyer vers le protocole qui porte le contrat", wf))
     return devs
+
+
+def _readme_hit(root: Path, path: Path, text: str, qualified: re.Pattern) -> str | None:
+    """Renvoi à un README porté par la ligne `text` du fichier `path`, ou None.
+
+    Un chemin sans lien est résolu depuis le dossier du fichier puis chacun de ses parents, jusqu'à la racine ; la
+    casse du nom `README.md` est ignorée.
+    """
+    hit = qualified.search(text)
+    if hit:
+        return hit.group(0)
+    for target in MD_LINK_TARGET_RE.findall(text):
+        if Path(target).name.lower() == "readme.md" and (path.parent / target).resolve().is_file():
+            return target
+    folders = [f for f in path.parents if f == root or root in f.parents]
+    return next((t for t in README_PATH_RE.findall(text)
+                 if any((f / t).with_name("README.md").is_file() for f in folders)), None)
 
 
 def _check_route_producers(st: Stage, art: str, required: bool, prods: list, line: int, add) -> None:
