@@ -13,7 +13,7 @@ human_gate: granular
 produces: [livrables_valides, autorisation_livraison]
 consumes: [{artifact: controle_securite_coherence, required: true}]
 requires_stage: [security-consistency-check]
-sensors: [checklist-progress, required-sections-adr, required-sections-architecture, traceability]
+sensors: [checklist-progress, required-sections-architecture, traceability]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Livrables contrôlés (walking skeleton et livrables détaillés), registre et matrice de traçabilité"
 outputs: "Livrables validés granulairement par l'humain, en un seul gate ; autorisation de livraison (`commit_pr` ou `archivage`). La mise à disposition (archivage par dossier / commit + PR) et l'archivage OpenSpec sans déploiement sont portés par le stage suivant delivery-handoff."
@@ -55,7 +55,7 @@ Aucune revue indépendante n'est déclarée à ce stage (`review_class: none`) :
 ## Sensors
 
 Outputs: livrables validés granulairement par l'humain et autorisation de livraison (mise à disposition et archivage OpenSpec portés par le stage suivant [`delivery-handoff`](delivery-handoff.md)). Gate humain granulaire, **unique** en Construction.
-Imports: `checklist-progress`, `required-sections-adr`, `required-sections-architecture`, `traceability`.
+Imports: `checklist-progress`, `required-sections-architecture`, `traceability`.
 
 ## Learn
 

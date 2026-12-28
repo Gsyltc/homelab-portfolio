@@ -103,8 +103,9 @@ Garde-fou non contournable ([`conductor`](../../conductor.md), « Garde-fous »)
 
 #### Step 3.2 — Gate humaine : accepter ou refuser
 
-- **ADR acceptée (Keep)** ⇒ le coordinateur crée puis lance les sous-issues de livrable (Step 3.3).
+- **ADR acceptée (Keep)** ⇒ l'Architecte de solution inscrit la décision dans l'ADR (`## Status` : `Accepted`, `accepte_par`, `accepte_le`), met à jour l'ADR remplacée s'il y en a une ([`stage-protocol`](../../protocols/stage-protocol.md), « Remplacement d'une ADR »), puis rejoue le contrôle de forme ; ensuite le coordinateur vérifie le statut et crée et lance les sous-issues de livrable (Step 3.3).
 - **ADR refusée** :
+  - `## Status` de l'ADR passe à `Rejected` (contrôle de forme rejoué) ; l'ADR est conservée.
   - L'issue ADR passe au statut annulé ; aucun livrable n'est créé.
   - L'issue d'origine est **annulée en cascade** : un refus ne la laisse jamais ouverte ni bloquée.
   - Si OpenSpec était actif (proposition validée à `openspec-proposal`) : le coordinateur sollicite l'OpenSpec Expert pour **archiver les spécifications** de cette proposition.
@@ -114,6 +115,8 @@ Garde-fou non contournable ([`conductor`](../../conductor.md), « Garde-fous »)
   - Si l'humain reformule la décision : **nouvelle** issue d'origine et nouvelle issue ADR.
 
 #### Step 3.3 — Sous-issues de livrable, créées seulement après acceptation (enfants de l'ADR)
+
+**Préalable bloquant** : `python3 "$CORE_HOME/core/scripts/adr_status.py" --root "<projet>" --adr "<chemin de l'ADR>" --base decisions` en code 0 ([`stage-protocol`](../../protocols/stage-protocol.md), « ADR non acceptée »). Autre code : aucune sous-issue n'est créée ni lancée.
 
 Pour chaque délégation, le coordinateur :
 

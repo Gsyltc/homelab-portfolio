@@ -15,14 +15,14 @@ Créer un document ADR pour `${input:DecisionTitle}` en utilisant un format stru
 - Step 4: Front matter, Status et Date de création rédigés
 - Step 5: Sections de fond de l'ADR rédigées
 - Step 6: ADR enregistré dans decisions/ (NNNN-titre.md)
-- Step 7: Valider avec `python3 core/scripts/sensors/required_sections_adr.py --root <projet> --path decisions/NNNN-titre.md --strict` → code retour 0
+- Step 7: Contrôle de forme obligatoire et bloquant : `python3 <dossier de la skill>/scripts/validate_adr.py --root <projet> --path decisions/NNNN-titre.md` ; tant que le code retour n'est pas 0, corriger l'ADR et relancer, sans la livrer ni passer à la suite
 
 ## Critères de complétion
 
-- [ ] `required_sections_adr.py --strict` sur l'ADR renvoie le code retour 0.
+- [ ] `scripts/validate_adr.py` a été lancé sur l'ADR et renvoie le code retour 0 (un écart ou un contrôle indisponible bloque).
 - [ ] Le fichier est enregistré sous `decisions/NNNN-titre.md` avec un numéro NNNN unique (aucun autre fichier du même numéro).
 - [ ] Le front matter et les sections `Status`, `Date de création`, `Contexte`, `Décision`, `Conséquences`, `Alternatives étudiées`, `Notes d'implémentation`, `Références` sont présents et non vides.
-- [ ] Le champ `Status` contient exactement une valeur parmi `proposed`, `accepted`, `rejected`, `superseded`, `deprecated`.
+- [ ] Le champ `Status` contient exactement une valeur parmi `Proposed`, `Accepted`, `Rejected`, `Superseded`, `Deprecated` (ou `Superseded par [ADR](lien)`).
 - [ ] Une recherche `grep` de termes de pilotage (agent, stage, sensor, gate, scope) dans l'ADR ne renvoie aucune occurrence.
 
 Si un critère échoue, corriger puis relancer la validation avant de continuer.
@@ -40,6 +40,12 @@ Si l'une des entrées requises n'est pas fournie ou ne peut pas être détermin�
 
 ## Exigences
 
+- **Critères de décision toujours obligatoires**, quelle que soit la date de l'ADR.
+- **`POS-`, `NEG-` et `ALT-` présents** : chaque partie (Positives, Négatives, Alternatives étudiées) porte au moins une puce codée ou, à défaut, une ligne `Sans Object`. Les trois sont indépendantes.
+- **Section `Status`** : une seule ligne, `Proposed`, `Accepted`, `Rejected`, `Superseded`, `Deprecated` ou `Superseded par [ADR](lien)`. La date va dans `Date de création`, seule.
+- **Aucun secret** dans le texte : mot de passe, jeton, clé, URL avec identifiants. Reformuler toute phrase du type « secret : … ».
+- **Nom** `NNNN-slug.md` (minuscules, chiffres, tirets), numéro unique dans son dossier. Sous `architecture/decisions/`, le fichier est dans `<domaine>/<service>/`.
+- **Remplacement** : `supersedes` et `superseded_by` désignent des ADR existantes (numéro ou chemin relatif au dossier). Une ADR `Superseded` cite sa remplaçante, et réciproquement.
 - Utiliser un langage précis et sans ambiguïté
 - **Une décision = un ADR.** Un ADR porte une seule décision d'architecture ; plusieurs décisions donnent plusieurs ADR liés par des références
 - **Décision architecturalement significative uniquement.** Documenter un ADR seulement si la décision touche la structure, les caractéristiques de qualité, les dépendances ou interfaces (surtout externes) ou les techniques de construction. Sinon, la consigner localement (section du livrable concerné) plutôt que dans `decisions/`
@@ -178,6 +184,16 @@ YYYY-MM-DD
 - **REF-003** : [Norme ou cadre de référence] au format lien markdown avec l'URL complète, par ex. `[ADR Template de Michael Nygard](https://github.com/joelparkerhenderson/architecture-decision-record)`
 ```
 
+## Scripts
+
+Tous les scripts d'ADR sont dans `scripts/`, à lancer depuis la racine du projet (ou avec `--root`).
+
+| Script | Rôle |
+| --- | --- |
+| `validate_adr.py` | forme d'une ADR, bloquant |
+| `adr_index.py` | index local : présélection, extraits, ajout, contrôle de cohérence des remplacements et relations |
+| `adr_links.py` | liens relatifs de `decisions/*.md` ; exemptions dans `decisions/liens-exemptes.tsv` |
+
 ## Validation
 
-Le sensor `required-sections-adr` (manifeste [`core/sensors/sensors/required-sections-adr.md`](../../../../core/sensors/sensors/required-sections-adr.md)) contrôle la forme des ADR : front matter en tête et clés normalisées, statut unique parmi les valeurs autorisées, sections obligatoires non vides, puces codées `POS-` / `NEG-` / `ALT-`, `Critères de décision` pour les ADR créés à partir du 2026-11-11, cohérence `supersedes` / `superseded_by`. Il est advisory. Le hook d'écriture du workflow `core` le déclenche à chaque création ou modification d'un ADR de `decisions/` (`write_matches`), en plus du lancement explicite au gate : corriger les écarts signalés avant livraison.
+[`scripts/validate_adr.py`](scripts/validate_adr.py) contrôle la forme de toute ADR, avec les mêmes règles partout : front matter et clés, `Status`, date, sections obligatoires non vides et sans gabarit non rempli, puces codées ou `Sans Object`, commentaires HTML refermés, absence de secret, nom, numéro, emplacement et remplacements. Ce contrôle est obligatoire à chaque ADR rédigée et **bloquant** : une ADR non conforme n'est ni présentée, ni livrée, et le travail qui la demande n'avance pas avant correction. Joindre la sortie du script au compte rendu.

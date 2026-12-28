@@ -24,7 +24,7 @@ Chaque manifeste fixe le **contrat** (périmètre de déclenchement, règles, so
 
 Python 3.9+, bibliothèque standard uniquement (aucune dépendance ; le parsing YAML des composes est assuré par un mini-analyseur **statique** interne, pas PyYAML). Tests : `python3 -m unittest discover -s homelab/scripts/tests`.
 
-Le code retour est **0** même en écart (advisory). `--strict` renvoie 1 en cas d'écart ou de `⛔` : usage CI uniquement. `--format json` donne une sortie exploitable par un script.
+Le code retour est **0** même en écart. `--strict`, placé avant la sous-commande, renvoie 1 en cas d'écart ou de `⛔` : usage CI. `--format json` donne une sortie exploitable par un script.
 
 ### Sévérité conditionnelle par scope
 

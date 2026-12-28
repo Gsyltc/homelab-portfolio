@@ -15,7 +15,7 @@ gate_par_scope: {poc: conditional, express: conditional}
 produces: [couverture_solution, impacts_securite, decision_conception, adr_conception, diagramme_principal, conception_cible_validee]
 consumes: [{artifact: besoins_traces, required: true}, {artifact: decoupage_livrables, required: true}, {artifact: verdict_impact_structurant, required: true}, {artifact: proposition_openspec, required: false}]
 requires_stage: [requirements-analysis, scope-definition, deliverables-breakdown, openspec-proposal]
-sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, data-lifecycle, claim-sources, style-concision, sujets-a-jour, contexte-solution]
+sensors: [required-sections-architecture, upstream-coverage, diagram-validity, data-lifecycle, claim-sources, style-concision, sujets-a-jour, contexte-solution]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 scopes_alleges: [poc, express]
 inputs: "Besoins tracés + découpage en livrables + proposition OpenSpec validée (si OpenSpec actif)"
@@ -140,14 +140,16 @@ Le statut de l'issue ADR **reflète la phase du flux**. L'agent qui fait évolue
 | Phase du flux | `## Status` de l'ADR | Statut de l'issue | Déclencheur |
 | --- | --- | --- | --- |
 | Production (mob) | `Proposed` | en cours | Le lead et les `support_agents` produisent ou corrigent l'ADR. |
-| Revues (cohérence puis sécurité) | `Proposed` | en revue | L'ADR est remise aux reviewers, l'un après l'autre. |
+| Revues (cohérence puis sécurité) | `Proposed` | en revue | L'ADR, sortie du contrôle de forme jointe (code 0), est remise aux reviewers, l'un après l'autre. |
 | Proposée à l'humain | `Proposed` | `ADR Proposée` (statut personnalisé, catégorie en cours) | Notes d'implémentation des deux revues intégrées ; décision humaine attendue. |
-| Acceptation (Keep) | `Accepted` | bloqué (parente) | Le coordinateur crée et lance les sous-issues de livrable, puis passe l'ADR au statut bloqué. Elle reste ouverte jusqu'à la fin des sous-issues. |
+| Acceptation (Keep) | `Accepted` | bloqué (parente) | `## Status`, `accepte_par` et `accepte_le` inscrits dans l'ADR, ADR remplacée mise à jour s'il y en a une ([`stage-protocol`](../../protocols/stage-protocol.md), « Remplacement d'une ADR »), puis contrôle de forme rejoué et contrôle de statut en code 0 ; ensuite seulement le coordinateur crée et lance les sous-issues de livrable et passe l'ADR au statut bloqué. Elle reste ouverte jusqu'à la fin des sous-issues. |
 | Rejet | `Rejected` | annulé + issue d'origine annulée (cascade) | Aucun livrable créé. Si OpenSpec était actif : spécification archivée (change → `openspec/changes/archive/`, sans fusion des deltas ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.2). |
 | Tous les livrables terminés | `Accepted` | `ADR Acceptée` (statut personnalisé, catégorie terminé), puis issue d'origine terminée | Quand toutes les sous-issues sont terminées : (1) livrables validés acheminés vers [`delivery-handoff`](../construction/delivery-handoff.md) (gate « commit + PR oui/non ? », mise à disposition, notification ; [`deliverables-breakdown`](deliverables-breakdown.md), Step 3.4) ; (2) ADR → `ADR Acceptée` ; (3) issue d'origine débloquée → terminée, **sauf** si une entrée du registre dont elle est l'origine n'est pas couverte (elle reste ouverte jusqu'à la couverture ou un reclassement `Won't`). Aucun acte humain au-delà du gate PR. |
 
 **Règles d'application**
 
+- **Contrôle de statut** : rien qui s'appuie sur l'ADR n'est engagé tant qu'elle n'est pas `Accepted`, constaté par script ([`stage-protocol`](../../protocols/stage-protocol.md), « ADR non acceptée »).
+- **Contrôle de forme** : ni revue ni passage en `ADR Proposée` sans la sortie jointe du contrôle en code 0 ([`stage-protocol`](../../protocols/stage-protocol.md), « ADR rédigée »).
 - **Séparation des rôles au passage en `ADR Proposée` (non contournable)** :
   - Le coordinateur ne pose `ADR Proposée` (ni ne ferme la boucle A2A) que si l'issue ADR porte **deux rapports de revue distincts** : cohérence, par le Reviewer de cohérence ; sécurité, par le Reviewer de sécurité.
   - Aucun des deux n'est rédigé par le lead, auteur de l'ADR.
@@ -163,7 +165,7 @@ Le statut de l'issue ADR **reflète la phase du flux**. L'agent qui fait évolue
 
 ## Sensors
 
-Imports: `required-sections-adr`, `required-sections-architecture`, `upstream-coverage`, `diagram-validity`, `data-lifecycle`, `claim-sources`, `style-concision`, `sujets-a-jour`, `contexte-solution`.
+Imports: `required-sections-architecture`, `upstream-coverage`, `diagram-validity`, `data-lifecycle`, `claim-sources`, `style-concision`, `sujets-a-jour`, `contexte-solution`.
 
 - **Outputs** : couverture de la solution (`couverture-solution.yaml` et `contexte-registre.yaml` dans `.a-valider/<issue>/`) ; impacts de sécurité (`impacts_securite.json`, même répertoire) ; conception + décisions validées.
 - **Gate Inception → Construction** : `artefacts-presents` (dont `couverture_solution`) + `liaison-tracabilite` + `absence-orphelin` ; sensor `contexte-solution`.

@@ -1,4 +1,9 @@
 {
+  "enabled_rules": [
+    "agent-inconnu",
+    "conducteur-stages"
+  ],
+  "conductor": "common/conductor.md",
   "strict": true,
   "route_scopes": {
     "ao": [

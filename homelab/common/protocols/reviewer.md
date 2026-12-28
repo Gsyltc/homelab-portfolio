@@ -31,6 +31,7 @@ Portée : l'ADR d'un ajout ou d'un retrait de service, produite par [`service-ad
 - **Analyste QA** : cohérence avec les ADR existantes, absence de conflit, complétude de la recherche de remplacement, conformité au modèle.
 - **Architecte de sécurité Homelab** : impacts de sécurité du service ajouté ou retiré (exposition, authentification, secrets, données). Revue adversariale, plancher SG-3.
 - **Sans gate** : aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un Modify ou Redo de l'humain au gate de l'ADR ([`service-adr`](../stages/ideation/service-adr.md) Step 6). Chaque rapport suit [`report-format.md`](report-format.md) (`review-<agent>-<service>.yaml`) et porte ses notes d'implémentation, que l'auteur reporte telles quelles dans l'ADR.
+- **Recevabilité** : le compte rendu de l'auteur joint la sortie du contrôle de forme (code 0) de la version revue. Sortie absente, en écart, indisponible ou antérieure à la dernière modification : le reviewer refuse l'ADR avec ce motif, sans la revoir sur le fond ; l'auteur corrige et la remet. Le même contrôle conditionne le passage au gate humain.
 - La revue précède toujours le gate granulaire de l'ADR, qui reste la seule validation de fond.
 
 ## Parcours de revue unique (source unique)

@@ -131,6 +131,8 @@ Comparaison (référence : la décision retenue, notes −1 / 0 / +1 multipliée
 ## Historique des amendements
 
 - 2026-12-20 — Un contrôle `indisponible` bloque la livraison comme un ⛔ (code retour 2), jusqu'à ce qu'il soit rétabli ou accepté explicitement par l'humain. Un fichier illisible rend le contrôle concerné `indisponible`. La re-revue de sécurité couvre au minimum le diff entier des correctifs.
+- 2026-12-27 — Remplacé en partie par [ADR-0149](0149-revues-de-controle-final-bornees.md) : un écart de revue mineur ne bloque plus la livraison au-delà de deux tours ; l'humain tranche.
+- 2026-12-27 — Remplacé en partie par [ADR-0147](0147-controle-unique-des-workflows-et-indice-de-conformite.md) : le contrôle final n'exécute plus les tests du workflow, et le script reconstitue l'index local des ADR quand il est absent.
 
 ## Références
 

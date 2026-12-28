@@ -20,7 +20,6 @@ import existing_config  # noqa: E402
 import fqdn  # noqa: E402
 import preselection_complete  # noqa: E402
 import required_parameters  # noqa: E402
-import adr_service_sections  # noqa: E402
 import gate_candidates  # noqa: E402
 import proxmox_script_lookup  # noqa: E402
 import stack_detection  # noqa: E402
@@ -309,7 +308,6 @@ class TestReviewGaps(Base):
         long = "x" * 200_001
         for node in ({"besoin": long}, {long: "a"}):
             self.assertIn("trop long", " ".join(secret_gaps(node)))
-        self.assertIn("trop long", " ".join(adr_service_sections.check_secrets(long)))
 
     def test_heading_stays_fast(self):
         start = time.monotonic()
@@ -323,8 +321,7 @@ class TestReviewGaps(Base):
                           (parametres.VERSION_VALUE_RE, "1.2.3"), (parametres.HOST_RE, "a.example.test"),
                           (required_parameters.STACK_RE, "abc"), (required_parameters.ICON_RE, "x"),
                           (required_parameters.VERSION_NAME_RE, "VERSION_A"), (fqdn.SUBDOMAIN_RE, "a"),
-                          (adr_service_sections.SLUG_RE, "svc"), (adr_service_sections.DATE_RE, "2026-01-01"),
-                          (adr_service_sections.NAME_RE, "0001-x.md"), (stack_detection.SERVICE_RE, "svc"),
+                          (adr_status.SLUG_RE, "svc"), (stack_detection.SERVICE_RE, "svc"),
                           (preselection_complete.URL_RE, "https://a"),
                           (preselection_complete.PROXMOX_RE, "https://community-scripts.org/scripts/x"),
                           (proxmox_script_lookup.UPSTREAM_RE, "o/r"), (proxmox_script_lookup.NAME_RE, "ab"),

@@ -126,6 +126,7 @@ Comparaison (référence : la décision retenue, notes −1 / 0 / +1 multipliée
 - 2026-12-22 — NEG-003 : l'ADR est écrite dans le répertoire d'architecture sans commit ; la branche dédiée et le commit sont demandés à l'humain, jamais effectués par le stage. Un refus laisse l'issue bloquée jusqu'au commit de l'ADR ou au renoncement explicite de l'humain.
 - 2026-12-22 — Décision 8 : le contrôle ajoute l'emplacement sous `architecture/decisions/<domaine>/<service>/` et l'absence de secret dans l'ADR ; il ne lit pas une cible de remplacement hors de ce répertoire. Toute modification du contenu d'une ADR en cours de validation rejoue les deux revues.
 - 2026-12-22 — Décision 7 : aucun parcours ne retire encore un service ; la confirmation que le service remplacé est retiré vient de l'humain, après la clôture, et déclenche seulement alors le passage de l'ancienne ADR à `Superseded`.
+- 2026-12-27 — Remplacé en partie par [ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md) : les ADR de service sont contrôlées avec la même règle que toute ADR, et non par un sensor de `homelab` (décision 8, IMP-004).
 
 ## Références
 

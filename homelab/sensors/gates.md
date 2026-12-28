@@ -98,7 +98,7 @@ boundaries:
       documentation_home_assistant: home-assistant-documentation
       adr_service: service-adr
     checks: [artefacts-presents]
-    sensors: [adr-service-sections, version-impact-acceptance]  # forme des ADR de service (advisory) ; acceptation d'un halt de version, bloquante, aussi après report vers security-patch
+    sensors: [version-impact-acceptance]  # acceptation d'un halt de version, bloquante, aussi après report vers security-patch
     blocking_on_scope:
       - artifact: cible_retenue
         scopes: [new-stack, infra-terraform]
@@ -282,7 +282,7 @@ boundaries:
 
 ## Contrôle des valeurs provisoires
 
-Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n'est porté par aucun gate de phase : il vit dans le stage [`kestra-deployment`](../common/stages/deploiement/kestra-deployment.md) Step 2 (bloquant, avant l'appel au flux, rejoué avant le lancement) et, en trace finale, dans [`closure`](../common/stages/deploiement/closure.md) Step 1.1. Le gate `phase5-cloture` ne conserve que la trace d'existence (`vault-secret-exists`). Le contrôle des ADR de service remplacées (`adr-service-sections`) est lancé par [`closure`](../common/stages/deploiement/closure.md) Step 2.2, sur les deux fichiers, et non par ce gate.
+Le **contrôle des valeurs provisoires**, (sensor `vault-placeholder-absent`), n'est porté par aucun gate de phase : il vit dans le stage [`kestra-deployment`](../common/stages/deploiement/kestra-deployment.md) Step 2 (bloquant, avant l'appel au flux, rejoué avant le lancement) et, en trace finale, dans [`closure`](../common/stages/deploiement/closure.md) Step 1.1. Le gate `phase5-cloture` ne conserve que la trace d'existence (`vault-secret-exists`).
 
 ## En cas d'écart
 

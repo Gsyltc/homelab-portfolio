@@ -54,7 +54,7 @@ chaque mise à jour suive **toujours la même procédure**.
 
 Pour toute **création, modification ou retrait** d'un fichier d'un workflow (`core`, `homelab`, `matching-cv-ao`) et pour toute évolution d'une décision passée, l'agent **doit utiliser la skill [`workflow-modification`](plugins/general-purpose-assistant/skills/workflow-modification/SKILL.md)** (plugin `general-purpose-assistant`) : consultation ciblée des ADR via l'index, carte du workflow, fiche de changement, ADR si la modification est structurante, deux accords humains.
 
-- Ne jamais relire toutes les ADR : `python3 scripts/adr_index.py` (présélection, `show --sections`).
+- Ne jamais relire toutes les ADR : `python3 plugins/architecture-assistant/skills/create-architecture-decision-record/scripts/adr_index.py` (présélection, `show --sections`).
 - À chaque rédaction ou amendement d'ADR, mettre à jour l'index local `decisions/index/` (`add` / `valider`, puis `check`). Cet index est ignoré par git.
 
 ## Architecture Flow

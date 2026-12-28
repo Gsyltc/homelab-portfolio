@@ -96,6 +96,28 @@ Règles non contournables :
 - Le rapport est **advisory** — n'autorise aucun raccourci, ne vaut pas validation (SG-1..6).
 - Les sensors `fire_on: write` (ex. `diagram-validity`, `detailed-arch-refs`) sont invoqués **à chaque écriture** de l'artefact concerné, pas seulement en fin de stage.
 
+#### ADR rédigée : contrôle de forme bloquant
+
+Tout agent qui rédige une ADR (création, ou révision avant acceptation) lance le contrôle de forme prévu par ses instructions de rédaction d'ADR. Ce contrôle est **obligatoire et bloquant** : sur un écart ou un contrôle indisponible, l'agent corrige et relance ; le stage n'avance pas (ni revue, ni gate, ni livraison) tant que l'ADR n'est pas conforme. La sortie du contrôle figure au compte rendu. Il ne remplace ni les revues ni la validation humaine.
+
+**Recevabilité** : le compte rendu de l'auteur joint la sortie du contrôle de forme (code 0) de la version revue. Sortie absente, en écart, indisponible ou antérieure à la dernière modification : le reviewer refuse l'ADR avec ce motif, sans la revoir sur le fond ; l'auteur corrige et la remet. Le même contrôle conditionne le passage au gate humain.
+
+#### ADR non acceptée : rien n'est engagé
+
+Aucune production, délégation ni livraison qui s'appuie sur une ADR ne démarre tant que ce contrôle n'est pas en code 0 (`$CORE_HOME` = checkout du workflow) :
+
+```bash
+python3 "$CORE_HOME/core/scripts/adr_status.py" --root "<projet>" --adr "<chemin de l'ADR>" --base decisions
+```
+
+Avant l'appel, la racine du projet et le chemin de l'ADR respectent `^[A-Za-z0-9/._-]+$` ; sinon halt-and-ask, sans lancer la commande. Autre code que 0 : ne rien engager, consigner le message sur l'issue. Ce contrôle ne remplace ni les revues ni la validation humaine.
+
+**Remplacement d'une ADR** : quand l'ADR acceptée porte `supersedes`, son auteur met l'ancienne à jour aussitôt après l'acceptation, avant toute suite.
+
+- Remplacement total : `## Status` de l'ancienne devient `Superseded par [ADR-NNNN](fichier.md)` et son `superseded_by` désigne la nouvelle. Le contrôle de statut la refuse alors.
+- Remplacement partiel : l'ancienne reste `Accepted` et reçoit une entrée datée dans `## Historique des amendements` qui nomme la partie remplacée.
+- Le contrôle de forme est rejoué sur la nouvelle ADR **après** la mise à jour de l'ancienne (bloquant). Sur l'ancienne, un changement de statut n'est pas une rédaction : son résultat est consigné, sans blocage.
+
 ### 5. Verification gate à la frontière de phase
 
 > ⛔ **Le rapport de gate ne se contourne pas.** Le coordinateur **poste le rapport de vérification** ([`core/sensors/gates.md`](../../sensors/gates.md)) *avant* la validation humaine, avec `python3 "$CORE_HOME/core/scripts/sensor.py" --root <projet> gate <id-frontière>` (lancé depuis le checkout `core` — voir la convention d'invocation ci-dessus). L'absence de rapport est un écart de piste d'audit.

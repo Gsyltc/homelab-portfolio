@@ -25,6 +25,28 @@ flowchart LR
 | **5. Gate de phase** | Coordinateur | **Lancer les verification gates** ([gates.md](../../sensors/gates.md)) et joindre le **rapport de vérification** YAML *avant* la gate humaine. Un écart est signalé, jamais bloquant. |
 | **6. Validation humaine** | Coordinateur + Humain | Selon `human_gate` : `none`, `light`, `granular`, `explicit`. Gate **focalisée sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint) ; **jamais** de recopie/reformulation intégrale du YAML. Clôture par **mention humaine active** + vérification du déclenchement et des `trigger_outcomes`. Boucle **Keep / Modify / Redo bornée** (voir [governance-security](governance-security.md)). |
 
+## ADR rédigée : contrôle de forme bloquant
+
+Tout agent qui rédige une ADR (création, ou révision avant acceptation) lance le contrôle de forme prévu par ses instructions de rédaction d'ADR. Ce contrôle est **obligatoire et bloquant** : sur un écart ou un contrôle indisponible, l'agent corrige et relance ; le stage n'avance pas (ni revue, ni gate, ni livraison) tant que l'ADR n'est pas conforme. Un agent sans instructions de rédaction d'ADR n'en rédige pas : il le signale.
+
+**Recevabilité** : le compte rendu de l'auteur joint la sortie du contrôle de forme (code 0) de la version revue. Sortie absente, en écart, indisponible ou antérieure à la dernière modification : le reviewer refuse l'ADR avec ce motif, sans la revoir sur le fond ; l'auteur corrige et la remet. Le même contrôle conditionne le passage au gate humain.
+
+## ADR non acceptée : rien n'est engagé
+
+Aucune production, délégation ni livraison qui s'appuie sur une ADR ne démarre tant que ce contrôle n'est pas en code 0 (`$CORE_HOME` = checkout du workflow) :
+
+```bash
+python3 "$CORE_HOME/matching-cv-ao/scripts/adr_status.py" --root "<projet>" --adr "<chemin de l'ADR>" --base decisions
+```
+
+Avant l'appel, la racine du projet et le chemin de l'ADR respectent `^[A-Za-z0-9/._-]+$` ; sinon halt-and-ask, sans lancer la commande. Autre code que 0 : ne rien engager, consigner le message sur l'issue. Ce contrôle ne remplace ni les revues ni la validation humaine.
+
+**Remplacement d'une ADR** : quand l'ADR acceptée porte `supersedes`, son auteur met l'ancienne à jour aussitôt après l'acceptation, avant toute suite.
+
+- Remplacement total : `## Status` de l'ancienne devient `Superseded par [ADR-NNNN](fichier.md)` et son `superseded_by` désigne la nouvelle. Le contrôle de statut la refuse alors.
+- Remplacement partiel : l'ancienne reste `Accepted` et reçoit une entrée datée dans `## Historique des amendements` qui nomme la partie remplacée.
+- Le contrôle de forme est rejoué sur la nouvelle ADR **après** la mise à jour de l'ancienne (bloquant). Sur l'ancienne, un changement de statut n'est pas une rédaction : son résultat est consigné, sans blocage.
+
 ## Règles de passage entre agents
 
 - **Mission (Coordinateur → lead)** : type `delegation` du `message A2A` ([governance-security](governance-security.md)). Objectif, périmètre et critères d'acceptation vivent **dans le YAML joint**, jamais en prose dans le fil.

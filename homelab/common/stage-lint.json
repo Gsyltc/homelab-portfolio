@@ -2,8 +2,11 @@
   "enabled_rules": [
     "readme-reference",
     "gate-artefact",
-    "autorisation-validation"
+    "autorisation-validation",
+    "agent-inconnu",
+    "conducteur-stages"
   ],
+  "conductor": "common/conductor.md",
   "observer_phase": "initialisation",
   "deployment_phase": "deploiement",
   "validation_phase": "validation",

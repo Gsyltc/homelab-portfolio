@@ -92,6 +92,12 @@ Ce rapport par sensor est **repris en synthèse** dans `sensors_resultats` du me
 - **producteur** : YAML `retour-<agent>-<stack>.yaml` ([`producer-report.md`](producer-report.md)) ;
 - le fil de commentaires ne porte plus ces verdicts en prose : ils voyagent dans le YAML joint, exploitables pour les contrôles et le gate humain.
 
+#### ADR rédigée : contrôle de forme bloquant
+
+Tout agent qui rédige une ADR (création, ou révision avant acceptation) lance le contrôle de forme prévu par ses instructions de rédaction d'ADR. Pour une ADR de service, la racine du projet est `${WORK_DIRECTORY}`. Ce contrôle est **obligatoire et bloquant** : sur un écart ou un contrôle indisponible, l'agent corrige et relance ; le stage n'avance pas (ni revue, ni gate, ni livraison) tant que l'ADR n'est pas conforme. La sortie du contrôle figure au compte rendu. Il ne remplace ni les revues ni la validation humaine.
+
+**Recevabilité** : le compte rendu de l'auteur joint la sortie du contrôle de forme (code 0) de la version revue. Sortie absente, en écart, indisponible ou antérieure à la dernière modification : le reviewer refuse l'ADR avec ce motif, sans la revoir sur le fond ; l'auteur corrige et la remet. Le même contrôle conditionne le passage au gate humain.
+
 ### 5. Verification gate à la frontière de phase
 
 > ⛔ **Le rapport de gate ne se contourne pas.** Le Tech Lead **poste le « Rapport de vérification »** ([`homelab/sensors/gates.md`](../../sensors/gates.md)) *avant* la validation humaine. Commande, périmètre (`--scope`, `--dir`) et conditions : [`conductor.md` § Verification gates aux frontières de phases](../conductor.md#verification-gates-aux-frontières-de-phases), source unique. L'absence de rapport est un écart de piste d'audit.
