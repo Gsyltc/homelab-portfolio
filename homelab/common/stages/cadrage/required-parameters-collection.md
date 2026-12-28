@@ -155,12 +155,13 @@ Les valeurs déjà validées au gate léger sont reprises sans redemander. Le me
 1. Appliquer chaque `Corriger` ou `Rejeter` à `parametres.json`, puis relancer le sensor (Step 8). Un `Corriger` de `auth`, `database` ou `fqdn` recalcule les clés Vault induites ([`preselection`](preselection.md) Step 6). Un `Corriger` de la cible ou du scope reprend [`preselection`](preselection.md) aux sections concernées avant la réécriture.
 2. Re-présenter les lignes modifiées dans le même gate, avec leur identifiant.
 3. Toutes les lignes validées : produire `parametres_requis_complets` (dont `auth_type`, figé ou arbitré par l'humain) et `scope_confirme`. Gate léger posté : `scope_confirme` est repris tel quel.
-4. Poursuivre par [`service-adr`](service-adr.md) quand sa condition est vraie.
-5. Sortie du Cadrage, après l'ADR : gate `phase2-sortie`, [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+4. Écrire les actions humaines validées dans `actions-humaines.json` du répertoire de relecture ([`review-directory`](../../protocols/review-directory.md)) : liste JSON de textes, sans valeur, `[]` si aucune.
+5. Poursuivre par [`service-adr`](service-adr.md) quand sa condition est vraie.
+6. Sortie du Cadrage, après l'ADR : gate `phase2-sortie`, [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 
 ## Sensors
 
-Outputs: `parametres.json` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (artefact `parametres_requis_complets`, `auth_type` compris). Sortie du Cadrage : gate `phase2-sortie`, voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
+Outputs: `parametres.json` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (artefact `parametres_requis_complets`, `auth_type` compris) et `actions-humaines.json` au même endroit. Sortie du Cadrage : gate `phase2-sortie`, voir [`homelab/sensors/gates.md`](../../../sensors/gates.md).
 Imports: `required-parameters` (rendu au Step 8, avant le message ; **bloquant sur `new-stack` / `infra-terraform`**).
 
 ## Learn

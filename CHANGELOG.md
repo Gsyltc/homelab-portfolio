@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`homelab` : actions humaines confirmées une par une avant le lancement** (HOM-736, ADR-0159), déploiement bloqué sinon.
 - **`homelab` : ADR de service après le Cadrage** (HOM-736, ADR-0157). Elle porte le tableau des valeurs retenues et couvre ajout, modification de cadrage, suppression et remplacement. Les changements de paramètres de sécurité la déclenchent toujours, et `plaintext-secret` l'analyse avant ses revues.
 - **`homelab` : commentaires concis** dans le `docker-compose.yml` et le `config.tfvars` (HOM-736 ; sans ADR) : une ligne par bloc.
 - **`matching-cv-ao` : les README sont hors workflow** (HOM-524, ADR-0128 amendée). La procédure de lancement des sensors passe dans le protocole `sensors-execution.md`, la déclaration d'un scope dans `scopes-and-axes.md`. Aucun fichier du workflow ne renvoie plus à un README ; la règle `readme-reference` de `stage_lint` le vérifie.

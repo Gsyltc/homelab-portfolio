@@ -372,6 +372,48 @@ class TestCard(GateCase):
         self.assertTrue(other.exists())
 
 
+class TestHumanActions(GateCase):
+    def card(self) -> list[dict]:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        path = self.dir / "carte.json"
+        code, _, err = self.render(rows("base", "dossier"), "actions-humaines", "--card", str(path))
+        self.assertEqual(code, 0, err)
+        return json.loads(path.read_text(encoding="utf-8"))["questions"]
+
+    def test_two_options_without_default(self):
+        for question in self.card():
+            self.assertEqual([o["id"] for o in question["options"]], ["accepter", "rejeter"])
+            self.assertFalse(any(o.get("recommended") for o in question["options"]))
+
+    def test_card_answer_confirms_one_by_one(self):
+        first, second = (q["title"] for q in self.card())
+        code, data = self.parse(f"Answered the question:\n\n{first}\n- Accepter (`accepter`)\n\n"
+                                f"{second}\n- Rejeter (`rejeter`)\n")
+        self.assertEqual(code, 0, data)
+        self.assertEqual(self.statuses(), {"D1": "validee", "D2": "a_representer"})
+        self.assertEqual(data["candidats"], [])
+
+    def test_unanswered_action_stays_pending(self):
+        first, second = (q["title"] for q in self.card())
+        code, data = self.parse(f"Answered the question:\n\n{first}\n- Accepter (`accepter`)\n\n"
+                                f"{second}\n- Not answered\n")
+        self.assertEqual(code, 3)
+        self.assertEqual(data["en_attente"], ["D2"])
+
+    def test_text_message_offers_two_answers(self):
+        code, out, err = self.render(rows("base"), "actions-humaines")
+        self.assertEqual(code, 0, err)
+        self.assertIn("| Accepter / Rejeter |", out)
+        self.assertNotIn("Corriger", out)
+
+    def test_no_bulk_accept(self):
+        self.card()
+        code, data = self.parse("Accepter sauf D2 Rejeter")
+        self.assertEqual(code, 3)
+        self.assertEqual(data["en_attente"], ["D1"])
+        self.assertEqual(self.statuses()["D1"], "en_attente")
+
+
 class TestSecrets(GateCase):
     def test_secret_in_row_refused_and_not_stored(self):
         bad = rows("a").replace("Résumé court", "mot de passe : DB_PASSWORD=Sup3rSecret99")

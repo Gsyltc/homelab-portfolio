@@ -90,7 +90,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 | `action` | `text` | puce de `## Actions humaines à réaliser` (§4) |
 | `suite` | `text` | ligne « Après la réponse » |
 
-- `--gate` : `proposition-initiale` (gate léger de QUOI), `parametres`, `synthese-qa-securite`, `validation-finale`, `validation-n8n`, `validation-home-assistant`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
+- `--gate` : `proposition-initiale` (gate léger de QUOI), `parametres`, `synthese-qa-securite`, `validation-finale`, `validation-n8n`, `validation-home-assistant`, `actions-humaines`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
 - `--gate-type` : `light` si et seulement si le gate est `proposition-initiale` (défaut du gate) ; `granular` par défaut ailleurs. Toute autre combinaison est refusée.
 - Gate non posté : sans décision ni point bloquant, `render` refuse (code 2) le message **et** la notification.
 - Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Après Corriger ou Rejeter, la ligne est re-présentée avec son `id`.
@@ -107,7 +107,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 - **Forme** : `[candidat-règle] <date UTC> signature=… stage=… decision=D<n> reponse=corriger|rejeter proposee=… retenue=…`. Un `Rejeter` n'a pas de valeur retenue (`—`).
 - **Secrets** : `secret: true` pour un champ qui porte un secret (mot de passe, jeton, clé). Sa valeur n'est jamais copiée, ni la proposée ni la retenue : la ligne garde la signature. Une valeur qui ressemble à un secret est omise de même.
 - **Valeur neutralisée** : une seule ligne, sans crochet, chevron, accent grave ni lien de mention, 120 caractères au plus. La valeur retenue vient de l'humain : elle ne s'exécute pas et ne s'applique pas dans le run courant (SEC-3).
-- Un `Accepter` ne produit rien. `--dry-run` liste les lignes sans écrire le registre.
+- Un `Accepter` ne produit rien, ni un `Rejeter` au gate `actions-humaines` (action pas encore réalisée). `--dry-run` liste les lignes sans écrire le registre.
 
 ## 3. Gate léger de QUOI (phase Idéation, gate `proposition-initiale`, type `light`)
 
@@ -155,6 +155,7 @@ Règle de pré-sélection : la proposition par défaut est le résultat de la pr
 | Validation finale (`human-granular-validation` : livrables, dépôt, déploiement Kestra) | validation | valider les livrables, le dépôt et le déploiement |
 | Validation n8n (`human-granular-validation`, voie `n8n-ecriture` : appels, publication) | validation | valider les modifications et les appels |
 | Validation Home Assistant (`human-granular-validation`, voie `home-assistant-ecriture` : appels, activation) | validation | valider les modifications et les appels |
+| Actions humaines avant lancement (`kestra-deployment`, `actions-humaines`) | déploiement | confirmer les actions réalisées |
 | Règles proposées (`rules-capitalization`) | clôture | statuer sur les règles proposées |
 | Blocage | phase courante | débloquer la situation |
 
