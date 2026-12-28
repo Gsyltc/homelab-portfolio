@@ -14,7 +14,7 @@ Un sensor n'est **pas un script** : « le lancer » = **appliquer à la main les
 2. **Quand** — **après** la production du livrable et **avant** toute gate humaine ; jamais avant que l'artefact contrôlé existe.
 3. **Lire le manifeste** — `frontiere` / `portee` (déclenchement), `artefact_controle`, puis chaque `regles[]` (champ et contrôle attendu).
 4. **Charger le strict nécessaire** — uniquement l'artefact contrôlé (**lazy loading**). Artefact absent ⇒ `⛔ indisponible` ; champ manquant ⇒ verdict prévu par la règle (`⚠️` le plus souvent). **Jamais de donnée inventée.**
-5. **Évaluer chaque règle** — un verdict par règle : `✅ ok` · `⚠️ ecart` · `⛔ indisponible`, avec un `detail` factuel.
+5. **Évaluer chaque règle** — un verdict par règle : `✅ ok` · `⚠️ ecart` · `⛔ indisponible`, avec un `detail` factuel et sa source `<manifeste> @ <commit>` (`git log -1 --format=%h -- <manifeste>`) ; commit introuvable ⇒ `⛔ indisponible`.
 6. **Consigner** — verdicts dans le rapport du manifeste (`## Rapport de sensor`), agrégés dans le **`rapport-verification` YAML joint** avant la gate humaine ([gates.md](gates.md)). Le sensor **ne réécrit jamais** les données de lui-même.
 7. **Suite** — `⚠️` / `⛔` ⇒ signaler et proposer la correction ; si l'humain doit trancher ⇒ **le Coordinateur** ouvre la gate (**mention humaine active + action** en Markdown **focalisé sur la décision** — forme exacte : [governance-security](../common/protocols/governance-security.md) § Communication). Un `✅` **ne vaut pas validation** et ne raccourcit aucune gate.
 

@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`matching-cv-ao` : clauses de sécurité SG-1 à SG-6 des gates et sensors** (HOM-722 ; sans ADR). Ajoutées au protocole de gouvernance. Les manifestes portent `origine` et `date` ; chaque verdict cite sa source `<manifeste> @ <commit>`.
 - **`matching-cv-ao` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-710). Elles remplacent `Keep`, `Modify`, `Redo`. `Rejeter` fait proposer une alternative ; `Corriger : exclure` écarte un profil ; à la validation d'une ADR, `Rejeter` sur la décision, un choix ou un impact de sécurité la refuse.
 - **`homelab` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-709, ADR-0155). Elles remplacent `Keep`, `Modify`, `Redo` ; les anciens mots et leurs synonymes (`valider`, `modifier`, `refaire`) ne sont plus reconnus. À la livraison Git, `Rejeter` fait proposer `Commit seul`. Au gate de l'ADR de service, `Rejeter` refuse l'ADR sur le service, la décision et les notes de sécurité.
 - **`core` : `Rejeter` propose une alternative** (HOM-703, ADR-0154). L'élément reste à valider. Sur la décision, un choix ou un impact de sécurité d'une ADR, `Rejeter` refuse toujours l'ADR.

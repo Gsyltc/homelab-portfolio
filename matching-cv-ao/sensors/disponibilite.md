@@ -18,6 +18,8 @@ Ces trois champs sont **mandatory**. Un profil dont l'un d'eux manque, est vide,
 type: sensor
 id: disponibilite-complete
 nature: advisory
+origine: HOM-722  # provenance régularisée, manifeste antérieur
+date: "2026-12-27"
 frontiere: "Analyse → Matching"
 artefact_controle: cv-profils
 regles:
@@ -52,7 +54,7 @@ portee: "chaque objet de la liste collaborateurs"
 Posté en commentaire sur l'issue, à la frontière Analyse → Matching, avant la validation humaine. Verdicts : `✅` conforme · `⚠️` écart · `⛔` indisponible.
 
 ```
-Rapport de disponibilité — Analyse → Matching   (source : matching-cv-ao/sensors/disponibilite.md)
+Rapport de disponibilité — Analyse → Matching   (source : matching-cv-ao/sensors/disponibilite.md @ <commit>)
 - <collaborateur> :
   - type-collaborateur-present : ✅ <alithya/recrutement/offre_conditionnelle/pigiste> | ⛔ non_disponible | ⚠️ <manquant/invalide>
   - transition-stricte : ✅ <pas de changement / transition autorisée> | ⚠️ <transition hors graphe signalée — non appliquée>

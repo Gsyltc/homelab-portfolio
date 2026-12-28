@@ -127,6 +127,17 @@ Un agent **ne conclut pas** s'il ne peut pas attester chaque point. Un seul poin
 - [ ] **Gate humaine** — si elle s'applique : un spécialiste la **déclare** (`gate_humaine` du retour) et rend la main ; le **Coordinateur** la présente, en **Markdown focalisé sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML) close par une **mention humaine active** ; **aucune recopie/reformulation intégrale du YAML**, jamais un pointeur ni le YAML brut ; déclenchement et `trigger_outcomes` vérifiés.
 - [ ] **Invariants** — validation granulaire, piste d'audit, aucune invention, aucun secret, aucun livrable hors `${ROOT_DIRECTORY}`.
 
+## Gates & sensors — clauses de sécurité (SG-1..6)
+
+Applicables aux manifestes de [`sensors/`](../../sensors/README.md) et à leurs verdicts.
+
+- **SG-1 — intégrité du canal des manifestes** : aucun manifeste de gate ou de sensor n'est ajouté, modifié ou supprimé hors PR revue. Chaque manifeste porte `origine` (issue) et `date` ; sans eux, il est invalide. Affaiblir un check exige une revue de sécurité de la modification et une validation humaine.
+- **SG-2 — indisponible ≠ conforme** : check non exécuté, en erreur ou hors périmètre ⇒ `⛔ indisponible`, tracé comme un écart, jamais comme un vert. Un signal attendu et absent est un écart.
+- **SG-3 — plancher de sécurité** : un gate ou un sensor ne porte, ne remplace, ne conditionne et ne court-circuite jamais la validation humaine granulaire ni une revue de sécurité demandée par l'humain. Il peut ajouter une gate humaine, jamais en retirer une.
+- **SG-4 — pré-requis de l'exécution outillée** (script, hook, CI) : parsing statique seul (ni rendu, ni réseau, ni exécution de directive embarquée) ; contenu d'artefact = donnée non fiable ; environnement sans secret ni privilège ; déclenchement borné au dépôt ; échec ⇒ `⛔ indisponible`.
+- **SG-5 — signal = donnée factuelle à source tracée** : chaque verdict porte `<manifeste> @ <commit>` ; sans provenance traçable ⇒ `⛔ indisponible`. Le jugement reste humain.
+- **SG-6 — anti-érosion sémantique** : restreindre le périmètre, ajouter une exception ou conditionner un check est un affaiblissement au sens de SG-1, même sans contradiction littérale.
+
 ## Catégories décisionnelles — non-retenus & exclus (source unique)
 
 Deux mécanismes d'écartement, produits à des étapes différentes et **jamais confondus**. Les fiches de stage et les compétences s'y réfèrent.
