@@ -4,7 +4,7 @@ parties_prenantes: ""
 accepte_par: Sylvain Goubaud
 accepte_le: 2026-09-03
 supersedes: ""
-superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application, 0109-home-assistant-flux-standard-cadrage-production-validation-application"
+superseded_by: ""
 ---
 
 # Scopes Homelab et axes Depth / Stratégie de vérification
@@ -26,6 +26,10 @@ L'analyse comparative avec AI-DLC 2.0 (issue parente ALI-200, cadrage ALI-201, A
 Le modèle `core/` (ADR-0003, ADR-0010) définit 8 scopes génériques (`standard`, `feature`, `infra`, `security-patch`, `mvp`, `poc`, `express`, `enterprise`) et deux axes (Depth / vérification), avec un fichier par scope sous `core/scopes/`. Le contexte Homelab est différent : livrables docker-compose Swarm / Terraform / n8n / Home Assistant, pas de documentation d'architecture générique. Les scopes doivent être **spécifiques au Homelab**.
 
 Le modèle de scopes et la nomenclature ont été soumis à l'humain sur ALI-201 (§4 du cadrage) et validés (« 1. ok, 2. ok »).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -113,6 +117,7 @@ Fusionner détail des artefacts et intensité du QA.
 - 2026-12-13 : scope `n8n` scindé en `n8n-ecriture` et `n8n-lecture` par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md). La branche autonome à délégation immédiate (règle absolue §1.1) est remplacée par le flux standard. Les autres scopes sont inchangés.
 - 2026-12-13 : rubrique « Date de création » ajoutée (date d'acceptation, 2026-09-03), absente du gabarit d'origine.
 - 2026-12-13 : scope `home-assistant` scindé en `home-assistant-ecriture` et `home-assistant-lecture` par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md). La branche autonome Home Assistant est remplacée par le flux standard (dix scopes au total).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `superseded_by` vidé, le remplacement étant partiel et l'ADR restant `Accepted` (valeur retirée : ADR-0108, ADR-0109) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

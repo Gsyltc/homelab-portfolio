@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Expe
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: "0014-scopes-homelab-et-axes-depth-verification, 0079-domaine-detecte-en-initialisation-route-en-ideation, 0086-deux-interventions-humaines-en-production, 0088-synthese-et-branchement-absorbes-par-le-controle-qualite-central, 0091-phase-deploiement-distincte-de-la-validation, 0102-scopes-des-stages-avant-la-detection-du-scope"
-superseded_by: "0109-home-assistant-flux-standard-cadrage-production-validation-application"
+superseded_by: ""
 ---
 
 # n8n : flux standard, du triage au déploiement, avec écriture et lecture distinctes
@@ -182,6 +182,7 @@ La référence est la décision retenue.
 - 2026-12-13 : décision 9 (branche Home Assistant hors périmètre) traitée par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md) : flux standard, scopes `home-assistant-ecriture` et `home-assistant-lecture`.
 - 2026-12-13 : la recherche d'existence d'une automatisation Home Assistant par `domain-triage` (sensor `domain-existence`, `HA_MATCH`) est supprimée par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md). Le domaine est décidé d'après la plateforme nommée avec l'objet de la demande ; sans plateforme nommée, la demande devient une ligne de domaine du gate léger.
 - 2026-12-14 : domaine tranché au gate léger. Le stage de documentation ne s'exécute plus « après ce gate, sans ligne » : il s'exécute après la réponse à la ligne de domaine, et la ligne de flux est présentée à la seconde présentation du même gate ([ADR-0110](0110-domaine-a-arbitrer-deux-presentations-dans-un-seul-gate-leger.md)).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `superseded_by` vidé, le remplacement étant partiel et l'ADR restant `Accepted` (valeur retirée : ADR-0109).
 
 ## Références
 

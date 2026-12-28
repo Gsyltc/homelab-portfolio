@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine granulaire explicite obtenue (sylvain.rodgers, 2026-10-30, acceptation de la PR #294). Ce changement est **documentaire** (contrat `homelab/common/`, scopes, skill `homelab-vault-access`) : les invariants de gouvernance-sécurité restent **préservés à l'identique** (voir § Conséquences / POS-005).
+## Date de création
+
+2026-10-30
 
 ## Contexte
 
@@ -28,6 +30,10 @@ Jusqu'ici, ce flux n'était **pas** porté par le contrat vivant du workflow Hom
 2. **Jusqu'où ouvrir l'écriture Vault** sans éroder le principe « lecture seule » qui protège les secrets du Homelab ?
 
 L'humain (sylvain.rodgers) a tranché ces deux points (décisions A1 et B ci-dessous), avec ADR à l'appui.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -95,6 +101,9 @@ Autoriser l'écriture de n'importe quelle clé du montage `env_variables/` pour 
 - 2026-12-13 : gate léger porté par `version-update-approval` (Validation) ; écriture de `VERSION` par `version-update-application` (Déploiement, `none`), qui ne produit plus `depot_fichiers_confirme` ([ADR-0093](0093-parcours-version-approbation-et-application-scindees.md)). Les chemins `stages/validation/` de la fiche d'application et de `kestra-deployment` sont périmés.
 - 2026-12-13 : le gate léger (décision A1) autorise l'écriture de `VERSION` et consigne l'intention de déployer ; il n'autorise pas le lancement Kestra, qui exige un accord distinct après contrôle des valeurs. La formule « déploiement Kestra autorisé en une seule étape, sans nouvelle validation » est remplacée ([ADR-0094](0094-gate-leger-version-et-accord-de-lancement-distinct.md)).
 - 2026-12-16 : les liens des fiches `version-impact-analysis` (Idéation, [ADR-0085](0085-analyse-d-impact-de-version-en-ideation.md)), `version-update-application` et `kestra-deployment` (Déploiement, [ADR-0091](0091-phase-deploiement-distincte-de-la-validation.md)) visent les chemins actuels. Sans changement de décision (HOM-508).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-10-30) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine granulaire explicite obtenue (sylvain.rodgers, 2026-10-30, acceptation de la PR #294). Ce changement est **documentaire** (contrat `homelab/common/`, scopes, skill `homelab-vault-access`) : les invariants de gouvernance-sécurité restent **préservés à l'identique** (voir § Conséquences / POS-005).
 
 ## Références
 

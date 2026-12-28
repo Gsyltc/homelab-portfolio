@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — décision humaine explicite (multica.gaston, issue HOM-147, commentaire du 2026-09-03 : « A2 : retire saml et ldap. Ajoute une ADR qu'il faudra les ajouter ultérieurement et trace les actions qui seront nécessaires »). Cet ADR **trace** un retrait et les actions de ré-intégration ; il n'introduit aucune nouvelle surface d'exécution et ne touche à aucun secret.
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -27,6 +29,10 @@ L'analyse du workflow Homelab menée sur l'issue **HOM-147** (confrontation work
   - **`ldap` n'était traité nulle part** côté skill (aucun middleware, aucun bloc de template).
 
 Autrement dit, `saml` et `ldap` figuraient dans la règle de priorité **sans implémentation réelle** (pas de middleware Traefik `@file`, pas de playbook Authentik consommant un bloc dédié fiable). Un agent appliquant la règle pouvait « choisir » `saml`/`ldap` sans qu'aucune brique aval ne sache les matérialiser.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -83,6 +89,31 @@ Ces actions sont **requises avant** de ré-autoriser `saml` et/ou `ldap` dans l'
 
 ## Conséquences
 
-- **Positif** : la règle de sélection ne propose plus que des types réellement implémentés (plus de choix « fantôme » ingérable en aval) ; cohérence workflow ↔ skill rétablie sur l'authentification.
-- **Négatif / limite** : une stack nécessitant SAML/LDAP ne peut pas être configurée automatiquement ; elle est remontée à l'humain jusqu'à ré-intégration. Aucune stack existante n'utilisait SAML côté Homelab (mention « aucun à ce jour » dans la skill) — impact rétroactif nul attendu.
-- **Invariant préservé** : « en cas de doute → demander à l'humain » ; aucun choix d'auth implicite.
+### Positives
+
+- **POS-001** : la règle de sélection ne propose plus que des types réellement implémentés (plus de choix « fantôme » ingérable en aval) ; cohérence workflow ↔ skill rétablie sur l'authentification.
+- **POS-002** : **Invariant préservé** : « en cas de doute → demander à l'humain » ; aucun choix d'auth implicite.
+
+### Négatives
+
+- **NEG-001** : une stack nécessitant SAML/LDAP ne peut pas être configurée automatiquement ; elle est remontée à l'humain jusqu'à ré-intégration. Aucune stack existante n'utilisait SAML côté Homelab (mention « aucun à ce jour » dans la skill) — impact rétroactif nul attendu.
+
+## Alternatives étudiées
+
+Sans Object
+
+Non consigné à la rédaction.
+
+## Notes d'implémentation
+
+Non consigné à la rédaction.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date d'acceptation, 2026-09-03) ; conséquences réparties en `Positives` et `Négatives` avec des puces codées, texte inchangé ; rubriques « Critères de décision », « Alternatives étudiées », « Notes d'implémentation », « Références » ajoutées avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — décision humaine explicite (multica.gaston, issue HOM-147, commentaire du 2026-09-03 : « A2 : retire saml et ldap. Ajoute une ADR qu'il faudra les ajouter ultérieurement et trace les actions qui seront nécessaires »). Cet ADR **trace** un retrait et les actions de ré-intégration ; il n'introduit aucune nouvelle surface d'exécution et ne touche à aucun secret.
+
+## Références
+
+Non consigné à la rédaction.

@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Validé par l'humain (multica.gaston) sur l'issue ALI-204, avec les quatre arbitrages tranchés : (1) sensors prioritaires confirmés, (2) `plaintext-secret` / `terraform-no-sni` **bloquants** sur `security-patch` / `new-stack`, (3) outillage = conventions + manifestes déclaratifs, (4) `vault-secret-exists` **activé** (existence seule).
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -24,6 +26,10 @@ Le mécanisme équivalent pour `core-workflow.md` est documenté dans les ADR [0
 Le Stage 4 de la refonte Homelab porte ce mécanisme au contexte Homelab : livrables **compose** (Docker Swarm) et **Terraform** (`.tfvars`), cohérence **Traefik**, secrets **Vault** — en cohérence avec la gouvernance A2A du workflow Homelab (validation humaine granulaire, QA Docker systématique, piste d'audit sur l'issue, garde-fous absolus), avec les scopes du Stage 2 ([ADR-0014](0014-scopes-homelab-et-axes-depth-verification.md)) et la boucle d'apprentissage du Stage 3 ([ADR-0015](0015-learning-loop-et-regles-persistantes-homelab.md)).
 
 Les arbitrages (sensors prioritaires, advisory vs bloquant, outillage, sensor Vault) ont été **tranchés par l'humain** sur l'issue ALI-204 (validation du 2026-09-03) : sensors prioritaires confirmés, `plaintext-secret` / `terraform-no-sni` bloquants sur `security-patch` / `new-stack`, outillage = conventions + manifestes déclaratifs, `vault-secret-exists` activé en existence seule.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -129,6 +135,9 @@ Faire de `traefik-coherence` un analyseur Traefik autonome.
 
 - 2026-12-16 : le lien vers `docs/homelab-workflow.md` (fichier supprimé) est retiré ; le nom reste en code. Sans changement de décision (HOM-508).
 - 2026-12-27 : l'exécution des sensors est décrite dans `homelab/common/protocols/sensors-execution.md`, les clauses SG-1..6 dans `governance-security.md`. Sans changement de décision (HOM-602).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Validé par l'humain (multica.gaston) sur l'issue ALI-204, avec les quatre arbitrages tranchés : (1) sensors prioritaires confirmés, (2) `plaintext-secret` / `terraform-no-sni` **bloquants** sur `security-patch` / `new-stack`, (3) outillage = conventions + manifestes déclaratifs, (4) `vault-secret-exists` **activé** (existence seule).
 
 ## Références
 

@@ -106,7 +106,7 @@ L'intention OpenSpec n'est validée que par les décisions de l'ADR.
 - **IMP-003** : `deliverables-breakdown` : trois points seulement. Retirer le halt-and-ask du pré-requis du Step 2 ; retirer la gate légère (`outputs`, encadré, diagramme, Step 3.0) et renvoyer à la ligne d'intention ; ajouter « sous `express` et `poc` : proposition minimale ».
 - **IMP-004** : `design-and-decisions` : Step 4 (ligne 1, boucle Modify / Redo, verrou d'acceptation), encadré d'ouverture, Step 3 (« activé » devient « actif »).
 - **IMP-005** : `core/agents/openspec-agent.md` (paragraphe « Activation »), `stage-protocol.md` (Step 1 de la production), `governance-security.md`, `deployment-under-validation` Step 5 (littéral `OpenSpec : Oui`), `CONTRIBUTING.md` (règle d'agnosticité).
-- **IMP-006** : ajouter un amendement daté dans l'[ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2.0.md) : la règle « OpenSpec/BMAD restent conditionnels » est remplacée par OpenSpec actif par défaut ; l'agnosticité vis-à-vis des autres méthodologies reste.
+- **IMP-006** : ajouter un amendement daté dans l'[ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2-0.md) : la règle « OpenSpec/BMAD restent conditionnels » est remplacée par OpenSpec actif par défaut ; l'agnosticité vis-à-vis des autres méthodologies reste.
 - **IMP-007** : `python3 scripts/adr_index.py add 0115`, compléter `resume`, `mots_cles`, `portee`, `composants` ; `adr_index.py check` ; entrée `CHANGELOG`.
 - **IMP-008** : contrôles avant livraison : `stage_lint.py` sans écart nouveau sur `core` (21 écarts de référence), `validate_skills.sh`, `validate_agents.py`, `unittest` (`scripts/tests` et `core/scripts/tests`), carte `workflow_map.py core` après le changement et ses différences.
 - **IMP-009** : hors périmètre, à traiter ailleurs : placement par phase d'OpenSpec, skills `openspec-*`, `consolidation-handoff`, Step 5 de `deployment-under-validation` hors littéral, guide PDF.
@@ -118,9 +118,10 @@ L'intention OpenSpec n'est validée que par les décisions de l'ADR.
 - 2026-12-17 : point 6, le flux sans ADR valide la spécification au gate d'Inception avant toute production, non plus au gate de Construction (sauf sous `express` et `poc`, où elle est la première ligne du gate unique). NEG-003 et NEG-005 sont traités : le stage `openspec-proposal`, actif sous les huit scopes, héberge la proposition. Voir [ADR-0121](0121-cycle-openspec-rattache-aux-phases-et-archivage-dans-la-livraison.md).
 - 2026-12-19 : point 6, sous `express` et `poc`, la spécification n'est plus la première ligne du gate unique de Construction dans tous les cas : avec ADR, elle est validée au gate de l'ADR (avant l'ADR) ; sans ADR, au gate unique de Construction. Voir [ADR-0131](0131-gates-dinception-sous-poc-et-express-et-controle-final-toujours-produit.md).
 - 2026-12-26 : points 1 à 3 remplacés par [ADR-0138](0138-methodologie-de-projet-decouverte-proposee-puis-tracee.md). OpenSpec n'est plus actif par défaut sans question : la méthodologie est découverte (description de projet ou section `## Méthodologie` du README, puis ADR du projet `Méthodologie de projet - <nom>`), proposée (OpenSpec) au gate léger d'Ideation si elle est inconnue, puis tracée dans le projet. Les marqueurs `OpenSpec: Non` / `Méthodologie: <autre>`, l'étiquette et la demande explicite ne sont plus des sources. Points 4 à 6 inchangés.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé).
 
 ## Références
 
-- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-002** : [ADR-0006 - Passage à 5 phases et mode d'autonomie en Construction](0006-passage-5-phases-et-mode-autonomie-construction.md)
 - **REF-003** : [ADR-0114 - Gate granulaire unique en Construction, Initialization en un stage](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md)

@@ -29,6 +29,10 @@ Conséquence : chaque **délégation** produit une prose d'orchestration que l'h
 
 Le workflow `matching-cv-ao` résout déjà ce problème : mission et livrable voyagent dans un **fichier YAML joint** (« message A2A »), le commentaire étant réduit à la mention active + le nom du fichier ([ADR-0033](0033-format-yaml-compact-message-a2a.md)). Le workflow `core` vient de transposer ce modèle, **enrichi de la transmission des sensors** propre aux workflows outillés ([ADR-0050](0050-message-a2a-core-fichier-yaml-joint-et-transmission-sensors.md), PR #319). Le workflow `homelab` partage avec `core` ce besoin : ses agents s'appuient sur des **sensors exécutables** (HOM-292 / HOM-293 : harnais Python, invocation ancrée `$CORE_HOME`) dont la liste (à exécuter) et les verdicts (produits) doivent circuler entre agents pour que les contrôles soient effectués et tracés. Ce modèle complet n'a jamais été transposé sur `homelab`.
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 Transposer sur le **seul workflow `homelab`** le modèle A2A « fichier YAML joint + commentaire minimal » (de `matching-cv-ao` / `core`), **enrichi de la transmission des sensors**, sur le modèle de l'[ADR-0050](0050-message-a2a-core-fichier-yaml-joint-et-transmission-sensors.md).
@@ -87,6 +91,10 @@ Un artefact de sensors distinct du message A2A.
 - **IMP-003** : périmètre strictement limité à `homelab` ; les workflows `core` et `matching-cv-ao` ne sont **pas** touchés par cette décision.
 - **IMP-004** : aucun secret dans le YAML ; aucun `${SNI}` ; validité YAML vérifiée (règle de quoting en notation *flow*).
 - **IMP-005** : entrée `CHANGELOG.md` (`[Non publié] → Changed`).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

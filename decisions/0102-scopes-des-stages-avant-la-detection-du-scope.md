@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: ""
-superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application, 0109-home-assistant-flux-standard-cadrage-production-validation-application"
+superseded_by: ""
 ---
 
 # Scopes des stages exécutés avant la détection du scope
@@ -95,6 +95,7 @@ La référence est la décision retenue.
 
 - 2026-12-13 : par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md), `n8n-absolute-rule` est supprimée et le scope `n8n` scindé en `n8n-ecriture` et `n8n-lecture`, qui s'ajoutent aux scopes listés avant `scope-detection` (neuf au total). Gate `phase1-sortie` : `intention_capturee` suit les scopes de `intent-capture`, n8n compris (plus de délégation avant ce stage).
 - 2026-12-13 : par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md), le scope `home-assistant` est scindé en `home-assistant-ecriture` et `home-assistant-lecture`, qui s'ajoutent aux scopes listés avant `scope-detection` (dix au total). Gate `phase1-sortie` : `intention_capturee` suit les scopes de `intent-capture`, Home Assistant compris (plus de délégation avant ce stage).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `superseded_by` vidé, le remplacement étant partiel et l'ADR restant `Accepted` (valeur retirée : ADR-0108, ADR-0109).
 
 ## Références
 

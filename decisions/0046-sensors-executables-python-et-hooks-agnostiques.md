@@ -25,6 +25,10 @@ Le workflow amont AWS AI-DLC (`awslabs/aidlc-workflows`, `core/sensors/`, `core/
 
 L'humain (HOM-283) demande de reprendre ce mécanisme pour `core`, avec des scripts **Python** (pas TypeScript).
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 **Rendre les huit sensors de `core` exécutables par un dispatcher Python unique, branché sur un hook d'écriture et sur le verification gate, sans changer leur caractère advisory.**
@@ -86,6 +90,7 @@ L'humain (HOM-283) demande de reprendre ce mécanisme pour `core`, avec des scri
 ## Historique des amendements
 
 - 2026-12-19 : le contrat d'exécution (motifs `indisponible`, codes retour, hook d'écriture, advisory par décision) est porté par le protocole `sensors-execution.md` ; `core/sensors/README.md` garde la table des sensors, le format de manifeste et les exemples d'enregistrement du hook par harnais. Décision inchangée. Voir [ADR-0128](0128-readme-hors-workflow-contrats-portes-par-des-protocoles.md).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

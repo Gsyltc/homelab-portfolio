@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, 2026-09-05) et contrôle sécurité sur la surface du manifeste `required-sections` satisfait (invariant de gouvernance A2A respecté : aucun ADR accepté sans validation humaine). Aucune posture de sécurité n'est modifiée ici ; les clauses SG-1 à SG-6 ([ADR-0005](0005-verification-gates-et-sensors.md)) sont préservées à l'identique et le caractère advisory est reconduit.
+## Date de création
+
+2026-09-05
 
 ## Contexte
 
@@ -27,6 +29,10 @@ Deux options avaient été posées pour la source de vérité des sections manda
 - **Option B — Gabarits = source de vérité machine-lisible.** Marquer les sections mandatory dans les gabarits eux-mêmes (front-matter `mandatory: true`) ; le manifeste **dérive** ses attentes des gabarits. Plus proche du contrat AI-DLC (« the `required-sections` sensor derives its expectations from templates »). Coût : dépendance documentée `core → skill` à assumer et tracer comme divergence.
 
 Dans les deux cas, **les gabarits restent dans la skill** : la décision ne portait que sur la manière dont le sensor connaît les sections mandatory. Le déplacement des gabarits hors de la skill était explicitement **hors périmètre** (les gabarits sont un asset de skill — outil de travail de l'architecte, règle d'or n°3 — atteint par le workflow via `skills:` des agents `solution-architect-agent` / `architecture-solution-integration-agent`).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -97,6 +103,9 @@ Enforcer la présence des 7 fichiers au gate.
 ## Historique des amendements
 
 - 2026-12-16 : le lien vers le sensor `required-sections` vise désormais `required-sections-architecture` (le sensor a été scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285). Sans changement de décision (HOM-507).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-05) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, 2026-09-05) et contrôle sécurité sur la surface du manifeste `required-sections` satisfait (invariant de gouvernance A2A respecté : aucun ADR accepté sans validation humaine). Aucune posture de sécurité n'est modifiée ici ; les clauses SG-1 à SG-6 ([ADR-0005](0005-verification-gates-et-sensors.md)) sont préservées à l'identique et le caractère advisory est reconduit.
 
 ## Références
 

@@ -27,6 +27,10 @@ Le workflow `core` porte déjà **huit sensors** déterministes (manifeste `core
 
 Point de conception : un sensor de progression ne doit **ni calculer** le barème (la mécanique 80/10/10 reste source unique du protocole), **ni décider**, **ni écrire** un avancement ou une acceptation. Il **lit** les % déjà portés dans le fichier d'état et les **restitue** — il constate, le jugement et l'acceptation restent humains.
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 **Ajouter au workflow `core` un neuvième sensor, `checklist-progress`, de catégorie `progress`, `advisory`, déclenché au gate (`fire_on: gate`) sur `documentation/00-checklist-architecture.md`, attaché aux quatre stages de Construction à gate granulaire humain. Le sensor restitue l'avancement porté par le fichier d'état (global de la solution, cadrage, besoins MoSCoW, livrables) ; il ne calcule, ne décide ni n'écrit rien.**
@@ -92,6 +96,7 @@ Rendre le sensor bloquant sous le seuil du gate planification / réalisation.
 
 - 2026-12-16 : décision 3 (rattachement aux quatre stages de Construction à gate granulaire) remplacée par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md) : `checklist-progress` est rattaché au seul gate granulaire de la Construction, `consolidation-handoff`. Le sensor, son script et son contrat sont inchangés.
 - 2026-12-27 : décisions 2 et 4 (« lit et restitue, ne recalcule rien », « n'émet jamais `⚠️` ») remplacées en partie par l'[ADR-0143](0143-bareme-checklist-et-gate-calcules-par-script.md) : le sensor appelle `checklist_score.py`, restitue les % calculés et le verdict du gate, et émet `⚠️` quand un % porté diffère du % calculé. Il reste advisory et n'écrit rien.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

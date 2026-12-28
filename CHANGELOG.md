@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **ADR : correction de forme** (HOM-688, ADR-0150 ; sans ADR). Décisions inchangées, chaque correction tracée dans l'historique de l'ADR. Sections absentes ajoutées avec la mention « Non consigné à la rédaction ». Fichier de l'ADR-0001 renommé en `0001-alignement-core-workflow-sur-ai-dlc-2-0.md`. L'ADR-0032 « adaptation du CV selon le mandat » devient l'ADR-0156. Le plan d'application de l'ADR-0039 passe dans `docs/`.
 - **`matching-cv-ao` : clauses de sécurité SG-1 à SG-6 des gates et sensors** (HOM-722 ; sans ADR). Ajoutées au protocole de gouvernance. Les manifestes portent `origine` et `date` ; chaque verdict cite sa source `<manifeste> @ <commit>`.
 - **`matching-cv-ao` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-710). Elles remplacent `Keep`, `Modify`, `Redo`. `Rejeter` fait proposer une alternative ; `Corriger : exclure` écarte un profil ; à la validation d'une ADR, `Rejeter` sur la décision, un choix ou un impact de sécurité la refuse.
 - **`homelab` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-709, ADR-0155). Elles remplacent `Keep`, `Modify`, `Redo` ; les anciens mots et leurs synonymes (`valider`, `modifier`, `refaire`) ne sont plus reconnus. À la livraison Git, `Rejeter` fait proposer `Commit seul`. Au gate de l'ADR de service, `Rejeter` refuse l'ADR sur le service, la décision et les notes de sécurité.
@@ -744,11 +745,11 @@ ce fichier en donne la lecture chronologique côté produit.
   (analyse réutilisée / cache) comme du JSON alors qu'ADR-0034 les a passées en YAML : dans la compétence
   `cv-analyse` (§ Sélection d'éligibilité — « réutilisation d'un JSON déjà extrait » et « cache JSON » →
   **YAML**), dans `protocols/governance-security.md` (axe `fraicheur_cv` — « cache JSON rejoué » →
-  **« cache YAML rejoué »**) et dans [ADR-0032](decisions/0032-adaptation-cv-selon-mandat-apres-scoring.md)
+  **« cache YAML rejoué »**) et dans [ADR-0156](decisions/0156-adaptation-cv-selon-mandat-apres-scoring.md)
   (statut *Proposed* ; DEC-003 « dernière analyse JSON » → **« dernière analyse YAML »**, DEC-004 « données
   d'analyse JSON » → **« données d'analyse YAML »**, POS-003 « JSON d'analyse intacts » → **« YAML d'analyse
   intacts »**). La **frontière ADR-0034** est préservée : restent explicitement en **JSON** le référentiel
-  `clients/<nom-client>.json`, `resume-ao` (résumé AO conservé en JSON dans ADR-0032), `classement-final`,
+  `clients/<nom-client>.json`, `resume-ao` (résumé AO conservé en JSON dans ADR-0156), `classement-final`,
   `matching-resultats`, `livraison-finale`, `resultats-valides`, `cv-available`, `ao-pdf-received`,
   `grille-remplie`, l'enveloppe A2A (déjà YAML, ADR-0033) et les flags CLI `--output json`. Les **entrées
   d'historique** de ce CHANGELOG décrivant l'**état passé** (pré-ADR-0034) en JSON restent **inchangées** (faits

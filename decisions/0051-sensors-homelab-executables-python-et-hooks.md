@@ -28,6 +28,10 @@ Deux spécificités Homelab doivent être prises en compte, absentes de `core` :
 - **Sévérité conditionnelle par scope** (ALI-204, arbitrage 2) : `plaintext-secret` et `terraform-no-sni` sont bloquants sur `security-patch` / `new-stack` (front-matter `severity_overrides`), advisory ailleurs.
 - **Gates enrichis** : `homelab/sensors/gates.md` porte des clés absentes de `core` (`blocking_on_scope`, `conditional_on_scope`, `prerequis_40`).
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 **Rendre les six sensors de Homelab exécutables par un dispatcher Python unique, branché sur un hook d'écriture et sur le verification gate, sans changer leur caractère advisory, et en portant nativement la sévérité conditionnelle par scope.**
@@ -37,7 +41,7 @@ Deux spécificités Homelab doivent être prises en compte, absentes de `core` :
 3. **Sévérité conditionnelle par scope** : le dispatcher lit `severity_overrides` des manifestes et résout la sévérité effective via `--scope <scope>` (ou `SENSORS_SCOPE`). La sévérité bloquante est portée par le **rapport et le workflow**, jamais par le code retour (toujours 0 en mode advisory). Les gates enrichis (`blocking_on_scope`, `conditional_on_scope`, `prerequis_40`) sont interprétés par `parse_boundaries()`.
 4. **Hook d'écriture** `homelab/sensors/hooks/post_write.py` : lit le JSON du harnais sur stdin, lance les sensors `fire_on: write` dont `matches` correspond, sort **toujours en 0**. Branché par défaut (`hooks.postToolUse`, matcher `fs_write`) sur les **agents producteurs** : Spécialiste Docker (compose) et Spécialiste Terraform (`.tf`/`.tfvars`).
 5. **Gate** `sensor.py gate <frontière> [--scope]` : exécute les sensors de la frontière déclarés dans `gates.md` et produit le « Rapport de vérification ». Les artefacts non vérifiables par fichier restent `⛔` tant que le coordinateur ne les atteste pas (`--attest`).
-6. **Garde-fous SG-1 à SG-6 appliqués par le code** : manifeste sans `origine` ou `kind` invalide ⇒ `⛔` (SG-1) ; sensor inconnu / périmètre vide / hors périmètre / erreur ⇒ `⛔`, jamais `✅` (SG-2) ; parsing statique seul (SG-4) ; `manifeste @ commit`, commit non traçable ⇒ `⛔` (SG-5). **Aucun sensor n'expose jamais la valeur d'un secret** (`plaintext-secret` : emplacement + clé + type ; `vault-secret-exists` : existence/forme seule).
+6. **Garde-fous SG-1 à SG-6 appliqués par le code** : manifeste sans `origine` ou `kind` invalide ⇒ `⛔` (SG-1) ; sensor inconnu / périmètre vide / hors périmètre / erreur ⇒ `⛔`, jamais `✅` (SG-2) ; parsing statique seul (SG-4) ; `manifeste @ commit`, commit non traçable ⇒ `⛔` (SG-5). **Aucun sensor n'expose jamais la valeur d'un secret** (`plaintext-secret`, emplacement + clé + type ; `vault-secret-exists`, existence/forme seule).
 7. **Advisory inchangé.** Code retour 0 même en écart. `--strict` (code 1) réservé CI. Le passage à bloquant « dur » resterait une décision ADR + contrôle sécurité distincte ; ici le bloquant par scope est déjà décidé (ALI-204) et porté par le rapport.
 
 ### Périmètre
@@ -86,6 +90,7 @@ Deux spécificités Homelab doivent être prises en compte, absentes de `core` :
 ## Historique des amendements
 
 - 2026-12-27 : le contrat du hook d'écriture est décrit dans `homelab/common/protocols/sensors-execution.md`, § Hooks. Sans changement de décision (HOM-602).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : ponctuation d'une phrase lue à tort comme un secret ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

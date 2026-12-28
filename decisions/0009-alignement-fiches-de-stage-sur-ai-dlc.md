@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire et le contrôle sécurité (Reviewer de sécurité) sur la nouvelle surface (vocabulaire de délégation, revue adversariale) ; ces conditions sont satisfaites (invariant respecté : aucun ADR accepté sans validation humaine).
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -24,6 +26,10 @@ Les 20 fiches de stage (`core/common/stages/<phase>/<slug>.md`), portées par [A
 3. **`review_class` conflée** — les valeurs maison `advisory | granular | explicit | none` mélangeaient la **nature** de la revue et la **force** du gate ; AI-DLC sépare la nature (`review_class: adversarial | advisory | none` + `review_artifact`) de tout autre axe. Le champ `for_each` (itération une-fois-par-unité) était par ailleurs absent.
 
 Ces écarts sont traités par l'issue ALI-195 (Stage 2 de l'alignement AI-DLC, parente ALI-193), sans importer le tooling non applicable (`bun`, compilation `stage-graph.json`) — cohérent avec [ADR-0007](0007-adaptation-modele-conductor-stages-protocols.md) et [ADR-0005](0005-verification-gates-et-sensors.md).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -114,6 +120,9 @@ Les `sensors:` existants sont conservés et ne référencent que les trois manif
 
 - 2026-12-17 : mapping `review_class` : `walking-skeleton` passe de `adversarial` à `none`, `detailed-deliverables` de `advisory` à `none`. `security-consistency-check` reste `adversarial`, la revue de cohérence y étant portée en appui (voir [ADR-0117](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)).
 - 2026-12-19 : mapping `review_class` : `requirements-analysis` et `mockups` passent de `advisory` à `none` (plus de reviewer). `design-and-decisions` garde `adversarial` (Reviewer de sécurité) et déclare le Reviewer de cohérence en appui. Voir [ADR-0129](0129-revues-de-securite-fondees-sur-limpact-critique-et-impacts-avant-la-proposition.md).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire et le contrôle sécurité (Reviewer de sécurité) sur la nouvelle surface (vocabulaire de délégation, revue adversariale) ; ces conditions sont satisfaites (invariant respecté : aucun ADR accepté sans validation humaine).
 
 ## Références
 

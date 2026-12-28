@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Validé par l'humain (multica.gaston) sur l'issue ALI-205 (« Acceptée », 2026-09-03) : nomenclature 5 phases, contenu de l'Idéation et mode d'autonomie confirmés (validation humaine avant action à impact jamais levée). Nomenclature déjà figée au Stage 1 (cf. ADR-0013 §3).
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -29,6 +31,10 @@ Ce stade est le **miroir Homelab** de la décision prise pour `core-workflow.md`
 - Le mode d'autonomie touche directement le principe « aucune action à impact sans validation humaine » : il est donc soumis au **contrôle sécurité** (Architecte de sécurité Homelab / QA Docker) et strictement borné par les invariants.
 
 La question « le mode d'autonomie est-il applicable dans notre gouvernance A2A, où l'humain valide déjà granulairement ? » est tranchée ci-dessous : **adopté, mais adapté** — l'autonomie regroupe le *moment* de la validation, jamais sa granularité, et ne touche jamais aux invariants.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -95,6 +101,12 @@ Les deux diagrammes Mermaid de `homelab-workflow.md` (vue d'ensemble des phases 
 - **IMP-003** : Matrice **scope × phase** ([ADR-0014](0014-scopes-homelab-et-axes-depth-verification.md)) re-projetée sur les 5 phases (lignes Initialisation `§0.x` et Idéation `§1.x` ajoutées, corps renuméroté §2.x / §3.x / Phase 4).
 - **IMP-004** : Diagrammes Mermaid mis à jour et **syntaxe validée** (parse Mermaid v11 sans erreur : flowchart + sequence). Correctif : suppression d'un `;` dans un `Note over` du diagramme de séquence (séparateur d'instruction Mermaid).
 - **IMP-005** : Le mode d'autonomie est soumis au **contrôle sécurité** (Architecte de sécurité Homelab / QA Docker) sur le diff réel avant validation humaine (garde-fous : validation granulaire préservée, contrôle sécurité non court-circuité, aucune action à impact en autonomie, halt-and-ask sécurité, plancher `renforcé` intact sur `security-patch` / `new-stack`).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Validé par l'humain (multica.gaston) sur l'issue ALI-205 (« Acceptée », 2026-09-03) : nomenclature 5 phases, contenu de l'Idéation et mode d'autonomie confirmés (validation humaine avant action à impact jamais levée). Nomenclature déjà figée au Stage 1 (cf. ADR-0013 §3).
 
 ## Références
 

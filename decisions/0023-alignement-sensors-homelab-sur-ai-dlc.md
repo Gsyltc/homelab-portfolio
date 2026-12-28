@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, « ADR Acceptée. Merge, passage a Done » sur ALI-213 le 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire ; cette condition est satisfaite (invariant respecté : aucun ADR accepté sans validation humaine). Aucun sensor n'est ajouté, modifié ni supprimé dans `homelab/sensors/` par cet ADR : il **vérifie et trace** la conformité des six manifestes déjà scaffoldés en [ADR-0016](0016-verification-gates-et-sensors-homelab.md) au contrat amont « Sensors » du *Harness Engineer Guide*. La vérification n'a trouvé **aucune non-conformité** ; aucune correction n'est nécessaire. Aucune posture de sécurité ni garde-fou de gouvernance n'est modifié (les bascules `blocking` de `plaintext-secret` / `terraform-no-sni` et l'activation de `vault-secret-exists` restent celles actées par l'ADR-0016 sur validation ALI-204).
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -32,6 +34,10 @@ Le contrat amont fixe, pour un manifeste de sensor :
 Contrainte de cadrage (ALI-208, miroir d'ALI-193/ALI-198) : adopter la **forme déclarative et les contrats** d'AI-DLC sans importer le tooling amont non applicable (`bun`, hooks `.ts`, `PostToolUse`, résolveur `loadSensors`, préfixe de fichier `aidlc-`, `dist/<harness>/`) ; **préserver** les invariants de gouvernance A2A (validation humaine granulaire, QA Docker systématique, piste d'audit sur l'issue, aucun secret exposé) ; toute divergence assumée est **tracée en décision structurante**.
 
 Cet ADR répond aux inputs et critères d'acceptation de l'issue ALI-213 : (1) chaque sensor porte un manifeste conforme (`id`/`kind`/`command`/`default_severity`/`fire_on`/`matches`) ; (2) couverture minimale confirmée ; (3) sévérité par défaut et caractère advisory précisés ; (4) `fire_on`/`matches` vérifiés ; (5) divergences tracées.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -75,13 +81,34 @@ Cohérentes avec le contrat amont, ce ne sont pas des erreurs :
 
 ## Conséquences
 
-- **Positives** : les six sensors Homelab respectent le schéma de manifeste amont (`id`/`kind`/`command`/`default_severity`/`fire_on`/`matches` + `category`), la liaison par pull-authoring est vérifiée sans orphelin, et l'invariant « aucune valeur de secret exposée » est confirmé sur les deux sensors sécurité. La forme déclarative permettra d'ajouter un outillage exécutable ultérieurement sans redécider la sémantique.
-- **Coûts / risques** : divergence de nommage (`homelab/sensors/` vs `core/sensors/`, absence de préfixe `aidlc-`) au prix d'une conformité de nommage pure — assumée pour préserver la cohérence des surfaces Homelab et éviter de casser les pointeurs vivants. Les sensors restent **non exécutables** à ce stade (documentaires) ; leur exécution effective est une évolution future hors périmètre.
-- **Garde-fous préservés** : validation humaine granulaire, QA Docker systématique, contrôle qualité central du Tech Lead, clauses SG-1..6, aucun secret exposé. Un sensor au vert **ne vaut pas** validation ; un sensor en échec **n'autorise aucun raccourci**.
+### Positives
+
+- **POS-001** : les six sensors Homelab respectent le schéma de manifeste amont (`id`/`kind`/`command`/`default_severity`/`fire_on`/`matches` + `category`), la liaison par pull-authoring est vérifiée sans orphelin, et l'invariant « aucune valeur de secret exposée » est confirmé sur les deux sensors sécurité. La forme déclarative permettra d'ajouter un outillage exécutable ultérieurement sans redécider la sémantique.
+- **POS-002** : **Garde-fous préservés** : validation humaine granulaire, QA Docker systématique, contrôle qualité central du Tech Lead, clauses SG-1..6, aucun secret exposé. Un sensor au vert **ne vaut pas** validation ; un sensor en échec **n'autorise aucun raccourci**.
+
+### Négatives
+
+- **NEG-001** : divergence de nommage (`homelab/sensors/` vs `core/sensors/`, absence de préfixe `aidlc-`) au prix d'une conformité de nommage pure — assumée pour préserver la cohérence des surfaces Homelab et éviter de casser les pointeurs vivants. Les sensors restent **non exécutables** à ce stade (documentaires) ; leur exécution effective est une évolution future hors périmètre.
 
 ## Vérification
 
 Contrôle déterministe des six manifestes (`homelab/sensors/sensors/*.md`) et des références de liaison (fiches de stage `homelab/common/stages/**/*.md` + `homelab/sensors/gates.md`) : **0 erreur, 0 avertissement**. Champs requis présents, `id` = stem, `kind: deterministic`, sévérité et `fire_on` valides, `matches` présent et non vide sur les sensors `write`, `origine` présent, toutes les références de sensors résolues.
+
+## Alternatives étudiées
+
+Sans Object
+
+Non consigné à la rédaction.
+
+## Notes d'implémentation
+
+Non consigné à la rédaction.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date d'acceptation, 2026-09-03) ; conséquences réparties en `Positives` et `Négatives` avec des puces codées, texte inchangé ; rubriques « Critères de décision », « Alternatives étudiées », « Notes d'implémentation » ajoutées avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, « ADR Acceptée. Merge, passage a Done » sur ALI-213 le 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire ; cette condition est satisfaite (invariant respecté : aucun ADR accepté sans validation humaine). Aucun sensor n'est ajouté, modifié ni supprimé dans `homelab/sensors/` par cet ADR : il **vérifie et trace** la conformité des six manifestes déjà scaffoldés en [ADR-0016](0016-verification-gates-et-sensors-homelab.md) au contrat amont « Sensors » du *Harness Engineer Guide*. La vérification n'a trouvé **aucune non-conformité** ; aucune correction n'est nécessaire. Aucune posture de sécurité ni garde-fou de gouvernance n'est modifié (les bascules `blocking` de `plaintext-secret` / `terraform-no-sni` et l'activation de `vault-secret-exists` restent celles actées par l'ADR-0016 sur validation ALI-204).
 
 ## Références
 

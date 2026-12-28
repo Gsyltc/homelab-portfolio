@@ -13,9 +13,9 @@ superseded_by: "0032-refonte-ponderation-scoring-matching"
 
 Superseded par [ADR-0032](0032-refonte-ponderation-scoring-matching.md)
 
-> ⚠️ **Superseded (EXPE-71, 2026-09-29).** La pondération immuable de référence a changé (50/35/10/5 → **45/30/10/5/5/5**, 6 critères — voir [ADR-0032](0032-refonte-ponderation-scoring-matching.md)). Ce document est **conservé comme historique** : son contenu décrit l'état au moment où il a été rédigé (pondération 50/35/10/5) et **ne doit pas être appliqué tel quel**. L'option « score chiffré par profil recherché » reste **différée** ; si elle est un jour reprise, elle doit s'appuyer sur la pondération à 6 critères d'[ADR-0032](0032-refonte-ponderation-scoring-matching.md).
+## Date de création
 
-> Statut d'origine **Proposed** — décision **traçée** à la demande de multica.gaston (EXPE-67, 2026-09-26) pour être **arbitrée plus tard**. La PR qui porte cet ADR est **immédiate et sans gate humaine** (traçage de l'option), mais **l'implémentation n'est PAS engagée** : elle est portée par une **issue séparée placée en Backlog**, où l'humain décidera s'il applique. Ce document décrit le périmètre, l'impact et les alternatives — il ne modifie aucun fichier du workflow tant qu'il n'est pas passé `Accepted`.
+2026-09-26
 
 ## Contexte
 
@@ -24,6 +24,10 @@ Sur **EXPE-67** (AO MEQ 256490-S4-AP, Volet B, 2 profils recherchés), l'humain 
 Le modèle de scoring actuel produit **un score global unique par candidat**, calculé sur **l'union des exigences du volet** (pondération immuable Compétences 50 % · Expérience 35 % · Études 10 % · Disponibilité 5 %). La couverture par profil recherché est aujourd'hui exprimée **qualitativement** (fort / pertinent / partiel → verdict recommandé / possible / déconseillé), sans **score chiffré propre à chaque profil**.
 
 Une évolution plus ambitieuse a été identifiée : produire un **score /100 distinct par profil recherché** de l'AO (PR-001, PR-002, …), calculé sur le **sous-ensemble d'exigences propre à ce profil**, en plus (ou à la place) du verdict qualitatif. Cette option est **plus lourde** et **différée** : l'humain veut d'abord **voir les changements qu'elle implique** avant de décider.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -68,6 +72,14 @@ Dériver un score par profil au moment de la présentation, sans modifier le Mat
 - **IMP-001** : **aucune modification de fichier** engagée par cet ADR tant qu'il est `Proposed`. Le détail des changements est porté par l'**issue B (Backlog)** créée à cet effet, pour que l'humain visualise l'ampleur avant de décider.
 - **IMP-002** : si `Accepted`, séquence pressentie : (1) mapping exigence → profil dans `parse-ao` / `ao-profils-recherches` ; (2) calcul `scores_par_profil` dans le skill `matching-scoring` + stage `croisement-profils` ; (3) agrégation dans `classement-profils` ; (4) affichage chiffré dans `presentation-resultats` ; (5) re-test sur EXPE-67.
 - **IMP-003** : passage `Proposed` → `Accepted` et renseignement de `accepté le` **uniquement** sur décision humaine explicite (issue B).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-26) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > ⚠️ **Superseded (EXPE-71, 2026-09-29).** La pondération immuable de référence a changé (50/35/10/5 → **45/30/10/5/5/5**, 6 critères — voir [ADR-0032](0032-refonte-ponderation-scoring-matching.md)). Ce document est **conservé comme historique** : son contenu décrit l'état au moment où il a été rédigé (pondération 50/35/10/5) et **ne doit pas être appliqué tel quel**. L'option « score chiffré par profil recherché » reste **différée** ; si elle est un jour reprise, elle doit s'appuyer sur la pondération à 6 critères d'[ADR-0032](0032-refonte-ponderation-scoring-matching.md).
+
+  > Statut d'origine **Proposed** — décision **traçée** à la demande de multica.gaston (EXPE-67, 2026-09-26) pour être **arbitrée plus tard**. La PR qui porte cet ADR est **immédiate et sans gate humaine** (traçage de l'option), mais **l'implémentation n'est PAS engagée** : elle est portée par une **issue séparée placée en Backlog**, où l'humain décidera s'il applique. Ce document décrit le périmètre, l'impact et les alternatives — il ne modifie aucun fichier du workflow tant qu'il n'est pas passé `Accepted`.
 
 ## Références
 

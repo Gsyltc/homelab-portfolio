@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire et le contrôle sécurité (Xavier) sur la nouvelle surface ; ces conditions sont satisfaites (invariant respecté : aucun ADR accepté sans validation humaine).
+## Date de création
+
+2026-09-02
 
 ## Contexte
 
@@ -32,6 +34,10 @@ Le Stage 7 (issue ALI-192) porte cette structuration dans `homelab-portfolio`, *
 - **Q3 — Granularité des stages** : liste validée (20 stages sur 5 phases).
 - **Q4 — Front-matter** : schéma validé (champs amont conservés + adaptation A2A + champ `human_gate` ajouté ; champs de tooling `bun` supprimés).
 - **Q5 — Tooling** : conventions Markdown pures (validé), cohérent avec le choix « manifestes déclaratifs non exécutables » d'[ADR-0005](0005-verification-gates-et-sensors.md).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -116,10 +122,13 @@ Le tooling `bun` / `aidlc-*.ts` de l'amont n'est **pas** importé : protocoles e
 ## Historique des amendements
 
 - `2026-12-27` — Remplacée en partie par [ADR-0153](0153-reponses-de-validation-accepter-corriger-rejeter.md) : les réponses Keep / Modify / Redo aux validations.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé) ; `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-02) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire et le contrôle sécurité (Xavier) sur la nouvelle surface ; ces conditions sont satisfaites (invariant respecté : aucun ADR accepté sans validation humaine).
 
 ## Références
 
-- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-002** : [ADR-0002 - Stratégie de compatibilité et terminologie](0002-strategie-compatibilite-et-terminologie.md)
 - **REF-003** : [ADR-0003 - Scopes et axes Depth / vérification](0003-scopes-et-axes-depth-verification.md)
 - **REF-004** : [ADR-0004 - Boucle d'apprentissage et règles persistantes](0004-boucle-apprentissage-et-regles-persistantes.md)

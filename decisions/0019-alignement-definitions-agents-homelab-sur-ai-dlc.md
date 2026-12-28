@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03, issue ALI-209) : les trois points soumis ont été confirmés — (1) non-création de personas review-only dédiés côté Homelab (QA Docker reviewer technique correcteur + Architecte de sécurité), (2) classement des `tier`, (3) acceptation de l'ADR. L'invariant est respecté (aucun ADR accepté sans validation humaine granulaire). Cet ADR ne modifie **aucune posture de sécurité** ni **aucune surface d'exécution** : les définitions d'agents Homelab portaient déjà le front-matter conforme (voir § Contexte) ; il **trace** l'alignement, les divergences assumées et la distinction domaine / review.
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -38,6 +40,10 @@ Trois axes du contrat sont à traiter (issue ALI-209) :
 3. **Connaissances par agent** : documenter les skills rattachées par persona (ou la raison pour laquelle les skills Multica en tiennent lieu).
 
 Contrainte de cadrage (ALI-208 / ADR-0013) : adapter au moteur A2A **Multica**, sans importer le tooling amont non applicable (`bun`, hooks `.ts`, `dist/<harness>/`) ; toute divergence assumée est tracée ; aucune régression sur l'exécution A2A ni sur les garde-fous absolus du Homelab.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -159,6 +165,9 @@ Comme pour `core` ([ADR-0008](0008-alignement-definitions-agents-sur-ai-dlc.md),
 
 - 2026-12-14 : la source unique de l'Agent de notifications est `common/agents/notification-agent.md`, plus `core/agents/`. Elle reste non dupliquée sous `homelab/agents/` ([ADR-0113](0113-agents-communs-a-la-racine-common-agents.md)).
 - 2026-12-16 : le lien de l'Agent de notifications vise `common/agents/notification-agent.md` ([ADR-0113](0113-agents-communs-a-la-racine-common-agents.md)), et non plus `core/agents/`. Sans changement de décision (HOM-508).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date d'acceptation, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03, issue ALI-209) : les trois points soumis ont été confirmés — (1) non-création de personas review-only dédiés côté Homelab (QA Docker reviewer technique correcteur + Architecte de sécurité), (2) classement des `tier`, (3) acceptation de l'ADR. L'invariant est respecté (aucun ADR accepté sans validation humaine granulaire). Cet ADR ne modifie **aucune posture de sécurité** ni **aucune surface d'exécution** : les définitions d'agents Homelab portaient déjà le front-matter conforme (voir § Contexte) ; il **trace** l'alignement, les divergences assumées et la distinction domaine / review.
 
 ## Références
 

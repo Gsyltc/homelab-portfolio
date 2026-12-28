@@ -25,6 +25,10 @@ Conséquence observée (ORIG-421) : chaque handoff produit une prose d'orchestra
 
 Le workflow `matching-cv-ao` résout déjà ce problème : mission et livrable voyagent dans un **fichier YAML joint** (« message A2A »), le commentaire étant réduit à la mention active + le nom du fichier ([ADR-0033](0033-format-yaml-compact-message-a2a.md)). Ce modèle n'a jamais été transposé sur `core`. De plus, les agents `core` s'appuient sur des **sensors** dont la liste (à exécuter) et les verdicts (produits) doivent circuler entre agents pour que les contrôles soient effectués — un besoin propre à `core` absent du modèle `matching-cv-ao`.
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 Transposer sur le **seul workflow `core`** le modèle A2A « fichier YAML joint + commentaire minimal » de `matching-cv-ao`, **enrichi de la transmission des sensors**.
@@ -87,6 +91,7 @@ Un artefact de sensors distinct du message A2A.
 - 2026-12-16 — Champ `contexte_charge` ajouté au schéma du message A2A : fichier `contexte-charge.yaml` joint, preuve de chargement de l'architecture d'entreprise du client, produite par un script et non rédigée par l'agent (voir [ADR-0116](0116-architecture-entreprise-togaf-legere-par-client-chargee-a-la-demande.md)).
 - 2026-12-17 — Champs `impacts_securite` et `notes_implementation` ajoutés au schéma du message A2A. Le premier liste les impacts de sécurité à intégrer (délégation) ou émergents (retour). Le second référence les `IMP-nnn` de sécurité et de cohérence de l'ADR à suivre par le producteur (voir [ADR-0117](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)).
 - 2026-12-18 — Champs `contexte_registre` (preuve de chargement du registre des besoins et exigences, produite par un script) et `couverture_solution` (couverture de la solution) ajoutés au schéma du message A2A. Les fichiers générés (`contexte-charge.yaml`, `contexte-registre.yaml`, `couverture-solution.yaml`) sont écrits dans le répertoire de relecture `<projet>/.a-valider/<issue>/`, jamais livrés ; `contexte_charge` désigne désormais le fichier de ce répertoire. Voir [ADR-0122](0122-registre-besoins-exigences-couverture-de-la-solution-et-matrice-de-tracabilite.md).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

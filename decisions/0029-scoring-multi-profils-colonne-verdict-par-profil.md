@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — décision de traçage demandée explicitement par multica.gaston (EXPE-67, 2026-09-26) avec **PR immédiate, sans gate humaine**. La décision est **documentaire et de présentation** : elle ne touche que la restitution Markdown à l'humain au stage `presentation-resultats` (Phase 3 — Validation). Elle **n'altère aucune** posture de sécurité, aucun invariant A2A, et surtout **pas la pondération immuable du scoring** (Expérience 45 % · Compétences 30 % · Études 10 % · Certifications 5 % · Langues 5 % · Disponibilité 5 %) ni le calcul du score global unique par candidat.
+## Date de création
+
+2026-09-26
 
 ## Contexte
 
@@ -27,6 +29,10 @@ En réponse à une demande finale (« donne-moi les résultats **par profil** po
 L'humain a validé ce format et demandé **un seul ajustement** : dans le tableau de rappel, remplacer la colonne globale unique (« Profils visés » / recommandation unique) par **une colonne par profil recherché**, chaque cellule portant le **verdict du candidat pour ce profil** (recommandé, possible, etc.). Il souhaite en outre que ce **détail par profil devienne le standard** dès qu'un AO comporte **plusieurs profils** à matcher.
 
 Le problème traité : la fiche `presentation-resultats` ne codifie ni l'**éclatement par profil recherché** en cas de multi-profils, ni le **format « une colonne par profil = verdict »** du tableau de rappel. Le bon format existait donc en pratique mais n'était pas garanti par le contrat de workflow.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -72,6 +78,12 @@ Calculer et afficher un score /100 distinct par profil recherché, au lieu d'un 
 - **IMP-001** : `matching-cv-ao/common/stages/validation/presentation-resultats.md` — ajout d'une note « Multi-profils (exigence humaine) » à l'Objectif ; refonte du **Step 1** (présentation détaillée par candidat conservée) ; ajout d'un **Step 1bis** (section par profil recherché si ≥ 2 profils) et d'un **Step 1ter** (format du tableau « Rappel — scores globaux » avec une colonne par profil portant le verdict).
 - **IMP-002** : aucun autre fichier du triptyque n'est modifié par cette décision. Le calcul du score (skill `matching-scoring`, stage `croisement-profils`) et la pondération immuable restent **inchangés**.
 - **IMP-003** : décision de traçage avec **PR immédiate sans gate humaine** (demande explicite multica.gaston, EXPE-67, 2026-09-26). L'implémentation A est portée par une **issue dédiée en TODO (démarrage immédiat)**.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-26) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — décision de traçage demandée explicitement par multica.gaston (EXPE-67, 2026-09-26) avec **PR immédiate, sans gate humaine**. La décision est **documentaire et de présentation** : elle ne touche que la restitution Markdown à l'humain au stage `presentation-resultats` (Phase 3 — Validation). Elle **n'altère aucune** posture de sécurité, aucun invariant A2A, et surtout **pas la pondération immuable du scoring** (Expérience 45 % · Compétences 30 % · Études 10 % · Certifications 5 % · Langues 5 % · Disponibilité 5 %) ni le calcul du score global unique par candidat.
 
 ## Références
 

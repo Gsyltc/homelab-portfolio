@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, 2026-09-10). Aucune posture de sécurité n'est modifiée ici : l'ajout est une **rubrique de gabarit** (advisory par nature), aucun couplage `core → plugin` ni sensor modifié, les clauses SG-1 à SG-6 ([ADR-0005](0005-verification-gates-et-sensors.md)) sont préservées à l'identique et l'invariant de gouvernance A2A (« aucun ADR accepté sans validation humaine », cf. [ADR-0025](0025-durcissement-required-sections-das.md)) est respecté.
+## Date de création
+
+2026-09-10
 
 ## Contexte
 
@@ -26,6 +28,10 @@ Jusqu'ici, ce gabarit décrivait *l'obligation* de mener l'analyse STRIDE et ali
 - la **contre-mesure**, la **vulnérabilité** (`VUL-xxx`) et le **risque** (`RISQ-xxx`) correspondants.
 
 L'humain (multica.gaston) demande d'ajouter au gabarit une **matrice de traçabilité STRIDE** afin que, lorsque l'analyse STRIDE est faite dans le workflow `core`, la couverture (composant × catégorie) et la traçabilité menace → mitigation → vulnérabilité → risque soient documentées de façon explicite et vérifiable.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -101,6 +107,9 @@ Ajouter les colonnes STRIDE aux tableaux `VUL-xxx` plutôt qu'une matrice dédi�
 ## Historique des amendements
 
 - 2026-12-16 : le lien vers le sensor `required-sections` vise désormais `required-sections-architecture` (le sensor a été scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285). Sans changement de décision (HOM-507).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-10) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, 2026-09-10). Aucune posture de sécurité n'est modifiée ici : l'ajout est une **rubrique de gabarit** (advisory par nature), aucun couplage `core → plugin` ni sensor modifié, les clauses SG-1 à SG-6 ([ADR-0005](0005-verification-gates-et-sensors.md)) sont préservées à l'identique et l'invariant de gouvernance A2A (« aucun ADR accepté sans validation humaine », cf. [ADR-0025](0025-durcissement-required-sections-das.md)) est respecté.
 
 ## Références
 

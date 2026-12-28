@@ -58,7 +58,7 @@ Le stage `export-cv` ([ADR-0118](0118-separation-acquisition-et-production-des-c
    - orthographe, accents, ponctuation et espaces corrects ;
    - quantification seulement avec les chiffres présents dans les données.
 5. **Orthographe** : relecture par le Gestionnaire CV avant la remise, car le script ne dispose pas de dictionnaire. Le script contrôle seulement les règles mécaniques : longueur des puces (au plus 200 caractères), première personne, répétition de l'ouverture des puces, espaces doubles, langue, format des dates.
-6. **Hors périmètre** : adapter le contenu aux mots-clés d'un appel d'offres (adaptation au mandat, [ADR-0032](0032-adaptation-cv-selon-mandat-apres-scoring.md)).
+6. **Hors périmètre** : adapter le contenu aux mots-clés d'un appel d'offres (adaptation au mandat, [ADR-0156](0156-adaptation-cv-selon-mandat-apres-scoring.md)).
 
 ## Conséquences
 
@@ -133,7 +133,7 @@ Référence de la comparaison.
 
 ## Références
 
-- **REF-001** : [ADR-0032 - Adaptation du CV selon le mandat après scoring](0032-adaptation-cv-selon-mandat-apres-scoring.md)
+- **REF-001** : [ADR-0156 - Adaptation du CV selon le mandat après scoring](0156-adaptation-cv-selon-mandat-apres-scoring.md)
 - **REF-002** : [ADR-0040 - Aucune note de génération dans les livrables](0040-aucune-note-de-generation-dans-les-livrables.md)
 - **REF-003** : [ADR-0118 - Séparation de l'acquisition et de la production des CV](0118-separation-acquisition-et-production-des-cv-stage-export-cv.md)
 - **REF-004** : [Canva, Comment faire un CV ATS](https://www.canva.com/fr_fr/decouvrir/comment-faire-un-cv-ats/)

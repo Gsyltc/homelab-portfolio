@@ -13,6 +13,10 @@ superseded_by: ""
 
 Proposed
 
+## Date de création
+
+2026-09-28
+
 ## Contexte
 
 La skill `project-defaults` (workflow `core` d'architecture de solution & intégration) fait autorité sur la structure de répertoire, les conventions de nommage et les emplacements par défaut d'un projet d'architecture. Trois écarts limitaient sa portée :
@@ -24,6 +28,10 @@ La skill `project-defaults` (workflow `core` d'architecture de solution & intég
 3. **Aucune procédure outillée de création de projet.** La création d'un nouveau projet (projet workspace, liaison du dépôt, description, structure disque, agents et skills `core`) reposait sur des étapes implicites, non tracées dans une source unique.
 
 Le format d'agent du workspace est `<nom> - <fonction>` (ex. `Manuel - Architecte de solution`) ; cette convention doit être explicitée pour permettre de recréer les agents à l'identique.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -72,6 +80,10 @@ Garder `/nfs/workspace/alithya/...` comme valeur par défaut et mentionner la va
 - **IMP-003** : [`README.md`](../core/agents/README.md) — README des agents du workflow `core` (rôles génériques → fichiers, renvoi à la skill `project-defaults` pour la correspondance nom ↔ fonction ↔ UUID).
 - **IMP-004** : la skill du workspace (`project-defaults`) est mise à jour pour refléter le contenu exporté ; un `SKILL.md` du dépôt n'est pas découvert automatiquement à l'exécution — il doit être importé/mis à jour dans le workspace.
 - **IMP-005** : validation humaine — ADR au statut `Proposed`, `accepté par`/`accepté le` laissés vides tant que l'humain n'a pas validé.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-28) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

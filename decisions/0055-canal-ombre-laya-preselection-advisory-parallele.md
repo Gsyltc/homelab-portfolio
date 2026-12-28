@@ -13,8 +13,6 @@ superseded_by: "0060-preselection-laya-authentification-obligatoire.md"
 
 Superseded
 
-> Statut **Accepted** : demande explicite sur HOM-325 (commentaire du 2026-11-21, « Intègre ce mécanisme dans le workflow (stage, etc. en parallèle de l'existant) »). Cette décision **n'approuve ni la promotion de la règle v5, ni la modification de la règle active** de sélection d'authentification. Aucun secret, aucun sensor bloquant, aucune surface de déploiement.
-
 ## Date de création
 
 2026-11-21
@@ -24,6 +22,10 @@ Superseded
 La règle active de sélection d'authentification est RULE-GL-011 (`oidc → forwardauth → local`, doute → humain), résultat de l'ADR-0024 qui a retiré `saml` et `ldap` tant que les briques aval (middleware Traefik `@file`, template Terraform, playbook Authentik) ne sont pas ré-implémentées. L'expérience HOM-325 propose une règle différente, dite v5 : `oidc → saml → ldap → local`, `forwardauth` si l'auth locale est désactivable, `forwardauth` par défaut. Un test réel sur la documentation Actual Budget (HOM-324) donne `oidc` sur trois variantes, en accord avec la proposition D5 du Tech Lead, mais cette vérité terrain n'est pas encore validée par le gate.
 
 Il s'agit de mesurer cette règle dans le workflow réel sans toucher au chemin actif : la règle v5 sélectionne des types (`saml`, `ldap`) que l'ADR-0024 interdit encore en production.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -35,6 +37,31 @@ Il s'agit de mesurer cette règle dans le workflow réel sans toucher au chemin 
 
 ## Conséquences
 
-- **Positif** : la règle expérimentale est mesurée dans les conditions réelles du workflow (même documentation, même phase), avec une piste d'audit séparée et aucune ambiguïté sur la décision active.
-- **Limite** : deux pré-sélections d'authentification coexistent sur l'issue pendant la phase de test ; le Tech Lead doit les présenter comme telles et ne jamais proposer la valeur ombre au gate humain.
-- **Invariant préservé** : RULE-GL-011, les garde-fous SEC-1 et l'ADR-0024 restent la source de vérité ; aucun choix d'auth implicite n'est introduit dans le chemin actif.
+### Positives
+
+- **POS-001** : la règle expérimentale est mesurée dans les conditions réelles du workflow (même documentation, même phase), avec une piste d'audit séparée et aucune ambiguïté sur la décision active.
+- **POS-002** : **Invariant préservé** : RULE-GL-011, les garde-fous SEC-1 et l'ADR-0024 restent la source de vérité ; aucun choix d'auth implicite n'est introduit dans le chemin actif.
+
+### Négatives
+
+- **NEG-001** : deux pré-sélections d'authentification coexistent sur l'issue pendant la phase de test ; le Tech Lead doit les présenter comme telles et ne jamais proposer la valeur ombre au gate humain.
+
+## Alternatives étudiées
+
+Sans Object
+
+Non consigné à la rédaction.
+
+## Notes d'implémentation
+
+Non consigné à la rédaction.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; conséquences réparties en `Positives` et `Négatives` avec des puces codées, texte inchangé ; rubriques « Critères de décision », « Alternatives étudiées », « Notes d'implémentation », « Références » ajoutées avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** : demande explicite sur HOM-325 (commentaire du 2026-11-21, « Intègre ce mécanisme dans le workflow (stage, etc. en parallèle de l'existant) »). Cette décision **n'approuve ni la promotion de la règle v5, ni la modification de la règle active** de sélection d'authentification. Aucun secret, aucun sensor bloquant, aucune surface de déploiement.
+
+## Références
+
+Non consigné à la rédaction.

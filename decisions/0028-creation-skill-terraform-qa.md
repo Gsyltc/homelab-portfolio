@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, 2026-09-24, HOM-216 : « Merge effectué. Adr-0028 acceptée par Sylvain »). Aucune posture de sécurité n'est modifiée : le skill `terraform-qa` est un **asset de skill** (outil de travail de vérification, advisory par nature), sans couplage `core → plugin` ni sensor modifié. La PR portant le skill et cet ADR ([homelab-portfolio#167](https://github.com/Gsyltc/homelab-portfolio/pull/167)) est mergée sur `main`.
+## Date de création
+
+2026-09-24
 
 ## Contexte
 
@@ -25,6 +27,10 @@ Côté génération, deux skills couvraient déjà la production de livrables :
 - `configuration-applications` — production du fichier de configuration Terraform d'une stack, dont [`references/template-stack.md`](../plugins/homelab-assistant/skills/configuration-applications/references/template-stack.md) est le format de sortie officiel.
 
 Mais **aucun skill dédié** ne décrivait comment **vérifier** un fichier de configuration Terraform (`.tf` / `.tfvars`) de façon adversariale et autonome. L'Analyste QA disposait de la matière côté compose (validation de livrables Docker) sans équivalent côté Terraform, alors même que ces fichiers alimentent directement les playbooks Terraform (`cloudflare`, `swarm`, `updatime_kuma`, configuration Authentik) et concentrent des points de défaillance sensibles (domaines/URLs en clair, secrets en clair, incohérences de variables).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -74,6 +80,12 @@ Porter les points de contrôle dans les fichiers de workflow (`homelab/common/`)
 - **IMP-002** : [`plugins/homelab-assistant/skills/terraform-qa/references/cloudflare-dns-nb.md`](../plugins/homelab-assistant/skills/terraform-qa/references/cloudflare-dns-nb.md) — règle de déduction de `cloudflare_dns_nb` (nombre d'hôtes publics distincts) et cas limites, externalisée pour le point de contrôle 3.
 - **IMP-003** : le format vérifié n'est pas dupliqué : le skill cite [`configuration-applications/references/template-stack.md`](../plugins/homelab-assistant/skills/configuration-applications/references/template-stack.md) comme source de vérité.
 - **IMP-004** : validation humaine granulaire obtenue (multica.gaston, 2026-09-24, HOM-216) ; passage *Proposed* → *Accepted* et `accepté le` renseigné. PR [homelab-portfolio#167](https://github.com/Gsyltc/homelab-portfolio/pull/167) mergée sur `main` (pas de merge autonome).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-24) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, 2026-09-24, HOM-216 : « Merge effectué. Adr-0028 acceptée par Sylvain »). Aucune posture de sécurité n'est modifiée : le skill `terraform-qa` est un **asset de skill** (outil de travail de vérification, advisory par nature), sans couplage `core → plugin` ni sensor modifié. La PR portant le skill et cet ADR ([homelab-portfolio#167](https://github.com/Gsyltc/homelab-portfolio/pull/167)) est mergée sur `main`.
 
 ## Références
 

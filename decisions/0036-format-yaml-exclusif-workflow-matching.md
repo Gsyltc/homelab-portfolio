@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — généralisation du **format de sérialisation** à **tous** les artefacts de données du workflow `matching-cv-ao`, demandée explicitement par multica.gaston (EXPE-84, 2026-10-01 : « Il y a encore des échanges qui se font avec JSON. Je veux **exclusivement du YAML**. »). La décision **lève la frontière** laissée par [ADR-0033](0033-format-yaml-compact-message-a2a.md) (enveloppe A2A) et [ADR-0034](0034-format-yaml-donnees-cv.md) (données CV), qui avaient volontairement conservé en JSON tous les **autres** artefacts. Elle **ne touche pas** les présentations Markdown aux gates humaines, ni les flags CLI `--output json`, ni le CV livrable DOCX/Markdown. Tous les invariants de gouvernance (validation humaine granulaire, piste d'audit, non-transmission des CV, mention active A2A) sont **préservés**. Aucune posture de sécurité n'est modifiée.
+## Date de création
+
+2026-10-01
 
 ## Contexte
 
@@ -29,6 +31,10 @@ Ces deux ADR portaient la même note (NEG-003) : « toute évolution future doit
 Sur l'issue EXPE-84 (exécution réelle de l'AO NBCJP00007962), multica.gaston a constaté que des artefacts circulaient **encore en JSON** (`ao-pdf-received.json`, `cv-available.json`, `resume-ao.json`, `matching-resultats.json`, `classement-final.json`, `livraison-finale.json`) et a donné la consigne : **« Je veux exclusivement du YAML. »** Cette instruction **lève la frontière** laissée par 0033 et 0034 : c'est la **décision dédiée** annoncée par leur note NEG-003, étendue cette fois à **tous** les artefacts de données restants.
 
 Le coût token du JSON est **structurel** (accolades, guillemets sur chaque clé/valeur, virgules, crochets) et non informationnel ; le gain de la bascule est le même que celui mesuré dans 0033 (−24,6 % cl100k sur l'enveloppe A2A) et 0034 (−24,3 % cl100k sur les données CV). L'alignement de **tous** les artefacts sur YAML supprime en outre la **double discipline** JSON+YAML (deux conventions de validité à tenir) et les **wordings d'invariant incohérents** restés formulés « JSON↔Markdown » depuis 0033 alors que l'A2A est déjà YAML.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -115,6 +121,12 @@ Option par défaut d'ADR-0034 (état persistant, pas un « échange »). **Non r
 - **IMP-005** : **renommage `clients_json` → `clients_yaml`** (preuves `expertise_firme` dans `rfp-analyse`) ; `cv_analyse_json` déjà `cv_analyse_yaml` (ADR-0034).
 - **IMP-006** : **validité vérifiée** — tous les blocs de schéma YAML introduits (`rfp-analyse`, `matching-scoring`, `contexte-client`) et toutes les fences YAML des fichiers modifiés ont été **parsés sans erreur** (PyYAML). Aucune référence `.json` résiduelle hors périmètre (grep de contrôle : seuls subsistent `--output json` et `plugin.json`).
 - **IMP-007** : entrée `CHANGELOG.md` (`[Non publié] → Changed`).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-10-01) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — généralisation du **format de sérialisation** à **tous** les artefacts de données du workflow `matching-cv-ao`, demandée explicitement par multica.gaston (EXPE-84, 2026-10-01 : « Il y a encore des échanges qui se font avec JSON. Je veux **exclusivement du YAML**. »). La décision **lève la frontière** laissée par [ADR-0033](0033-format-yaml-compact-message-a2a.md) (enveloppe A2A) et [ADR-0034](0034-format-yaml-donnees-cv.md) (données CV), qui avaient volontairement conservé en JSON tous les **autres** artefacts. Elle **ne touche pas** les présentations Markdown aux gates humaines, ni les flags CLI `--output json`, ni le CV livrable DOCX/Markdown. Tous les invariants de gouvernance (validation humaine granulaire, piste d'audit, non-transmission des CV, mention active A2A) sont **préservés**. Aucune posture de sécurité n'est modifiée.
 
 ## Références
 

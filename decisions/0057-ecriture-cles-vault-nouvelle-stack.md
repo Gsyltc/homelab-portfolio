@@ -13,8 +13,6 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** : acceptation du 2026-12-06 (`accepte_par`). Remplace l'[ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) : ses décisions 1, 2, 4, 5, 6 et 7 sont reprises telles quelles, sa décision 3 est remplacée.
-
 ## Date de création
 
 2026-12-06
@@ -97,6 +95,10 @@ Les clés `humain` restent à créer par l'humain dans l'interface Vault.
 2026-12-06 — Mise en conformité au gabarit : découpage en trois ADR (0057, 0058, 0059), retrait des références de pilotage, alternatives reformatées.
 
 2026-12-14 — Exception : la clé de version est écrite sans « oui » à la décision d'écriture des clés Vault, sur la version validée au Cadrage ([ADR-0111](0111-version-image-placeholder-et-ecriture-cle-version.md)). Les garde-fous de cette décision restent en vigueur pour toute autre clé.
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous.
+
+  > Statut **Accepted** : acceptation du 2026-12-06 (`accepte_par`). Remplace l'[ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) : ses décisions 1, 2, 4, 5, 6 et 7 sont reprises telles quelles, sa décision 3 est remplacée.
 
 ## Références
 

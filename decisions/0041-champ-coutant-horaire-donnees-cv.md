@@ -13,14 +13,9 @@ superseded_by: ""
 
 Proposed
 
-> Statut **Proposed** — décision de **schéma des données CV** prise par le **Gestionnaire CV**
-> (propriétaire du schéma, source unique `plugins/rh-assistant/skills/cv-analyse/SKILL.md`), sur
-> mission A2A du **Coordinateur Matching** (EXPE-129) à la demande de l'humain. Le champ est
-> **appliqué** aux deux analyses visées par la mission (enregistrement
-> demandé), mais l'**évolution de schéma** reste soumise à **validation humaine granulaire** au gate.
-> Évolution **documentaire + données** : ajout d'un champ, **sans** modification des poids de scoring,
-> de la logique d'éligibilité, ni d'aucune posture de sécurité. Invariants de gouvernance préservés
-> (validation humaine, piste d'audit, « ne rien inventer », non-transmission des CV, aucun secret).
+## Date de création
+
+2026-10-23
 
 ## Contexte
 
@@ -44,6 +39,10 @@ Le schéma existant ne portait **aucun champ dédié au coûtant**. Le seul cham
 
 Les deux collaborateurs sont `alithya` : écrire le coûtant dans `remuneration.taux_horaire_cad`
 (réservé aux pigistes) l'aurait **corrompu** et confondu avec un taux de pige inexistant.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -85,8 +84,40 @@ Règles :
 
 ## Conséquences
 
-- Le référentiel peut désormais porter le coût interne horaire d'un collaborateur sans ambiguïté avec
+### Positives
+
+- **POS-001** : Le référentiel peut désormais porter le coût interne horaire d'un collaborateur sans ambiguïté avec
   sa rémunération.
-- Les analyses déjà extraites **sans** coûtant restent valides (champ optionnel, absence = non connu).
-- Une éventuelle utilisation du coûtant dans le scoring (ex. arbitrage coût/pertinence) relèverait
+- **POS-002** : Les analyses déjà extraites **sans** coûtant restent valides (champ optionnel, absence = non connu).
+
+### Négatives
+
+- **NEG-001** : Une éventuelle utilisation du coûtant dans le scoring (ex. arbitrage coût/pertinence) relèverait
   d'une **décision distincte**, à trancher par l'humain.
+
+## Alternatives étudiées
+
+Sans Object
+
+Non consigné à la rédaction.
+
+## Notes d'implémentation
+
+Non consigné à la rédaction.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-10-23) ; conséquences réparties en `Positives` et `Négatives` avec des puces codées, texte inchangé ; rubriques « Critères de décision », « Alternatives étudiées », « Notes d'implémentation », « Références » ajoutées avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Proposed** — décision de **schéma des données CV** prise par le **Gestionnaire CV**
+  > (propriétaire du schéma, source unique `plugins/rh-assistant/skills/cv-analyse/SKILL.md`), sur
+  > mission A2A du **Coordinateur Matching** (EXPE-129) à la demande de l'humain. Le champ est
+  > **appliqué** aux deux analyses visées par la mission (enregistrement
+  > demandé), mais l'**évolution de schéma** reste soumise à **validation humaine granulaire** au gate.
+  > Évolution **documentaire + données** : ajout d'un champ, **sans** modification des poids de scoring,
+  > de la logique d'éligibilité, ni d'aucune posture de sécurité. Invariants de gouvernance préservés
+  > (validation humaine, piste d'audit, « ne rien inventer », non-transmission des CV, aucun secret).
+
+## Références
+
+Non consigné à la rédaction.

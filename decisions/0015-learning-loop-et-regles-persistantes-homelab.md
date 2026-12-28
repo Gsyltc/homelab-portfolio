@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, « Ok stage 3, Go » sur ALI-203 le 2026-09-03). L'humain a par ailleurs demandé de **ne pas créer l'agent Multica** « Architecte de sécurité Homelab » : le rôle reste décrit et référencé par les artefacts (`homelab/agents/security-architect-homelab-agent.md`), sans matérialisation d'un agent Multica exécutable (cf. IMP-006).
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -22,6 +24,10 @@ Le workflow Homelab (`docs/homelab-workflow.md`) capitalise ses décisions struc
 Le mécanisme équivalent pour `core-workflow.md` est documenté dans les ADR [0004](0004-boucle-apprentissage-et-regles-persistantes.md) (*Accepted*) et [0011](0011-alignement-memoire-de-regles-sur-ai-dlc.md) (*Accepted*), avec une mémoire de règles à 4 couches `workspace > project > phase > scope` sous `core/rules/`.
 
 Le Stage 3 de la refonte Homelab (ALI-203, parente ALI-200) porte ce mécanisme au contexte Homelab : conventions Docker/Swarm, conventions Terraform, patterns de hardening récurrents, choix Traefik — en cohérence avec la gouvernance A2A du workflow Homelab (validation humaine granulaire, piste d'audit sur l'issue, garde-fous absolus) et avec les scopes Homelab du Stage 2 ([ADR-0014](0014-scopes-homelab-et-axes-depth-verification.md)).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -127,6 +133,9 @@ Conserver le fonctionnement actuel sans capitalisation.
 ## Historique des amendements
 
 - 2026-12-27 : le contrat de la boucle d'apprentissage et le format des règles vivent dans `homelab/common/protocols/learning-loop.md`. Sans changement de décision (HOM-602).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, « Ok stage 3, Go » sur ALI-203 le 2026-09-03). L'humain a par ailleurs demandé de **ne pas créer l'agent Multica** « Architecte de sécurité Homelab » : le rôle reste décrit et référencé par les artefacts (`homelab/agents/security-architect-homelab-agent.md`), sans matérialisation d'un agent Multica exécutable (cf. IMP-006).
 
 ## Références
 

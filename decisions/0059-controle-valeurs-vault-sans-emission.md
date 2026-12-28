@@ -13,8 +13,6 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** : acceptation du 2026-12-06 (`accepte_par`).
-
 ## Date de création
 
 2026-12-06
@@ -90,6 +88,12 @@ Marquer les clés provisoires dans les métadonnées et lire les seules métadon
 - **IMP-002** : contrat des clés attendues — paramètres de la stack et références du compose, jamais l'inventaire Vault.
 - **IMP-003** : tests — `to_change`, vide, `-`, absente, `null`, non-chaîne, 403, 404 sur montage attendu, stack sans secret, cas conforme.
 - **IMP-004** : variables d'écriture absentes de l'environnement de toute identité de lecture.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous.
+
+  > Statut **Accepted** : acceptation du 2026-12-06 (`accepte_par`).
 
 ## Références
 

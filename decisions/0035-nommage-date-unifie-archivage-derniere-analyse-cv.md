@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — évolution **documentaire** du workflow `matching-cv-ao` demandée et validée explicitement par multica.gaston (EXPE-88). Elle **prolonge** [ADR-0034](0034-format-yaml-donnees-cv.md) (format YAML des données CV) sans la modifier : elle n'altère ni le format de sérialisation (YAML des données CV, JSON hors périmètre), ni les champs, ni les poids du scoring (immuables, [ADR-0032](0032-refonte-ponderation-scoring-matching.md)), ni aucun invariant de gouvernance (validation humaine granulaire, piste d'audit, non-transmission des CV). Elle porte **deux décisions** : (1) un **nommage daté unifié** `<YYYY-mm-dd>-<nom>` pour les deux artefacts d'analyse et le CV livrable ; (2) **seule la dernière analyse à la racine de `cv/`**, les versions antérieures des **deux** formats (YAML **et** Markdown) étant déplacées dans `archives/`. Elle **acte explicitement la conservation des deux formats d'analyse** — YAML (données reparsables) et Markdown (fiche d'analyse humaine).
+## Date de création
+
+2026-10-01
 
 ## Contexte
 
@@ -40,6 +42,10 @@ Mesure réelle `tiktoken` (`cl100k_base` + `o200k_base`) sur les 9 CV runtime, �
 - Le **Markdown** est le moins coûteux en tokens, mais **n'est pas reparsable** vers un schéma strict : le Matcher, `cv-generation` et les sensors relisent les données **par programme**. Il ne peut donc **pas** se substituer au YAML comme format de données.
 - Le **YAML** reste le format des **données** (reparsable, −15 à −16 % vs JSON, cf. ADR-0034) ; le **Markdown** reste la **fiche d'analyse lisible par l'humain** (mémoire humaine, présentation à l'audit).
 - Les deux formats ont donc des **rôles distincts et complémentaires** — ni l'un ni l'autre n'est redondant. La conservation des deux est **confirmée** (aucune suppression de la fiche Markdown).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -123,6 +129,12 @@ Règles de conception associées, validées par l'humain (EXPE-88) :
 - **IMP-004** : **hors périmètre, inchangé** — format de sérialisation (YAML des données CV / JSON pour référentiel clients `clients/<nom-client>.json`, `resume-ao`, `classement-final`, `matching-resultats`, `livraison-finale`, `resultats-valides`, `cv-available`, `ao-pdf-received`, `grille-remplie`, cf. ADR-0034) ; champs du schéma ; poids du scoring (ADR-0032) ; format de date **valeur** `AAAA-MM-JJ` des champs ISO (`date_derniere_modification`, `disponibilite.date_disponibilite`) — distinct du **préfixe de nommage** `<YYYY-mm-dd>`.
 - **IMP-005** : **analyse de tokens** mesurée par `tiktoken` (`cl100k_base` + `o200k_base`) sur les 9 CV runtime à information identique, YAML round-trip PyYAML vérifié (JSON 67 428/64 912 ; YAML 57 183/54 611 ; Markdown 38 963/36 331).
 - **IMP-006** : entrée `CHANGELOG.md` (`[Non publié] → Changed`).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-10-01) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — évolution **documentaire** du workflow `matching-cv-ao` demandée et validée explicitement par multica.gaston (EXPE-88). Elle **prolonge** [ADR-0034](0034-format-yaml-donnees-cv.md) (format YAML des données CV) sans la modifier : elle n'altère ni le format de sérialisation (YAML des données CV, JSON hors périmètre), ni les champs, ni les poids du scoring (immuables, [ADR-0032](0032-refonte-ponderation-scoring-matching.md)), ni aucun invariant de gouvernance (validation humaine granulaire, piste d'audit, non-transmission des CV). Elle porte **deux décisions** : (1) un **nommage daté unifié** `<YYYY-mm-dd>-<nom>` pour les deux artefacts d'analyse et le CV livrable ; (2) **seule la dernière analyse à la racine de `cv/`**, les versions antérieures des **deux** formats (YAML **et** Markdown) étant déplacées dans `archives/`. Elle **acte explicitement la conservation des deux formats d'analyse** — YAML (données reparsables) et Markdown (fiche d'analyse humaine).
 
 ## Références
 
