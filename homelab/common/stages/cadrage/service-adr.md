@@ -61,7 +61,7 @@ Aucune supposition : lire les ADR du répertoire d'architecture.
 
 ### Step 4 — Rédiger l'ADR (Tech Lead Homelab)
 
-1. Rédiger avec les instructions de rédaction d'ADR de l'agent, statut `Proposed`. Ce stage fixe le chemin (Step 2) et l'auteur par défaut **Sylvain Goubaud**.
+1. Rédiger avec les instructions de rédaction d'ADR de l'agent, statut `Proposed`. Ce stage fixe le chemin (Step 2) ; l'auteur est déterminé par ces instructions.
 2. Le contenu décrit le service et la décision, jamais le workflow (aucun stage, agent, gate, scope ni statut d'issue).
    - La section `Décision` porte un tableau `| Paramètre | Valeur retenue | Source |` des valeurs validées (`parametres.json`). Clés Vault : nom seul, jamais une valeur ; la version de l'image est admise.
 3. Aucun secret dans l'ADR : ni mot de passe, jeton, clé, ni valeur Vault (noms de clés seulement). Chaque lien vers une ADR active est qualifié : `remplace`, `complète` ou `dépend de`. Un lien non qualifié n'est pas livré.
