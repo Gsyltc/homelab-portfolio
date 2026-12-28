@@ -2,14 +2,16 @@
 """Messages de gate et réponses humaines du workflow Homelab, avec registre durable.
 
   render --dir D --gate G --stack S [--phase P] [--prenom N] [--mention M] [--link U]
-         [--gate-type light|granular|explicit] [--part message|notification] [--input F]
+         [--gate-type light|granular|explicit] [--part message|notification] [--input F] [--card F]
       Lignes JSON (stdin ou --input) -> message au format `output-format` (§ 2 à § 4)
       ou consigne de notification (§ 5). Les identifiants D<n> viennent du registre.
+      `--card F` : écrit aussi la question à choix (10 décisions par fichier : F, F-2, …) et
+      réduit le tableau du message à l'identifiant, au contexte et à l'impact.
       Gate léger (`proposition-initiale`, type `light`) : le QUOI seulement. Sans décision,
       ni message ni notification (code 2). Blocs de COMMENT (Vault, actions) : gate `parametres`.
 
   parse --dir D [--input F] [--dry-run]
-      Réponse humaine (stdin ou --input) -> JSON structuré. Ambiguïté : question de
+      Réponse humaine, texte ou réponse de question à choix (stdin ou --input) -> JSON structuré. Ambiguïté : question de
       clarification, jamais de devinette. Les réponses résolues sont écrites au registre.
       Chaque Corriger ou Rejeter résolu produit une ligne `[candidat-règle]` (clé `candidats`).
 
@@ -65,6 +67,9 @@ VERBS = {
     "corriger": "corriger", "corrige": "corriger", "💬": "corriger",
     "rejeter": "rejeter", "rejete": "rejeter", "❌": "rejeter",
 }
+
+
+CARD_SIZE = 10
 
 
 class GateError(Exception):
@@ -230,6 +235,53 @@ def notification(gate: str, stack: str, phase: str, prenom: str, link: str) -> s
     return "\n".join(lines) + "\n"
 
 
+def plain(value: object) -> str:
+    return str(value).replace("\n", " ").strip()
+
+
+def card_title(dec: dict) -> str:
+    return f"{dec['id']} — {plain(dec['contexte'])}"
+
+
+def question(dec: dict) -> dict:
+    """Une décision -> une question à choix."""
+    options = [{"id": "accepter", "label": "Accepter"},
+               {"id": "corriger", "label": "Corriger", "description": "Écrire la valeur en réponse libre"},
+               {"id": "rejeter", "label": "Rejeter"}]
+    if not fold(dec["proposition"]).startswith(("aucune", "a fournir")):
+        options[0]["recommended"] = True
+    detail = f"Proposition : {plain(dec['proposition'])}"
+    if dec["alternatives"]:
+        detail += f". Alternatives : {plain(dec['alternatives'])}"
+    return {"id": dec["id"], "type": "single", "title": card_title(dec),
+            "description": detail, "options": options}
+
+
+def is_card(path: Path) -> bool:
+    """Carte écrite par ce script : seules celles-là sont supprimées."""
+    try:
+        questions = json.loads(path.read_text(encoding="utf-8"))["questions"]
+        return bool(questions) and all(re.fullmatch(r"D\d+", q["id"]) for q in questions)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def write_cards(path: Path, decisions: list[dict]) -> None:
+    def target(n: int) -> Path:
+        return path if n == 1 else path.with_name(f"{path.stem}-{n}{path.suffix}")
+
+    count = 0
+    for i in range(0, len(decisions), CARD_SIZE):
+        count += 1
+        card = {"questions": [question(d) for d in decisions[i:i + CARD_SIZE]]}
+        target(count).write_text(json.dumps(card, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Cartes d'un rendu précédent : supprimées pour ne pas être posées.
+    n = count + 1
+    while is_card(target(n)):
+        target(n).unlink()
+        n += 1
+
+
 def message(args, rows: list[dict], reg: dict, phase: str) -> str:
     summary, sensors, blockers, livrables, decisions, suite = [], [], [], [], [], []
     deduits, vaults, actions = [], [], []
@@ -284,6 +336,8 @@ def message(args, rows: list[dict], reg: dict, phase: str) -> str:
                 raise GateError(f"décision de QUOI `{d['signature']}` après une décision de COMMENT : "
                                 "les éléments déduits de l'Idéation ouvrent le message")
 
+    if args.card:
+        write_cards(Path(args.card), decisions)
     out = ["## Résumé", ""]
     out += [f"- {s}" for s in summary]
     out.append(f"- Service `{args.stack}` · phase {phase} · gate `{args.gate_type}`")
@@ -295,8 +349,12 @@ def message(args, rows: list[dict], reg: dict, phase: str) -> str:
         out += ["", "## Décisions à prendre", ""]
         if livrables:
             out += ["### Livrables à relire", ""] + [f"- {x}" for x in livrables] + [""]
-        out += ["| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |", "| --- | --- | --- | --- | --- | --- |"]
-        for d in decisions:
+        if args.card:
+            out += ["Répondre par la carte de question.", "", "| # | Contexte | Impact |", "| --- | --- | --- |"]
+            out += [f"| {d['id']} | {cell(d['contexte'])} | {cell(d['impact'] or '—')} |" for d in decisions]
+        else:
+            out += ["| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |", "| --- | --- | --- | --- | --- | --- |"]
+        for d in [] if args.card else decisions:
             out.append(f"| {d['id']} | {cell(d['contexte'])} | {cell(d['proposition'])} | {cell(d['alternatives'] or '—')} | "
                        f"{cell(d['impact'] or '—')} | Accepter / Corriger (<valeur>) / Rejeter |")
     if deduits:
@@ -417,6 +475,92 @@ def parse_items(text: str) -> tuple[list[dict], list[str]]:
     return items, questions
 
 
+# Réponse d'une question à choix : titre de la question, puis `- libellé (`option`)`,
+# `- Other: texte` ou `- Not answered`. Lecture stricte : un doute n'écrit rien.
+_CARD_HEAD = re.compile(r"(?i)^\s*answered the question\s*:")
+_CARD_OPTION = re.compile(r"^- (Accepter|Corriger|Rejeter) \(`(accepter|corriger|rejeter)`\)$")
+_CARD_OTHER = re.compile(r"(?i)^- other\s*:\s*(.*)$")
+_CARD_EXTRA = re.compile(r"(?im)^\s*(?:additional note|annotations)\s*:")
+_CARD_UNCLEAR = {"non", "no", "nok", "refus", "refuse", "oui", "ok"}
+
+
+def free_answer(text: str) -> tuple[str | None, str]:
+    """Texte libre -> (verbe, valeur). Verbe exact seulement ; (None, texte) si douteux."""
+    if fold(text) in VERBS:
+        return VERBS[fold(text)], ""
+    words = text.split()
+    if not words:
+        return None, text
+    first = fold(words[0]).strip(".,:;!()")
+    if first in VERBS and VERBS[first] != "accepter":
+        return split_value(text)
+    close = verb_of(words[0])
+    if first in {"non", "refus"} or (len(words) == 1 and (first in _CARD_UNCLEAR or close)) or close == "rejeter":
+        if first not in VERBS:
+            return None, text
+    return "corriger", text
+
+
+def parse_card(text: str, pend: dict) -> tuple[list[dict], list[str]]:
+    """Réponse de carte -> items {ids, verbe, valeur}.
+
+    Une note ou une annotation jointe peut contredire n'importe quel choix : rien n'est retenu.
+    """
+    body = _CARD_HEAD.sub("", text, count=1)
+    extra = _CARD_EXTRA.search(body)
+    if extra:
+        note = " ".join(body[extra.start():].split())
+        return [], [f"Réponse accompagnée d'une note, rien n'est enregistré : la traiter avec l'humain "
+                    f"puis reposer la carte. {note}"]
+    titles = {card_title(d): ident for ident, d in pend.items()}
+    blocks: dict[str, list[str]] = {}
+    doubts: dict[str, str] = {}
+    questions: list[str] = []
+    ident = None
+    for line in body.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped in titles:
+            ident = titles[stripped]
+            if ident in blocks:
+                doubts[ident] = "question répétée"
+            blocks.setdefault(ident, [])
+        elif ident is None:
+            questions.append(f"Ligne hors d'une question en attente, ignorée : {stripped}")
+        else:
+            blocks[ident].append(stripped)
+    items: list[dict] = []
+    for ident, lines in blocks.items():
+        head = lines[0] if lines else ""
+        option = _CARD_OPTION.match(head)
+        if option and fold(option.group(1)) != option.group(2):
+            option = None
+        rest = lines[1:]
+        verb, value = None, ""
+        if head.lower() == "- not answered" and not rest:
+            continue
+        if option:
+            verb = option.group(2)
+            other = _CARD_OTHER.match(rest[0]) if rest else None
+            if verb == "corriger" and other:  # choix `Corriger`, puis valeur écrite à part
+                value = " ".join([other.group(1), *rest[1:]]).strip()
+            elif rest:
+                verb = None
+        else:
+            other = _CARD_OTHER.match(head)
+            if other:
+                verb, value = free_answer(" ".join([other.group(1), *rest]).strip())
+        if verb is None or ident in doubts:
+            doubts.setdefault(ident, " ".join(lines) or "réponse absente")
+        else:
+            items.append({"ids": [ident], "verbe": verb, "valeur": value})
+    questions += [f"{i} : réponse ambiguë, rien n'est enregistré ({why})." for i, why in doubts.items()]
+    if not blocks and not questions:
+        questions.append("Aucune réponse reconnue dans la carte.")
+    return items, questions
+
+
 def interpret(text: str, reg: dict) -> dict:
     pend = {d["id"]: d for d in pending(reg)}
     questions: list[str] = []
@@ -443,7 +587,13 @@ def interpret(text: str, reg: dict) -> dict:
         answers[ident] = {"id": ident, "reponse": verb, "valeur": value}
 
     sauf = _SAUF.match(text)
-    if sauf and verb_of(sauf.group(1)) == "accepter":
+    if _CARD_HEAD.match(text):
+        items, qs = parse_card(text, pend)
+        questions += qs
+        for it in items:
+            for ident in it["ids"]:
+                record(ident, it["verbe"], it["valeur"])
+    elif sauf and verb_of(sauf.group(1)) == "accepter":
         items, qs = parse_items(sauf.group(2))
         questions += qs
         excepted = {i for it in items for i in it["ids"]}
@@ -537,6 +687,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--link", default="")
     r.add_argument("--part", default="message", choices=["message", "notification"])
     r.add_argument("--input")
+    r.add_argument("--card", help="fichier de la question à choix à écrire")
     r.set_defaults(func=cmd_render)
     q = sub.add_parser("parse", help="réponse humaine -> JSON structuré + registre")
     q.add_argument("--dir", required=True)

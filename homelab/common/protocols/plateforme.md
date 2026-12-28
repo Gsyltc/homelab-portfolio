@@ -12,6 +12,7 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | **Piste d'audit** | Fil de commentaires de l'issue, jamais écrasé ni remplacé par un fichier | Traçabilité de chaque étape |
 | **Gate humaine** | Point où l'humain décide (Accepter / Corriger / Rejeter, validation explicite) | Validation granulaire et livraison |
 | **Statut** | État de l'issue, en cinq termes neutres : **à faire**, **en cours**, **en revue** (prêt pour la revue humaine), **bloqué**, **terminé**. Seuls ces termes sont employés dans le workflow | Suivi visuel de l'avancement |
+| **Question à choix** | Question à options fermées que l'humain tranche en un choix ; sinon message avec tableau de décisions | Toute question ou décision, quand la plateforme la fournit ([`output-format.md`](output-format.md) § 2) |
 | **Notification** | Message court à l'humain, hors fil de l'issue | Alerte à chaque gate humaine ([`output-format.md`](output-format.md) § 5) |
 | **Marqueur d'issue** | Paire clé / valeur portée par l'issue, lisible depuis une autre issue | Verrou de concurrence ([`governance-security.md`](governance-security.md) § Concurrence) |
 | **Étiquette** | Marque nommée posée sur l'issue et ses sous-issues. Facultative : sans cette primitive, ne rien poser | Domaine, cible déployée |
@@ -62,6 +63,12 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
   - `Home Assistant` : en Idéation, quand un scope `home-assistant-ecriture` ou `home-assistant-lecture` est retenu.
   - `Docker Swarm` ou `Proxmox` : une fois la cible validée, au gate léger ou, s'il n'est pas posté, au premier message du Cadrage. Jamais avant.
 - **Auto-mention interdite** : un agent ne se mentionne jamais lui-même avec un lien actif.
+- **Question à choix** : **toute question ou décision adressée à l'humain est posée en carte de question** (`multica issue question ask <issue-id> --file <carte.json> --content-file <message.md>`), jamais en tableau à répondre en texte.
+  - `gate.py render ... --card <carte.json>` produit le message (résumé, sensors, points bloquants, impact) et la carte. Au-delà de 10 décisions, les fichiers `-2`, `-3` sont posés l'un après l'autre, chacun après la réponse au précédent.
+  - Question hors `gate.py` : même commande, 2 à 6 options, proposition par défaut marquée `recommended`.
+  - La réponse (`Answered the question:`) est passée telle quelle à `gate.py parse`. Une question sans réponse n'est pas un accord. Avec une note ou une annotation, rien n'est enregistré : la traiter, puis reposer la carte.
+  - Seule la réponse de l'humain mentionné, postée sous la carte la plus récente, est lue ; toute autre est ignorée et signalée.
+  - La carte termine le tour : poster **avant** elle la consigne de notification, dans un commentaire séparé.
 - **Notification** : optionnelle, via la compétence `ntfy-notifications` du workspace.
 
 ## Serveur d'outils Home Assistant (MCP officiel)
