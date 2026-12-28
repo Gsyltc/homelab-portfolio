@@ -1,6 +1,6 @@
 ---
 name: workflow-modification
-description: "Conduire la modification d'un workflow (core, homelab, matching-cv-ao) : consulter seulement les décisions (ADR) pertinentes via l'index, cartographier le workflow, rédiger une fiche de changement, obtenir l'accord humain, créer une ADR si la modification est structurante, puis implémenter. Utiliser à chaque création, modification ou retrait d'une fiche de stage, d'un conducteur, d'un protocole, d'un scope, d'un sensor ou d'un agent de workflow, et pour amender ou remplacer une décision passée. Déclencheurs : modifier un workflow, changer un stage, fiche de changement, analyse d'impact, index des ADR, amender une décision."
+description: "Conduire la modification d'un workflow (core, homelab, matching-cv-ao) : consulter seulement les décisions (ADR) pertinentes via l'index, cartographier le workflow, rédiger une fiche de changement, obtenir l'accord humain, créer une ADR si la modification est structurante, puis implémenter, avec une tâche et une PR par ADR quand il y en a plusieurs. Utiliser à chaque création, modification ou retrait d'une fiche de stage, d'un conducteur, d'un protocole, d'un scope, d'un sensor ou d'un agent de workflow, et pour amender ou remplacer une décision passée. Déclencheurs : modifier un workflow, changer un stage, fiche de changement, analyse d'impact, index des ADR, amender une décision, plusieurs ADR, une PR par ADR."
 metadata:
   author: Gsyltc
 ---
@@ -15,6 +15,7 @@ Une demande vise **un seul workflow** (`core`, `homelab`, `matching-cv-ao`). Auc
 - Step 2: Carte du workflow générée : `python3 scripts/workflow_map.py <workflow>` → carte affichée
 - Step 3: Fiche de changement rédigée (un verdict par ADR retenue, carte de changement) et validée par l'humain, verdict structurant ou non arrêté
 - Step 4: Structurant : ADR `Proposed`, contrôle de forme de la skill d'ADR en code 0 (bloquant), sortie jointe à la demande de validation, puis `python3 plugins/architecture-assistant/skills/create-architecture-decision-record/scripts/adr_index.py add <N>` ; sinon entrée CHANGELOG
+- Step 4b: Plusieurs ADR : une tâche et une PR par ADR, sous-tâches ordonnées en vagues (§ Découpage par ADR) ; les Steps 5 à 7 se déroulent dans chaque tâche
 - Step 5: ADR validée par l'humain, implémentation selon les IMP-NNN ; tests des scripts modifiés mis à jour et exécutés, sans échec
 - Step 6: Contrôle final : `python3 scripts/workflow_check.py <workflow>` → code 0, puis deux revues indépendantes sans écart bloquant ; `python3 plugins/architecture-assistant/skills/create-architecture-decision-record/scripts/adr_index.py check` → code 0 si une ADR est touchée
 - Step 7: Résumé des changements présenté pour l'accord de livraison
@@ -28,6 +29,7 @@ Une demande vise **un seul workflow** (`core`, `homelab`, `matching-cv-ao`). Auc
 - [ ] Pour une modification structurante, le fichier `decisions/NNNN-*.md` porte une section `## Status` et la validation humaine de l'ADR est consignée.
 - [ ] Les verdicts des deux revues indépendantes (cohérence, sécurité) sont joints au résumé, sans écart bloquant ; chaque écart mineur restant est tranché par l'humain (deux tours de revue au plus).
 - [ ] Le résumé des changements est présenté, sans commit, push ni PR avant l'accord de livraison.
+- [ ] Avec plusieurs ADR, l'issue de la demande liste les sous-tâches, chacune avec son ADR, ses fichiers et sa vague, et chaque PR ne porte qu'une nouvelle ADR.
 
 Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
@@ -37,6 +39,31 @@ Si un critère échoue, corriger puis relancer la validation avant de continuer.
 - **Fiche de changement** ([`references/fiche-de-changement.md`](references/fiche-de-changement.md)) : un **verdict de relation** pour chaque ADR retenue (§ Relations entre ADR) et la **carte de changement**, un seul graphe Mermaid en couleurs (rouge supprimé, vert nouveau, violet modifié, blanc inchangé) des seuls éléments touchés, avec phases, stages et gates ([`references/carte-de-changement.md`](references/carte-de-changement.md)).
 - **Verdict de la fiche** : non structurant, on implémente depuis les `ACT-NNN`, avec une entrée `CHANGELOG` et sans ADR ; structurant, on rédige l'ADR `Proposed` à partir de la fiche, puis l'index (§ Index).
 - **Validations humaines** : fiche, puis ADR. Sans validation explicite, ne pas passer à l'étape suivante ; chaque choix est validé séparément.
+
+## Découpage par ADR
+
+Dès que la modification produit **au moins deux nouvelles ADR**, ouvrir sous la demande une sous-tâche par ADR, chacune livrée par sa propre PR. La règle est acquise : ne pas la redemander à l'humain. Avec une seule ADR ou aucune, la demande reste une tâche et une PR.
+
+La fiche de changement reste unique, et les ADR sont validées ensemble sur la demande, avant le découpage. Les sous-tâches ne les font pas revalider.
+
+**Contenu d'un lot** (écrit dans la description de la sous-tâche : ADR, fichiers, vague) :
+
+- l'ADR, les amendements datés qu'elle entraîne, ses `IMP-NNN`, les tests des scripts modifiés ;
+- les changements sans ADR (correctif, verdict `Amende` isolé) : dans le lot qui touche les mêmes fichiers, sinon dans le premier lot. Ils n'ont ni tâche ni PR propre.
+
+**Ordre** : lister les fichiers de chaque lot avant de créer les sous-tâches.
+
+| Situation des lots | Vague |
+|---|---|
+| Fichiers disjoints, aucune dépendance | Même vague, traités en parallèle |
+| Fichier commun, ou un lot s'appuie sur l'autre (lien vers son ADR, contrôle ou test qui échoue sans lui) | Vague suivante, démarrée après le merge du lot précédent |
+
+- Un fichier écrit par tous les lots (`CHANGELOG.md`, `README`) ne crée pas à lui seul des vagues : un seul lot de la vague l'écrit, et la description de chaque sous-tâche dit qui écrit l'entrée.
+- En parallèle, chaque tâche a son `git worktree` et son index local des ADR (§ Index). Un fichier d'un autre lot à modifier : s'arrêter et le signaler sur la demande.
+- Chaque branche part d'`origin/main` à jour.
+- Changements déjà écrits dans un même arbre : les sauvegarder en un patch joint à la demande, puis chaque lot ne reprend que sa part.
+
+Chaque lot passe son propre contrôle final, son résumé, son accord de livraison, puis son accord de merge. La sous-tâche se termine après le merge.
 
 ## Contrôle final
 
