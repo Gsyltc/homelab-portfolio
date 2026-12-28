@@ -2,7 +2,7 @@
 slug: kestra-deployment
 phase: deploiement
 execution: CONDITIONAL
-condition: "Uniquement sur approbation humaine explicite du lancement, postérieure à un contrôle des valeurs conforme"
+condition: "Uniquement sur approbation humaine explicite du lancement, postérieure à un contrôle des valeurs conforme et à la confirmation des actions humaines"
 lead_agent: Tech Lead Homelab
 support_agents: [Spécialiste Déploiement Kestra]
 mode: subagent
@@ -17,14 +17,14 @@ requires_stage_any_of: {standard: [required-parameters-collection, human-granula
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
 inputs: "Fichiers déposés et vérifiés (parcours standard) ou autorisation du gate léger unique + Terraform existant (service-version-update)"
-outputs: "Déploiement Kestra lancé après un accord humain unique, postérieur au contrôle des valeurs"
+outputs: "Déploiement Kestra lancé après un accord humain unique, postérieur au contrôle des valeurs et à la confirmation des actions humaines"
 ---
 
 # Déploiement Kestra (autorisation puis lancement)
 
 ## Objectif
 
-Contrôler les valeurs Vault, vérifier l'accès Kestra, puis recueillir un accord humain unique (valeurs ajustées et lancement), jamais antérieur au contrôle.
+Contrôler les valeurs Vault, vérifier l'accès Kestra, faire confirmer les actions humaines, puis recueillir un accord humain unique (valeurs ajustées et lancement), jamais antérieur au contrôle.
 
 ## Steps
 
@@ -76,9 +76,21 @@ Uniquement après un Step 2 conforme. Le Tech Lead délègue au **Spécialiste D
 
 - Injoignable : ne rien lancer, ne pas solliciter l'humain pour un accord, le signaler (dépôt manuel possible).
 
+### Step 3 bis — Confirmer les actions humaines (bloquant)
+
+Uniquement après un Step 3 réussi, quand le lancement est demandé. Liste : `actions-humaines.json` du répertoire de relecture. Le Tech Lead y ajoute d'abord les actions signalées en Production et en revue.
+
+- **Une question par action**, au gate `actions-humaines` (`gate.py render`, une ligne `decision` par action, signature `action-humaine`, `stage: kestra-deployment`, `contexte` : l'action, `proposition` : « action réalisée »), avec notification.
+- `Accepter` = action réalisée. `Rejeter` = pas encore réalisée. Une action rejetée est reposée avec son identifiant quand l'humain la signale faite. « Accepter sauf … » ne confirme aucune action ; un `Rejeter` d'action ne produit pas de candidat-règle.
+- **Tant que toutes les actions ne sont pas confirmées, le déploiement est bloqué** : issue au statut bloqué, aucun accord demandé, aucun lancement. Absence de réponse = non réalisée.
+- La parole d'un agent ne confirme jamais. La confirmation ne remplace ni le contrôle des valeurs ni l'accord du Step 4.
+- Parcours standard : liste absente ou illisible = déploiement bloqué.
+- Aucune action requise, ou déploiement manuel : aucune question.
+- Parcours `service-version-update` : aucune liste au cadrage. Une action signalée sur ce parcours est inscrite dans la liste et confirmée de même ; sans action signalée, aucune question.
+
 ### Step 4 — Accord unique (valeurs ajustées et lancement)
 
-Uniquement après un Step 2 conforme et un Step 3 réussi. Le Tech Lead demande **un seul accord** qui couvre la confirmation que les valeurs sont ajustées et l'approbation du lancement. Le message nomme ces deux engagements, montre les clés par **nom, catégorie et état** (jamais une valeur) et l'environnement visé.
+Uniquement après un Step 2 conforme, un Step 3 réussi et un Step 3 bis conforme (toutes les actions confirmées, ou aucune requise). Le Tech Lead demande **un seul accord** qui couvre la confirmation que les valeurs sont ajustées et l'approbation du lancement. Le message nomme ces deux engagements, montre les clés par **nom, catégorie et état** (jamais une valeur) et l'environnement visé.
 
 - **« Oui »** : accord donné, lancement pas encore effectué.
 - **« Non » ou absence de réponse** : ne rien lancer ; les fichiers restent en place.
@@ -93,7 +105,7 @@ Aucun contrôle antérieur n'est réutilisé.
 
 ### Step 6 — Lancer le flux
 
-Juste avant l'appel, relire les versions : une différence annule l'accord ; retour au Step 2. Le lancement n'a lieu qu'avec le Step 2 conforme, l'accès du Step 3, l'accord du Step 4 et le rejeu du Step 5 conforme. Le Tech Lead ordonne alors au **Spécialiste Déploiement Kestra** de lancer `configure_service` ; sans cet ordre, le Spécialiste ne lance rien.
+Juste avant l'appel, relire les versions : une différence annule l'accord ; retour au Step 2. Le lancement n'a lieu qu'avec le Step 2 conforme, l'accès du Step 3, les actions confirmées au Step 3 bis, l'accord du Step 4 et le rejeu du Step 5 conforme. Le Tech Lead ordonne alors au **Spécialiste Déploiement Kestra** de lancer `configure_service` ; sans cet ordre, le Spécialiste ne lance rien.
 
 ## Sensors
 

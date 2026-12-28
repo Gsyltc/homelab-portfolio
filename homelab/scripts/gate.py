@@ -13,7 +13,8 @@
   parse --dir D [--input F] [--dry-run]
       Réponse humaine, texte ou réponse de question à choix (stdin ou --input) -> JSON structuré. Ambiguïté : question de
       clarification, jamais de devinette. Les réponses résolues sont écrites au registre.
-      Chaque Corriger ou Rejeter résolu produit une ligne `[candidat-règle]` (clé `candidats`).
+      Chaque Corriger ou Rejeter résolu produit une ligne `[candidat-règle]` (clé `candidats`),
+      sauf au gate `actions-humaines`, où « Accepter sauf » ne confirme par ailleurs rien.
 
 Registre : `<D>/decisions.json`, `D` = `.a-valider/<id-tâche>/<stack>`. Numérotation globale :
 aucun identifiant n'est réutilisé. Python >= 3.9, bibliothèque standard uniquement.
@@ -55,6 +56,7 @@ GATES = {
     "validation-finale": ("validation", "valider les livrables, le dépôt et le déploiement"),
     "validation-n8n": ("validation", "valider les modifications et les appels"),
     "validation-home-assistant": ("validation", "valider les modifications et les appels"),
+    "actions-humaines": ("déploiement", "confirmer les actions réalisées"),
     "regles": ("clôture", "statuer sur les règles proposées"),
     "blocage": (None, "débloquer la situation"),
 }
@@ -70,6 +72,8 @@ VERBS = {
 
 
 CARD_SIZE = 10
+# Gate de confirmation : « fait » ou « pas fait », jamais de validation en bloc ni de candidat-règle.
+ACTIONS_GATE = "actions-humaines"
 
 
 class GateError(Exception):
@@ -245,11 +249,15 @@ def card_title(dec: dict) -> str:
 
 def question(dec: dict) -> dict:
     """Une décision -> une question à choix."""
-    options = [{"id": "accepter", "label": "Accepter"},
-               {"id": "corriger", "label": "Corriger", "description": "Écrire la valeur en réponse libre"},
-               {"id": "rejeter", "label": "Rejeter"}]
-    if not fold(dec["proposition"]).startswith(("aucune", "a fournir")):
-        options[0]["recommended"] = True
+    if dec.get("gate") == ACTIONS_GATE:  # libellés inchangés : la lecture de la carte les exige
+        options = [{"id": "accepter", "label": "Accepter", "description": "Action réalisée"},
+                   {"id": "rejeter", "label": "Rejeter", "description": "Pas encore réalisée"}]
+    else:
+        options = [{"id": "accepter", "label": "Accepter"},
+                   {"id": "corriger", "label": "Corriger", "description": "Écrire la valeur en réponse libre"},
+                   {"id": "rejeter", "label": "Rejeter"}]
+        if not fold(dec["proposition"]).startswith(("aucune", "a fournir")):
+            options[0]["recommended"] = True
     detail = f"Proposition : {plain(dec['proposition'])}"
     if dec["alternatives"]:
         detail += f". Alternatives : {plain(dec['alternatives'])}"
@@ -354,9 +362,10 @@ def message(args, rows: list[dict], reg: dict, phase: str) -> str:
             out += [f"| {d['id']} | {cell(d['contexte'])} | {cell(d['impact'] or '—')} |" for d in decisions]
         else:
             out += ["| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |", "| --- | --- | --- | --- | --- | --- |"]
+        expected = "Accepter / Rejeter" if args.gate == ACTIONS_GATE else "Accepter / Corriger (<valeur>) / Rejeter"
         for d in [] if args.card else decisions:
             out.append(f"| {d['id']} | {cell(d['contexte'])} | {cell(d['proposition'])} | {cell(d['alternatives'] or '—')} | "
-                       f"{cell(d['impact'] or '—')} | Accepter / Corriger (<valeur>) / Rejeter |")
+                       f"{cell(d['impact'] or '—')} | {expected} |")
     if deduits:
         out += ["", "## Paramètres déduits", "", "| Paramètre | Valeur | Source |", "| --- | --- | --- |", *deduits]
     if vaults:
@@ -607,7 +616,7 @@ def interpret(text: str, reg: dict) -> dict:
                     record(ident, it["verbe"], it["valeur"])
         if excepted and not questions:
             for ident in pend:
-                if ident not in excepted:
+                if ident not in excepted and pend[ident].get("gate") != ACTIONS_GATE:
                     answers[ident] = {"id": ident, "reponse": "accepter", "valeur": ""}
     else:
         items, qs = parse_items(text)
@@ -645,7 +654,8 @@ def apply_answers(reg: dict, answers: list[dict]) -> None:
 
 def candidates(reg: dict, answers: list[dict]) -> list[str]:
     stamp = now()
-    return [candidate_line(find(reg, a["id"]), a, stamp, looks_secret) for a in answers if a["reponse"] != "accepter"]
+    return [candidate_line(find(reg, a["id"]), a, stamp, looks_secret) for a in answers
+            if a["reponse"] != "accepter" and find(reg, a["id"]).get("gate") != ACTIONS_GATE]
 
 
 def cmd_parse(args) -> int:
