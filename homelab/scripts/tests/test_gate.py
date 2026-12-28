@@ -277,6 +277,101 @@ class TestPhaseGates(GateCase):
         self.assertNotIn("Sup3rSecret99", out + err)
 
 
+class TestCard(GateCase):
+    def card(self, *decisions: str) -> tuple[str, Path]:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        path = self.dir / "carte.json"
+        code, out, err = self.render(rows(*decisions), "parametres", "--card", str(path))
+        self.assertEqual(code, 0, err)
+        return out, path
+
+    def test_card_replaces_reply_table(self):
+        out, path = self.card("un", "deux")
+        self.assertIn("| # | Contexte | Impact |", out)
+        self.assertNotIn("Réponse attendue", out)
+        questions = json.loads(path.read_text(encoding="utf-8"))["questions"]
+        self.assertEqual([q["id"] for q in questions], ["D1", "D2"])
+        self.assertEqual([o["id"] for o in questions[0]["options"]], ["accepter", "corriger", "rejeter"])
+
+    def test_more_than_ten_decisions_split(self):
+        _, path = self.card(*[f"d{i}" for i in range(11)])
+        self.assertEqual(len(json.loads(path.read_text(encoding="utf-8"))["questions"]), 10)
+        second = path.with_name("carte-2.json")
+        self.assertEqual(json.loads(second.read_text(encoding="utf-8"))["questions"][0]["id"], "D11")
+
+    def answer(self, *blocks: tuple[str, str], tail: str = "", gate_decisions: tuple = ("un", "deux")) -> tuple[int, dict]:
+        (self.dir / "decisions.json").unlink(missing_ok=True)
+        _, path = self.card(*gate_decisions)
+        titles = {q["id"]: q["title"] for q in json.loads(path.read_text(encoding="utf-8"))["questions"]}
+        body = "".join(f"{titles[i]}\n{a}\n\n" for i, a in blocks)
+        return self.parse("Answered the question:\n\n" + body + tail)
+
+    def registry(self) -> list[str]:
+        data = json.loads((self.dir / "decisions.json").read_text(encoding="utf-8"))
+        return [d["statut"] for d in data["decisions"]]
+
+    ACCEPT = "- Accepter (`accepter`)"
+    REJECT = "- Rejeter (`rejeter`)"
+
+    def test_card_answer(self):
+        code, data = self.answer(("D1", self.ACCEPT), ("D2", "- Other: valeur-x\nD3 comprise"), ("D3", self.REJECT),
+                                 gate_decisions=("un", "deux", "trois"))
+        self.assertEqual(code, 0, data)
+        self.assertEqual([(a["reponse"], a["valeur"]) for a in data["reponses"]],
+                         [("accepter", ""), ("corriger", "valeur-x D3 comprise"), ("rejeter", "")])
+
+    def test_card_not_answered_stays_pending(self):
+        code, data = self.answer(("D1", self.ACCEPT), ("D2", "- Not answered"))
+        self.assertEqual((code, data["statut"], data["en_attente"]), (3, "partiel", ["D2"]))
+
+    def test_card_corriger_without_value(self):
+        code, data = self.answer(("D1", "- Corriger (`corriger`)"))
+        self.assertEqual((code, data["en_attente"]), (3, ["D1", "D2"]))
+
+    def test_card_note_or_annotation_records_nothing(self):
+        for tail in ("Additional note:\nrevoir D1\n", "Annotations:\n> citation\nrevoir D1\n"):
+            with self.subTest(tail=tail):
+                code, data = self.answer(("D1", self.ACCEPT), ("D2", self.REJECT), tail=tail)
+                self.assertEqual((code, data["reponses"]), (3, []), data)
+                self.assertIn("revoir D1", data["questions"][0])
+                self.assertNotIn("validee", self.registry())
+
+    def test_card_ambiguous_answers_record_nothing(self):
+        cases = ("- Accepter (`accepter`)\nmais pas le port", "- surtout pas (`accepter`)", "- Other: Acceptable",
+                 "- Other: Non", "- Other: non, surtout pas", "- valeur sans préfixe")
+        for answer in cases:
+            with self.subTest(answer=answer):
+                code, data = self.answer(("D1", answer))
+                self.assertEqual((code, data["reponses"]), (3, []), data)
+
+    def test_card_free_text_is_not_an_acceptance(self):
+        code, data = self.answer(("D1", "- Other: Acceptable seulement avec x"), gate_decisions=("un",))
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["reponses"][0], {"id": "D1", "reponse": "corriger",
+                                               "valeur": "Acceptable seulement avec x"})
+
+    def test_card_free_text_cannot_answer_another_decision(self):
+        code, data = self.answer(("D1", "- Other: voir\nD2\n- Accepter"))
+        self.assertEqual([a["id"] for a in data["reponses"]], ["D1"])
+        self.assertEqual(data["en_attente"], ["D2"])
+
+    def test_stale_cards_removed(self):
+        _, path = self.card(*[f"d{i}" for i in range(11)])
+        self.card("seule")
+        self.assertFalse(path.with_name("carte-2.json").exists())
+        blocked = json.dumps({"type": "blocage", "text": "arrêt"})
+        code, _, err = self.render(blocked, "parametres", "--card", str(path))
+        self.assertEqual(code, 0, err)
+        self.assertFalse(path.exists())
+
+    def test_foreign_files_kept(self):
+        self.dir.mkdir(parents=True, exist_ok=True)
+        other = self.dir / "carte-2.json"
+        other.write_text("{}", encoding="utf-8")
+        self.card("seule")
+        self.assertTrue(other.exists())
+
+
 class TestSecrets(GateCase):
     def test_secret_in_row_refused_and_not_stored(self):
         bad = rows("a").replace("Résumé court", "mot de passe : DB_PASSWORD=Sup3rSecret99")

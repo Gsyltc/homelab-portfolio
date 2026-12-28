@@ -66,6 +66,10 @@ Règles :
 - **Mention humaine** : le message se clôt par une mention active de l'humain suivi de l'action attendue (syntaxe : [`plateforme.md`](plateforme.md)). L'identifiant est résolu, jamais deviné. Aucune mention humaine hors d'une action réellement attendue.
 - Gate `light`, `granular` ou `explicit` : indiquer laquelle et ce qui avance après la réponse. `light` : gate de QUOI seulement (§3). Sur blocage : mention humaine et issue bloquée.
 
+### Question à choix
+
+Quand la plateforme fournit la primitive « Question à choix » ([`plateforme.md`](plateforme.md)), les décisions sont posées par elle : une question par décision, `Accepter` / `Corriger` / `Rejeter`. La section `## Décisions à prendre` ne garde que `#`, contexte et impact. Au-delà de la limite d'une question, les décisions sont posées par lots successifs, sous une seule notification par gate.
+
 ### Production par script
 
 Le Tech Lead ne rédige ni le tableau ni la numérotation : il fournit le **contenu des lignes** (JSON, une ligne par élément) et lance, depuis le checkout :
@@ -90,6 +94,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 - `--gate-type` : `light` si et seulement si le gate est `proposition-initiale` (défaut du gate) ; `granular` par défaut ailleurs. Toute autre combinaison est refusée.
 - Gate non posté : sans décision ni point bloquant, `render` refuse (code 2) le message **et** la notification.
 - Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Après Corriger ou Rejeter, la ligne est re-présentée avec son `id`.
+- `--card <fichier.json>` écrit la carte de question (10 décisions par fichier) et réduit le tableau.
 - Une ligne ou une réponse qui contient un secret probable est refusée sans être recopiée.
 - `--part notification` produit la consigne du §5 à la place du message.
 - Réponse de l'humain : `gate.py parse --dir <répertoire de relecture>` (texte sur l'entrée standard) renvoie un JSON `statut` (`ok`, `partiel`, `clarification`), `reponses`, `en_attente`, `questions`. Code retour 3 : poser les `questions` à l'humain, sans les résoudre soi-même. Les réponses sans ambiguïté sont écrites au registre.
@@ -136,7 +141,7 @@ Règle de pré-sélection : la proposition par défaut est le résultat de la pr
 
 - **Quand** : à chaque message du Tech Lead qui attend une réponse de l'humain (gate `light`, `granular` ou `explicit`, arbitrage, blocage). **Une notification par message de gate**, pas une par décision, aucune sur un simple compte rendu. **Aucune notification pour un gate non posté** (§2, script).
 - **Qui** : le Tech Lead uniquement. Il délègue l'envoi à l'**Agent de notifications** par une **consigne autosuffisante** (voir ci-dessous), sans fichier YAML ni retour A2A. Les autres agents n'appellent jamais l'Agent de notifications.
-- **Quand exactement** : après la publication du commentaire de gate, pour que la notification renvoie vers un message déjà lisible.
+- **Quand exactement** : après la publication du commentaire de gate, pour que la notification renvoie vers un message déjà lisible. Si la question à choix termine le tour ([`plateforme.md`](plateforme.md)), la consigne est publiée juste avant elle.
 - **Message** : une phrase, produite par `gate.py render --part notification` et transmise telle quelle dans la consigne. Forme : `<Prénom>, merci de <action> de la phase de <phase> pour la stack <stack>`.
 - **Titre** : `<stack> : phase de <phase>`. **Priorité** : `high`. Lien vers l'issue si l'outil le permet.
 - **Contenu interdit** : aucune valeur, aucune décision, aucun secret, aucun détail du livrable. Le message dit quoi faire et où, rien de plus.
