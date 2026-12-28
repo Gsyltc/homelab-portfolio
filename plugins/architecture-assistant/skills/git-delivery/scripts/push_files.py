@@ -7,12 +7,15 @@ Usage :
     push_files.py --url URL --base BASE --branch BRANCHE \\
         --name NOM --email COURRIEL --message MESSAGE \\
         --file SOURCE:CHEMIN_RELATIF [--file ...] \\
-        [--workdir DIR] [--expected-fingerprint SHA256:...] [--dry-run]
+        [--workdir DIR] [--expected-fingerprint SHA256:...] [--hooks] [--dry-run]
 
-Sortie (stdout) : un objet JSON {url, base, branch, commit, pushed, files:[{path, sha256}]}.
+--hooks : lance les hooks `pre-commit` du dépôt sur tous les fichiers du commit, avant celui-ci.
+Sortie (stdout) : un objet JSON {url, base, branch, commit, pushed, hooks, files:[{path, sha256}]},
+`hooks` valant `conformes`, `absents` (dépôt sans `.pre-commit-config.yaml`) ou `non_demandes`.
 Codes de sortie : 0 succès ; 2 usage ou entrée invalide ; 3 branche de base absente ;
 4 branche cible déjà présente ; 5 fichier de destination existant ; 6 empreinte SSH
-différente ; 7 index inattendu ; 1 autre erreur.
+différente ; 7 index inattendu ; 8 hook en erreur ou fichier modifié par un hook ; 9 hooks
+impossibles à exécuter ; 1 autre erreur.
 Toute erreur s'affiche sur stderr ; aucune clé d'hôte n'est écrite dans ~/.ssh/known_hosts.
 """
 from __future__ import annotations
@@ -21,6 +24,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -90,6 +94,60 @@ def checked_ssh_env(url: str, expected: str, tmp: Path) -> dict:
     return env
 
 
+# Seules variables transmises aux hooks (ni secrets, ni `SKIP` ou `PRE_COMMIT_ALLOW_*`).
+_HOOK_ENV = re.compile(r"(?i)^(PATH|HOME|LANG|LANGUAGE|LC_.*|TMPDIR|PRE_COMMIT_HOME|XDG_CACHE_HOME|"
+                       r"TF_PLUGIN_CACHE_DIR|SSL_CERT_FILE|SSL_CERT_DIR|HTTPS?_PROXY|NO_PROXY)$")
+# Messages de `pre-commit` ou du shell quand un hook ne peut pas tourner.
+_NOT_RUNNABLE = re.compile(r"Executable `[\w./-]*` not found|[\w./-]*: command not found|"
+                           r"An unexpected error has occurred|An error has occurred")
+
+
+def hook_report(output: str, dests: list[str]) -> str:
+    """Nom des hooks, fichiers et lignes en cause. La sortie brute n'est jamais recopiée : un hook peut
+    y citer une valeur secrète."""
+    kept: list[str] = []
+    paths = "|".join(map(re.escape, dests))
+    for line in output.splitlines():
+        if m := re.match(r"^- hook id: ([\w.-]+)\s*$", line):
+            kept.append(f"hook {m[1]}")
+        elif m := re.match(r"^\s+(\d+:\d+)\s+error\s.*\(([\w-]+)\)\s*$", line):
+            kept.append(f"  ligne {m[1]} ({m[2]})")
+        else:
+            kept += [f"  {found}" for found in re.findall(rf"(?:{paths})(?::\d+)*", line)]
+    return "\n".join(dict.fromkeys(kept))[:3000]
+
+
+def run_hooks(repo: Path, dests: list[str]) -> str:
+    """Lance les hooks du dépôt sur les fichiers indexés ; les corrections d'un hook ne sont jamais reprises."""
+    if ".pre-commit-config.yaml" in dests:
+        raise Stop(2, "la configuration des hooks ne peut pas faire partie des fichiers livrés avec --hooks")
+    if not (repo / ".pre-commit-config.yaml").is_file():
+        return "absents"
+    binary = shutil.which("pre-commit")
+    if not binary:
+        raise Stop(9, "hooks impossibles à exécuter : pre-commit introuvable")
+    # Une URL de proxy porteuse d'identifiants (`@`) n'est pas transmise.
+    env = {k: v for k, v in os.environ.items()
+           if _HOOK_ENV.match(k) and not (k.upper().endswith("_PROXY") and "@" in v)}
+    tree = run(["git", "write-tree"], cwd=repo).stdout
+    try:
+        res = subprocess.run([binary, "run", "--color", "never"], cwd=repo, env=env,
+                             capture_output=True, text=True, errors="replace", timeout=900)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise Stop(9, f"hooks impossibles à exécuter : {type(exc).__name__}")
+    if res.returncode != 0:
+        output = res.stdout + "\n" + res.stderr
+        cause = _NOT_RUNNABLE.search(output)
+        code = 9 if res.returncode != 1 or cause else 8
+        label = "hooks impossibles à exécuter" if code == 9 else "hook en erreur"
+        raise Stop(code, f"{label}, rien n'est commité ni poussé. Fichiers du commit : {', '.join(dests)}\n"
+                         f"{cause[0] if cause else ''}\n{hook_report(output, dests)}".rstrip())
+    unstaged = run(["git", "diff", "--quiet"], cwd=repo, check=False).returncode
+    if unstaged or run(["git", "write-tree"], cwd=repo).stdout != tree:
+        raise Stop(8, "un hook a modifié un fichier : rien n'est commité ni poussé")
+    return "conformes"
+
+
 def deliver(opts: argparse.Namespace) -> dict:
     pairs = [parse_file_arg(f) for f in opts.file]
     dests = [d for _, d in pairs]
@@ -128,9 +186,11 @@ def deliver(opts: argparse.Namespace) -> dict:
                 raise Stop(1, f"copie différente de la source : {dest}")
 
         run(["git", "add", "--"] + dests, cwd=repo)
-        staged = run(["git", "diff", "--cached", "--name-only"], cwd=repo).stdout.split()
+        staged = run(["git", "diff", "--cached", "--name-only", "-z"], cwd=repo).stdout.split("\0")[:-1]
         if sorted(staged) != sorted(dests):
             raise Stop(7, f"index inattendu : {staged} au lieu de {dests}")
+
+        hooks = run_hooks(repo, dests) if opts.hooks else "non_demandes"
 
         run(["git", "-c", f"user.name={opts.name}", "-c", f"user.email={opts.email}",
              "commit", "-q", "-m", opts.message], cwd=repo)
@@ -142,7 +202,7 @@ def deliver(opts: argparse.Namespace) -> dict:
             pushed = True
         return {
             "url": opts.url, "base": opts.base, "branch": opts.branch,
-            "commit": commit, "pushed": pushed,
+            "commit": commit, "pushed": pushed, "hooks": hooks,
             "files": [{"path": d, "sha256": sha256_of(repo / d)} for d in dests],
         }
     finally:
@@ -160,6 +220,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--file", action="append", required=True, metavar="SOURCE:CHEMIN")
     p.add_argument("--workdir")
     p.add_argument("--expected-fingerprint")
+    p.add_argument("--hooks", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     return p
 

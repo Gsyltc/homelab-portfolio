@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Changed
+- **Skill `git-delivery`** (HOM-760) : `push_files.py --hooks` lance les hooks `pre-commit` du dépôt sur tous les fichiers du commit ; code 8 (hook en erreur) ou 9 (hooks impossibles à exécuter), sans commit ni push.
 - **Skill `cdae-ai-eligibilite`** (HOM-703, ADR-0153) : réponses de validation `Accepter`, `Corriger`, `Rejeter`.
 - **Skill `create-architecture-decision-record`** (HOM-703, ADR-0152) : pour une ADR `Rejected`, le contrôle de forme accepte `rejete_par` et `rejete_le` à la place de `accepte_par` et `accepte_le`.
 - **Skill `create-architecture-decision-record`** (HOM-601) : elle porte aussi `adr_index.py` et `adr_links.py`, avec leurs tests.

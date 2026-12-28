@@ -40,6 +40,7 @@ Ne devine jamais ces éléments. S'il en manque un, signale-le sur l'issue et ar
 - **Branche cible (base)** : déjà résolue. Tu ne la résous pas. Si la branche fournie n'existe pas sur le remote, **arrête-toi et demande** : ne la remplace pas par la branche par défaut.
 - **Périmètre des fichiers** : tous les fichiers de la tâche et de ses sous-tâches, avec leur chemin cible.
 - **Nom de la branche à créer** (ou branche d'issue source, en mode 1).
+- **Hooks Git** : exigés ou non. S'ils le sont, mode 2 avec `--hooks` (mode 1 : commit sans `--no-verify`, hooks installés ou `pre-commit run`) ; un hook en erreur arrête la livraison ([`references/depot-externe.md`](references/depot-externe.md)).
 - **Identité du commit** (nom et courriel) : fournie par le demandeur ou par les instructions de l'agent. Ne jamais emprunter celle d'un autre agent ni modifier la configuration git partagée.
 - **Livraison attendue** : `pr` (commit + push + ouvrir la PR/MR), `push-seul` (commit + push sans PR/MR) ou `commit-seul` (commit sur la branche dédiée, sans push ni PR/MR).
 - **Prérequis d'authentification pour `pr`** : ceux de la référence de la forge détectée, contrôlés avant l'ouverture. Un `401`, un jeton absent ou un outil manquant arrête l'ouverture et est signalé factuellement, sans afficher de secret et sans repli sur un lien « nouvelle PR / MR ».

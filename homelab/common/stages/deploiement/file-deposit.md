@@ -17,7 +17,7 @@ requires_stage_any_of: {compose-terraform: [terraform-configuration, docker-comp
 sensors: [workspace-resolved, version-livrables]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Configuration validée + prérequis du répertoire vérifiés + fichiers du répertoire de relecture `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
-outputs: "Fichiers déplacés vers les répertoires de travail, vérifiés ; répertoire de relecture réduit à `parametres.json`, `decisions.json` et `actions-humaines.json`"
+outputs: "Fichiers déplacés vers les répertoires de travail, vérifiés ; répertoire de relecture réduit à `parametres.json`, `decisions.json`, `actions-humaines.json` et `versions.json`"
 ---
 
 # Dépôt des fichiers dans les répertoires de travail (sur confirmation)
@@ -44,7 +44,7 @@ Les chemins de destination sont **proposés dans le message de validation finale
 
 ### Step 2 — Déplacer depuis `.a-valider/`
 
-Après confirmation, **déplacer** (et non copier) les fichiers depuis `.a-valider/<id-tâche>/<stack>/` vers leurs emplacements définitifs. `parametres.json` n'est pas déposé : il reste en place (Step 4). `decisions.json` et `actions-humaines.json` restent en place jusqu'à la clôture. `preselection.json` et `versions.json` ne sont pas déposés : ils sont supprimés au Step 4. Ne jamais écraser un fichier existant sans l'avoir signalé à l'humain.
+Après confirmation, **déplacer** (et non copier) les fichiers depuis `.a-valider/<id-tâche>/<stack>/` vers leurs emplacements définitifs. `parametres.json` n'est pas déposé : il reste en place (Step 4). `decisions.json` et `actions-humaines.json` restent en place jusqu'à la clôture. `preselection.json` n'est pas déposé : il est supprimé au Step 4. `versions.json` n'est pas déposé : il reste en place pour [`remote-push`](remote-push.md). Ne jamais écraser un fichier existant sans l'avoir signalé à l'humain.
 
 ### Step 3 — Vérifier après déplacement
 
@@ -52,7 +52,7 @@ Vérifier les fichiers déplacés : présence à l'emplacement définitif et **`
 
 ### Step 4 — Réduire le répertoire de relecture
 
-Une fois la vérification réussie, supprimer de `.a-valider/<id-tâche>/<stack>/` tout fichier **sauf `parametres.json`, `decisions.json` et `actions-humaines.json`**, y compris sans `autorisation_ecriture_vault`. `parametres.json` reste lisible par [`vault-keys-write`](vault-keys-write.md), [`version-key-write`](version-key-write.md), [`kestra-deployment`](kestra-deployment.md) Step 2 et [`closure`](closure.md), qui supprime le répertoire. `parametres.json` ne contient aucune valeur (noms, catégories, états), hors la version de l'image, non secrète ; `decisions.json` ne contient aucun secret ([`review-directory.md`](../../protocols/review-directory.md)).
+Une fois la vérification réussie, supprimer de `.a-valider/<id-tâche>/<stack>/` tout fichier **sauf `parametres.json`, `decisions.json`, `actions-humaines.json` et `versions.json`**, y compris sans `autorisation_ecriture_vault`. `parametres.json` reste lisible par [`vault-keys-write`](vault-keys-write.md), [`version-key-write`](version-key-write.md), [`kestra-deployment`](kestra-deployment.md) Step 2 et [`closure`](closure.md), qui supprime le répertoire. `parametres.json` ne contient aucune valeur (noms, catégories, états), hors la version de l'image, non secrète ; `decisions.json` ne contient aucun secret ([`review-directory.md`](../../protocols/review-directory.md)).
 
 - La suppression fait partie du dépôt autorisé par `autorisation_depot` ; consigner sur l'issue les noms des fichiers supprimés.
 - Échec de vérification : **conserver** le répertoire entier et le signaler à l'humain.

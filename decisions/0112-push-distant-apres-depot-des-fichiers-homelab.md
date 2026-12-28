@@ -127,6 +127,7 @@ La référence est la décision retenue. ALT-004 égale la référence sur le to
 ## Historique des amendements
 
 - 2026-12-24 : remplacement partiel par [ADR-0137](0137-creation-de-mr-fusion-humaine-et-alignement-local.md) (HOM-569) — la décision 5 (`push seul`, aucune PR / MR) et la décision 9 (création de PR / MR hors périmètre) sont remplacées : à la gate, proposition par défaut ✅ `Commit + Push + PR/MR`, Redo `Commit seul`, Modify libre, fusion toujours soumise à une seconde approbation humaine explicite, alignement local non destructif sur `master` après confirmation du merge. Les décisions 1 à 4 et 6 à 8 restent en vigueur.
+- 2026-12-28 : remplacement partiel par [ADR-0161](0161-homelab-lint-des-fichiers-avant-la-livraison-git.md) — les décisions 6 et 7 sont complétées et remplacées en partie : la version publiée peut différer de la version validée par la seule forme ; un hook Git en échec donne lieu à un renvoi au producteur puis à une notification.
 
 ## Références
 

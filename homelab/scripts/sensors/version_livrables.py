@@ -23,10 +23,12 @@ from sensorlib.context import Ctx, no_scope, res  # noqa: E402
 ID = "version-livrables"
 
 REQUIRED = {
-    "compose": ("yaml-validity", "plaintext-secret", "swarm-deploy-section", "traefik-coherence"),
-    "tfvars": ("terraform-no-sni", "plaintext-secret"),
+    "compose": ("yaml-validity", "plaintext-secret", "swarm-deploy-section", "traefik-coherence", "lint-compose"),
+    "tfvars": ("terraform-no-sni", "plaintext-secret", "lint-terraform"),
 }
 VERDICTS = {"conforme", "ecart", "indisponible"}
+# Contrôles de passage : leur verdict doit être `conforme`, pas seulement présent.
+BLOCKING = ("lint-compose", "lint-terraform")
 NOT_DELIVERABLE = {"versions.json", "parametres.json", "preselection.json"}
 
 
@@ -74,6 +76,8 @@ def check(data: dict, folder: Path) -> list[str]:
                 gaps.append(f"{name} : verdict `{sid}` absent")
             elif v.get("sha256") != actual:
                 gaps.append(f"{name} : verdict `{sid}` périmé (autre sha256)")
+            elif sid in BLOCKING and v["verdict"] != "conforme":
+                gaps.append(f"{name} : `{sid}` non conforme ({v['verdict']})")
     registered = set(livrables)
     for f in sorted(folder.iterdir()):
         if f.is_file() and f.name not in NOT_DELIVERABLE and kind(f.name) and f.name not in registered:

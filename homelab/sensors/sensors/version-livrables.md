@@ -57,10 +57,11 @@ Fichier : `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/versions.json`.
 | Présence | Chaque livrable de `versions.json` existe dans le même répertoire. |
 | Version | Le `sha256` du fichier présent est celui de `versions.json`. |
 | Livrables non enregistrés | Un compose (`*.yml`, `*.yaml`) ou un `.tfvars` du répertoire absent de `versions.json` est un écart. |
-| Verdicts requis | Compose : `yaml-validity`, `plaintext-secret`, `swarm-deploy-section`, `traefik-coherence`. `.tfvars` : `terraform-no-sni`, `plaintext-secret`. Chacun doit exister avec `verdict` ∈ `conforme` / `ecart` / `indisponible`. |
+| Verdicts requis | Compose : `yaml-validity`, `plaintext-secret`, `swarm-deploy-section`, `traefik-coherence`, `lint-compose`. `.tfvars` : `terraform-no-sni`, `plaintext-secret`, `lint-terraform`. Chacun doit exister avec `verdict` ∈ `conforme` / `ecart` / `indisponible`. |
+| Passage | `lint-compose` et `lint-terraform` doivent être `conforme`. |
 | Verdict périmé | Le `sha256` d'un verdict diffère de celui du livrable : verdict absent (SG-2). |
 
-Le sensor ne juge pas le **contenu** des verdicts : un `ecart` ou un `indisponible` y reste visible et se traite chez le propriétaire du sensor. Il garantit que les verdicts portent sur la version qui sera déposée. `parametres.json`, `preselection.json` et `versions.json` ne sont pas des livrables.
+Hors `lint-<type>`, le sensor ne juge pas le **contenu** des verdicts : un `ecart` ou un `indisponible` y reste visible et se traite chez le propriétaire du sensor. Il garantit que les verdicts portent sur la version qui sera déposée. `parametres.json`, `preselection.json` et `versions.json` ne sont pas des livrables.
 
 ## Sortie (piste d'audit)
 

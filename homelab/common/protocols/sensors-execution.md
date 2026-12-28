@@ -22,7 +22,7 @@ Chaque manifeste fixe le **contrat** (périmètre de déclenchement, règles, so
 | `python3 "$CORE_HOME/homelab/scripts/sensors/<id avec _>.py" --root <projet> [--path <fichier>...]` | Exécute un sensor seul (ex. `yaml_validity.py`) : un script par sensor |
 | `python3 "$CORE_HOME/homelab/sensors/hooks/post_write.py"` | Hook d'écriture : lit le JSON du harnais sur stdin, lance les sensors `fire_on: write` |
 
-Python 3.9+, bibliothèque standard uniquement (aucune dépendance ; le parsing YAML des composes est assuré par un mini-analyseur **statique** interne, pas PyYAML). Tests : `python3 -m unittest discover -s homelab/scripts/tests`.
+Python 3.9+, bibliothèque standard uniquement (hors `lint-<type>`, qui appellent `prettier` 3.10.3, `yamllint`, `terraform` ou `ansible-lint` ; `forme_seule.py` et `versions.py` requièrent PyYAML ; le parsing YAML des composes est assuré par un mini-analyseur **statique** interne, pas PyYAML). Tests : `python3 -m unittest discover -s homelab/scripts/tests`.
 
 Le code retour est **0** même en écart. `--strict`, placé avant la sous-commande, renvoie 1 en cas d'écart ou de `⛔` : usage CI. `--format json` donne une sortie exploitable par un script.
 
@@ -36,6 +36,8 @@ Le code retour est **0** même en écart. `--strict`, placé avant la sous-comma
   - `required-parameters` : contrôle de `parametres.json` au gate `phase2-sortie` ;
   - `preselection-complete` : contrôle de `preselection.json` du Cadrage, avant `required-parameters`, gate `phase2-sortie` ;
   - `version-impact-acceptance` (bloquant sur tous les scopes) : acceptation formelle dédiée de l'humain après un halt d'impact de version, gates `phase1-sortie-version-update` et `phase1-sortie` (analyse présente, y compris après report vers `security-patch`).
+
+**Bloquants sur tous les scopes** : `lint-compose`, `lint-terraform`, `lint-ansible`, contrôles de passage d'une production. `lint-ansible` attend son producteur.
 
 Sensors de faits branchés à la sortie de l'Initialisation (`phase0-sortie`) : `workspace-resolved` (bloquant), `stack-detection`, `domain-detection`. `version-impact-checks` est branché à `phase1-sortie-version-update`.
 

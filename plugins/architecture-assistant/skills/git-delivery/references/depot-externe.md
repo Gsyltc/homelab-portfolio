@@ -15,7 +15,7 @@ python3 scripts/push_files.py \
   --url "<url>" --base "<base>" --branch "<nouvelle-branche>" \
   --name "<nom>" --email "<courriel>" --message "<message>" \
   --file "<source>:<chemin/relatif/cible>" [--file ...] \
-  [--expected-fingerprint "SHA256:..."] [--dry-run]
+  [--expected-fingerprint "SHA256:..."] [--hooks] [--dry-run]
 ```
 
 `--dry-run` fait tout sauf le push : à lancer d'abord quand un doute existe.
@@ -30,7 +30,20 @@ Le script, dans l'ordre :
 6. commite avec l'identité fournie (`git -c`, sans toucher à la configuration git), pousse sans force ;
 7. supprime le clone et imprime un JSON : `commit`, `branch`, `pushed`, `files` avec leur `sha256`.
 
-Le JSON alimente la remontée. Pour `commit-seul`, reproduire les vérifications 1 à 5 dans le clone jetable, commiter avec l'identité fournie (`git -c`) puis supprimer le clone **sans push** ; remonter le hash du commit avec les `sha256` des fichiers. Après le push, la livraison `pr` ou `push-seul` suit la référence de la forge ; sur `401` ou authentification absente pour `pr`, signaler le blocage sans repli sur un lien « nouvelle PR / MR ».
+Le JSON alimente la remontée. Pour `commit-seul`, reproduire les vérifications 1 à 5 dans le clone jetable (et `pre-commit run` si les hooks sont exigés), commiter avec l'identité fournie (`git -c`) puis supprimer le clone **sans push** ; remonter le hash du commit avec les `sha256` des fichiers. Après le push, la livraison `pr` ou `push-seul` suit la référence de la forge ; sur `401` ou authentification absente pour `pr`, signaler le blocage sans repli sur un lien « nouvelle PR / MR ».
+
+## Hooks du dépôt (`--hooks`)
+
+À passer quand le demandeur exige les hooks Git. En cas d'erreur, le script ne rend que les noms de hooks, les fichiers et les lignes, jamais la sortie brute. Le script lance `pre-commit run` sur tous les fichiers indexés, avant le commit, sans les secrets de l'environnement ni `SKIP`.
+
+| Résultat | Code | Conduite |
+| --- | --- | --- |
+| Hooks conformes | 0 (`"hooks": "conformes"`) | Livraison normale |
+| Dépôt sans `.pre-commit-config.yaml` | 0 (`"hooks": "absents"`) | Livraison, avec un avertissement dans la remontée |
+| Hook en erreur, ou fichier modifié par un hook | 8 | Aucun commit ni push : remonter les hooks et les fichiers en cause, sans corriger soi-même |
+| Hooks impossibles à exécuter (outil absent, hooks non téléchargeables) | 9 | Aucun commit ni push : remonter la cause |
+
+Jamais `--no-verify`, ni relance sans `--hooks`. Aucune valeur secrète dans la remontée.
 
 ## Clé d'hôte SSH
 

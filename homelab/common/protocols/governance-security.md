@@ -128,6 +128,7 @@ Chaque sensor tourne **une fois par version** (`sha256`), chez son **propriétai
 | Propriétaire | Sensors lancés | Moment |
 | --- | --- | --- |
 | **Auteur** (Spécialiste Docker / Terraform) | `yaml-validity`, `plaintext-secret`, `terraform-no-sni` | à l'écriture |
+| **Auteur** (Spécialiste Docker / Terraform) | `lint-compose`, `lint-terraform` | avant de rendre le livrable |
 | **Analyste QA** | `swarm-deploy-section`, `traefik-coherence` | à la vérification QA |
 | **Spécialiste Déploiement** | `vault-secret-exists` | au dépôt |
 | **Architecte de sécurité**, **Tech Lead** (contrôle qualité central) | aucun | ils consomment les verdicts |
