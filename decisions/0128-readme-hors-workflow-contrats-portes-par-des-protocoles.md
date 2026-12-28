@@ -118,6 +118,7 @@ Les README sont retirés, leur contenu va dans les protocoles.
 ## Historique des amendements
 
 - 2026-12-27 : la décision s'applique aussi au workflow `homelab`. Ses contrats passent dans `homelab/common/protocols/learning-loop.md`, `sensors-execution.md` et `governance-security.md` ; les README `homelab/rules/` et `homelab/sensors/` gardent l'explication humaine ; la règle `readme-reference` est activée (HOM-602).
+- 2026-12-28 : la décision s'applique aussi au workflow `matching-cv-ao`. La procédure de lancement des sensors passe dans `matching-cv-ao/common/protocols/sensors-execution.md`, la déclaration d'un scope dans `scopes-and-axes.md` ; les README `matching-cv-ao/sensors/` et `matching-cv-ao/scopes/` gardent l'explication humaine ; la règle `readme-reference` est activée (HOM-524).
 
 ## Références
 

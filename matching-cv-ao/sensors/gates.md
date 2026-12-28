@@ -2,7 +2,7 @@
 
 Manifeste déclaratif des **verification gates** du workflow Matching AO ↔ CV. **Advisory** : produit un rapport, ne bloque jamais le gate humain.
 
-**Exécution** : procédure unique de lancement (qui, quand, comment consigner) dans [sensors/README](README.md#lancer-un-sensor--procédure-unique).
+**Exécution** : procédure unique de lancement (qui, quand, comment consigner) dans [sensors-execution](../common/protocols/sensors-execution.md#lancer-un-sensor--procédure-unique).
 
 À chaque **frontière de phase**, en amont de la validation humaine, contrôles déterministes :
 

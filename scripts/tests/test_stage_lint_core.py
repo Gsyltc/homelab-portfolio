@@ -762,12 +762,12 @@ class CompartimentsTest(CoreRulesCase):
 
 
 class AutresWorkflowsTest(unittest.TestCase):
-    """`homelab` active `readme-reference`, `gate-artefact` et `autorisation-validation`, `matching-cv-ao` aucune."""
+    """`homelab` active `readme-reference`, `gate-artefact` et `autorisation-validation`, `matching-cv-ao` `readme-reference`."""
 
     def test_regles_facultatives_hors_core(self) -> None:
         for wf, expected in (("homelab", ["readme-reference", "gate-artefact", "autorisation-validation",
                                        "agent-inconnu", "conducteur-stages"]),
-                             ("matching-cv-ao", ["agent-inconnu", "conducteur-stages"])):
+                             ("matching-cv-ao", ["agent-inconnu", "conducteur-stages", "readme-reference"])):
             cfg = REPO / wf / "common" / "stage-lint.json"
             if cfg.is_file():
                 self.assertEqual(json.loads(cfg.read_text(encoding="utf-8")).get("enabled_rules", []), expected, wf)
@@ -804,7 +804,7 @@ class AutresWorkflowsTest(unittest.TestCase):
         _, devs, unavailable = stage_lint.lint(REPO, ["matching-cv-ao"])
         self.assertEqual(([d.to_dict() for d in devs], unavailable), ([], []))
 
-    def test_matching_cv_ao_sans_regle_facultative(self) -> None:
+    def test_matching_cv_ao_sans_ecart_facultatif(self) -> None:
         _, devs, unavailable = stage_lint.lint(REPO, ["matching-cv-ao"])
         optional = set(stage_lint.OPTIONAL_RULES)
         self.assertEqual(unavailable, [])

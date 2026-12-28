@@ -8,6 +8,9 @@ ce fichier en donne la lecture chronologique côté produit.
 
 ## [Non publié]
 
+### Changed
+- **`matching-cv-ao` : les README sont hors workflow** (HOM-524, ADR-0128 amendée). La procédure de lancement des sensors passe dans le protocole `sensors-execution.md`, la déclaration d'un scope dans `scopes-and-axes.md`. Aucun fichier du workflow ne renvoie plus à un README ; la règle `readme-reference` de `stage_lint` le vérifie.
+
 ## [v2.2-portfolio] — 2026-12-27
 
 ### Changed

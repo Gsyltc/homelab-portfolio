@@ -129,7 +129,7 @@ Un agent **ne conclut pas** s'il ne peut pas attester chaque point. Un seul poin
 
 ## Gates & sensors — clauses de sécurité (SG-1..6)
 
-Applicables aux manifestes de [`sensors/`](../../sensors/README.md) et à leurs verdicts.
+Applicables aux manifestes de [`sensors/`](../../sensors/) et à leurs verdicts.
 
 - **SG-1 — intégrité du canal des manifestes** : aucun manifeste de gate ou de sensor n'est ajouté, modifié ou supprimé hors PR revue. Chaque manifeste porte `origine` (issue) et `date` ; sans eux, il est invalide. Affaiblir un check exige une revue de sécurité de la modification et une validation humaine.
 - **SG-2 — indisponible ≠ conforme** : check non exécuté, en erreur ou hors périmètre ⇒ `⛔ indisponible`, tracé comme un écart, jamais comme un vert. Un signal attendu et absent est un écart.

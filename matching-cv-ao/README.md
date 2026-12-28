@@ -33,6 +33,7 @@ matching-cv-ao/
 │   │   ├── stage-protocol.md           # Cycle générique d'exécution
 │   │   ├── governance-security.md      # Acteurs, communication, garde-fous
 │   │   ├── reviewer.md                 # Revue de cohérence
+│   │   ├── sensors-execution.md        # Lancement des sensors & gates
 │   │   └── scopes-and-axes.md          # Scopes & axes
 │   └── stages/{initialisation,analyse,matching,validation,cloture}/
 ├── scopes/                             # standard · complex · express · format-cv · export-cv
