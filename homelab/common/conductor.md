@@ -229,6 +229,8 @@ Règle unique : [`protocols/governance-security.md`](protocols/governance-securi
 ## Délégation et revue
 
 - Chaque livrable est porté par une sous-issue d'étape 1 (en cours → terminé).
+- Les producteurs rappellent toujours le Tech Lead ; correctifs et re-revues rouvrent les tâches existantes.
+- Écart critique ou majeur en revue : halt-and-ask, issue bloquée, notification.
 - Actions humaines requises : confirmées une par une avant le lancement du déploiement.
 - Revue QA + sécurité **unique**, en fin de Production, sur le lot complet : [`protocols/reviewer.md`](protocols/reviewer.md) § Parcours de revue unique.
 - [`central-quality-control`](stages/production/central-quality-control.md) ne démarre qu'après cette revue (barrière de stage) ; il rend la synthèse unique et le branchement par gravité, puis l'aiguillage GO / RENVOI sans point ouvert.
@@ -322,9 +324,9 @@ sequenceDiagram
         Note over S,SA: Revue unique en fin de Production (etape 2)
         S->>K: Tache de revue QA
         S->>SA: Tache de revue securite
-        K-->>S: Rapport QA (tache close, sans mention)
-        SA-->>S: Jugement de posture (tache close, sans mention)
-        Note over S: Reveil unique a la jointure, synthese unique
+        K-->>S: Rapport QA (grave : tache bloquee + mention)
+        SA-->>S: Jugement de posture (grave : tache bloquee + mention)
+        Note over S: Les deux rapports remis, synthese unique
         Note over S: Barriere de stage : central-quality-control
         S->>S: Controle qualite central (PHASE 3)
     else Flux n8n, scope n8n-ecriture (PHASES 2 a 5)

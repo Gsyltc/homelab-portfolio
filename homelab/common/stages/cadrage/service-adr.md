@@ -75,7 +75,7 @@ Deux revues, l'une après l'autre, chacune par une tâche de revue distincte, ja
 1. **Analyste QA** : cohérence avec les ADR existantes, absence de conflit, complétude de la recherche de remplacement, conformité au modèle.
 2. **Architecte de sécurité Homelab** : exposition, authentification, secrets, données, impacts de sécurité de la demande sur le service. Revue adversariale (plancher SG-3).
 
-Chaque reviewer joint son rapport et clôt sa tâche. Aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un `Corriger` ou un `Rejeter` de l'humain (Step 6). Ses notes sont reportées **telles quelles** par l'auteur dans `## Notes d'implémentation` (`IMP-NNN`, marquées `[cohérence]` ou `[sécurité]`). Un désaccord avec une note est signalé au reviewer, pas tranché seul.
+Chaque reviewer joint son rapport et clôt sa tâche, quelle que soit la gravité : ces revues ne bloquent pas, leurs constats sont présentés au gate du Step 6. Aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un `Corriger` ou un `Rejeter` de l'humain (Step 6). Ses notes sont reportées **telles quelles** par l'auteur dans `## Notes d'implémentation` (`IMP-NNN`, marquées `[cohérence]` ou `[sécurité]`). Un désaccord avec une note est signalé au reviewer, pas tranché seul.
 
 ### Step 6 — Gate granulaire de QUOI
 
@@ -85,6 +85,7 @@ Un seul message, au format [`output-format`](../../protocols/output-format.md) �
 - la décision (ajout, modification, suppression ou remplacement), sa justification et le tableau des valeurs retenues ;
 - chaque candidat de remplacement, avec son pour / contre ;
 - chaque lien vers une ADR active, avec son verdict ;
+- chaque constat de revue `critical` ou `major`, sur sa propre ligne, en tête ;
 - le passage de l'ancienne ADR à `Superseded` (remplacement seulement) : décidé ici, appliqué après la confirmation humaine du retrait, ou de la mise en place pour une modification ([`closure`](../deploiement/closure.md) Step 2) ;
 - les notes d'implémentation de sécurité, avec le rapport joint ;
 - les notes d'implémentation de cohérence, avec le rapport joint.
@@ -95,7 +96,7 @@ L'humain décide :
 
 - **`Accepter` sur toutes les lignes** : `## Status` passe à `Accepted` ; renseigner `accepte_par` et `accepte_le`. Le workflow continue en Production.
 - **`Rejeter` sur une ligne qui refuse l'ADR** (prime sur les autres réponses) : `## Status` passe à `Rejected` ; les raisons du refus et ce qui pourrait changer l'avis sont ajoutés à `Contexte` / `Alternatives étudiées` avant le passage au statut. Aucune production, aucun déploiement. L'issue n'est pas terminée avant le Step 7 : la trace d'un refus n'est durable qu'une fois l'ADR commitée.
-- **`Corriger`, ou `Rejeter` sur une autre ligne** : reprendre à l'étape concernée, avec une autre proposition après `Rejeter`. Toute modification du contenu de l'ADR, sans exception, rejoue les deux revues du Step 5, la revue de sécurité comprise (plancher SG-3). Une correction qui change un paramètre s'applique comme au [`required-parameters-collection`](required-parameters-collection.md) Step 11 point 1 (`parametres.json`, sensor, clés Vault induites, reprise de la pré-sélection).
+- **`Corriger`, ou `Rejeter` sur une autre ligne** : reprendre à l'étape concernée, avec une autre proposition après `Rejeter`. Toute modification du contenu de l'ADR, sans exception, rejoue les deux revues du Step 5, la revue de sécurité comprise (plancher SG-3), en rouvrant les tâches de revue existantes. Une correction qui change un paramètre s'applique comme au [`required-parameters-collection`](required-parameters-collection.md) Step 11 point 1 (`parametres.json`, sensor, clés Vault induites, reprise de la pré-sélection).
 
 Une ADR `Accepted` est immuable : toute évolution passe par `## Historique des amendements` ou par une nouvelle ADR.
 

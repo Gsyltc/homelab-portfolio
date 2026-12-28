@@ -18,7 +18,7 @@ requires_stage_any_of: {compose-terraform: [terraform-configuration, docker-comp
 sensors: [swarm-deploy-section, plaintext-secret, traefik-coherence, terraform-no-sni]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Livrables produits : docker-compose et / ou configuration Terraform (.tfvars)"
-outputs: "Rapport QA YAML par livrable (compose : syntaxe, Swarm, hardening, Traefik ; Terraform : structure HCL, template, variables, absence de ${SNI}/secret) — verdict OK / RENVOI / BLOQUE + classification (critical / warning / info) ; sur défaut, RENVOI remis au Tech Lead, qui synthétise avec la revue sécurité avant tout renvoi au spécialiste créateur"
+outputs: "Rapport QA YAML par livrable (compose : syntaxe, Swarm, hardening, Traefik ; Terraform : structure HCL, template, variables, absence de ${SNI}/secret) — verdict OK / RENVOI / BLOQUE + classification (critical / major / warning / info) ; sur défaut, RENVOI remis au Tech Lead, qui synthétise avec la revue sécurité avant tout renvoi au spécialiste créateur"
 ---
 
 # Vérification qualité des livrables (Analyste QA)
@@ -39,7 +39,7 @@ Le Tech Lead ouvre la tâche de l'Analyste QA en même temps que celle de la rev
 
 - Aucune revue pendant la Production : la QA n'intervient qu'à cette étape.
 - Une seule passe sur le lot complet (compose et `.tfvars`), tous les points d'un coup, numérotation `P1…` stable.
-- Après un lot de correctifs, une nouvelle tâche ne revoit que les `points_corriges` et leurs effets directs.
+- Après un lot de correctifs, la même tâche est rouverte et ne revoit que les `points_corriges` et leurs effets directs.
 
 ### Step 2 — Vérifier le Terraform (volet `.tfvars`, skill `terraform-qa`)
 
@@ -54,9 +54,9 @@ Sur les scopes produisant du Terraform, analyser le livrable `.tfvars` (skill `t
 
 Classement et rapport :
 
-1. Classer les problèmes (critical / warning / info).
+1. Classer les problèmes (critical / major / warning / info).
 2. Rédiger chaque point de façon **autosuffisante** (`constat` / `cause` / `correction` / `domaine_correction`) dans le rapport YAML (`report-format.schema.yaml`).
-3. Au moins un défaut `critical` / `warning` : `verdict = RENVOI`, rapporté au **Tech Lead** (qui renvoie au Spécialiste Terraform après synthèse).
+3. Au moins un défaut `critical` / `major` / `warning` : `verdict = RENVOI`, rapporté au **Tech Lead** (qui renvoie au Spécialiste Terraform après synthèse).
 4. Sinon : `verdict = OK`.
 
 ### Step 3 — Analyser et classer le compose (revue adversariale — plancher SG-3)
@@ -71,7 +71,7 @@ Sur les scopes produisant un compose, analyser :
 
 Classement et rapport :
 
-1. Classer les problèmes (critical / warning / info).
+1. Classer les problèmes (critical / major / warning / info).
 2. Rédiger chaque point de façon **autosuffisante** dans le rapport YAML.
 3. Au moins un défaut : `verdict = RENVOI`, rapport rendu au **Tech Lead** (qui renvoie au Spécialiste Docker après synthèse).
 4. Sans défaut : `verdict = OK`.
@@ -89,7 +89,7 @@ Lancer le sensor `traefik-coherence`, puis vérifier via **`traefik-manager-read
 
 ### Step 5 — Rapport au Tech Lead (aucune correction directe)
 
-**La QA remet son rapport au Tech Lead et à lui seul** : elle joint le YAML à sa tâche et la clôt, sans commentaire ni mention ([`reviewer.md`](../../protocols/reviewer.md) § Fin de revue).
+**La QA remet son rapport au Tech Lead et à lui seul** : elle joint le YAML à sa tâche, puis la clôt, ou la bloque sur un écart critique ou majeur ; mention du Tech Lead selon [`reviewer.md`](../../protocols/reviewer.md) § Fin de revue.
 
 - Elle ne mentionne **jamais** le spécialiste créateur et ne déclenche aucune correction.
 - Elle ne s'adresse **jamais** à l'humain : sur un rapport bloquant, le Tech Lead présente le point.

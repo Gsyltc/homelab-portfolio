@@ -3,7 +3,7 @@
 Source unique du **compte-rendu de revue** remonté par un reviewer au Tech Lead Homelab en fin de mission. Ce protocole et le schéma [`report-format.schema.yaml`](report-format.schema.yaml) font foi ; fiches d'agent et de stage le **référencent** sans le redupliquer (SG-1 / SEC-5).
 
 - **Position dans le message A2A** : le rapport reviewer est la forme détaillée du `retour` / `rapport-verification`. L'enveloppe commune est définie une seule fois dans [`governance-security.md`](governance-security.md) § « Schéma du message A2A ».
-- **Champs propres au reviewer** : `verdict`, `points[]` classés (`critical/warning/info`), `sensors[]` (équivalent de `sensors_resultats`). Ils ne contredisent pas l'enveloppe.
+- **Champs propres au reviewer** : `verdict`, `points[]` classés (`critical/major/warning/info`), `sensors[]` (équivalent de `sensors_resultats`). Ils ne contredisent pas l'enveloppe.
 - **Sérialisation** : YAML, fichier `review-<agent>-<stack>.yaml` joint au commentaire.
 - **Objectif** : un retour minimal, uniforme et déterministe. Le Tech Lead route sans relire de prose et compose seul la communication vers l'humain.
 
@@ -12,7 +12,7 @@ Source unique du **compte-rendu de revue** remonté par un reviewer au Tech Lead
 Règles communes (mention, accusé de déclenchement, reprise unique) : [`governance-security.md`](governance-security.md) § « Règle A2A », « Retour A2A ». Spécifique au reviewer, en toute dernière action (succès, échec ou blocage) :
 
 1. Écrire le rapport conforme au schéma dans `review-<agent>-<stack>.yaml` (tokens en `kebab-case`, `<agent>` = valeur de l'enum `agent`).
-2. Le joindre à la **tâche de revue** (commentaire d'une ligne : `verdict` + nom du fichier, **sans mention**), puis la clore. La jointure réveille le Tech Lead une seule fois ([`reviewer.md`](reviewer.md) § Fin de revue).
+2. Le joindre à la **tâche de revue** (commentaire d'une ligne : `verdict` + nom du fichier), puis la clore ou la bloquer et mentionner le Tech Lead selon [`reviewer.md`](reviewer.md) § Fin de revue.
 3. Revue impossible à remettre (aucun rapport exploitable) : tâche non close, même commentaire **avec** mention valide du Tech Lead. Le détail vit dans le YAML, jamais dans le thread.
 
 ### Exemple de rapport YAML
@@ -48,7 +48,7 @@ report:
 Le contrat complet (types, enums, obligations) est porté par [`report-format.schema.yaml`](report-format.schema.yaml). Points saillants :
 
 - `verdict` — `OK` | `RENVOI` | `BLOQUE`, lu directement par le Tech Lead pour l'aiguillage macro.
-- `points[]` — **trié par gravité décroissante (`critical` en tête)**. Plafond : **3 par défaut, 5 sur `security-patch` / `new-stack`**. Tableau vide = RAS.
+- `points[]` — gravités `critical`, `major`, `warning`, `info` ; **trié par gravité décroissante (`critical` en tête)**. Plafond : **3 par défaut, 5 sur `security-patch` / `new-stack`**. Tableau vide = RAS.
 - `sensors[]` — **verdict de chaque sensor déclaré** dans le champ `sensors:` du stage : c'est ce qui **rend visible que les sensors ont bien été vérifiés**. Un élément `{ id, fire_on, verdict, note }` par sensor — aucune omission (SG-2 : non exécuté = `indisponible`, jamais absent). `verdict` ∈ `conforme` (✅) | `ecart` (⚠️) | `indisponible` (⛔). **Advisory** : miroir des rapports à l'écriture ([`stage-protocol.md`](stage-protocol.md) § 4), ne vaut pas validation. Tableau vide **uniquement** si le stage ne déclare aucun sensor.
 - Chaque élément de `sensors[]` porte aussi, **s'il a été contrôlé sur un livrable précis**, le `sha256` de ce livrable (et `origine: execute | repris`) : c'est ce qui permet de l'enregistrer dans `versions.json` ([`governance-security.md`](governance-security.md) § « Un contrôle, un propriétaire »).
 - Chaque `point` porte `constat` (quoi), `cause` (pourquoi), `correction` (autosuffisante) et un `id` stable (`P1`, `P2`…).
@@ -60,5 +60,5 @@ Le contrat complet (types, enums, obligations) est porté par [`report-format.sc
 
 Le Tech Lead lit le `verdict` (aiguillage immédiat), télécharge le YAML attaché, agrège les `points` des différents spécialistes, **passe en revue le tableau `sensors[]`** (chaque sensor déclaré doit y figurer avec son verdict ; un `indisponible` ou un `ecart` est tracé comme écart au Rapport de vérification, jamais lu comme conforme — SG-2), puis :
 
-- **Renvoi via le Tech Lead** : sur `verdict = RENVOI` d'un QA ou d'une revue sécurité, le rapport va au Tech Lead. Au réveil unique de la jointure, il lit les deux rapports, synthétise, puis transmet **un lot de correctifs** par `id` à l'agent créateur. Il n'y a pas de boucle courte directe QA ↔ spécialiste. Parcours : [`reviewer.md`](reviewer.md) § Parcours de revue unique. Le QA ne modifie jamais le livrable ; le Tech Lead est tenu informé (piste d'audit).
+- **Renvoi via le Tech Lead** : sur `verdict = RENVOI` d'un QA ou d'une revue sécurité, le rapport va au Tech Lead. Les deux rapports remis, il les lit, synthétise, puis transmet **un lot de correctifs** par `id` à l'agent créateur. Il n'y a pas de boucle courte directe QA ↔ spécialiste. Parcours : [`reviewer.md`](reviewer.md) § Parcours de revue unique. Le QA ne modifie jamais le livrable ; le Tech Lead est tenu informé (piste d'audit).
 - **Escalade humaine** : sur `arbitrage_requis = true` (ou tout choix structurant), le Tech Lead décide de l'escalade et **présente l'arbitrage à l'humain en s'appuyant sur `arbitrage_motif`**. Il peut le reformuler, mais le motif doit déjà contenir le choix, les options et le compromis (validation humaine granulaire, invariant). Les spécialistes ne s'adressent jamais directement à l'humain.

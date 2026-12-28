@@ -46,11 +46,11 @@ Quand tous les livrables sont remis, le Tech Lead ouvre la tâche de l'**Archite
 
 ### Step 2 — Jugement de posture et classification
 
-L'Architecte de sécurité Homelab juge la posture et **classe** les constats par gravité (**critique / majeur** vs **non critique / mineur**). Chaque point est rédigé de façon autosuffisante (`constat` / `cause` / `correction` / `domaine_correction`). Il **remet son rapport au Tech Lead** : YAML joint à sa tâche, tâche close, sans commentaire ni mention ([`reviewer.md`](../../protocols/reviewer.md) § Fin de revue).
+L'Architecte de sécurité Homelab juge la posture et **classe** les constats par gravité (`critical`, `major`, `warning`, `info`). Chaque point est rédigé de façon autosuffisante (`constat` / `cause` / `correction` / `domaine_correction`). Il **remet son rapport au Tech Lead** : YAML joint à sa tâche, close ou bloquée et mention du Tech Lead selon la gravité ([`reviewer.md`](../../protocols/reviewer.md) § Fin de revue).
 
 ### Step 3 — Remise au Tech Lead
 
-Le rapport remis (`controle_securite_posture`) clôt la tâche de revue. Le Tech Lead rend la synthèse unique avec la QA et branche par gravité dans [`central-quality-control.md`](central-quality-control.md) Step 0 bis. Aucun reviewer ne s'adresse à l'humain.
+Le rapport remis (`controle_securite_posture`) termine la revue. Le Tech Lead rend la synthèse unique avec la QA et branche par gravité dans [`central-quality-control.md`](central-quality-control.md) Step 0 bis. Aucun reviewer ne s'adresse à l'humain.
 
 Les **invariants non contournables** restent pleins (liste autoritaire : [`governance-security.md` § Invariants non contournables](../../protocols/governance-security.md#invariants-non-contournables)).
 

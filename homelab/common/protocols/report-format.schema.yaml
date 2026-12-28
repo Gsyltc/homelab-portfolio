@@ -155,6 +155,7 @@ $defs:
         description: 'Gravité du point (sert au tri : critical en tête).'
         enum:
         - critical
+        - major
         - warning
         - info
       constat:

@@ -18,7 +18,7 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | **Étiquette** | Marque nommée posée sur l'issue et ses sous-issues. Facultative : sans cette primitive, ne rien poser | Domaine, cible déployée |
 | **Pièce jointe** | Fichier attaché au fil, récupéré par un accès authentifié | Livrables et preuves |
 | **Attestation du serveur d'outils** | Preuve de lecture du guide de bonnes pratiques qu'un serveur d'outils exige avant un appel d'écriture. Publiée par le serveur, renouvelée à intervalle régulier, ce n'est pas un secret | Appels d'écriture Home Assistant ([`home-assistant-produce`](../stages/production/home-assistant-produce.md), [`home-assistant-application`](../stages/deploiement/home-assistant-application.md)) |
-| **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes. Le coordinateur est réveillé **une seule fois**, quand la dernière tâche de l'étape est close | Production (étape 1), revue unique (étape 2) : [`reviewer.md`](reviewer.md) |
+| **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes. Le coordinateur est réveillé quand la dernière tâche de l'étape est close | Production (étape 1), revue unique (étape 2) : [`reviewer.md`](reviewer.md) |
 
 **Règle** : aucun texte du workflow ne code en dur un nom d'outil, une syntaxe de lien ou une commande. Si la plateforme ne fournit pas une primitive, l'agent s'arrête et demande (halt-and-ask) au lieu de contourner.
 
@@ -33,13 +33,14 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
 - **Accusé de déclenchement** : champ `trigger_outcomes` de la réponse de `multica issue comment add`. Correspondance : accepté = déclenchement effectif, refusé = `blocked`, regroupé = `coalesced`, différé = `deferred`.
 - **Pièces jointes** : déposer via `multica attachment upload`, récupérer via `multica attachment download` (ou `multica attachment --help`) ; ne jamais ouvrir directement une URL de ressource Multica.
 - **Jointure d'étape** : sous-issues d'une même issue, option `--stage <N>` de `multica issue create` (ex. `--stage 1` pour les tâches de Production).
-  - Production = étape 1, revue = étape 2, chaque re-vérification = étape suivante. Créer la tâche d'une étape suivante en `todo` : elle démarre quand les étapes précédentes sont closes.
+  - Production = étape 1, revue = étape 2. Correctifs et re-vérifications rouvrent ces tâches : aucune nouvelle tâche. Créer la tâche d'une étape suivante en `todo` : elle démarre quand les étapes précédentes sont closes.
   - Une tâche assignée et créée en `todo` démarre son titulaire sans mention : joindre le YAML `delegation` dès la création (`multica issue create --attachment`).
-  - Tâche close à rouvrir (lot de correctifs) : commentaire avec mention active + YAML `delegation`, puis statut `in_progress`. Le changement de statut seul ne démarre aucun run.
+  - Tâche close ou bloquée à rouvrir (lot de correctifs, re-revue) : commentaire avec mention active + YAML `delegation`, puis statut `in_progress`. Le changement de statut seul ne démarre aucun run.
   - Pièce jointe d'une tâche : `multica issue comment add <sous-issue-id> --attachment <fichier> --content-file <ligne.md>`, sans lien de mention.
   - Le titulaire clôt lui-même sa tâche (`multica issue status <id> done`) à la remise. `in_review` ne clôt pas et ne réveille personne.
-  - Réveil du coordinateur : natif, à la clôture de la dernière tâche de l'étape. Ne pas ajouter de règle `multica issue wakeup create --until-children-done` pour le même réveil.
-  - Une clôture qui ne ferme pas l'étape ne réveille personne.
+  - Réveil du coordinateur : natif à la clôture de la dernière tâche de l'étape, complété par les mentions des producteurs et des reviewers ([`reviewer.md`](reviewer.md) § Fin de revue). Ne pas ajouter de règle `multica issue wakeup create --until-children-done` pour le même réveil.
+  - Une clôture qui ne ferme pas l'étape ne réveille personne sans mention.
+  - Revue avec écart critique ou majeur : `multica issue status <id> blocked`.
 - **Marqueur d'issue** : metadata de l'issue. Clé conforme à `^[a-zA-Z_][a-zA-Z0-9_.-]{0,63}$` (pas de `:`).
   - Poser : `multica issue metadata set <issue-id> --key active_step --value <stack>` ; effacer : `multica issue metadata delete <issue-id> --key <clé>`.
   - Lire : `multica issue list --fields id,identifier,status,metadata --output json` (page suivante : `--offset`). Retenir les issues ouvertes autres que la sienne dont une clé commence par `active_step` et dont la valeur est la stack.

@@ -18,7 +18,7 @@ Portée : sécurité de base d'un homelab (secrets, exposition réseau, permissi
 - **Analyste QA** : contrôle sécurité **technique** (revue adversariale) sur **chaque livrable** de la voie suivie (docker-compose, configuration Terraform ou les deux).
   - Docker : hardening, secrets `_FILE`, exposition, permissions, cohérence Traefik via `traefik-manager-read`.
   - Terraform : structure HCL, cohérence des variables, absence de `${SNI}` (skill `terraform-qa`).
-  - Il **contrôle et classifie** (critical / warning / info) : tout défaut est consigné dans son rapport YAML (`verdict = RENVOI`, points autosuffisants), jamais adressé au spécialiste.
+  - Il **contrôle et classifie** (critical / major / warning / info) : tout défaut est consigné dans son rapport YAML (`verdict = RENVOI`, points autosuffisants), jamais adressé au spécialiste.
 - **Architecte de sécurité Homelab** : **jugement** de posture (voix adoptée / sollicité pour les décisions structurantes de sécurité et la couche `global` des règles).
 - **Déclenché systématiquement** dès qu'un stage produit ou modifie une surface de sécurité (compose, Terraform, hardening, exposition, Traefik, secrets). Le Tech Lead intègre les recommandations **avant** la validation humaine.
 - **Plancher SG-3** : aucun contrôle qualité central, aucun gate / sensor advisory ne peut porter, remplacer, conditionner ni court-circuiter ce contrôle. Un « vert » de gate ne dispense jamais du contrôle sécurité.
@@ -30,6 +30,7 @@ Portée : l'ADR d'un service ou d'une stack (ajout, modification, suppression ou
 - **Deux revues, l'une après l'autre**, chacune par une tâche de revue distincte, jamais par l'auteur de l'ADR (le Tech Lead Homelab). Pas de jointure : le Tech Lead lance la seconde à la remise de la première.
 - **Analyste QA** : cohérence avec les ADR existantes, absence de conflit, complétude de la recherche de remplacement, conformité au modèle, présence du tableau des valeurs retenues et concordance avec `parametres.json`.
 - **Architecte de sécurité Homelab** : impacts de sécurité de la demande sur le service (exposition, authentification, secrets, données). Revue adversariale, plancher SG-3.
+- **Jamais bloquantes** : la tâche est close quelle que soit la gravité ; les constats sont présentés au gate de l'ADR.
 - **Sans gate** : aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un `Corriger` ou un `Rejeter` de l'humain au gate de l'ADR ([`service-adr`](../stages/cadrage/service-adr.md) Step 6). Chaque rapport suit [`report-format.md`](report-format.md) (`review-<agent>-<service>.yaml`) et porte ses notes d'implémentation, que l'auteur reporte telles quelles dans l'ADR.
 - **Recevabilité** : le compte rendu de l'auteur joint la sortie du contrôle de forme (code 0) de la version revue. Sortie absente, en écart, indisponible ou antérieure à la dernière modification : le reviewer refuse l'ADR avec ce motif, sans la revoir sur le fond ; l'auteur corrige et la remet. Le même contrôle conditionne le passage au gate humain.
 - La revue précède toujours le gate granulaire de l'ADR, qui reste la seule validation de fond.
@@ -38,17 +39,17 @@ Portée : l'ADR d'un service ou d'une stack (ajout, modification, suppression ou
 
 Une seule passe QA + sécurité, en fin de Production, sur le lot complet. Les autres textes renvoient ici sans le redécrire.
 
-1. **Production** : aucun reviewer. Les producteurs lancent leurs sensors déterministes ([`stage-protocol.md`](stage-protocol.md) § 4), joignent leur retour et closent leur tâche (étape 1).
-2. **Ouverture** : toutes les tâches de production closes, le Tech Lead vérifie les `sha256` des retours puis ouvre, **dans le même tour**, les deux tâches de revue (étape 2) : Analyste QA et Architecte de sécurité Homelab, **même version**, lot complet, un message A2A `delegation` chacune.
-3. **Revue** : chaque reviewer analyse le lot **une seule fois**, rédige tous ses points d'un coup (numérotation `P1…` stable, un rapport par livrable et par version), joint son rapport ([`report-format.md`](report-format.md)) et clôt sa tâche.
-   - Aucun commentaire de fil ni mention de retour, quel que soit le verdict.
+1. **Production** : aucun reviewer. Les producteurs lancent leurs sensors déterministes ([`stage-protocol.md`](stage-protocol.md) § 4), joignent leur retour, closent leur tâche (étape 1) et rappellent le Tech Lead.
+2. **Ouverture** : toutes les tâches de production closes, le Tech Lead vérifie les `sha256` des retours puis ouvre, **dans le même tour**, les deux tâches de revue (étape 2) : Analyste QA et Architecte de sécurité Homelab, **même version**, lot complet, un message A2A `delegation` chacune. Réveillé à nouveau, il ne recrée jamais des tâches de revue existantes.
+3. **Revue** : chaque reviewer analyse le lot **une seule fois**, rédige tous ses points d'un coup (numérotation `P1…` stable, un rapport par livrable et par version) et joint son rapport ([`report-format.md`](report-format.md)). Gravités : `critical`, `major`, `warning`, `info`.
+   - Clôture, blocage et mention : § Fin de revue.
    - Un retour partiel (une seule des deux tâches close) ne déclenche rien et ne reçoit aucun commentaire.
-4. **Jointure** : la plateforme réveille le Tech Lead **une seule fois**, quand les deux tâches sont closes ([`plateforme.md`](plateforme.md)). Il lit les deux rapports et rend **une synthèse unique** : écarts dédoublonnés, classés, points à décision humaine isolés.
+4. **Jointure** : la clôture des deux tâches réveille le Tech Lead ([`plateforme.md`](plateforme.md)) ; sur un écart critique ou majeur, les mentions des reviewers le rappellent. Il attend les deux rapports, les lit et rend **une synthèse unique** : écarts dédoublonnés, classés, points à décision humaine isolés.
 5. **Suite** :
    - Aucun point ouvert : contrôle qualité central ([`central-quality-control.md`](../stages/production/central-quality-control.md)).
    - Constat critique / majeur ou décision humaine : branchement par gravité et arbitrage humain ([`central-quality-control.md`](../stages/production/central-quality-control.md) Step 0 bis).
    - Constats non critiques seulement : un seul lot de correctifs par livrable.
-6. **Après correctifs** : le Tech Lead rouvre la tâche du producteur par une délégation A2A (mention + YAML `delegation` avec le lot et `points_corriges`). À la remise, une nouvelle étape de revue (mêmes deux tâches, même jointure) a lieu **une seule fois** :
+6. **Après correctifs** : **aucune nouvelle tâche**. Le Tech Lead rouvre la tâche du producteur par une délégation A2A (mention + YAML `delegation` avec le lot et `points_corriges`). À la remise, il rouvre de la même façon les deux tâches de revue existantes, **une seule fois** :
    - Chaque reviewer vérifie les éléments listés et leurs **effets directs** (ex. variable renommée, cohérence Traefik, cohérence compose ↔ tfvars), sans refaire la revue complète.
    - Effet de bord nouveau : ajouté comme **nouveau point**. Modification hors liste : signalée dans son rapport.
 7. **Interventions humaines** : deux points, aucun autre hors halt-and-ask. D'abord l'arbitrage des impacts significatifs (étape 5, `central-quality-control` Step 0 bis), puis la validation granulaire du travail final, seul gate de validation contraignant (invariant).
@@ -60,7 +61,7 @@ flowchart LR
     P[Production - sensors seuls] --> O[Ouverture - sha256 verifies]
     O --> QA[Revue QA technique]
     O --> DS[Revue securite - posture]
-    QA --> J[Jointure - un seul reveil]
+    QA --> J[Jointure - deux rapports remis]
     DS --> J
     J --> SY[Synthese unique Tech Lead]
     SY --> CQ[Controle qualite central]
@@ -73,7 +74,16 @@ flowchart LR
 
 ## Fin de revue
 
-Le reviewer joint son rapport YAML `review-<agent>-<stack>.yaml` à sa tâche de revue et la clôt, sans mention ni commentaire de retour.
+Le reviewer joint son rapport YAML `review-<agent>-<stack>.yaml` à sa tâche de revue, puis, selon ses points :
 
+| Cas | Statut de sa tâche | Mention du Tech Lead |
+| --- | --- | --- |
+| Aucun écart `critical` ni `major` | terminé | non ; oui si l'autre tâche de revue est **bloquée** |
+| Au moins un écart `critical` ou `major` | bloqué | oui |
+
+- **Écart critique ou majeur : halt-and-ask.** Le Tech Lead bloque l'issue parente, interroge l'humain (synthèse) et le **notifie**. La tâche de revue est close quand l'écart est levé (re-revue conforme, ou décision humaine tracée qui l'accepte).
+- **Ordre imposé** : changer d'abord le statut de sa tâche, **puis** lire celui de l'autre tâche de revue, puis mentionner si le tableau l'exige. L'ordre inverse perd le réveil quand les deux revues finissent en même temps.
+- Une tâche bloquée dont l'écart est levé par une décision humaine tracée est rouverte par le Tech Lead ; son reviewer la clôt.
+- Exception : les revues d'ADR de service (§ 3) sont toujours closes, sans blocage.
 - Corps, nom du fichier et reprise : [`report-format.md`](report-format.md) § « Geste de fin de mission ».
-- Tâche non close ou rapport absent : la revue reste **ouverte** et le Tech Lead n'est pas réveillé.
+- Rapport absent : la revue reste **ouverte**.

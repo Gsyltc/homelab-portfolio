@@ -47,7 +47,7 @@ Produire le fichier (skill `docker-composer`) :
 2. À chaque écriture, lancer `yaml-validity` et `plaintext-secret` (`--scope` = `scope_confirme`) ; les verdicts vont dans `sensors_resultats` du message `retour`.
 3. Déposer les fichiers dans le **répertoire de relecture** (voir ci-dessous).
 4. Appliquer le **geste de fin de mission** [`producer-report.md`](../../protocols/producer-report.md) : joindre `docker-compose.yml` **et** le message A2A `retour` (`retour-docker-<stack>.yaml`).
-5. Livrable produit et compte-rendu rendu : la sous-issue Docker est close (statut terminé) ; la revue unique suit ([`reviewer.md`](../../protocols/reviewer.md)). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+5. Livrable produit et compte-rendu rendu : la sous-issue Docker est close (statut terminé) et le Tech Lead est rappelé par mention ([`producer-report.md`](../../protocols/producer-report.md)) ; la revue unique suit ([`reviewer.md`](../../protocols/reviewer.md)). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 > **Autorité des règles techniques (A5/A6).**
 >

@@ -44,13 +44,15 @@ Après tout commentaire censé déclencher un agent, l'auteur **lit l'accusé de
 
 | Cas | Mention | Texte du commentaire |
 | --- | --- | --- |
-| **Délégation / retour SANS gate humaine** (handoff A2A pur ; hors tâche d'étape à jointure, § « Retour A2A ») | Mention **active** de l'agent | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. mention de l'Analyste QA + `compose à contrôler → delegation-qa-<stack>.yaml` |
+| **Délégation / retour SANS gate humaine** (handoff A2A pur ; § « Retour A2A » ; fin de revue : [`reviewer.md`](reviewer.md) § Fin de revue) | Mention **active** de l'agent | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. mention de l'Analyste QA + `compose à contrôler → delegation-qa-<stack>.yaml` |
 | **Gate humaine REQUISE** | mention de **l'humain** | **Présentation Markdown DÉTAILLÉE** du contenu à décider **reprise en clair**, au format de [`output-format.md`](output-format.md) (une fiche par décision, proposition par défaut), close par l'action à effectuer. Elle **DOIT inclure les verdicts de sensors du stage** (section `## Sensors`, un sensor par puce — ou la ligne « Sensors de gate » du **Rapport de vérification**, [`../../sensors/gates.md`](../../sensors/gates.md)) — information de décision **obligatoire**, ni réduite ni masquée. Le YAML joint est la source/audit, **jamais un substitut** à la présentation. |
 
 ### Retour A2A (clôture de la boucle)
 
 - En fin de tâche, l'agent délégataire joint le **YAML de retour** à sa sous-issue. Deux formes de clôture, selon la tâche :
-  - **Tâche d'étape à jointure** (production Docker / Terraform, revue QA / sécurité) : il **clôt sa tâche** ([`stage-protocol.md`](stage-protocol.md) § Cycle de statut) et **ne mentionne personne**. La jointure réveille le Tech Lead une seule fois ([`plateforme.md`](plateforme.md)).
+  - **Tâche de production** (Docker / Terraform) : il clôt sa tâche ([`stage-protocol.md`](stage-protocol.md) § Cycle de statut), puis **rappelle toujours le Tech Lead** par mention active + nom du YAML joint.
+  - **Tâche de revue** (QA / sécurité) : clôture ou blocage selon la gravité, et cas de mention : [`reviewer.md`](reviewer.md) § Fin de revue.
+  - Le Tech Lead n'agit qu'une fois **tous** les retours du tour présents ; un retour partiel ne reçoit aucun commentaire.
   - **Autre tâche** (n8n, Home Assistant, Kestra, hors étape) : il passe sa sous-issue **en revue** et **pose lui-même** la mention active de retour vers son assigneur + le nom du YAML joint : cette mention déclenche la reprise.
 - **Blocage** : tâche d'étape qui ne peut pas être remise (échec, information manquante) : mention du Tech Lead + une ligne de statut + YAML joint, tâche non close. Sans cela la jointure ne se ferme jamais.
 - Cible du retour : le **Tech Lead**. Les reviewers lui remettent leur rapport (il synthétise puis renvoie, [`reviewer.md`](reviewer.md)).
@@ -65,7 +67,7 @@ Règle posée pour le Tech Lead, étendue aux spécialistes et reviewers (Docker
 **Côté Tech Lead** : sur le retour d'un spécialiste ou d'un reviewer pour une sous-issue, aucun commentaire si le retour n'appelle ni décision ni action.
 
 - Décisions ou actions : délégation ou renvoi (mention + YAML), changement de statut qui engage la suite, demande à l'humain, synthèse.
-- Retour partiel d'une jointure d'étape (une tâche close, l'autre ouverte) : aucune action, aucun commentaire. Le Tech Lead agit au réveil unique.
+- Retour partiel d'une jointure d'étape (une tâche close, l'autre ouverte) : aucune action, aucun commentaire. Le Tech Lead n'agit qu'une fois tous les retours présents.
 - Pas des raisons de commenter : « Reçu », « Pris en compte », reformulation du retour, annonce d'attente, confirmation d'un état déjà visible (statut, pièce jointe).
 - Le silence vaut réception : le statut de la sous-issue et l'accusé de déclenchement suffisent.
 - Trace exigée par la piste d'audit (vérification d'un livrable, lien entre deux retours) : un seul commentaire sur l'issue parente, jamais en réponse sur la sous-issue.
@@ -113,7 +115,7 @@ reference_audit: <id de commentaire ou d'artefact>
 
 - **`delegation`** : `objet`, `perimetre`, `criteres_acceptation`, `sensors_a_executer`, `core_home`, `fiches_a_recharger` renseignés (et `points_corriges` pour un re-contrôle partiel) ; `resultat` et `sensors_resultats` omis.
 - **`retour`** : `resultat` + `sensors_resultats` renseignés ; `artefacts` liste les livrables produits.
-- **`rapport-verification`** : `resultat.statut` + `sensors_resultats` structurés. Pour un **reviewer**, l'instance détaillée de ce retour est le rapport `review-<agent>-<stack>.yaml` conforme à [`report-format.schema.yaml`](report-format.schema.yaml) (points `critical/warning/info` + `sensors[]`) : [`report-format.md`](report-format.md) détaille ce contrat, il ne le contredit pas.
+- **`rapport-verification`** : `resultat.statut` + `sensors_resultats` structurés. Pour un **reviewer**, l'instance détaillée de ce retour est le rapport `review-<agent>-<stack>.yaml` conforme à [`report-format.schema.yaml`](report-format.schema.yaml) (points `critical/major/warning/info` + `sensors[]`) : [`report-format.md`](report-format.md) détaille ce contrat, il ne le contredit pas.
 - **Sensors (garde-fous SG-1..6 reconduits, non contournables)** : le `verdict` est celui rendu par `sensor.py` (`python3 "$CORE_HOME/homelab/scripts/sensor.py" …`), **jamais réinterprété** ; `indisponible ≠ conforme` ; un sensor présent dans `sensors_a_executer` mais **absent de `sensors_resultats` est un écart** (silence interdit) ; le message A2A reste **advisory** — il ne remplace ni la validation humaine granulaire ni le contrôle sécurité systématique (Analyste QA + Architecte de sécurité Homelab). L'exception bloquante `plaintext-secret` / `terraform-no-sni` sur `security-patch` / `new-stack` demeure.
 - **Version d'un livrable = son `sha256`.** Chaque livrable `produit` porte l'empreinte `sha256` du fichier livré, et chaque verdict de sensor porte le `sha256` du livrable qu'il a contrôlé. Un verdict n'est valable que pour **ce** `sha256`.
 - Champs non pertinents omis. **jamais `${SNI}`** dans un artefact Terraform référencé. La langue des valeurs libres suit celle de l'humain (français par défaut).
@@ -186,7 +188,7 @@ Ce contrôle est **hors du périmètre automatisable** (SG-3) : aucun gate / sen
 Dès qu'une surface de sécurité est touchée (cas de `new-stack`), le flux est :
 
 1. **Production** : Terraform ∥ Docker, deux livrables disjoints, deux sous-issues d'étape 1. Cohérence `.tfvars` ↔ compose réconciliée par l'Analyste QA. Statuts : [`stage-protocol.md` § Cycle de statut](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
-2. **Revue unique** QA + sécurité sur le lot complet, une seule fois, rapports remis au Tech Lead uniquement, réveil unique, synthèse unique, un seul lot de correctifs par livrable : parcours dans [`reviewer.md`](reviewer.md) § Parcours de revue unique. **QA et Architecte de sécurité ne sollicitent jamais l'humain** : sur un rapport bloquant, le Tech Lead bloque l'issue (statut bloqué) et communique seul avec l'humain.
+2. **Revue unique** QA + sécurité sur le lot complet, une seule fois, rapports remis au Tech Lead uniquement, synthèse unique, un seul lot de correctifs par livrable : parcours dans [`reviewer.md`](reviewer.md) § Parcours de revue unique. **QA et Architecte de sécurité ne sollicitent jamais l'humain** : sur un écart critique ou majeur, le reviewer bloque sa tâche et rappelle le Tech Lead, qui bloque l'issue (statut bloqué), notifie et communique seul avec l'humain. Les correctifs et re-revues rouvrent les tâches existantes.
 3. **Contrôle qualité central** (Tech Lead) sur le **travail finalisé** : démarre après la dernière revue et la synthèse sans point ouvert ; advisory, GO / RENVOI macro, sans rejouer QA ni sécurité.
 4. **Validation humaine granulaire** : unique gate contraignant (invariant).
 
