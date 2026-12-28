@@ -57,4 +57,4 @@ Imports: none.
 
 ## Learn
 
-Documenter les ajustements de scoring et les validations/rejets humains.
+Documenter les ajustements de scoring et les validations et corrections humaines.

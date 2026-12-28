@@ -21,7 +21,7 @@ Le workflow ne produit ni architecture ni infrastructure. La revue de sécurité
 flowchart LR
     L[Livrable] --> RC[Revue cohérence - optionnelle]
     RC --> VH[Validation humaine granulaire]
-    VH -.->|Modify / Redo| L
+    VH -.->|Corriger / Rejeter| L
 ```
 
 La revue **prépare** la gate humaine ; elle ne la remplace pas. La **validation humaine granulaire** reste l'unique gate décisionnel contraignant.

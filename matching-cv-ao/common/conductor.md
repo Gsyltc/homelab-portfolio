@@ -52,7 +52,7 @@ flowchart TD
     P1 --> P2[2 — Matching]
     P2 --> P3[3 — Validation]
     P3 --> P4[4 — Clôture]
-    P3 -.->|Keep/Modify/Redo| P3
+    P3 -.->|Accepter/Corriger/Rejeter| P3
 ```
 
 | Phase | N° | Stages | Gate humain |
@@ -78,15 +78,17 @@ Avant toute exécution, le coordinateur charge **le minimum**, puis **diffère**
 
 > Un chargement complet prématuré est une **non-conformité** : il gonfle le contexte et fait oublier les règles mandatory. En cas de doute : charger le léger et différer.
 
-## OBLIGATOIRE — Boucle aux gates : Keep / Modify / Redo
+## OBLIGATOIRE — Boucle aux gates : Accepter / Corriger / Rejeter
 
 À chaque gate (légère ou granulaire), le coordinateur présente une gate **focalisée sur la décision** : décision en tête, faits-clés bornés, renvoi au YAML joint pour le détail complet — **sans recopier ni reformuler intégralement le YAML**. Il la clôt par la **mention humaine active** puis vérifie le déclenchement.
 
-À chaque gate granulaire, il présente **chaque profil séparément** et demande, par élément :
+À chaque gate granulaire, il présente **chaque profil séparément** et demande, par élément (les trois réponses et leur sens valent à toute gate) :
 
-- **✅ Keep** — validé, on avance.
-- **💬 Modify** — l'humain reformule ; ajuster et re-présenter **cet élément uniquement**.
-- **❌ Redo** — rejeté ; proposer une alternative et relancer **cet élément uniquement**.
+- **✅ Accepter** — validé, on avance.
+- **💬 Corriger** — l'humain reformule ; ajuster et re-présenter **cet élément uniquement**. Écarter un profil : `Corriger : exclure`.
+- **❌ Rejeter** — la proposition est écartée ; en proposer une autre et relancer **cet élément uniquement**. Sur une question en oui / non, `Rejeter` vaut « non ».
+
+Toute autre réponse : demander une précision, ne rien deviner.
 
 **Boucle bornée (obligatoire)** : `max_iterations = 3` tours par élément, conditions de sortie et arbitrage humain définis dans [governance-security](protocols/governance-security.md) § Garde-fous (point 5). Ne jamais avancer sur un élément non validé.
 
@@ -129,7 +131,7 @@ sequenceDiagram
     H-->>S: Approbation
     S->>M: Délégation croisement (retenus)
     M-->>S: Retour (matching-resultats.yaml)
-    S->>H: Validation granulaire (Keep/Modify/Redo)
+    S->>H: Validation granulaire (Accepter/Corriger/Rejeter)
     H-->>S: Décisions par profil
     S->>H: Grille (si fournie)
     S->>H: Validation explicite (livraison)

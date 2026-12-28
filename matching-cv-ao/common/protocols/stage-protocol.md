@@ -13,7 +13,7 @@ flowchart LR
     P --> S[4 Sensors]
     S --> G[5 Gate de phase]
     G --> V[6 Validation humaine]
-    V -.->|Modify / Redo| P
+    V -.->|Corriger / Rejeter| P
 ```
 
 | Temps | Acteur | Action |
@@ -23,7 +23,7 @@ flowchart LR
 | **3. Production** | agent lead (+ supports) | Produire les artefacts `produces`, dans la langue de l'humain, et tracer l'avancement sur l'issue. |
 | **4. Sensors** | agent qui écrit | **Lancer chaque sensor déclaré** en appliquant son manifeste — procédure unique : [sensors/README](../../sensors/README.md#lancer-un-sensor--procédure-unique). Verdict par règle (`ok` / `ecart` / `indisponible`) consigné. **Advisory** : n'autorise aucun raccourci. |
 | **5. Gate de phase** | Coordinateur | **Lancer les verification gates** ([gates.md](../../sensors/gates.md)) et joindre le **rapport de vérification** YAML *avant* la gate humaine. Un écart est signalé, jamais bloquant. |
-| **6. Validation humaine** | Coordinateur + Humain | Selon `human_gate` : `none`, `light`, `granular`, `explicit`. Gate **focalisée sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint) ; **jamais** de recopie/reformulation intégrale du YAML. Clôture par **mention humaine active** + vérification du déclenchement et des `trigger_outcomes`. Boucle **Keep / Modify / Redo bornée** (voir [governance-security](governance-security.md)). |
+| **6. Validation humaine** | Coordinateur + Humain | Selon `human_gate` : `none`, `light`, `granular`, `explicit`. Gate **focalisée sur la décision** (décision en tête, faits-clés bornés, options, renvoi au YAML joint) ; **jamais** de recopie/reformulation intégrale du YAML. Clôture par **mention humaine active** + vérification du déclenchement et des `trigger_outcomes`. Boucle **Accepter / Corriger / Rejeter bornée** (voir [governance-security](governance-security.md)). |
 
 ## ADR rédigée : contrôle de forme bloquant
 
@@ -40,6 +40,8 @@ python3 "$CORE_HOME/matching-cv-ao/scripts/adr_status.py" --root "<projet>" --ad
 ```
 
 Avant l'appel, la racine du projet et le chemin de l'ADR respectent `^[A-Za-z0-9/._-]+$` ; sinon halt-and-ask, sans lancer la commande. Autre code que 0 : ne rien engager, consigner le message sur l'issue. Ce contrôle ne remplace ni les revues ni la validation humaine.
+
+**Validation d'une ADR** : `Accepter` / `Corriger` / `Rejeter`. `Rejeter` sur la décision, un choix ou un impact de sécurité refuse l'ADR, qui passe `Rejected` sans rien engager ; sur une autre ligne, une alternative est proposée.
 
 **Remplacement d'une ADR** : quand l'ADR acceptée porte `supersedes`, son auteur met l'ancienne à jour aussitôt après l'acceptation, avant toute suite.
 
