@@ -18,6 +18,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
   (HOM-278).
 
 ### Changed
+- **Skill `workflow-modification`** (HOM-601) : contrôle des liens d'ADR et indice de conformité, relation non typée en erreur, revues bornées, aucune suite de tests exécutée au contrôle.
 - **`skill-authoring` : checklist de progression + critères de complétion** (HOM-518). Deux niveaux (`## Workflow` courte, `## Critères de complétion` observables), validation par outil plutôt que par relecture, boucle valider-corriger-revalider. Appliqué aux 44 skills rattrapées ; redondances checklist/prose retirées sans perte de consigne.
 - **`skill-authoring` : règle lazy loading** (HOM-518). Une étape de Workflow qui lit de la documentation d'architecture lit d'abord le front-matter et ne charge que le pertinent ; étapes concernées d'`architecture-solution-gabarits`, `architecture-securite-gabarits` et `create-architecture-decision-record` alignées.
 - **Skills : section `## Workflow` ajoutée** (HOM-518). Les 4 skills du plugin reçoivent une checklist `- Step N: …` (règle HOM-512, skill `skill-authoring`). Aucun changement de comportement ; `scripts/validate_skill_workflow.py --strict` passe.

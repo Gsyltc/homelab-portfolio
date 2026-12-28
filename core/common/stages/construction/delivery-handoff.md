@@ -13,7 +13,7 @@ human_gate: none
 produces: [livrables_valides_mis_a_disposition]
 consumes: [{artifact: livrables_valides, required: true}, {artifact: autorisation_livraison, required: true}]
 requires_stage: [consolidation-handoff]
-sensors: [required-sections-adr, required-sections-architecture, traceability]
+sensors: [required-sections-architecture, traceability]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 inputs: "Livrables validés granulairement et autorisation de livraison (gate unique de consolidation-handoff)"
 outputs: "Livrables mis à disposition : commit + PR si accord humain explicite, sinon archivage par dossier ; OpenSpec actif sans déploiement : change archivé (dernier commit, ou inclus dans l'archive livrée) ; notification de fin de réalisation (fichiers / PR en attente) envoyée dès la mise à disposition"
@@ -86,7 +86,7 @@ Cette notification est **avancée au moment de la mise à disposition** (fin de 
 ## Sensors
 
 Outputs: livrables mis à disposition (archive par dossier ou commit + PR) + notification de fin de réalisation envoyée. Frontière **Construction → Operation** : gate `artefacts-presents` + `liaison-tracabilite` + `absence-orphelin`.
-Imports: `required-sections-adr`, `required-sections-architecture`, `traceability`.
+Imports: `required-sections-architecture`, `traceability`.
 
 ## Learn
 

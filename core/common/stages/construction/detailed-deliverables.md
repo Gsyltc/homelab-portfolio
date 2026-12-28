@@ -14,7 +14,7 @@ human_gate: none
 produces: [livrables_detailles]
 consumes: [{artifact: walking_skeleton_valide, required: true}, {artifact: couverture_solution, required: true}, {artifact: proposition_openspec, required: false}]
 requires_stage: [walking-skeleton, design-and-decisions, openspec-proposal]
-sensors: [required-sections-adr, required-sections-architecture, upstream-coverage, diagram-validity, claim-sources, style-concision, sujets-a-jour, traceability]
+sensors: [required-sections-architecture, upstream-coverage, diagram-validity, claim-sources, style-concision, sujets-a-jour, traceability]
 scopes: [standard, feature, infra, security-patch, mvp, enterprise]
 inputs: "Walking skeleton produit + couverture de la solution + proposition OpenSpec validée (si OpenSpec actif)"
 outputs: "Livrables détaillés (documentation, diagrammes définitifs, coûts AWS / Azure, config infra), un par groupe de tâches de `tasks.md` quand OpenSpec est actif ; matrice de traçabilité du registre complétée"
@@ -68,7 +68,7 @@ Lancer le sensor [`traceability`](../../../sensors/sensors/traceability.md) ; co
 ## Sensors
 
 Outputs: livrables détaillés (une fois par unité) ; matrice de traçabilité du registre complétée.
-Imports: `required-sections-adr`, `required-sections-architecture`, `upstream-coverage`, `diagram-validity`, `claim-sources`, `style-concision`, `sujets-a-jour`, `traceability`.
+Imports: `required-sections-architecture`, `upstream-coverage`, `diagram-validity`, `claim-sources`, `style-concision`, `sujets-a-jour`, `traceability`.
 Upstream targets: `walking_skeleton_valide` (required) — couverture amont vérifiée à l'écriture de chaque livrable.
 
 ## Learn

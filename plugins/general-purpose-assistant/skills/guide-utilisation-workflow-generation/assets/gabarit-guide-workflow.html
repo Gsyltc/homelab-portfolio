@@ -135,7 +135,7 @@
 
   <div class="foot">
     <span>Architecture de solution &amp; intégration</span>
-    <span>Document de présentation — v2.1</span>
+    <span>Document de présentation — v2.2</span>
   </div>
 </section>
 
@@ -1193,10 +1193,9 @@
       <text x="470" y="68" fill="#7a6a56">présents · traçabilité · orphelins</text>
       <rect x="394" y="80" width="152" height="86" rx="5" fill="#fff" stroke="#e0d2bb"/>
       <text x="470" y="94" font-weight="700" fill="#5c8475">Sensors</text>
-      <text x="470" y="107" fill="#2b2219">required-sections-adr</text>
-      <text x="470" y="119" fill="#2b2219">required-sections-architecture</text>
-      <text x="470" y="131" fill="#2b2219">claim-sources · traceability</text>
-      <text x="470" y="143" fill="#2b2219">style-concision · openspec-valide</text>
+      <text x="470" y="107" fill="#2b2219">required-sections-architecture</text>
+      <text x="470" y="119" fill="#2b2219">claim-sources · traceability</text>
+      <text x="470" y="131" fill="#2b2219">style-concision · openspec-valide</text>
 
       <rect x="570" y="26" width="184" height="150" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
       <text x="662" y="42" font-size="8.6" font-weight="700" fill="#1f4a46">Operation → Fin</text>
@@ -1233,7 +1232,6 @@
     <tr><td><code>diagram-validity</code></td><td>Un diagramme généré en code (Mermaid, PlantUML, Structurizr) est syntaxiquement valide.</td><td>écriture</td></tr>
     <tr><td><code>sujets-a-jour</code></td><td>Le sommaire de ciblage en tête d'un document reflète ses titres, pour que le chargement paresseux reste fiable.</td><td>écriture</td></tr>
     <tr><td><code>detailed-arch-refs</code></td><td>Les renvois vers l'architecture détaillée utilisent le format d'ancre prévu, pas un chemin de fichier.</td><td>écriture</td></tr>
-    <tr><td><code>required-sections-adr</code></td><td>Les rubriques obligatoires d'une ADR sont présentes et non vides, et sa forme suit le gabarit.</td><td>gate (et écriture)</td></tr>
     <tr><td><code>required-sections-architecture</code></td><td>Les fichiers et sections obligatoires de la documentation d'architecture, générale et détaillée, sont présents et non vides.</td><td>gate</td></tr>
     <tr><td><code>data-lifecycle</code></td><td>Le document « cycle de vie des données » est présent et renseigné : cycle de vie, gouvernance, classification.</td><td>gate</td></tr>
     <tr><td><code>upstream-coverage</code></td><td>Le livrable cite sa demande amont : issue d'origine et, le cas échéant, ADR parente.</td><td>gate</td></tr>
@@ -1244,6 +1242,7 @@
     <tr><td><code>openspec-valide</code></td><td>Le change OpenSpec est complet et cohérent : fichiers, tâches, deltas, scénarios, renvois aux besoins, accord avec les specs vivantes.</td><td>gate</td></tr>
     <tr><td><code>checklist-progress</code></td><td>Restitue l'avancement de la checklist d'architecture ; lit, ne décide pas, n'écrit pas.</td><td>gate</td></tr>
   </table>
+  <p>La forme d'une ADR est contrôlée par l'agent qui la rédige, avec l'outil de ses instructions de rédaction. Ce contrôle est <b>obligatoire et bloquant</b> : l'étape n'avance pas tant que l'ADR n'est pas conforme. De même, rien qui s'appuie sur une ADR n'est engagé tant qu'elle n'est pas <b>acceptée</b>, ce qu'un script vérifie.</p>
 
   <h3>10.4 — Qui est contrôlé, à quelle étape</h3>
   <table>
@@ -1252,12 +1251,12 @@
     <tr><td><code>feasibility-constraints</code></td><td><code>ea-sujets-relus</code></td></tr>
     <tr><td><code>requirements-analysis</code></td><td><code>upstream-coverage</code></td></tr>
     <tr><td><code>openspec-proposal</code></td><td><code>openspec-valide</code></td></tr>
-    <tr><td><code>design-and-decisions</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>upstream-coverage</code> · <code>diagram-validity</code> · <code>data-lifecycle</code> · <code>claim-sources</code> · <code>style-concision</code> · <code>sujets-a-jour</code> · <code>contexte-solution</code></td></tr>
-    <tr><td><code>walking-skeleton</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>diagram-validity</code> · <code>claim-sources</code></td></tr>
-    <tr><td><code>detailed-deliverables</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>upstream-coverage</code> · <code>diagram-validity</code> · <code>claim-sources</code> · <code>style-concision</code> · <code>sujets-a-jour</code> · <code>traceability</code></td></tr>
-    <tr><td><code>security-consistency-check</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>openspec-valide</code>, en plus des deux revues</td></tr>
-    <tr><td><code>consolidation-handoff</code></td><td><code>checklist-progress</code> · <code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>traceability</code></td></tr>
-    <tr><td><code>delivery-handoff</code></td><td><code>required-sections-adr</code> · <code>required-sections-architecture</code> · <code>traceability</code></td></tr>
+    <tr><td><code>design-and-decisions</code></td><td><code>required-sections-architecture</code> · <code>upstream-coverage</code> · <code>diagram-validity</code> · <code>data-lifecycle</code> · <code>claim-sources</code> · <code>style-concision</code> · <code>sujets-a-jour</code> · <code>contexte-solution</code></td></tr>
+    <tr><td><code>walking-skeleton</code></td><td><code>required-sections-architecture</code> · <code>diagram-validity</code> · <code>claim-sources</code></td></tr>
+    <tr><td><code>detailed-deliverables</code></td><td><code>required-sections-architecture</code> · <code>upstream-coverage</code> · <code>diagram-validity</code> · <code>claim-sources</code> · <code>style-concision</code> · <code>sujets-a-jour</code> · <code>traceability</code></td></tr>
+    <tr><td><code>security-consistency-check</code></td><td><code>required-sections-architecture</code> · <code>openspec-valide</code>, en plus des deux revues</td></tr>
+    <tr><td><code>consolidation-handoff</code></td><td><code>checklist-progress</code> · <code>required-sections-architecture</code> · <code>traceability</code></td></tr>
+    <tr><td><code>delivery-handoff</code></td><td><code>required-sections-architecture</code> · <code>traceability</code></td></tr>
     <tr><td>Operation</td><td>Aucun sensor : plan et rollback sont validés explicitement par l'humain.</td></tr>
   </table>
 

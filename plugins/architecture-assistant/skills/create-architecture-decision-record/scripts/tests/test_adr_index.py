@@ -16,7 +16,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import adr_index  # noqa: E402
 
-REPO = Path(__file__).resolve().parents[2]
 
 
 def adr_text(
@@ -131,16 +130,6 @@ class ParsingTests(Base):
     def test_fichier_sans_status_n_est_pas_une_adr(self):
         self.assertIsNone(adr_index.parse_adr("0039-plan.md", "# Plan\n\n## Écart\n\nTexte.\n"))
 
-    def test_adrs_du_depot_se_lisent(self):
-        adrs = adr_index.Source(REPO).adrs()
-        self.assertGreater(len(adrs), 100)
-        for adr in adrs:
-            self.assertIn(adr.status, {"accepted", "proposed", "rejected", "superseded"}, adr.name)
-            self.assertTrue(adr.title, adr.name)
-        by_stem = {a.stem: a for a in adrs}
-        old = by_stem["0030-scoring-chiffre-par-profil-recherche"]
-        self.assertEqual(old.status, "superseded")
-        self.assertEqual(adr_index.resolve(old.superseded_by[0], adrs)[0].number, "0032")
 
     def test_numero_partage_cle_par_nom(self):
         self.repo.adr("0032-a")
@@ -640,8 +629,8 @@ class RemplacementTests(Base):
 
 
 class RelationsTypeesTests(Base):
-    def warnings(self) -> list[str]:
-        return adr_index.relation_warnings(adr_index.Source(self.repo.root).adrs())
+    def relations(self) -> list[str]:
+        return adr_index.relation_errors(adr_index.Source(self.repo.root).adrs())
 
     def write(self, name: str, references: str, date="2026-12-20", **kwargs) -> None:
         text = adr_text(**kwargs).replace("2026-01-02", date) + f"\n## Références\n\n{references}\n"
@@ -652,45 +641,92 @@ class RelationsTypeesTests(Base):
         self.repo.adr("0001-a")
         self.repo.entry("0001")
 
-    def test_lien_non_type_avertit(self):
+    def test_lien_non_type_est_une_erreur(self):
         self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)")
-        self.assertEqual([w.split(" ")[0] for w in self.warnings()], ["relation-non-typee"])
+        self.assertEqual([w.split(" ")[0] for w in self.relations()], ["relation-non-typee"])
 
-    def test_lien_type_sans_avertissement(self):
+    def test_lien_type_sans_erreur(self):
         for mot in ("remplace", "complète", "dépend de"):
             with self.subTest(mot=mot):
                 self.write("0002-b", f"- **REF-001** : [ADR-0001 - titre](0001-a.md) — {mot}")
-                self.assertEqual(self.warnings(), [])
+                self.assertEqual(self.relations(), [])
 
     def test_mot_dans_le_titre_ne_type_pas_le_lien(self):
         self.write("0002-b", "- **REF-001** : [ADR-0001 - Complète le reste](0001-a.md)")
-        self.assertEqual(len(self.warnings()), 1)
+        self.assertEqual(len(self.relations()), 1)
 
     def test_adr_anterieure_a_la_date_exemptee(self):
         self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)", date="2026-12-19")
-        self.assertEqual(self.warnings(), [])
+        self.assertEqual(self.relations(), [])
 
     def test_adr_remplacee_ignoree(self):
         self.repo.adr("0001-a", status="Superseded par [ADR-0003](0003-c.md)", superseded_by="0003-c")
         self.repo.adr("0003-c", supersedes="0001-a")
         self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)")
-        self.assertEqual(self.warnings(), [])
+        self.assertEqual(self.relations(), [])
 
     def test_adr_de_supersedes_consideree_typee(self):
         self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)", supersedes="0001-a", status="Proposed")
-        self.assertEqual(self.warnings(), [])
+        self.assertEqual(self.relations(), [])
 
     def test_lien_externe_ou_ligne_sans_adr_ignores(self):
         self.write("0002-b", "- **REF-001** : [Doc](https://exemple.org/doc)")
-        self.assertEqual(self.warnings(), [])
+        self.assertEqual(self.relations(), [])
 
-    def test_check_affiche_l_avertissement_sans_echec(self):
+    def test_check_echoue_sur_un_lien_non_type(self):
         self.write("0002-b", "- **REF-001** : [ADR-0001](0001-a.md)")
         self.repo.entry("0002")
         code, out, _ = self.repo.run("check")
+        self.assertEqual(code, 1)
+        self.assertIn("erreur relation-non-typee 0002", out)
+        self.assertNotIn("conforme", out)
+
+
+class ReconstituerTests(Base):
+    def setUp(self):
+        super().setUp()
+        shutil.rmtree(self.repo.root / "decisions" / "index", ignore_errors=True)
+
+    def test_index_reconstitue_conforme_et_portees(self):
+        self.repo.adr("0001-a", decision="Voir `homelab/x`.")
+        self.repo.adr("0002-b", decision="Le workflow core change.")
+        self.repo.adr("0003-c")
+        code, _, _ = self.repo.run("reconstituer")
         self.assertEqual(code, 0)
-        self.assertIn("avertissement relation-non-typee 0002", out)
-        self.assertIn("conforme", out)
+        src = adr_index.Source(self.repo.root)
+        self.assertEqual(adr_index.check(src), [])
+        entries = src.entries()[0]
+        self.assertEqual([entries[k]["portee"] for k in ("0001", "0002", "0003")],
+                         ["homelab", "core", "hors-workflow"])
+
+    def test_refuse_un_index_existant(self):
+        self.repo.adr("0001-a")
+        (self.repo.root / "decisions" / "index").mkdir()
+        self.repo.entry("0001", resume="Saisi.")
+        self.assertNotEqual(self.repo.run("reconstituer")[0], 0)
+        self.assertEqual(adr_index.Source(self.repo.root).entries()[0]["0001"]["resume"], "Saisi.")
+
+
+class PorteeCheckTests(Base):
+    def test_ecarts_limites_aux_adr_de_la_portee(self):
+        self.repo.adr("0001-a")
+        self.repo.entry("0001", portee="homelab")
+        self.repo.adr("0002-b", status="Superseded")
+        self.repo.entry("0002", portee="homelab")
+        src = adr_index.Source(self.repo.root)
+        self.assertEqual(adr_index.check(src, "core"), [])
+        self.assertEqual(len(adr_index.check(src, "homelab")), 1)
+
+    def test_adr_commune_controlee_par_tous(self):
+        self.repo.adr("0001-a", status="Superseded")
+        self.repo.entry("0001", portee="hors-workflow")
+        src = adr_index.Source(self.repo.root)
+        for portee in ("core", "homelab", "matching-cv-ao"):
+            self.assertEqual(len(adr_index.check(src, portee)), 1, portee)
+
+    def test_adr_sans_entree_reste_signalee(self):
+        self.repo.adr("0001-a")
+        self.assertEqual(len(adr_index.check(adr_index.Source(self.repo.root), "core")), 1)
 
 
 class CandidatesTests(Base):

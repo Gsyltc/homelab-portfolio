@@ -37,6 +37,8 @@ Portée : analyse des risques (OWASP / STRIDE toujours actifs ; NIST / COBIT si 
 
 ## Revues d'ADR : successives, sans gate
 
+**Recevabilité** : le compte rendu de l'auteur joint la sortie du contrôle de forme (code 0) de la version revue. Sortie absente, en écart, indisponible ou antérieure à la dernière modification : le reviewer refuse l'ADR avec ce motif, sans la revoir sur le fond ; l'auteur corrige et la remet. Le même contrôle conditionne le passage au gate humain. Ce refus ne remplace aucune revue et n'en allège aucune.
+
 Dans la même tâche (l'issue ADR) : revue de cohérence, puis revue de sécurité. Chaque reviewer retourne son rapport à l'auteur de l'ADR, qui lance la suivante.
 
 - **Sans gate** : aucun renvoi, aucune boucle de correction, aucune nouvelle revue.

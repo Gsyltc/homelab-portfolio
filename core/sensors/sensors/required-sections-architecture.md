@@ -14,8 +14,6 @@ origine: ALI-218
 
 Check déterministe déclenché **au gate de phase** (`fire_on: gate`) : vérifie que les **fichiers et rubriques mandatory** de la **DAS** et de l'**architecture détaillée** (chapitre `architecture-securite/`) sont présents et non vides. **Advisory** (`default_severity: advisory`).
 
-Issu de la scission du sensor unique `required-sections` (HOM-285) : deux manifestes, un pour les ADR ([`required-sections-adr`](required-sections-adr.md)), un pour l'architecture (celui-ci), pour éviter les confusions entre types de documents.
-
 ## Contrat de vérification (`checks`)
 
 ```yaml

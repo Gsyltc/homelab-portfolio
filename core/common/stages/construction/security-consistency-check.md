@@ -15,7 +15,7 @@ produces: [controle_securite_coherence, adr_a_jour, coherence_doc_adr]
 consumes: [{artifact: livrables_detailles, required: false, required_on: [complet]}, {artifact: couverture_solution, required: false, required_on: [allege]}, {artifact: impacts_securite, required: false}]
 requires_stage: []
 requires_stage_any_of: {complet: [detailed-deliverables, design-and-decisions], allege: [design-and-decisions]}
-sensors: [required-sections-adr, required-sections-architecture, openspec-valide]
+sensors: [required-sections-architecture, openspec-valide]
 scopes: [standard, feature, infra, security-patch, mvp, poc, express, enterprise]
 scopes_alleges: [poc, express]
 inputs: "Livrables détaillés (sous express et poc : fichiers modifiés par le travail)"
@@ -83,7 +83,7 @@ Le coordinateur rédige `controle-securite-coherence.md` : synthèse unique, éc
 ## Sensors
 
 Outputs: synthèse du contrôle final consignée.
-Imports: `required-sections-adr` (documents de décision), `required-sections-architecture`, `openspec-valide`.
+Imports: `required-sections-architecture`, `openspec-valide`.
 Review artifact: `controle-securite-coherence.md` est la synthèse du coordinateur ; les verdicts des reviewers sont dans leurs rapports joints, qu'il ne modifie pas.
 
 ## Learn

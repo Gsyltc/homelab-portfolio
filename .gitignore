@@ -13,5 +13,5 @@ scripts/laya-evaluation/calibration.json
 scripts/laya-evaluation/calibration.md
 **/journal.jsonl
 
-# Index local des ADR (scripts/adr_index.py) : jamais versionné
+# Index local des ADR (adr_index.py, skill create-architecture-decision-record) : jamais versionné
 decisions/index/

@@ -125,6 +125,6 @@ Comparaison (référence : la décision retenue, notes −1 / 0 / +1 multipliée
 
 - **REF-001** : [ADR-0112 - Push vers le dépôt distant après le dépôt des fichiers (Homelab)](0112-push-distant-apres-depot-des-fichiers-homelab.md) — remplace en partie
 - **REF-002** : [ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md) — dépend de
-- **REF-003** : [ADR-0094](0094-parcours-de-mise-a-jour-de-version-gate-leger-sans-lancement-accord-de-lancement-distinct.md) — dépend de
+- **REF-003** : [ADR-0094](0094-gate-leger-version-et-accord-de-lancement-distinct.md) — dépend de
 - **REF-004** : [Documentation GitLab — `glab mr create`](https://gitlab.com/gitlab-org/cli/blob/main/docs/source/mr/create.md)
 - **REF-005** : [Documentation GitHub — `gh pr create`](https://cli.github.com/manual/gh_pr_create)

@@ -93,5 +93,5 @@ Exprimer chaque stage conditionnel par `requires_stage_any_of`.
 
 - **REF-001** : [ADR-0098 - Voies exclusives](0098-voies-exclusives-requires-stage-any-of.md) — complète
 - **REF-002** : [ADR-0111 - Version d'image et clé de version](0111-version-image-placeholder-et-ecriture-cle-version.md) — dépend de
-- **REF-003** : [ADR-0135 - ADR de suivi des services](0135-adr-de-suivi-des-services-une-adr-par-demande-d-ajout-ou-de-retrait.md) — dépend de
+- **REF-003** : [ADR-0135 - ADR de suivi des services](0135-adr-de-suivi-des-services-et-stacks-homelab.md) — dépend de
 - **REF-004** : [ADR-0110 - Domaine à arbitrer](0110-domaine-a-arbitrer-deux-presentations-dans-un-seul-gate-leger.md) — dépend de

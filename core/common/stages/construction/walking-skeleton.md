@@ -13,7 +13,7 @@ human_gate: none
 produces: [walking_skeleton_valide]
 consumes: [{artifact: conception_cible_validee, required: true}, {artifact: decision_conception, required: true}]
 requires_stage: [design-and-decisions]
-sensors: [required-sections-adr, required-sections-architecture, diagram-validity, claim-sources]
+sensors: [required-sections-architecture, diagram-validity, claim-sources]
 scopes: [standard, feature, infra, security-patch, mvp, enterprise]
 inputs: "Conception cible et décisions structurantes validées"
 outputs: "Première tranche de bout en bout produite, contrôlée au contrôle final puis soumise au gate unique de consolidation-handoff"
@@ -34,7 +34,7 @@ Plus petit livrable **de bout en bout** prouvant que l'ossature tient (dans notr
 ## Sensors
 
 Outputs: walking skeleton produit ; contrôle au contrôle final ; validation humaine au gate unique de `consolidation-handoff`. Aucun gate humain à ce stage.
-Imports: `required-sections-adr`, `required-sections-architecture`, `diagram-validity`, `claim-sources`.
+Imports: `required-sections-architecture`, `diagram-validity`, `claim-sources`.
 
 ## Learn
 

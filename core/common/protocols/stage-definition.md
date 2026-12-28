@@ -23,7 +23,7 @@ produces: [<artefact>, ...]            # artefacts produits en sortie (arêtes a
 consumes: [{artifact: <nom>, required: <true|false>, required_on: [<voie>, ...]}, ...]   # artefacts consommés en entrée (arêtes arrière) ; `required_on` optionnel
 requires_stage: [<slug>, ...]          # stages pré-requis communs à toutes les voies (peut être vide)
 requires_stage_any_of: {<voie>: [<slug>, ...], ...}   # (optionnel, forme en ligne) voies exclusives : une seule est suivie
-sensors: [<nom-de-sensor>, ...]        # sensors importés (required-sections-adr, upstream-coverage, diagram-validity)
+sensors: [<nom-de-sensor>, ...]        # sensors importés (required-sections-architecture, upstream-coverage, diagram-validity)
 scopes: [<scope>, ...]                 # scopes où le stage est actif (voir scopes-and-axes.md)
 scopes_alleges: [<scope>, ...]         # (optionnel) scopes où la fiche décrit un traitement réduit (➖ de la matrice)
 inputs: "<description libre des entrées>"

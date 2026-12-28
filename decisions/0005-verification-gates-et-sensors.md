@@ -99,6 +99,7 @@ Centrer les sensors sur le linting de code et le volume de tests.
 ## Historique des amendements
 
 - 2026-12-26 : la mention « la matrice suivra l'ossature à 5 phases » (Décision et IMP-003) est périmée. Le manifeste `core/sensors/gates.md` est adossé aux 5 phases avec ses 4 frontières : `entree-inception` (libellé Ideation → Inception) contrôle aussi les artefacts d'Initialization et d'Ideation, et la frontière Initialization → Ideation n'a volontairement pas de gate, `project-bootstrap` ne sollicitant pas l'humain (voir [ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md)). Aucun gate, check ni sensor n'est modifié.
+- 2026-12-27 — Remplacé en partie par [ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md) : le contrôle de forme des ADR est obligatoire et bloquant à la rédaction.
 
 ## Références
 

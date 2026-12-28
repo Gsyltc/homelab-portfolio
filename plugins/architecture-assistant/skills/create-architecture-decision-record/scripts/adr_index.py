@@ -5,10 +5,11 @@
   adr_index.py --voisins N
   adr_index.py show N [--sections decision,impl]
   adr_index.py add N
+  adr_index.py reconstituer
   adr_index.py valider N
-  adr_index.py check [--staged]
+  adr_index.py check [--staged] [--portee P]
 
-Options communes : `--root R` (racine du dépôt, défaut : parent de `scripts/`).
+Options communes : `--root R` (racine du dépôt, défaut : répertoire courant).
 
 Un fichier d'index par ADR : `decisions/index/NNNN.json` (`NNNN-<slug>.json` quand le numéro est
 porté par plusieurs ADR). Champs rédigés : `portee` (core | homelab | matching-cv-ao | hors-workflow),
@@ -28,11 +29,14 @@ historique, references (le statut est toujours affiché). Sans `--sections` : AD
 `add` : crée l'entrée (portée et composants déduits des chemins cités, reste = `A_COMPLETER`), puis
 liste les ADR actives à qualifier : citées par la nouvelle ADR ou partageant un composant. Chaque lien
 reçoit un verdict validé : remplace, amende, complète ou dépend de.
+`reconstituer` : sur un clone sans `decisions/index/`, crée toutes les entrées sans saisie (portée déduite du
+titre, puis des chemins cités, puis des mentions ; `resume` = titre ; `mots_cles` = mots du titre). Refusé si
+l'index existe.
 `valider` : recalcule `empreinte` après relecture de l'entrée.
 `check` : contrôle de complétude et de cohérence (code 1 en cas d'écart). `--staged` lit l'état indexé
 par git (hook pre-commit) au lieu de l'arbre de travail. Erreurs de remplacement : ADR `Superseded` sans
 `superseded_by` ni remplaçante ; `superseded_by` dont la cible ne cite pas l'ADR dans `supersedes`.
-Avertissement (code 0) : une ADR créée à partir de `RELATIONS_TYPEES_DEPUIS` cite, dans ses `Références`,
+Erreur aussi quand une ADR créée à partir de `RELATIONS_TYPEES_DEPUIS` cite, dans ses `Références`,
 une ADR active sans type de relation (remplace, complète, dépend de) ; les ADR de `supersedes` sont typées.
 
 `empreinte` : hachage des sections Contexte, Décision, Notes d'implémentation et Historique des
@@ -487,6 +491,21 @@ def deduce(adr: Adr) -> tuple[str, list[str]]:
     return portee, sorted(paths)
 
 
+def workflow_of(adr: Adr) -> str:
+    """Portée d'une ADR sans saisie : workflow nommé dans le titre, sinon majoritaire dans les chemins
+    cités, sinon le plus mentionné ; `hors-workflow` si aucun."""
+    def mentions(text: str) -> dict:
+        return {w: len(re.findall(rf"(?<![\w-]){w}(?![\w-])", text)) for w in WORKFLOWS}
+
+    named = [w for w, n in mentions(fold(adr.title)).items() if n]
+    if len(named) == 1:
+        return named[0]
+    paths = PATH_RE.findall(adr.text)
+    counts = {w: sum(p.startswith(w + "/") for p in paths) for w in WORKFLOWS} if paths else mentions(fold(adr.text))
+    best = max(WORKFLOWS, key=lambda w: counts[w])
+    return best if counts[best] else "hors-workflow"
+
+
 def write_entry(src: Source, key: str, entry: dict) -> Path:
     path = src.root / "decisions" / "index" / f"{key}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -494,7 +513,15 @@ def write_entry(src: Source, key: str, entry: dict) -> Path:
     return path
 
 
-def check(src: Source) -> list[str]:
+def workflow_adrs(src: Source, portee: str) -> list:
+    """ADR de la portée et ADR communes (`hors-workflow`) ; une ADR sans entrée ou à portée invalide est gardée (échec fermé)."""
+    adrs = src.adrs()
+    entries, _ = src.entries()
+    return [a for a in adrs
+            if entries.get(entry_key(a, adrs), {}).get("portee") not in set(PORTEES) - {portee, "hors-workflow"}]
+
+
+def check(src: Source, portee: str | None = None) -> list[str]:
     adrs = src.adrs()
     entries, unreadable = src.entries()
     errors: list[str] = []
@@ -523,8 +550,15 @@ def check(src: Source) -> list[str]:
     for adr in adrs:
         for token in adr.supersedes + adr.superseded_by:
             if not resolve(token, adrs):
-                errors.append(f"supersedes-inexistant {adr.number} : `{token}` ne désigne aucune ADR ({adr.name})")
+                errors.append(f"supersedes-inexistant {adr.number} : "
+                              f"`{token if re.fullmatch(r'[0-9]{4}(?:-[a-z0-9.-]{1,80})?', token) else 'valeur non affichée'}` "
+                              f"ne désigne aucune ADR ({adr.name})")
     errors.extend(replacement_errors(adrs))
+    errors.extend(relation_errors(adrs))
+    if portee:
+        # 2e mot d'une erreur : clé ou numéro de l'ADR ; une entrée orpheline reste toujours signalée.
+        kept = {x for a in workflow_adrs(src, portee) for x in (a.number, a.stem)}
+        errors = [e for e in errors if e.startswith("entree-orpheline") or e.split(" ")[1] in kept]
     return errors
 
 
@@ -548,7 +582,7 @@ def replacement_errors(adrs: list[Adr]) -> list[str]:
     return errors
 
 
-def relation_warnings(adrs: list[Adr]) -> list[str]:
+def relation_errors(adrs: list[Adr]) -> list[str]:
     """ADR créées à partir de `RELATIONS_TYPEES_DEPUIS` : un lien de `Références` vers une ADR active
     porte, après le lien, un type de relation (remplace, complète, dépend de)."""
     succ = successors(adrs)
@@ -692,6 +726,30 @@ def cmd_add(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_reconstituer(args: argparse.Namespace) -> int:
+    src = Source(args.root)
+    index = src.root / "decisions" / "index"
+    if index.exists() or index.is_symlink():
+        raise SystemExit("decisions/index/ existe déjà : utiliser `add` ou `valider`")
+    adrs = src.adrs()
+    if not adrs:
+        raise SystemExit("aucune ADR dans decisions/")
+    entries = {}
+    for adr in adrs:
+        words = [w for w in re.findall(r"[a-z0-9-]{5,}", fold(adr.title))]
+        entries[entry_key(adr, adrs)] = {
+            "portee": workflow_of(adr),
+            "composants": deduce(adr)[1],
+            "mots_cles": list(dict.fromkeys(words))[:6] or ["adr"],
+            "resume": adr.title,
+            "empreinte": fingerprint(adr),
+        }
+    for key, entry in entries.items():
+        write_entry(src, key, entry)
+    print(f"{len(entries)} entrées créées dans decisions/index/")
+    return 0
+
+
 def cmd_valider(args: argparse.Namespace) -> int:
     src = Source(args.root)
     adrs = src.adrs()
@@ -717,11 +775,11 @@ def cmd_valider(args: argparse.Namespace) -> int:
 
 def cmd_check(args: argparse.Namespace) -> int:
     src = Source(args.root, staged=args.staged)
-    errors = check(src)
+    if args.portee and args.portee not in PORTEES:
+        raise SystemExit(f"portée inconnue : {args.portee}")
+    errors = check(src, args.portee)
     for line in errors:
         print(f"erreur {line}")
-    for line in relation_warnings(src.adrs()):
-        print(f"avertissement {line}")
     if errors:
         print(f"{len(errors)} écart(s) dans l'index des ADR", file=sys.stderr)
         return 1
@@ -730,7 +788,7 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 
 def build_parsers() -> tuple[argparse.ArgumentParser, argparse.ArgumentParser]:
-    default_root = Path(__file__).resolve().parents[1]
+    default_root = Path(".")
 
     def common(p: argparse.ArgumentParser, top: bool = False) -> None:
         # `--root` accepté avant ou après la sous-commande ; la valeur du sous-parseur prime si elle est donnée.
@@ -766,9 +824,13 @@ def build_parsers() -> tuple[argparse.ArgumentParser, argparse.ArgumentParser]:
         common(p)
         p.add_argument("adr")
         p.set_defaults(func=func)
+    r = subs.add_parser("reconstituer", help="crée l'index d'un clone qui n'en a pas")
+    common(r)
+    r.set_defaults(func=cmd_reconstituer)
     c = subs.add_parser("check", help="contrôle l'index")
     common(c)
     c.add_argument("--staged", action="store_true", help="lit l'état indexé par git")
+    c.add_argument("--portee", help="limite aux ADR d'une portée")
     c.set_defaults(func=cmd_check)
     return q, sub
 
@@ -782,7 +844,7 @@ def has_subcommand(argv: list[str]) -> bool:
             skip = False
         elif token in with_value:
             skip = True
-        elif token in ("show", "add", "valider", "check"):
+        elif token in ("show", "add", "valider", "check", "reconstituer"):
             return True
     return False
 

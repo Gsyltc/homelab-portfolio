@@ -316,24 +316,12 @@ class TestControlesEnchaines(TmpRepo):
         self.assertEqual(verdict(c), wc.OK, c.details)
 
     def test_adr_index_incomplet_est_bloquant(self):
-        self.copy_script("adr_index.py")
         write(self.root, "decisions/0001-x.md", "# X\n\n## Status\n\nAccepted\n")
         (self.root / "decisions" / "index").mkdir()
-        self.assertEqual(verdict(wc.check_adr_index(self.root)), wc.BLOQUANT)
+        self.assertEqual(verdict(wc.check_adr_index(self.root, WF)), wc.BLOQUANT)
 
     def test_adr_index_absent_est_indisponible(self):
-        self.assertEqual(verdict(wc.check_adr_index(self.root)), wc.INDISPONIBLE)
-
-    def test_tests_en_echec_sont_bloquants(self):
-        write(self.root, f"{WF}/scripts/tests/test_x.py", "import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertTrue(False)\n")
-        self.assertEqual(verdict(wc.check_tests(self.root, WF)), wc.BLOQUANT)
-
-    def test_tests_en_succes(self):
-        write(self.root, f"{WF}/scripts/tests/test_x.py", "import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertTrue(True)\n")
-        self.assertEqual(verdict(wc.check_tests(self.root, WF)), wc.OK)
-
-    def test_aucun_test_est_un_avis(self):
-        self.assertEqual(verdict(wc.check_tests(self.root, WF)), wc.AVIS)
+        self.assertEqual(verdict(wc.check_adr_index(self.root, WF)), wc.INDISPONIBLE)
 
 
 class TestGit(TmpRepo):
@@ -364,6 +352,69 @@ class TestGit(TmpRepo):
         self.git("commit", "-q", "-m", "base")
         write(self.root, f"{WF}/common/protocols/nouveau.md", "x\n")
         self.assertEqual(verdict(wc.check_adrs(self.root, WF, "HEAD")), wc.INDISPONIBLE)
+
+
+class TestIndice(TmpRepo):
+    def checks(self, **verdicts):
+        names = [n for _, group in wc.DOMAINES.values() for n in group]
+        return [wc.Check(n, verdicts.get(n.replace("-", "_"), wc.OK)) for n in names]
+
+    def test_poids(self):
+        self.assertEqual(sum(w for w, _ in wc.DOMAINES.values()), 100)
+        self.assertEqual(wc.score(self.checks())[0], 100.0)
+
+    def test_bloquant_indisponible_et_avis(self):
+        self.assertEqual(wc.score(self.checks(agents=wc.BLOQUANT))[0], 80.0)
+        self.assertEqual(wc.score(self.checks(adr_index=wc.INDISPONIBLE))[0], 87.5)
+        self.assertEqual(wc.score(self.checks(redaction=wc.AVIS))[0], 95.0)
+
+    def test_controle_absent_vaut_zero(self):
+        self.assertEqual(wc.score([])[0], 0.0)
+
+    def test_indice_eleve_reste_bloque(self):
+        checks = self.checks(securite=wc.BLOQUANT)
+        self.assertEqual((wc.verdict_global(checks), wc.exit_code(checks)), ("bloque", 1))
+
+    def test_evolution(self):
+        ref = write(self.root, "ref.json", json.dumps({"workflow": WF, "indice": 90}))
+        self.assertEqual(wc.evolution(ref, WF, 95.0), (5.0, ""))
+        self.assertIsNone(wc.evolution(ref, "homelab", 95.0)[0])
+        for bad in ("{", "[]", "[" * 100000, '{"workflow": "core", "indice": true}',
+                    '{"workflow": "core", "indice": NaN}', " " * (wc.MAX_REFERENCE_BYTES + 1)):
+            ref.write_text(bad, encoding="utf-8")
+            self.assertIsNone(wc.evolution(ref, WF, 95.0)[0], bad[:20])
+        self.assertIsNone(wc.evolution(self.root / "absent.json", WF, 95.0)[0])
+
+    def test_adr_liens(self):
+        self.assertEqual(wc.check_adr_links(self.root, WF).verdict, wc.INDISPONIBLE)
+        adr = "## Status\n\nAccepted\n\n[x](absent.md)\n"
+        write(self.root, "decisions/0001-a.md", adr)
+        entry = {"portee": "homelab", "composants": [], "mots_cles": ["a"], "resume": "r", "empreinte": "x"}
+        write(self.root, "decisions/index/0001.json", json.dumps(entry))
+        self.assertEqual(wc.check_adr_links(self.root, WF).verdict, wc.OK)
+        self.assertEqual(wc.check_adr_links(self.root, "homelab").verdict, wc.BLOQUANT)
+        write(self.root, "decisions/0002-sans-entree.md", adr)
+        self.assertEqual(wc.check_adr_links(self.root, WF).verdict, wc.BLOQUANT)
+
+
+class TestAdrControlees(TmpRepo):
+    def test_md_non_reconnu_comme_adr_controle(self):
+        write(self.root, "decisions/index/.keep", "")
+        write(self.root, "decisions/0002-sans-status.md", "# T\n\n## Statut\n\n[x](absent.md)\n")
+        write(self.root, "decisions/README.md", "[y](absent.md)\n")
+        c = wc.check_adr_links(self.root, WF)
+        self.assertEqual(c.verdict, wc.BLOQUANT)
+        self.assertIn("0002-sans-status", self.texts(c))
+        self.assertNotIn("README", self.texts(c))
+
+
+class TestAucuneSuiteExecutee(TmpRepo):
+    def test_les_tests_du_workflow_ne_sont_pas_lances(self):
+        write(self.root, f"{WF}/scripts/tests/test_x.py",
+              "from pathlib import Path\nPath('lance').write_text('x')\n")
+        names = [c.name for c in wc.run_all(self.root, WF, "origin/main")]
+        self.assertNotIn("tests", names)
+        self.assertFalse((self.root / "lance").exists())
 
 
 class TestReport(unittest.TestCase):
@@ -401,14 +452,13 @@ class TestReport(unittest.TestCase):
             sain(root)
             out = io.StringIO()
             with redirect_stdout(out):
-                code = wc.main(["core", "--root", tmp, "--skip-tests", "--format", "json"])
+                code = wc.main(["core", "--root", tmp, "--format", "json"])
             data = json.loads(out.getvalue())
             self.assertEqual(data["workflow"], "core")
             self.assertEqual(data["code"], code)
             names = {c["check"] for c in data["checks"]}
-            self.assertTrue({"stage-lint", "liens", "cloisonnement", "securite", "tests"} <= names)
-            tests = next(c for c in data["checks"] if c["check"] == "tests")
-            self.assertEqual(tests["verdict"], wc.INDISPONIBLE)
+            self.assertTrue({"stage-lint", "liens", "cloisonnement", "securite", "adr-liens"} <= names)
+            self.assertNotIn("tests", names)
 
 
 class TestRepoCore(unittest.TestCase):

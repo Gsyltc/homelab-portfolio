@@ -25,7 +25,7 @@ Deux vecteurs, **jamais interchangeables**. Détail et source unique : [governan
 
 ## Scoring pondéré
 
-La pondération immuable (critères, poids, calcul, schéma) est définie dans la compétence `matching-scoring` — **source unique**. Toute évolution passe par une validation humaine tracée (ADR), voir [ADR-0032](../../decisions/0032-refonte-ponderation-scoring-matching.md).
+La pondération immuable (critères, poids, calcul, schéma) est définie dans la compétence `matching-scoring` — **source unique**. Toute évolution passe par une validation humaine tracée (ADR), et ne s'applique pas tant que l'ADR n'est pas `Accepted` ([`stage-protocol`](protocols/stage-protocol.md), « ADR non acceptée »), voir [ADR-0032](../../decisions/0032-refonte-ponderation-scoring-matching.md).
 
 ## Stockage
 

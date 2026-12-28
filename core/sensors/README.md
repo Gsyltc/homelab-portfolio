@@ -21,7 +21,7 @@ Les commandes se lancent depuis le checkout `core` (`$CORE_HOME`), `--root <proj
 | `python3 "$CORE_HOME/core/scripts/sensor.py" --root <projet> fire <id> [--path <fichier>...]` | Exécute un sensor. Sans `--path` : balayage de gate sur le périmètre `matches` |
 | `python3 "$CORE_HOME/core/scripts/sensor.py" --root <projet> gate <frontière> [--attest a,b]` | Rapport de vérification d'une frontière de [`gates.md`](gates.md) |
 | `python3 "$CORE_HOME/core/scripts/sensor.py" report-check --stage <fiche> [--report-file F]` | Contrôle de gate du compte rendu : section `## Sensors` absente alors que la fiche de stage déclare `sensors:` non vide ⇒ `⚠️` écart (advisory) |
-| `python3 "$CORE_HOME/core/scripts/sensors/<id avec _>.py" --root <projet> [--path <fichier>...]` | Exécute un sensor seul (ex. `required_sections_adr.py`) : un script par sensor |
+| `python3 "$CORE_HOME/core/scripts/sensors/<id avec _>.py" --root <projet> [--path <fichier>...]` | Exécute un sensor seul (ex. `traceability.py`) : un script par sensor |
 | `python3 "$CORE_HOME/core/sensors/hooks/post_write.py"` | Hook d'écriture : lit le JSON du harnais sur stdin, lance les sensors `fire_on: write` |
 
 Python 3.9+, bibliothèque standard uniquement. Tests : `python3 -m unittest discover -s core/scripts/tests`.
@@ -67,11 +67,10 @@ Kiro CLI (agent, `hooks.postToolUse`) — chemin **ancré** sur le checkout `cor
 
 ## Sensors définis
 
-Quatorze sensors, alignés sur le contrat amont « Sensors » (schéma de manifeste `id` / `kind` / `command` / `default_severity` / `description` + `category` / `fire_on` / `matches`). Les `id` sont importés **par id nu** dans le champ `sensors:` des fiches de stage (pull-authoring).
+Treize sensors, alignés sur le contrat amont « Sensors » (schéma de manifeste `id` / `kind` / `command` / `default_severity` / `description` + `category` / `fire_on` / `matches`). Les `id` sont importés **par id nu** dans le champ `sensors:` des fiches de stage (pull-authoring).
 
 | Sensor | Manifeste | `category` | `fire_on` | `default_severity` | Objet |
 | --- | --- | --- | --- | --- | --- |
-| `required-sections-adr` | [`sensors/required-sections-adr.md`](sensors/required-sections-adr.md) | document-shape | gate (+ écriture via `write_matches`) | advisory | Rubriques obligatoires et forme des ADR : front matter, statut unique, puces codées, remplacement cohérent, `Critères de décision` (HOM-285) |
 | `required-sections-architecture` | [`sensors/required-sections-architecture.md`](sensors/required-sections-architecture.md) | document-shape | gate | advisory | Fichiers/sections **mandatory** de la DAS (`001`, `01`, `02`, `06`, `08`, `10`, `11`) et de l'architecture détaillée (`architecture-securite/` : surfaces, STRIDE, OWASP) présents et non vides (durci ALI-218, [ADR-0025](../../decisions/0025-durcissement-required-sections-das.md)) |
 | `data-lifecycle` | [`sensors/data-lifecycle.md`](sensors/data-lifecycle.md) | document-shape | gate | advisory | Document **Cycle de vie des données** (`10-cycle_vie_donnees.md`) présent et renseigné (cycle de vie, gouvernance, classification) **selon les données du projet**. **Advisory** : assiste la revue **Architecte de solution → Architecte de données** et alerte le coordinateur, **sans jamais bloquer** (origine ALI-231) |
 | `upstream-coverage` | [`sensors/upstream-coverage.md`](sensors/upstream-coverage.md) | document-shape | gate | advisory | Référence explicite à la demande amont (issue / ADR parent) |

@@ -1,0 +1,26 @@
+name: Validate ADR Links
+
+# Liens relatifs de decisions/*.md (adr_links.py de la skill d'ADR). Sans filtre de chemins : la suppression
+# d'un fichier n'importe où dans le dépôt peut casser un lien.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-adr-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check ADR links
+        run: python3 plugins/architecture-assistant/skills/create-architecture-decision-record/scripts/adr_links.py
+
+      - name: Test the ADR scripts
+        run: python3 -m unittest discover -s plugins/architecture-assistant/skills/create-architecture-decision-record/scripts/tests

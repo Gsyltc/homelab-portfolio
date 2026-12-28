@@ -765,7 +765,9 @@ class AutresWorkflowsTest(unittest.TestCase):
     """`homelab` active `readme-reference`, `gate-artefact` et `autorisation-validation`, `matching-cv-ao` aucune."""
 
     def test_regles_facultatives_hors_core(self) -> None:
-        for wf, expected in (("homelab", ["readme-reference", "gate-artefact", "autorisation-validation"]), ("matching-cv-ao", [])):
+        for wf, expected in (("homelab", ["readme-reference", "gate-artefact", "autorisation-validation",
+                                       "agent-inconnu", "conducteur-stages"]),
+                             ("matching-cv-ao", ["agent-inconnu", "conducteur-stages"])):
             cfg = REPO / wf / "common" / "stage-lint.json"
             if cfg.is_file():
                 self.assertEqual(json.loads(cfg.read_text(encoding="utf-8")).get("enabled_rules", []), expected, wf)

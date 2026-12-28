@@ -46,7 +46,7 @@ boundaries:
       - adr_a_jour
       - coherence_doc_adr
     checks: [artefacts-presents, liaison-tracabilite, absence-orphelin]
-    sensors: [required-sections-adr, required-sections-architecture, claim-sources, traceability, style-concision, openspec-valide]   # openspec-valide : le change reste complet après les livrables (couvre express et poc, où le contrôle final peut être sauté) ; traceability : chaîne exigence → ADR → livrable cohérente, sans orphelin dérivé ; claim-sources : chaque affirmation retenue porte une source résoluble
+    sensors: [required-sections-architecture, claim-sources, traceability, style-concision, openspec-valide]   # openspec-valide : le change reste complet après les livrables (couvre express et poc, où le contrôle final peut être sauté) ; traceability : chaîne exigence → ADR → livrable cohérente, sans orphelin dérivé ; claim-sources : chaque affirmation retenue porte une source résoluble
 
   - id: operation-fin
     frontiere: "Operation → Fin"

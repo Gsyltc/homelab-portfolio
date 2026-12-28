@@ -106,6 +106,10 @@ Comparaison (référence : la décision retenue, notes −1 / 0 / +1 multipliée
 - **IMP-005** : mettre à jour la description de `check` dans la référence de l'index des ADR.
 - **IMP-006** : critère de réussite : `adr_index.py check` sans erreur sur l'historique, avertissements limités aux ADR postérieures à la date de mise en vigueur.
 
+## Historique des amendements
+
+- 2026-12-27 — Remplacé en partie par [ADR-0148](0148-relations-entre-adr-non-typees-bloquantes.md) : un lien non typé vers une ADR active est une erreur de `adr_index.py check`, et non plus un avertissement.
+
 ## Références
 
 - **REF-001** : [ADR-0108 - n8n : flux standard, du triage au déploiement](0108-n8n-flux-standard-cadrage-production-validation-application.md) — exemple de remplacement partiel
