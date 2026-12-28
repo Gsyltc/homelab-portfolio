@@ -143,6 +143,7 @@ sequenceDiagram
 - [stage-definition](protocols/stage-definition.md) — schéma d'une fiche de stage.
 - [stage-protocol](protocols/stage-protocol.md) — cycle générique d'exécution.
 - [governance-security](protocols/governance-security.md) — acteurs, communication, garde-fous.
+- [sensors-execution](protocols/sensors-execution.md) — lancement des sensors et des verification gates.
 - [plateforme](protocols/plateforme.md) — mécanismes concrets, section Multica.
 - [reviewer](protocols/reviewer.md) — revue de cohérence.
 - [scopes-and-axes](protocols/scopes-and-axes.md) — scopes et axes.

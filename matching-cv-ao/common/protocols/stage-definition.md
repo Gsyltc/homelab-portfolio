@@ -50,7 +50,7 @@ outputs: "<description des sorties>"
 - `mode: subagent` ⇒ `support_agents` non vide.
 - `reviewer != null` ⇒ `review_class != none` **et** `review_artifact` renseigné.
 - `reviewer: null` ⇒ `review_class: none` et `review_artifact: ""`. La préparation d'une gate humaine passe par les **sensors**, pas par `review_class`.
-- `sensors:` ne référence que des manifestes existants ; chaque sensor listé est **lancé** selon la procédure unique ([sensors/README](../../sensors/README.md#lancer-un-sensor--procédure-unique)).
+- `sensors:` ne référence que des manifestes existants ; chaque sensor listé est **lancé** selon la procédure unique ([sensors-execution](sensors-execution.md#lancer-un-sensor--procédure-unique)).
 
 ## Corps — trois compartiments (ordre fixe)
 

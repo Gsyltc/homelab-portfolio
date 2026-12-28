@@ -1,7 +1,8 @@
 {
   "enabled_rules": [
     "agent-inconnu",
-    "conducteur-stages"
+    "conducteur-stages",
+    "readme-reference"
   ],
   "conductor": "common/conductor.md",
   "strict": true,
