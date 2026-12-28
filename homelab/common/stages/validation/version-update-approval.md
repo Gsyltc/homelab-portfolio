@@ -50,7 +50,7 @@ Un refus ou une demande d'ajustement du scope ou de l'intention n'engage rien : 
 
 C'est un gate **léger** (`human_gate: light`) et **unique** : **une seule**
 acceptation couvre l'écriture et l'intention de déployer. Il reste **non supprimable** — aucune action à impact sans
-accord humain explicite (invariant du conductor). Ce gate ne vaut pas l'acceptation dédiée d'un enjeu : un Keep ne la remplace pas. Rien n'est écrit ni déployé tant que l'humain n'a pas accepté.
+accord humain explicite (invariant du conductor). Ce gate ne vaut pas l'acceptation dédiée d'un enjeu : un `Accepter` ne la remplace pas. Rien n'est écrit ni déployé tant que l'humain n'a pas accepté.
 
 ## Sensors
 

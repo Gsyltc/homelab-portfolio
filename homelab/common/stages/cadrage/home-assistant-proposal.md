@@ -23,7 +23,7 @@ outputs: "Demande ciblée : élément, éléments à modifier ou corriger, ruptu
 
 ## Objectif
 
-Cibler la demande d'écriture et en montrer les impacts avant toute production : une proposition de cadrage, une décision Keep / Modify / Redo par élément. **Aucune lecture MCP** : la documentation de l'élément est la seule source.
+Cibler la demande d'écriture et en montrer les impacts avant toute production : une proposition de cadrage, une décision Accepter / Corriger / Rejeter par élément. **Aucune lecture MCP** : la documentation de l'élément est la seule source.
 
 ## Steps
 
@@ -71,7 +71,7 @@ Chaque décision porte la signature `home-assistant-cible`, `home-assistant-elem
 ### Step 7 — Lire les réponses
 
 1. Lire la réponse par `gate.py parse`, consigner les `candidats` sur l'issue ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »).
-2. `Modify` ou `Redo` : l'Expert Home Assistant révise `cadrage-home-assistant.md`, le Tech Lead re-présente les lignes concernées dans le même gate.
+2. `Corriger` ou `Rejeter` : l'Expert Home Assistant révise `cadrage-home-assistant.md`, le Tech Lead re-présente les lignes concernées dans le même gate.
 3. Toutes les lignes validées : produire `cadrage_home_assistant` (cible, éléments à modifier ou corriger, suggestions retenues).
 
 Fin de mission : [`producer-report`](../../protocols/producer-report.md).

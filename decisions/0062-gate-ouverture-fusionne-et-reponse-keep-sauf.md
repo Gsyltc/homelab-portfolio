@@ -76,6 +76,10 @@ Aucune réponse = validation.
 - **IMP-002** : la lecture de « Keep sauf … » est portée par le script de gate ; ses ambiguïtés renvoient une question, jamais une devinette.
 - **IMP-003** : le gate `ouverture` du script de gate produit le message et la consigne de notification.
 
+## Historique des amendements
+
+- `2026-12-27` — Remplacée en partie par [ADR-0155](0155-reponses-de-validation-homelab-accepter-corriger-rejeter.md) : la réponse « Keep sauf … » s'écrit « Accepter sauf … ».
+
 ## Références
 
 - **REF-001** : [Format de retour vers l'humain](../homelab/common/protocols/output-format.md)

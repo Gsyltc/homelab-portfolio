@@ -18,7 +18,7 @@ Définitions conformes (front-matter YAML + corps Markdown) des agents de l'équ
 ## Agent partagé (non dupliqué ici)
 
 - **Agent de notifications** — utilitaire de workspace partagé entre les deux workflows. Sa définition conforme unique vit dans [`common/agents/notification-agent.md`](../../common/agents/notification-agent.md) (source unique de vérité) ; le Tech Lead Homelab le mentionne après résolution de son identifiant. Pas de duplication sous `homelab/agents/` pour éviter deux sources divergentes.
-- **Experte d'archivage** — agent commun, définition unique dans [`common/agents/archiving-agent.md`](../../common/agents/archiving-agent.md). Le Tech Lead Homelab lui délègue, après résolution de son identifiant, la mise à disposition des fichiers déposés ([`remote-push`](../common/stages/deploiement/remote-push.md)) : par défaut commit + push + PR/MR, en Redo commit seul. Elle exécute une tâche aux paramètres résolus, ne décide ni du niveau de livraison ni de la branche et ne fusionne jamais sans autorisation explicite.
+- **Experte d'archivage** — agent commun, définition unique dans [`common/agents/archiving-agent.md`](../../common/agents/archiving-agent.md). Le Tech Lead Homelab lui délègue, après résolution de son identifiant, la mise à disposition des fichiers déposés ([`remote-push`](../common/stages/deploiement/remote-push.md)) : par défaut commit + push + PR/MR, ou commit seul si l'humain l'a accepté après un `Rejeter`. Elle exécute une tâche aux paramètres résolus, ne décide ni du niveau de livraison ni de la branche et ne fusionne jamais sans autorisation explicite.
 
 ## Résolution des identifiants d'agents
 

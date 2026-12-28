@@ -79,6 +79,7 @@ Accepted
 
 - 2026-12-12 : revue de l'Architecte de sécurité Homelab. Premier avis `NEEDS_CHANGES` : détection déterministe des secrets (valeur proposée et retenue), ligne de candidat neutralisée, deux tests ajoutés. Correctifs inscrits ; second avis `OK`.
 - 2026-12-27 : le déclencheur de capture à l'arbitrage est décrit dans `homelab/common/protocols/learning-loop.md`. Sans changement de décision (HOM-602).
+- `2026-12-27` — Remplacée en partie par [ADR-0155](0155-reponses-de-validation-homelab-accepter-corriger-rejeter.md) : les réponses qui produisent un candidat-règle sont `Corriger` et `Rejeter`.
 
 ## Références
 

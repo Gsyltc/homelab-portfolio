@@ -49,14 +49,14 @@ Le stage s'exécute toujours, après `intent-capture`, `scope-detection`, `domai
 - Domaine à arbitrer (`domaine_a_arbitrer` présent) : seule la ligne de domaine est évaluée. Les autres lignes dépendent d'entrées pas encore produites (scope, documentation du flux ou de l'élément) : elles sont évaluées après la réponse, à la seconde présentation (Step 2).
 - Scope `service-version-update` : hors de ce stage (un seul gate léger par parcours). Son scope proposé et son intention déduite sont confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2.
 - Aucune ligne décision : aller au Step 4. Sinon : Step 2.
-- Un seul gate léger par parcours : un Modify ou Redo re-présente la ligne dans le même gate, sans nouveau gate.
+- Un seul gate léger par parcours : un `Corriger` ou un `Rejeter` re-présente la ligne dans le même gate, sans nouveau gate.
 
 ### Step 2 — Présenter le gate
 
-Première sollicitation de l'humain : tout ce qui précède s'exécute sans question. Un seul message, au format [`output-format`](../../protocols/output-format.md) §2 et §3, gate `proposition-initiale`, type `light`. Chaque ligne est validée séparément (Keep / Modify / Redo).
+Première sollicitation de l'humain : tout ce qui précède s'exécute sans question. Un seul message, au format [`output-format`](../../protocols/output-format.md) §2 et §3, gate `proposition-initiale`, type `light`. Chaque ligne est validée séparément (Accepter / Corriger / Rejeter).
 
 - Lignes décision (Step 1) : décisions du tableau. Lectures possibles de l'intention : [`intent-capture`](intent-capture.md) Step 2 ; cas de domaine : [`domain-triage`](domain-triage.md) ; cas de flux : [`n8n-documentation`](n8n-documentation.md) Step 4 ; cas d'élément : [`home-assistant-documentation`](home-assistant-documentation.md) Step 4. Le Tech Lead relaie ces cas sans analyser le contenu du flux ni de l'élément.
-- Lignes non décision : bloc « Paramètres déduits » ([`output-format`](../../protocols/output-format.md) §3), validées par le Keep global.
+- Lignes non décision : bloc « Paramètres déduits » ([`output-format`](../../protocols/output-format.md) §3), validées par l'accord global.
 - Aucune ligne de COMMENT, aucune valeur Vault : `gate.py render` les refuse. Gate sans décision : `render` refuse aussi la notification.
 - Le scope n'est jamais engagé en silence. La confirmation peut monter le contrôle, jamais le descendre sans trace ([`scopes-and-axes`](../../protocols/scopes-and-axes.md)). Sur `config-change`, le gate reste resserré.
 - Rien n'engage le Cadrage tant que les lignes ne sont pas validées.
@@ -67,7 +67,7 @@ Première sollicitation de l'humain : tout ce qui précède s'exécute sans ques
 2. Réponse (Step 3) : le domaine tranché est consigné (`routage_domaine_decide`), l'étiquette de domaine posée ([`domain-triage`](domain-triage.md) Step 4).
 3. Après la réponse, dans cet ordre : [`scope-detection`](scope-detection.md) Step 2 sous le domaine tranché, puis [`n8n-documentation`](n8n-documentation.md) ou [`home-assistant-documentation`](home-assistant-documentation.md).
 4. Seconde présentation, même gate `proposition-initiale`, sans nouveau gate : Step 1 réévalué sur les artefacts produits. Lignes décision (intention, scope et axes, flux ou élément) validées séparément ; lignes non décision en « Paramètres déduits ».
-5. Aucune ligne décision à la seconde présentation : Step 4. Un Modify ou Redo de la ligne de domaine reprend à l'étape 1.
+5. Aucune ligne décision à la seconde présentation : Step 4. Un `Corriger` ou un `Rejeter` de la ligne de domaine reprend à l'étape 1.
 6. Exception de graphe : le front-matter déclare l'ordre nominal (documentation du flux ou de l'élément avant le gate). Pour un domaine à arbitrer, la première présentation précède ces stages : c'est la seule exception. Dans ce cas seulement, ce stage produit `routage_domaine_decide` ; dans les autres cas, `domain-triage` le produit.
 
 ### Step 3 — Capter les candidats
@@ -81,7 +81,7 @@ Première sollicitation de l'humain : tout ce qui précède s'exécute sans ques
 
 Aucun message à l'humain, aucune notification. Consigner sur l'issue, sans mention humaine, une ligne par élément déduit (intention, scope, axes, cible) avec sa valeur et sa source : artefact `elements_deduits_ideation`.
 
-- Ces lignes sont reprises en tête du premier message du Cadrage, validées une à une par son gate (`granular`) : aucun Keep implicite. Sous `n8n-ecriture`, le Cadrage est `n8n-proposal` ; sous `home-assistant-ecriture`, `home-assistant-proposal`.
+- Ces lignes sont reprises en tête du premier message du Cadrage, validées une à une par son gate (`granular`) : aucun accord implicite. Sous `n8n-ecriture`, le Cadrage est `n8n-proposal` ; sous `home-assistant-ecriture`, `home-assistant-proposal`.
 - Sous `n8n-lecture` et `home-assistant-lecture`, aucun Cadrage : les éléments déduits restent consignés sur l'issue, sans effet d'écriture.
 - Aucun artefact de COMMENT n'est produit avant ce message.
 
@@ -99,4 +99,4 @@ Imports: none.
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Modify et Redo captées au Step 3. Gate non posté : rien à capter.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Corriger et Rejeter captées au Step 3. Gate non posté : rien à capter.

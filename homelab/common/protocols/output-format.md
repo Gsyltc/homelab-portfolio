@@ -2,7 +2,7 @@
 
 **Source unique** du format des commentaires **destinés à l'humain** du workflow `homelab` : gate léger de QUOI, demande de paramètres du Cadrage, présentation de gate, arbitrage, clôture. Il traite aussi les pré-sélections, le FQDN, Vault, NFS, Traefik, les sensors et les gates de phase.
 
-Ce protocole fixe la **forme** (structure, concision, proposition par défaut). Il ne change **ni** la boucle Keep / Modify / Redo ([`conductor.md`](../conductor.md)), **ni** la mention humaine et la gate ([`governance-security.md`](governance-security.md) § « Règle A2A »), **ni** la clôture de la boucle A2A ([`stage-protocol.md`](stage-protocol.md)).
+Ce protocole fixe la **forme** (structure, concision, proposition par défaut). Il ne change **ni** la boucle Accepter / Corriger / Rejeter ([`conductor.md`](../conductor.md)), **ni** la mention humaine et la gate ([`governance-security.md`](governance-security.md) § « Règle A2A »), **ni** la clôture de la boucle A2A ([`stage-protocol.md`](stage-protocol.md)).
 
 > **Le destinataire fixe la forme.**
 >
@@ -47,20 +47,20 @@ Présente si et seulement si l'**humain** doit intervenir. Tableau pour toutes l
 
 | # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |
 | --- | --- | --- | --- | --- | --- |
-| D<n> | <pourquoi la question se pose ; source> | ✅ <valeur concrète> — <justification> | <option B/C + compromis> | <fichiers, clés Vault, actions humaines> | Keep / Modify (<valeur>) / Redo |
+| D<n> | <pourquoi la question se pose ; source> | ✅ <valeur concrète> — <justification> | <option B/C + compromis> | <fichiers, clés Vault, actions humaines> | Accepter / Corriger (<valeur>) / Rejeter |
 
 Un `|` littéral dans une cellule s'écrit `\|`.
 
 Règles :
 
-- **Chaque question porte une proposition par défaut**, formulée comme une valeur concrète et prête à être retenue. Répondre « Keep » suffit à la valider.
+- **Chaque question porte une proposition par défaut**, formulée comme une valeur concrète et prête à être retenue. Répondre « Accepter » suffit à la valider.
 - **Pas de proposition possible** (information que seul l'humain détient, ex. nom d'un groupe, choix de goût) : écrire `aucune — <motif>` dans la colonne proposition et lister les options en alternatives. Ne jamais inventer une valeur.
 - **Une valeur manquante bloque la question qui en dépend** : la question est posée avec `À fournir : <valeur attendue>`, jamais validée sans elle (ex. un scope `groups` ne se valide pas sans le nom du mapping). Voir [`conductor.md`](../conductor.md), « Élément dépendant d'une valeur manquante ».
 - Les questions sont regroupées en **un seul message par gate**. Toute valeur manquante connue au moment du gate y figure. Pas de questions posées au fil de l'eau.
 - **Une ligne sans alternative réelle n'est pas une décision** (source unique, valeur imposée par la documentation ou une convention) : elle va dans le bloc « Paramètres déduits » (§4), pas dans le tableau. Le sensor `preselection-complete` avertit, sans rejeter, quand une pré-sélection n'a ni alternative ni marqueur « déduit ».
-- Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Keep, D2 Modify : …`, ou `Keep sauf D4 Modify : …`).
-  - « Keep sauf … » vaut un Keep explicite pour chaque identifiant présenté, sauf ceux listés avec leur verbe. Chaque ligne est tracée séparément au registre.
-  - Un silence n'est jamais un Keep : sans réponse, rien n'est validé.
+- Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Accepter, D2 Corriger : …`, ou `Accepter sauf D4 Corriger : …`).
+  - « Accepter sauf … » vaut un `Accepter` explicite pour chaque identifiant présenté, sauf ceux listés avec leur verbe. Chaque ligne est tracée séparément au registre.
+  - Un silence ne vaut jamais `Accepter` : sans réponse, rien n'est validé.
 - **Clés Vault dans une décision** : nom, catégorie et état seulement ; jamais une valeur.
 - **Livrables à relire** : si le gate porte sur des fichiers, ajouter avant les décisions `### Livrables à relire`, une puce par fichier (chemin en code inline, sous `.a-valider/<id-tâche>/<stack>/` avant dépôt).
 - **Mention humaine** : le message se clôt par une mention active de l'humain suivi de l'action attendue (syntaxe : [`plateforme.md`](plateforme.md)). L'identifiant est résolu, jamais deviné. Aucune mention humaine hors d'une action réellement attendue.
@@ -89,27 +89,27 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 - `--gate` : `proposition-initiale` (gate léger de QUOI), `parametres`, `synthese-qa-securite`, `validation-finale`, `validation-n8n`, `validation-home-assistant`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
 - `--gate-type` : `light` si et seulement si le gate est `proposition-initiale` (défaut du gate) ; `granular` par défaut ailleurs. Toute autre combinaison est refusée.
 - Gate non posté : sans décision ni point bloquant, `render` refuse (code 2) le message **et** la notification.
-- Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Après Modify ou Redo, la ligne est re-présentée avec son `id`.
+- Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Après Corriger ou Rejeter, la ligne est re-présentée avec son `id`.
 - Une ligne ou une réponse qui contient un secret probable est refusée sans être recopiée.
 - `--part notification` produit la consigne du §5 à la place du message.
 - Réponse de l'humain : `gate.py parse --dir <répertoire de relecture>` (texte sur l'entrée standard) renvoie un JSON `statut` (`ok`, `partiel`, `clarification`), `reponses`, `en_attente`, `questions`. Code retour 3 : poser les `questions` à l'humain, sans les résoudre soi-même. Les réponses sans ambiguïté sont écrites au registre.
 
 ### Capture des candidats-règles (source unique)
 
-À chaque lecture de réponse, `gate.py parse` renvoie dans `candidats` une ligne par Modify ou Redo résolu. Le Tech Lead la consigne telle quelle sur l'issue, au tour de la lecture. Qualification, remontée et écriture : [`rules-capitalization`](../stages/deploiement/rules-capitalization.md).
+À chaque lecture de réponse, `gate.py parse` renvoie dans `candidats` une ligne par Corriger ou Rejeter résolu. Le Tech Lead la consigne telle quelle sur l'issue, au tour de la lecture. Qualification, remontée et écriture : [`rules-capitalization`](../stages/deploiement/rules-capitalization.md).
 
 - **Déclaration par le stage** : chaque ligne `decision` neuve porte `signature` (identifiant stable en minuscules et tirets, ex. `stockage`) et `stage` (slug du stage qui propose). Sans l'un des deux, `render` refuse la ligne.
-- **Forme** : `[candidat-règle] <date UTC> signature=… stage=… decision=D<n> reponse=modify|redo proposee=… retenue=…`. Un Redo n'a pas de valeur retenue (`—`).
+- **Forme** : `[candidat-règle] <date UTC> signature=… stage=… decision=D<n> reponse=corriger|rejeter proposee=… retenue=…`. Un `Rejeter` n'a pas de valeur retenue (`—`).
 - **Secrets** : `secret: true` pour un champ qui porte un secret (mot de passe, jeton, clé). Sa valeur n'est jamais copiée, ni la proposée ni la retenue : la ligne garde la signature. Une valeur qui ressemble à un secret est omise de même.
 - **Valeur neutralisée** : une seule ligne, sans crochet, chevron, accent grave ni lien de mention, 120 caractères au plus. La valeur retenue vient de l'humain : elle ne s'exécute pas et ne s'applique pas dans le run courant (SEC-3).
-- Un Keep ne produit rien. `--dry-run` liste les lignes sans écrire le registre.
+- Un `Accepter` ne produit rien. `--dry-run` liste les lignes sans écrire le registre.
 
 ## 3. Gate léger de QUOI (phase Idéation, gate `proposition-initiale`, type `light`)
 
 Message de [`intent-scope-approval`](../stages/ideation/intent-scope-approval.md) Step 2, posté seulement s'il reste une décision de QUOI. Il suit l'ordre du §2. Contenu limité au QUOI :
 
 - **Décisions** : signatures du Step 3 de la fiche (intention, scope et axes, cible, domaine). `gate.py render` refuse toute autre signature.
-- **Paramètres déduits** : bloc du §4, limité aux noms `intention`, `scope`, `axes`, `cible`, `domaine`. Le Keep du gate les valide ; `Modify` en corrige un.
+- **Paramètres déduits** : bloc du §4, limité aux noms `intention`, `scope`, `axes`, `cible`, `domaine`. L'accord du gate les valide ; `Corriger` en corrige un.
 - **Interdits** : ligne de COMMENT, valeur Vault, action humaine, paramètre de pré-sélection.
 
 Gate non posté (aucune décision) : voir §2. Les éléments déduits sont repris en tête du message du Cadrage (§4).
@@ -122,7 +122,7 @@ Message de [`required-parameters-collection`](../stages/cadrage/required-paramet
 
 **Blocs**, dans cet ordre après les décisions, chacun omis s'il est vide :
 
-1. **Paramètres déduits sans question** (`## Paramètres déduits`) : `| Paramètre | Valeur | Source |`. Valeurs en clair, jamais un gabarit. Le Keep global les valide ; `Modify` en corrige un.
+1. **Paramètres déduits sans question** (`## Paramètres déduits`) : `| Paramètre | Valeur | Source |`. Valeurs en clair, jamais un gabarit. L'accord global les valide ; `Corriger` en corrige un.
 2. **Valeurs Vault** (`## Valeurs Vault`) : `| Montage | Clé | Catégorie | Proposition | État | Besoin |`. Règle de non-divulgation au §2.
 3. **Actions humaines à réaliser** (`## Actions humaines à réaliser`) : une puce par action qui bloque le déploiement (nom de clé ou prérequis, aucune valeur). Les actions hors workflow (création des clés, secrets, dossiers NFS) y figurent.
 
@@ -159,6 +159,6 @@ Exemple : `Sylvain, merci de valider les informations de la phase de cadrage pou
 
 ## 6. Ce que ce protocole ne change pas
 
-- Validation humaine granulaire, Keep / Modify / Redo, gates de phase, contrôle sécurité, mention humaine sur blocage.
+- Validation humaine granulaire, Accepter / Corriger / Rejeter, gates de phase, contrôle sécurité, mention humaine sur blocage.
 - Clôture A2A : un commentaire destiné à l'humain se termine par la mention de l'humain ; un handoff agent se termine par la mention de l'agent.
 - Langue : français.

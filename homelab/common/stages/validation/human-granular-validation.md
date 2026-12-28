@@ -48,10 +48,10 @@ Le Tech Lead demande à l'**Agent de notifications** (mention valide) une notifi
 
 ### Step 3 — Soumettre la configuration complète
 
-Le Tech Lead soumet à l'humain la **configuration complète** (chaque livrable de la voie suivie), fichiers téléchargeables à l'appui, et demande une **validation explicite** en **un seul message** ([`output-format`](../../protocols/output-format.md)). Ce message porte **quatre groupes de décisions**, chacune validée séparément (Keep / Modify / Redo) :
+Le Tech Lead soumet à l'humain la **configuration complète** (chaque livrable de la voie suivie), fichiers téléchargeables à l'appui, et demande une **validation explicite** en **un seul message** ([`output-format`](../../protocols/output-format.md)). Ce message porte **quatre groupes de décisions**, chacune validée séparément (Accepter / Corriger / Rejeter) :
 
 1. **Livrables** : une décision par fichier (compose, `.tfvars`), avec leurs points d'information.
-2. **Dépôt et mise à disposition par Git** ([`file-deposit`](../deploiement/file-deposit.md) Step 1, puis [`remote-push`](../deploiement/remote-push.md)) : chemins de destination proposés, dépôt distant, branche dédiée à créer et **branche cible**, avec **proposition par défaut : ✅ `Commit + Push + PR/MR`** (branche dédiée, commit, push sans force, ouverture de la PR GitHub / MR GitLab et remontée du lien). **Redo : `Commit seul`** (commit sur la branche dédiée, sans push ni PR / MR). **Modify : l'humain peut décider autre chose** (ex. commit + push sans PR / MR). Un seul accord couvre exactement le niveau de livraison retenu, les chemins, le dépôt et la branche ; toute modification après l'accord l'annule. **Cet accord n'autorise jamais la fusion** : la fusion demande toujours une seconde approbation humaine explicite, distincte et postérieure.
+2. **Dépôt et mise à disposition par Git** ([`file-deposit`](../deploiement/file-deposit.md) Step 1, puis [`remote-push`](../deploiement/remote-push.md)) : chemins de destination proposés, dépôt distant, branche dédiée à créer et **branche cible**, avec **proposition par défaut : ✅ `Commit + Push + PR/MR`** (branche dédiée, commit, push sans force, ouverture de la PR GitHub / MR GitLab et remontée du lien). **Sur `Rejeter` : `Commit seul` est proposé** (commit sur la branche dédiée, sans push ni PR / MR) et attend `Accepter` ; le rejet seul n'autorise rien. **Sur `Corriger` : l'humain peut décider autre chose** (ex. commit + push sans PR / MR). Un seul accord couvre exactement le niveau de livraison retenu, les chemins, le dépôt et la branche ; toute modification après l'accord l'annule. **Cet accord n'autorise jamais la fusion** : la fusion demande toujours une seconde approbation humaine explicite, distincte et postérieure.
 3. **Écriture des clés Vault** ([`vault-keys-write`](../deploiement/vault-keys-write.md)) :
    - **Proposition par défaut : non.**
    - Le message montre la liste des clés avec **nom, catégorie et état** (`generable` / `variable` / `humain`) — jamais une valeur.
@@ -73,11 +73,11 @@ Le Tech Lead soumet à l'humain la **configuration complète** (chaque livrable 
 
 Ce gate revalide l'ensemble des livrables, y compris les valeurs déjà validées au gate léger.
 
-Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault, au déploiement ni à la fusion : les décisions 3 et 4 sont répondues à part, et la fusion demande une seconde approbation humaine explicite après la remontée du lien PR/MR ou du commit. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et l'accord unique de [`kestra-deployment`](../deploiement/kestra-deployment.md) s'appliquent. **L'issue reste en revue** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Keep / Modify / Redo, chaque choix séparément).
+Un « oui » aux livrables ou au dépôt ne vaut **jamais** « oui » à l'écriture des clés Vault, au déploiement ni à la fusion : les décisions 3 et 4 sont répondues à part, et la fusion demande une seconde approbation humaine explicite après la remontée du lien PR/MR ou du commit. Il n'y a plus de question Kestra posée après le dépôt ; le contrôle et l'accord unique de [`kestra-deployment`](../deploiement/kestra-deployment.md) s'appliquent. **L'issue reste en revue** pendant toute cette phase ; rien n'avance sur un élément non validé (boucle Accepter / Corriger / Rejeter, chaque choix séparément).
 
 ### Step 3 bis — Lire les réponses et capter les candidats
 
-Lire la réponse par `gate.py parse`, puis consigner chaque ligne `candidats` (Modify ou Redo) sur l'issue. Signatures déclarées à l'émission : une par décision (`livrable-<fichier>`, `depot-chemins`, `vault-ecriture`, `kestra-deploiement` ; `secret: true` pour toute valeur de clé). Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
+Lire la réponse par `gate.py parse`, puis consigner chaque ligne `candidats` (Corriger ou Rejeter) sur l'issue. Signatures déclarées à l'émission : une par décision (`livrable-<fichier>`, `depot-chemins`, `vault-ecriture`, `kestra-deploiement` ; `secret: true` pour toute valeur de clé). Règle : [`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles ».
 
 ### Step 4 — Modifications demandées → retour en Production
 
@@ -97,12 +97,12 @@ Le Tech Lead relaie la proposition sans l'analyser. Aucun contrôle central ni r
 
 1. **Step 1** : `workspace-resolved` est sans objet. L'issue passe en revue quand `proposition_n8n` est produite.
 2. **Step 2** : notification du gate `validation-n8n` (message adapté au flux : « pour le flux <flux> »).
-3. **Présentation** : un seul message, gate `validation-n8n`, type `explicit`, format [`output-format`](../../protocols/output-format.md). Livrables à relire : `proposition_n8n` et le diagramme. Décisions, chacune validée séparément (Keep / Modify / Redo) :
+3. **Présentation** : un seul message, gate `validation-n8n`, type `explicit`, format [`output-format`](../../protocols/output-format.md). Livrables à relire : `proposition_n8n` et le diagramme. Décisions, chacune validée séparément (Accepter / Corriger / Rejeter) :
    - **Un appel prévu** : une décision par appel, son appel d'annulation compris. Signature `n8n-appel-<n>`. Les modifications et le diagramme sont présentés en contexte.
    - **Publication du flux** : décision à part, signature `n8n-publication`. **Proposition par défaut : non. Absence de réponse = non.** Sur « non », l'appel de publication est retiré de la liste autorisée.
 4. **Réponses** : lecture par `gate.py parse`, candidats consignés comme au Step 3 bis.
-5. **Modify ou Redo** : retour à [`n8n-produce`](../production/n8n-produce.md), puis reprise au Step 1 de cette voie.
-6. **Tout Keep** : produire `validation_humaine_explicite` et `autorisation_appels_n8n` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<flux>/` :
+5. **Corriger ou Rejeter** : retour à [`n8n-produce`](../production/n8n-produce.md), puis reprise au Step 1 de cette voie.
+6. **Tout `Accepter`** : produire `validation_humaine_explicite` et `autorisation_appels_n8n` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<flux>/` :
    - les appels retenus, dans l'ordre, chacun avec son appel d'annulation ;
    - l'empreinte `sha256` de cette liste.
    Une liste modifiée après l'accord annule l'autorisation. Aucun appel n'est exécuté ici : le Déploiement exécute exactement cette liste.
@@ -113,12 +113,12 @@ Même principe que la voie `n8n-ecriture` : le Tech Lead relaie la proposition s
 
 1. **Step 1** : `workspace-resolved` est sans objet. L'issue passe en revue quand `proposition_home_assistant` est produite.
 2. **Step 2** : notification du gate `validation-home-assistant` (message adapté : « pour l'élément <élément> »).
-3. **Présentation** : un seul message, gate `validation-home-assistant`, type `explicit`, format [`output-format`](../../protocols/output-format.md). Livrables à relire : `proposition_home_assistant` et le diagramme. Décisions, chacune validée séparément (Keep / Modify / Redo) :
+3. **Présentation** : un seul message, gate `validation-home-assistant`, type `explicit`, format [`output-format`](../../protocols/output-format.md). Livrables à relire : `proposition_home_assistant` et le diagramme. Décisions, chacune validée séparément (Accepter / Corriger / Rejeter) :
    - **Un appel prévu** : une décision par appel, son appel d'annulation compris. Signature `home-assistant-appel-<n>`. Les modifications et le diagramme sont présentés en contexte.
    - **Activation d'une automatisation créée ou modifiée** : décision à part, signature `home-assistant-activation`. **Proposition par défaut : non. Absence de réponse = non.** Sur « non », l'appel d'activation est retiré de la liste autorisée.
 4. **Réponses** : lecture par `gate.py parse`, candidats consignés comme au Step 3 bis.
-5. **Modify ou Redo** : retour à [`home-assistant-produce`](../production/home-assistant-produce.md), puis reprise au Step 1 de cette voie.
-6. **Tout Keep** : produire `validation_humaine_explicite` et `autorisation_appels_home_assistant` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<élément>/` :
+5. **Corriger ou Rejeter** : retour à [`home-assistant-produce`](../production/home-assistant-produce.md), puis reprise au Step 1 de cette voie.
+6. **Tout `Accepter`** : produire `validation_humaine_explicite` et `autorisation_appels_home_assistant` dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<élément>/` :
    - les appels retenus, dans l'ordre, chacun avec son appel d'annulation (la pose de `IA Optimized` comprise) ;
    - l'empreinte `sha256` de cette liste.
    Une liste modifiée après l'accord annule l'autorisation. Aucun appel n'est exécuté ici : le Déploiement exécute exactement cette liste.

@@ -21,9 +21,9 @@ Les invariants non contournables et les clauses SEC-1..5 ont leur source unique 
 
 ### Cycle de vie d'une règle
 
-1. **Capture** : à l'arbitrage, chaque Modify ou Redo humain est un *candidat-règle* : `gate.py parse` écrit la ligne, tracée sur l'issue avec sa *signature* (identifiant court en minuscules et tirets, stable d'un workflow à l'autre, ex. `healthcheck-placement`) et le contexte de la correction ([`output-format`](output-format.md) § « Capture des candidats-règles »). L'Analyste QA (via ses `RENVOI`), les spécialistes et le Tech Lead Homelab génèrent des candidats quand un défaut de convention récurrent est signalé ou corrigé (ex. `_FILE` pour secrets, placement d'un healthcheck, réseau Traefik par défaut, `.tfvars` oublié).
+1. **Capture** : à l'arbitrage, chaque Corriger ou Rejeter humain est un *candidat-règle* : `gate.py parse` écrit la ligne, tracée sur l'issue avec sa *signature* (identifiant court en minuscules et tirets, stable d'un workflow à l'autre, ex. `healthcheck-placement`) et le contexte de la correction ([`output-format`](output-format.md) § « Capture des candidats-règles »). L'Analyste QA (via ses `RENVOI`), les spécialistes et le Tech Lead Homelab génèrent des candidats quand un défaut de convention récurrent est signalé ou corrigé (ex. `_FILE` pour secrets, placement d'un healthcheck, réseau Traefik par défaut, `.tfvars` oublié).
 2. **Qualification et remontée** : en fin de workflow ([`rules-capitalization`](../stages/deploiement/rules-capitalization.md)), le Tech Lead Homelab qualifie chaque candidat ([qualification](#qualification-des-candidats)). Seuls les candidats structurants ou récurrents sont proposés, dans un message séparé de la validation des livrables, formulés en règles courtes, avec couche et portée proposées. Les autres vont au [récapitulatif](#récapitulatif).
-3. **Confirmation humaine** : l'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément. Rien n'est écrit sans validation explicite.
+3. **Confirmation humaine** : l'humain répond ✅ `Accepter`, ❌ `Rejeter` ou 💬 `Corriger` à chaque candidat séparément. Rien n'est écrit sans validation explicite.
 4. **Contrôle de conflit à l'admission** : précédence des couches + [invariants non contournables](governance-security.md#invariants-non-contournables) + (pour toute règle `global`) contrôle sécurité systématique par l'**Architecte de sécurité Homelab**.
 5. **Écriture** : la règle acceptée est ajoutée au fichier de sa couche, avec un identifiant, la date et le lien vers l'issue d'origine.
 6. **Application au prochain workflow** : une règle nouvellement écrite n'altère jamais l'exécution en cours ; elle prend effet au démarrage du **prochain** workflow.
@@ -36,7 +36,7 @@ Déclencheurs principaux :
 
 - **Renvoi Analyste QA** : l'Analyste QA signale un défaut de convention via un `RENVOI` → candidat (`_FILE` pour secrets, section `deploy` manquante, healthcheck mal placé, réseau Traefik par défaut). La correction est portée par le Spécialiste Docker, pas par le QA.
 - **Revue de l'Architecte de sécurité Homelab** : un durcissement ou une correction de sécurité récurrente (exposition, permissions, secrets, TLS Traefik) → candidat de portée sécurité.
-- **Arbitrage humain** : un Modify ou un Redo sur un point récurrent → candidat capté par `gate.py parse` (ex. choix Swarm vs Proxmox pour un type de service, convention `.tfvars` pour un type de variable).
+- **Arbitrage humain** : un `Corriger` ou un `Rejeter` sur un point récurrent → candidat capté par `gate.py parse` (ex. choix Swarm vs Proxmox pour un type de service, convention `.tfvars` pour un type de variable).
 - **Correction Spécialiste** : un spécialiste (Docker, Terraform) corrige un pattern récurrent → candidat.
 - **Échec de sensor** : un check déterministe échoue de manière récurrente sur le même type d'erreur → candidat de liaison sensor (`SENSOR_PROPOSED`).
 
@@ -87,7 +87,7 @@ Chaque règle est une entrée de liste avec un identifiant stable :
 ## Articulation avec la piste d'audit
 
 - **Capture** → commentaire sur l'issue, ligne `[candidat-règle]` de `gate.py parse` ; couche et portée sont proposées à la qualification.
-- **Décision humaine** → commentaire réponse : ✅ garde / ❌ rejette / 💬 reformule.
+- **Décision humaine** → commentaire réponse : ✅ `Accepter` / ❌ `Rejeter` / 💬 `Corriger`.
 - **Écriture** → commit dans `homelab/rules/`, lien vers l'issue d'origine, revue en PR. Le récapitulatif suit la même traçabilité.
 - **Application** → au prochain workflow, le Tech Lead Homelab charge les couches pertinentes et trace le chargement sur l'issue (piste d'audit).
 

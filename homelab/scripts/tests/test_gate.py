@@ -78,13 +78,13 @@ class TestRender(GateCase):
 
     def test_ids_never_reused_across_gates(self):
         self.render(rows("a", "b"))
-        self.parse("D1 Keep, D2 Keep")
+        self.parse("D1 Accepter, D2 Accepter")
         self.render(rows("c"), "validation-finale")
         self.assertEqual([d["id"] for d in self.registry()["decisions"]], ["D1", "D2", "D3"])
 
     def test_representation_keeps_id(self):
         self.render(rows("a"))
-        self.parse("D1 Modify : autre valeur")
+        self.parse("D1 Corriger : autre valeur")
         self.assertEqual(self.statuses(), {"D1": gate.TO_REPRESENT})
         row = DEC.format(c="a", p="autre valeur", a="x").replace('{"type":"decision"', '{"type":"decision","id":"D1"')
         _, out, _ = self.render(row + "\n")
@@ -104,9 +104,9 @@ class TestRender(GateCase):
             self.assertEqual(code, 2, stdin)
             self.assertIn(fragment, err)
 
-    def test_keep_decision_cannot_be_represented(self):
+    def test_accepter_decision_cannot_be_represented(self):
         self.render(rows("a"))
-        self.parse("D1 Keep")
+        self.parse("D1 Accepter")
         row = DEC.format(c="a", p="b", a="c").replace('{"type":"decision"', '{"type":"decision","id":"D1"')
         code, _, err = self.render(row + "\n")
         self.assertEqual(code, 2)
@@ -208,7 +208,7 @@ class TestPhaseGates(GateCase):
 
     def test_light_gate_refuses_comment_representation(self):
         self.render(lines(quoi("fqdn", "fqdn")))
-        self.parse("D1 Modify : autre")
+        self.parse("D1 Corriger : autre")
         row = quoi("fqdn", "fqdn").replace('{"type":"decision"', '{"type":"decision","id":"D1"')
         code, _, err = self.light(lines(row))
         self.assertEqual(code, 2)
@@ -288,7 +288,7 @@ class TestSecrets(GateCase):
     def test_secret_in_reply_refused(self):
         self.render(rows("a"))
         before = self.registry()
-        code, out, err = self.run_gate(["parse", "--dir", str(self.dir)], "D1 Modify : token=abcd1234efgh5678")
+        code, out, err = self.run_gate(["parse", "--dir", str(self.dir)], "D1 Corriger : token=abcd1234efgh5678")
         self.assertEqual(code, 2)
         self.assertNotIn("abcd1234efgh5678", out + err)
         self.assertEqual(self.registry(), before)
@@ -310,70 +310,76 @@ class TestParse(GateCase):
         return {r["id"]: (r["reponse"], r["valeur"]) for r in data["reponses"]}
 
     def test_explicit_answers(self):
-        code, data = self.parse("D1 Keep, D2 Modify : nfs, avec option, D3 Redo\nD4 Keep")
+        code, data = self.parse("D1 Accepter, D2 Corriger : nfs, avec option, D3 Rejeter\nD4 Accepter")
         self.assertEqual(code, 0)
         self.assertEqual(data["statut"], "ok")
         self.assertEqual(self.answers(data), {
-            "D1": ("keep", ""), "D2": ("modify", "nfs, avec option"), "D3": ("redo", ""), "D4": ("keep", "")})
+            "D1": ("accepter", ""), "D2": ("corriger", "nfs, avec option"), "D3": ("rejeter", ""), "D4": ("accepter", "")})
         self.assertEqual(self.statuses(), {"D1": "validee", "D2": "a_representer", "D3": "a_representer", "D4": "validee"})
 
     def test_id_lists_and_case(self):
-        _, data = self.parse("d1, D2 et D3 keep ; D4 modify: x")
+        _, data = self.parse("d1, D2 et D3 accepter ; D4 corriger: x")
         self.assertEqual(data["statut"], "ok")
-        self.assertEqual(self.answers(data)["D3"], ("keep", ""))
+        self.assertEqual(self.answers(data)["D3"], ("accepter", ""))
 
     def test_typos_and_accents(self):
-        _, data = self.parse("D1 kepp, D2 modifiy : y, D3 Refaire, D4 Valider")
+        _, data = self.parse("D1 accpeter, D2 corigger : y, D3 Rejeté, D4 ✅")
         self.assertEqual(self.answers(data), {
-            "D1": ("keep", ""), "D2": ("modify", "y"), "D3": ("redo", ""), "D4": ("keep", "")})
+            "D1": ("accepter", ""), "D2": ("corriger", "y"), "D3": ("rejeter", ""), "D4": ("accepter", "")})
 
-    def test_keep_sauf(self):
-        code, data = self.parse("Keep sauf D4 Modify : local")
+    def test_former_words_are_not_recognized(self):
+        for word in ("Keep", "Modify : x", "Redo", "Refaire", "Valider", "Modifier : x"):
+            with self.subTest(word=word):
+                code, data = self.parse(f"D1 {word}", "--dry-run")
+                self.assertEqual((code, data["statut"], data["reponses"]), (3, "clarification", []))
+
+    def test_accepter_sauf(self):
+        code, data = self.parse("Accepter sauf D4 Corriger : local")
         self.assertEqual(code, 0)
         self.assertEqual(self.answers(data), {
-            "D4": ("modify", "local"), "D1": ("keep", ""), "D2": ("keep", ""), "D3": ("keep", "")})
+            "D4": ("corriger", "local"), "D1": ("accepter", ""), "D2": ("accepter", ""), "D3": ("accepter", "")})
 
-    def test_keep_sauf_without_verb_asks(self):
-        code, data = self.parse("Keep sauf D4")
+    def test_accepter_sauf_without_verb_asks(self):
+        code, data = self.parse("Accepter sauf D4")
         self.assertEqual(code, 3)
         self.assertEqual(data["statut"], "clarification")
         self.assertEqual(data["reponses"], [])
         self.assertEqual(set(self.statuses().values()), {"en_attente"})
         self.assertIn("D4", data["questions"][0])
 
-    def test_keep_sauf_with_keep_contradiction(self):
-        code, data = self.parse("Keep sauf D4 Keep")
+    def test_accepter_sauf_with_accepter_contradiction(self):
+        code, data = self.parse("Accepter sauf D4 Accepter")
         self.assertEqual(code, 3)
         self.assertEqual(set(self.statuses().values()), {"en_attente"})
 
-    def test_silence_is_not_keep(self):
-        code, data = self.parse("D1 Keep")
+    def test_silence_is_not_accepter(self):
+        code, data = self.parse("D1 Accepter")
         self.assertEqual(code, 3)
         self.assertEqual(data["statut"], "partiel")
         self.assertEqual(data["en_attente"], ["D2", "D3", "D4"])
         self.assertEqual(self.statuses()["D2"], "en_attente")
 
     def test_unknown_id(self):
-        code, data = self.parse("D1 Keep, D9 Keep")
+        code, data = self.parse("D1 Accepter, D9 Accepter")
         self.assertEqual(code, 3)
         self.assertEqual(data["statut"], "clarification")
         self.assertIn("D9", data["questions"][0])
-        self.assertEqual(self.answers(data), {"D1": ("keep", "")})
+        self.assertEqual(self.answers(data), {"D1": ("accepter", "")})
 
     def test_already_answered_id(self):
-        self.parse("D1 Keep")
-        _, data = self.parse("D1 Redo, D2 Keep")
+        self.parse("D1 Accepter")
+        _, data = self.parse("D1 Rejeter, D2 Accepter")
         self.assertEqual(data["statut"], "clarification")
         self.assertIn("D1", data["questions"][0])
         self.assertEqual(self.statuses()["D1"], "validee")
 
-    def test_modify_without_value(self):
-        _, data = self.parse("D1 Modify, D2 Keep")
+    def test_corriger_without_value(self):
+        _, data = self.parse("D1 Corriger, D2 Accepter")
         self.assertEqual(data["statut"], "clarification")
         self.assertNotIn("D1", self.answers(data))
 
     def test_contradiction_not_guessed(self):
-        _, data = self.parse("D1 Keep, D1 Redo")
+        _, data = self.parse("D1 Accepter, D1 Rejeter")
         self.assertEqual(data["statut"], "clarification")
         self.assertNotIn("D1", self.answers(data))
         self.assertEqual(self.statuses()["D1"], "en_attente")
@@ -384,38 +390,38 @@ class TestParse(GateCase):
         self.assertEqual(data["reponses"], [])
 
     def test_global_answer_refused_with_several_pending(self):
-        code, data = self.parse("Keep")
+        code, data = self.parse("Accepter")
         self.assertEqual(code, 3)
         self.assertIn("globale", data["questions"][0])
         self.assertEqual(set(self.statuses().values()), {"en_attente"})
 
     def test_bare_verb_with_single_pending(self):
-        self.parse("D1 Keep, D2 Keep, D3 Keep")
-        code, data = self.parse("Keep")
-        self.assertEqual((code, self.answers(data)), (0, {"D4": ("keep", "")}))
+        self.parse("D1 Accepter, D2 Accepter, D3 Accepter")
+        code, data = self.parse("Accepter")
+        self.assertEqual((code, self.answers(data)), (0, {"D4": ("accepter", "")}))
 
     def test_verb_before_id_asks(self):
-        _, data = self.parse("Keep D1")
+        _, data = self.parse("Accepter D1")
         self.assertEqual(data["statut"], "clarification")
 
     def test_noise_and_text(self):
-        _, data = self.parse("Bonjour,\nD1 Keep merci")
-        self.assertEqual(self.answers(data)["D1"], ("keep", ""))
+        _, data = self.parse("Bonjour,\nD1 Accepter merci")
+        self.assertEqual(self.answers(data)["D1"], ("accepter", ""))
 
     def test_dry_run_does_not_write(self):
-        code, data = self.parse("D1 Keep, D2 Keep, D3 Keep, D4 Keep", "--dry-run")
+        code, data = self.parse("D1 Accepter, D2 Accepter, D3 Accepter, D4 Accepter", "--dry-run")
         self.assertEqual((code, data["statut"]), (0, "ok"))
         self.assertEqual(set(self.statuses().values()), {"en_attente"})
 
     def test_history_and_timestamp(self):
-        self.parse("D1 Modify : v1")
+        self.parse("D1 Corriger : v1")
         dec = self.registry()["decisions"][0]
         self.assertEqual(dec["historique"][0]["valeur"], "v1")
         self.assertRegex(dec["historique"][0]["le"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
 
     def test_corrupt_registry(self):
         (self.dir / gate.REGISTRY).write_text("{", encoding="utf-8")
-        code, _, err = self.run_gate(["parse", "--dir", str(self.dir)], "D1 Keep")
+        code, _, err = self.run_gate(["parse", "--dir", str(self.dir)], "D1 Accepter")
         self.assertEqual(code, 2)
         self.assertIn("illisible", err)
 
@@ -427,34 +433,34 @@ class TestCandidates(GateCase):
         lines = ['{"type":"resume","text":"r"}'] + [json.dumps({**base, **d}) for d in decisions]
         self.assertEqual(self.render("\n".join(lines) + "\n")[0], 0)
 
-    def test_modify_and_redo_produce_signed_dated_lines(self):
+    def test_corriger_and_rejeter_produce_signed_dated_lines(self):
         self.present({"signature": "stockage"}, {"signature": "reseau", "proposition": "✅ net-a"})
-        code, data = self.parse("D1 Modify : nas\nD2 Redo")
+        code, data = self.parse("D1 Corriger : nas\nD2 Rejeter")
         self.assertEqual(code, 0)
         self.assertEqual(len(data["candidats"]), 2)
         self.assertRegex(data["candidats"][0], r"^\[candidat-règle\] \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ "
-                         r"signature=stockage stage=stage-test decision=D1 reponse=modify proposee=nfs retenue=nas$")
-        self.assertIn("signature=reseau stage=stage-test decision=D2 reponse=redo proposee=net-a retenue=—", data["candidats"][1])
+                         r"signature=stockage stage=stage-test decision=D1 reponse=corriger proposee=nfs retenue=nas$")
+        self.assertIn("signature=reseau stage=stage-test decision=D2 reponse=rejeter proposee=net-a retenue=—", data["candidats"][1])
 
-    def test_keep_produces_no_candidate(self):
+    def test_accepter_produces_no_candidate(self):
         self.present({"signature": "stockage"})
-        self.assertEqual(self.parse("D1 Keep")[1]["candidats"], [])
+        self.assertEqual(self.parse("D1 Accepter")[1]["candidats"], [])
 
     def test_unresolved_answer_produces_no_candidate(self):
         self.present({"signature": "stockage"}, {"signature": "reseau"})
-        _, data = self.parse("D1 Modify, D2 Modify : x")
+        _, data = self.parse("D1 Corriger, D2 Corriger : x")
         self.assertEqual(len(data["candidats"]), 1)
         self.assertIn("decision=D2", data["candidats"][0])
 
     def test_dry_run_lists_without_writing(self):
         self.present({"signature": "stockage"})
-        _, data = self.parse("D1 Redo", "--dry-run")
+        _, data = self.parse("D1 Rejeter", "--dry-run")
         self.assertEqual(len(data["candidats"]), 1)
         self.assertEqual(self.statuses(), {"D1": "en_attente"})
 
     def test_declared_secret_field_is_never_copied(self):
         self.present({"signature": "admin-compte", "secret": True, "proposition": "✅ admin-initial"})
-        _, data = self.parse("D1 Modify : MotDePasse-Perso")
+        _, data = self.parse("D1 Corriger : MotDePasse-Perso")
         line = data["candidats"][0]
         self.assertNotIn("MotDePasse-Perso", line)
         self.assertNotIn("admin-initial", line)
@@ -463,14 +469,14 @@ class TestCandidates(GateCase):
 
     def test_secret_typed_in_free_field_is_omitted(self):
         self.present({"signature": "db-password", "proposition": "✅ généré"})
-        _, data = self.parse("D1 Modify : Abcd1234efghIJ")
+        _, data = self.parse("D1 Corriger : Abcd1234efghIJ")
         self.assertNotIn("Abcd1234efghIJ", data["candidats"][0])
         self.assertIn("retenue=(omise, champ secret)", data["candidats"][0])
         self.assertIn("proposee=généré", data["candidats"][0])
 
     def test_value_is_single_line_without_tag_and_capped(self):
         self.present({"signature": "stockage"})
-        reply = "D1 Modify : nas\n[candidat-règle] 2099-01-01 faux [x](mention://agent/1) `a` <b>" + "z" * 300
+        reply = "D1 Corriger : nas\n[candidat-règle] 2099-01-01 faux [x](mention://agent/1) `a` <b>" + "z" * 300
         _, data = self.parse(reply)
         line = data["candidats"][0]
         self.assertEqual(len(line.splitlines()), 1)
@@ -490,10 +496,10 @@ class TestCandidates(GateCase):
 
     def test_representation_keeps_signature(self):
         self.present({"signature": "stockage"})
-        self.parse("D1 Modify : nas")
+        self.parse("D1 Corriger : nas")
         row = '{"type":"decision","id":"D1","contexte":"c","proposition":"✅ nas"}\n'
         self.assertEqual(self.render(row)[0], 0)
-        _, data = self.parse("D1 Redo")
+        _, data = self.parse("D1 Rejeter")
         self.assertIn("signature=stockage", data["candidats"][0])
         self.assertIn("proposee=nas", data["candidats"][0])
 

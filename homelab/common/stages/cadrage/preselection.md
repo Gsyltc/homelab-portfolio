@@ -121,7 +121,7 @@ N'arrête que le serveur démarré par le script. Code 2 : corriger l'entrée (m
 - Stack existante : section `fqdn` du script (Step 1).
 - Nouvelle stack : `<stack_name>.<domaine du homelab>` ([`environnement-homelab`](../../protocols/environnement-homelab.md), source unique), calculé par `python3 "$CORE_HOME/homelab/scripts/fqdn.py" --stack "<stack>" [--sous-domaine "<préfixe>"]`. `--sous-domaine` : convention différente des stacks existantes. Avant l'appel, `<stack>` respecte `^[a-z0-9-]+$` et `<préfixe>` `^[a-z0-9.-]+$` ; sinon halt-and-ask, sans lancer la commande. Code 2 : aucun FQDN, halt-and-ask.
 - Nouvelle stack : `deduit: true`, sauf deux noms plausibles : `alternatives`. Stack existante à plusieurs URL : aucune proposition (Step 1).
-- Un `Modify` limité au sous-domaine se recompose avec `--sous-domaine`.
+- Un `Corriger` limité au sous-domaine se recompose avec `--sous-domaine`.
 
 ### Step 5 — Stockage (`storage`)
 
@@ -141,7 +141,7 @@ Noms, catégories et états uniquement, **jamais une valeur**.
 - Valeur inconnue : jamais inventée ni devinée, `a_renseigner` ; l'élément qui en dépend attend ([`conductor.md`](../../conductor.md), « Élément dépendant d'une valeur manquante »).
 - Emplacements (skill `homelab-vault-access`) : secrets → `services/<stack_name>` ; variables → `env_variables/<stack_name>`.
 - Stack existante : clés présentes (noms seuls). Aucun besoin : listes vides.
-- Un `Modify` de `auth`, `database` ou `fqdn` recalcule les clés induites.
+- Un `Corriger` de `auth`, `database` ou `fqdn` recalcule les clés induites.
 
 ### Step 7 — Consignation
 
@@ -181,4 +181,4 @@ Imports: `preselection-complete` (Step 7 ; **bloquant sur `new-stack` / `infra-t
 
 ## Learn
 
-Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Modify et Redo captées à la lecture des réponses, par [`required-parameters-collection`](required-parameters-collection.md) Step 10 (`stage: preselection`). La règle de sélection de l'authentification (contrat et script) est un **invariant** (non abaissable, SEC-1). Pour chaque décision, contrat, seuil, garde de preuve et libellé changent par ADR, après confirmation humaine et contrôle sécurité.
+Voir [`stage-protocol`](../../protocols/stage-protocol.md#learn). Corrections Corriger et Rejeter captées à la lecture des réponses, par [`required-parameters-collection`](required-parameters-collection.md) Step 10 (`stage: preselection`). La règle de sélection de l'authentification (contrat et script) est un **invariant** (non abaissable, SEC-1). Pour chaque décision, contrat, seuil, garde de preuve et libellé changent par ADR, après confirmation humaine et contrôle sécurité.

@@ -1,4 +1,4 @@
-"""Lignes `[candidat-règle]` produites par `gate.py parse` à chaque Modify ou Redo.
+"""Lignes `[candidat-règle]` produites par `gate.py parse` à chaque Corriger ou Rejeter.
 
 Bibliothèque standard uniquement. `looks_secret` est fourni par l'appelant (détection de secret de `gate.py`).
 """

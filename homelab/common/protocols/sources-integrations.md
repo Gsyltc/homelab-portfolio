@@ -16,7 +16,7 @@
 2. **Poser toutes les questions en un seul message.**
    - Bloc « Sources et intégrations » du message de Cadrage ([`required-parameters-collection`](../stages/cadrage/required-parameters-collection.md)), après les lignes de [`preselection`](../stages/cadrage/preselection.md).
    - Une ligne par source : champs requis, valeur proposée et sa source (ou `À fournir`), risque connu.
-   - Source ajoutée par un `Modify` : même règle, dans la réponse à ce `Modify`.
+   - Source ajoutée par un `Corriger` : même règle, dans la réponse à ce `Corriger`.
 3. **Signaler le risque connu au choix de la source.**
    - Portée du jeton : proposer la portée minimale (lecture seule quand la source l'offre) ; si elle ne la limite pas, le dire.
    - Accès réseau : réseaux à joindre, intermédiaire d'accès (socket proxy : n'ouvrir que les points d'accès requis).

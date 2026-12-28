@@ -140,13 +140,15 @@ Les valeurs de secrets / variables Vault ne sont récupérées (skill `homelab-v
 
 ---
 
-## La boucle aux gates : Keep / Modify / Redo
+## La boucle aux gates : Accepter / Corriger / Rejeter
 
 À chaque point de validation humaine granulaire, le Tech Lead présente **chaque choix / recommandation séparément** (choix, justification, alternative) et demande, **par élément** :
 
-- **✅ Keep** — l'élément est validé, on avance
-- **💬 Modify** — l'humain reformule ; le Tech Lead ajuste et re-présente cet élément uniquement
-- **❌ Redo** — l'élément est rejeté ; le Tech Lead propose une alternative et relance la validation de cet élément uniquement
+- **✅ Accepter** — l'élément est validé, on avance
+- **💬 Corriger** — l'humain reformule ; le Tech Lead ajuste et re-présente cet élément uniquement
+- **❌ Rejeter** — la proposition est écartée ; le Tech Lead en propose une autre et relance la validation de cet élément uniquement
+
+Sur une question en oui / non, `Rejeter` vaut « non » : aucune autre proposition n'est présentée. Au gate de l'ADR de service, `Rejeter` sur certaines lignes refuse l'ADR ([`service-adr`](stages/ideation/service-adr.md) Step 6).
 
 **Élément dépendant d'une valeur manquante** :
 
@@ -154,9 +156,9 @@ Un élément qui dépend d'une valeur absente (ex. un scope `groups` qui exige l
 
 Une valeur Vault inconnue est demandée au Cadrage ([`required-parameters-collection`](stages/cadrage/required-parameters-collection.md)) : jamais inventée ni devinée, elle reste `a_renseigner` et l'élément qui en dépend attend.
 
-Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en attente** : le Tech Lead redemande la valeur, il ne délègue ni ne devine. Une valeur que l'humain décide d'omettre est tracée comme **renoncement** et l'élément dépendant est retiré.
+Si l'humain choisit « Accepter » sans fournir la valeur, l'élément reste **en attente** : le Tech Lead redemande la valeur, il ne délègue ni ne devine. Une valeur que l'humain décide d'omettre est tracée comme **renoncement** et l'élément dépendant est retiré.
 
-**Ne jamais avancer sur un élément non validé.** Forme des réponses (dont « Keep sauf … ») : [`output-format`](protocols/output-format.md) §2. Interdit de fusionner des choix en une approbation globale « tout ou rien ».
+**Ne jamais avancer sur un élément non validé.** Forme des réponses (dont « Accepter sauf … ») : [`output-format`](protocols/output-format.md) §2. Interdit de fusionner des choix en une approbation globale « tout ou rien ».
 
 ### Tenue du registre de décisions
 
@@ -164,7 +166,7 @@ Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en at
 
 1. Présenter : `gate.py render` ([`protocols/output-format.md`](protocols/output-format.md) § 2) attribue les identifiants ; le Tech Lead ne numérote jamais.
 2. Lire la réponse : `gate.py parse`. Code 3 : poser les questions de clarification (ou redemander les éléments `en_attente`), sans deviner.
-3. Modify / Redo : ajuster l'élément, le re-présenter avec son `id`. Seul un élément `validee` avance.
+3. Corriger / Rejeter : ajuster l'élément, le re-présenter avec son `id`. Seul un élément `validee` avance.
 
 ### Résolution des questions / contradictions intra-stage
 
@@ -174,7 +176,7 @@ Si l'humain choisit « Keep » sans fournir la valeur, l'élément reste **en at
 
 ### Tenue du journal d'observations (candidats-règles)
 
-- **Capture à l'arbitrage** : `gate.py parse` renvoie une ligne `[candidat-règle]` par 💬 Modify ou ❌ Redo ; le Tech Lead la consigne telle quelle ([`protocols/output-format.md`](protocols/output-format.md) § « Capture des candidats-règles »). Une correction récurrente de l'Analyste QA est consignée de même.
+- **Capture à l'arbitrage** : `gate.py parse` renvoie une ligne `[candidat-règle]` par 💬 Corriger ou ❌ Rejeter ; le Tech Lead la consigne telle quelle ([`protocols/output-format.md`](protocols/output-format.md) § « Capture des candidats-règles »). Une correction récurrente de l'Analyste QA est consignée de même.
 - **Qualification et remontée, une seule fois** : en fin de workflow ([`rules-capitalization`](stages/deploiement/rules-capitalization.md), [`learning-loop.md`](protocols/learning-loop.md#qualification-des-candidats)), dans un message séparé de la validation des livrables. Les candidats ordinaires vont au récapitulatif, sans message.
 - L'Initialisation ne capte ni ne remonte rien (journal d'audit seul).
 
@@ -270,7 +272,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 
 - **Validation humaine granulaire** (chaque choix validé / rejeté séparément)
 - **Aucune action à impact** (dépôt de fichiers, écriture de clés Vault, flux Kestra, application n8n / Home Assistant) sans validation humaine explicite
-- **Mise à disposition par Git : deux validations humaines distinctes** — à la décision 2, proposition par défaut ✅ `Commit + Push + PR/MR` (Redo `Commit seul`, Modify libre) couvre commit, push et ouverture de la PR/MR ; la fusion demande **toujours** une seconde approbation humaine explicite, postérieure à la remontée du lien. Aucun agent ne fusionne ni n'initie de fusion, sur GitHub comme sur GitLab ; pas de push direct sur `main`/`ci`/`master`, pas de force push, pas de secret. Après confirmation du merge : vérifier le commit dans `origin/master`, basculer sur `master`, `git pull --ff-only` en préservant les modifications non commitées de l'humain, arrêt et signalement sur divergence ; jamais `reset --hard`, `clean`, `stash` automatique.
+- **Mise à disposition par Git : deux validations humaines distinctes** — à la décision 2, proposition par défaut ✅ `Commit + Push + PR/MR` (sur `Rejeter`, `Commit seul` est proposé et attend `Accepter` ; `Corriger` libre) couvre commit, push et ouverture de la PR/MR ; la fusion demande **toujours** une seconde approbation humaine explicite, postérieure à la remontée du lien. Aucun agent ne fusionne ni n'initie de fusion, sur GitHub comme sur GitLab ; pas de push direct sur `main`/`ci`/`master`, pas de force push, pas de secret. Après confirmation du merge : vérifier le commit dans `origin/master`, basculer sur `master`, `git pull --ff-only` en préservant les modifications non commitées de l'humain, arrêt et signalement sur divergence ; jamais `reset --hard`, `clean`, `stash` automatique.
 - **Contrôle sécurité** systématique, porté par l'Analyste QA et l'Architecte de sécurité Homelab
 
 **Traçabilité** :
@@ -304,14 +306,14 @@ sequenceDiagram
         S->>H: Gate leger - intention, scope, cible, domaine
         S->>AL: Demande notification
         AL-->>H: Notification
-        H-->>S: Keep / Modify / Redo
+        H-->>S: Accepter / Corriger / Rejeter
     end
     alt Stack Docker Swarm ou Proxmox
         S->>S: Pre-selections (PHASE 2)
         S->>H: Gate Cadrage granulaire - elements deduits, parametres, Vault
         S->>AL: Demande notification
         AL-->>H: Notification
-        H-->>S: Keep / Modify / Redo
+        H-->>S: Accepter / Corriger / Rejeter
         S->>An: Delegue variables Terraform
         An-->>S: Config Terraform
         S->>B: Delegue creation docker-compose
@@ -326,20 +328,20 @@ sequenceDiagram
         S->>S: Controle qualite central (PHASE 3)
     else Flux n8n, scope n8n-ecriture (PHASES 2 a 5)
         S->>H: Gate Cadrage n8n-proposal - elements deduits, cible, suggestions
-        H-->>S: Keep / Modify / Redo
+        H-->>S: Accepter / Corriger / Rejeter
         S->>M: Delegue Cadrage puis Production (sans lecture MCP)
         M-->>S: proposition_n8n - modifications, diagramme, appels et annulations
         S->>H: Validation granulaire - une decision par appel
-        H-->>S: Keep / Modify / Redo (Modify ou Redo : retour a n8n-produce)
+        H-->>S: Accepter / Corriger / Rejeter (Corriger ou Rejeter : retour a n8n-produce)
         S->>M: Delegue n8n-application sur autorisation_appels_n8n
         M-->>S: flux_n8n_applique ou issue bloquee apres annulation
     else Flux Home Assistant, scope home-assistant-ecriture (PHASES 2 a 5)
         S->>H: Gate Cadrage home-assistant-proposal - elements deduits, cible, suggestions
-        H-->>S: Keep / Modify / Redo
+        H-->>S: Accepter / Corriger / Rejeter
         S->>Hu: Delegue Cadrage puis Production (sans lecture MCP)
         Hu-->>S: proposition_home_assistant - modifications, diagramme, appels et annulations
         S->>H: Validation granulaire - une decision par appel
-        H-->>S: Keep / Modify / Redo (Modify ou Redo : retour a home-assistant-produce)
+        H-->>S: Accepter / Corriger / Rejeter (Corriger ou Rejeter : retour a home-assistant-produce)
         S->>Hu: Delegue home-assistant-application sur autorisation_appels_home_assistant
         Hu-->>S: modification_home_assistant_appliquee ou issue bloquee apres annulation
     end
@@ -363,7 +365,7 @@ sequenceDiagram
 ### Validation et contrôle
 
 - ☑ Rapport de vérification (gate de phase) posté avant toute validation humaine
-- ☑ Validation humaine granulaire : chaque choix Keep / Modify / Redo séparément
+- ☑ Validation humaine granulaire : chaque choix Accepter / Corriger / Rejeter séparément
 - ☑ Gate léger posté seulement s'il reste une décision de QUOI ; sinon éléments déduits consignés et repris en tête du message du Cadrage
 - ☑ Gate rendu par `gate.py render`, réponse lue par `gate.py parse` (état dans `decisions.json`, candidats-règles consignés)
 - ☑ Notification courte à chaque gate posté, après son commentaire, aucune pour un gate non posté ([`protocols/output-format.md`](protocols/output-format.md) § 5)

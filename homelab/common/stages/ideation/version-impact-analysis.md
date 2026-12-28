@@ -88,7 +88,7 @@ Les déclarer dans un fichier JSON (format : sensor [`version-impact-checks`](..
 Produire l'artefact `analyse_impact_version` : le fichier d'analyse ci-dessous et son compte-rendu (§ Format de compte-rendu). Le scope proposé et l'intention déduite sont confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2.
 
 - **Enjeu détecté** (halt du sensor ou de Laya, ou breaking change, version non stable, migration de configuration relevés à la lecture) → **halt**, un arrêt qui n'est pas un gate : passer l'issue au statut **bloqué**, poster le compte-rendu, alerter l'humain (gate `blocage` et notification : [`output-format`](../../protocols/output-format.md)), et **ne rien engager d'autre**.
-- **Déblocage** : seul l'humain débloque, par une **acceptation formelle dédiée** : un message qui nomme la version et l'enjeu accepté (ex. « J'accepte la version X malgré <enjeu> »). Un commentaire ordinaire, un Keep d'un autre gate ou le silence ne valent pas acceptation. Aucun agent ne rouvre l'issue de lui-même. Conditions, toutes vérifiées sur la ligne de l'issue :
+- **Déblocage** : seul l'humain débloque, par une **acceptation formelle dédiée** : un message qui nomme la version et l'enjeu accepté (ex. « J'accepte la version X malgré <enjeu> »). Un commentaire ordinaire, un `Accepter` d'un autre gate ou le silence ne valent pas acceptation. Aucun agent ne rouvre l'issue de lui-même. Conditions, toutes vérifiées sur la ligne de l'issue :
   1. auteur de type **humain** (jamais un agent) ;
   2. message **postérieur** au commentaire de blocage ;
   3. chaque enjeu relevé est nommé : l'acceptation d'un enjeu ne couvre pas les autres ; avec des services à versions visées différentes, chaque version est nommée ;
