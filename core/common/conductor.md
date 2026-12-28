@@ -159,9 +159,9 @@ Le verdict de découverte est tracé sur l'issue (piste d'audit) à l'Initializa
 
 - **✅ Accepter** : l'élément est validé, on avance.
 - **💬 Corriger** : le coordinateur ajuste et re-présente **cet élément seul**.
-- **❌ Rejeter** : l'élément est écarté, **sans alternative proposée** ; s'il est nécessaire à la suite, halt-and-ask.
+- **❌ Rejeter** : la proposition est écartée ; le coordinateur en propose une autre et relance la validation **de cet élément seul**. Sur une question en oui / non (dont l'enregistrement d'un candidat-règle), `Rejeter` vaut « non ».
 
-À la validation d'une ADR, `Rejeter` sur la décision, un choix ou un impact de sécurité refuse l'ADR ; sur une autre ligne, il écarte le seul élément ([`design-and-decisions`](stages/inception/design-and-decisions.md), Step 5).
+À la validation d'une ADR, `Rejeter` sur la décision, un choix ou un impact de sécurité refuse l'ADR ; sur une autre ligne, une alternative est proposée ([`design-and-decisions`](stages/inception/design-and-decisions.md), Step 5).
 
 Jamais d'avancée sur un élément non validé. Jamais d'approbation globale « tout ou rien », y compris au gate unique de Construction ([`consolidation-handoff`](stages/construction/consolidation-handoff.md)).
 

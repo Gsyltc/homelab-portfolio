@@ -46,7 +46,7 @@ C'est le **seul** gate humain de la Construction : `walking-skeleton`, `detailed
 Règles :
 
 - **Autorisation de livraison** : réponse « oui » ⇒ `autorisation_livraison = commit_pr` ; réponse « non » ou ligne sans objet ⇒ `autorisation_livraison = archivage`. L'artefact est consigné sur l'issue ; [`delivery-handoff`](delivery-handoff.md) le consomme et ne pose aucune question. Sans réponse, rien n'est présumé : l'issue reste en attente de l'humain.
-- **`Rejeter` sur un livrable** : il est exclu de la mise à disposition ; son fichier reste en place, non commité.
+- **`Rejeter` sur un livrable** : une alternative est produite et la ligne est re-présentée ; rien n'est mis à disposition avant.
 - **Annulation** : un livrable modifié (`Corriger` / `Rejeter`) après la réponse annule l'autorisation ; la ligne « commit + PR » est reposée avec les lignes rejouées.
 - **Acceptation de la checklist** : le +10 % d'acceptation humaine d'un élément ([`architecture-checklist.md`](../../protocols/architecture-checklist.md)) ne se donne qu'à ce gate, sur annonce explicite. Chaque acceptation est enregistrée par `python3 core/scripts/peer_review.py accepter`, sur l'enregistrement du commentaire de l'humain : si l'acceptant est le pair, le script remet la part revue pair à `0`. Un élément Besoins (MoSCoW) dont des entrées ne sont pas couvertes n'est pas terminé : l'acceptation ne remplace pas la couverture. Après chaque acceptation, les % reportés dans le fichier d'état sont ceux que rend `python3 core/scripts/checklist_score.py calculer`.
 - **Halt-and-ask** inchangé à tout moment : échec d'un livrable, écart ou contrôle de sécurité requis, sensor en écart ou `⛔ indisponible`, décision structurante non cadrée, action à impact.

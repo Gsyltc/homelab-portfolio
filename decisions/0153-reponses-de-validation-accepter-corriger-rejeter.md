@@ -75,6 +75,7 @@ Toute validation humaine se répond `Accepter`, `Corriger` ou `Rejeter`, y compr
 ## Historique des amendements
 
 - `2026-12-27` — Le remplacement des ADR-0007 et ADR-0152 est partiel : il porte sur les seuls mots des réponses. Dans les ADR-0062 et ADR-0081, lire `Accepter` pour Keep, `Corriger` pour Modify et `Rejeter` pour Redo, dans `core`.
+- `2026-12-27` — Remplacée en partie par [ADR-0154](0154-rejeter-propose-une-alternative.md) : l'effet de `Rejeter` hors refus d'ADR.
 
 ## Références
 
