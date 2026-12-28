@@ -348,6 +348,25 @@ class ReadmeReferenceTest(CoreRulesCase):
         text = "Lire le `README.md` du projet et le README.md du client ; `<client>/README.md`."
         self.assertEqual(self.lint_readme("common/stages/ideation/decide.md", text), [])
 
+    def test_chemin_relatif_sans_lien(self) -> None:
+        for text in ("Voir `rules/README.md`.", "Voir ../../rules/README.md", "(rules/README.md)",
+                     "Voir `rules/readme.md`."):
+            with self.subTest(text=text):
+                self.assertEqual(len(self.lint_readme("common/protocols/p.md", text)), 1)
+
+    def test_chemin_relatif_vers_un_readme_inexistant_ou_a_variable_ignore(self) -> None:
+        text = "`absent/README.md`, `<projet>/rules/README.md`, `${DIR}/rules/README.md`, https://x.org/rules/README.md"
+        self.assertEqual(self.lint_readme("common/protocols/p.md", text), [])
+
+    def test_agents_communs_controles(self) -> None:
+        self.setup_wf(rules=["readme-reference"])
+        self.put("common", "agents/a.md", "[i](README.md)\n`agents/README.md`\nLire le `README.md` du projet.\n")
+        self.put("common", "agents/README.md", "# Agents\n")
+        devs, unavailable = self.run_lint()
+        self.assertEqual(unavailable, [])
+        self.assertEqual([(d.file, d.line) for d in self.of(devs, "readme-reference")],
+                         [("common/agents/a.md", 1), ("common/agents/a.md", 2)])
+
     def test_scripts_py_controles(self) -> None:
         found = self.lint_readme("scripts/outil.py", f'"""Voir {WF}/sensors/README.md."""\n')
         self.assertEqual([d.file for d in found], [f"{WF}/scripts/outil.py"])
