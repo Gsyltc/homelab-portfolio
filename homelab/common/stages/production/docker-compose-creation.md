@@ -11,8 +11,8 @@ reviewer: null
 review_class: none
 human_gate: none
 produces: [livrable_compose]
-consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: scope_confirme, required: true}]
-requires_stage: [required-parameters-collection]
+consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: scope_confirme, required: true}, {artifact: adr_service, required: false}]
+requires_stage: [required-parameters-collection, service-adr]
 sensors: [yaml-validity, plaintext-secret]
 scopes: [stack-update, new-stack, config-change, security-patch]
 inputs: "Paramètres requis (collectés en Cadrage — domaine / FQDN, auth, version de l'image) + documentation officielle"
@@ -27,6 +27,8 @@ Produire le docker-compose optimisé Swarm, cohérent avec les **paramètres col
 
 ## Steps
 
+Prérequis ADR : si `adr_service` existe, lancer le [contrôle avant la Production](../cadrage/service-adr.md#contrôle-avant-la-production) ; ne rien déléguer sans code 0.
+
 ### Step 1 — Déléguer au Spécialiste Docker (en parallèle du Terraform)
 
 Le Tech Lead délègue au **Spécialiste Docker** par mention valide (mission + périmètre + critères).
@@ -40,7 +42,7 @@ Le Tech Lead délègue au **Spécialiste Docker** par mention valide (mission + 
 
 Produire le fichier (skill `docker-composer`) :
 
-1. Conserver les commentaires `#` des gabarits.
+1. Commenter en une ligne concise chaque bloc (rôle ou raison du choix), règle de la skill `docker-composer` ; ni bannière ni paraphrase champ par champ, même issues d'un gabarit.
    - **Tag d'image** : `${VERSION}` (ou `${VERSION_<NOM_DU_SERVICE>}` pour un service à version distincte, selon la clé de `vault.variables`). Jamais la version réelle, jamais de valeur par défaut (`${VERSION:-x}`).
 2. À chaque écriture, lancer `yaml-validity` et `plaintext-secret` (`--scope` = `scope_confirme`) ; les verdicts vont dans `sensors_resultats` du message `retour`.
 3. Déposer les fichiers dans le **répertoire de relecture** (voir ci-dessous).

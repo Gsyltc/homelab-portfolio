@@ -109,6 +109,7 @@ Classer la nature du service par le modèle.
   - Les scripts de contrôle reçoivent le scope du parcours (`sensor.py`, `sensorlib/context.py`) pour la règle de la clé de version ([ADR-0103](0103-conditions-de-domaine-d-autorisation-et-de-cible-des-gates.md), [ADR-0099](0099-gates-noms-alignes-sur-produces-et-source-stage.md) : dépend de).
   - Les motifs partagés couvrent les deux sensors du Cadrage et le contrôle des ADR de service. La détection des livrables et celle des messages gardent leurs propres motifs.
   - Dans les JSON, une valeur hors guillemets faite de lettres seules n'est pas détectée ; la liste des jetons reconnus est finie.
+- `2026-12-28` — Remplacée en partie par [ADR-0157](0157-adr-de-service-apres-les-decisions-de-cadrage.md) : le statut de l'ADR est contrôlé avant la production, plus pendant le cadrage.
 
 ## Références
 

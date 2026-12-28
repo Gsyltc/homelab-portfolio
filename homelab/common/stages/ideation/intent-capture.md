@@ -16,7 +16,7 @@ requires_stage: [labels-audit-init, stack-detection, concurrency-lock-read, doma
 sensors: []
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update, n8n-ecriture, n8n-lecture, home-assistant-ecriture, home-assistant-lecture]
 inputs: "Entrée brute consignée par labels-audit-init"
-outputs: "Intention reformulée ; type de demande de service (ajout, retrait ou aucun) ; ligne d'intention à arbitrer au gate léger si elle est ambiguë"
+outputs: "Intention reformulée ; type de demande de service (ajout, retrait, remplacement, modification ou aucun) ; ligne d'intention à arbitrer au gate léger si elle est ambiguë"
 ---
 
 # Capture d'intention
@@ -47,10 +47,12 @@ Intention claire : ne produire que `intention_capturee`.
 D'après l'intention reformulée et le constat de stack existante ou nouvelle, produire `type_demande_service` :
 
 - `ajout` : un service ou une stack à ajouter au Homelab ;
-- `retrait` : un service ou une stack à retirer ou décommissionner ;
-- `aucun` : toute autre demande (modification, mise à jour, correctif, n8n, Home Assistant).
+- `retrait` : un service ou une stack à supprimer, retirer ou décommissionner ;
+- `remplacement` : un service en place à remplacer par un autre ;
+- `modification` : la configuration d'un service ou d'une stack en place à changer (hors montée de version) ;
+- `aucun` : toute autre demande (montée de version, n8n, Home Assistant).
 
-Doute entre deux valeurs : retenir `ajout` ou `retrait` plutôt que `aucun`, et laisser l'ADR ([`service-adr`](service-adr.md)) le confirmer à son gate. Aucune question ici.
+Doute entre deux valeurs : retenir celle qui produit une ADR plutôt que `aucun`, et laisser [`service-adr`](../cadrage/service-adr.md) le confirmer. Aucune question ici.
 
 ## Sensors
 

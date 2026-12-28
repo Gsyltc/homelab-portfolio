@@ -170,6 +170,27 @@ class TestPlaintextSecret(unittest.TestCase):
     def tearDown(self):
         self.p.cleanup()
 
+    ADR = "architecture/decisions/media/app/0001-installation.md"
+
+    def adr(self, body: str) -> str:
+        self.p.write(self.ADR, body)
+        return verdict(fire(self.p.root, "plaintext-secret", [self.ADR]))
+
+    def test_adr_table_secret_detected_and_masked(self):
+        self.p.write(self.ADR, "| Paramètre | Valeur retenue | Source |\n| --- | --- | --- |\n| password | supersecret123 | x |\n")
+        rep = fire(self.p.root, "plaintext-secret", [self.ADR])
+        self.assertEqual(verdict(rep), GAP)
+        self.assertNotIn("supersecret123", json.dumps(rep, ensure_ascii=False))
+
+    def test_adr_code_block_secret_detected(self):
+        self.assertEqual(self.adr("```\nDB_PASSWORD=supersecret123\n```\n"), GAP)
+
+    def test_adr_token_in_prose_detected(self):
+        self.assertEqual(self.adr("Jeton : ghp_" + "a" * 30 + "\n"), GAP)
+
+    def test_adr_key_names_and_values_accepted(self):
+        self.assertEqual(self.adr("| auth | oidc | Cadrage |\n| password | DB_PASSWORD | coffre |\n| secrets | true | Cadrage |\n| Secrets | refusés | x |\n"), OK)
+
     def test_detects_password(self):
         self.p.write("docker-compose.yml", "services:\n  web:\n    environment:\n      - DB_PASSWORD=supersecret123\n")
         rep = fire(self.p.root, "plaintext-secret", ["docker-compose.yml"])

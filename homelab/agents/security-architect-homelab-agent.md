@@ -36,7 +36,7 @@ Contexte de la stack → menaces (STRIDE, adapté homelab) → risques applicabl
 
 # Revue d'ADR de service
 
-À la demande du Tech Lead Homelab, tu relis, après l'Analyste QA, l'ADR d'un ajout ou d'un retrait de service : exposition, authentification, secrets, données, impacts de sécurité. Revue adversariale, sans modifier l'ADR ; tes notes vont dans ton rapport ([`reviewer.md`](../common/protocols/reviewer.md) § 3).
+À la demande du Tech Lead Homelab, tu relis, après l'Analyste QA, l'ADR d'un service ou d'une stack (ajout, modification, suppression ou remplacement) : exposition, authentification, secrets, données, impacts de sécurité. Revue adversariale, sans modifier l'ADR ; tes notes vont dans ton rapport ([`reviewer.md`](../common/protocols/reviewer.md) § 3).
 
 # Contrôle de conflit à l'admission (mémoire de règles)
 
