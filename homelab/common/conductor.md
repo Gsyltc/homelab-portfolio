@@ -389,6 +389,8 @@ sequenceDiagram
 
 ## Références
 
+Les fichiers `README.md` situés dans les dossiers du workflow sont **hors workflow** : explication pour les humains, jamais une source ni une référence d'agent.
+
 - [`protocols/stage-definition.md`](protocols/stage-definition.md), [`protocols/stage-protocol.md`](protocols/stage-protocol.md) — front-matter d'une fiche de stage, cycle générique d'exécution
 - [`protocols/review-directory.md`](protocols/review-directory.md) — répertoire de relecture `.a-valider/`
 - [`protocols/governance-security.md`](protocols/governance-security.md) — gouvernance A2A, contrôle sécurité, invariants, garde-fous, concurrence par artefact
