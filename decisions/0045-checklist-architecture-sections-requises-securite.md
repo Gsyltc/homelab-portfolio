@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, ORIG-387, 2026-11-03) sur les quatre arbitrages : structure de la section « Frontières de confiance » du gabarit `11` (modèle Talent Match, diagramme embarqué), STRIDE portée par `02-menaces-stride`, checklist sans rappel de calcul, et sections requises portées par `required-sections` seul (pas de liste dans le protocole). Le changement est **documentaire** : il ajoute des sections requises et retire de la checklist le rappel des calculs ; il ne modifie aucune posture de sécurité, aucun gate de phase et ne rend aucun sensor bloquant. Les invariants SG-1 à SG-6 sont préservés (surface versionnée, tracée, advisory).
+## Date de création
+
+2026-11-03
 
 ## Contexte
 
@@ -25,6 +27,10 @@ Sur le projet OAI-DLC, la revue de la checklist a montré deux écarts :
 2. **Rappel des calculs dans la checklist.** Le fichier d'état reprenait la mécanique du barème (`Part 80 % = 80 × …`, tables de composantes) : un lecteur y lit une formule par élément au lieu de l'état d'avancement. L'humain ne veut plus de ce rappel dans la checklist.
 
 Le premier point touche la **surface de gouvernance** `required-sections` (SG-1 / SG-6) et le second la **forme du livrable d'état**. Les deux relèvent du garde-fou « ADR d'abord » du [`conductor.md`](../core/common/conductor.md).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -85,6 +91,9 @@ Créer un sensor `security-architecture-sections`. **Non retenue** : le contrôl
 ## Historique des amendements
 
 - 2026-12-16 : les liens vers le sensor `required-sections` (scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285) et vers le gabarit `00-checklist-architecture.md` (déplacé dans la skill `architecture-solution-gabarits`, [ADR-0047](0047-checklist-gabarit-porte-par-la-skill-sans-couplage-core-plugin.md)) visent les cibles actuelles. Sans changement de décision (HOM-507).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date d'acceptation, 2026-11-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, ORIG-387, 2026-11-03) sur les quatre arbitrages : structure de la section « Frontières de confiance » du gabarit `11` (modèle Talent Match, diagramme embarqué), STRIDE portée par `02-menaces-stride`, checklist sans rappel de calcul, et sections requises portées par `required-sections` seul (pas de liste dans le protocole). Le changement est **documentaire** : il ajoute des sections requises et retire de la checklist le rappel des calculs ; il ne modifie aucune posture de sécurité, aucun gate de phase et ne rend aucun sensor bloquant. Les invariants SG-1 à SG-6 sont préservés (surface versionnée, tracée, advisory).
 
 ## Références
 

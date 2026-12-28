@@ -13,14 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — option **source unique + ADR** retenue explicitement par sylvain.rodgers
-> (gate EXPE-121, via le Coordinateur Mika). Portage de l'invariant **« Aucune note de génération /
-> méta-production dans les livrables »** en **source unique** dans le protocole de gouvernance du workflow
-> Matching (`matching-cv-ao/common/protocols/governance-security.md`), plutôt que par duplication dans
-> chaque compétence. Évolution **documentaire** du workflow (invariant + renvois), **sans** modification du
-> schéma des données CV, des poids de scoring ni d'aucune posture de sécurité. Tous les invariants de
-> gouvernance existants (validation humaine granulaire, piste d'audit, « ne rien inventer »,
-> non-transmission des CV, absence de secret) sont **préservés**.
+## Date de création
+
+2026-10-23
 
 ## Contexte
 
@@ -46,6 +41,10 @@ dans `cv-analyse`), en signalant l'alternative **source unique** au choix de l'a
 Le protocole `matching-cv-ao/common/protocols/governance-security.md` est déjà la **source unique** des
 invariants non contournables du workflow Matching et de plusieurs règles transverses (schéma du message A2A,
 catégories décisionnelles non-retenus/exclus) ; c'est l'emplacement naturel de ce nouvel invariant.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -90,7 +89,7 @@ catégories décisionnelles non-retenus/exclus) ; c'est l'emplacement naturel de
 - **POS-003** : **alignement avec le précédent** architecture-assistant (règle 14 /
   `architecture-solution-gabarits`), désormais **remonté en source unique** côté Matching.
 - **POS-004** : **invariants intacts** — validation humaine granulaire, piste d'audit, « ne rien inventer »,
-  non-transmission des CV, absence de secret : inchangés (ajout uniquement).
+  non-transmission des CV, absence de secret — inchangés (ajout uniquement).
 
 ### Négatives / points d'attention
 
@@ -139,6 +138,19 @@ besoin transverse se confirme.
 - **IMP-004** : entrée `CHANGELOG.md` (`[Non publié] → Added` : invariant de gouvernance + ADR-0040).
 - **IMP-005** : **aucun** changement de schéma des données CV, de poids de scoring ni de posture de
   sécurité ; ajout documentaire only.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : ponctuation d'une phrase lue à tort comme un secret ; `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-10-23) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — option **source unique + ADR** retenue explicitement par sylvain.rodgers
+  > (gate EXPE-121, via le Coordinateur Mika). Portage de l'invariant **« Aucune note de génération /
+  > méta-production dans les livrables »** en **source unique** dans le protocole de gouvernance du workflow
+  > Matching (`matching-cv-ao/common/protocols/governance-security.md`), plutôt que par duplication dans
+  > chaque compétence. Évolution **documentaire** du workflow (invariant + renvois), **sans** modification du
+  > schéma des données CV, des poids de scoring ni d'aucune posture de sécurité. Tous les invariants de
+  > gouvernance existants (validation humaine granulaire, piste d'audit, « ne rien inventer »,
+  > non-transmission des CV, absence de secret) sont **préservés**.
 
 ## Références
 

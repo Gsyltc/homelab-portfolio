@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire ; cette condition est satisfaite (invariant respecté : aucun ADR accepté sans validation humaine). Aucune modification de la posture de sécurité ni de la surface d'exécution des agents n'est actée ici (voir § Contrôle sécurité).
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -36,6 +38,10 @@ Trois écarts étaient à traiter (issue ALI-194) :
 3. **Connaissances par agent** : overlay de connaissances par persona (`knowledge/<agent>/`) ou documentation de la raison pour laquelle les skills Multica en tiennent lieu.
 
 Contrainte de cadrage (ALI-193) : adapter au moteur A2A **Multica**, sans importer le tooling amont non applicable (`bun`, hooks `.ts`, `dist/<harness>/`) ; toute divergence assumée est tracée ; aucune régression sur l'exécution A2A.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -146,11 +152,14 @@ L'overlay d'équipe (standards maison par persona) reste possible ultérieuremen
 - 2026-12-14 : les définitions `notification-agent` et `archiving-agent` vivent dans `common/agents/`, plus dans `core/agents/`. Le contrat de front-matter reste inchangé ([ADR-0113](0113-agents-communs-a-la-racine-common-agents.md)).
 - 2026-12-17 : `walking-skeleton` et `detailed-deliverables` n'ont plus de reviewer. `security-consistency-check` porte la revue de cohérence (Reviewer de cohérence, rôle QA) et la revue de sécurité du lot. Les ADR sont relues par les deux reviewers, sans gate (voir [ADR-0117](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)).
 - 2026-12-19 : mapping des reviewers : le Reviewer de cohérence ne relit plus `requirements-analysis` ni `mockups` (revue sans valeur propre) ; il relit les ADR et participe au contrôle final. Le Reviewer de sécurité et l'Architecte Cybersécurité (en appui de la conception) restent distincts. La décision de deux personas review-only reste inchangée. Voir [ADR-0129](0129-revues-de-securite-fondees-sur-limpact-critique-et-impacts-avant-la-proposition.md).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé) ; `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire ; cette condition est satisfaite (invariant respecté : aucun ADR accepté sans validation humaine). Aucune modification de la posture de sécurité ni de la surface d'exécution des agents n'est actée ici (voir § Contrôle sécurité).
 
 ## Références
 
 - **REF-001** : Issue ALI-194 (Stage 1 — Agents : front-matter AI-DLC, reviewers, connaissances) ; issue parente ALI-193 ; analyse ALI-184.
-- **REF-002** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-002** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-003** : [ADR-0007 - Adaptation au modèle conductor / stages / protocols](0007-adaptation-modele-conductor-stages-protocols.md)
 - **REF-004** : [`core/common/protocols/reviewer.md`](../core/common/protocols/reviewer.md) — deux natures de revue (cohérence / sécurité).
 - **REF-005** : [`core/common/protocols/stage-definition.md`](../core/common/protocols/stage-definition.md) — champs `reviewer` / `review_class` du front-matter de stage.

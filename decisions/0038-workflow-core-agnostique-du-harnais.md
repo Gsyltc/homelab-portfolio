@@ -13,6 +13,10 @@ superseded_by: "0134-neutralite-de-plateforme-du-workflow-core.md"
 
 Superseded
 
+## Date de création
+
+2026-10-02
+
 ## Contexte
 
 Le workflow `core` (architecture de solution & intégration) a été conçu et éprouvé **sous Multica** : la coordination multi-agents (A2A), le suivi d'état du run et la piste d'audit s'appuient sur des primitives propres à ce harnais. L'humain demandeur (multica.gaston, ORIG-71) souhaite **réutiliser le même workflow depuis d'autres harnais** (Codex, Hermes, OpenCode, etc.) **tout en conservant intactes les capacités Multica** lorsque l'exécution a bien lieu sous Multica.
@@ -28,6 +32,10 @@ Le diagnostic du dépôt (ORIG-71) établit deux faits :
 2. **Le workflow est déjà partiellement agnostique.** Les acteurs sont désignés par leur **fonction**, jamais par un UUID figé (`governance-security.md`, `stage-definition.md`) ; la forme déclarative `conductor / stages / protocols` sépare déjà le **parseur** (front-matter) de l'**agent exécutant** (corps) et pose « aucun tooling exécutable n'est requis » (`stage-definition.md`) ; plusieurs étapes sont **déjà gardées** par « contexte Multica uniquement » / « hors contexte Multica, cette étape est sautée » (tag `OpenSpec` dans `stage-protocol.md`, `deliverables-breakdown.md`, `openspec-agent.md`).
 
 Autrement dit : la **méthode** (5 phases, scopes, gates/sensors advisory, validation humaine granulaire, décisions structurantes, sécurité OWASP/STRIDE) est **déjà portable** ; seule la **mécanique de coordination** est liée à Multica. Le découplage ne demande donc pas une réécriture, mais de **finir** un travail entamé et d'en poser le principe explicitement.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -118,6 +126,10 @@ Ne rien changer.
 - **IMP-007 — Compatibilité ascendante** : aligner la stratégie sur ADR-0002 (aucune référence existante cassée, mapping Multica = référence complète). Introduction **opt-in / advisory** si besoin pendant la transition.
 
 **Critères de suivi** : (a) `harness-adapter.md` est la source unique du mapping ; (b) aucune commande `multica …` ne subsiste dans le corps normatif du triptyque hors de la colonne Multica ; (c) les 6 invariants sont vérifiés indépendants du harnais ; (d) un run Multica est non-régressé (IMP-006).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-10-02) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

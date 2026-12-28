@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire ; cette condition est satisfaite (invariant respecté : aucun ADR accepté sans validation humaine). Aucune règle n'est ajoutée / modifiée dans `core/rules/` par cet ADR : il **décide et trace la structure** de la mémoire de règles ; il ne passe pas par la boucle d'apprentissage (capture → confirmation → contrôle de conflit), réservée à l'**écriture de règles** (invariant SEC-5). Aucune posture de sécurité ni garde-fou de gouvernance n'est modifié.
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -33,6 +35,10 @@ Le Stage 4 de l'alignement AI-DLC 2.0 (issue ALI-197, parente ALI-193) porte cet
 Contrainte de cadrage (ALI-193, ALI-197) : adapter au moteur A2A **Multica** sans importer le tooling amont non applicable (`bun`, hooks `.ts`, `dist/<harness>/`, `.claude/sensors/`) ; **préserver** la précédence et le contrôle de conflit à l'admission (une règle basse ne contredit jamais une règle haute sans arbitrage humain) ; toute divergence assumée est **tracée en décision structurante**.
 
 Quatre questions étaient à trancher (ALI-197) : (1) chaîne de couches — ajouter `stage` ? modéliser `org`/`team` ? conserver `scope` ? ; (2) emplacement `core/rules/` vs `core/memory/` ; (3) cohérence de la boucle d'apprentissage après ajustement des couches ; (4) templates.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -129,6 +135,9 @@ Remplacer la précédence `workspace > project > phase > scope` par une simple c
 ## Historique des amendements
 
 - 2026-12-19 : la note d'alignement sur le contrat amont (IMP-001) reste dans `core/rules/README.md`, explication humaine ; le contrat des couches, de la précédence et du cycle de vie est porté par le protocole `learning-loop.md`. Décision inchangée. Voir [ADR-0128](0128-readme-hors-workflow-contrats-portes-par-des-protocoles.md).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire ; cette condition est satisfaite (invariant respecté : aucun ADR accepté sans validation humaine). Aucune règle n'est ajoutée / modifiée dans `core/rules/` par cet ADR : il **décide et trace la structure** de la mémoire de règles ; il ne passe pas par la boucle d'apprentissage (capture → confirmation → contrôle de conflit), réservée à l'**écriture de règles** (invariant SEC-5). Aucune posture de sécurité ni garde-fou de gouvernance n'est modifié.
 
 ## Références
 

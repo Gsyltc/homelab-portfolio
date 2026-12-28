@@ -24,6 +24,10 @@ Rejected
 - **Mesure** (49 stacks) : 27 `auto`, 22 renvois. Sur 26 références (type NFS déployé) : 5 d'accord, **11 faux positifs** (`databases` proposé pour 10 stacks déployées en `services`), 10 renvois.
 - Cause : la documentation d'une application décrit ses répertoires, pas la convention de rangement du Homelab. Un même logiciel stocke données et configuration.
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 Laya est **refusé** pour le type de volume NFS, par Sylvain Goubaud.
@@ -46,6 +50,14 @@ Laya est **refusé** pour le type de volume NFS, par Sylvain Goubaud.
 ### ALT-001 - Resserrer les preuves
 
 **Raison du rejet** : le désaccord est de sens (données ou configuration), pas de formulation.
+
+## Notes d'implémentation
+
+Non consigné à la rédaction.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubriques « Critères de décision », « Notes d'implémentation » ajoutées avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

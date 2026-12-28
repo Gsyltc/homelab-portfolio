@@ -25,6 +25,10 @@ Accepted
 - La seule règle lexicale (mêmes termes, même ordre, sans Laya) donne 32 sur 32 : le gain de Laya est nul, son coût est l'abstention. Cette comparaison est circulaire (les termes viennent des étiquettes) : à confirmer sur des demandes réelles.
 - **Écart avec les stages actuels** : `automatisation` seul route vers `home_assistant` ici ; `n8n-absolute-rule` et `domain-triage` le traitent comme ambigu (recherche MCP puis renvoi humain). Ces stages restent inchangés.
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 Laya n'est **pas retenu** pour le routage d'intention.
@@ -49,9 +53,14 @@ Laya n'est **pas retenu** pour le routage d'intention.
 
 **Raison du rejet** : la règle lexicale actuelle fait déjà ce travail sans modèle.
 
+## Notes d'implémentation
+
+Non consigné à la rédaction.
+
 ## Historique des amendements
 
 - 2026-12-16 : le lien vers `n8n-absolute-rule` (supprimé par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md)) est retiré ; `domain-triage` vise sa fiche actuelle, en Idéation. Sans changement de décision (HOM-508).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubriques « Critères de décision », « Notes d'implémentation » ajoutées avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

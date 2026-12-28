@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Expe
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: ""
-superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application, 0109-home-assistant-flux-standard-cadrage-production-validation-application"
+superseded_by: ""
 ---
 
 # Phase Déploiement distincte de la Validation
@@ -108,6 +108,7 @@ La référence est la décision retenue.
 
 - 2026-12-13 : branche n8n sortie du hors périmètre par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md) : appels MCP d'écriture en Déploiement (`n8n-application`), après la validation granulaire. La branche Home Assistant reste hors périmètre.
 - 2026-12-13 : branche Home Assistant sortie du hors périmètre par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md) : appels MCP d'écriture en Déploiement (`home-assistant-application`), après la validation granulaire.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `superseded_by` vidé, le remplacement étant partiel et l'ADR restant `Accepted` (valeur retirée : ADR-0108, ADR-0109).
 
 ## Références
 

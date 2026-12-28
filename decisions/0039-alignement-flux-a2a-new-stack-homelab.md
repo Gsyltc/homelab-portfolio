@@ -13,6 +13,10 @@ superseded_by: ""
 
 Accepted
 
+## Date de création
+
+2026-10-04
+
 ## Contexte
 
 Une analyse de conformité a été demandée sur le **scope `new-stack`** du workflow
@@ -47,6 +51,10 @@ La comparaison avec le flux documenté a révélé des divergences structurantes
 d'état détaillé (PlantUML) joint à l'issue représente le flux désiré et annote les écarts.
 Cette décision trace ces écarts et les modifications à apporter ; elle **ne modifie pas le
 workflow** (statut `Proposed`, en attente de décision humaine).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -204,6 +212,7 @@ réserver si l'humain priorise la seule escalade sécurité.
 ## Historique des amendements
 
 - 2026-12-16 : le lien vers le stage `autonomy-mode` (supprimé) est retiré ; le nom reste en code. Sans changement de décision (HOM-508).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-10-04) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

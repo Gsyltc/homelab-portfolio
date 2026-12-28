@@ -13,9 +13,13 @@ superseded_by: ""
 
 Accepted
 
+## Date de création
+
+2026-09-02
+
 ## Contexte
 
-Le workflow `docs/core-workflow.md` disposait de la **validation humaine granulaire** et du **contrôle sécurité systématique** (Architecte cybersécurité), mais **d'aucun contrôle automatique de traçabilité** aux frontières de phases ni de **check déterministe** à l'écriture d'un artefact. L'analyse comparative avec AI-DLC 2.0 (issue parente ALI-184, cadrage ALI-185, [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)) a identifié deux écarts, comblés au Stage 4 (ALI-188) :
+Le workflow `docs/core-workflow.md` disposait de la **validation humaine granulaire** et du **contrôle sécurité systématique** (Architecte cybersécurité), mais **d'aucun contrôle automatique de traçabilité** aux frontières de phases ni de **check déterministe** à l'écriture d'un artefact. L'analyse comparative avec AI-DLC 2.0 (issue parente ALI-184, cadrage ALI-185, [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)) a identifié deux écarts, comblés au Stage 4 (ALI-188) :
 
 - **E — Verification gates** : AI-DLC ajoute, aux gates, un contrôle automatique de traçabilité (présence des artefacts, liaison exigence ↔ décision ↔ livrable, absence d'orphelin), distinct de la décision humaine.
 - **F — Sensors** : AI-DLC ajoute des checks déterministes advisory à l'écriture d'un artefact (sections requises, couverture amont, linter, traçabilité), là où nos contrôles reposaient sur le jugement d'un agent.
@@ -23,6 +27,10 @@ Le workflow `docs/core-workflow.md` disposait de la **validation humaine granula
 Le niveau de vérification `renforcé` du Stage 2 ([ADR-0003](0003-scopes-et-axes-depth-verification.md)) en posait déjà le cadre advisory ; ce stade le **matérialise**. Le mécanisme s'appuie sur la piste d'audit sur l'issue formalisée au Stage 3 ([ADR-0004](0004-boucle-apprentissage-et-regles-persistantes.md)). Le workspace produit **majoritairement de la documentation d'architecture** (DAS, ADR, diagrammes générés en code), ce qui oriente le choix des sensors.
 
 Les arbitrages (sensors prioritaires, advisory vs bloquant, rubriques de référence, outillage) sont soumis à l'humain sur l'issue ALI-188.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -100,10 +108,11 @@ Centrer les sensors sur le linting de code et le volume de tests.
 
 - 2026-12-26 : la mention « la matrice suivra l'ossature à 5 phases » (Décision et IMP-003) est périmée. Le manifeste `core/sensors/gates.md` est adossé aux 5 phases avec ses 4 frontières : `entree-inception` (libellé Ideation → Inception) contrôle aussi les artefacts d'Initialization et d'Ideation, et la frontière Initialization → Ideation n'a volontairement pas de gate, `project-bootstrap` ne sollicitant pas l'humain (voir [ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md)). Aucun gate, check ni sensor n'est modifié.
 - 2026-12-27 — Remplacé en partie par [ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md) : le contrôle de forme des ADR est obligatoire et bloquant à la rédaction.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé) ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-02) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 
-- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-002** : [ADR-0003 - Scopes et axes Depth / vérification des livrables](0003-scopes-et-axes-depth-verification.md)
 - **REF-003** : [ADR-0004 - Boucle d'apprentissage et règles persistantes multi-couches](0004-boucle-apprentissage-et-regles-persistantes.md)
 - **REF-004** : [AI-DLC workflows (awslabs) — core](https://github.com/awslabs/aidlc-workflows/tree/main/core)

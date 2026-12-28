@@ -13,6 +13,10 @@ superseded_by: ""
 
 Proposed
 
+## Date de création
+
+2026-09-29
+
 ## Contexte
 
 Le workflow `matching-cv-ao` s'arrête aujourd'hui, côté production de CV, sur une **mise à jour générique** du CV livrable (stage `mise-a-jour-cv`, phase Clôture) : mise à jour des données validées lors du matching + production d'un CV livrable DOCX à partir d'un gabarit fourni. Cette étape **n'adapte pas le CV aux termes d'un AO précis** : elle ne réordonne ni ne met en avant les éléments les plus corrélés au mandat, et ne produit pas de **copie dédiée à l'AO** distincte du CV « catalogue ».
@@ -35,6 +39,10 @@ Contraintes de cohérence avec l'existant à respecter :
 - **Gouvernance A2A** (`governance-security`) : délégation = JSON de mission joint + commentaire minimal à mention active ; présentation humaine = Markdown détaillé aux gates.
 - **Invariants non contournables** : validation humaine granulaire, piste d'audit sur l'issue, aucune action à impact sans validation humaine explicite, ne rien inventer.
 - **Enracinement `${ROOT_DIRECTORY}`** et **format DOCX depuis un gabarit fourni** (jamais inventé ; gabarit absent ⇒ halt-and-ask) — règles portées par `conductor.md` et `cv-generation`.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -110,3 +118,15 @@ Déclencher la question dès la fin du scoring, en phase Matching.
 Produire les copies adaptées pour tous les éligibles sans gate.
 
 **Raison du rejet** : viole l'invariant « aucune action à impact sans validation humaine explicite » et le besoin exprimé (« il faut demander à l'humain quels sont les CV éligibles à adapter »). L'adaptation reste **sur décision et choix granulaire de l'humain**.
+
+## Notes d'implémentation
+
+Non consigné à la rédaction.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-29) ; rubriques « Critères de décision », « Notes d'implémentation », « Références » ajoutées avec la mention « Non consigné à la rédaction » ; numéro 0032, déjà porté par une autre ADR, remplacé par 0156.
+
+## Références
+
+Non consigné à la rédaction.

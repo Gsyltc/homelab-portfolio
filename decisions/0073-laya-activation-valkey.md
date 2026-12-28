@@ -24,6 +24,10 @@ Accepted
 - **Mesure** (49 stacks, pages d'authentification et de base de données du corpus) : 10 `true`, 39 `false` par défaut. Sur 47 références (compose déployé) : 38 d'accord, 9 écarts : 8 stacks qui utilisent Redis ou Valkey, proposées `false` faute de mention dans les pages lues ; 1 faux « oui » (outil de sauvegarde dont le sujet est Redis).
 - Ces pages parlent rarement de Redis. En production, le manifeste doit fournir une page de prérequis, d'architecture, d'installation ou de configuration ; sinon le défaut `false` est faux. L'humain valide la ligne au gate léger (alternative `true`).
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 Promouvoir `valkey-need-preselection` v4 en décision D9 du stage `laya-preselection`, sur accord du Responsable de la plateforme.
@@ -64,6 +68,7 @@ Promouvoir `valkey-need-preselection` v4 en décision D9 du stage `laya-preselec
 ## Historique des amendements
 
 - 2026-12-16 : le lien d'IMP-001 vise la fiche `preselection` (Cadrage, [ADR-0083](0083-preselections-en-cadrage.md)). Sans changement de décision (HOM-508).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

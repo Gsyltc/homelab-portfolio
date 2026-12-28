@@ -4,7 +4,7 @@ parties_prenantes: Responsable de la plateforme Homelab, Tech Lead Homelab, Anal
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-13"
 supersedes: ""
-superseded_by: "0108-n8n-flux-standard-cadrage-production-validation-application, 0109-home-assistant-flux-standard-cadrage-production-validation-application"
+superseded_by: ""
 ---
 
 # Deux interventions humaines en Production, aucune autre
@@ -99,6 +99,7 @@ Inchangé : halt-and-ask et ses conditions, arrêt sécurité de `security-deleg
 - 2026-12-13 : arbitrage resserré. La version initiale supprimait tout gate en Production. Deux interventions sont retenues : validation finale et arbitrage des impacts significatifs. Le gate de `security-delegation` est conservé, conditionnel.
 - 2026-12-13 : décision 6 (branche `n8n` hors périmètre, `explicit` conservé) remplacée pour n8n par l'[ADR-0108](0108-n8n-flux-standard-cadrage-production-validation-application.md) : proposition en Production à `human_gate: none`, validation granulaire, application en Déploiement. La branche Home Assistant reste hors périmètre.
 - 2026-12-13 : décision 6 (branche Home Assistant hors périmètre, `explicit` conservé) remplacée pour Home Assistant par l'[ADR-0109](0109-home-assistant-flux-standard-cadrage-production-validation-application.md) : proposition en Production à `human_gate: none`, validation granulaire, application en Déploiement.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `superseded_by` vidé, le remplacement étant partiel et l'ADR restant `Accepted` (valeur retirée : ADR-0108, ADR-0109).
 
 ## Références
 

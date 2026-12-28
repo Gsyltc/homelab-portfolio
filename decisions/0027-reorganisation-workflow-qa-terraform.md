@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, 2026-09-24, acceptation de la PR). Cette réorganisation est **documentaire** (contrat `homelab/common/` + définitions d'agents + sensors) : elle ne modifie **aucune** posture de sécurité de fond — les invariants (Terraform ne déploie jamais, aucun secret en clair, jamais `${SNI}` dans un livrable Terraform, validation humaine granulaire, un seul traitement par stack), les clauses SG-1 à SG-6 et l'exception bloquante ALI-204 sont **préservés à l'identique**.
+## Date de création
+
+2026-09-24
 
 ## Contexte
 
@@ -25,6 +27,10 @@ Sur **HOM-214** (stack FreeLLMAPI), le livrable Terraform — pourtant **obligat
 2. **Périmètre QA trop étroit.** L'agent QA (`QA Docker`) ne vérifiait que le docker-compose. Le fichier de configuration Terraform — qui alimente directement les playbooks (`cloudflare`, `swarm`, `updatime_kuma`, configuration Authentik) et concentre des points de défaillance sensibles (domaines/URLs en clair, secrets, incohérences de variables) — n'avait **aucun contrôle adversarial équivalent**.
 
 L'humain (multica.gaston) a décidé une refonte de la Phase 3 pour corriger ces deux points, avec ADR à l'appui.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -82,6 +88,12 @@ Créer un stage QA Terraform **séparé** du QA compose plutôt que d'élargir u
 - **IMP-003** : agent `analyste-qa-agent.md` (rename + skill `terraform-qa`) ; renommage `QA Docker` → `Analyste QA` propagé au triptyque `homelab/common/`, aux sensors, aux scopes, aux règles et au `README` / `CHANGELOG` du plugin ; **prose historique des ADR 0013…0026 laissée intacte**.
 - **IMP-004** : l'**objet agent Multica** `QA Docker` (id `f20d1bca-ec23-422c-8cea-2558fea5eac4`) est renommé `Analyste QA`, ses instructions Multica mises à jour (périmètre Docker + Terraform) et le skill `terraform-qa` rattaché.
 - **IMP-005** : validation humaine granulaire à obtenir en revue de PR (passage *Proposed* → *Accepted*, renseigner `accepté le`) ; pas de merge autonome sur `main`.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-24) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine granulaire explicite obtenue (multica.gaston, 2026-09-24, acceptation de la PR). Cette réorganisation est **documentaire** (contrat `homelab/common/` + définitions d'agents + sensors) : elle ne modifie **aucune** posture de sécurité de fond — les invariants (Terraform ne déploie jamais, aucun secret en clair, jamais `${SNI}` dans un livrable Terraform, validation humaine granulaire, un seul traitement par stack), les clauses SG-1 à SG-6 et l'exception bloquante ALI-204 sont **préservés à l'identique**.
 
 ## Références
 

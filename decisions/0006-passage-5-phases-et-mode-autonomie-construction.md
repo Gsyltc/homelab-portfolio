@@ -13,9 +13,13 @@ superseded_by: ""
 
 Accepted
 
+## Date de création
+
+2026-09-02
+
 ## Contexte
 
-Le workflow `docs/core-workflow.md` était structuré en **3 phases** (Inception / Construction / Operation), présentées comme une réinterprétation d'AI-DLC. L'analyse comparative (issue parente ALI-184, cadrage ALI-185, [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)) a identifié deux écarts structurels, comblés au Stage 5 (ALI-189) :
+Le workflow `docs/core-workflow.md` était structuré en **3 phases** (Inception / Construction / Operation), présentées comme une réinterprétation d'AI-DLC. L'analyse comparative (issue parente ALI-184, cadrage ALI-185, [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)) a identifié deux écarts structurels, comblés au Stage 5 (ALI-189) :
 
 - **A — 5 phases** : AI-DLC 2.0 structure le cycle en `Initialization → Ideation → Inception → Construction → Operation`. Manquaient **Initialization** (bootstrap déterministe : vérification du répertoire projet, détection brownfield / greenfield, initialisation de l'état et de la piste d'audit, **sans gate humain**) et **Ideation** (cadrage amont léger : capture d'intention, faisabilité / contraintes, définition de périmètre, maquettes si UI, approbation).
 - **G — Mode d'autonomie en Construction** : AI-DLC pose, après le premier jalon fonctionnel (« walking skeleton »), une **question d'autonomie posée une seule fois** (gated à chaque étape vs autonome), avec **halt-and-ask systématique sur échec**. Absent du workflow.
@@ -27,6 +31,10 @@ Les arbitrages de cadrage (Stage 1) fixent le cadre de ce stade :
 - **Q6** — le contrôle sécurité (Architecte cybersécurité) est sollicité sur les mécanismes touchant la posture de sécurité ; le mode d'autonomie touche directement le principe « aucune action à impact sans validation humaine », il est donc soumis au contrôle sécurité.
 
 La question spécifique « le mode d'autonomie est-il applicable dans notre gouvernance A2A, où l'humain valide déjà granulairement ? » est tranchée ci-dessous : **adopté, mais adapté** — l'autonomie regroupe le *moment* de la validation, jamais sa granularité, et ne touche jamais aux invariants.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -104,10 +112,11 @@ Laisser les agents enchaîner librement une fois l'autonomie choisie.
 - 2026-12-17 : le contrôle de sécurité des livrables de Construction n'est plus porté par livrable. Il est porté par un contrôle final unique, juste avant le gate unique, et précède toujours la validation humaine. Le « jamais différé » de la décision 3 s'entend jusqu'à ce gate (voir [ADR-0117](0117-controle-final-unique-et-revue-securite-adaptee-des-adr.md)).
 - 2026-12-19 : Initialization se qualifie « sans question à l'humain » plutôt que « déterministe » : `project-bootstrap` porte un step de verdict CDAE-IA calculé par Laya, seul appel non déterministe, borné (échec fermé, aucun `oui` par défaut, aucune écriture pendant la phase). Aucun gate n'est ajouté (voir [ADR-0125](0125-eligibilite-cdae-ia-calculee-par-laya-en-initialization.md)).
 - 2026-12-26 : IMP-002 est corrigée. Les frontières Entrée → Initialization, Initialization → Ideation et Ideation → Inception n'ont jamais été ajoutées séparément au manifeste des gates. Il compte 4 frontières ; `entree-inception`, libellé Ideation → Inception, contrôle aussi les artefacts d'Initialization et d'Ideation, et la sortie d'Initialization n'a volontairement pas de gate (voir [ADR-0005](0005-verification-gates-et-sensors.md), historique des amendements).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé) ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-02) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 
-- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-002** : [ADR-0002 - Stratégie de compatibilité et terminologie](0002-strategie-compatibilite-et-terminologie.md)
 - **REF-003** : [ADR-0003 - Scopes et axes Depth / vérification](0003-scopes-et-axes-depth-verification.md)
 - **REF-004** : [ADR-0005 - Verification gates et Sensors](0005-verification-gates-et-sensors.md)

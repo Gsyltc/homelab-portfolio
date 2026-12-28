@@ -13,8 +13,6 @@ superseded_by: "0057-ecriture-cles-vault-nouvelle-stack.md"
 
 Superseded par [ADR-0057](0057-ecriture-cles-vault-nouvelle-stack.md)
 
-> Statut **Superseded** : l'[ADR-0057](0057-ecriture-cles-vault-nouvelle-stack.md) remplace la décision 3 ; les décisions 1, 2, 4, 5, 6 et 7 sont reprises à l'identique. Le contenu ci-dessous reste la référence historique.
-
 ## Date de création
 
 2026-11-15
@@ -24,6 +22,10 @@ Superseded par [ADR-0057](0057-ecriture-cles-vault-nouvelle-stack.md)
 [ADR-0044](0044-parcours-service-version-update-gate-leger-unique-ecriture-vault-version.md) a ouvert une **exception d'écriture étroite** : la skill `homelab-vault-access` n'écrit que les clés de version (`VERSION` / `VERSION_<NOM_DU_SERVICE>`) du montage `env_variables/`, jamais `services/`, sur gate léger unique.
 
 À la validation finale d'une nouvelle stack, l'humain peut vouloir que les clés Vault de la stack soient créées par le workflow, **indépendamment du déploiement Kestra** (retour du point 9 de HOM-320). Cela suppose d'écrire des clés de la stack dans `services/` (secrets) et `env_variables/` (variables), ce que l'ADR-0044 interdit. La revue de l'Architecte de sécurité Homelab (RENVOI, aucun critique, 3 majeurs) a demandé que cet élargissement soit **tracé**, borné techniquement et séparé des droits de lecture.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -66,6 +68,10 @@ Superseded par [ADR-0057](0057-ecriture-cles-vault-nouvelle-stack.md)
 ## Historique des amendements
 
 2026-12-06 — Statut porté à `Superseded` ; lien `superseded_by` renseigné au front matter vers l'[ADR-0057](0057-ecriture-cles-vault-nouvelle-stack.md). Contenu de décision inchangé.
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Superseded** : l'[ADR-0057](0057-ecriture-cles-vault-nouvelle-stack.md) remplace la décision 3 ; les décisions 1, 2, 4, 5, 6 et 7 sont reprises à l'identique. Le contenu ci-dessous reste la référence historique.
 
 ## Références
 

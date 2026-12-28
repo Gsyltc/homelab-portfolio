@@ -13,14 +13,22 @@ superseded_by: ""
 
 Accepted
 
+## Date de création
+
+2026-09-02
+
 ## Contexte
 
-La refonte de `docs/core-workflow.md` vers AI-DLC 2.0 (voir [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)) modifie la structure des phases et introduit de nouveaux mécanismes. Deux risques doivent être arbitrés avant l'exécution :
+La refonte de `docs/core-workflow.md` vers AI-DLC 2.0 (voir [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)) modifie la structure des phases et introduit de nouveaux mécanismes. Deux risques doivent être arbitrés avant l'exécution :
 
 1. **Rupture de compatibilité** avec les issues et projets en cours qui référencent le workflow actuel (3 phases : Inception / Construction / Operations).
 2. **Divergence de vocabulaire** entre les libellés historiques du workspace et la nomenclature AI-DLC 2.0.
 
 Ces points ont été soumis à l'humain (arbitrages Q2 et Q3) et tranchés.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -67,7 +75,11 @@ Garder le vocabulaire actuel sans adopter les noms AI-DLC.
 - **IMP-002** : La correction `Operations` → `Operation` porte sur les libellés de phase (vue d'ensemble, titre de phase, diagrammes Mermaid) sans altérer la sémantique de la phase.
 - **IMP-003** : Critère de suivi : aucune référence existante cassée après la refonte ; alias documentés et traçables.
 
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé) ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-02) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
 ## Références
 
-- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-002** : [AI-DLC workflows (awslabs)](https://github.com/awslabs/aidlc-workflows)

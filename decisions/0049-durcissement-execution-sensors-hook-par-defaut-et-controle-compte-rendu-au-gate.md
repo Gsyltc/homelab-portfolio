@@ -28,6 +28,10 @@ Le mécanisme de sensors du workflow `core` ([ADR-0046](0046-sensors-executables
 
 Un écart concret a révélé ces deux points : un livrable de production (documents de la DAS) a été rendu avec « aucun sensor déclaré » alors que le stage de production déclare un champ `sensors:` non vide ; l'exécution manuelle a ensuite fait ressortir plusieurs écarts advisory (style, hypothèses non confirmées, absence de référence amont). Le workflow **couvrait déjà** le cas (checklist de sortie de stage, SG-2) : il s'agit d'une **exécution défaillante**, pas d'un trou de conception.
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 Ajouter **deux durcissements d'exécution**, qui transforment l'obligation « sur l'honneur » en garantie déterministe **sans rendre aucun sensor bloquant** :
@@ -80,6 +84,10 @@ Laisser le temps 4 reposer sur l'agent auteur, sans filet.
 - **IMP-001** : contrôle de gate — `python3 core/scripts/sensor.py report-check --stage <fiche-de-stage> --report-file <compte-rendu>` (compte rendu sur stdin si `--report-file` absent) ; `--format json` pour une sortie exploitable ; `--strict` (code 1) réservé à la CI, le défaut reste code 0.
 - **IMP-002** : hook — champ `hooks.postToolUse` `{ matcher: fs_write, command: "python3 core/sensors/hooks/post_write.py" }` ; équivalent Claude Code documenté dans `core/sensors/README.md` (§ Hooks).
 - **IMP-003** : tests — `python3 -m unittest discover -s core/scripts/tests` (classe `ReportCheckTests`) ; advisory vérifié (code 0 même en écart), `--strict` vérifié (code 1).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

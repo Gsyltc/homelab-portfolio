@@ -13,6 +13,10 @@ superseded_by: ""
 
 Accepted
 
+## Date de création
+
+2026-09-03
+
 ## Contexte
 
 Le document `docs/homelab-workflow.md` du dépôt `homelab-portfolio` est le contrat commun d'orchestration multi-agents (A2A) des travaux du **Homelab** (stacks Docker Swarm / Proxmox, configuration Terraform, n8n, Home Assistant). Il est aujourd'hui structuré en **3 phases** (`Cadrage et Paramètres` → `Production et Contrôle` → `Validation et Déploiement`), coordonnées par le Tech Lead Homelab.
@@ -30,6 +34,10 @@ L'analyse comparative (issue parente [ALI-200](https://github.com/Gsyltc/homelab
 Points déjà conformes à conserver : gouvernance A2A (Tech Lead coordonne, spécialistes produisent), règle absolue n8n, règle préalable de documentation officielle, sélection automatique du type d'authentification, contrôle de concurrence par stack (verrou metadata `active_step`), validation humaine granulaire, chargement optimisé du contexte, piste d'audit sur l'issue + labels systématiques, règle A2A (mention UUID valide + `trigger_outcomes` + reprise bornée), prérequis §3.0 (`[répertoire de travail]`, Kestra), garde-fous absolus (aucun secret, jamais `${SNI}` en Terraform livré, Terraform ne déploie jamais, un seul traitement par stack).
 
 Cinq arbitrages structurants ont été soumis à l'humain sur l'issue parente et tranchés ; deux précisions de cadrage (modèle de scopes, nomenclature de phases) ont été confirmées sur l'issue de cadrage ALI-201.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -117,8 +125,12 @@ Reprendre le tooling `bun`/`aidlc-*.ts` et la compilation `scope-grid.json`.
 - **IMP-002** : Les artefacts `homelab/` sont créés au stage qui les introduit ; `homelab/agents/` est déjà livré (PR #74).
 - **IMP-003** : Critère de réussite : `homelab-workflow.md` révisé et validé par l'humain, ADR correspondants tracés, aucune régression de la gouvernance A2A, de la validation humaine granulaire ni des garde-fous absolus.
 
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé) ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
 ## Références
 
-- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-002** : [ADR-0002 - Stratégie de compatibilité et terminologie](0002-strategie-compatibilite-et-terminologie.md)
 - **REF-003** : [AI-DLC workflows (awslabs)](https://github.com/awslabs/aidlc-workflows)

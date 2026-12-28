@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03, issue ALI-210) : les trois points soumis ont été confirmés — (1) **conserver la revue advisory** de `central-quality-control` (fix `reviewer: Tech Lead Homelab`, `review_class: advisory` inchangé), (2) ne pas utiliser `for_each` pour le verrou de concurrence (verrou inter-runs via `concurrency-lock-read`), (3) acceptation de l'ADR. L'invariant est respecté (aucun ADR accepté sans validation humaine granulaire). Cet ADR **ne modifie aucune posture de sécurité** ni **aucune surface d'exécution** : les 26 fiches de stage Homelab portaient déjà, dès leur production en ALI-207 (Stage 7 d'ALI-200), le corps en trois compartiments et le vocabulaire de front-matter normalisé. Ce stage **vérifie** la conformité, **corrige une seule incohérence** (`central-quality-control`, voir § Décision 5) et **trace** les divergences assumées.
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -32,6 +34,10 @@ Contrat visé (deux lecteurs disjoints — le **parseur** ne lit que le front-ma
 **Constat d'entrée (particularité de ce stage)** : contrairement au harness `core` (où les 20 fiches portaient un corps `## Objectif`/`## Steps`/`## Gate` à réécrire — ADR-0009), les 26 fiches Homelab portent **déjà** le corps `## Steps`/`## Sensors`/`## Learn` en ordre fixe et un front-matter au vocabulaire AI-DLC. Le travail de ce stage est donc principalement de **vérifier** la conformité de façon systématique, **corriger le résiduel** et **tracer les divergences assumées** — pas de réécrire un corps non conforme.
 
 Contrainte de cadrage (ALI-208 / [ADR-0013](0013-cadrage-refonte-homelab-workflow-sur-ai-dlc.md)) : adapter au moteur A2A **Multica**, sans importer le tooling amont non applicable (`bun`, compilation `stage-graph.json`, hooks `.ts`) ; le graphe reste conceptuel via `consumes` / `produces` / `requires_stage`. Aucune régression sur les garde-fous absolus du Homelab.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -135,6 +141,12 @@ Vérification programmatique (script `verify_stages.py`, § Notes d'implémentat
 - **IMP-004** : **Pointeur hors périmètre (à traiter en ALI-214)** — le fichier `decisions/0011-alignement-memoire-de-regles-sur-ai-dlc.md` porte encore **6 marqueurs de conflit Git résiduels** (`<<<<<<<` / `=======` / `>>>>>>>`), déjà signalés en ALI-209. Non traité ici (hors périmètre stages) ; à nettoyer à la vérification globale.
 - **IMP-005** : Numérotation — le présent ADR est **0020** (suivant `0019`). Pointeurs `README.md` et `AGENTS.md` mis à jour vers `0001…0020`.
 - **IMP-006** : Contrôle sécurité — cet ADR **ne déplace aucune fonction de verdict** ni surface d'exécution : les revues adversariales (QA Docker) et la posture sécurité (Architecte de sécurité, couche `global`) sont inchangées. La correction `central-quality-control` reste **advisory** (ne remplace ni le contrôle sécurité ni la validation humaine, plancher SG-3). Le passage à *Accepted* requiert la validation humaine granulaire (invariant).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03, issue ALI-210) : les trois points soumis ont été confirmés — (1) **conserver la revue advisory** de `central-quality-control` (fix `reviewer: Tech Lead Homelab`, `review_class: advisory` inchangé), (2) ne pas utiliser `for_each` pour le verrou de concurrence (verrou inter-runs via `concurrency-lock-read`), (3) acceptation de l'ADR. L'invariant est respecté (aucun ADR accepté sans validation humaine granulaire). Cet ADR **ne modifie aucune posture de sécurité** ni **aucune surface d'exécution** : les 26 fiches de stage Homelab portaient déjà, dès leur production en ALI-207 (Stage 7 d'ALI-200), le corps en trois compartiments et le vocabulaire de front-matter normalisé. Ce stage **vérifie** la conformité, **corrige une seule incohérence** (`central-quality-control`, voir § Décision 5) et **trace** les divergences assumées.
 
 ## Références
 

@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — changement de **format d'échange** de l'enveloppe du message A2A du workflow `matching-cv-ao`, demandé et validé explicitement par multica.gaston (EXPE-79, 2026-09-29 : « oui / B / oui »). La décision **ne touche que l'enveloppe A2A** (les schémas de données des skills et les présentations Markdown aux gates humaines restent inchangés) et **préserve tous les invariants de gouvernance A2A**. Aucune posture de sécurité n'est modifiée.
+## Date de création
+
+2026-09-29
 
 ## Contexte
 
@@ -37,6 +39,10 @@ Mesure BPE sur un **échantillon représentatif** des trois types de message (en
 - Tokeniseur `cl100k_base` (famille GPT-3.5/4) : **−24,6 %**. Contre-mesure `o200k_base` (famille GPT-4o) : **−26,9 %** (761 → 556). Économie de caractères : −18,5 %.
 - Le gain provient de la **structure** (suppression des guillemets de clés, accolades, virgules ; listes en notation *flow* courte). La part **variable** (valeurs libres : `objet`, `perimetre`, `detail`…) est identique d'un format à l'autre — le pourcentage réel sur un message donné varie donc autour de ~25 % selon la proportion de contenu libre.
 - **Validité** : tous les échantillons YAML ont été **parsés sans erreur** (PyYAML). Deux règles de validité ont été identifiées et intégrées au schéma (voir Décision).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -106,6 +112,12 @@ Règles de conception associées, validées par l'humain (EXPE-79) :
 - **IMP-003** : **hors périmètre, conservé en JSON** — schémas et fichiers de données des skills (`cv-analyse`, `contexte-client`, `matching-scoring`) et artefacts de données nommés (`resume-ao.json`, `cv-eligibilite.json`, `classement-final`, `matching-resultats.json`, `clients/*.json`, `livraison-finale`, `resultats-valides`, `cv-available`, `ao-pdf-received`) ; ainsi que les **flags CLI `--output json`** (syntaxe de commande, sans rapport avec l'enveloppe).
 - **IMP-004** : **validité vérifiée** — tous les blocs de schéma YAML introduits (`governance-security.md`, `sensors/gates.md`) et les échantillons de mesure ont été **parsés sans erreur** (PyYAML).
 - **IMP-005** : entrée `CHANGELOG.md` (`[Non publié] → Changed`).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-29) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — changement de **format d'échange** de l'enveloppe du message A2A du workflow `matching-cv-ao`, demandé et validé explicitement par multica.gaston (EXPE-79, 2026-09-29 : « oui / B / oui »). La décision **ne touche que l'enveloppe A2A** (les schémas de données des skills et les présentations Markdown aux gates humaines restent inchangés) et **préserve tous les invariants de gouvernance A2A**. Aucune posture de sécurité n'est modifiée.
 
 ## Références
 

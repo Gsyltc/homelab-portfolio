@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — changement **fonctionnel** de la pondération immuable du scoring, demandé et validé explicitement par multica.gaston (EXPE-71, 2026-09-29). La pondération du scoring est **immuable** : elle ne peut changer qu'avec une **validation humaine explicite tracée** — c'est précisément l'objet de cet ADR. Ce document **supersede** [ADR-0030](0030-scoring-chiffre-par-profil-recherche.md) : la pondération de référence à 4 critères (50/35/10/5) y est remplacée par une pondération à **6 critères (45/30/10/5/5/5)**.
+## Date de création
+
+2026-09-29
 
 ## Contexte
 
@@ -29,6 +31,10 @@ La pondération immuable du scoring `matching-cv-ao` reposait jusqu'ici sur **4 
 Cette répartition figeait la pondération dans la skill `matching-scoring` et dans plusieurs fichiers couplés du workflow (`conductor.md`, `README.md`, fiches d'agent et de stage, guide d'utilisation). Les **certifications** n'étaient pas un critère de scoring : les certifications `obligatoire` étaient (et restent) un **prérequis éliminatoire amont** (filtre d'éligibilité du Gestionnaire CV), et les certifications `souhaitée` alimentaient la couverture du critère Compétences. Les **langues** n'étaient pas évaluées comme critère.
 
 multica.gaston a demandé (EXPE-71) une nouvelle répartition mettant davantage l'accent sur l'**expérience en projets** et introduisant deux critères dédiés (**Certifications**, **Langues**).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -80,6 +86,12 @@ Non retenue : la demande porte sur une **pondération** (5 %), pas sur un filtre
 - **IMP-002** : fichiers couplés mis à jour de concert — `matching-cv-ao/common/conductor.md`, `matching-cv-ao/README.md`, `matching-cv-ao/agents/matcher-profils-agent.md`, `matching-cv-ao/common/stages/matching/croisement-profils.md`, `matching-cv-ao/common/stages/validation/presentation-resultats.md`, `matching-cv-ao/common/stages/cloture/livraison.md`, `docs/guide-utilisation-workflow-matching.md`.
 - **IMP-003** : entrée `CHANGELOG.md` (`[Non publié] → Changed`).
 - **IMP-004** : l'option « score chiffré par profil recherché » d'[ADR-0030](0030-scoring-chiffre-par-profil-recherche.md) reste **différée** ; si elle est reprise, elle devra s'appuyer sur la pondération à 6 critères de cet ADR.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-29) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — changement **fonctionnel** de la pondération immuable du scoring, demandé et validé explicitement par multica.gaston (EXPE-71, 2026-09-29). La pondération du scoring est **immuable** : elle ne peut changer qu'avec une **validation humaine explicite tracée** — c'est précisément l'objet de cet ADR. Ce document **supersede** [ADR-0030](0030-scoring-chiffre-par-profil-recherche.md) : la pondération de référence à 4 critères (50/35/10/5) y est remplacée par une pondération à **6 critères (45/30/10/5/5/5)**.
 
 ## Références
 

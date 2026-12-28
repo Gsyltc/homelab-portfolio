@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, « Accepté », 2026-09-03) sur la nouvelle surface (triptyque `homelab/common/`), après l'audit indépendant sécurité + cohérence (verdict PASS : 9 garde-fous absolus préservés). Invariant respecté : aucun ADR accepté sans validation humaine explicite.
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -33,6 +35,10 @@ Le Stage 7 (issue **ALI-207**) porte cette structuration pour le **Homelab**, **
 - **Q4 — Front-matter** : schéma amont conservé + adaptation A2A Multica (`lead_agent` / `support_agents` / `reviewer` = fonctions de l'équipe Homelab) + champ `human_gate` ; champs de tooling `bun` / `aidlc-*.ts` supprimés.
 - **Q5 — Tooling** : conventions Markdown pures, cohérent avec [ADR-0016](0016-verification-gates-et-sensors-homelab.md) (manifestes déclaratifs non exécutables).
 - **Q6 — Cohérence** : structure alignée sur `core/common/` (ALI-192) autant que possible.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -115,6 +121,12 @@ Le tooling `bun` / `aidlc-*.ts` de l'amont n'est **pas** importé : protocoles e
 - **IMP-004** : `homelab/sensors/gates.md` réaligné sur les **5 phases** (frontières `entree-phase0`, `phase0-phase1`, `phase1-phase2`, `phase2-phase3`, `phase3-phase4`, `phase4-cloture` ; §1.4 → §2.4, §3.0 → §4.0, `prerequis_30` → `prerequis_40`).
 - **IMP-005** : Diagrammes Mermaid du conductor (flowchart 5 phases + sequence A2A) et des protocoles (stage-protocol, reviewer) — **syntaxe validée** (mermaid-cli 11.17.0 : parse + rendu sans erreur des 4 diagrammes).
 - **IMP-006** : Contrôle sécurité + cohérence sur la nouvelle surface (instructions exécutables du coordinateur, frontières de délégation, protection contre l'injection) — **effectué** via un audit indépendant, verdict **PASS** (9 garde-fous absolus préservés, aucun risque élevé/moyen). Validation humaine explicite obtenue avant passage à *Accepted*.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, « Accepté », 2026-09-03) sur la nouvelle surface (triptyque `homelab/common/`), après l'audit indépendant sécurité + cohérence (verdict PASS : 9 garde-fous absolus préservés). Invariant respecté : aucun ADR accepté sans validation humaine explicite.
 
 ## Références
 

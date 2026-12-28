@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, « 1. Ok / 2. Accepté / Go pour merge et clôture » sur ALI-212 le 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire ; cette condition est satisfaite (invariant respecté : aucun ADR accepté sans validation humaine). Aucune règle n'est ajoutée / modifiée dans `homelab/rules/` par cet ADR : il **vérifie et trace** la conformité de la chaîne de couches déjà scaffoldée en [ADR-0015](0015-learning-loop-et-regles-persistantes-homelab.md), et ne procède qu'à **une correction de cohérence structurelle** (ajout du fichier de phase `ideation.md`). Il ne passe pas par la boucle d'apprentissage (capture → confirmation → contrôle de conflit), réservée à l'**écriture de règles** (invariant SEC-5). Aucune posture de sécurité ni garde-fou de gouvernance n'est modifié.
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -31,6 +33,10 @@ Le contrat amont fixe :
 Contrainte de cadrage (ALI-208, miroir d'ALI-193/ALI-197) : adopter la **forme déclarative et les contrats** d'AI-DLC sans importer le tooling amont non applicable (`bun`, hooks `.ts`, `dist/<harness>/`, `core/memory` resolver) ; **préserver** la précédence et le contrôle de conflit à l'admission ; toute divergence assumée est **tracée en décision structurante**.
 
 Cet ADR répond aux inputs et critères d'acceptation de l'issue ALI-212 : (1) chaîne de couches confirmée (emplacement, précédence, modèle additif vs surcharge) ; (2) couche `stage` et couches globales clarifiées ; (3) garde-fous absolus formalisés comme **non surchargeables** ; (4) contrôle de conflit à l'admission documenté ; (5) divergences tracées.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -145,6 +151,9 @@ Remplacer la précédence `global > stack > phase > scope` par une simple concat
 ## Historique des amendements
 
 - 2026-12-27 : le contrôle de conflit à l'admission est documenté dans `homelab/common/protocols/learning-loop.md` et `governance-security.md`, et non plus au README `homelab/rules/`. Sans changement de décision (HOM-602).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date d'acceptation, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, « 1. Ok / 2. Accepté / Go pour merge et clôture » sur ALI-212 le 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire ; cette condition est satisfaite (invariant respecté : aucun ADR accepté sans validation humaine). Aucune règle n'est ajoutée / modifiée dans `homelab/rules/` par cet ADR : il **vérifie et trace** la conformité de la chaîne de couches déjà scaffoldée en [ADR-0015](0015-learning-loop-et-regles-persistantes-homelab.md), et ne procède qu'à **une correction de cohérence structurelle** (ajout du fichier de phase `ideation.md`). Il ne passe pas par la boucle d'apprentissage (capture → confirmation → contrôle de conflit), réservée à l'**écriture de règles** (invariant SEC-5). Aucune posture de sécurité ni garde-fou de gouvernance n'est modifié.
 
 ## Références
 

@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — changement de **format de sérialisation** des **données CV** du workflow `matching-cv-ao`, demandé et validé explicitement par multica.gaston (EXPE-81, 2026-09-29 : « Les CV doivent désormais être au format YAML et non JSON pour réduire la consommation de token. Trace la décision avec une ADR. »). La décision **ne touche que les données CV** (profils extraits, verdict d'éligibilité, fichier d'analyse versionné) ; les autres artefacts de données (référentiel clients, résumé AO, classement, résultats de matching, livraison) **restent en JSON**, et les présentations Markdown aux gates humaines sont **inchangées**. Aucune posture de sécurité n'est modifiée, tous les invariants de gouvernance (validation humaine granulaire, piste d'audit, non-transmission des CV) sont **préservés**.
+## Date de création
+
+2026-09-29
 
 ## Contexte
 
@@ -39,6 +41,10 @@ Mesure BPE sur un **échantillon représentatif** de données CV (`cv-profils` +
 - Le gain provient de la **structure** (suppression des guillemets de clés, accolades, virgules ; indentation à la place des délimiteurs). La part **variable** (valeurs libres : noms, descriptions, responsabilités…) est identique d'un format à l'autre — le pourcentage réel sur un CV donné varie autour de ~25 % selon la proportion de contenu libre.
 - Le **JSON minifié** économiserait un peu plus (~33 %) mais au prix de la **lisibilité de la piste d'audit** (une seule ligne dense) — écarté pour la même raison qu'à l'ADR-0033 (ALT-003).
 - **Validité** : l'échantillon YAML a été **parsé sans erreur** et **round-trip identique** (PyYAML). Cinq règles de validité ont été identifiées et intégrées au schéma (voir Décision).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -105,6 +111,12 @@ Gain supérieur possible, mais **mémoire CV illisible à l'audit** et fragile (
 - **IMP-003** : **hors périmètre, conservé en JSON** — référentiel des contextes clients `clients/<nom-client>.json` (schéma `contexte-client`, seul le champ `sources[].cv_analyse_json` renommé `cv_analyse_yaml` car il pointe vers un fichier CV YAML), `resume-ao.json`, `classement-final`, `matching-resultats.json`, `livraison-finale`, `resultats-valides`, `cv-available` (inventaire d'audit), `ao-pdf-received`, `grille-remplie` ; l'**enveloppe A2A** (déjà YAML, ADR-0033) ; les **flags CLI `--output json`**.
 - **IMP-004** : **validité vérifiée** — le bloc de schéma YAML introduit dans `cv-analyse` et l'échantillon de mesure ont été **parsés sans erreur** (PyYAML), l'échantillon en round-trip identique. Les cinq règles de validité ont été dérivées de tests de coercition de type réels (dates, numériques, booléens réservés).
 - **IMP-005** : entrée `CHANGELOG.md` (`[Non publié] → Changed`).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-29) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — changement de **format de sérialisation** des **données CV** du workflow `matching-cv-ao`, demandé et validé explicitement par multica.gaston (EXPE-81, 2026-09-29 : « Les CV doivent désormais être au format YAML et non JSON pour réduire la consommation de token. Trace la décision avec une ADR. »). La décision **ne touche que les données CV** (profils extraits, verdict d'éligibilité, fichier d'analyse versionné) ; les autres artefacts de données (référentiel clients, résumé AO, classement, résultats de matching, livraison) **restent en JSON**, et les présentations Markdown aux gates humaines sont **inchangées**. Aucune posture de sécurité n'est modifiée, tous les invariants de gouvernance (validation humaine granulaire, piste d'audit, non-transmission des CV) sont **préservés**.
 
 ## Références
 

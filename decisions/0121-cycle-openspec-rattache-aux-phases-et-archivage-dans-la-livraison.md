@@ -151,10 +151,11 @@ Action distincte après la livraison, ou specs vivantes inchangées sans déploi
 - 2026-12-19 : point 6, sous `express` et `poc`, le gate de la spécification est absent : ses lignes sont portées par le gate de l'ADR quand il y a une ADR (la spécification reste validée avant l'ADR), sinon par le gate unique de Construction. Le gate de l'ADR est conservé sous ces scopes. Voir [ADR-0131](0131-gates-dinception-sous-poc-et-express-et-controle-final-toujours-produit.md).
 - 2026-12-26 : décision 2, détection remplacée par [ADR-0138](0138-methodologie-de-projet-decouverte-proposee-puis-tracee.md) : `project-bootstrap` découvre la méthodologie par un script (sources : description de projet ou README, puis ADR du projet), sans l'étiquette ni la demande explicite ; la méthodologie inconnue est proposée au gate léger d'Ideation, puis écrite dans le projet (ADR, README, description), ce qui remplace la règle « verdict non inscrit dans la description ». Le rattachement du cycle OpenSpec aux phases est inchangé.
 - 2026-12-27 : décision 3, le verdict d'impact structurant est calculé par un script sur contrat Laya ([ADR-0139](0139-verdict-d-impact-structurant-calcule-par-contrat-laya.md)) : posé par `scope-definition`, relancé de façon monotone par `intake-framing`, abaissé seulement par l'humain avec une référence de commentaire. Oui / Non, relèvement libre et abaissement humain inchangés.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé).
 
 ## Références
 
-- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-002** : [ADR-0107 - Neutralité de plateforme : mécanismes concrets dans `plateforme.md` seulement](0107-neutralite-de-plateforme-hors-plateforme-md.md)
 - **REF-003** : [ADR-0114 - Gate granulaire unique en Construction, Initialization en un stage](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md)
 - **REF-004** : [ADR-0115 - OpenSpec actif par défaut, intention validée au gate granulaire d'Inception](0115-openspec-actif-par-defaut-et-intention-validee-au-gate-granulaire.md)

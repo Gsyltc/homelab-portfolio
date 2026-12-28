@@ -23,6 +23,10 @@ Le stage `autonomy-mode` (Production) exigeait qu'une « première tranche » du
 
 Le lot d'une stack ne compte que deux livrables (`.tfvars` et compose). Chacun passe ensuite la QA systématique, le contrôle qualité central, la délégation sécurité et la validation humaine granulaire. Le walking skeleton refaisait ce cycle pour un seul fichier et ajoutait deux sollicitations de l'humain (validation de la tranche, puis question du mode).
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 - Le walking skeleton est **supprimé** du workflow `homelab`.
@@ -52,6 +56,10 @@ Le lot d'une stack ne compte que deux livrables (`.tfvars` et compose). Chacun p
 - **IMP-001** : `homelab/common/stages/production/autonomy-mode.md` réécrit (mode + halt-and-ask) ; `terraform-configuration.md`, `docker-compose-creation.md`, `required-parameters-collection.md`, `conductor.md`, `protocols/stage-protocol.md` alignés.
 - **IMP-002** : sensor `required-parameters` (manifeste, script, tests) : clé `mode_execution`.
 - **IMP-003** : périmètre limité à `homelab`. Invariants de gouvernance (SG-1..6, SEC-1..5) inchangés.
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

@@ -32,6 +32,10 @@ Plusieurs décisions cadrées en amont par l'humain fixent la forme :
 
 Introduire un **processus transverse** dans le triptyque `conductor / stages / protocols`, avec une **nouvelle source unique** (le protocole) raccordée au conductor et à un stage d'Initialization, **modifie la surface de gouvernance du workflow**. Au cadrage ([`intake-framing`](../core/common/stages/inception/intake-framing.md), Step 5), le verdict d'**impact structurant** est **Oui** (introduction d'un pattern transverse de suivi + nouvelle source unique de gouvernance). Le garde-fou « ADR d'abord » du [`conductor.md`](../core/common/conductor.md) impose donc de **tracer la décision par ADR**. Le précédent exact existe : [`0040`](0040-aucune-note-de-generation-dans-les-livrables.md) (invariant en source unique + ADR) et [`0025`](0025-durcissement-required-sections-das.md) (évolution de la surface `required-sections`).
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 **Introduire la checklist d'architecture comme processus à part, avec le protocole [`core/common/protocols/architecture-checklist.md`](../core/common/protocols/architecture-checklist.md) pour source unique, un gabarit d'état versionné, et un raccordement au conductor qui *pointe* vers le protocole sans dupliquer sa logique.**
@@ -91,6 +95,7 @@ Réécrire dans le protocole les sections mandatory des livrables. **Non retenue
 
 - 2026-12-16 : `directory-check` est fusionné dans `project-bootstrap` par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md). Liens corrigés vers la fiche actuelle, sans changement de décision.
 - 2026-12-16 : les liens vers le sensor `required-sections` (scindé en `required-sections-adr` et `required-sections-architecture`, HOM-285) et vers le gabarit `00-checklist-architecture.md` (déplacé dans la skill `architecture-solution-gabarits`, [ADR-0047](0047-checklist-gabarit-porte-par-la-skill-sans-couplage-core-plugin.md)) visent les cibles actuelles. Sans changement de décision (HOM-507).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

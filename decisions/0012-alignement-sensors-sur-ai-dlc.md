@@ -13,7 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire et le contrôle sécurité (Architecte cybersécurité) sur la surface des manifestes ; ces conditions sont satisfaites (invariant respecté : aucun ADR accepté sans validation humaine). Aucune posture de sécurité n'est modifiée ici : les clauses SG-1 à SG-6 ([ADR-0005](0005-verification-gates-et-sensors.md)) sont préservées à l'identique et le caractère advisory est reconduit.
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -21,11 +23,15 @@ Les sensors ont été introduits en [ADR-0005](0005-verification-gates-et-sensor
 
 Le Stage 5 de l'alignement AI-DLC (issue ALI-198, parente ALI-193) porte ces manifestes sur le contrat **« Sensors »** du *Harness Engineer Guide* (`awslabs/aidlc-workflows`, [chapitre Sensors](https://awslabs.github.io/aidlc-workflows/harness-engineering/06-sensors/)). Ce contrat pose un **descripteur de capacité pur** en front-matter — cinq champs obligatoires (`id`, `kind`, `command`, `default_severity`, `description`) et des champs optionnels (`category`, `fire_on`, `matches`) — le manifeste ne citant **jamais** de stage : la liaison stage ↔ sensor vit côté stage (`sensors:`), c'est le **pull-authoring** (déjà en place dans le dépôt, à maintenir).
 
-Trois écarts vis-à-vis du contrat étaient à traiter, sans importer le tooling non applicable (dispatcher `.ts`, `bun`, hook `PostToolUse`, resolver `aidlc-graph.ts`) — cohérent avec le cadrage [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2.0.md) et [ADR-0005](0005-verification-gates-et-sensors.md) :
+Trois écarts vis-à-vis du contrat étaient à traiter, sans importer le tooling non applicable (dispatcher `.ts`, `bun`, hook `PostToolUse`, resolver `aidlc-graph.ts`) — cohérent avec le cadrage [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2-0.md) et [ADR-0005](0005-verification-gates-et-sensors.md) :
 
 1. **Schéma de front-matter** — le schéma maison ne portait ni `kind`, ni `command`, ni `default_severity` (l'axe sévérité était le champ `nature`), ni `fire_on` / `matches` (le déclenchement était le champ `triggers`).
 2. **Sort de `command`** — champ obligatoire chez AI-DLC (préfixe d'invocation exécuté par le dispatcher), sans objet sur un dépôt doc-first sans exécutable.
 3. **Couverture** — 3 sensors présents ; AI-DLC en livre six (dont `claim-sources`, `traceability`, `linter`, `type-check`) : évaluer les ajouts pertinents doc-first.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -126,9 +132,15 @@ Enforcer ces deux checks comme AI-DLC l'autorise.
 - **IMP-005** : Liaison fine des `sensors:` des stages **différée / confirmée au Stage 6** (ALI-199, vérification globale) : les ids importés (`required-sections`, `upstream-coverage`, `diagram-validity`) restent inchangés donc aucun import n'est orphelin ; l'ajout éventuel de `claim-sources` / `traceability` à des stages relève de la vérification d'ensemble et de la boucle d'apprentissage.
 - **IMP-006** : Contrôle sécurité (Architecte cybersécurité) sur la surface des manifestes **avant** validation humaine et passage à *Accepted* ; clauses SG-1 à SG-6 reconduites sans changement.
 
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé) ; `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03). Le passage à Accepted supposait la validation humaine granulaire et le contrôle sécurité (Architecte cybersécurité) sur la surface des manifestes ; ces conditions sont satisfaites (invariant respecté : aucun ADR accepté sans validation humaine). Aucune posture de sécurité n'est modifiée ici : les clauses SG-1 à SG-6 ([ADR-0005](0005-verification-gates-et-sensors.md)) sont préservées à l'identique et le caractère advisory est reconduit.
+
 ## Références
 
-- **REF-001** : [ADR-0001 — Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-001** : [ADR-0001 — Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-002** : [ADR-0003 — Scopes et axes Depth / vérification des livrables](0003-scopes-et-axes-depth-verification.md)
 - **REF-003** : [ADR-0005 — Verification gates et Sensors](0005-verification-gates-et-sensors.md)
 - **REF-004** : [ADR-0009 — Alignement des fiches de stage sur AI-DLC](0009-alignement-fiches-de-stage-sur-ai-dlc.md)

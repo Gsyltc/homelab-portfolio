@@ -13,11 +13,19 @@ superseded_by: ""
 
 Accepted
 
+## Date de création
+
+2026-09-02
+
 ## Contexte
 
-Le workflow `docs/core-workflow.md` capitalisait ses décisions structurantes en ADR, mais **ne capitalisait pas les corrections humaines récurrentes** : une correction apportée sur un projet pouvait devoir être répétée sur le suivant. L'analyse comparative avec AI-DLC 2.0 (issue parente ALI-184, cadrage ALI-185, [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)) a identifié cet écart (mécanisme **D**) : AI-DLC dispose d'une **mémoire de règles en couches** (`org → team → project → phase → stage`, dépôt `awslabs/aidlc-workflows/core/memory`) alimentée par une **boucle d'apprentissage** aux gates.
+Le workflow `docs/core-workflow.md` capitalisait ses décisions structurantes en ADR, mais **ne capitalisait pas les corrections humaines récurrentes** : une correction apportée sur un projet pouvait devoir être répétée sur le suivant. L'analyse comparative avec AI-DLC 2.0 (issue parente ALI-184, cadrage ALI-185, [ADR-0001](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)) a identifié cet écart (mécanisme **D**) : AI-DLC dispose d'une **mémoire de règles en couches** (`org → team → project → phase → stage`, dépôt `awslabs/aidlc-workflows/core/memory`) alimentée par une **boucle d'apprentissage** aux gates.
 
 Le Stage 3 (ALI-187) formalise ce mécanisme, en cohérence avec la gouvernance A2A du workspace (validation humaine granulaire, piste d'audit sur l'issue, contrôle sécurité systématique) et avec les scopes / axes du Stage 2 ([ADR-0003](0003-scopes-et-axes-depth-verification.md)). Les arbitrages ont été soumis à l'humain (Q-A à Q-F) et tranchés sur l'issue ALI-187.
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -100,10 +108,11 @@ N'enregistrer un candidat-règle que lorsque l'humain le demande explicitement.
 ## Historique des amendements
 
 - 2026-12-19 : le contrat de la boucle d'apprentissage et la structure de la mémoire de règles (IMP-001, IMP-002) sont portés par le protocole `learning-loop.md` de `core/common/protocols/`. `core/rules/README.md` ne garde que l'explication humaine. Décision inchangée ; SEC-1..5 restent dans le protocole de gouvernance. Voir [ADR-0128](0128-readme-hors-workflow-contrats-portes-par-des-protocoles.md).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : lien vers l'ADR-0001 mis à jour (fichier renommé) ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-02) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 
-- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2.0.md)
+- **REF-001** : [ADR-0001 - Alignement de core-workflow.md sur AI-DLC 2.0](0001-alignement-core-workflow-sur-ai-dlc-2-0.md)
 - **REF-002** : [ADR-0002 - Stratégie de compatibilité et terminologie](0002-strategie-compatibilite-et-terminologie.md)
 - **REF-003** : [ADR-0003 - Scopes et axes Depth / vérification des livrables](0003-scopes-et-axes-depth-verification.md)
 - **REF-004** : [AI-DLC workflows (awslabs) — core/memory](https://github.com/awslabs/aidlc-workflows/tree/main/core/memory)

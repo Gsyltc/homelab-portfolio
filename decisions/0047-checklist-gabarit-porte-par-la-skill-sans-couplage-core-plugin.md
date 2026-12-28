@@ -27,6 +27,10 @@ L'humain demandeur (multica.gaston, HOM-273 / HOM-286) décide cette réévaluat
 
 Ce changement touche la **surface de gouvernance** du workflow (emplacement d'un gabarit de processus, déplacement d'une responsabilité d'un stage `core` vers une skill, inversion d'un invariant d'ADR-0042). Verdict d'**impact structurant : Oui** ⇒ ADR obligatoire (« ADR d'abord », `conductor.md`). Le présent ADR **complète et actualise** l'invariant de NEG-002 (sans superséder ADR-0042, déjà `Superseded` par 0043).
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 **Déplacer le gabarit d'état de la checklist vers la skill `architecture-solution-gabarits` et retirer de `core` toute dépendance à ce gabarit : l'initialisation de la checklist quitte `core` et devient portée par son propriétaire (la skill / l'Architecte de solution intégrateur), désignée par propriétaire et non par chemin.**
@@ -87,6 +91,7 @@ Garder une copie dans `core` et une dans la skill. **Non retenue** : viole la so
 ## Historique des amendements
 
 - 2026-12-16 : le stage `directory-check` est fusionné dans `project-bootstrap` par l'[ADR-0114](0114-gate-granulaire-unique-en-construction-et-initialization-en-un-stage.md). La vérification de présence de la checklist (décision 4, IMP-002) est portée par `project-bootstrap`, Step 2, sans changement de règle. Lien de REF-006 corrigé vers la fiche actuelle.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

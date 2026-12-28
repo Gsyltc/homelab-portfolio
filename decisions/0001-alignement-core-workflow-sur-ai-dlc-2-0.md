@@ -13,6 +13,10 @@ superseded_by: ""
 
 Accepted
 
+## Date de création
+
+2026-09-02
+
 ## Contexte
 
 Le document `docs/core-workflow.md` du dépôt `homelab-portfolio` est le contrat commun d'orchestration multi-agents (A2A) des travaux d'architecture du workspace. Il est aujourd'hui structuré en 3 phases (Inception / Construction / Operations), présentées comme une réinterprétation d'AI-DLC.
@@ -28,6 +32,10 @@ L'analyse comparative (issue parente ALI-184) et la lecture directe du dépôt d
 - **G** — Mode d'autonomie en Construction (question posée une fois après le walking-skeleton, halt-and-ask sur échec) ; absent.
 
 Points déjà conformes à conserver : validation humaine granulaire, contrôle sécurité systématique (Architecte cybersécurité), piste d'audit sur l'issue + ADR obligatoires, chargement optimisé du contexte (lazy loading), gouvernance A2A par mention avec UUID résolus, agnosticité méthodologique (OpenSpec/BMAD conditionnels).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -90,6 +98,7 @@ Ne pas aligner sur AI-DLC 2.0 et conserver le workflow actuel.
 ## Historique des amendements
 
 - 2026-12-16 : la règle « OpenSpec/BMAD restent conditionnels, déclarés au niveau du projet ou de l'issue » est remplacée par l'[ADR-0115](0115-openspec-actif-par-defaut-et-intention-validee-au-gate-granulaire.md) : OpenSpec est actif par défaut, désactivable par déclaration du projet ; les autres méthodologies restent déclarées. L'alignement sur AI-DLC 2.0 reste en vigueur.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : fichier renommé de `0001-alignement-core-workflow-sur-ai-dlc-2.0` en `0001-alignement-core-workflow-sur-ai-dlc-2-0` ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-09-02) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

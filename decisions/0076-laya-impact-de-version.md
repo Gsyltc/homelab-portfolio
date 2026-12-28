@@ -26,6 +26,10 @@ Accepted
 - **Mesure** (66 notes, 3 dernières versions des dépôts du corpus ; 5 dépôts ont un `CHANGELOG.md`, 10 versions y ont une section) : le terme `breaking change` figure dans 2 notes, deux versions d'un outil PDF, toutes deux de vraies ruptures. Laya répond `rupture` pour l'une et s'abstient pour l'autre, renvoyée à l'humain. Aucun faux « rupture ».
 - **Limite connue** : une rupture annoncée par « Breaking: » seul (2 versions d'un outil de sauvegarde dans le corpus) n'est pas retenue par la preuve ; elle reste à la lecture du Tech Lead. Relecture faite par l'agent, sans étiquettes humaines.
 
+## Critères de décision
+
+Non consigné à la rédaction.
+
 ## Décision
 
 Accepter `version-impact` v4 et le **déplacer en Initialisation** : un seul stage, [`version-impact-analysis`](../homelab/common/stages/ideation/version-impact-analysis.md), fait le check avant toute idéation (il quitte la phase Idéation décrite par l'[ADR-0044](0044-parcours-service-version-update-gate-leger-unique-ecriture-vault-version.md), dont le reste est inchangé). Il s'assure que les conditions sont réunies pour mettre à jour un service existant ; il ne s'applique pas à une nouvelle stack. Ce n'est pas une pré-sélection : aucun paramètre n'est choisi, rien n'est écrit dans `preselection.json`.
@@ -80,6 +84,7 @@ Accepter `version-impact` v4 et le **déplacer en Initialisation** : un seul sta
 - 2026-12-16 : les liens vers `version-impact-analysis` visent la fiche actuelle, en Idéation ([ADR-0085](0085-analyse-d-impact-de-version-en-ideation.md)). Le texte décrit le déplacement en Initialisation tel qu'il était décidé. Sans changement de décision (HOM-508).
 - 2026-12-27 : l'invariant du halt d'impact de version est dans `homelab/common/protocols/governance-security.md`, § Invariants non contournables. Sans changement de décision (HOM-602).
 - 2026-12-27 : remplacement partiel par l'[ADR-0146](0146-controles-deterministes-de-l-analyse-d-impact-de-version.md). La ligne « Sources » qui limite les preuves à la version cible ne s'applique plus : les notes de toutes les versions traversées comptent. Le reste est inchangé.
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
 
 ## Références
 

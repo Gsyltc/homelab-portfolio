@@ -13,15 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03, issue
-> ALI-211) : les deux points soumis ont été confirmés — (1) inputs (keywords définitifs tels
-> qu'en données, scope par défaut `stack-update`) **OK**, (2) **acceptation de l'ADR**. L'invariant
-> est respecté (aucun ADR accepté sans validation humaine granulaire). Cet ADR **ne modifie aucune
-> posture de sécurité** ni **aucune surface d'exécution** : les 7 fichiers de scope Homelab et le
-> champ `scopes:` des 26 fiches de stage portaient déjà, dès leur production (ALI-202 → ADR-0014
-> pour l'identité des scopes, ALI-207 → ADR-0018 pour la transposition sur les stages), la forme
-> déclarative visée. Ce stage **vérifie** la conformité de façon outillée, **ne corrige aucune
-> incohérence** (aucune trouvée) et **trace** les divergences assumées.
+## Date de création
+
+2026-09-03
 
 ## Contexte
 
@@ -54,6 +48,10 @@ Contrainte de cadrage (ALI-208 / [ADR-0013](0013-cadrage-refonte-homelab-workflo
 adapter au moteur A2A **Multica**, sans importer le tooling amont non applicable (`scope-grid.json`,
 moteur TypeScript, champs `runner` / `freeform_default`). Aucune régression sur les garde-fous
 absolus du Homelab (règle absolue n8n, règle de départage).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -202,6 +200,20 @@ déclarative (cohérent avec ADR-0013 et ADR-0014).
   d'exécution : plancher sécurité `new-stack` / `security-patch` inchangé, sensors sécurité
   bloquants inchangés, règle absolue n8n et validation humaine granulaire préservées. Le passage à
   *Accepted* requiert la validation humaine granulaire (invariant).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date d'acceptation, 2026-09-03) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validation humaine explicite obtenue (multica.gaston, 2026-09-03, issue
+  > ALI-211) : les deux points soumis ont été confirmés — (1) inputs (keywords définitifs tels
+  > qu'en données, scope par défaut `stack-update`) **OK**, (2) **acceptation de l'ADR**. L'invariant
+  > est respecté (aucun ADR accepté sans validation humaine granulaire). Cet ADR **ne modifie aucune
+  > posture de sécurité** ni **aucune surface d'exécution** : les 7 fichiers de scope Homelab et le
+  > champ `scopes:` des 26 fiches de stage portaient déjà, dès leur production (ALI-202 → ADR-0014
+  > pour l'identité des scopes, ALI-207 → ADR-0018 pour la transposition sur les stages), la forme
+  > déclarative visée. Ce stage **vérifie** la conformité de façon outillée, **ne corrige aucune
+  > incohérence** (aucune trouvée) et **trace** les divergences assumées.
 
 ## Références
 

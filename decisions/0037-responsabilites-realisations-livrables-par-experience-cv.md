@@ -13,18 +13,9 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** — validé explicitement par multica.gaston au gate EXPE-95 (2026-10-01 :
-> « A: Ok ; B: Confirmé ; C: garder ; D: oui »). Ajout d'**un champ liste unique**
-> `responsabilites_realisations_livrables` au
-> **niveau de l'expérience** (`experience[]`) du schéma des données CV du workflow `matching-cv-ao`, pour
-> consigner la rubrique source **« Responsabilités, réalisations et biens livrables »** aujourd'hui
-> partiellement perdue à l'extraction. **Conception arbitrée par l'humain (multica.gaston, gate EXPE-95,
-> arbitrage Modify)** : « responsabilités, réalisations et livrables sont un seul et même champ (tableau) ;
-> ils sont sous l'`experience` et non le `projet` ». La relocalisation de `responsabilites` du niveau projet
-> vers le champ unique de l'expérience est **confirmée** (décision B). Évolution **documentaire** du workflow
-> (schéma source-unique + fiches couplées), **sans** modification des poids de scoring ni d'aucune posture de
-> sécurité. Tous les invariants de gouvernance (validation humaine granulaire, piste d'audit,
-> non-transmission des CV, « ne rien inventer ») sont **préservés**.
+## Date de création
+
+2026-10-01
 
 ## Contexte
 
@@ -50,6 +41,10 @@ Le schéma des données CV est défini par une **source unique** — la compéte
 (`plugins/rh-assistant/skills/cv-analyse/SKILL.md`) — portée en **YAML** depuis
 [ADR-0034](0034-format-yaml-donnees-cv.md), format désormais **exclusif** pour tous les artefacts de données
 ([ADR-0036](0036-format-yaml-exclusif-workflow-matching.md)).
+
+## Critères de décision
+
+Non consigné à la rédaction.
 
 ## Décision
 
@@ -171,6 +166,23 @@ couvre plusieurs projets.
 - **IMP-004** : **validité vérifiée** — le bloc de schéma YAML modifié dans `cv-analyse` (instance concrète
   avec le champ unique au niveau expérience) a été **parsé sans erreur** (PyYAML).
 - **IMP-005** : entrée `CHANGELOG.md` (`[Non publié] → Changed`).
+
+## Historique des amendements
+
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous ; rubrique « Date de création » ajoutée (date du premier commit du fichier, 2026-10-01) ; rubrique « Critères de décision » ajoutée avec la mention « Non consigné à la rédaction ».
+
+  > Statut **Accepted** — validé explicitement par multica.gaston au gate EXPE-95 (2026-10-01 :
+  > « A: Ok ; B: Confirmé ; C: garder ; D: oui »). Ajout d'**un champ liste unique**
+  > `responsabilites_realisations_livrables` au
+  > **niveau de l'expérience** (`experience[]`) du schéma des données CV du workflow `matching-cv-ao`, pour
+  > consigner la rubrique source **« Responsabilités, réalisations et biens livrables »** aujourd'hui
+  > partiellement perdue à l'extraction. **Conception arbitrée par l'humain (multica.gaston, gate EXPE-95,
+  > arbitrage Modify)** : « responsabilités, réalisations et livrables sont un seul et même champ (tableau) ;
+  > ils sont sous l'`experience` et non le `projet` ». La relocalisation de `responsabilites` du niveau projet
+  > vers le champ unique de l'expérience est **confirmée** (décision B). Évolution **documentaire** du workflow
+  > (schéma source-unique + fiches couplées), **sans** modification des poids de scoring ni d'aucune posture de
+  > sécurité. Tous les invariants de gouvernance (validation humaine granulaire, piste d'audit,
+  > non-transmission des CV, « ne rien inventer ») sont **préservés**.
 
 ## Références
 

@@ -13,8 +13,6 @@ superseded_by: ""
 
 Accepted
 
-> Statut **Accepted** : acceptation du 2026-12-13 (`accepte_par`). Remplace l'[ADR-0058](0058-blocage-deploiement-valeurs-provisoires.md) : le blocage sur valeurs provisoires est repris, les deux accords successifs sont remplacés par un accord unique.
-
 ## Date de création
 
 2026-12-13
@@ -102,6 +100,9 @@ La référence est la décision retenue.
 ## Historique des amendements
 
 - 2026-12-13 : le contrôle des valeurs lit `parametres.json`, conservé jusqu'à `closure`, et les références Vault du compose déposé (`docker/stacks/<domaine>/<stack>.yml`), le répertoire de relecture ne contenant plus le compose ([ADR-0100](0100-cycle-de-vie-repertoire-de-relecture-parametres-conserve.md)).
+- 2026-12-27 : correction de forme ([ADR-0150](0150-forme-des-adr-verifiee-par-la-skill-sans-sensor-de-workflow.md)), décision inchangée : `Status` réduit à sa valeur, note d'origine déplacée ci-dessous.
+
+  > Statut **Accepted** : acceptation du 2026-12-13 (`accepte_par`). Remplace l'[ADR-0058](0058-blocage-deploiement-valeurs-provisoires.md) : le blocage sur valeurs provisoires est repris, les deux accords successifs sont remplacés par un accord unique.
 
 ## Références
 
