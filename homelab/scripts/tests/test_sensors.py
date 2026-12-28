@@ -1378,7 +1378,7 @@ class TestDispatcher(unittest.TestCase):
 
     def test_all_manifests_valid(self):
         manifests = sensor.load_manifests()
-        self.assertEqual(len(manifests), 15)
+        self.assertEqual(len(manifests), 18)
         for sid, m in manifests.items():
             self.assertTrue(m.valid, f"{sid} invalide : {m.missing}")
             self.assertIsNotNone(sensor.load_check(sid), f"{sid} : script absent/invalide")
@@ -1628,8 +1628,8 @@ class TestVersionLivrables(unittest.TestCase):
         c, t = self.sha(compose), self.sha(tfvars)
         v = lambda h, ids: {i: {"verdict": "conforme", "sha256": h} for i in ids}
         return {"livrables": {
-            "sync-in.yml": {"sha256": c, "verdicts": v(c, ["yaml-validity", "plaintext-secret", "swarm-deploy-section", "traefik-coherence"])},
-            "config.tfvars": {"sha256": t, "verdicts": v(t, ["terraform-no-sni", "plaintext-secret"])},
+            "sync-in.yml": {"sha256": c, "verdicts": v(c, ["yaml-validity", "plaintext-secret", "swarm-deploy-section", "traefik-coherence", "lint-compose"])},
+            "config.tfvars": {"sha256": t, "verdicts": v(t, ["terraform-no-sni", "plaintext-secret", "lint-terraform"])},
         }}
 
     def fire_with(self, data, scope=None):
@@ -1647,6 +1647,11 @@ class TestVersionLivrables(unittest.TestCase):
     def test_stale_verdict(self):
         data = self.setup_files()
         data["livrables"]["config.tfvars"]["verdicts"]["terraform-no-sni"]["sha256"] = "0" * 64
+        self.assertEqual(verdict(self.fire_with(data)), GAP)
+
+    def test_lint_verdict_must_be_conforme(self):
+        data = self.setup_files()
+        data["livrables"]["sync-in.yml"]["verdicts"]["lint-compose"]["verdict"] = "ecart"
         self.assertEqual(verdict(self.fire_with(data)), GAP)
 
     def test_missing_verdict(self):
@@ -1693,8 +1698,8 @@ class TestVersionsRecord(unittest.TestCase):
             return "sensors_resultats:\n" + "".join(
                 f"  - {{sensor: {i}, fire_on: write, verdict: conforme, detail: \"ok, vu\", sha256: \"{h}\"}}\n" for i in ids)
 
-        self.p.write("r1.yaml", a2a(["yaml-validity", "plaintext-secret"], c))
-        self.p.write("r2.yaml", a2a(["terraform-no-sni", "plaintext-secret"], t))
+        self.p.write("r1.yaml", a2a(["yaml-validity", "plaintext-secret", "lint-compose"], c))
+        self.p.write("r2.yaml", a2a(["terraform-no-sni", "plaintext-secret", "lint-terraform"], t))
         qa = "report:\n  sensors:\n" + "".join(
             f"    - {{id: {i}, fire_on: gate, verdict: conforme, note: ok, sha256: \"{c}\"}}\n"
             for i in ["swarm-deploy-section", "traefik-coherence"])

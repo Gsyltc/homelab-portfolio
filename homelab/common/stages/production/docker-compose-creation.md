@@ -13,7 +13,7 @@ human_gate: none
 produces: [livrable_compose]
 consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: scope_confirme, required: true}, {artifact: adr_service, required: false}]
 requires_stage: [required-parameters-collection, service-adr]
-sensors: [yaml-validity, plaintext-secret]
+sensors: [yaml-validity, plaintext-secret, lint-compose]
 scopes: [stack-update, new-stack, config-change, security-patch]
 inputs: "Paramètres requis (collectés en Cadrage — domaine / FQDN, auth, version de l'image) + documentation officielle"
 outputs: "Fichier docker-compose optimisé Swarm, déposé dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/`"
@@ -45,6 +45,12 @@ Produire le fichier (skill `docker-composer`) :
 1. Commenter en une ligne concise chaque bloc (rôle ou raison du choix), règle de la skill `docker-composer` ; ni bannière ni paraphrase champ par champ, même issues d'un gabarit.
    - **Tag d'image** : `${VERSION}` (ou `${VERSION_<NOM_DU_SERVICE>}` pour un service à version distincte, selon la clé de `vault.variables`). Jamais la version réelle, jamais de valeur par défaut (`${VERSION:-x}`).
 2. À chaque écriture, lancer `yaml-validity` et `plaintext-secret` (`--scope` = `scope_confirme`) ; les verdicts vont dans `sensors_resultats` du message `retour`.
+   - **Avant de rendre le livrable**, sur `docker-compose.yml` dans le répertoire de relecture, dans cet ordre :
+     1. `python3 "$CORE_HOME/homelab/scripts/format_livrable.py" --type compose --root "${WORK_DIRECTORY}" --path "<fichier>"` (formateur) ;
+     2. `python3 "$CORE_HOME/homelab/scripts/lint_livrable.py" --type compose --root "${WORK_DIRECTORY}" --path "<fichier>"` (lint) ; corriger à la main les écarts restants, puis relancer 1 et 2 ;
+     3. `python3 "$CORE_HOME/homelab/scripts/sensor.py" --root "${WORK_DIRECTORY}" fire lint-compose --path "<fichier>"`.
+   - `lint-compose` doit être conforme : sur écart ou `⛔`, le livrable n'est pas rendu (`resultat: halt`, cause factuelle).
+   - Toute modification du fichier après ces commandes oblige à les relancer, avec les autres sensors.
 3. Déposer les fichiers dans le **répertoire de relecture** (voir ci-dessous).
 4. Appliquer le **geste de fin de mission** [`producer-report.md`](../../protocols/producer-report.md) : joindre `docker-compose.yml` **et** le message A2A `retour` (`retour-docker-<stack>.yaml`).
 5. Livrable produit et compte-rendu rendu : la sous-issue Docker est close (statut terminé) et le Tech Lead est rappelé par mention ([`producer-report.md`](../../protocols/producer-report.md)) ; la revue unique suit ([`reviewer.md`](../../protocols/reviewer.md)). Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
@@ -61,7 +67,7 @@ Produire le fichier (skill `docker-composer`) :
 ## Sensors
 
 Outputs: livrable compose lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue). Aucun gate humain propre : le travail final est validé en [`human-granular-validation`](../validation/human-granular-validation.md).
-Imports: `yaml-validity` (write), `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**). L'auteur en est **propriétaire** : ses verdicts, avec le `sha256` du compose, voyagent dans le YAML `retour` et sont repris par la QA ([`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire »).
+Imports: `yaml-validity` (write), `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**), `lint-compose` (gate — Step 2, **bloquant**). L'auteur en est **propriétaire** : ses verdicts, avec le `sha256` du compose, voyagent dans le YAML `retour` et sont repris par la QA ([`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire »).
 Upstream targets: `parametres_requis_complets` (required), `scope_confirme` (required, sévérité des sensors). Le compose est produit en parallèle du `.tfvars` : aucune dépendance à `livrable_tfvars`.
 
 ## Learn

@@ -4,6 +4,10 @@ description: "Configuration des applications (stacks) du Homelab pour le Spécia
 ---
 Skill « Configuration des applications » pour le Spécialiste Terraform. Elle définit le processus à suivre et le format de sortie obligatoire du fichier de configuration d'une stack du Homelab.
 
+## Formatage et lint
+
+Quand le demandeur fournit des outils de formatage et de lint, les lancer sur le fichier Terraform produit avant de le rendre, et les relancer après toute modification.
+
 ## Workflow
 
 - Step 1: Lire la demande sur l'issue et le docker compose de l'application

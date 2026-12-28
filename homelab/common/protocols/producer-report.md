@@ -6,6 +6,8 @@ Source unique du **geste de fin de mission** d'un agent **producteur** (stages `
 - **Reviewer** : même paradigme, voir [`report-format.md`](report-format.md).
 - **Sensors** : les verdicts par sensor déclaré (exécutés à l'écriture, [`stage-protocol.md`](stage-protocol.md) § 4) voyagent dans `sensors_resultats`, jamais en prose dans le fil. Un sensor de `sensors_a_executer` absent de `sensors_resultats` est un écart (SG-2 : `indisponible ≠ conforme`).
 
+- **Formatage et lint** (Spécialiste Docker, Spécialiste Terraform) : le verdict de `lint-compose` ou `lint-terraform` figure dans `sensors_resultats`, avec le `sha256` rendu. Sans verdict `conforme`, le livrable n'est pas rendu.
+
 ## Geste de fin de mission (obligatoire)
 
 Règles communes (clôture ou mention valide, réponse dans le fil, accusé de déclenchement, reprise unique puis statut bloqué + escalade) : [`governance-security.md`](governance-security.md) § « Règle A2A », « Retour A2A ». Spécifique au producteur, en toute dernière action (livré ou bloqué) :

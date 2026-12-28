@@ -13,7 +13,7 @@ human_gate: none
 produces: [livrable_tfvars]
 consumes: [{artifact: parametres_requis_complets, required: true}, {artifact: scope_confirme, required: true}, {artifact: adr_service, required: false}]
 requires_stage: [required-parameters-collection, service-adr]
-sensors: [terraform-no-sni, plaintext-secret]
+sensors: [terraform-no-sni, plaintext-secret, lint-terraform]
 scopes: [stack-update, new-stack, security-patch, infra-terraform]
 inputs: "Paramètres collectés en Cadrage"
 outputs: "Fichiers .tf / .tfvars de la stack, déposés dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (jamais d'apply)"
@@ -47,6 +47,12 @@ Préparer uniquement les fichiers `.tf` / `.tfvars` :
 - **Jamais `${SNI}`** : écrire les domaines / URLs en clair.
 - Commenter en une ligne concise chaque bloc du `config.tfvars` (rôle ou raison du choix), sans bannière ni secret (skill `configuration-applications`).
 - À chaque écriture, lancer `terraform-no-sni` et `plaintext-secret` (`--scope` = `scope_confirme`) ; les verdicts vont dans `sensors_resultats` du message `retour`.
+- **Avant de rendre le livrable**, sur `config.tfvars` dans le répertoire de relecture, dans cet ordre :
+  1. `python3 "$CORE_HOME/homelab/scripts/format_livrable.py" --type terraform --root "${WORK_DIRECTORY}" --path "<fichier>"` (formateur) ;
+  2. `python3 "$CORE_HOME/homelab/scripts/lint_livrable.py" --type terraform --root "${WORK_DIRECTORY}" --path "<fichier>"` (lint) ; corriger à la main les écarts restants, puis relancer 1 et 2 ;
+  3. `python3 "$CORE_HOME/homelab/scripts/sensor.py" --root "${WORK_DIRECTORY}" fire lint-terraform --path "<fichier>"`.
+- `lint-terraform` doit être conforme : sur écart ou `⛔`, le livrable n'est pas rendu (`resultat: halt`, cause factuelle).
+- Toute modification du fichier après ces commandes oblige à les relancer, avec les autres sensors.
 
 Livraison :
 
@@ -63,7 +69,7 @@ Le livrable `.tfvars` passe **obligatoirement** par l'**Analyste QA** ([`quality
 ## Sensors
 
 Outputs: livrable `.tfvars` lisible dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/` (et joint à l'issue), puis vérifié par l'Analyste QA. Aucun gate humain propre : le travail final est validé en [`human-granular-validation`](../validation/human-granular-validation.md).
-Imports: `terraform-no-sni` (write — **bloquant sur `security-patch` / `new-stack`**), `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**). L'auteur en est **propriétaire** : ses verdicts, avec le `sha256` du `.tfvars`, voyagent dans le YAML `retour` et sont repris par la QA ([`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire »).
+Imports: `terraform-no-sni` (write — **bloquant sur `security-patch` / `new-stack`**), `plaintext-secret` (write — **bloquant sur `security-patch` / `new-stack`**), `lint-terraform` (gate — Step 2, **bloquant**). L'auteur en est **propriétaire** : ses verdicts, avec le `sha256` du `.tfvars`, voyagent dans le YAML `retour` et sont repris par la QA ([`governance-security.md`](../../protocols/governance-security.md) § « Un contrôle, un propriétaire »).
 Upstream targets: `parametres_requis_complets` (required), `scope_confirme` (required, sévérité des sensors).
 
 ## Learn

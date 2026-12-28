@@ -1,9 +1,11 @@
 """Tests de push_files.py (dépôt distant local, sans réseau)."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -132,6 +134,81 @@ class Ssh(unittest.TestCase):
              "--file", f"{SCRIPT}:x.py", "--expected-fingerprint", "SHA256:abc"],
             capture_output=True, text=True)
         self.assertEqual(res.returncode, 2)
+
+
+class Hooks(Fixture):
+    """Faux `pre-commit` sur le PATH : son comportement est piloté par `FAKE_HOOK`."""
+
+    def setUp(self):
+        super().setUp()
+        seed = self.root / "seed"
+        (seed / ".pre-commit-config.yaml").write_text("repos: []\n")
+        git("add", ".pre-commit-config.yaml", cwd=seed)
+        git("-c", "user.name=s", "-c", "user.email=s@s", "commit", "-q", "-m", "hooks", cwd=seed)
+        git("push", "-q", "origin", "HEAD:master", cwd=seed)
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+
+    def hooks(self, body):
+        fake = self.bin / "pre-commit"
+        fake.write_text("#!/bin/sh\n" + body + "\n")
+        fake.chmod(0o755)
+        env = {"PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}", "SKIP": "x", "GITLAB_TOKEN": "t"}
+        with mock.patch.dict(os.environ, env):
+            return self.run_cli("--hooks")
+
+    def test_conformes(self):
+        res = self.hooks('test -z "$SKIP$GITLAB_TOKEN"')
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(json.loads(res.stdout)["hooks"], "conformes")
+
+    def test_hook_en_erreur_ne_pousse_rien(self):
+        res = self.hooks("echo 'yamllint Failed'; exit 1")
+        self.assertEqual(res.returncode, 8)
+        self.assertIn("overlook.yml", res.stderr)
+        self.assertEqual(self.heads(), ["master"])
+
+    def test_fichier_corrige_par_un_hook_refuse(self):
+        res = self.hooks("echo fixed >> docker/stacks/monitoring/overlook.yml")
+        self.assertEqual(res.returncode, 8)
+        self.assertEqual(self.heads(), ["master"])
+
+    def test_sortie_du_hook_jamais_recopiee(self):
+        res = self.hooks("echo '- hook id: gitleaks'; echo 'docker/stacks/monitoring/overlook.yml:3: hunter2'; "
+                         "echo 'Secret: hunter2'; echo '  4:1     error    hunter2  (key-duplicates)'; exit 1")
+        self.assertEqual(res.returncode, 8)
+        self.assertNotIn("hunter2", res.stderr)
+        for attendu in ("hook gitleaks", "overlook.yml:3", "ligne 4:1 (key-duplicates)"):
+            self.assertIn(attendu, res.stderr)
+
+    def test_secret_absent_de_l_environnement_des_hooks(self):
+        with mock.patch.dict(os.environ, {"AWS_ACCESS_KEY_ID": "x", "DATABASE_URL": "y", "HTTPS_PROXY": "http://u:p@h"}):
+            res = self.hooks('test -z "$AWS_ACCESS_KEY_ID$DATABASE_URL$HTTPS_PROXY"')
+        self.assertEqual(res.returncode, 0, res.stderr)
+
+    def test_hook_impossible(self):
+        res = self.hooks("echo 'Executable `terraform` not found'; exit 1")
+        self.assertEqual(res.returncode, 9)
+        self.assertEqual(self.heads(), ["master"])
+
+    def test_configuration_livree_refusee(self):
+        res = self.run_cli("--hooks", files=[f"{self.src}:.pre-commit-config.yaml"])
+        self.assertIn(res.returncode, (2, 5))
+
+    def test_chemin_avec_espace(self):
+        fake = self.bin / "pre-commit"
+        fake.write_text("#!/bin/sh\nexit 0\n")
+        fake.chmod(0o755)
+        with mock.patch.dict(os.environ, {"PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}"}):
+            res = self.run_cli("--hooks", files=[f"{self.src}:docker/a b.yml"])
+        self.assertEqual(res.returncode, 0, res.stderr)
+
+
+class SansHook(Fixture):
+    def test_depot_sans_hook(self):
+        res = self.run_cli("--hooks")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(json.loads(res.stdout)["hooks"], "absents")
 
 
 if __name__ == "__main__":
