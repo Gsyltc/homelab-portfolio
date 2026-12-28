@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sensorlib.common import Result  # noqa: E402
 from sensorlib.context import Ctx, no_scope, res  # noqa: E402
-from sensorlib.secrets import MAX_CHARS, SECRET_PATTERNS, TOO_LONG, normalize  # noqa: E402
+from sensorlib.secrets import MAX_CHARS, TOO_LONG, VALUE_PATTERNS, normalize  # noqa: E402
 
 ID = "plaintext-secret"
 
@@ -52,7 +52,7 @@ def _markdown_gap(line: str) -> str | None:
     cells = [c.strip().strip("*") for c in text.strip().strip("|").split("|")] if text.lstrip().startswith("|") else []
     if len(cells) > 1 and not _KEY_NAME.match(cells[1]):
         candidates.append(f"{cells[0]}: {cells[1]}")
-    return next((label for c in candidates for label, rx in SECRET_PATTERNS if rx.search(c)), None)
+    return next((label for c in candidates for label, rx in VALUE_PATTERNS if rx.search(c)), None)
 
 
 def run(ctx: Ctx) -> list[Result]:

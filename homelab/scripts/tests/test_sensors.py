@@ -189,7 +189,7 @@ class TestPlaintextSecret(unittest.TestCase):
         self.assertEqual(self.adr("Jeton : ghp_" + "a" * 30 + "\n"), GAP)
 
     def test_adr_key_names_and_values_accepted(self):
-        self.assertEqual(self.adr("| auth | oidc | Cadrage |\n| password | DB_PASSWORD | coffre |\n| secrets | true | Cadrage |\n"), OK)
+        self.assertEqual(self.adr("| auth | oidc | Cadrage |\n| password | DB_PASSWORD | coffre |\n| secrets | true | Cadrage |\n| Secrets | refusés | x |\n"), OK)
 
     def test_detects_password(self):
         self.p.write("docker-compose.yml", "services:\n  web:\n    environment:\n      - DB_PASSWORD=supersecret123\n")
