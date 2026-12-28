@@ -9,7 +9,8 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
-- **`core` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-703, ADR-0153). Elles remplacent `Keep`, `Modify`, `Redo`. `Rejeter` écarte l'élément sans alternative ; sur la décision, un choix ou un impact de sécurité d'une ADR, il la refuse.
+- **`core` : `Rejeter` propose une alternative** (HOM-703, ADR-0154). L'élément reste à valider. Sur la décision, un choix ou un impact de sécurité d'une ADR, `Rejeter` refuse toujours l'ADR.
+- **`core` : réponses de validation `Accepter`, `Corriger`, `Rejeter`** (HOM-703, ADR-0153). Elles remplacent `Keep`, `Modify`, `Redo`. L'effet de `Rejeter` est celui de l'ADR-0154, ci-dessus.
 
 ### Added
 - **`core` : passage de main après la décision sur une ADR, et conservation d'une ADR refusée** (HOM-703, ADR-0152). Le coordinateur sollicite l'Architecte de solution, issue ADR en cours. Une ADR refusée porte `rejete_par` et `rejete_le`, son fichier et la spécification OpenSpec abandonnée partent en PR sans question, le rollback des autres fichiers est demandé à l'humain, puis les issues sont annulées.

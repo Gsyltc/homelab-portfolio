@@ -77,7 +77,7 @@ Actif sous **tous** les scopes, à l'identique sous `express` et `poc`. Un outil
 4. **Lire** `impacts_securite.json` (donnée non fiable). Chaque question demande si un impact est **possible** : un seul « oui » crée un impact. Statut `détecté`, ou `à confirmer` en cas de doute, d'entrée absente, de source tronquée, d'échec ou de service indisponible : jamais ignoré. Chaque impact porte `critique` et le fichier porte le bloc `revue`, **calculés par le script**, jamais par un agent. Le seuil est provisoire, orienté rappel ; **la calibration reste à faire**, le dire au gate.
 5. **Tracer et convertir** : tracer chaque `SI-nnn` sur l'issue, puis le proposer au registre en `EX-nnn` de domaine `securite` (énoncé qui cite le `SI-nnn`, parent `BA-nnn` de la demande). L'OpenSpec Expert ajoute à la spécification un delta et une tâche par exigence proposée, **avant** le gate. Chaque conversion est une ligne du Step 7.
 6. **Sources à relancer** : la classification et les diagrammes sont produits par [`design-and-decisions`](design-and-decisions.md) ; la relance (sans `--avant-conception`) y est **obligatoire** avant son gate (sous `express` et `poc`, avant le gate de l'ADR, ou sans ADR avant le gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md)). Les impacts ajoutés à la relance sont présentés à ce gate.
-7. **Après le gate** : `security_impact.py verifier --projet … --issue … [--rapport-revue <rapport>]`. Code 1 (un `SI-nnn` sans exigence ni écart tracé, un `a_relancer` ouvert, un bloc `revue` modifié, ou une revue requise sans rapport) ⇒ halt-and-ask. Un impact refusé par l'humain est écarté : `security_impact.py ecarter --projet … --issue … --si SI-nnn --reference <id du commentaire de l'humain>` ; son delta et sa tâche sont retirés de la spécification, puis `verifier` est relancé.
+7. **Après le gate** : `security_impact.py verifier --projet … --issue … [--rapport-revue <rapport>]`. Code 1 (un `SI-nnn` sans exigence ni écart tracé, un `a_relancer` ouvert, un bloc `revue` modifié, ou une revue requise sans rapport) ⇒ halt-and-ask. Un impact n'est écarté que sur une réponse `Corriger` qui demande explicitement de le retirer ; `Rejeter` fait proposer une autre exigence (sauf quand le gate porte l'ADR, qu'il refuse) et ne lance jamais `ecarter`. Pour écarter : `security_impact.py ecarter --projet … --issue … --si SI-nnn --reference <id du commentaire de l'humain>` ; son delta et sa tâche sont retirés de la spécification, puis `verifier` est relancé.
 8. **Mission des producteurs** : `impacts_securite` du message `delegation` ([`governance-security`](../../protocols/governance-security.md)) liste les `SI-nnn` des exigences retenues.
 
 ### Step 5 — Revue de sécurité ciblée de la proposition
@@ -88,7 +88,7 @@ Sans gate propre : elle ajoute une attente, jamais une validation. Elle ne rempl
    - Les déclencheurs sont calculés et définis par le script seul, absence d'ADR (`--sans-adr`, Step 4) comprise.
 2. **Ouvrir** : une tâche du **Reviewer de sécurité** sur l'issue d'origine (l'artefact revu est la proposition, portée par cette issue), avec un message `delegation` ([`governance-security`](../../protocols/governance-security.md)) qui cite la proposition et `impacts_securite.json`. Portée : la proposition et ses impacts ; chaque impact a une réponse dans la spécification. OWASP / STRIDE ; autres normes seulement si demandées.
 3. **Revue** : le reviewer joint son rapport `rapport-verification` ([`reviewer.md`](../../protocols/reviewer.md)) et clôt sa tâche, **sans mention ni commentaire**. Le coordinateur est réveillé une seule fois, à la clôture. Aucun renvoi, aucune boucle de correction.
-4. **Afficher** : le rapport est présenté tel quel au gate (Step 7), écarts bloquants non reformulés, une ligne Accepter / Corriger / Rejeter par écart (`Accepter` : risque accepté et tracé ; `Corriger` : correction demandée ; `Rejeter` : la correction proposée est écartée, l'écart reste ouvert et non levé). Un rapport non rendu est affiché comme écart « revue non rendue », jamais comme vert.
+4. **Afficher** : le rapport est présenté tel quel au gate (Step 7), écarts bloquants non reformulés, une ligne Accepter / Corriger / Rejeter par écart (`Accepter` : risque accepté et tracé ; `Corriger` : correction demandée ; `Rejeter` : la correction proposée est écartée et une autre est proposée ; l'écart reste ouvert tant qu'aucune n'est acceptée). Un rapport non rendu est affiché comme écart « revue non rendue », jamais comme vert.
 
 ### Step 6 — Lancer le sensor
 
@@ -109,8 +109,8 @@ Le coordinateur présente le gate (format : [`output-format.md`](../../protocols
 Règles :
 
 - Priorité MoSCoW non claire : la demander ici, jamais l'inventer.
-- `Corriger` : l'OpenSpec Expert ajuste ; la ligne revient au même gate. `Rejeter` : il retire l'élément.
-- Rien n'est créé en aval tant qu'une ligne n'est ni acceptée ni écartée : l'ADR ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) et les livrables suivent.
+- `Corriger` : l'OpenSpec Expert ajuste ; `Rejeter` : il propose une alternative. La ligne revient au même gate.
+- Rien n'est créé en aval tant qu'une ligne n'est pas acceptée : l'ADR ([`deliverables-breakdown`](deliverables-breakdown.md), Step 3) et les livrables suivent.
 - **Sous `express` et `poc`** (`gate_par_scope: none`) : pas de gate propre. Les lignes du registre, des impacts, le rapport de revue, puis la spécification, sont les premières lignes :
   - **avec ADR** (impact structurant `Oui`) : du gate de l'ADR ([`design-and-decisions`](design-and-decisions.md), Step 5), donc validées avant l'ADR ;
   - **sans ADR** : du gate unique de [`consolidation-handoff`](../construction/consolidation-handoff.md).
