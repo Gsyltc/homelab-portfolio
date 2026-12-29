@@ -23,13 +23,18 @@ Primitives dont le workflow dépend et leur mise en œuvre. Seules les primitive
 
 | Primitive | Définition | Usage |
 | --- | --- | --- |
-| **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes. Le demandeur est réveillé **une seule fois**, quand la dernière tâche de l'étape est close. Une clôture qui ne ferme pas l'étape ne réveille personne | Contrôle final : deux tâches de revue ([`security-consistency-check`](../stages/construction/security-consistency-check.md), [`reviewer.md`](reviewer.md)) |
+| **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes ; une tâche en revue n'est pas close. Le demandeur est réveillé **une seule fois** par tour, quand plus personne ne travaille sur une sous-tâche : une tâche en revue ou close est livrée ; une tâche bloquée ou un run en échec réveillent aussi, sans livraison | Contrôle final : deux tâches de revue ([`security-consistency-check`](../stages/construction/security-consistency-check.md), [`reviewer.md`](reviewer.md)) |
 
 Règles :
 
 - Les tâches de revue ont le même parent que les sous-issues de livrable : l'issue ADR sur impact structurant, sinon l'issue d'origine.
-- Le titulaire clôt lui-même sa tâche à la remise. Sa clôture est le seul signal : aucune mention, aucun commentaire.
-- Re-revue après correctifs : nouvelle étape, mêmes deux tâches.
+- À la remise, le reviewer passe sa tâche en revue. Ce statut est le seul signal : aucune mention, aucun commentaire. Le demandeur clôt la tâche après avoir lu le rapport.
+- **Avant d'ouvrir des revues** : le réglage de réveil à la livraison de l'espace de travail est vérifié. Absent ou différent : halt-and-ask.
+- Aucun réglage de réveil n'est posé sur une tâche parente : il primerait sur celui de l'espace de travail.
+- Les productions sont closes avant l'ouverture des revues ; le coordinateur clôt à réception celles remises en revue.
+- Revue sans rapport joint (arrêtée ou passée en revue) : non rendue, relancée une fois, puis halt-and-ask.
+- Réveil sans nouvelle action : aucun commentaire.
+- Re-revue après correctifs : mêmes deux tâches, rouvertes.
 - Plateforme sans cette primitive : halt-and-ask, jamais de contournement par mentions successives.
 
 ## Étiquette
@@ -69,10 +74,14 @@ Règles :
 - **Pièces jointes** : `multica attachment` (voir `multica attachment --help`) ; ne jamais ouvrir directement une URL de ressource.
 - **Description de projet** : `multica project update`.
 - **Étiquette de notification** : le tag de l'Agent de notifications est `Issue Multica` (constante).
-- **Étape** : option `--stage <N>` de `multica issue create`. Production = étape 1, revues = étape suivante, re-revue = étape d'après.
+- **Étape** : option `--stage <N>` de `multica issue create`. Production = étape 1, revues = étape suivante. Re-revue : mêmes tâches, sans nouvelle étape.
 - **Démarrage** : une tâche assignée et créée en `todo` démarre son titulaire sans mention. Joindre le message `delegation` dès la création (`multica issue create --attachment`).
-- **Clôture** : le titulaire passe sa tâche à `done` (`multica issue status <id> done`). `in_review` ne clôt pas et ne réveille personne.
-- **Réveil** : natif, à la clôture de la dernière tâche de l'étape. Ne pas ajouter de règle `multica issue wakeup create --until-children-done` pour le même réveil.
+- **Remise d'une revue** : le reviewer passe sa tâche à `in_review` (`multica issue status <id> in_review`). `in_review` ne clôt pas : l'étape suivante attend.
+- **Clôture** : `multica issue status <id> done`. Tâches de revue : par le coordinateur, après lecture.
+- **Réveil** : natif, à la livraison (« Une fois toutes livrées »). Ne pas ajouter de règle `multica issue wakeup create --until-children-done` pour le même réveil.
+- **Vérification du réglage** : `multica workspace get --output json`, champ `settings.system_wakeup_child_done_timing` égal à `delivered`. Sinon halt-and-ask : un owner ou admin le règle dans l'interface.
+- **Re-revue** : `multica issue status <id> todo --no-start`, puis commentaire avec le message `delegation` joint et la mention du reviewer.
+- **Relance d'une revue** : `multica issue rerun-task <run-id>` (run lu par `multica issue runs <id> --full-id`).
 - **Pièce jointe du rapport** : `multica issue comment add <sous-issue-id> --attachment <fichier> --content-file <ligne.md>`, sans lien de mention.
 - **Étiquette** : `multica issue label add <issue-id> <label-id>`. Identifiant résolu par `multica label list --output json`, jamais deviné ; étiquette absente : `multica label create`.
 - **Espace documentaire** : `Docs`. Recherche : `multica doc search <titre>` ; création : `multica doc create --title <titre> --visibility <workspace|private> --content-file <fichier>` (visibilité toujours explicite ; défaut `workspace` si omise) ; mise à jour : `multica doc update <id> --base-revision <n> --content-file <fichier>` (révision lue par `multica doc get <id>`). Pas de commande de suppression : retrait par l'humain.

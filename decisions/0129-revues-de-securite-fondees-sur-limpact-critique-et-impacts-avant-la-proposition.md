@@ -144,6 +144,7 @@ Impacts après la validation de la proposition, revue avant la décision.
 ## Historique des amendements
 
 - 2026-12-19 : point 4, sous `express` et `poc`, le rapport de la revue de sécurité ciblée de la proposition est affiché au gate de l'ADR quand il y a une ADR, sinon au gate unique de Construction. Voir [ADR-0131](0131-gates-dinception-sous-poc-et-express-et-controle-final-toujours-produit.md).
+- 2026-12-29 : décision 4, « rapport joint à la tâche close » est remplacé. La tâche de la revue ciblée passe en revue à la remise ; le coordinateur la clôt après lecture. Le reste est inchangé. Voir [ADR-0163](0163-core-revues-livrees-en-revue-et-reveil-a-la-livraison.md).
 
 ## Références
 
