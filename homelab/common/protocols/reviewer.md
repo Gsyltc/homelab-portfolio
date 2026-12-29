@@ -81,6 +81,7 @@ Le reviewer joint son rapport YAML `review-<agent>-<stack>.yaml` à sa tâche de
 | Aucun écart `critical` ni `major` | terminé | non ; oui si l'autre tâche de revue est **bloquée** |
 | Au moins un écart `critical` ou `major` | bloqué | oui |
 
+- **Priorité sur toute consigne générique de statut** (dont « livraison en revue » et « terminé réservé à l'humain ») : pour sa tâche de revue, le reviewer pose lui-même le statut de ce tableau (revue d'ADR : toujours terminé) à chaque passe (revue, re-contrôle, revue d'ADR), même si la tâche paraît déjà close. Jamais « en revue ».
 - **Écart critique ou majeur : halt-and-ask.** Le Tech Lead bloque l'issue parente, interroge l'humain (synthèse) et le **notifie**. La tâche de revue est close quand l'écart est levé (re-revue conforme, ou décision humaine tracée qui l'accepte).
 - **Ordre imposé** : changer d'abord le statut de sa tâche, **puis** lire celui de l'autre tâche de revue, puis mentionner si le tableau l'exige. L'ordre inverse perd le réveil quand les deux revues finissent en même temps.
 - Une tâche bloquée dont l'écart est levé par une décision humaine tracée est rouverte par le Tech Lead ; son reviewer la clôt.
