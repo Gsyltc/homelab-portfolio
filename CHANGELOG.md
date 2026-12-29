@@ -9,6 +9,8 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`homelab` : revues livrées « en revue » et réveil à la livraison** (HOM-771, ADR-0162). Le reviewer passe sa tâche en revue (bloqué sur écart critique ou majeur), sans mention ; le Tech Lead clôt les revues après lecture, relance une fois une revue sans rapport et vérifie le réglage de réveil avant d'en ouvrir. Remplace la règle de HOM-767 ci-dessous. Prérequis : Multica 0.18.0 ou plus, réglage « Une fois toutes livrées » ; agents reviewers à resynchroniser.
+- **`core` : revues livrées « en revue » et réveil à la livraison** (HOM-771, ADR-0163). Les reviewers passent leur tâche en revue, sans mention ; le coordinateur la clôt après lecture et vérifie le réglage de réveil avant d'ouvrir des revues. Mêmes prérequis.
 - **`homelab` : les reviewers ferment leur tâche de revue** (HOM-767 ; sans ADR). La règle de clôture prime sur la consigne de statut de la plateforme, à chaque passe. Mentions inchangées.
 - **`homelab` : lint avant la livraison Git** (HOM-760, ADR-0161). Formateur, lint et sensor de passage bloquant par type (`lint-compose` avec Prettier 3.10.3, `lint-terraform`, `lint-ansible` en attente de son producteur). `remote-push` lance les hooks Git sur tout le commit : un seul renvoi au producteur, puis notification. Une correction de forme seule prouvée (`forme_seule.py`) ne redemande pas de validation ; `versions.json` est conservé jusqu'à la clôture.
 - **`matching-cv-ao` : le conducteur déclare les README des dossiers du workflow hors workflow** (HOM-758 ; sans ADR), comme celui de `core`.

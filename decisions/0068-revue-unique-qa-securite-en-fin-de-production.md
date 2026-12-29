@@ -85,6 +85,7 @@ Une seule tâche, deux sections de rapport (QA et sécurité).
 ## Historique des amendements
 
 - `2026-12-28` — Remplacée en partie par [ADR-0160](0160-ecarts-graves-rappels-et-corrections-dans-les-taches-existantes.md) : retour sans mention, clôture des revues et nouvelles tâches de re-revue.
+- `2026-12-29` — Remplacée en partie par [ADR-0162](0162-homelab-revues-livrees-en-revue-et-reveil-a-la-livraison.md) : clôture des tâches de revue par le reviewer, réveil à la clôture et statut de remise des revues.
 
 ## Références
 

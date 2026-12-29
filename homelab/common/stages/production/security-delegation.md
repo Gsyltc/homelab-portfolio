@@ -46,7 +46,7 @@ Quand tous les livrables sont remis, le Tech Lead ouvre la tâche de l'**Archite
 
 ### Step 2 — Jugement de posture et classification
 
-L'Architecte de sécurité Homelab juge la posture et **classe** les constats par gravité (`critical`, `major`, `warning`, `info`). Chaque point est rédigé de façon autosuffisante (`constat` / `cause` / `correction` / `domaine_correction`). Il **remet son rapport au Tech Lead** : YAML joint à sa tâche, close ou bloquée et mention du Tech Lead selon la gravité ([`reviewer.md`](../../protocols/reviewer.md) § Fin de revue).
+L'Architecte de sécurité Homelab juge la posture et **classe** les constats par gravité (`critical`, `major`, `warning`, `info`). Chaque point est rédigé de façon autosuffisante (`constat` / `cause` / `correction` / `domaine_correction`). Il **remet son rapport au Tech Lead** : YAML joint à sa tâche, passée en revue ou bloquée selon la gravité, sans mention ([`reviewer.md`](../../protocols/reviewer.md) § Fin de revue).
 
 ### Step 3 — Remise au Tech Lead
 

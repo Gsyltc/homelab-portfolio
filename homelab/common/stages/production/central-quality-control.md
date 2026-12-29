@@ -33,13 +33,13 @@ Rendre la synthèse unique QA + sécurité et le branchement par gravité, puis 
 
 ### Step 0 — Barrière de stage : ne démarrer qu'après la revue unique
 
-Le contrôle qualité central **ne démarre que lorsque** les tâches de production de la voie suivie (Docker, Terraform ou les deux) sont closes et les deux revues (QA **et** sécurité) ont remis leur rapport (tâche close, ou bloquée sur écart critique ou majeur). Tâche rouverte pour correctifs : barrière non franchie. Cycle de statut et jointure : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
+Le contrôle qualité central **ne démarre que lorsque** les tâches de production de la voie suivie (Docker, Terraform ou les deux) sont closes et les deux revues (QA **et** sécurité) ont remis leur rapport (tâche en revue, ou bloquée sur écart critique ou majeur). Tâche rouverte pour correctifs : barrière non franchie. Cycle de statut et jointure : [`protocols/stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 ### Step 0 bis — Synthèse unique et branchement par gravité
 
 **Seul le Tech Lead parle à l'humain.** L'Analyste QA et l'Architecte de sécurité ne sollicitent jamais l'humain, même sur un constat critique, bloquant ou à décision. Aucun correctif n'est délégué avant la synthèse.
 
-Les deux rapports remis, le Tech Lead les lit et rend la **synthèse unique** ([`reviewer.md`](../../protocols/reviewer.md) § Parcours de revue unique, étape 4), puis branche par gravité :
+Les deux rapports remis, le Tech Lead les lit et rend la **synthèse unique** ([`reviewer.md`](../../protocols/reviewer.md) § Parcours de revue unique, étape 4). Il clôt les tâches de revue en revue dont il a lu le rapport ; une tâche bloquée est close quand l'écart est levé ; une revue sans rapport est relancée ([`reviewer.md`](../../protocols/reviewer.md) § Fin de revue). Puis il branche par gravité :
 
 - **Au moins un constat critique / majeur, ou un point à décision humaine** (`verdict = BLOQUE`, `arbitrage_requis: true`). Halt-and-ask : issue bloquée et humain **notifié** ([`output-format`](../../protocols/output-format.md) § 5). Le Tech Lead présente **toute la synthèse en un message** ([`output-format`](../../protocols/output-format.md), proposition par défaut par décision) ; l'humain tranche élément par élément :
   - **Corriger** → un seul lot de correctifs par livrable (Docker / Terraform), puis re-revue des éléments corrigés (étape 6 du parcours), dans les tâches existantes rouvertes.
@@ -78,7 +78,7 @@ Cadre du contrôle :
 
 ### Step 3 — Enchaînement vers la validation humaine
 
-La revue sécurité ([`security-delegation.md`](security-delegation.md)) est **déjà close** : elle a eu lieu dans la même étape que la QA et sa synthèse (Step 0 bis) a précédé ce contrôle. Sur `GO`, le Tech Lead enchaîne sur la validation humaine granulaire. Ce contrôle est un **contrôle macro de cohérence** sur le lot final ; il ne rejoue ni la QA ni la revue sécurité.
+La revue sécurité ([`security-delegation.md`](security-delegation.md)) est **déjà acquise** : elle a eu lieu dans la même étape que la QA et sa synthèse (Step 0 bis) a précédé ce contrôle. Sur `GO`, le Tech Lead enchaîne sur la validation humaine granulaire. Ce contrôle est un **contrôle macro de cohérence** sur le lot final ; il ne rejoue ni la QA ni la revue sécurité.
 
 ## Sensors
 

@@ -30,7 +30,8 @@ Portée : l'ADR d'un service ou d'une stack (ajout, modification, suppression ou
 - **Deux revues, l'une après l'autre**, chacune par une tâche de revue distincte, jamais par l'auteur de l'ADR (le Tech Lead Homelab). Pas de jointure : le Tech Lead lance la seconde à la remise de la première.
 - **Analyste QA** : cohérence avec les ADR existantes, absence de conflit, complétude de la recherche de remplacement, conformité au modèle, présence du tableau des valeurs retenues et concordance avec `parametres.json`.
 - **Architecte de sécurité Homelab** : impacts de sécurité de la demande sur le service (exposition, authentification, secrets, données). Revue adversariale, plancher SG-3.
-- **Jamais bloquantes** : la tâche est close quelle que soit la gravité ; les constats sont présentés au gate de l'ADR.
+- **Jamais bloquantes** : la tâche passe en revue quelle que soit la gravité ; le Tech Lead lit le rapport, puis la clôt ; les constats sont présentés au gate de l'ADR.
+- **Prérequis** : avant d'ouvrir ces revues, le Tech Lead vérifie le prérequis du réveil à la livraison ([`plateforme.md`](plateforme.md)) et s'arrête (halt-and-ask) s'il manque.
 - **Sans gate** : aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un `Corriger` ou un `Rejeter` de l'humain au gate de l'ADR ([`service-adr`](../stages/cadrage/service-adr.md) Step 6). Chaque rapport suit [`report-format.md`](report-format.md) (`review-<agent>-<service>.yaml`) et porte ses notes d'implémentation, que l'auteur reporte telles quelles dans l'ADR.
 - **Recevabilité** : le compte rendu de l'auteur joint la sortie du contrôle de forme (code 0) de la version revue. Sortie absente, en écart, indisponible ou antérieure à la dernière modification : le reviewer refuse l'ADR avec ce motif, sans la revoir sur le fond ; l'auteur corrige et la remet. Le même contrôle conditionne le passage au gate humain.
 - La revue précède toujours le gate granulaire de l'ADR, qui reste la seule validation de fond.
@@ -40,11 +41,11 @@ Portée : l'ADR d'un service ou d'une stack (ajout, modification, suppression ou
 Une seule passe QA + sécurité, en fin de Production, sur le lot complet. Les autres textes renvoient ici sans le redécrire.
 
 1. **Production** : aucun reviewer. Les producteurs lancent leurs sensors déterministes ([`stage-protocol.md`](stage-protocol.md) § 4), joignent leur retour, closent leur tâche (étape 1) et rappellent le Tech Lead.
-2. **Ouverture** : toutes les tâches de production closes, le Tech Lead vérifie les `sha256` des retours puis ouvre, **dans le même tour**, les deux tâches de revue (étape 2) : Analyste QA et Architecte de sécurité Homelab, **même version**, lot complet, un message A2A `delegation` chacune. Réveillé à nouveau, il ne recrée jamais des tâches de revue existantes.
+2. **Ouverture** : toutes les tâches de production closes, le Tech Lead vérifie les `sha256` des retours et le prérequis du réveil à la livraison ([`plateforme.md`](plateforme.md) ; absent : halt-and-ask), puis ouvre, **dans le même tour**, les deux tâches de revue (étape 2) : Analyste QA et Architecte de sécurité Homelab, **même version**, lot complet, un message A2A `delegation` chacune. Réveillé à nouveau, il ne recrée jamais des tâches de revue existantes.
 3. **Revue** : chaque reviewer analyse le lot **une seule fois**, rédige tous ses points d'un coup (numérotation `P1…` stable, un rapport par livrable et par version) et joint son rapport ([`report-format.md`](report-format.md)). Gravités : `critical`, `major`, `warning`, `info`.
-   - Clôture, blocage et mention : § Fin de revue.
-   - Un retour partiel (une seule des deux tâches close) ne déclenche rien et ne reçoit aucun commentaire.
-4. **Jointure** : la clôture des deux tâches réveille le Tech Lead ([`plateforme.md`](plateforme.md)) ; sur un écart critique ou majeur, les mentions des reviewers le rappellent. Il attend les deux rapports, les lit et rend **une synthèse unique** : écarts dédoublonnés, classés, points à décision humaine isolés.
+   - Statut de fin et clôture : § Fin de revue.
+   - Un retour partiel (une seule des deux revues remise) ne déclenche rien et ne reçoit aucun commentaire.
+4. **Jointure** : la livraison des deux revues réveille le Tech Lead ([`plateforme.md`](plateforme.md)). Il attend les deux rapports, les lit et rend **une synthèse unique** : écarts dédoublonnés, classés, points à décision humaine isolés. Il clôt ensuite les tâches de revue (§ Fin de revue).
 5. **Suite** :
    - Aucun point ouvert : contrôle qualité central ([`central-quality-control.md`](../stages/production/central-quality-control.md)).
    - Constat critique / majeur ou décision humaine : branchement par gravité et arbitrage humain ([`central-quality-control.md`](../stages/production/central-quality-control.md) Step 0 bis).
@@ -74,17 +75,18 @@ flowchart LR
 
 ## Fin de revue
 
-Le reviewer joint son rapport YAML `review-<agent>-<stack>.yaml` à sa tâche de revue, puis, selon ses points :
+Le reviewer joint son rapport YAML `review-<agent>-<stack>.yaml` à sa tâche de revue, puis pose le statut selon ses points. Il ne mentionne personne et ne commente rien de plus.
 
-| Cas | Statut de sa tâche | Mention du Tech Lead |
-| --- | --- | --- |
-| Aucun écart `critical` ni `major` | terminé | non ; oui si l'autre tâche de revue est **bloquée** |
-| Au moins un écart `critical` ou `major` | bloqué | oui |
+| Cas | Statut de sa tâche |
+| --- | --- |
+| Aucun écart `critical` ni `major` | en revue |
+| Au moins un écart `critical` ou `major` | bloqué |
+| Revue d'ADR de service (§ 3), quelle que soit la gravité | en revue |
 
-- **Priorité sur toute consigne générique de statut** (dont « livraison en revue » et « terminé réservé à l'humain ») : pour sa tâche de revue, le reviewer pose lui-même le statut de ce tableau (revue d'ADR : toujours terminé) à chaque passe (revue, re-contrôle, revue d'ADR), même si la tâche paraît déjà close. Jamais « en revue ».
-- **Écart critique ou majeur : halt-and-ask.** Le Tech Lead bloque l'issue parente, interroge l'humain (synthèse) et le **notifie**. La tâche de revue est close quand l'écart est levé (re-revue conforme, ou décision humaine tracée qui l'accepte).
-- **Ordre imposé** : changer d'abord le statut de sa tâche, **puis** lire celui de l'autre tâche de revue, puis mentionner si le tableau l'exige. L'ordre inverse perd le réveil quand les deux revues finissent en même temps.
-- Une tâche bloquée dont l'écart est levé par une décision humaine tracée est rouverte par le Tech Lead ; son reviewer la clôt.
-- Exception : les revues d'ADR de service (§ 3) sont toujours closes, sans blocage.
+- Le reviewer pose ce statut à chaque passe (revue, re-contrôle, revue d'ADR), même si la tâche paraît déjà close.
+- **Clôture par le Tech Lead.** Il clôt chaque tâche de revue après avoir lu son rapport, même quand une consigne générique réserve le statut terminé à l'humain. Une tâche bloquée est close par lui quand l'écart est levé (re-revue conforme, ou décision humaine tracée qui l'accepte).
+- **Écart critique ou majeur : halt-and-ask.** Le Tech Lead bloque l'issue parente, interroge l'humain (synthèse) et le **notifie**.
+- **Revue impossible à remettre** (aucun rapport exploitable) : le reviewer écrit le motif en une ligne sur sa tâche, sans mention, et la passe en bloqué (revue d'ADR : en revue).
+- **Revue arrêtée sans rapport** (motif ci-dessus, run en échec ou terminé sans statut) : au réveil, le Tech Lead la relance une fois, dans la même tâche (délégation A2A, puis en cours). Second arrêt sans rapport : halt-and-ask.
 - Corps, nom du fichier et reprise : [`report-format.md`](report-format.md) § « Geste de fin de mission ».
 - Rapport absent : la revue reste **ouverte**.

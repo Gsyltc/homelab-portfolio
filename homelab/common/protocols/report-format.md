@@ -9,11 +9,11 @@ Source unique du **compte-rendu de revue** remonté par un reviewer au Tech Lead
 
 ## Geste de fin de mission (obligatoire)
 
-Règles communes (mention, accusé de déclenchement, reprise unique) : [`governance-security.md`](governance-security.md) § « Règle A2A », « Retour A2A ». Spécifique au reviewer, en toute dernière action (succès, échec ou blocage) :
+Le reviewer ne mentionne personne : le réveil du Tech Lead vient de la livraison ([`reviewer.md`](reviewer.md) § Fin de revue). Geste, en toute dernière action (succès, échec ou blocage) :
 
 1. Écrire le rapport conforme au schéma dans `review-<agent>-<stack>.yaml` (tokens en `kebab-case`, `<agent>` = valeur de l'enum `agent`).
-2. Le joindre à la **tâche de revue** (commentaire d'une ligne : `verdict` + nom du fichier), puis la clore ou la bloquer et mentionner le Tech Lead selon [`reviewer.md`](reviewer.md) § Fin de revue.
-3. Revue impossible à remettre (aucun rapport exploitable) : tâche non close, même commentaire **avec** mention valide du Tech Lead. Le détail vit dans le YAML, jamais dans le thread.
+2. Le joindre à la **tâche de revue** (commentaire d'une ligne : `verdict` + nom du fichier), puis poser le statut de la tâche selon [`reviewer.md`](reviewer.md) § Fin de revue.
+3. Revue impossible à remettre (aucun rapport exploitable) : motif en une ligne et statut selon [`reviewer.md`](reviewer.md) § Fin de revue. Le détail d'un rapport vit dans le YAML, jamais dans le thread.
 
 ### Exemple de rapport YAML
 
