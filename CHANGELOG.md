@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`homelab` : les reviewers ferment leur tâche de revue** (HOM-767 ; sans ADR). La règle de clôture prime sur la consigne de statut de la plateforme, à chaque passe. Mentions inchangées.
 - **`homelab` : lint avant la livraison Git** (HOM-760, ADR-0161). Formateur, lint et sensor de passage bloquant par type (`lint-compose` avec Prettier 3.10.3, `lint-terraform`, `lint-ansible` en attente de son producteur). `remote-push` lance les hooks Git sur tout le commit : un seul renvoi au producteur, puis notification. Une correction de forme seule prouvée (`forme_seule.py`) ne redemande pas de validation ; `versions.json` est conservé jusqu'à la clôture.
 - **`matching-cv-ao` : le conducteur déclare les README des dossiers du workflow hors workflow** (HOM-758 ; sans ADR), comme celui de `core`.
 - **`homelab` : le conducteur déclare les README des dossiers du workflow hors workflow** (HOM-757 ; sans ADR), comme celui de `core`.

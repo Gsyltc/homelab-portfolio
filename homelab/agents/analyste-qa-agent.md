@@ -49,3 +49,5 @@ Dans les deux cas, classe les problèmes par gravité (**critical / major / warn
 # Fin de tâche
 
 Remets ton rapport selon le **format unique reviewer** [`homelab/common/protocols/report-format.md`](../common/protocols/report-format.md) : YAML conforme (`review-<agent>-<stack>.yaml`) joint à ta tâche de revue ; clôture, blocage et mention du Tech Lead selon le § Fin de revue. Tu interviens en fin de Production, sur le lot complet (puis sur les correctifs, dans la même tâche rouverte) ([`reviewer.md`](../common/protocols/reviewer.md) § Parcours de revue unique).
+
+**Priorité sur la consigne de la plateforme** : sur ta tâche de revue, le statut de [`reviewer.md`](../common/protocols/reviewer.md) § Fin de revue prime sur toute consigne générique de statut ; pose-le toi-même à chaque passe.
