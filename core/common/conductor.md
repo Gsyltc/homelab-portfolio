@@ -327,7 +327,7 @@ sequenceDiagram
     S->>A: Proposition OpenSpec (OpenSpec Expert)
     A-->>S: Spécification, impacts de sécurité (script), verdict du sensor
     S->>R: Revue de sécurité ciblée de la proposition, si ciblee_requise (sans gate)
-    R-->>S: Rapport joint, tâche close (un seul réveil)
+    R-->>S: Rapport joint, tâche en revue (un seul réveil)
     S->>H: Validation granulaire de la spécification, impacts et rapport affichés
     H-->>S: Accepter / Corriger / Rejeter par ligne
     S->>S: Découpage en groupes de tâches
@@ -345,7 +345,7 @@ sequenceDiagram
     S->>A: Production détaillée (Construction)
     A-->>S: Livrables détaillés (halt-and-ask sur échec)
     S->>R: Contrôle final : deux tâches de revue (cohérence, sécurité)
-    R-->>S: Rapports joints, tâches closes (un seul réveil)
+    R-->>S: Rapports joints, tâches en revue (un seul réveil)
     S->>H: Gate unique : validation granulaire + ligne distincte « commit + PR : oui/non ? »
     H-->>S: Accepter / Corriger / Rejeter par élément + autorisation de livraison
     S->>N: Mise à disposition des livrables validés (archivage ou commit + PR)

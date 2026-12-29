@@ -42,7 +42,7 @@ Tout autre cas : Steps 1 à 5.
 
 ### Step 1 — Ouverture des deux revues
 
-Toutes les productions du lot sont closes. Le coordinateur ouvre, **dans le même tour**, deux tâches de revue sur le même lot (mêmes artefacts), une par reviewer. Jointure d'étape et correspondance de plateforme : [`plateforme.md`](../../protocols/plateforme.md). Chaque tâche porte :
+Toutes les productions du lot sont closes (celles remises en revue : le coordinateur les clôt) et le réglage de réveil à la livraison est vérifié ([`plateforme.md`](../../protocols/plateforme.md)) ; réglage absent : halt-and-ask. Le coordinateur ouvre, **dans le même tour**, deux tâches de revue sur le même lot (mêmes artefacts), une par reviewer. Jointure d'étape et correspondance de plateforme : [`plateforme.md`](../../protocols/plateforme.md). Chaque tâche porte :
 
 - la liste des artefacts du lot (sous `express` et `poc` : les fichiers modifiés par le travail) ; OpenSpec actif : le change (`openspec/changes/<change>/`) ;
 - les impacts de sécurité du lot et les notes d'implémentation (`IMP-nnn` de sécurité et de cohérence) de l'ADR, quand il y en a une ;
@@ -68,15 +68,15 @@ Plancher SG-3 : aucun script, sensor ou gate advisory, ni la revue de cohérence
 
 ### Step 4 — Retour et jointure
 
-Chaque reviewer joint son rapport (`rapport-verification`, [`reviewer.md`](../../protocols/reviewer.md)) à sa tâche et la clôt, **sans mention ni commentaire**. Un retour partiel ne déclenche rien. Le coordinateur est réveillé **une seule fois**, quand les deux tâches sont closes. Il contrôle l'état des deux tâches à chaque réveil.
+Chaque reviewer joint son rapport (`rapport-verification`, [`reviewer.md`](../../protocols/reviewer.md)) à sa tâche et la passe en revue, **sans mention ni commentaire**. Un retour partiel ne déclenche rien. Le coordinateur est réveillé **une seule fois**, quand les deux tâches sont livrées ou arrêtées. Il contrôle l'état des deux tâches à chaque réveil ; sans rapport joint : relancée une fois, puis halt-and-ask.
 
 ### Step 5 — Synthèse et suite
 
-Le coordinateur rédige `controle-securite-coherence.md` : synthèse unique, écarts dédoublonnés et classés, points à décision humaine isolés.
+Le coordinateur rédige `controle-securite-coherence.md` : synthèse unique, écarts dédoublonnés et classés, points à décision humaine isolés. Les rapports lus, il clôt les deux tâches de revue.
 
 - **Aucun écart** : produire `controle_securite_coherence`, `adr_a_jour` (ADR à jour des livrables) et `coherence_doc_adr` (correspondance documentation ↔ ADR vérifiée par le Reviewer de cohérence).
 - **Sans ADR** (impact structurant `Non`) : `adr_a_jour` et `coherence_doc_adr` sont consignés « sans objet : aucune ADR » ; le Reviewer de cohérence ne vérifie que la correspondance documentation ↔ registre.
-- **Écarts** : un seul lot de correctifs par spécialiste (délégation A2A avec la liste des points). Après correctifs, une **seule** re-revue, mêmes deux tâches, limitée aux éléments listés et à leurs effets directs ; tout effet de bord nouveau ou toute modification hors liste est signalé comme nouveau point.
+- **Écarts** : un seul lot de correctifs par spécialiste (délégation A2A avec la liste des points). Après correctifs, une **seule** re-revue, mêmes deux tâches rouvertes, limitée aux éléments listés et à leurs effets directs ; tout effet de bord nouveau ou toute modification hors liste est signalé comme nouveau point.
 - **Faille de conception sur une ADR acceptée** : ADR amendée ou remplacée, arrêt (halt-and-ask) avec mention de l'humain.
 - Écart de sécurité non levé : présenté à l'humain au gate de [`consolidation-handoff`](consolidation-handoff.md).
 
