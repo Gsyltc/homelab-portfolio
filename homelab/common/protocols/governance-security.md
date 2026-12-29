@@ -44,17 +44,17 @@ Après tout commentaire censé déclencher un agent, l'auteur **lit l'accusé de
 
 | Cas | Mention | Texte du commentaire |
 | --- | --- | --- |
-| **Délégation / retour SANS gate humaine** (handoff A2A pur ; § « Retour A2A » ; fin de revue : [`reviewer.md`](reviewer.md) § Fin de revue) | Mention **active** de l'agent | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. mention de l'Analyste QA + `compose à contrôler → delegation-qa-<stack>.yaml` |
+| **Délégation / retour SANS gate humaine** (handoff A2A pur ; § « Retour A2A ») | Mention **active** de l'agent | **Aucune prose.** Réduit à la mention + le **nom du fichier YAML joint**. Ex. mention de l'Analyste QA + `compose à contrôler → delegation-qa-<stack>.yaml` |
 | **Gate humaine REQUISE** | mention de **l'humain** | **Présentation Markdown DÉTAILLÉE** du contenu à décider **reprise en clair**, au format de [`output-format.md`](output-format.md) (une fiche par décision, proposition par défaut), close par l'action à effectuer. Elle **DOIT inclure les verdicts de sensors du stage** (section `## Sensors`, un sensor par puce — ou la ligne « Sensors de gate » du **Rapport de vérification**, [`../../sensors/gates.md`](../../sensors/gates.md)) — information de décision **obligatoire**, ni réduite ni masquée. Le YAML joint est la source/audit, **jamais un substitut** à la présentation. |
 
 ### Retour A2A (clôture de la boucle)
 
 - En fin de tâche, l'agent délégataire joint le **YAML de retour** à sa sous-issue. Deux formes de clôture, selon la tâche :
   - **Tâche de production** (Docker / Terraform) : il clôt sa tâche ([`stage-protocol.md`](stage-protocol.md) § Cycle de statut), puis **rappelle toujours le Tech Lead** par mention active + nom du YAML joint.
-  - **Tâche de revue** (QA / sécurité) : clôture ou blocage selon la gravité, et cas de mention : [`reviewer.md`](reviewer.md) § Fin de revue.
+  - **Tâche de revue** (QA / sécurité) : en revue ou bloqué selon la gravité, sans mention ; le Tech Lead la clôt ([`reviewer.md`](reviewer.md) § Fin de revue).
   - Le Tech Lead n'agit qu'une fois **tous** les retours du tour présents ; un retour partiel ne reçoit aucun commentaire.
   - **Autre tâche** (n8n, Home Assistant, Kestra, hors étape) : il passe sa sous-issue **en revue** et **pose lui-même** la mention active de retour vers son assigneur + le nom du YAML joint : cette mention déclenche la reprise.
-- **Blocage** : tâche d'étape qui ne peut pas être remise (échec, information manquante) : mention du Tech Lead + une ligne de statut + YAML joint, tâche non close. Sans cela la jointure ne se ferme jamais.
+- **Blocage** : tâche de production qui ne peut pas être remise (échec, information manquante) : mention du Tech Lead + une ligne de statut + YAML joint, tâche non close. Sans cela la jointure ne se ferme jamais. Revue impossible à remettre : [`reviewer.md`](reviewer.md) § Fin de revue.
 - Cible du retour : le **Tech Lead**. Les reviewers lui remettent leur rapport (il synthétise puis renvoie, [`reviewer.md`](reviewer.md)).
 - Commentaire de retour (cas avec mention) publié **en réponse dans le thread** de la mission : mention valide + **une** ligne de statut + nom du YAML joint. Aucune liste de points ni bloc technique. Toujours adressé au Tech Lead, jamais à l'agent de notifications.
 - Une mention en texte clair, ou une simple réponse, ne déclenche aucun agent : la chaîne A2A est alors rompue (compte-rendu réputé non rendu, le flux s'arrête).
@@ -189,7 +189,7 @@ Ce contrôle est **hors du périmètre automatisable** (SG-3) : aucun gate / sen
 Dès qu'une surface de sécurité est touchée (cas de `new-stack`), le flux est :
 
 1. **Production** : Terraform ∥ Docker, deux livrables disjoints, deux sous-issues d'étape 1. Cohérence `.tfvars` ↔ compose réconciliée par l'Analyste QA. Statuts : [`stage-protocol.md` § Cycle de statut](stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
-2. **Revue unique** QA + sécurité sur le lot complet, une seule fois, rapports remis au Tech Lead uniquement, synthèse unique, un seul lot de correctifs par livrable : parcours dans [`reviewer.md`](reviewer.md) § Parcours de revue unique. **QA et Architecte de sécurité ne sollicitent jamais l'humain** : sur un écart critique ou majeur, le reviewer bloque sa tâche et rappelle le Tech Lead, qui bloque l'issue (statut bloqué), notifie et communique seul avec l'humain. Les correctifs et re-revues rouvrent les tâches existantes.
+2. **Revue unique** QA + sécurité sur le lot complet, une seule fois, rapports remis au Tech Lead uniquement, synthèse unique, un seul lot de correctifs par livrable : parcours dans [`reviewer.md`](reviewer.md) § Parcours de revue unique. **QA et Architecte de sécurité ne sollicitent jamais l'humain** : sur un écart critique ou majeur, le reviewer bloque sa tâche ; le Tech Lead, réveillé à la livraison, bloque l'issue (statut bloqué), notifie et communique seul avec l'humain. Les correctifs et re-revues rouvrent les tâches existantes.
 3. **Contrôle qualité central** (Tech Lead) sur le **travail finalisé** : démarre après la dernière revue et la synthèse sans point ouvert ; advisory, GO / RENVOI macro, sans rejouer QA ni sécurité.
 4. **Validation humaine granulaire** : unique gate contraignant (invariant).
 

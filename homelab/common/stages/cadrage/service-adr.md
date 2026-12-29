@@ -70,12 +70,12 @@ Aucune supposition : lire les ADR du répertoire d'architecture.
 
 ### Step 5 — Revues de l'ADR (sans gate)
 
-Deux revues, l'une après l'autre, chacune par une tâche de revue distincte, jamais par l'auteur ([`reviewer`](../../protocols/reviewer.md) § 3).
+Deux revues, l'une après l'autre, chacune par une tâche de revue distincte, jamais par l'auteur ([`reviewer`](../../protocols/reviewer.md) § 3). Avant d'en ouvrir, le Tech Lead vérifie le prérequis du réveil à la livraison ([`plateforme`](../../protocols/plateforme.md)) ; absent : halt-and-ask.
 
 1. **Analyste QA** : cohérence avec les ADR existantes, absence de conflit, complétude de la recherche de remplacement, conformité au modèle.
 2. **Architecte de sécurité Homelab** : exposition, authentification, secrets, données, impacts de sécurité de la demande sur le service. Revue adversariale (plancher SG-3).
 
-Chaque reviewer joint son rapport et clôt sa tâche, quelle que soit la gravité : ces revues ne bloquent pas, leurs constats sont présentés au gate du Step 6. Aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un `Corriger` ou un `Rejeter` de l'humain (Step 6). Ses notes sont reportées **telles quelles** par l'auteur dans `## Notes d'implémentation` (`IMP-NNN`, marquées `[cohérence]` ou `[sécurité]`). Un désaccord avec une note est signalé au reviewer, pas tranché seul.
+Chaque reviewer joint son rapport et passe sa tâche en revue, quelle que soit la gravité ; le Tech Lead lit le rapport puis clôt la tâche ([`reviewer`](../../protocols/reviewer.md) § Fin de revue). Ces revues ne bloquent pas, leurs constats sont présentés au gate du Step 6. Aucun renvoi, aucune boucle de correction, aucune nouvelle revue, sauf après un `Corriger` ou un `Rejeter` de l'humain (Step 6). Ses notes sont reportées **telles quelles** par l'auteur dans `## Notes d'implémentation` (`IMP-NNN`, marquées `[cohérence]` ou `[sécurité]`). Un désaccord avec une note est signalé au reviewer, pas tranché seul.
 
 ### Step 6 — Gate granulaire de QUOI
 

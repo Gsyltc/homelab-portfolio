@@ -11,14 +11,14 @@ Le workflow décrit des **primitives neutres**, valables sur toute plateforme d'
 | **Accusé de déclenchement** | Retour de la plateforme après une mention : déclenchement **accepté**, **refusé**, **regroupé** ou **différé**. Seul « accepté » démarre l'agent | Contrôle après chaque mention ([`governance-security.md`](governance-security.md) § Règle A2A) |
 | **Piste d'audit** | Fil de commentaires de l'issue, jamais écrasé ni remplacé par un fichier | Traçabilité de chaque étape |
 | **Gate humaine** | Point où l'humain décide (Accepter / Corriger / Rejeter, validation explicite) | Validation granulaire et livraison |
-| **Statut** | État de l'issue, en cinq termes neutres : **à faire**, **en cours**, **en revue** (prêt pour la revue humaine), **bloqué**, **terminé**. Seuls ces termes sont employés dans le workflow | Suivi visuel de l'avancement |
+| **Statut** | État de l'issue, en cinq termes neutres : **à faire**, **en cours**, **en revue** (travail remis, à relire par un agent ou un humain avant clôture), **bloqué**, **terminé**. Seuls ces termes sont employés dans le workflow | Suivi visuel de l'avancement |
 | **Question à choix** | Question à options fermées que l'humain tranche en un choix ; sinon message avec tableau de décisions | Toute question ou décision, quand la plateforme la fournit ([`output-format.md`](output-format.md) § 2) |
 | **Notification** | Message court à l'humain, hors fil de l'issue | Alerte à chaque gate humaine ([`output-format.md`](output-format.md) § 5) |
 | **Marqueur d'issue** | Paire clé / valeur portée par l'issue, lisible depuis une autre issue | Verrou de concurrence ([`governance-security.md`](governance-security.md) § Concurrence) |
 | **Étiquette** | Marque nommée posée sur l'issue et ses sous-issues. Facultative : sans cette primitive, ne rien poser | Domaine, cible déployée |
 | **Pièce jointe** | Fichier attaché au fil, récupéré par un accès authentifié | Livrables et preuves |
 | **Attestation du serveur d'outils** | Preuve de lecture du guide de bonnes pratiques qu'un serveur d'outils exige avant un appel d'écriture. Publiée par le serveur, renouvelée à intervalle régulier, ce n'est pas un secret | Appels d'écriture Home Assistant ([`home-assistant-produce`](../stages/production/home-assistant-produce.md), [`home-assistant-application`](../stages/deploiement/home-assistant-application.md)) |
-| **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes. Le coordinateur est réveillé quand la dernière tâche de l'étape est close | Production (étape 1), revue unique (étape 2) : [`reviewer.md`](reviewer.md) |
+| **Jointure d'étape** | Tâches regroupées en étapes ordonnées. Une étape démarre quand les précédentes sont closes. Le coordinateur est réveillé une fois, quand plus personne ne travaille sur une tâche (**réveil à la livraison**) | Production (étape 1), revue unique (étape 2) : [`reviewer.md`](reviewer.md) |
 
 **Règle** : aucun texte du workflow ne code en dur un nom d'outil, une syntaxe de lien ou une commande. Si la plateforme ne fournit pas une primitive, l'agent s'arrête et demande (halt-and-ask) au lieu de contourner.
 
@@ -37,10 +37,10 @@ Cette section ne s'applique **que** sur **Multica**. Sur une autre plateforme, f
   - Une tâche assignée et créée en `todo` démarre son titulaire sans mention : joindre le YAML `delegation` dès la création (`multica issue create --attachment`).
   - Tâche close ou bloquée à rouvrir (lot de correctifs, re-revue) : commentaire avec mention active + YAML `delegation`, puis statut `in_progress`. Le changement de statut seul ne démarre aucun run.
   - Pièce jointe d'une tâche : `multica issue comment add <sous-issue-id> --attachment <fichier> --content-file <ligne.md>`, sans lien de mention.
-  - Le titulaire clôt lui-même sa tâche (`multica issue status <id> done`) à la remise. `in_review` ne clôt pas et ne réveille personne.
-  - Réveil du coordinateur : natif à la clôture de la dernière tâche de l'étape, complété par les mentions des producteurs et des reviewers ([`reviewer.md`](reviewer.md) § Fin de revue). Ne pas ajouter de règle `multica issue wakeup create --until-children-done` pour le même réveil.
-  - Une clôture qui ne ferme pas l'étape ne réveille personne sans mention.
-  - Revue avec écart critique ou majeur : `multica issue status <id> blocked`.
+  - Clôture : une tâche de production est close par son titulaire à la remise (`multica issue status <id> done`), sinon l'étape de revue ne démarre pas. Une tâche de revue passe en `in_review` (`blocked` sur écart critique ou majeur) ; le coordinateur la clôt ([`reviewer.md`](reviewer.md) § Fin de revue). `in_review` ne démarre pas l'étape suivante.
+  - Réveil du coordinateur : natif, une fois, quand plus personne ne travaille sur une sous-tâche ; `in_review` et clos comptent comme livrés, `blocked` et un run en échec réveillent aussi. Les producteurs le complètent par leur mention ; les reviewers ne le mentionnent pas. Clore une tâche déjà signalée ne réveille pas une seconde fois. Ne pas ajouter de règle `multica issue wakeup create --until-children-done` pour le même réveil.
+  - Prérequis du réveil, vérifié avant d'ouvrir des revues : `multica workspace get --output json` donne `settings.system_wakeup_child_done_timing` égal à `delivered` (réglage « Une fois toutes livrées », serveur en 0.18.0 ou plus). Valeur absente ou différente, ou lecture en échec : halt-and-ask, aucune revue ouverte. Le réglage se change dans l'interface, par un owner ou un admin.
+  - Aucun réglage de réveil n'est posé sur une tâche parente : il primerait sur celui du workspace.
 - **Marqueur d'issue** : metadata de l'issue. Clé conforme à `^[a-zA-Z_][a-zA-Z0-9_.-]{0,63}$` (pas de `:`).
   - Poser : `multica issue metadata set <issue-id> --key active_step --value <stack>` ; effacer : `multica issue metadata delete <issue-id> --key <clé>`.
   - Lire : `multica issue list --fields id,identifier,status,metadata --output json` (page suivante : `--offset`). Retenir les issues ouvertes autres que la sienne dont une clé commence par `active_step` et dont la valeur est la stack.

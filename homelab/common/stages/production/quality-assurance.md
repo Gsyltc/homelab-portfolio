@@ -89,7 +89,7 @@ Lancer le sensor `traefik-coherence`, puis vérifier via **`traefik-manager-read
 
 ### Step 5 — Rapport au Tech Lead (aucune correction directe)
 
-**La QA remet son rapport au Tech Lead et à lui seul** : elle joint le YAML à sa tâche, puis la clôt, ou la bloque sur un écart critique ou majeur ; mention du Tech Lead selon [`reviewer.md`](../../protocols/reviewer.md) § Fin de revue.
+**La QA remet son rapport au Tech Lead et à lui seul** : elle joint le YAML à sa tâche, puis la passe en revue, ou en bloqué sur un écart critique ou majeur, sans mention ([`reviewer.md`](../../protocols/reviewer.md) § Fin de revue).
 
 - Elle ne mentionne **jamais** le spécialiste créateur et ne déclenche aucune correction.
 - Elle ne s'adresse **jamais** à l'humain : sur un rapport bloquant, le Tech Lead présente le point.

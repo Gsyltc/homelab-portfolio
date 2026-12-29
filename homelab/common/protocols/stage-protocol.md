@@ -118,14 +118,15 @@ Tout agent qui rédige une ADR (création, ou révision avant acceptation) lance
 
 Un stage qui délègue via des **sous-issues** les ordonne en **étapes** (jointure d'étape : [`plateforme.md`](plateforme.md)). En Production : étape 1 = Docker ∥ Terraform ; étape 2 = revue QA ∥ sécurité ([`reviewer.md`](reviewer.md) § Parcours de revue unique).
 
-Chaque sous-issue suit deux statuts :
+Chaque sous-issue suit ces statuts :
 
 1. **En cours** : début du travail, à l'ouverture de la sous-issue (temps 2). Le Tech Lead y remet aussi une tâche rouverte, par délégation A2A du lot de correctifs.
-2. **Terminé** : remise faite (livrable produit, ou rapport de revue joint) et compte-rendu rendu (temps 3). Le titulaire clôt lui-même sa tâche. Exception : une revue avec écart critique ou majeur passe sa tâche en **bloqué** ([`reviewer.md`](reviewer.md) § Fin de revue).
+2. **Production — terminé** : livrable produit et compte-rendu rendu (temps 3). Le titulaire clôt lui-même sa tâche.
+3. **Revue — en revue** : rapport joint ; **bloqué** sur écart critique ou majeur. Le Tech Lead clôt la tâche ([`reviewer.md`](reviewer.md) § Fin de revue).
 
-> **Terminé** signifie « remise faite », jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/deploiement/closure.md`](../stages/deploiement/closure.md).
+> **Terminé** signifie « remise faite » (production) ou « rapport exploité » (revue), jamais « acceptée ». L'acceptation technique est portée par le verdict `OK` des deux rapports de revue, lu par le Tech Lead. La clôture humaine de l'issue parente reste portée par [`stages/deploiement/closure.md`](../stages/deploiement/closure.md).
 
-**Barrière de stage.** Une étape ne démarre que lorsque les précédentes sont closes. La clôture de la dernière tâche d'une étape réveille le Tech Lead ; les producteurs le rappellent aussi à chaque fin de tâche. Il n'agit qu'une fois tous les retours présents : un retour partiel ne reçoit aucun commentaire.
+**Barrière de stage.** Une étape ne démarre que lorsque les précédentes sont closes. Le Tech Lead est réveillé une fois, quand plus personne ne travaille sur une sous-tâche ([`plateforme.md`](plateforme.md)) ; les producteurs le rappellent aussi à chaque fin de tâche. Il n'agit qu'une fois tous les retours présents : un retour partiel ne reçoit aucun commentaire.
 
 **Corrections.** Tout correctif et toute re-revue se font dans les tâches existantes, rouvertes. Aucune nouvelle tâche.
 

@@ -78,6 +78,10 @@ Une seule passe de revue sur le lot complet, deux reviewers et une synthèse uni
 - **IMP-001** : ajouter `major` au format des rapports et à son schéma.
 - **IMP-002** : aligner les fins de tâche des producteurs et des reviewers, et la réouverture des tâches.
 
+## Historique des amendements
+
+- `2026-12-29` — Remplacée en partie par [ADR-0162](0162-homelab-revues-livrees-en-revue-et-reveil-a-la-livraison.md) : statut de fin de revue et rappels des reviewers (revue voisine bloquée comprise).
+
 ## Références
 
 - **REF-001** : [ADR-0068 - Revue unique QA et sécurité](0068-revue-unique-qa-securite-en-fin-de-production.md) — remplace
