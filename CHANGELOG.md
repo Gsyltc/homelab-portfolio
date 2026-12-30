@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`homelab` : nom du flux Kestra corrigé** (HOM-781 ; sans ADR). Le flux de déploiement s'appelle `configure_services` (namespace `gaston.deploiement`), non `configure_service`, dans `kestra-deployment`, `version-update-approval`, le scope `service-version-update` et `RULE-GL-013`.
 - **`homelab` : revues livrées « en revue » et réveil à la livraison** (HOM-771, ADR-0162). Le reviewer passe sa tâche en revue (bloqué sur écart critique ou majeur), sans mention ; le Tech Lead clôt les revues après lecture, relance une fois une revue sans rapport et vérifie le réglage de réveil avant d'en ouvrir. Remplace la règle de HOM-767 ci-dessous. Prérequis : Multica 0.18.0 ou plus, réglage « Une fois toutes livrées » ; agents reviewers à resynchroniser.
 - **`core` : revues livrées « en revue » et réveil à la livraison** (HOM-771, ADR-0163). Les reviewers passent leur tâche en revue, sans mention ; le coordinateur la clôt après lecture et vérifie le réglage de réveil avant d'ouvrir des revues. Mêmes prérequis.
 - **`homelab` : les reviewers ferment leur tâche de revue** (HOM-767 ; sans ADR). La règle de clôture prime sur la consigne de statut de la plateforme, à chaque passe. Mentions inchangées.
