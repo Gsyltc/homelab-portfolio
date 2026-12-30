@@ -115,6 +115,8 @@ La référence est la décision retenue. ALT-001 égale la référence sur le to
 
 - 2026-12-27 : `version-key-write` consomme `validation_humaine_explicite` (`required: true`) : la validation des livrables citée au point 4 est déclarée dans ses prérequis ([ADR-0144](0144-autorisation-de-validation-exigee-au-deploiement-et-prerequis-des-stages-ignores.md)).
 
+- **2026-12-30** : remplacement partiel par [ADR-0166](0166-homelab-options-de-validation-nommees.md). Est remplacée : le défaut « non » de la décision 3. La proposition est « oui », `Rejeter` vaut « non ». L'absence de réponse vaut toujours « non ».
+
 ## Références
 
 - **REF-001** : [ADR-0044 - Parcours `service-version-update`](0044-parcours-service-version-update-gate-leger-unique-ecriture-vault-version.md)

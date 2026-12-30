@@ -43,7 +43,7 @@ Les deux rapports remis, le Tech Lead les lit et rend la **synthèse unique** ([
 
 - **Au moins un constat critique / majeur, ou un point à décision humaine** (`verdict = BLOQUE`, `arbitrage_requis: true`). Halt-and-ask : issue bloquée et humain **notifié** ([`output-format`](../../protocols/output-format.md) § 5). Le Tech Lead présente **toute la synthèse en un message** ([`output-format`](../../protocols/output-format.md), proposition par défaut par décision) ; l'humain tranche élément par élément :
   - **Corriger** → un seul lot de correctifs par livrable (Docker / Terraform), puis re-revue des éléments corrigés (étape 6 du parcours), dans les tâches existantes rouvertes.
-  - **Rejeter** → retour en Production sur le livrable concerné pour une autre proposition, même boucle. L'écart reste ouvert.
+  - **Rejeter** → le correctif proposé n'est pas appliqué, sans autre proposition. L'écart reste ouvert ; `critical` / `major` : l'issue reste bloquée, pas de passage à la validation, solliciter l'humain sur la suite.
 
   Lecture de la réponse : `gate.py parse`, chaque ligne `candidats` consignée sur l'issue ; signature `securite-<domaine_correction>`, `stage: central-quality-control` ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »). Le gate ne s'ouvre que dans ce cas.
 - **Constats non critiques seulement, sans décision humaine.** Aucune question : un seul lot de correctifs par livrable, puis re-revue des éléments corrigés, dans les tâches existantes rouvertes. Les constats mineurs restants sont listés dans la [validation humaine granulaire](../validation/human-granular-validation.md).

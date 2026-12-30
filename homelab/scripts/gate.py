@@ -7,6 +7,7 @@
       ou consigne de notification (§ 5). Les identifiants D<n> viennent du registre.
       `--card F` : écrit aussi la question à choix (10 décisions par fichier : F, F-2, …) et
       réduit le tableau du message à l'identifiant, au contexte et à l'impact.
+      `alternatives` : liste de 4 valeurs au plus ; la carte porte un choix `Corriger : <valeur>` par alternative.
       Gate léger (`proposition-initiale`, type `light`) : le QUOI seulement. Sans décision,
       ni message ni notification (code 2). Blocs de COMMENT (Vault, actions) : gate `parametres`.
 
@@ -15,6 +16,9 @@
       clarification, jamais de devinette. Les réponses résolues sont écrites au registre.
       Chaque Corriger ou Rejeter résolu produit une ligne `[candidat-règle]` (clé `candidats`),
       sauf au gate `actions-humaines`, où « Accepter sauf » ne confirme par ailleurs rien.
+      « Accepter sauf » n'accepte pas non plus `vault-ecriture` ni `kestra-deploiement`.
+      Statut écrit : Accepter ou Corriger vers une alternative listée -> `validee` ; Rejeter -> `rejetee`
+      (jamais re-présentée) ; autre Corriger, et Rejeter au gate `actions-humaines` -> `a_representer`.
 
 Registre : `<D>/decisions.json`, `D` = `.a-valider/<id-tâche>/<stack>`. Numérotation globale :
 aucun identifiant n'est réutilisé. Python >= 3.9, bibliothèque standard uniquement.
@@ -38,7 +42,7 @@ from gate_candidates import SLUG, candidate_line
 
 REGISTRY = "decisions.json"
 VERSION = 1
-PENDING, TO_REPRESENT, VALIDATED = "en_attente", "a_representer", "validee"
+PENDING, TO_REPRESENT, VALIDATED, REJECTED = "en_attente", "a_representer", "validee", "rejetee"
 
 # Gate léger : le QUOI seulement (`output-format` § 3). Seul gate de type `light`.
 LIGHT_GATE = "proposition-initiale"
@@ -72,8 +76,12 @@ VERBS = {
 
 
 CARD_SIZE = 10
+# Une question porte 6 options au plus : Accepter, Rejeter et les alternatives.
+MAX_ALTERNATIVES = 4
 # Gate de confirmation : « fait » ou « pas fait », jamais de validation en bloc ni de candidat-règle.
 ACTIONS_GATE = "actions-humaines"
+# Proposition « oui » sur une action à impact : réponse propre exigée, jamais de validation en bloc.
+OWN_ANSWER_SIGNATURES = {"vault-ecriture", "kestra-deploiement"}
 
 
 class GateError(Exception):
@@ -182,6 +190,26 @@ def need(row: dict, n: int, *keys: str) -> list[str]:
     return [str(row[k]) for k in keys]
 
 
+def read_alternatives(row: dict, n: int) -> list[str]:
+    raw = row.get("alternatives")
+    if raw is None or raw == "":
+        return []
+    if not isinstance(raw, list) or not all(isinstance(a, str) and a.strip() for a in raw):
+        raise GateError(f"ligne {n} : `alternatives` doit être une liste de valeurs non vides")
+    values = [plain(a) for a in raw]
+    if len({fold(v) for v in values}) != len(values):
+        raise GateError(f"ligne {n} : `alternatives` en double")
+    if len(values) > MAX_ALTERNATIVES:
+        raise GateError(f"ligne {n} : {MAX_ALTERNATIVES} alternatives au plus, en retirer avant de présenter")
+    return values
+
+
+def alternatives_of(dec: dict) -> list[str]:
+    """Alternatives en liste. Registre antérieur (texte libre) : aucune valeur à proposer."""
+    raw = dec.get("alternatives")
+    return raw if isinstance(raw, list) else []
+
+
 def check_light_signature(signature: str, n: int, gate: str) -> None:
     if gate == LIGHT_GATE and signature not in QUOI_SIGNATURES:
         raise GateError(f"ligne {n} : décision `{signature}` hors QUOI, non admise au gate léger "
@@ -193,10 +221,15 @@ def register_decision(reg: dict, row: dict, n: int, gate: str) -> dict:
     fields = {
         "contexte": contexte,
         "proposition": proposition,
-        "alternatives": str(row.get("alternatives", "")).strip(),
+        "alternatives": read_alternatives(row, n),
+        "justification": str(row.get("justification", "")).strip(),
+        "compromis": str(row.get("compromis", "")).strip(),
         "impact": str(row.get("impact", "")).strip(),
     }
     ident = row.get("id")
+    known = find(reg, str(ident)) if ident else None
+    if fields["alternatives"] and (known or row).get("signature") in OWN_ANSWER_SIGNATURES:
+        raise GateError(f"ligne {n} : question en oui / non à impact, aucune alternative admise")
     if not ident:
         signature, stage = need(row, n, "signature", "stage")
         for label, value in (("signature", signature), ("stage", stage)):
@@ -254,15 +287,17 @@ def question(dec: dict) -> dict:
                    {"id": "rejeter", "label": "Rejeter", "description": "Pas encore réalisée"}]
     else:
         options = [{"id": "accepter", "label": "Accepter"},
-                   {"id": "corriger", "label": "Corriger", "description": "Écrire la valeur en réponse libre"},
+                   *({"id": f"corriger-{n}", "label": f"Corriger : {value}"}
+                     for n, value in enumerate(alternatives_of(dec), 1)),
                    {"id": "rejeter", "label": "Rejeter"}]
         if not fold(dec["proposition"]).startswith(("aucune", "a fournir")):
             options[0]["recommended"] = True
-    detail = f"Proposition : {plain(dec['proposition'])}"
-    if dec["alternatives"]:
-        detail += f". Alternatives : {plain(dec['alternatives'])}"
+    # Les valeurs des alternatives sont sur les boutons : la description ne les répète pas.
+    parts = [f"Proposition : {plain(dec['proposition'])}"]
+    parts += [f"{label} : {plain(dec[key])}" for key, label in (("justification", "Justification"),
+                                                              ("compromis", "Compromis")) if dec.get(key)]
     return {"id": dec["id"], "type": "single", "title": card_title(dec),
-            "description": detail, "options": options}
+            "description": ". ".join(p.rstrip(".") for p in parts), "options": options}
 
 
 def is_card(path: Path) -> bool:
@@ -362,9 +397,12 @@ def message(args, rows: list[dict], reg: dict, phase: str) -> str:
             out += [f"| {d['id']} | {cell(d['contexte'])} | {cell(d['impact'] or '—')} |" for d in decisions]
         else:
             out += ["| # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |", "| --- | --- | --- | --- | --- | --- |"]
-        expected = "Accepter / Rejeter" if args.gate == ACTIONS_GATE else "Accepter / Corriger (<valeur>) / Rejeter"
+        expected = "Accepter / Rejeter" if args.gate == ACTIONS_GATE else "Accepter / Corriger : <valeur> / Rejeter"
         for d in [] if args.card else decisions:
-            out.append(f"| {d['id']} | {cell(d['contexte'])} | {cell(d['proposition'])} | {cell(d['alternatives'] or '—')} | "
+            proposed = " — ".join(x for x in (d["proposition"], d.get("justification")) if x)
+            legacy = d["alternatives"] if isinstance(d["alternatives"], str) else ""  # registre antérieur
+            others = " — ".join(x for x in (" ; ".join(alternatives_of(d)) or legacy, d.get("compromis")) if x)
+            out.append(f"| {d['id']} | {cell(d['contexte'])} | {cell(proposed)} | {cell(others or '—')} | "
                        f"{cell(d['impact'] or '—')} | {expected} |")
     if deduits:
         out += ["", "## Paramètres déduits", "", "| Paramètre | Valeur | Source |", "| --- | --- | --- |", *deduits]
@@ -487,7 +525,6 @@ def parse_items(text: str) -> tuple[list[dict], list[str]]:
 # Réponse d'une question à choix : titre de la question, puis `- libellé (`option`)`,
 # `- Other: texte` ou `- Not answered`. Lecture stricte : un doute n'écrit rien.
 _CARD_HEAD = re.compile(r"(?i)^\s*answered the question\s*:")
-_CARD_OPTION = re.compile(r"^- (Accepter|Corriger|Rejeter) \(`(accepter|corriger|rejeter)`\)$")
 _CARD_OTHER = re.compile(r"(?i)^- other\s*:\s*(.*)$")
 _CARD_EXTRA = re.compile(r"(?im)^\s*(?:additional note|annotations)\s*:")
 _CARD_UNCLEAR = {"non", "no", "nok", "refus", "refuse", "oui", "ok"}
@@ -508,6 +545,17 @@ def free_answer(text: str) -> tuple[str | None, str]:
         if first not in VERBS:
             return None, text
     return "corriger", text
+
+
+def card_choices(dec: dict) -> dict[str, tuple[str, str]]:
+    """Lignes de choix admises pour une décision -> (verbe, valeur)."""
+    alternatives = alternatives_of(dec)
+    # `Corriger` seul : carte posée avant les options nommées.
+    choices = {"- Corriger (`corriger`)": ("corriger", "")}
+    for option in question(dec)["options"]:
+        verb, _, rank = option["id"].partition("-")
+        choices[f"- {option['label']} (`{option['id']}`)"] = (verb, alternatives[int(rank) - 1] if rank else "")
+    return choices
 
 
 def parse_card(text: str, pend: dict) -> tuple[list[dict], list[str]]:
@@ -542,17 +590,15 @@ def parse_card(text: str, pend: dict) -> tuple[list[dict], list[str]]:
     items: list[dict] = []
     for ident, lines in blocks.items():
         head = lines[0] if lines else ""
-        option = _CARD_OPTION.match(head)
-        if option and fold(option.group(1)) != option.group(2):
-            option = None
+        option = card_choices(pend[ident]).get(head)
         rest = lines[1:]
         verb, value = None, ""
         if head.lower() == "- not answered" and not rest:
             continue
         if option:
-            verb = option.group(2)
+            verb, value = option
             other = _CARD_OTHER.match(rest[0]) if rest else None
-            if verb == "corriger" and other:  # choix `Corriger`, puis valeur écrite à part
+            if head.endswith("(`corriger`)") and other:  # choix `Corriger`, puis valeur écrite à part
                 value = " ".join([other.group(1), *rest[1:]]).strip()
             elif rest:
                 verb = None
@@ -616,7 +662,8 @@ def interpret(text: str, reg: dict) -> dict:
                     record(ident, it["verbe"], it["valeur"])
         if excepted and not questions:
             for ident in pend:
-                if ident not in excepted and pend[ident].get("gate") != ACTIONS_GATE:
+                if (ident not in excepted and pend[ident].get("gate") != ACTIONS_GATE
+                        and pend[ident].get("signature") not in OWN_ANSWER_SIGNATURES):
                     answers[ident] = {"id": ident, "reponse": "accepter", "valeur": ""}
     else:
         items, qs = parse_items(text)
@@ -643,13 +690,24 @@ def interpret(text: str, reg: dict) -> dict:
     return {"statut": status, "reponses": list(answers.values()), "en_attente": remaining, "questions": questions}
 
 
+def status_after(dec: dict, answer: dict) -> str:
+    if answer["reponse"] == "accepter":
+        return VALIDATED
+    if dec.get("gate") == ACTIONS_GATE:  # « pas encore fait » : l'action est reposée
+        return TO_REPRESENT
+    if answer["reponse"] == "rejeter":
+        return REJECTED
+    listed = {fold(a) for a in alternatives_of(dec)}
+    return VALIDATED if fold(plain(answer["valeur"])) in listed else TO_REPRESENT
+
+
 def apply_answers(reg: dict, answers: list[dict]) -> None:
     stamp = now()
     for a in answers:
         dec = find(reg, a["id"])
         entry = {"reponse": a["reponse"], "valeur": a["valeur"], "le": stamp}
         dec["historique"].append(entry)
-        dec["statut"] = VALIDATED if a["reponse"] == "accepter" else TO_REPRESENT
+        dec["statut"] = status_after(dec, a)
 
 
 def candidates(reg: dict, answers: list[dict]) -> list[str]:

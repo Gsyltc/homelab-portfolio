@@ -30,8 +30,8 @@ Après l'analyse d'impact (OK, ou enjeux acceptés par l'humain), obtenir **une 
 ### Step 1 — Garde-fou absolu
 
 Aucune écriture Vault ni aucun lancement de `configure_service` **sans** l'acceptation humaine légère unique du Step 2.
-Un refus (ou une demande d'ajustement) n'écrit rien et ne déploie rien ; l'issue reste en
-En revue jusqu'à décision.
+Un refus ou une demande d'ajustement n'écrit rien et ne déploie rien. Sans réponse, l'issue reste
+En revue.
 
 ### Step 2 — Présenter l'analyse et demander le gate léger unique
 
@@ -44,7 +44,7 @@ chaque enjeu acceptés, avec la référence de l'acceptation dédiée :
 1. l'**écriture de la clé de version** (`VERSION`, ou chaque clé `VERSION_<NOM_DU_SERVICE>` concernée pour une stack multi-services) du montage `env_variables/data/<service>` dans Vault ;
 2. l'**intention de déployer** le service via Kestra (`configure_service`), à partir du fichier Terraform **existant** (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour Proxmox). Le lancement reste soumis au contrôle des valeurs et à l'accord distinct de `kestra-deployment`.
 
-Un refus ou une demande d'ajustement du scope ou de l'intention n'engage rien : le Tech Lead re-route le parcours. Le scope n'est jamais engagé en silence : sans cette présentation, aucune écriture Vault.
+`Rejeter` sur cette acceptation, qui porte l'intention (signature `intention`), annule la demande ([`conductor`](../../conductor.md), « La boucle aux gates »). Une demande d'ajustement du scope ou de l'intention n'engage rien : le Tech Lead re-route le parcours. Le scope n'est jamais engagé en silence : sans cette présentation, aucune écriture Vault.
 
 **Précondition** : si l'analyse a bloqué l'issue (halt), ce stage ne démarre que si l'acceptation formelle dédiée est tracée sur l'issue ([`version-impact-analysis`](../ideation/version-impact-analysis.md) Step 4) et le sensor [`version-impact-acceptance`](../../../sensors/sensors/version-impact-acceptance.md) est ✅ (gate `phase1-sortie-version-update`) ; sinon, rien n'est présenté ni écrit.
 

@@ -100,6 +100,8 @@ Les clés `humain` restent à créer par l'humain dans l'interface Vault.
 
   > Statut **Accepted** : acceptation du 2026-12-06 (`accepte_par`). Remplace l'[ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) : ses décisions 1, 2, 4, 5, 6 et 7 sont reprises telles quelles, sa décision 3 est remplacée.
 
+- **2026-12-30** : remplacement partiel par [ADR-0166](0166-homelab-options-de-validation-nommees.md). Est remplacée : la proposition par défaut « non » de la décision « écriture des clés Vault ». La proposition est « oui », `Rejeter` vaut « non ». L'absence de réponse vaut toujours « non ».
+
 ## Références
 
 - **REF-001** : [ADR-0054](0054-ecriture-vault-creation-cles-nouvelle-stack.md) — écriture Vault limitée à la création de clés.
