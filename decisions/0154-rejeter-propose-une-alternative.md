@@ -4,14 +4,14 @@ parties_prenantes: ""
 accepte_par: Sylvain Goubaud
 accepte_le: "2026-12-27"
 supersedes: "0153"
-superseded_by: ""
+superseded_by: "0165"
 ---
 
 # Rejeter propose une alternative, sauf au refus d'une ADR
 
 ## Status
 
-Accepted
+Superseded par [ADR-0165](0165-core-options-de-validation-nommees.md)
 
 ## Date de création
 
