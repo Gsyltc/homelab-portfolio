@@ -5,6 +5,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 
 ## [Non publié]
 
+### Changed
+- **Skill `uptime-kuma-read` : Kuma sans authentification** (HOM-785, ADR-0164 amendée). Sans `UPTIME_KUMA_USERNAME` ni `UPTIME_KUMA_PASSWORD`, aucun événement n'est émis ; un seul des deux est refusé et nommé.
+
 ### Added
 - **Skills `authentik-read` et `uptime-kuma-read`** (HOM-785, ADR-0164) : lecture seule d'Authentik (API v3, `GET` seuls, aucun secret client restitué) et d'Uptime Kuma (Socket.IO, seul l'événement `login` émis). Bibliothèque standard, tests hors ligne. `plugin.json` passe en `1.5.0`.
 - **Skill `pfsense-apex-aliases`** (HOM-570) : ajout et suppression d'aliases sur l'entrée apex (`host: ""`) du DNS Resolver via l'API officielle Netgate Nexus. URL et jeton externalisés (`PFSENSE_NEXUS_URL`, `PFSENSE_JWT` : base64 `user:password` → `POST /api/login`, ou JWT Bearer direct), aucun secret codé en dur ni affiché. Sauvegarde préalable obligatoire de `config` en JSON `0600` hors dépôt, read-modify-write sérialisé par `flock`, `POST .../services/dnsresolver` + `apply`. Trois sensors déterministes (`sensors/`, stdlib, verdicts `✅/⚠️/⛔`) : `apex-config-backup` (bloquant, pré-écriture), `apex-alias-state` (bloquant, présence/absence, intégrité de l'apex et des autres overrides, `dirty_subsystems` vide), `apex-alias-dns` (advisory, `--dns-strict` → bloquant). Rollback automatique de la sauvegarde si une écriture ou un sensor bloquant échoue, avec re-vérification. CLI `backup`/`add`/`delete`/`verify`/`rollback`, `--dry-run`, référence `references/api-nexus.md`, 7 tests hors ligne. `plugin.json` passe en `1.4.0`.

@@ -3,9 +3,10 @@
 
   uptime_kuma_read.py <nom-de-moniteur> [<nom> ...]
 
-Environnement : UPTIME_KUMA_URL (https), UPTIME_KUMA_USERNAME, UPTIME_KUMA_PASSWORD.
-Le seul événement émis est `login` (liste fermée READ_EVENTS) : Kuma envoie ensuite de lui-même les
-moniteurs et les notifications. Sortie : JSON limité aux champs listés. Code retour : 0 ; 2 si la
+Environnement : UPTIME_KUMA_URL (https) ; UPTIME_KUMA_USERNAME et UPTIME_KUMA_PASSWORD, tous deux
+définis (authentification) ou tous deux absents ou vides (authentification désactivée dans Kuma).
+Le seul événement émis est `login` (liste fermée READ_EVENTS), et aucun sans authentification : Kuma
+envoie de lui-même les moniteurs et les notifications. Sortie : JSON limité aux champs listés. Code retour : 0 ; 2 si la
 lecture est impossible (rien n'est écrit sur stdout).
 
 Python >= 3.9, bibliothèque standard.
@@ -71,24 +72,27 @@ def packet(event: str, payload: dict) -> str:
     return "420" + json.dumps([event, payload])
 
 
-def fetch(send, base: str, username: str, password: str) -> dict:
+def fetch(send, base: str, username: str = "", password: str = "") -> dict:
     root = f"{base.rstrip('/')}/socket.io/?EIO=4&transport=polling"
     opening = send(root)
     if not opening.startswith("0"):
         raise ReadError("poignée de main Socket.IO inattendue")
     url = f"{root}&sid={json.loads(opening[1:])['sid']}"
     send(url, "40")
-    connected, logged, data = False, False, {}
+    auth = bool(username and password)
+    connected, logged, data = False, not auth, {}
     deadline = time.monotonic() + TIMEOUT
     while not (logged and all(k in data for k in WANTED)):
         if time.monotonic() > deadline:
-            raise ReadError("délai dépassé avant la réception des moniteurs")
+            hint = "" if auth else " (l'authentification est-elle active dans Kuma ?)"
+            raise ReadError(f"délai dépassé avant la réception des moniteurs{hint}")
         for message in send(url).split(SEPARATOR):
             if message == "2":
                 send(url, "3")
             elif message.startswith("40") and not connected:
                 connected = True
-                send(url, packet("login", {"username": username, "password": password, "token": ""}))
+                if auth:
+                    send(url, packet("login", {"username": username, "password": password, "token": ""}))
             elif message.startswith("430"):
                 ack = json.loads(message[3:])[0]
                 if not ack.get("ok"):
@@ -96,6 +100,9 @@ def fetch(send, base: str, username: str, password: str) -> dict:
                 logged = True
             elif message.startswith("42["):
                 event = json.loads(message[2:])
+                if event[0] == "loginRequired" and not auth:
+                    raise ReadError("Uptime Kuma exige une authentification : définir UPTIME_KUMA_USERNAME "
+                                    "et UPTIME_KUMA_PASSWORD")
                 if event[0] in WANTED:
                     data[event[0]] = event[1]
             elif message in ("1", "41"):
@@ -133,13 +140,24 @@ def _strip_userinfo(url):
     return f"{scheme}://{host.rsplit('@', 1)[-1]}{slash}{path}" + ("?***" if query else "")
 
 
+def check_environment(url: str, username: str, password: str) -> str | None:
+    """Motif du refus, nommant la variable en cause ; None si la configuration est exploitable."""
+    if not url.startswith("https://"):
+        return "UPTIME_KUMA_URL non défini ou sans https"
+    if bool(username) != bool(password):
+        missing = "UPTIME_KUMA_PASSWORD" if username else "UPTIME_KUMA_USERNAME"
+        return f"{missing} non défini : définir les deux variables, ou aucune sans authentification"
+    return None
+
+
 def main(argv: list[str]) -> int:
     env = [os.environ.get(f"UPTIME_KUMA_{k}", "") for k in ("URL", "USERNAME", "PASSWORD")]
     if not argv:
         print("usage : uptime_kuma_read.py <nom-de-moniteur> [<nom> ...]", file=sys.stderr)
         return 2
-    if not env[0].startswith("https://") or not all(env):
-        print("UPTIME_KUMA_URL (https), UPTIME_KUMA_USERNAME ou UPTIME_KUMA_PASSWORD non défini", file=sys.stderr)
+    problem = check_environment(*env)
+    if problem:
+        print(problem, file=sys.stderr)
         return 2
     try:
         result = select(fetch(http_transport(), *env), argv)

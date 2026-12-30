@@ -8,6 +8,9 @@ ce fichier en donne la lecture chronologique côté produit.
 
 ## [Non publié]
 
+### Changed
+- **`homelab` : contrôle post-déploiement d'un Uptime Kuma sans authentification** (HOM-785, ADR-0164 amendée). La skill `uptime-kuma-read` lit les moniteurs sans identifiants quand ils sont absents ou vides.
+
 ### Fixed
 - **`homelab` : contrôle post-déploiement, `main_group` absent de `config.tfvars`** (HOM-785 ; sans ADR). Le script applique le défaut Terraform `Canada` au lieu de rendre « indisponible », ce qui bloquait la clôture des stacks concernées.
 

@@ -50,6 +50,41 @@ class KumaTest(unittest.TestCase):
             with self.assertRaises(uk.ReadError):
                 uk.packet(event, {})
 
+    def test_without_authentication(self):
+        sent = []
+        replies = iter(["40{}", uk.SEPARATOR.join([
+            "42" + json.dumps(["autoLogin"]),
+            "42" + json.dumps(["monitorList", MONITORS]),
+            "42" + json.dumps(["notificationList", []])])])
+
+        def send(url, body=None):
+            if body is not None:
+                sent.append(body)
+                return "ok"
+            return '0{"sid":"abc"}' if "sid=" not in url else next(replies)
+
+        out = uk.select(uk.fetch(send, "https://k.example"), ["searxng"])
+        self.assertEqual(out["monitors"][0]["interval"], 20)
+        self.assertEqual(sent, ["40", "1"])
+
+    def test_authentication_required(self):
+        replies = iter(["40{}", "42" + json.dumps(["loginRequired"])])
+
+        def send(url, body=None):
+            if body is not None:
+                return "ok"
+            return '0{"sid":"abc"}' if "sid=" not in url else next(replies)
+
+        with self.assertRaisesRegex(uk.ReadError, "UPTIME_KUMA_PASSWORD"):
+            uk.fetch(send, "https://k.example")
+
+    def test_environment(self):
+        self.assertIsNone(uk.check_environment("https://k", "", ""))
+        self.assertIsNone(uk.check_environment("https://k", "u", "p"))
+        self.assertIn("UPTIME_KUMA_PASSWORD non", uk.check_environment("https://k", "u", ""))
+        self.assertIn("UPTIME_KUMA_USERNAME non", uk.check_environment("https://k", "", "p"))
+        self.assertIn("UPTIME_KUMA_URL", uk.check_environment("http://k", "", ""))
+
     def test_frames_refused_at_transport(self):
         for body in ('42["add",{}]', '420["deleteMonitor",1]', "41", uk.packet("login", {}) + uk.SEPARATOR + "3"):
             with self.assertRaises((uk.ReadError, ValueError)):

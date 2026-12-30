@@ -121,6 +121,7 @@ Le total égal à la référence est accepté : la comparaison de toutes les val
 - `2026-12-29` — Risque accepté : un rapport écrit à la main passe cette vérification.
 - `2026-12-29` — NEG-002 : le jeton Authentik utilisé est en lecture seule.
 - `2026-12-29` — Comparaison : le tableau ne départage pas la décision d'ALT-001 ni d'ALT-003. ALT-001 est écartée parce que toutes les valeurs doivent être comparées, ALT-003 parce que la clôture ne pose aucune question.
+- `2026-12-30` — Uptime Kuma : sans identifiants, la lecture se fait sans authentification et n'émet aucun événement ; avec identifiants, la connexion est inchangée.
 
 ## Références
 
