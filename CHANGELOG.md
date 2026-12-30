@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **Guides d'utilisation `core` v2.4, `homelab` v2.4 et `matching-cv-ao` v2.1** (HOM-829) : nouveau sens des réponses de validation (ADR-0165 à 0167), et en `homelab` les propositions par défaut « oui » de l'écriture Vault et du déploiement Kestra.
 - **`homelab` : options de validation nommées** (HOM-823, ADR-0166). Une option `Corriger : <alternative>` par alternative (4 au plus), retenue sans saisie ; `Rejeter` rejette sans autre proposition et annule la demande sur la ligne d'intention ; à la livraison Git, `Commit seul` devient une alternative. L'écriture Vault et le déploiement Kestra proposent « oui » (`Rejeter` = non, sans réponse = non, réponse propre exigée). `gate.py` attend `alternatives` en liste.
 - **`core` : options de validation nommées** (HOM-823, ADR-0165). Mêmes réponses, avec la carte de question décrite au protocole de plateforme.
 - **`matching-cv-ao` : options de validation nommées** (HOM-823, ADR-0167). Mêmes réponses, avec la carte de question ; `Rejeter` sur un profil l'écarte.
