@@ -9,6 +9,9 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`homelab` : plusieurs notifications Uptime Kuma par stack** (HOM-785 ; sans ADR). Le contrôle post-déploiement compare la liste `kuma_notification_names` (défaut `["nodered"]`), qui remplace `kuma_notification_name` dans le module Terraform.
+
+### Changed
 - **`homelab` : contrôle post-déploiement d'un Uptime Kuma sans authentification** (HOM-785, ADR-0164 amendée). La skill `uptime-kuma-read` lit les moniteurs sans identifiants quand ils sont absents ou vides.
 
 ### Fixed

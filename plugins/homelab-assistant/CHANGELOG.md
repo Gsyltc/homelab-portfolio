@@ -6,6 +6,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Changed
+- **Skill `configuration-applications`** (HOM-785) : la variable facultative de notification Uptime Kuma devient la liste `kuma_notification_names`.
+
+### Changed
 - **Skill `uptime-kuma-read` : Kuma sans authentification** (HOM-785, ADR-0164 amendée). Sans `UPTIME_KUMA_USERNAME` ni `UPTIME_KUMA_PASSWORD`, aucun événement n'est émis ; un seul des deux est refusé et nommé.
 
 ### Added

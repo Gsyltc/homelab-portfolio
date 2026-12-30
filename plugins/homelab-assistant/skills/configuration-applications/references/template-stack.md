@@ -93,7 +93,7 @@ Les tableaux `kuma_interval`, `kuma_max_retries`, `kuma_retry_interval`, `kuma_t
 
 ### Uptime Kuma — variables facultatives du module
 
-Défauts définis dans `variables.tf` du module Terraform ; ne les écrire que si la stack s'en écarte : `kuma_url`, `kuma_tcp_name`, `kuma_ports`, `kuma_active`, `kuma_notification_name`.
+Défauts définis dans `variables.tf` du module Terraform ; ne les écrire que si la stack s'en écarte : `kuma_url`, `kuma_tcp_name`, `kuma_ports`, `kuma_active`, `kuma_notification_names` (liste, défaut `["nodered"]`).
 
 ### Authentik — configuration commune
 

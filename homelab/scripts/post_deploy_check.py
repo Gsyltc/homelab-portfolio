@@ -18,7 +18,7 @@ Une lecture antérieure à la fin du déploiement, ou vieille de plus de 15 minu
 
 Source des conventions comparées : module Terraform `terraform/swarm` du répertoire de travail.
 - `variables.tf` : noms et défauts de `kuma_*` (dont `kuma_tcp_name`, `kuma_ports`, `kuma_url`, `kuma_active`,
-  `kuma_notification_name`), `main_group` (défaut `Canada`), `forwardauth`, `oauth`, `skip_path_regex`, `publisher`.
+  `kuma_notification_names`), `main_group` (défaut `Canada`), `forwardauth`, `oauth`, `skip_path_regex`, `publisher`.
 - `main.tf` : index communs avec `service_url`, slug Authentik, groupe d'application `title(domain)`, groupe
   autorisé `main_group`, mode `forward_single`, outpost embarqué, tag de criticité `(kuma_level, domain)`,
   groupe Kuma `domain`, notification.
@@ -43,7 +43,7 @@ OK, GAP, UNAVAILABLE, NA = "✅", "⚠️", "⛔", "➖"
 # Défauts du module Terraform, repris quand `config.tfvars` omet la variable.
 DEFAULTS = {"kuma_interval": [120], "kuma_timeout": [20], "kuma_retry_interval": [60],
             "kuma_resend_interval": [30], "kuma_max_retries": [5], "kuma_level": "INFO",
-            "kuma_notification_name": "nodered", "kuma_active": True, "main_group": "Canada"}
+            "kuma_notification_names": ["nodered"], "kuma_active": True, "main_group": "Canada"}
 KUMA_VALUES = (("interval", "kuma_interval"), ("retryInterval", "kuma_retry_interval"),
                ("resendInterval", "kuma_resend_interval"), ("maxretries", "kuma_max_retries"))
 EMAIL_MAPPING = "OAuth Mapping: Email Verified: True"
@@ -415,7 +415,8 @@ def check_kuma(report: Report, tfvars: dict, data, prod: bool):
         report.compare(f"{subject} tag de criticité", True, [var("kuma_level"), tfvars.get("domain")] in tags)
         report.compare(f"{subject} groupe", str(tfvars.get("domain", "")).casefold(),
                        str(monitor.get("group")).casefold())
-        report.compare(f"{subject} notification", [var("kuma_notification_name")], monitor.get("notifications"))
+        report.compare(f"{subject} notifications", sorted(set(var("kuma_notification_names"))),
+                       sorted(monitor.get("notifications") or []))
 
 
 def main(argv: list[str] | None = None) -> int:
