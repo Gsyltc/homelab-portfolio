@@ -5,6 +5,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 
 ## [Non publié]
 
+### Added
+- **Skill `kestra-connexion-homelab`** (HOM-837) : versionnée dans le dépôt depuis la version du workspace et adaptée à Authentik (Basic du compte de service à chaque requête, à la place de `KESTRA_BASIC_AUTH`). Script de vérification en lecture seule `kestra_check.py`, tests hors ligne, interdiction de lire la source des flux, `mode=plan` soumis à la double validation. `plugin.json` passe en `1.6.0`.
+
 ### Changed
 - **Skill `configuration-applications`** (HOM-785) : la variable facultative de notification Uptime Kuma devient la liste `kuma_notification_names`.
 

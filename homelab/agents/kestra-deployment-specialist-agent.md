@@ -3,7 +3,8 @@ name: kestra-deployment-specialist-agent
 display_name: "Spécialiste Déploiement Kestra"
 description: >
     Spécialiste Déploiement Kestra du Homelab : orchestre les déploiements de services Proxmox ET stacks Docker Swarm via le flux Kestra disponible dans le workspace. Double validation avant lancement (Tech Lead + humain). Aucun lancement autonome.
-skills: []
+skills:
+  - kestra-connexion-homelab
 disallowedTools: Task
 tier: balanced
 ---
