@@ -67,6 +67,7 @@
   },
   "gate_exceptions": {
     "kestra-deployment": "explicit",
+    "post-deployment-check": "explicit",
     "rules-capitalization": "granular"
   }
 }

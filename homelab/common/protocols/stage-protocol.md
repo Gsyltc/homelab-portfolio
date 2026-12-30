@@ -111,7 +111,7 @@ Tout agent qui rédige une ADR (création, ou révision avant acceptation) lance
   - `none` : aucune sollicitation (Initialisation, stages de Production à livrable, stages du Déploiement qui consomment l'autorisation) ;
   - `light` : approbation intention / périmètre (Idéation) ;
   - `granular` : choix par choix (Cadrage ; arbitrage des impacts significatifs en fin de Production ; règles proposées de `rules-capitalization`) ;
-  - `explicit` : validation explicite + autorisation par action (Validation) et accord de lancement de `kestra-deployment`.
+  - `explicit` : validation explicite + autorisation par action (Validation) et accord de lancement de `kestra-deployment` et confirmation d'un déploiement manuel de `post-deployment-check`.
 - Boucle **Accepter / Corriger / Rejeter** par élément (voir [`../conductor.md`](../conductor.md)). Sur `Corriger` / `Rejeter`, retour au temps 3 pour l'élément concerné uniquement.
 
 ## Cycle de statut des sous-issues & barrière de stage

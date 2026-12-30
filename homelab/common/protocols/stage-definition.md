@@ -45,7 +45,7 @@ outputs: "<description libre des sorties>"
 | `sensors`, `scopes`, `inputs`, `outputs` | sensors importés, scopes actifs, entrées / sorties |
 | `lead_agent`, `support_agents`, `reviewer` | **fonctions** de l'équipe, validées contre les `display_name` des fiches de [`homelab/agents/`](../../agents/) et [`common/agents/`](../../../common/agents/) |
 | `review_class`, `review_artifact` | nature de la revue et livrable qui porte sa section `## Review` |
-| `human_gate` | sollicitation que le stage émet lui-même vers l'humain, et elle seule : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation), `none` (Déploiement, sauf `kestra-deployment` : `explicit`, et `rules-capitalization` : `granular`). Plafond de phase : un stage peut valoir moins, jamais plus. Une action déjà autorisée en amont vaut `none`, avec l'artefact d'autorisation en `consumes` requis |
+| `human_gate` | sollicitation que le stage émet lui-même vers l'humain, et elle seule : `none` (Initialisation), `light` (Idéation), `granular` (Cadrage / Production), `explicit` (Validation), `none` (Déploiement, sauf `kestra-deployment` et `post-deployment-check` : `explicit`, et `rules-capitalization` : `granular`). Plafond de phase : un stage peut valoir moins, jamais plus. Une action déjà autorisée en amont vaut `none`, avec l'artefact d'autorisation en `consumes` requis |
 
 ### `mode` — topologie de communication (qui parle à qui pendant le corps)
 
