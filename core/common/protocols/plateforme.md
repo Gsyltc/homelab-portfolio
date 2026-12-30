@@ -2,7 +2,12 @@
 
 Primitives dont le workflow dépend et leur mise en œuvre. Seules les primitives listées ici sont décrites ; les autres comportements de plateforme restent dans les fiches qui les citent.
 
-**Règle** : hors de ce fichier, aucun texte du workflow ne nomme un outil ou une plateforme, une commande ou une option de commande, une syntaxe de lien de mention, un identifiant de statut. La règle ne vise pas deux familles de commandes, écrites là où elles servent : celles du **harnais local** (interpréteur `python3` lançant, avec leurs options, les scripts de `core/scripts/`, de `core/sensors/` et du répertoire `scripts/` de la skill `laya`, racine `$CORE_HOME` ; exécution locale, sans appel à la plateforme d'exécution) et les commandes **Git** locales de mise à disposition (branche, commit, staging par hunk ; aucune commande de publication, de suppression ou de réécriture d'historique). Aucune commande de la plateforme d'exécution, syntaxe de mention ni identifiant de statut n'en relève. Primitive absente sur la plateforme : l'agent s'arrête et demande (halt-and-ask), sans repli. Deux exceptions, pour des primitives facultatives : l'**étiquette** de méthodologie (ne rien poser ; l'étiquette de notification n'est pas concernée) et les **statuts personnalisés de l'ADR** (étape sautée). Aucune ne porte une validation humaine ni un contrôle de sécurité.
+**Règle** : hors de ce fichier, aucun texte du workflow ne nomme un outil ou une plateforme, une commande ou une option de commande, une syntaxe de lien de mention, un identifiant de statut.
+
+- La règle ne vise pas deux familles de commandes, écrites là où elles servent : celles du **harnais local** (interpréteur `python3` lançant, avec leurs options, les scripts de `core/scripts/`, de `core/sensors/` et du répertoire `scripts/` de la skill `laya`, racine `$CORE_HOME` ; exécution locale, sans appel à la plateforme d'exécution) et les commandes **Git** locales de mise à disposition (branche, commit, staging par hunk ; aucune commande de publication, de suppression ou de réécriture d'historique). Aucune commande de la plateforme d'exécution, syntaxe de mention ni identifiant de statut n'en relève.
+- Primitive absente sur la plateforme : l'agent s'arrête et demande (halt-and-ask), sans repli.
+- La **question à choix** n'est pas visée : sans elle, le tableau de décisions répondu en texte porte la même validation humaine.
+- Deux exceptions, pour des primitives facultatives : l'**étiquette** de méthodologie (ne rien poser ; l'étiquette de notification n'est pas concernée) et les **statuts personnalisés de l'ADR** (étape sautée). Aucune ne porte une validation humaine ni un contrôle de sécurité.
 
 ## Primitives de base
 
@@ -11,6 +16,7 @@ Primitives dont le workflow dépend et leur mise en œuvre. Seules les primitive
 | **Annuaire d'agents** | Résolution de l'identifiant d'un agent par sa fonction. Résolu à chaque mention, jamais deviné ni figé | Délégation et retour A2A |
 | **Annuaire des humains** | Résolution de l'identifiant de l'humain demandeur. Jamais deviné | Mention humaine |
 | **Mention active** | Lien vers l'identifiant d'un agent (déclenche son run) ou d'un humain (le notifie). Un texte, un placeholder ou une auto-mention ne déclenchent rien ou créent un run parasite | Délégation, retour, gate humaine |
+| **Question à choix** | Question à options fermées, avec réponse libre, que l'humain tranche en un choix ; sinon tableau de décisions répondu en texte | Décisions à prendre ([`output-format.md`](output-format.md), § 2) |
 | **Accusé de déclenchement** | Retour de la plateforme après une mention : **accepté**, **refusé**, **regroupé** ou **différé**. Seul « accepté » démarre l'agent | Contrôle après chaque mention |
 | **Statut** | État de l'issue, en sept termes neutres : **à faire**, **en réserve**, **en cours**, **en revue** (travail remis, en attente de relecture par un agent ou un humain), **bloqué**, **terminé**, **annulé**. Deux statuts personnalisés : **ADR Proposée** (catégorie en cours) et **ADR Acceptée** (catégorie terminé) | Suivi du run, cycle de vie de l'ADR |
 | **Piste d'audit** | Fil de commentaires de l'issue, jamais écrasé | Traçabilité de chaque étape |
@@ -68,6 +74,11 @@ Règles :
 - **Annuaire d'agents** : `multica agent list --output json`. Lire `description` pour le routage (jamais `instructions`), `id` pour les mentions.
 - **Annuaire des humains** : `multica workspace member list --output json` (champ `user_id`).
 - **Mention d'agent** : `[@Label](mention://agent/<uuid>)`. **Mention humaine** : `[@Nom](mention://member/<user_id>)`. Sans lien valide (`@nom`, placeholder), personne n'est déclenché ni notifié.
+- **Question à choix** : carte de question, `multica issue question ask <issue-id> --file <carte.json> --content-file <message.md>` (`--parent` en réponse à un commentaire). Elle n'est jamais doublée d'une question en texte.
+  - 1 à 10 questions par carte, 2 à 6 options par question, donc 4 alternatives au plus avec `Accepter` et `Rejeter`. Au-delà de 10 décisions : cartes successives, chacune après la réponse à la précédente.
+  - `recommended` sur `Accepter` seul ; `allow_other` laissé actif.
+  - Réponse : commentaire `Answered the question:` du membre sollicité, sous la carte la plus récente ; toute autre réponse est ignorée et signalée.
+  - La carte termine le tour : la consigne de notification part **avant**, dans un commentaire séparé.
 - **Accusé de déclenchement** : champ `trigger_outcomes` de la réponse de `multica issue comment add`. Correspondance : accepté = déclenchement effectif, refusé = `blocked`, regroupé = `coalesced`, différé = `deferred`.
 - **Statut** : `multica issue status <id> <statut>`. Correspondance : à faire = `todo`, en réserve = `backlog`, en cours = `in_progress`, en revue = `in_review`, bloqué = `blocked`, terminé = `done`, annulé = `cancelled`. Statuts personnalisés : **ADR Proposée** = `adr_propos_e` (catégorie `in_progress`), **ADR Acceptée** = `adr_accept_e` (catégorie `done`).
 - **Enregistrement d'un commentaire** (lu par `peer_review.py --annonce`) : `multica issue comment list <issue-id> --thread <comment-id> --output json > <projet>/.a-valider/<issue>/annonce-<comment-id>.json`, sans retouche, puis `--commentaire <comment-id>`. Champs lus : `id`, `author_type` (`member` = humain), `author_id`, `content` ; mention humaine `[@Nom](mention://member/<user_id>)`.

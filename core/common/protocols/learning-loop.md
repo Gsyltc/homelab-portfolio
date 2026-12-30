@@ -8,7 +8,7 @@
 
 ## Contrat du `## Learn` d'une fiche de stage
 
-- **Journal sur l'issue** : pendant le travail, chaque correction, rejet ❌ ou reformulation 💬 humaine est consignée en commentaire comme **candidat-règle**. Le journal vit sur l'issue, jamais sur disque.
+- **Journal sur l'issue** : pendant le travail, chaque correction, rejet ❌ ou reformulation humaine en texte libre 💬 est consignée en commentaire comme **candidat-règle**. Le journal vit sur l'issue, jamais sur disque.
 - **Remontée** : au gate humain du stage (ou du gate suivant si le stage n'en porte pas), le coordinateur propose les candidats en règles courtes, avec couche et portée proposées.
 - **Persistance** : seuls les apprentissages **confirmés** s'écrivent dans `core/rules/`, par le cycle ci-dessous.
 - **Initialization** : les stages tiennent le journal mais **sautent** l'interaction liée au gate (bootstrap déterministe).
@@ -33,7 +33,7 @@
 
 1. **Capture** : toute correction, rejet ou reformulation humaine est un candidat-règle, tracé sur l'issue.
 2. **Remontée** : au point de validation humaine, le coordinateur propose les candidats en règles courtes.
-3. **Confirmation humaine** : l'humain garde ✅ / rejette ❌ / reformule 💬 chaque candidat séparément. Rien n'est écrit sans validation explicite.
+3. **Confirmation humaine** : l'humain garde ✅ / rejette ❌ / reformule en texte libre 💬 chaque candidat séparément. Rien n'est écrit sans validation explicite.
 4. **Contrôle de conflit** : précédence des couches, invariants non contournables et, pour toute règle `workspace`, contrôle sécurité systématique du Reviewer de sécurité (SEC-2 et SEC-4 pour les autres couches).
 5. **Écriture** : ajout au fichier de la couche, avec identifiant, date et lien vers l'issue d'origine.
 6. **Application** : au démarrage du **prochain** workflow, jamais dans l'exécution en cours.

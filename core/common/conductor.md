@@ -129,9 +129,9 @@ La méthodologie du projet est **découverte** à l'Initialization, **proposée*
 
 - **Découverte**, sans question : avec la primitive « Description de projet » ([`protocols/plateforme.md`](protocols/plateforme.md)), la description puis l'ADR du projet ; sinon la section `## Méthodologie` du `README.md` du projet puis l'ADR du projet (titre `Méthodologie de projet - <nom>`, statut `Accepted`). Aucun autre marqueur, étiquette ni demande n'est une source.
 - **`connue`** ⇒ la méthodologie est appliquée, sans question (`Aucune` est une valeur connue).
-- **`inconnue`** ⇒ OpenSpec est **proposé** à la première itération de la découverte : ligne distincte « Méthodologie de projet » du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md)). `Accepter` : OpenSpec. `Corriger` : une autre méthodologie, ou `Aucune`.
+- **`inconnue`** ⇒ OpenSpec est **proposé** à la première itération de la découverte : ligne distincte « Méthodologie de projet » du gate léger ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md)). `Accepter` : OpenSpec. `Corriger : Aucune` : aucune méthodologie. Autre méthodologie : texte libre.
 - **`a_confirmer`** (sources divergentes) ⇒ même ligne, avec les valeurs constatées. Aucun choix silencieux.
-- **Trace** après `Accepter` ou `Corriger` : ADR du projet `Méthodologie de projet - <nom>`, section `## Méthodologie` du README et, avec la primitive, ligne `Méthodologie - <nom>` de la description ; jamais d'écrasement ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md), Step 3).
+- **Trace** après `Accepter`, `Corriger` ou une autre méthodologie donnée en texte libre : ADR du projet `Méthodologie de projet - <nom>`, section `## Méthodologie` du README et, avec la primitive, ligne `Méthodologie - <nom>` de la description ; jamais d'écrasement ([`intent-scope-approval`](stages/ideation/intent-scope-approval.md), Step 3).
 
 « OpenSpec actif » signifie : méthodologie du projet = OpenSpec (connue, ou approuvée au gate). Avant le gate, l'état `inconnue` vaut proposition OpenSpec pour la seule lecture du contexte ([`openspec-context`](stages/ideation/openspec-context.md)) ; rien d'OpenSpec n'est écrit avant l'`Accepter`. « OpenSpec désactivé » couvre `Aucune` et toute autre méthodologie.
 
@@ -157,13 +157,21 @@ Le verdict de découverte est tracé sur l'issue (piste d'audit) à l'Initializa
 
 À chaque **validation humaine granulaire**, le coordinateur présente **chaque choix séparément** (choix, justification, alternative) et demande, **par élément** :
 
-- **✅ Accepter** : l'élément est validé, on avance.
-- **💬 Corriger** : le coordinateur ajuste et re-présente **cet élément seul**.
-- **❌ Rejeter** : la proposition est écartée ; le coordinateur en propose une autre et relance la validation **de cet élément seul**. Sur une question en oui / non (dont l'enregistrement d'un candidat-règle), `Rejeter` vaut « non ».
+- **✅ Accepter** : retient la proposition.
+- **💬 Corriger : `<alternative>`** : retient cette alternative, sans saisie. Une réponse par alternative proposée, aucune sans alternative.
+- **❌ Rejeter** : rejette la décision, sans autre proposition. Sur la ligne d'intention, il annule la demande.
+- **Texte libre** (« Autres ») : écarte la proposition ; l'humain dit ce qu'il veut, et le coordinateur re-présente **cet élément seul**.
 
-À la validation d'une ADR, `Rejeter` sur la décision, un choix ou un impact de sécurité refuse l'ADR ; sur une autre ligne, une alternative est proposée ([`design-and-decisions`](stages/inception/design-and-decisions.md), Step 5).
+Règles, pour une réponse en texte comme en question à choix :
 
-Jamais d'avancée sur un élément non validé. Jamais d'approbation globale « tout ou rien », y compris au gate unique de Construction ([`consolidation-handoff`](stages/construction/consolidation-handoff.md)).
+- **Élément rejeté mais nécessaire à la suite** : l'humain est sollicité.
+- **Toujours nécessaires à la suite** : un `SI-nnn`, une exigence de sécurité, un écart de sécurité et le verdict d'impact structurant. Sauf au gate de l'ADR, où `Rejeter` la refuse, `Rejeter` ne les écarte ni ne les abaisse : aucune commande `ecarter` ni `abaisser`, l'humain est sollicité.
+- **Correction d'une valeur** : « un `Corriger` » désigne l'alternative choisie ou une demande explicite en texte libre, citée en référence.
+- **Question en oui / non** (dont l'enregistrement d'un candidat-règle) : aucune alternative, `Rejeter` vaut « non ». Exception, retrait de fichiers après le refus d'une ADR : seul un « oui » explicite retire, `Accepter` ne retire rien.
+- **ADR** : `Rejeter` sur la décision, un choix ou un impact de sécurité refuse l'ADR ([`design-and-decisions`](stages/inception/design-and-decisions.md), Step 5).
+- **Présentation** : [`output-format.md`](protocols/output-format.md), § 2.
+
+Un élément rejeté n'est jamais appliqué. Jamais d'avancée sur un élément non validé. Jamais d'approbation globale « tout ou rien », y compris au gate unique de Construction ([`consolidation-handoff`](stages/construction/consolidation-handoff.md)).
 
 ### Résolution des questions / contradictions intra-stage
 
@@ -175,7 +183,7 @@ Question ouverte ou contradiction (entre décisions, besoins ou règles de couch
 
 ### Tenue du journal d'observations (candidats-règles)
 
-- Pendant un stage, chaque correction, rejet ❌ ou reformulation 💬 humaine sur un choix est consignée en commentaire comme **candidat-règle**.
+- Pendant un stage, chaque correction, rejet ❌ ou reformulation humaine en texte libre 💬 sur un choix est consignée en commentaire comme **candidat-règle**.
 - Au point de validation, le coordinateur remonte les candidats en règles courtes (couche + portée proposées).
 - Aucune règle n'est écrite sans validation humaine explicite ni contrôle de conflit.
 - Une règle apprise s'applique au **prochain** workflow, jamais en cours de route.
