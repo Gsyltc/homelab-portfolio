@@ -38,7 +38,7 @@ Pour chaque critère, renseigner le(s) profil(s) correspondant(s) avec les donn�
 
 ### Step 3 — Valider la grille · Coordinateur Matching + Humain
 
-Présenter la grille **en clair et en détail** (chaque critère + le(s) profil(s) qui y répond(ent), avec les données), puis demander la validation de la grille remplie (mention humaine) : Accepter / Corriger / Rejeter. L'artefact reste la source ; la présentation en reprend le contenu.
+Présenter la grille **en clair et en détail** (chaque critère + le(s) profil(s) qui y répond(ent), avec les données), puis demander la validation de la grille remplie (mention humaine) : `Accepter` / `Corriger : <alternative>` / `Rejeter`. L'artefact reste la source ; la présentation en reprend le contenu.
 
 ## Sensors
 
