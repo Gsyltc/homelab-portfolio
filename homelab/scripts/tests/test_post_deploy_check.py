@@ -92,6 +92,14 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("Kuma SearxNG interval : attendu 20, constaté 60", out)
 
+    def test_notification_list(self):
+        tfvars = TFVARS + 'kuma_notification_names = ["nodered", "Ntfy"]\n'
+        kuma = copy.deepcopy(KUMA)
+        kuma["monitors"][0]["notifications"] = ["Ntfy", "nodered"]
+        self.assertEqual(self.run_check(tfvars=tfvars, kuma=kuma)[0], 0)
+        self.assertEqual(self.run_check(tfvars=tfvars)[0], 1)  # une notification manque
+        self.assertEqual(self.run_check(kuma=kuma)[0], 1)  # une notification non déclarée
+
     def test_missing_middleware(self):
         routes = copy.deepcopy(ROUTES)
         routes["apps"][0]["middlewares"] = []
