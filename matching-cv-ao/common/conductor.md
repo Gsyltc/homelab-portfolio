@@ -52,7 +52,7 @@ flowchart TD
     P1 --> P2[2 — Matching]
     P2 --> P3[3 — Validation]
     P3 --> P4[4 — Clôture]
-    P3 -.->|Accepter/Corriger/Rejeter| P3
+    P3 -.->|Correction demandée| P3
 ```
 
 | Phase | N° | Stages | Gate humain |
@@ -82,15 +82,18 @@ Avant toute exécution, le coordinateur charge **le minimum**, puis **diffère**
 
 À chaque gate (légère ou granulaire), le coordinateur présente une gate **focalisée sur la décision** : décision en tête, faits-clés bornés, renvoi au YAML joint pour le détail complet — **sans recopier ni reformuler intégralement le YAML**. Il la clôt par la **mention humaine active** puis vérifie le déclenchement.
 
-À chaque gate granulaire, il présente **chaque profil séparément** et demande, par élément (les trois réponses et leur sens valent à toute gate) :
+À chaque gate granulaire, il présente **chaque profil séparément**.
 
-- **✅ Accepter** — validé, on avance.
-- **💬 Corriger** — l'humain reformule ; ajuster et re-présenter **cet élément uniquement**. Écarter un profil : `Corriger : exclure`.
-- **❌ Rejeter** — la proposition est écartée ; en proposer une autre et relancer **cet élément uniquement**. Sur une question en oui / non, `Rejeter` vaut « non ».
+Chaque décision est posée en **question à choix** quand la plateforme la fournit ([plateforme](protocols/plateforme.md)). Les réponses et leur sens valent à toute gate, en carte comme en texte :
 
-Toute autre réponse : demander une précision, ne rien deviner.
+- **✅ `Accepter`** — retient la proposition.
+- **💬 `Corriger : <alternative>`** — retient cette alternative, sans saisie. Une réponse par alternative proposée, aucune sans alternative.
+- **❌ `Rejeter`** — rejette la décision, sans autre proposition. Sur un profil, il écarte le profil. Sur la ligne d'intention (la demande elle-même), il annule la demande. Sur une question en oui / non, il vaut « non ».
+- **Texte libre** (« Autres ») — écarte la proposition : l'humain dit ce qu'il veut. Ajuster et re-présenter **cet élément uniquement**. Réponse ambiguë : demander une précision, ne rien deviner.
 
-**Boucle bornée (obligatoire)** : `max_iterations = 3` tours par élément, conditions de sortie et arbitrage humain définis dans [governance-security](protocols/governance-security.md) § Garde-fous (point 5). Ne jamais avancer sur un élément non validé.
+**Élément rejeté mais nécessaire à la suite** : solliciter l'humain, ne rien substituer.
+
+**Boucle bornée (obligatoire)** : `max_iterations = 3` tours par élément, conditions de sortie et arbitrage humain définis dans [governance-security](protocols/governance-security.md) § Garde-fous (point 5). Ne jamais avancer sur un élément non tranché.
 
 ## OBLIGATOIRE — Piste d'audit sur l'issue
 
@@ -131,7 +134,7 @@ sequenceDiagram
     H-->>S: Approbation
     S->>M: Délégation croisement (retenus)
     M-->>S: Retour (matching-resultats.yaml)
-    S->>H: Validation granulaire (Accepter/Corriger/Rejeter)
+    S->>H: Validation granulaire (Accepter / Corriger : alternative / Rejeter)
     H-->>S: Décisions par profil
     S->>H: Grille (si fournie)
     S->>H: Validation explicite (livraison)
