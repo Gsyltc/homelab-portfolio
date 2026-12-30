@@ -84,7 +84,7 @@ la spec l'interdit — §7.2.1 / §9.2).
     `VAULT_APPROLE_SECRET_ID` (jamais de `role_id`/`secret_id` en clair).
   - `traefik-manager-read` : `TRAEFIK_MANAGER_URL`, `TRAEFIK_MANAGER_API_KEY`.
   - `authentik-read` : `AUTHENTIK_URL`, `AUTHENTIK_API_TOKEN`.
-  - `uptime-kuma-read` : `UPTIME_KUMA_URL`, `UPTIME_KUMA_USERNAME`, `UPTIME_KUMA_PASSWORD`.
+  - `uptime-kuma-read` : `UPTIME_KUMA_URL` ; `UPTIME_KUMA_USERNAME` et `UPTIME_KUMA_PASSWORD` seulement si Kuma exige une authentification.
   - `pfsense-apex-aliases` : `PFSENSE_NEXUS_URL`, `PFSENSE_JWT` (jamais affichés ni écrits dans les sauvegardes ; cf. `skills/pfsense-apex-aliases/references/api-nexus.md`).
 - Les occurrences de `password` / `secret` présentes dans
   `dockerfile-validator` sont des **exemples pédagogiques** (Dockerfiles

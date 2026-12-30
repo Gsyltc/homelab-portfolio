@@ -10,7 +10,7 @@ metadata:
 
 ## Workflow
 
-- Step 1: Vérifier que UPTIME_KUMA_URL, UPTIME_KUMA_USERNAME et UPTIME_KUMA_PASSWORD sont définies
+- Step 1: Vérifier que UPTIME_KUMA_URL est définie ; identifiants seulement si Kuma exige une authentification
 - Step 2: Lister les noms des moniteurs à lire
 - Step 3: Lancer `python3 scripts/uptime_kuma_read.py <nom> [<nom> ...]`
 - Step 4: Contrôler le code retour (2 : lecture impossible, rapportée telle quelle)
@@ -24,10 +24,18 @@ metadata:
 
 Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
+## Authentification
+
+| `UPTIME_KUMA_USERNAME` et `UPTIME_KUMA_PASSWORD` | Comportement |
+|---|---|
+| tous deux définis | connexion par l'événement `login` |
+| tous deux absents ou vides | authentification désactivée dans Kuma : aucun événement émis |
+| un seul défini | refus (code 2), la variable manquante est nommée |
+
 ## Verrou de lecture seule
 
 - Uptime Kuma n'a pas de compte en lecture seule : le verrou est dans le script.
-- Seul l'événement `login` peut être émis (`READ_EVENTS`) ; les moniteurs arrivent ensuite d'eux-mêmes.
+- Seul l'événement `login` peut être émis (`READ_EVENTS`), et aucun sans authentification ; les moniteurs arrivent d'eux-mêmes.
 - Ne jamais élargir la liste, ni utiliser ces identifiants avec un autre client.
 - Le compte ne doit pas exiger de double authentification.
 
