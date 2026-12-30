@@ -11,7 +11,7 @@ flowchart LR
     P --> S[4 Sensors a l ecriture]
     S --> G[5 Verification gate a la frontiere]
     G --> V[6 Validation humaine granulaire]
-    V -.->|Rejeter / Corriger| P
+    V -.->|Corriger| P
 ```
 
 ### 1. Entrée — pré-requis et contexte
@@ -112,7 +112,7 @@ Tout agent qui rédige une ADR (création, ou révision avant acceptation) lance
   - `light` : approbation intention / périmètre (Idéation) ;
   - `granular` : choix par choix (Cadrage ; arbitrage des impacts significatifs en fin de Production ; règles proposées de `rules-capitalization`) ;
   - `explicit` : validation explicite + autorisation par action (Validation) et accord de lancement de `kestra-deployment` et confirmation d'un déploiement manuel de `post-deployment-check`.
-- Boucle **Accepter / Corriger / Rejeter** par élément (voir [`../conductor.md`](../conductor.md)). Sur `Corriger` / `Rejeter`, retour au temps 3 pour l'élément concerné uniquement.
+- Boucle **Accepter / Corriger / Rejeter** par élément (voir [`../conductor.md`](../conductor.md)). Élément `a_representer` : retour au temps 3 pour lui seul.
 
 ## Cycle de statut des sous-issues & barrière de stage
 

@@ -47,7 +47,7 @@ Présente si et seulement si l'**humain** doit intervenir. Tableau pour toutes l
 
 | # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |
 | --- | --- | --- | --- | --- | --- |
-| D<n> | <pourquoi la question se pose ; source> | ✅ <valeur concrète> — <justification> | <option B/C + compromis> | <fichiers, clés Vault, actions humaines> | Accepter / Corriger (<valeur>) / Rejeter |
+| D<n> | <pourquoi la question se pose ; source> | ✅ <valeur concrète> — <justification, champ à part> | <valeurs B ; C — compromis> | <fichiers, clés Vault, actions humaines> | Accepter / Corriger : <valeur> / Rejeter |
 
 Un `|` littéral dans une cellule s'écrit `\|`.
 
@@ -55,11 +55,13 @@ Règles :
 
 - **Chaque question porte une proposition par défaut**, formulée comme une valeur concrète et prête à être retenue. Répondre « Accepter » suffit à la valider.
 - **Pas de proposition possible** (information que seul l'humain détient, ex. nom d'un groupe, choix de goût) : écrire `aucune — <motif>` dans la colonne proposition et lister les options en alternatives. Ne jamais inventer une valeur.
+- **Alternatives** : valeurs prêtes à être retenues, 4 au plus. Au-delà, garder les 4 plus plausibles et citer les autres dans `compromis`. Une réponse `Corriger : <valeur>` égale à une alternative (casse et accents ignorés) la retient.
 - **Une valeur manquante bloque la question qui en dépend** : la question est posée avec `À fournir : <valeur attendue>`, jamais validée sans elle (ex. un scope `groups` ne se valide pas sans le nom du mapping). Voir [`conductor.md`](../conductor.md), « Élément dépendant d'une valeur manquante ».
 - Les questions sont regroupées en **un seul message par gate**. Toute valeur manquante connue au moment du gate y figure. Pas de questions posées au fil de l'eau.
-- **Une ligne sans alternative réelle n'est pas une décision** (source unique, valeur imposée par la documentation ou une convention) : elle va dans le bloc « Paramètres déduits » (§4), pas dans le tableau. Le sensor `preselection-complete` avertit, sans rejeter, quand une pré-sélection n'a ni alternative ni marqueur « déduit ».
+- **Une ligne sans alternative réelle n'est pas une décision** (source unique, valeur imposée par la documentation ou une convention) : elle va dans le bloc « Paramètres déduits » (§4), pas dans le tableau (une question en oui / non reste une décision). Le sensor `preselection-complete` avertit, sans rejeter, quand une pré-sélection n'a ni alternative ni marqueur « déduit ».
+- **Sens des réponses** (`Accepter`, `Corriger`, `Rejeter`) : [`conductor.md`](../conductor.md), « La boucle aux gates ».
 - Les décisions sont indépendantes les unes des autres. L'humain répond par élément (`D1 Accepter, D2 Corriger : …`, ou `Accepter sauf D4 Corriger : …`).
-  - « Accepter sauf … » vaut un `Accepter` explicite pour chaque identifiant présenté, sauf ceux listés avec leur verbe. Chaque ligne est tracée séparément au registre.
+  - « Accepter sauf … » vaut un `Accepter` explicite pour chaque identifiant présenté, sauf ceux listés avec leur verbe, les actions humaines et les signatures `vault-ecriture` et `kestra-deploiement`, qui attendent leur propre réponse. Chaque ligne est tracée séparément au registre.
   - Un silence ne vaut jamais `Accepter` : sans réponse, rien n'est validé.
 - **Clés Vault dans une décision** : nom, catégorie et état seulement ; jamais une valeur.
 - **Livrables à relire** : si le gate porte sur des fichiers, ajouter avant les décisions `### Livrables à relire`, une puce par fichier (chemin en code inline, sous `.a-valider/<id-tâche>/<stack>/` avant dépôt).
@@ -68,7 +70,13 @@ Règles :
 
 ### Question à choix
 
-Quand la plateforme fournit la primitive « Question à choix » ([`plateforme.md`](plateforme.md)), les décisions sont posées par elle : une question par décision, `Accepter` / `Corriger` / `Rejeter`. La section `## Décisions à prendre` ne garde que `#`, contexte et impact. Au-delà de la limite d'une question, les décisions sont posées par lots successifs, sous une seule notification par gate.
+Quand la plateforme fournit la primitive « Question à choix » ([`plateforme.md`](plateforme.md)), les décisions sont posées par elle : une question par décision.
+
+- Options : `Accepter`, une `Corriger : <alternative>` par alternative (aucune sans alternative), `Rejeter`. Au gate `actions-humaines` : `Accepter` (fait), `Rejeter` (pas fait).
+- Texte libre : écarte la proposition, l'humain dit ce qu'il veut.
+- Description : proposition, justification et compromis, sans répéter les valeurs des alternatives.
+
+La section `## Décisions à prendre` ne garde que `#`, contexte et impact. Au-delà de la limite d'une question, les décisions sont posées par lots successifs, sous une seule notification par gate.
 
 ### Production par script
 
@@ -84,7 +92,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 | `sensor` | `sensor`, `declenchement`, `artefact`, `verdict` (`conforme` / `ecart` / `indisponible`), `detail` | ligne de `## Sensors` |
 | `blocage` | `text`, ou `cle` + `motif` (motifs Vault du § « Points bloquants ») | puce de `## Points bloquants` |
 | `livrable` | `path` | puce de `### Livrables à relire` |
-| `decision` | `contexte`, `proposition`, `alternatives`, `impact`, `signature`, `stage`, `secret` (booléen, facultatif), `id` (re-présentation seulement) | ligne du tableau |
+| `decision` | `contexte`, `proposition`, `alternatives` (liste de 4 valeurs au plus, `[]` sans alternative), `justification` et `compromis` (facultatifs), `impact`, `signature`, `stage`, `secret` (booléen, facultatif), `id` (re-présentation seulement) | ligne du tableau |
 | `deduit` | `parametre`, `valeur`, `source` | ligne de `## Paramètres déduits` (§4) |
 | `vault` | `montage`, `cle`, `categorie`, `etat`, `proposition` et `besoin` (facultatifs) | ligne de `## Valeurs Vault` (§4) |
 | `action` | `text` | puce de `## Actions humaines à réaliser` (§4) |
@@ -93,7 +101,7 @@ python3 "$CORE_HOME/homelab/scripts/gate.py" render --dir <répertoire de relect
 - `--gate` : `proposition-initiale` (gate léger de QUOI), `parametres`, `synthese-qa-securite`, `validation-finale`, `validation-n8n`, `validation-home-assistant`, `actions-humaines`, `regles`, `blocage` (`--phase` requis). Il fixe la phase et l'action de la mention finale et de la notification (§5).
 - `--gate-type` : `light` si et seulement si le gate est `proposition-initiale` (défaut du gate) ; `granular` par défaut ailleurs. Toute autre combinaison est refusée.
 - Gate non posté : sans décision ni point bloquant, `render` refuse (code 2) le message **et** la notification.
-- Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Après Corriger ou Rejeter, la ligne est re-présentée avec son `id`.
+- Les identifiants `D<n>` viennent du registre `decisions.json` ([`review-directory.md`](review-directory.md)) : numérotation globale, aucun identifiant réutilisé. Seule une ligne `a_representer` est re-présentée avec son `id` : ni une alternative retenue, ni un rejet (sauf au gate `actions-humaines`).
 - `--card <fichier.json>` écrit la carte de question (10 décisions par fichier) et réduit le tableau.
 - Une ligne ou une réponse qui contient un secret probable est refusée sans être recopiée.
 - `--part notification` produit la consigne du §5 à la place du message.

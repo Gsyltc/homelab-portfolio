@@ -110,6 +110,8 @@ La référence est la décision retenue.
 - 2026-12-14 : la clé de version n'est plus écrite par `vault-keys-write` mais par le stage `version-key-write`, sans autorisation propre ([ADR-0111](0111-version-image-placeholder-et-ecriture-cle-version.md)). La décision 3 de la validation humaine l'exclut de la liste montrée.
 - 2026-12-14 : un stage `remote-push` suit `vault-keys-write` et `version-key-write` et précède `kestra-deployment`, qui le citent dans leur voie standard ([ADR-0112](0112-push-distant-apres-depot-des-fichiers-homelab.md)).
 
+- **2026-12-30** : remplacement partiel par [ADR-0166](0166-homelab-options-de-validation-nommees.md). Est remplacée : la proposition par défaut « non » de la décision 3. La proposition est « oui », `Rejeter` vaut « non ». L'absence de réponse vaut toujours « non ».
+
 ## Références
 
 - **REF-001** : [ADR-0091 - Phase Déploiement distincte de la Validation](0091-phase-deploiement-distincte-de-la-validation.md)

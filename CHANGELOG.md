@@ -9,6 +9,9 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **`homelab` : options de validation nommées** (HOM-823, ADR-0166). Une option `Corriger : <alternative>` par alternative (4 au plus), retenue sans saisie ; `Rejeter` rejette sans autre proposition et annule la demande sur la ligne d'intention ; à la livraison Git, `Commit seul` devient une alternative. L'écriture Vault et le déploiement Kestra proposent « oui » (`Rejeter` = non, sans réponse = non, réponse propre exigée). `gate.py` attend `alternatives` en liste.
+- **`core` : options de validation nommées** (HOM-823, ADR-0165). Mêmes réponses, avec la carte de question décrite au protocole de plateforme.
+- **`matching-cv-ao` : options de validation nommées** (HOM-823, ADR-0167). Mêmes réponses, avec la carte de question ; `Rejeter` sur un profil l'écarte.
 - **`homelab` : plusieurs notifications Uptime Kuma par stack** (HOM-785 ; sans ADR). Le contrôle post-déploiement compare la liste `kuma_notification_names` (défaut `["nodered"]`), qui remplace `kuma_notification_name` dans le module Terraform.
 
 ### Changed

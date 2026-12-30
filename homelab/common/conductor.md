@@ -144,11 +144,18 @@ Les valeurs de secrets / variables Vault ne sont récupérées (skill `homelab-v
 
 À chaque point de validation humaine granulaire, le Tech Lead présente **chaque choix / recommandation séparément** (choix, justification, alternative) et demande, **par élément** :
 
-- **✅ Accepter** — l'élément est validé, on avance
-- **💬 Corriger** — l'humain reformule ; le Tech Lead ajuste et re-présente cet élément uniquement
-- **❌ Rejeter** — la proposition est écartée ; le Tech Lead en propose une autre et relance la validation de cet élément uniquement
+- **✅ Accepter** — la proposition est retenue
+- **💬 Corriger : `<alternative>`** — l'alternative est retenue, sans saisie ni nouvelle présentation (exception : lignes `n8n-appel-<n>` et `home-assistant-appel-<n>` de [`human-granular-validation`](stages/validation/human-granular-validation.md), où l'appel est reproduit puis re-présenté)
+- **❌ Rejeter** — la décision est rejetée, sans autre proposition
+- **Autre réponse** (`Corriger : <valeur>` hors alternatives, texte libre d'une question à choix) — la proposition est écartée ; le Tech Lead applique ce que dit l'humain et re-présente cet élément uniquement
 
-Sur une question en oui / non, `Rejeter` vaut « non » : aucune autre proposition n'est présentée. Au gate de l'ADR de service, `Rejeter` sur certaines lignes refuse l'ADR ([`service-adr`](stages/cadrage/service-adr.md) Step 6).
+Portée de `Rejeter` :
+
+- **Ligne d'intention** : la demande est annulée. Arrêter le workflow sans autre production, consigner l'annulation, libérer les verrous ([`governance-security.md`](protocols/governance-security.md) § Concurrence), issue terminée.
+- **Élément rejeté mais nécessaire à la suite** : solliciter l'humain (nouvelle ligne `À fournir : <valeur attendue>`, ou point bloquant), sans proposer d'autre valeur.
+- **Question en oui / non** : vaut « non ».
+- **Gate de l'ADR de service** : sur certaines lignes, il refuse l'ADR ([`service-adr`](stages/cadrage/service-adr.md) Step 6).
+- **Gate `actions-humaines`** : « pas encore fait », l'action est reposée.
 
 **Élément dépendant d'une valeur manquante** :
 
@@ -166,7 +173,7 @@ Si l'humain choisit « Accepter » sans fournir la valeur, l'élément reste **e
 
 1. Présenter : `gate.py render` ([`protocols/output-format.md`](protocols/output-format.md) § 2) attribue les identifiants ; le Tech Lead ne numérote jamais.
 2. Lire la réponse : `gate.py parse`. Code 3 : poser les questions de clarification (ou redemander les éléments `en_attente`), sans deviner.
-3. Corriger / Rejeter : ajuster l'élément, le re-présenter avec son `id`. Seul un élément `validee` avance.
+3. `a_representer` : ajuster l'élément, le re-présenter avec son `id`. `rejetee` : ne pas le re-présenter. Seul un élément `validee` avance ; un élément `rejetee` sort de la suite.
 
 ### Résolution des questions / contradictions intra-stage
 
@@ -276,7 +283,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 
 - **Validation humaine granulaire** (chaque choix validé / rejeté séparément)
 - **Aucune action à impact** (dépôt de fichiers, écriture de clés Vault, flux Kestra, application n8n / Home Assistant) sans validation humaine explicite
-- **Mise à disposition par Git : deux validations humaines distinctes** — à la décision 2, proposition par défaut ✅ `Commit + Push + PR/MR` (sur `Rejeter`, `Commit seul` est proposé et attend `Accepter` ; `Corriger` libre) couvre commit, push et ouverture de la PR/MR ; la fusion demande **toujours** une seconde approbation humaine explicite, postérieure à la remontée du lien. Aucun agent ne fusionne ni n'initie de fusion, sur GitHub comme sur GitLab ; pas de push direct sur `main`/`ci`/`master`, pas de force push, pas de secret. Après confirmation du merge : vérifier le commit dans `origin/master`, basculer sur `master`, `git pull --ff-only` en préservant les modifications non commitées de l'humain, arrêt et signalement sur divergence ; jamais `reset --hard`, `clean`, `stash` automatique.
+- **Mise à disposition par Git : deux validations humaines distinctes** — à la décision 2, proposition par défaut ✅ `Commit + Push + PR/MR` (alternative `Commit seul` ; `Rejeter` ne livre rien ; réponse libre admise) couvre commit, push et ouverture de la PR/MR ; la fusion demande **toujours** une seconde approbation humaine explicite, postérieure à la remontée du lien. Aucun agent ne fusionne ni n'initie de fusion, sur GitHub comme sur GitLab ; pas de push direct sur `main`/`ci`/`master`, pas de force push, pas de secret. Après confirmation du merge : vérifier le commit dans `origin/master`, basculer sur `master`, `git pull --ff-only` en préservant les modifications non commitées de l'humain, arrêt et signalement sur divergence ; jamais `reset --hard`, `clean`, `stash` automatique.
 - **Contrôle sécurité** systématique, porté par l'Analyste QA et l'Architecte de sécurité Homelab
 
 **Traçabilité** :
@@ -336,7 +343,7 @@ sequenceDiagram
         S->>M: Delegue Cadrage puis Production (sans lecture MCP)
         M-->>S: proposition_n8n - modifications, diagramme, appels et annulations
         S->>H: Validation granulaire - une decision par appel
-        H-->>S: Accepter / Corriger / Rejeter (Corriger ou Rejeter : retour a n8n-produce)
+        H-->>S: Accepter / Corriger / Rejeter (Corriger : retour a n8n-produce)
         S->>M: Delegue n8n-application sur autorisation_appels_n8n
         M-->>S: flux_n8n_applique ou issue bloquee apres annulation
     else Flux Home Assistant, scope home-assistant-ecriture (PHASES 2 a 5)
@@ -345,7 +352,7 @@ sequenceDiagram
         S->>Hu: Delegue Cadrage puis Production (sans lecture MCP)
         Hu-->>S: proposition_home_assistant - modifications, diagramme, appels et annulations
         S->>H: Validation granulaire - une decision par appel
-        H-->>S: Accepter / Corriger / Rejeter (Corriger ou Rejeter : retour a home-assistant-produce)
+        H-->>S: Accepter / Corriger / Rejeter (Corriger : retour a home-assistant-produce)
         S->>Hu: Delegue home-assistant-application sur autorisation_appels_home_assistant
         Hu-->>S: modification_home_assistant_appliquee ou issue bloquee apres annulation
     end

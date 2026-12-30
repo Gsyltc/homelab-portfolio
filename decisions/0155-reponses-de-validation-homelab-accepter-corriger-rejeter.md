@@ -91,3 +91,7 @@ Les autres règles des décisions remplacées en partie restent en vigueur.
 - **REF-003** : [ADR-0081 - Capture des candidats-règles](0081-capture-des-candidats-regles-a-l-arbitrage.md) — remplace
 - **REF-004** : [ADR-0135 - ADR de suivi des services](0135-adr-de-suivi-des-services-et-stacks-homelab.md) — remplace
 - **REF-005** : [ADR-0137 - Mise à disposition par PR ou MR](0137-creation-de-mr-fusion-humaine-et-alignement-local.md) — remplace
+
+## Historique des amendements
+
+- **2026-12-30** : remplacement partiel par [ADR-0166](0166-homelab-options-de-validation-nommees.md). Sont remplacés : le sens de `Rejeter` (« une autre proposition est présentée »), `Commit seul` proposé après `Rejeter`, l'alternative proposée sur les autres lignes de l'ADR de service et le sens de `Corriger` sur une alternative nommée. Le reste de la décision est en vigueur.

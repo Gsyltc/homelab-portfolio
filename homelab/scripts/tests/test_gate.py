@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import gate  # noqa: E402
 import gate_candidates  # noqa: E402
 
-DEC = ('{{"type":"decision","contexte":"{c}","proposition":"✅ {p}","alternatives":"{a}","impact":"aucun",'
+DEC = ('{{"type":"decision","contexte":"{c}","proposition":"✅ {p}","alternatives":["{a}"],"impact":"aucun",'
        '"signature":"sig","stage":"stage-test"}}')
 
 
@@ -208,7 +208,7 @@ class TestPhaseGates(GateCase):
 
     def test_light_gate_refuses_comment_representation(self):
         self.render(lines(quoi("fqdn", "fqdn")))
-        self.parse("D1 Corriger : autre")
+        self.parse("D1 Corriger : autre valeur")
         row = quoi("fqdn", "fqdn").replace('{"type":"decision"', '{"type":"decision","id":"D1"')
         code, _, err = self.light(lines(row))
         self.assertEqual(code, 2)
@@ -291,7 +291,7 @@ class TestCard(GateCase):
         self.assertNotIn("Réponse attendue", out)
         questions = json.loads(path.read_text(encoding="utf-8"))["questions"]
         self.assertEqual([q["id"] for q in questions], ["D1", "D2"])
-        self.assertEqual([o["id"] for o in questions[0]["options"]], ["accepter", "corriger", "rejeter"])
+        self.assertEqual([o["id"] for o in questions[0]["options"]], ["accepter", "corriger-1", "rejeter"])
 
     def test_more_than_ten_decisions_split(self):
         _, path = self.card(*[f"d{i}" for i in range(11)])
@@ -370,6 +370,116 @@ class TestCard(GateCase):
         other.write_text("{}", encoding="utf-8")
         self.card("seule")
         self.assertTrue(other.exists())
+
+
+class TestNamedOptions(GateCase):
+    def present(self, alternatives: object, **fields: str) -> tuple[int, str, str]:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        row = {"type": "decision", "contexte": "auth", "proposition": "oidc", "alternatives": alternatives,
+               "signature": "auth", "stage": "stage-test", **fields}
+        return self.render(json.dumps(row) + "\n", "parametres", "--card", str(self.dir / "carte.json"))
+
+    def question(self) -> dict:
+        return json.loads((self.dir / "carte.json").read_text(encoding="utf-8"))["questions"][0]
+
+    def reply(self, choice: str) -> tuple[int, dict]:
+        return self.parse(f"Answered the question:\n\nD1 — auth\n{choice}\n")
+
+    def test_one_option_per_alternative(self):
+        self.assertEqual(self.present(["forwardauth", "aucune"], justification="SSO natif.",
+                                      compromis="moins intégré")[0], 0)
+        question = self.question()
+        self.assertEqual([o["label"] for o in question["options"]],
+                         ["Accepter", "Corriger : forwardauth", "Corriger : aucune", "Rejeter"])
+        self.assertEqual(question["description"],
+                         "Proposition : oidc. Justification : SSO natif. Compromis : moins intégré")
+
+    def test_no_alternative_no_corriger_option(self):
+        self.present([])
+        self.assertEqual([o["id"] for o in self.question()["options"]], ["accepter", "rejeter"])
+
+    def test_chosen_alternative_is_recorded_as_corriger_with_value(self):
+        self.present(["forwardauth", "basic (interne)"])
+        code, data = self.reply("- Corriger : basic (interne) (`corriger-2`)")
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["reponses"], [{"id": "D1", "reponse": "corriger", "valeur": "basic (interne)"}])
+        self.assertEqual(self.statuses(), {"D1": "validee"})
+        self.assertIn("retenue=basic (interne)", data["candidats"][0])
+
+    def test_alternative_typed_in_text_is_retained(self):
+        self.present(["forwardauth"])
+        self.parse("D1 Corriger : ForwardAuth")
+        self.assertEqual(self.statuses(), {"D1": "validee"})
+
+    def test_free_text_is_represented(self):
+        self.present(["forwardauth"])
+        self.reply("- Other: ldap")
+        self.assertEqual(self.statuses(), {"D1": "a_representer"})
+
+    def test_option_not_matching_the_registry_records_nothing(self):
+        self.present(["forwardauth"])
+        for choice in ("- Corriger : ldap (`corriger-1`)", "- Corriger : forwardauth (`corriger-2`)"):
+            code, data = self.reply(choice)
+            self.assertEqual((code, data["reponses"]), (3, []), choice)
+
+    def test_rejected_line_gets_no_other_proposal(self):
+        self.present(["forwardauth"])
+        self.reply("- Rejeter (`rejeter`)")
+        self.assertEqual(self.statuses(), {"D1": "rejetee"})
+        code, _, err = self.present(["basic"], id="D1")
+        self.assertEqual(code, 2)
+        self.assertIn("statut rejetee", err)
+
+    def test_alternatives_must_be_a_short_distinct_list(self):
+        for value, fragment in [("forwardauth", "liste"), ([""], "liste"), ([1], "liste"),
+                                (["a", "A"], "en double"), (list("abcde"), "4 alternatives au plus")]:
+            code, _, err = self.present(value)
+            self.assertEqual(code, 2, value)
+            self.assertIn(fragment, err)
+        self.assertFalse((self.dir / gate.REGISTRY).exists())
+        self.assertEqual(self.present(list("abcd"))[0], 0)
+        self.assertEqual(len(self.question()["options"]), 6)
+
+    def test_pending_registry_with_text_alternatives_is_readable(self):
+        self.present([])
+        registry = self.registry()
+        registry["decisions"][0]["alternatives"] = "forwardauth (plus simple)"
+        gate.save_registry(self.dir, registry)
+        self.assertEqual([o["id"] for o in gate.question(registry["decisions"][0])["options"]],
+                         ["accepter", "rejeter"])
+        code, data = self.reply("- Corriger (`corriger`)\n- Other: forwardauth")
+        self.assertEqual(code, 0, data)
+        self.assertEqual(self.statuses(), {"D1": "a_representer"})
+
+
+class TestImpactYesNo(GateCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.dir.mkdir(parents=True, exist_ok=True)
+        base = {"type": "decision", "proposition": "oui", "alternatives": [], "stage": "stage-test"}
+        lines_ = [json.dumps({**base, "contexte": s, "signature": s})
+                  for s in ("depot-chemins", "vault-ecriture", "kestra-deploiement")]
+        code, _, err = self.render("\n".join(lines_) + "\n", "validation-finale", "--card",
+                                   str(self.dir / "carte.json"))
+        self.assertEqual(code, 0, err)
+
+    def test_card_offers_yes_as_accept_and_no_as_reject(self):
+        for question in json.loads((self.dir / "carte.json").read_text(encoding="utf-8"))["questions"]:
+            self.assertEqual([o["id"] for o in question["options"]], ["accepter", "rejeter"])
+
+    def test_impact_question_refuses_alternatives(self):
+        row = {"type": "decision", "contexte": "vault", "proposition": "oui", "alternatives": ["plus tard"],
+               "signature": "vault-ecriture", "stage": "stage-test"}
+        code, _, err = self.render(json.dumps(row) + "\n", "validation-finale")
+        self.assertEqual(code, 2)
+        self.assertIn("aucune alternative", err)
+
+    def test_bulk_accept_leaves_impact_questions_pending(self):
+        code, data = self.parse("Accepter sauf D1 Rejeter")
+        self.assertEqual((code, data["statut"], data["en_attente"]), (3, "partiel", ["D2", "D3"]))
+        code, data = self.parse("D2 Accepter, D3 Rejeter")
+        self.assertEqual(code, 0, data)
+        self.assertEqual(self.statuses(), {"D1": "rejetee", "D2": "validee", "D3": "rejetee"})
 
 
 class TestHumanActions(GateCase):
@@ -452,7 +562,7 @@ class TestParse(GateCase):
         self.assertEqual(data["statut"], "ok")
         self.assertEqual(self.answers(data), {
             "D1": ("accepter", ""), "D2": ("corriger", "nfs, avec option"), "D3": ("rejeter", ""), "D4": ("accepter", "")})
-        self.assertEqual(self.statuses(), {"D1": "validee", "D2": "a_representer", "D3": "a_representer", "D4": "validee"})
+        self.assertEqual(self.statuses(), {"D1": "validee", "D2": "a_representer", "D3": "rejetee", "D4": "validee"})
 
     def test_id_lists_and_case(self):
         _, data = self.parse("d1, D2 et D3 accepter ; D4 corriger: x")
@@ -565,7 +675,7 @@ class TestParse(GateCase):
 
 class TestCandidates(GateCase):
     def present(self, *decisions: dict) -> None:
-        base = {"type": "decision", "contexte": "ctx", "proposition": "✅ nfs", "alternatives": "local",
+        base = {"type": "decision", "contexte": "ctx", "proposition": "✅ nfs", "alternatives": ["local"],
                 "impact": "aucun", "stage": "stage-test"}
         lines = ['{"type":"resume","text":"r"}'] + [json.dumps({**base, **d}) for d in decisions]
         self.assertEqual(self.render("\n".join(lines) + "\n")[0], 0)
