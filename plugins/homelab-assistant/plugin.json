@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "homelab-assistant",
-  "version": "1.4.0",
-  "description": "Plugin homelab regroupant les skills DevOps/Homelab : configuration de stacks Terraform, génération de docker-compose, validation de Dockerfile, accès Vault, lecture Traefik Manager et gestion des aliases DNS apex Netgate Nexus.",
+  "version": "1.5.0",
+  "description": "Plugin homelab regroupant les skills DevOps/Homelab : configuration de stacks Terraform, génération de docker-compose, validation de Dockerfile, accès Vault, lecture seule de Traefik Manager, d'Authentik et d'Uptime Kuma et gestion des aliases DNS apex Netgate Nexus.",
   "author": {
     "name": "Sylvain Goubaud",
     "url": "https://github.com/Gsyltc"

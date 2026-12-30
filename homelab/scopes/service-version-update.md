@@ -30,6 +30,8 @@ en **trois temps** :
    service (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour
    Proxmox).
 
+Le [contrôle post-déploiement](../common/stages/deploiement/post-deployment-check.md), en lecture seule, suit le déploiement et précède la clôture.
+
 ```mermaid
 flowchart TD
     IA[version-impact-analysis - IDEATION] -->|enjeu : breaking change / version non stable / migration| BL[Issue bloquee - arbitrage humain]
@@ -40,7 +42,8 @@ flowchart TD
     GATE -->|non| NO[Aucune ecriture - aucun deploiement]
     GATE -->|oui| VW[version-update-application - DEPLOIEMENT - ecriture Vault VERSION]
     VW --> KD[kestra-deployment - controle des valeurs, acces Kestra puis accord unique de lancement - configure_service sur Terraform existant]
-    KD --> DONE[Service deploye en nouvelle version]
+    KD --> PC[post-deployment-check - lecture seule]
+    PC --> DONE[Service deploye en nouvelle version]
 ```
 
 ## Convention des clés de version dans Vault

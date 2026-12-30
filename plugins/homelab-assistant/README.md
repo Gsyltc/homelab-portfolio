@@ -19,13 +19,15 @@ plugins/homelab-assistant/
 ├── CHANGELOG.md
 ├── README.md
 └── skills/
+    ├── authentik-read/               # SKILL.md + scripts/ + tests/
     ├── configuration-applications/   # SKILL.md + references/
     ├── docker-composer/              # SKILL.md + references/
     ├── dockerfile-validator/         # SKILL.md + scripts/ + references/ + examples/ + tests/
     ├── homelab-vault-access/         # SKILL.md
     ├── pfsense-apex-aliases/         # SKILL.md + scripts/ + sensors/ + references/
     ├── terraform-qa/                 # SKILL.md + references/
-    └── traefik-manager-read/         # SKILL.md
+    ├── traefik-manager-read/         # SKILL.md
+    └── uptime-kuma-read/             # SKILL.md + scripts/ + tests/
 ```
 
 Chaque dossier immédiat sous `skills/` contient un `SKILL.md` conforme à la
@@ -39,12 +41,14 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
+| `authentik-read` | Tech Lead Homelab — lecture seule d'applications Authentik (contrôle post-déploiement) | `scripts/`, `tests/` |
+| `uptime-kuma-read` | Tech Lead Homelab — lecture seule des moniteurs Uptime Kuma (contrôle post-déploiement) | `scripts/`, `tests/` |
 | `configuration-applications` | Spécialiste Terraform — configuration des stacks (`.tf`/`.tfvars`) | `references/` (authentification, criticités Kuma, domaines, template) |
 | `docker-composer` | Spécialiste Docker / Analyste QA — génération de `docker-compose.yml` | `references/` (network, template ; tag d'image `${VERSION}`) |
 | `dockerfile-validator` | Analyste QA — lint/audit/scan de Dockerfile (stacks *build-from-source* uniquement) | `scripts/`, `references/`, `examples/`, `tests/` |
 | `terraform-qa` | Analyste QA — vérification adversariale d'une configuration Terraform (`.tf`/`.tfvars`) | `references/` (cloudflare-dns-nb) |
 | `homelab-vault-access` | Spécialiste Docker / Analyste QA / Spécialiste Terraform — accès Vault (AppRole), lecture seule sauf quatre écritures encadrées : les clés de version `VERSION` / `VERSION_<NOM_DU_SERVICE>` (mise à jour d'un service), ces mêmes clés à la création seule sur la version validée au Cadrage (ADR-0111, sans question), les clés `generable` d'une nouvelle stack préfixées `to_change` et les clés `humain` à valeur déduite validée (ADR-0057, sur « oui » explicite) | — |
-| `traefik-manager-read` | Spécialiste Docker / Analyste QA / Architecte sécurité — lecture Traefik Manager | — |
+| `traefik-manager-read` | Tech Lead / Spécialiste Docker / Analyste QA / Architecte sécurité — lecture Traefik Manager | — |
 | `pfsense-apex-aliases` | Ajout / suppression d'aliases sur l'entrée apex du DNS Resolver Netgate Nexus (`PFSENSE_NEXUS_URL`, `PFSENSE_JWT`), sauvegarde préalable, sensors et rollback automatique | `scripts/`, `sensors/` (manifestes + tests), `references/api-nexus.md` |
 
 La skill de notifications (`ntfy-notifications`) est **mutualisée** : son porteur
@@ -79,6 +83,8 @@ la spec l'interdit — §7.2.1 / §9.2).
   - `homelab-vault-access` : `VAULT_ADDR`, `VAULT_APPROLE_ROLE_ID`,
     `VAULT_APPROLE_SECRET_ID` (jamais de `role_id`/`secret_id` en clair).
   - `traefik-manager-read` : `TRAEFIK_MANAGER_URL`, `TRAEFIK_MANAGER_API_KEY`.
+  - `authentik-read` : `AUTHENTIK_URL`, `AUTHENTIK_API_TOKEN`.
+  - `uptime-kuma-read` : `UPTIME_KUMA_URL`, `UPTIME_KUMA_USERNAME`, `UPTIME_KUMA_PASSWORD`.
   - `pfsense-apex-aliases` : `PFSENSE_NEXUS_URL`, `PFSENSE_JWT` (jamais affichés ni écrits dans les sauvegardes ; cf. `skills/pfsense-apex-aliases/references/api-nexus.md`).
 - Les occurrences de `password` / `secret` présentes dans
   `dockerfile-validator` sont des **exemples pédagogiques** (Dockerfiles

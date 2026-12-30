@@ -156,6 +156,7 @@ Règle de pré-sélection : la proposition par défaut est le résultat de la pr
 | Validation n8n (`human-granular-validation`, voie `n8n-ecriture` : appels, publication) | validation | valider les modifications et les appels |
 | Validation Home Assistant (`human-granular-validation`, voie `home-assistant-ecriture` : appels, activation) | validation | valider les modifications et les appels |
 | Actions humaines avant lancement (`kestra-deployment`, `actions-humaines`) | déploiement | confirmer les actions réalisées |
+| Confirmation d'un déploiement manuel (`post-deployment-check`, `actions-humaines`) | déploiement | confirmer les actions réalisées |
 | Règles proposées (`rules-capitalization`) | clôture | statuer sur les règles proposées |
 | Blocage | phase courante | débloquer la situation |
 

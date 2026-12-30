@@ -17,7 +17,7 @@ requires_stage_any_of: {standard: [required-parameters-collection, human-granula
 sensors: [vault-placeholder-absent]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
 inputs: "Fichiers déposés et vérifiés (parcours standard) ou autorisation du gate léger unique + Terraform existant (service-version-update)"
-outputs: "Déploiement Kestra lancé après un accord humain unique, postérieur au contrôle des valeurs et à la confirmation des actions humaines"
+outputs: "Déploiement Kestra lancé après un accord humain unique, postérieur au contrôle des valeurs et à la confirmation des actions humaines ; état final de l'exécution"
 ---
 
 # Déploiement Kestra (autorisation puis lancement)
@@ -106,6 +106,8 @@ Aucun contrôle antérieur n'est réutilisé.
 ### Step 6 — Lancer le flux
 
 Juste avant l'appel, relire les versions : une différence annule l'accord ; retour au Step 2. Le lancement n'a lieu qu'avec le Step 2 conforme, l'accès du Step 3, les actions confirmées au Step 3 bis, l'accord du Step 4 et le rejeu du Step 5 conforme. Le Tech Lead ordonne alors au **Spécialiste Déploiement Kestra** de lancer `configure_service` ; sans cet ordre, le Spécialiste ne lance rien.
+
+Le Spécialiste attend la fin de l'exécution, en lecture seule, et rend son identifiant et son état final (réussie, en échec, interrompue). `deploiement_kestra_si_demande` porte cet état, consommé par [`post-deployment-check`](post-deployment-check.md). Une exécution dont l'état ne peut être lu n'est jamais rendue réussie.
 
 ## Sensors
 

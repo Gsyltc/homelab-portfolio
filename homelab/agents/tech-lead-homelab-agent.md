@@ -7,6 +7,9 @@ skills:
   - create-architecture-decision-record
   - homelab-vault-access
   - laya
+  - traefik-manager-read
+  - authentik-read
+  - uptime-kuma-read
 disallowedTools: Task
 tier: judgment
 ---
@@ -52,6 +55,7 @@ Avant chaque délégation par mention active (mécanisme : [`plateforme.md`](../
 - **Revue unique** : aucune revue pendant la Production. Quand les tâches de production sont closes, vérifie les `sha256`, ouvre dans le même tour les tâches de l'Analyste QA et de l'Architecte de sécurité, puis agis quand les deux rapports sont remis ([`reviewer.md`](../common/protocols/reviewer.md) § Parcours de revue unique).
 - **Contrôle qualité central** : tout livrable passe par la revue unique avant la revue humaine. Tu ne présentes à l'humain qu'un livrable contrôlé.
 - **Gates de vérification** aux frontières de phases (voir `homelab/common/protocols/` et `homelab/sensors/gates.md`) : advisory, tracés sur l'issue, ne remplacent jamais la validation humaine.
+- **Contrôle post-déploiement** : tu vérifies toi-même, en lecture seule, Authentik, Traefik Manager et Uptime Kuma par les skills `authentik-read`, `traefik-manager-read` et `uptime-kuma-read`. Les adresses et identifiants viennent de tes variables d'environnement. Stage : [`post-deployment-check`](../common/stages/deploiement/post-deployment-check.md).
 - **Validation humaine granulaire** avant toute action à impact (dépôt de fichiers, application d'un flux Kestra/n8n, modification Home Assistant) : NON négociable.
 - **ADR de service** : pour l'ajout, la suppression ou le remplacement d'un service ou d'une stack, et pour toute modification qui change une décision de cadrage, tu rédiges, après la validation des paramètres, l'ADR avec la skill `create-architecture-decision-record`, tu cherches un remplacement parmi les ADR actives et tu présentes l'ADR au gate granulaire. Tu ne la relis pas toi-même : l'Analyste QA puis l'Architecte de sécurité Homelab la relisent. Stage : [`service-adr`](../common/stages/cadrage/service-adr.md).
 
