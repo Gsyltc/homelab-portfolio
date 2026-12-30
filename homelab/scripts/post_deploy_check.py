@@ -18,7 +18,7 @@ Une lecture antérieure à la fin du déploiement, ou vieille de plus de 15 minu
 
 Source des conventions comparées : module Terraform `terraform/swarm` du répertoire de travail.
 - `variables.tf` : noms et défauts de `kuma_*` (dont `kuma_tcp_name`, `kuma_ports`, `kuma_url`, `kuma_active`,
-  `kuma_notification_name`), `forwardauth`, `oauth`, `skip_path_regex`, `publisher`.
+  `kuma_notification_name`), `main_group` (défaut `Canada`), `forwardauth`, `oauth`, `skip_path_regex`, `publisher`.
 - `main.tf` : index communs avec `service_url`, slug Authentik, groupe d'application `title(domain)`, groupe
   autorisé `main_group`, mode `forward_single`, outpost embarqué, tag de criticité `(kuma_level, domain)`,
   groupe Kuma `domain`, notification.
@@ -43,7 +43,7 @@ OK, GAP, UNAVAILABLE, NA = "✅", "⚠️", "⛔", "➖"
 # Défauts du module Terraform, repris quand `config.tfvars` omet la variable.
 DEFAULTS = {"kuma_interval": [120], "kuma_timeout": [20], "kuma_retry_interval": [60],
             "kuma_resend_interval": [30], "kuma_max_retries": [5], "kuma_level": "INFO",
-            "kuma_notification_name": "nodered", "kuma_active": True}
+            "kuma_notification_name": "nodered", "kuma_active": True, "main_group": "Canada"}
 KUMA_VALUES = (("interval", "kuma_interval"), ("retryInterval", "kuma_retry_interval"),
                ("resendInterval", "kuma_resend_interval"), ("maxretries", "kuma_max_retries"))
 EMAIL_MAPPING = "OAuth Mapping: Email Verified: True"
@@ -245,8 +245,9 @@ def check_authentik(report: Report, tfvars: dict, data, prod: bool):
             report.add(GAP, subject, "application absente")
             continue
         url = item(tfvars.get("service_url"), i)
+        main_group = tfvars.get("main_group", DEFAULTS["main_group"])
         missing = [k for k, v in (("service_url", url), ("domain", tfvars.get("domain")),
-                                  ("main_group", tfvars.get("main_group"))) if not v]
+                                  ("main_group", main_group)) if not v]
         if mode == "oauth" and item(tfvars.get("allowed_redirect_uris"), i) is None:
             missing.append("allowed_redirect_uris")
         if missing:
@@ -257,7 +258,7 @@ def check_authentik(report: Report, tfvars: dict, data, prod: bool):
         report.compare(f"{subject} URL de lancement", str(url).rstrip("/"),
                        str(app.get("meta_launch_url")).rstrip("/"))
         groups = [b.get("group") for b in app.get("bindings", []) if b.get("enabled") and not b.get("negate")]
-        report.compare(f"{subject} groupes autorisés", [tfvars.get("main_group")], groups)
+        report.compare(f"{subject} groupes autorisés", [main_group], groups)
         kind = "proxy" if mode == "forwardauth" else "oauth2"
         report.compare(f"{subject} type de provider", kind, app.get("provider_type"))
         if app.get("provider_type") != kind:

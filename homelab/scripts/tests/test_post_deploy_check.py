@@ -142,10 +142,19 @@ class CheckTest(unittest.TestCase):
             pdc.main(["--tfvars", "x", "--environment", "prod", "--since", "x", "--report", "x"])
 
     def test_missing_expected_value_is_unavailable(self):
-        for line in ('main_group = "Canada"', 'service_url = [ "https://search.example.org" ]',
+        for line in ('service_url = [ "https://search.example.org" ]',
                      "kuma_timeout = [ 8 ]"):
             tfvars = TFVARS.replace(line, "kuma_timeout = []" if "timeout" in line else "")
             self.assertEqual(self.run_check(tfvars=tfvars)[0], 2, line)
+
+    def test_main_group_terraform_default(self):
+        tfvars = TFVARS.replace('main_group = "Canada"', "")
+        self.assertEqual(self.run_check(tfvars=tfvars)[0], 0)
+        app = copy.deepcopy(AUTHENTIK)
+        app["apps"]["searxng"]["bindings"][0]["group"] = "Autre"
+        self.assertEqual(self.run_check(tfvars=tfvars, authentik=app)[0], 1)
+        empty = TFVARS.replace('main_group = "Canada"', 'main_group = ""')
+        self.assertEqual(self.run_check(tfvars=empty)[0], 2)
 
     def test_stale_read_and_report_integrity(self):
         with tempfile.TemporaryDirectory() as tmp:

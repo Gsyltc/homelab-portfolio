@@ -8,6 +8,9 @@ ce fichier en donne la lecture chronologique côté produit.
 
 ## [Non publié]
 
+### Fixed
+- **`homelab` : contrôle post-déploiement, `main_group` absent de `config.tfvars`** (HOM-785 ; sans ADR). Le script applique le défaut Terraform `Canada` au lieu de rendre « indisponible », ce qui bloquait la clôture des stacks concernées.
+
 ### Added
 - **`homelab` : contrôle en lecture seule après le déploiement d'un service** (HOM-785, ADR-0164). Nouveau stage `post-deployment-check` : le Tech Lead compare Authentik, Traefik Manager et Uptime Kuma à la configuration attendue (`post_deploy_check.py`) ; écart ou contrôle indisponible : issue bloquée et notification ; déploiement manuel : confirmation de l'humain attendue. Nouvelles skills `authentik-read` et `uptime-kuma-read`. Plugin `homelab-assistant` 1.5.0. Prérequis : variables d'environnement du Tech Lead et agent à resynchroniser.
 
