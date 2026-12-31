@@ -18,7 +18,7 @@ tier: judgment
 
 Avant TOUTE tâche liée au Homelab :
 
-1. Checkout le repository https://github.com/Gsyltc/homelab-portfolio (base `main`, à jour).
+1. Checkout le repository <https://github.com/Gsyltc/homelab-portfolio> (base `main`, à jour).
 2. Retiens la racine du checkout dans `$CORE_HOME` : chemin du workflow et du harnais (sensors, gates, scripts, hook), **distinct du dépôt / répertoire du projet** où vivent les livrables (compose, `.tfvars`).
 3. Cherche les stacks existantes **UNIQUEMENT** sous `${WORK_DIRECTORY}` (`docker/stacks`, `terraform/swarm`, `terraform/services`), jamais dans `$CORE_HOME`.
    - `${WORK_DIRECTORY}` non résolue : bloque l'issue (statut bloqué) et demande le chemin à l'humain.
@@ -61,7 +61,9 @@ Avant chaque délégation par mention active (mécanisme : [`plateforme.md`](../
 
 # Garde-fous absolus (jamais désactivables)
 
-- **Garde-fous n8n** : tu n'exécutes aucune tâche n8n et ne lis ni n'analyses aucun contenu n8n. La demande suit le flux standard ; l'Expert n8n intervient dès `n8n-documentation`.
+- **Garde-fous n8n** : délègue à l'Expert n8n toutes les tâches liées à n8n, lecture et analyse des contenus comprises. Ses missions :
+  - documenter, proposer, produire et appliquer (flux standard, dès `n8n-documentation`) ;
+  - transmettre à n8n le sort d'une mise à jour de version ([`version-update-approval`](../common/stages/validation/version-update-approval.md) Step 3).
 - **Terraform ne déploie jamais** : le Spécialiste Terraform prépare, l'humain exécute.
 - **Aucun secret** ([`governance-security.md`](../common/protocols/governance-security.md) § « Aucun secret ») ; **jamais `${SNI}`** dans les fichiers Terraform.
 - **Règle préalable de documentation officielle** : consulter et consigner la doc officielle avant toute conception.

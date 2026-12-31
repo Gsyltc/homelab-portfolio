@@ -12,7 +12,7 @@ Définitions conformes (front-matter YAML + corps Markdown) des agents de l'équ
 | Architecte de sécurité Homelab | [security-architect-homelab-agent.md](security-architect-homelab-agent.md) | **Jugement sécurité** : hardening et sécurité de base des stacks (secrets, exposition, permissions, durcissement, Traefik). Contrôleur sécurité de la couche `global` de la mémoire de règles. Relit aussi l'ADR d'un service ou d'une stack (ajout, modification, suppression ou remplacement) (revue de sécurité adversariale). Périmètre limité à la sécurité de base d'un homelab (pas de conformité réglementaire). |
 | Spécialiste Terraform | [terraform-specialist-agent.md](terraform-specialist-agent.md) | Écrit/modifie les `.tf`/`.tfvars`. **N'exécute jamais** init/apply/destroy ; pas de `${SNI}`. |
 | Spécialiste Déploiement Kestra | [kestra-deployment-specialist-agent.md](kestra-deployment-specialist-agent.md) | Orchestre les déploiements de services Proxmox ET stacks Docker Swarm via le flux Kestra. Double validation avant lancement (Tech Lead + humain). Aucun lancement autonome. |
-| Expert n8n | [n8n-expert-agent.md](n8n-expert-agent.md) | Crée/modifie/diagnostique les flux n8n via MCP. Flux standard, intervient dès `n8n-documentation`. |
+| Expert n8n | [n8n-expert-agent.md](n8n-expert-agent.md) | Crée/modifie/diagnostique les flux n8n via MCP. Flux standard, intervient dès `n8n-documentation` ; retour de mise à jour de version vers n8n. |
 | Expert Home Assistant | [home-assistant-expert-agent.md](home-assistant-expert-agent.md) | Documente, propose, applique sur autorisation et analyse Home Assistant via MCP officiel. Flux standard, intervient dès `home-assistant-documentation`. |
 
 ## Agent partagé (non dupliqué ici)

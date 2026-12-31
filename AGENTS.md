@@ -70,7 +70,7 @@ ils ne s'exécutent jamais conjointement sur une même issue ou un même livrabl
    `docker-compose`, une config Terraform de stack, un flux n8n, une automatisation
    Home Assistant, des secrets Vault, des routes Traefik ?
    → Suivre **`homelab/common/conductor.md`** (coordinateur : **Tech Lead Homelab** ; source unique — stages sous `homelab/common/stages/`, protocoles sous `homelab/common/protocols/`).
-   - n8n : flux standard, triage `domain-triage` ; le Tech Lead ne lit ni n'analyse aucun contenu n8n, l'Expert N8n intervient dès `n8n-documentation`.
+   - n8n : flux standard, triage `domain-triage` ; le Tech Lead ne lit ni n'analyse aucun contenu n8n, l'Expert N8n intervient dès `n8n-documentation`, et pour le retour de mise à jour de version.
 
 2. **La demande porte-t-elle sur l'architecture d'une solution / d'un système** —
    documentation d'architecture (DAS), ADR, diagrammes C4/Archimate/PlantUML/CALM,

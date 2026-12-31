@@ -4,7 +4,7 @@ phase: deploiement
 execution: CONDITIONAL
 condition: "Voie standard ou version ; sous suppression de service, seule l'attestation « sans objet » est produite"
 lead_agent: Tech Lead Homelab
-support_agents: [Agent de notifications]
+support_agents: [Agent de notifications, Expert n8n]
 mode: inline
 summary_confirmation: required
 reviewer: null
@@ -32,11 +32,11 @@ Vérifier que le service déployé correspond à la configuration attendue dans 
 
 - **Suppression de service** (`type_demande_service`) : produire `controle_post_deploiement` « sans objet : suppression de service », sans question.
 - **Exécution Kestra réussie** (`deploiement_kestra_si_demande`) : passer au Step 2.
-- **Exécution Kestra en échec ou interrompue** : issue bloquée, notification, aucun contrôle.
+- **Exécution Kestra en échec ou interrompue** : issue bloquée, notification, retour n8n `échec` sous `service-version-update` (Step 5), aucun contrôle.
 - **Aucun lancement Kestra** (déploiement manuel, refus ou flux injoignable) : demander à l'humain de confirmer le déploiement (gate `actions-humaines`, une ligne `decision`, signature `action-humaine`, `stage: post-deployment-check`, proposition « service déployé »), avec notification, puis attendre.
   - `Accepter` : déployé, passer au Step 2.
   - `Rejeter` ou absence de réponse : issue bloquée, attendre.
-  - Renonciation explicite au déploiement, écrite par l'humain : la présenter en décision au même gate (proposition « déploiement abandonné ») et lire sa réponse par `gate.py parse`. Seule cette ligne `validee` dans `decisions.json` permet de produire « non effectué : déploiement abandonné », sans contrôle.
+  - Renonciation explicite au déploiement, écrite par l'humain : la présenter en décision au même gate (proposition « déploiement abandonné ») et lire sa réponse par `gate.py parse`. Seule cette ligne `validee` dans `decisions.json` permet de produire « non effectué : déploiement abandonné », sans contrôle, avec le retour n8n `refusée` (Step 5).
   - La parole d'un agent ne confirme ni ne renonce.
   - « Accepter sauf … » ne confirme rien et `Rejeter` ne produit pas de candidat-règle, comme à [`kestra-deployment`](kestra-deployment.md) Step 3 bis.
 - **Reprise après une exécution en échec** : retour à [`kestra-deployment`](kestra-deployment.md) Step 2 pour un nouveau lancement, ou déploiement manuel confirmé comme ci-dessus.
@@ -48,7 +48,7 @@ Vérifier que le service déployé correspond à la configuration attendue dans 
 Supprimer puis recréer `.a-valider/<id-tâche>/<stack>/controle/`. Lire par les skills seules, chaque sortie écrite par redirection, jamais à la main :
 
 | Cible | Skill | Lecture | Fichier |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Authentik | `authentik-read` | une application par entrée de `forwardauth` et `oauth` | `authentik.json` |
 | Traefik Manager | `traefik-manager-read` | `GET /api/routes/all` | `routes.json` |
 | Traefik Manager | `traefik-manager-read` | `GET /api/routes` (`configErrors`) | `config.json` |
@@ -80,6 +80,10 @@ python3 "$CORE_HOME/homelab/scripts/post_deploy_check.py" \
 1. Publier la sortie du script sur l'issue. `controle_post_deploiement` est `controle/rapport.json`, écrit par le script seul.
 2. **Écart ou indisponible** : issue bloquée et notification par l'Agent de notifications. Ne rien corriger.
 3. Après correction signalée par l'humain, rejouer les Steps 2 à 4.
+
+### Step 5 — Retour vers n8n
+
+Scope `service-version-update` seul. Déléguer à l'Expert n8n selon [`version-update-approval`](../validation/version-update-approval.md) Step 3 : `terminée` sur un verdict conforme, `échec` sur un écart ou un contrôle indisponible, et les cas du Step 1. Après correction ou nouveau déploiement, un nouveau retour suit les bornes d'exécution de ce Step 3.
 
 ## Sensors
 
