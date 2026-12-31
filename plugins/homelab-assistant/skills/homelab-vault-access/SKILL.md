@@ -92,7 +92,8 @@ unset TOKEN VALUE SECRET_ID ROLE_ID
    ni la remplacer par une valeur arbitraire.
 2. **Écritures = quatre exceptions.** (a) Les clés de version (`VERSION` /
    `VERSION_<NOM_DU_SERVICE>`) du montage `env_variables/data/<service>`, après acceptation
-   humaine explicite ; jamais `services/` ni une autre clé. (b) La création des clés `generable`
+   humaine explicite, remise de l'ancien numéro sur abandon validé comprise (empreinte propre) ;
+   jamais `services/` ni une autre clé. (b) La création des clés `generable`
    et `variable` absentes d'une nouvelle stack, sur « oui » explicite à la décision d'écriture
    des clés ; la valeur `generable` porte le préfixe `to_change-`. (c) La création des clés
    `humain` absentes d'une nouvelle stack, **seulement** avec une valeur déduite validée par

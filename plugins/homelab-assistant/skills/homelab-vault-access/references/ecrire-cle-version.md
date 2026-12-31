@@ -7,9 +7,15 @@ lecture ; voir [`layout-et-identifiants.md`](layout-et-identifiants.md) si néce
 
 Uniquement sur le « oui » explicite du **gate léger unique** de
 [`version-update-approval`](../../../../../homelab/common/stages/validation/version-update-approval.md),
-qui autorise en une fois l'écriture de la clé **et** le déploiement Kestra ; l'écriture est exécutée par
+qui autorise l'écriture de la clé (le lancement Kestra a son accord distinct) ; l'écriture est exécutée par
 [`version-update-application`](../../../../../homelab/common/stages/deploiement/version-update-application.md). Absence de réponse =
 non. Aucune autre clé, aucun autre montage.
+
+Seconde écriture autorisée : la remise de l'ancien numéro sur abandon écrit du déploiement
+([`version-update-application`](../../../../../homelab/common/stages/deploiement/version-update-application.md) Step 4).
+Elle a sa propre empreinte, de (stack, clé, ancien numéro), montrée avec la décision d'abandon : la
+validation de cette décision par l'humain l'autorise. Même commande et mêmes garde-fous, avec
+l'ancien numéro sur stdin.
 
 ## Commande
 
@@ -43,7 +49,8 @@ printf '%s\n' "$VERSION" | bash "$SKILL_DIR/scripts/vault-write-version.sh" \
 
 ## Trace et erreurs
 
-- Tracer sur l'issue `<clé>: écrite` ou `<clé>: échec` — jamais la valeur. L'empreinte peut être
+- Tracer sur l'issue `<clé>: écrite` ou `<clé>: échec` — jamais la valeur lue dans Vault ; seuls les
+  numéros actuel et visé de l'analyse d'impact peuvent être cités. L'empreinte peut être
   citée : elle ne contient aucun secret.
 - Identité de **lecture** : la policy accorde `update` sur `env_variables/data/<service>`.
 - **403 en écriture** : capability `update` absente sur le chemin — signaler au propriétaire du

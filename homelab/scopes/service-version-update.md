@@ -3,7 +3,7 @@ name: service-version-update
 depth: standard
 verification: standard
 keywords: [nouvelle version, mise à jour version, montée de version, bump, bump de version, release, nouvelle release, update version, version update, upgrade, mise à niveau, nouvelle version disponible, passage en version]
-description: "Mise à jour d'un service existant sur une nouvelle version disponible (stack Docker Swarm ou service Proxmox) — analyse d'impact de version, écriture VERSION dans Vault sous gate léger unique, déploiement Kestra sous accord de lancement distinct"
+description: "Mise à jour d'un service existant sur une nouvelle version disponible (stack Docker Swarm ou service Proxmox) — analyse d'impact de version, écriture VERSION dans Vault sous gate léger unique, déploiement Kestra sous accord de lancement distinct (Swarm) ou mise à jour manuelle (Proxmox)"
 ---
 
 # Scope `service-version-update`
@@ -22,13 +22,13 @@ en **trois temps** :
    change, version non stable, migration de configuration) **bloque** le parcours (seul l'humain débloque, par une acceptation formelle dédiée) : l'issue passe
    bloquée, aucune suite n'est engagée sans arbitrage humain.
 
-2. **Écriture de la version dans Vault** — mise à jour de la/des seule(s) clé(s) de version (`VERSION` ou `VERSION_<NOM_DU_SERVICE>`) du montage
+2. **Écriture de la version dans Vault** (Docker Swarm : si le déploiement est possible ; Proxmox : après la mise à jour confirmée) — mise à jour de la/des seule(s) clé(s) de version (`VERSION` ou `VERSION_<NOM_DU_SERVICE>`) du montage
    `env_variables/data/<service>` via la skill `homelab-vault-access` (exception d'écriture
    étroite, voir ci-dessous).
 
-3. **Déploiement Kestra** — après contrôle des valeurs, vérification de l'accès Kestra et accord unique de lancement, lancement du flux `configure_services` à partir du fichier Terraform du
-   service (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour
-   Proxmox).
+3. **Mise à jour du service** :
+   - **Docker Swarm** — après contrôle des valeurs, vérification de l'accès Kestra et accord unique de lancement, lancement du flux `configure_services` à partir de `terraform/swarm/<service>`. Un abandon écrit remet l'ancien numéro de version ; un échec d'exécution garde le nouveau, pour relancer.
+   - **Proxmox** — mise à jour manuelle par l'humain, sans flux Kestra. Sa confirmation ouvre l'écriture de la clé.
 
 Le [contrôle post-déploiement](../common/stages/deploiement/post-deployment-check.md), en lecture seule, suit le déploiement et précède la clôture.
 
@@ -43,9 +43,14 @@ flowchart TD
     VA -->|gate leger unique - une seule acceptation| GATE{Humain accepte ?}
     GATE -->|non| NO[Aucune ecriture - aucun deploiement]
     NO -->|refusee| N8N[Expert n8n - retour vers n8n]
-    GATE -->|oui| VW[version-update-application - DEPLOIEMENT - ecriture Vault VERSION]
+    GATE -->|oui| TYPE{Type de service}
+    TYPE -->|Docker Swarm, acces Kestra verifie| VW[version-update-application - DEPLOIEMENT - ecriture Vault VERSION]
     VW --> KD[kestra-deployment - controle des valeurs, acces Kestra puis accord unique de lancement - configure_services sur Terraform existant]
     KD --> PC[post-deployment-check - lecture seule]
+    TYPE -->|Proxmox| MAN[Mise a jour manuelle confirmee]
+    MAN --> VWP[version-update-application - ecriture Vault VERSION]
+    VWP --> PC
+    PC -->|abandon ecrit, Swarm| RS[version-update-application - ancien numero remis]
     PC -->|terminee / echec / refusee| N8N
     PC --> DONE[Service deploye en nouvelle version]
 ```
@@ -71,7 +76,7 @@ flowchart TD
 
 Après une analyse d'impact **OK** (aucun breaking change, aucun enjeu de configuration), un **seul**
 point de validation **léger** gouverne les temps 2 et 3. Sur acceptation, l'écriture Vault de
-`VERSION` est autorisée et l'intention de déployer est consignée, en une seule étape. Le lancement Kestra n'est pas couvert : il exige un accord distinct, recueilli après contrôle des valeurs. Ce gate `light` est porté par le stage
+`VERSION` est autorisée et l'intention de mettre à jour est consignée, en une seule étape. Le lancement Kestra n'est pas couvert : il exige un accord distinct, recueilli après contrôle des valeurs. Ce gate `light` est porté par le stage
 [`version-update-approval`](../common/stages/validation/version-update-approval.md) ; l'écriture puis le lancement sont exécutés ensuite en phase Déploiement ([`version-update-application`](../common/stages/deploiement/version-update-application.md)) ; il reste
 **non supprimable** (aucune action à impact sans accord humain explicite — invariant du conductor).
 
@@ -79,6 +84,7 @@ point de validation **léger** gouverne les temps 2 et 3. Sur acceptation, l'éc
 
 La skill `homelab-vault-access` reste en **lecture seule** pour tous les autres parcours, hors la création de clés d'une nouvelle stack sur « oui » explicite à la validation humaine. Pour **ce scope**, la seule écriture autorisée est celle des clés de version (`VERSION` / `VERSION_<NOM_DU_SERVICE>`) du montage
 `env_variables/data/<service>`. **Jamais** un secret du montage `services/` ni une autre clé qu'une clé de version.
+La même exception couvre la remise de l'ancien numéro sur abandon écrit.
 L'écriture suit un pattern read-modify-write qui préserve toutes les autres clés ; la valeur
 n'est **jamais** affichée, loggée ni transmise ; l'écriture est tracée sur l'issue (nom de clé
 `VERSION` + statut seulement). Détail : `homelab-vault-access`.

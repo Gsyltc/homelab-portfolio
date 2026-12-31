@@ -18,7 +18,7 @@ Un artefact peut être requis seulement sous une condition, quand le scope n'est
 - Dimensions : `domaine`, `cible` et `autorisation`. Toute autre clé est refusée par `sensor.py`.
   - `domaine` : `domaine_detecte` (`stack`, `n8n`, `home-assistant`, `ambigu`).
   - `cible` : `cible_retenue` (`docker-swarm`, `proxmox`).
-  - `autorisation` : réponse « oui » de l'humain à une décision de `human-granular-validation`. `vault` : écriture des clés Vault (décision 3). `kestra` : intention de déployer (décision 4 ; parcours version : `intention_deploiement` de `version-update-approval`). Aucun « oui » : `aucune`.
+  - `autorisation` : réponse « oui » de l'humain à une décision de `human-granular-validation`. `vault` : écriture des clés Vault (décision 3). `kestra` : intention de déployer (décision 4 ; parcours version, Docker Swarm : `intention_deploiement` de `version-update-approval` ; Proxmox sur ce parcours : mise à jour manuelle, sans `kestra`). Aucun « oui » : `aucune`.
 - Le gate se lance avec `--condition <dimension>=<valeur>`, répétable, y compris pour une même dimension (`autorisation=vault` et `autorisation=kestra`).
 - Artefact requis dès qu'une valeur fournie figure dans sa liste. Aucune valeur dans la liste : artefact sans objet, jamais un écart.
 - Dimension non fournie : l'artefact reste requis, jamais masqué (même règle que le scope).
@@ -241,7 +241,7 @@ boundaries:
       - depot_fichiers_confirme            # chemins confirmés + fichiers vérifiés (voie standard)
       - cles_vault_ecrites                 # écriture des clés Vault tracée (voie standard)
       - cle_version_ecrite                 # écriture de la clé de version tracée, stack Docker (voie standard)
-      - version_ecrite_vault               # écriture de la clé de version tracée (voie version)
+      - version_ecrite_vault               # statut de la clé de version tracé, `non écrite` comprise (voie version)
       - deploiement_kestra_si_demande      # conditionnel, sur « oui » explicite (voies standard et version)
       - controle_post_deploiement          # rapport du contrôle en lecture seule (voies standard et version)
       - flux_n8n_applique                  # voie n8n-ecriture (appels exécutés, ou issue bloquée)

@@ -207,7 +207,7 @@ Conditions à passer (`--condition`, détail : [`gates.md`](../sensors/gates.md)
 
 - `phase0-sortie` : le scope est inconnu, omettre `--scope` et passer `domaine=<domaine_detecte>`.
 - `phase3-phase4` : `cible=<cible_retenue>` (`docker-swarm` ou `proxmox`).
-- `phase4-phase5` et `phase5-cloture` : `autorisation=vault` et `autorisation=kestra` pour chaque « oui » de l'humain, `autorisation=aucune` sinon.
+- `phase4-phase5` et `phase5-cloture` : `autorisation=vault` et `autorisation=kestra` pour chaque « oui » de l'humain, `autorisation=aucune` sinon (parcours version : [`gates.md`](../sensors/gates.md) § Conditions d'un artefact).
 
 Sans `--dir`, il balaierait tout `${WORK_DIRECTORY}` et remonterait des écarts sans lien avec la stack (autres stacks, archives, fichiers non Homelab). Une frontière postérieure au dépôt (`livrables_deposes: true` dans `gates.md`, soit `phase5-cloture`) inclut aussi les livrables déposés de cette stack : `docker/stacks/<domaine>/<stack>.yml` et `terraform/<type>/<stack>/`.
 
