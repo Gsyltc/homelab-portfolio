@@ -151,7 +151,7 @@ Les valeurs de secrets / variables Vault ne sont récupérées (skill `homelab-v
 
 Portée de `Rejeter` :
 
-- **Ligne d'intention** : la demande est annulée. Arrêter le workflow sans autre production, consigner l'annulation, libérer les verrous ([`governance-security.md`](protocols/governance-security.md) § Concurrence), issue terminée.
+- **Ligne d'intention** : la demande est annulée. Arrêter le workflow sans autre production (sous `service-version-update`, le retour n8n `refusée` de [`version-update-approval`](stages/validation/version-update-approval.md) Step 3 la précède), consigner l'annulation, libérer les verrous ([`governance-security.md`](protocols/governance-security.md) § Concurrence), issue terminée.
 - **Élément rejeté mais nécessaire à la suite** : solliciter l'humain (nouvelle ligne `À fournir : <valeur attendue>`, ou point bloquant), sans proposer d'autre valeur.
 - **Question en oui / non** : vaut « non ».
 - **Gate de l'ADR de service** : sur certaines lignes, il refuse l'ADR ([`service-adr`](stages/cadrage/service-adr.md) Step 6).
@@ -272,7 +272,14 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
 
 **Règles absolues** :
 
-- **Garde-fous n8n et Home Assistant** : le Tech Lead n'exécute aucune tâche n8n ou Home Assistant et ne lit ni n'analyse aucun contenu n8n ou Home Assistant ([`domain-triage`](stages/ideation/domain-triage.md), premier stage de l'Idéation). Le domaine est détecté en Initialisation ; une demande ambiguë hors stack est décidée d'après la plateforme nommée avec l'objet, sans aucune recherche d'existence. Aucun appel MCP en écriture hors `n8n-application` et `home-assistant-application`.
+- **Garde-fous n8n et Home Assistant** :
+  - **Délégation** : toutes les tâches, lectures et analyses n8n reviennent à l'Expert n8n, celles de Home Assistant à l'Expert Home Assistant.
+  - **Domaine** : détecté en Initialisation, routé par [`domain-triage`](stages/ideation/domain-triage.md). Une demande ambiguë hors stack est décidée d'après la plateforme nommée avec l'objet, sur le seul texte de la demande.
+  - **Écriture et exécution MCP** : réservées à `n8n-application`, à `home-assistant-application` et au retour de mise à jour de version.
+  - **Mission « retour de mise à jour de version »** (`service-version-update`, Expert n8n, autorisée par la réponse de l'humain à [`version-update-approval`](stages/validation/version-update-approval.md) Step 3) :
+    - identifier le flux « FLOW - Confirmation de mise à jour de Service » (identifiant et nom du déclencheur) ;
+    - exécuter sa version publiée avec les champs `service`, `version` et `statut`, dans les situations du Step 3 ;
+    - lire le résultat de l'exécution, ce qui borne l'accès au flux.
 - **Pré-sélections Laya** : le stage `preselection` (Cadrage) est l'unique voie de pré-sélection de l'authentification, de la base de données, de la criticité Uptime Kuma, des groupes Authentik et de l'activation de Valkey ; la règle vit dans les contrats Laya, jamais dans le modèle. Doute, abstention, échec ou indisponibilité du service (mode dégradé) ou type non implémenté (SAML, LDAP) → humain.
 - **Terraform ne déploie pas** (`terraform init/apply/destroy` interdits)
 - **Aucun secret** (voir ci-dessus)

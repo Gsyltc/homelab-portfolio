@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Added
+- **`homelab` : retour vers n8n sur le sort d'une mise à jour de version** (HOM-838, ADR-0168). Sous `service-version-update`, l'Expert n8n exécute par MCP « FLOW - Confirmation de mise à jour de Service » avec `service`, `version` et `statut` (`refusée`, `terminée`, `échec`) ; mission de retour confiée à l’Expert n8n. Prérequis avant la fusion : flux adapté et publié (HOM-840) ; agents Tech Lead et Expert n8n à resynchroniser.
 - **Skill `kestra-connexion-homelab`** (HOM-837) : connexion du Spécialiste Kestra à travers Authentik, plugin `homelab-assistant` 1.6.0, skill déclarée dans la fiche du Spécialiste Déploiement Kestra. Prérequis : import dans le workspace, rattachement à l'agent et variable `HOMELAB_DOMAIN` dans son environnement.
 
 ### Changed

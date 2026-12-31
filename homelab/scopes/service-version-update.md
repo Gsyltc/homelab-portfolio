@@ -32,6 +32,8 @@ en **trois temps** :
 
 Le [contrôle post-déploiement](../common/stages/deploiement/post-deployment-check.md), en lecture seule, suit le déploiement et précède la clôture.
 
+n8n apprend le sort de la mise à jour (`refusée`, `terminée`, `échec`) : l'Expert n8n exécute le flux de confirmation selon [`version-update-approval`](../common/stages/validation/version-update-approval.md) Step 3.
+
 ```mermaid
 flowchart TD
     IA[version-impact-analysis - IDEATION] -->|enjeu : breaking change / version non stable / migration| BL[Issue bloquee - arbitrage humain]
@@ -40,9 +42,11 @@ flowchart TD
     IA -->|analyse OK| VA[version-update-approval - VALIDATION]
     VA -->|gate leger unique - une seule acceptation| GATE{Humain accepte ?}
     GATE -->|non| NO[Aucune ecriture - aucun deploiement]
+    NO -->|refusee| N8N[Expert n8n - retour vers n8n]
     GATE -->|oui| VW[version-update-application - DEPLOIEMENT - ecriture Vault VERSION]
     VW --> KD[kestra-deployment - controle des valeurs, acces Kestra puis accord unique de lancement - configure_services sur Terraform existant]
     KD --> PC[post-deployment-check - lecture seule]
+    PC -->|terminee / echec / refusee| N8N
     PC --> DONE[Service deploye en nouvelle version]
 ```
 
