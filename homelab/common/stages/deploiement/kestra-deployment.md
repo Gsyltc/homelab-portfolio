@@ -30,14 +30,14 @@ Contrôler les valeurs Vault, vérifier l'accès Kestra, faire confirmer les act
 
 ### Step 0 — Garde-fou absolu
 
-**Aucun lancement du flux `configure_service` sans approbation humaine explicite postérieure à un contrôle conforme.** Action à impact → jamais sans accord humain explicite (invariant). Un « oui » antérieur au contrôle ne peut jamais déclencher un lancement.
+**Aucun lancement du flux `configure_services` sans approbation humaine explicite postérieure à un contrôle conforme.** Action à impact → jamais sans accord humain explicite (invariant). Un « oui » antérieur au contrôle ne peut jamais déclencher un lancement.
 
 ### Step 0 bis — Pré-requis selon le scope (exclusifs)
 
 Le pré-requis amont de ce stage dépend du scope. Les deux voies, `standard` et `version`, sont **mutuellement exclusives** et déclarées dans `requires_stage_any_of`, avec leur autorisation :
 
 - **Parcours standard** (`stack-update`, `new-stack`, `config-change`, `security-patch`, `infra-terraform`) → autorisation de [`human-granular-validation`](../validation/human-granular-validation.md), puis pré-requis [`file-deposit`](file-deposit.md), qui produit `depot_fichiers_confirme` après la validation humaine granulaire explicite, puis, si l'écriture des clés Vault est autorisée, [`vault-keys-write`](vault-keys-write.md), qui produit `cles_vault_ecrites`, et, pour une stack Docker, [`version-key-write`](version-key-write.md), qui produit `cle_version_ecrite`, puis [`remote-push`](remote-push.md), qui produit `push_distant_confirme`. Une mise à disposition en échec avertit l'humain sans bloquer le lancement. Sans `depot_fichiers_confirme` sur cette voie, ne rien lancer.
-- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui écrit `VERSION` (artefact `version_ecrite_vault`) après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun dépôt de fichiers, donc aucun `depot_fichiers_confirme` ; `human-granular-validation` n'est pas exécuté sur cette voie. Le flux `configure_service` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 6 : aucun consentement antérieur au contrôle ne peut le déclencher.
+- **Parcours `service-version-update`** → pré-requis [`version-update-application`](version-update-application.md), qui écrit `VERSION` (artefact `version_ecrite_vault`) après le **gate léger unique** de [`version-update-approval`](../validation/version-update-approval.md), lequel consigne l'intention de déploiement. Aucun dépôt de fichiers, donc aucun `depot_fichiers_confirme` ; `human-granular-validation` n'est pas exécuté sur cette voie. Le flux `configure_services` réutilise le **fichier Terraform existant** du service. Le lancement reste soumis aux Steps 2 à 6 : aucun consentement antérieur au contrôle ne peut le déclencher.
 
 Dans tous les cas d'arrêt, les fichiers déposés restent en place.
 
@@ -50,7 +50,7 @@ L'intention (artefact `intention_deploiement`) est recueillie **dans le message 
 - Réponse ambiguë (environnement manquant, par exemple) : seul cas où le Tech Lead repose la question.
 - Les fichiers restent téléchargeables pour vérification.
 
-> **Inputs MCP sur stack Docker Swarm (`deploy_stack` / `configure_service`).** Laisser `middleware` et `service_url` à leur valeur par défaut — ne jamais les renseigner ni les modifier. Le routage et le middleware d'authentification sont déjà portés par les labels Traefik du docker-compose (convention `docker-composer`, provider Swarm). Voir `RULE-GL-013` ([`../../../rules/global.md`](../../../rules/global.md)).
+> **Inputs MCP sur stack Docker Swarm (`deploy_stack` / `configure_services`).** Laisser `middleware` et `service_url` à leur valeur par défaut — ne jamais les renseigner ni les modifier. Le routage et le middleware d'authentification sont déjà portés par les labels Traefik du docker-compose (convention `docker-composer`, provider Swarm). Voir `RULE-GL-013` ([`../../../rules/global.md`](../../../rules/global.md)).
 
 ### Step 2 — Contrôle bloquant des valeurs (avant tout appel au flux)
 
@@ -72,7 +72,7 @@ Le contrôle lit les valeurs pour les comparer sur place et n'émet que le **nom
 
 ### Step 3 — Vérifier l'accès Kestra (avant toute sollicitation)
 
-Uniquement après un Step 2 conforme. Le Tech Lead délègue au **Spécialiste Déploiement Kestra** (seul agent ayant l'accès Kestra) la vérification de l'accès au flux `configure_service`, en lecture seule. Le Spécialiste rend compte au Tech Lead.
+Uniquement après un Step 2 conforme. Le Tech Lead délègue au **Spécialiste Déploiement Kestra** (seul agent ayant l'accès Kestra) la vérification de l'accès au flux `configure_services`, en lecture seule. Le Spécialiste rend compte au Tech Lead.
 
 - Injoignable : ne rien lancer, ne pas solliciter l'humain pour un accord, le signaler (dépôt manuel possible).
 
@@ -105,7 +105,7 @@ Aucun contrôle antérieur n'est réutilisé.
 
 ### Step 6 — Lancer le flux
 
-Juste avant l'appel, relire les versions : une différence annule l'accord ; retour au Step 2. Le lancement n'a lieu qu'avec le Step 2 conforme, l'accès du Step 3, les actions confirmées au Step 3 bis, l'accord du Step 4 et le rejeu du Step 5 conforme. Le Tech Lead ordonne alors au **Spécialiste Déploiement Kestra** de lancer `configure_service` ; sans cet ordre, le Spécialiste ne lance rien.
+Juste avant l'appel, relire les versions : une différence annule l'accord ; retour au Step 2. Le lancement n'a lieu qu'avec le Step 2 conforme, l'accès du Step 3, les actions confirmées au Step 3 bis, l'accord du Step 4 et le rejeu du Step 5 conforme. Le Tech Lead ordonne alors au **Spécialiste Déploiement Kestra** de lancer `configure_services` ; sans cet ordre, le Spécialiste ne lance rien.
 
 Le Spécialiste attend la fin de l'exécution, en lecture seule, et rend son identifiant et son état final (réussie, en échec, interrompue). `deploiement_kestra_si_demande` porte cet état, consommé par [`post-deployment-check`](post-deployment-check.md). Une exécution dont l'état ne peut être lu n'est jamais rendue réussie.
 
