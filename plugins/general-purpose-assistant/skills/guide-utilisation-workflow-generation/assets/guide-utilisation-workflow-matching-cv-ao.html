@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Workflow Matching AO ↔ CV — Documentation</title>
+<style>
+  :root{
+    --ink:#2b2219;
+    --muted:#7a6a56;
+    --brand:#1f4a46;
+    --brand2:#5c8475;
+    --accent:#cf8a3a;
+    --line:#e0d2bb;
+    --soft:#faf4e9;
+    --soft2:#f3e9d8;
+    --ok:#6a7636;
+  }
+  @page{
+    size:A4;
+    margin:15mm 15mm 14mm 15mm;
+    @bottom-left{
+      content:"Auteur : Sylvain Goubaud · 2026";
+      font-family:"Noto Sans","DejaVu Sans",sans-serif;
+      font-size:7.5pt; color:#7a6a56;
+    }
+    @bottom-center{
+      content:"Workflow Matching AO ↔ CV — Documentation";
+      font-family:"Noto Sans","DejaVu Sans",sans-serif;
+      font-size:7.5pt; color:#a89782;
+    }
+    @bottom-right{
+      content:"page " counter(page) " / " counter(pages);
+      font-family:"Noto Sans","DejaVu Sans",sans-serif;
+      font-size:7.5pt; color:#a89782;
+    }
+  }
+  @page:first{ margin:0; @bottom-left{content:none;} @bottom-center{content:none;} @bottom-right{content:none;} }
+
+  *{box-sizing:border-box;}
+  html{font-family:"Noto Sans","DejaVu Sans",sans-serif; color:var(--ink); font-size:9.6pt; line-height:1.45;}
+  body{margin:0;}
+
+  h1,h2,h3{font-weight:700; color:var(--brand); margin:0;}
+  h2{font-size:14pt; margin:11pt 0 5pt; padding-bottom:3pt; border-bottom:2px solid var(--brand2);}
+  h2 .n{color:var(--accent); font-weight:800; margin-right:5pt;}
+  h3{font-size:10.5pt; color:var(--brand2); margin:9pt 0 3pt;}
+  p{margin:0 0 5pt;}
+  ul{margin:3pt 0 6pt; padding-left:15pt;}
+  li{margin:1.5pt 0;}
+  b,strong{color:var(--ink);}
+  .lead{color:var(--muted);}
+  h2,h3{break-after:avoid;}
+  table tr{break-inside:avoid;}
+  .grid2{break-inside:avoid;}
+
+  .cover{
+    height:297mm; color:#fff; position:relative; padding:34mm 22mm 0;
+    background:linear-gradient(180deg,#15332e 0%,#1f4a46 34%,#4a6a52 60%,#9c7a44 82%,#cf8a3a 100%);
+  }
+  .cover:before{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:70mm;
+    background:linear-gradient(180deg,rgba(207,138,58,0) 0%,rgba(207,138,58,.35) 100%);
+  }
+  .cover .kicker{letter-spacing:3.5px; font-size:10pt; text-transform:uppercase; color:#e8dcc2; font-weight:600;}
+  .cover h1{color:#fff; font-size:40pt; line-height:1.05; margin:10mm 0 4mm; letter-spacing:-.5px;}
+  .cover .accentbar{width:34mm; height:4px; background:var(--accent); margin:0 0 7mm;}
+  .cover .sub{font-size:13pt; color:#ecdfc8; max-width:120mm; line-height:1.5;}
+  .cover .tags{position:absolute; bottom:40mm; left:22mm; right:22mm; display:flex; gap:8px; flex-wrap:wrap;}
+  .cover .tag{border:1px solid rgba(43,34,25,.45); border-radius:30px; padding:4px 12px; font-size:8.5pt; color:#2b2219; background:rgba(255,248,235,.35);}
+  .cover .foot{position:absolute; bottom:16mm; left:22mm; right:22mm; font-size:8.5pt; color:#3a2a14; display:flex; justify-content:space-between; border-top:1px solid rgba(43,34,25,.35); padding-top:5mm;}
+
+  .grid2{display:flex; gap:10px;}
+  .grid2>div{flex:1;}
+  .card{background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:8px 11px; break-inside:avoid;}
+  .card.brand{border-left:3px solid var(--brand2);}
+  .card.gold{border-left:3px solid var(--accent);}
+  .callout{background:var(--soft2); border-left:4px solid var(--accent); padding:7px 11px; border-radius:0 5px 5px 0; margin:6pt 0;}
+  .callout b{color:var(--brand);}
+
+  table{width:100%; border-collapse:collapse; margin:5pt 0 7pt; font-size:8.6pt;}
+  th{background:var(--brand); color:#fff; text-align:left; padding:5px 7px; font-weight:600;}
+  td{padding:4px 7px; border-bottom:1px solid var(--line); vertical-align:top;}
+  tr:nth-child(even) td{background:var(--soft);}
+  td .fn{color:var(--muted);}
+
+  .pill{display:inline-block; background:var(--brand2); color:#fff; border-radius:20px; padding:1px 8px; font-size:7.6pt; font-weight:600;}
+  .pill.g{background:var(--accent);}
+  .pill.ok{background:var(--ok);}
+
+  figure{margin:5pt 0; break-inside:avoid;}
+  figcaption{font-size:8pt; color:var(--muted); margin-top:3pt; text-align:center;}
+  .fig-wrap{border:1px solid var(--line); border-radius:6px; background:#fff; padding:7px;}
+
+  .legend{font-size:7.8pt; color:var(--muted); margin-top:2pt;}
+
+  /* Annexe — fiche de scope + diagrammes d'état par scope (voir SKILL.md § Conventions des diagrammes d'interaction) */
+  .scope-card{border:1px solid var(--line); border-radius:7px; background:var(--soft); padding:9px 12px; margin:7pt 0; break-inside:avoid;}
+  .scope-card h3{margin-top:0; display:flex; align-items:baseline; gap:7px;}
+  .scope-card h3 code{font-family:"Noto Sans Mono","DejaVu Sans Mono",monospace; font-size:10.5pt; color:var(--brand); background:#fff; border:1px solid var(--line); border-radius:4px; padding:0 6px;}
+  .scope-meta{font-size:7.9pt; color:var(--muted); margin:1pt 0 5pt;}
+  .scope-body{display:flex; gap:11px; align-items:stretch;}
+  .scope-body .txt{flex:1.05;}
+  .scope-body .dia{flex:1; min-width:0;}
+  .dia .fw{border:1px solid var(--line); border-radius:6px; background:#fff; padding:5px; height:100%;}
+  .dia-cap{font-size:7.2pt; color:var(--muted); text-align:center; margin-top:2pt;}
+  .axis{display:inline-block; border-radius:4px; padding:1px 7px; font-size:7.6pt; font-weight:600; margin-right:4px;}
+  .axis.d{background:var(--brand2); color:#fff;}
+  .axis.v{background:var(--ok); color:#fff;}
+  .axis.vhi{background:#b07a4f; color:#fff;}
+  /* Légende du code couleur des flèches (A2A vert · Humain ocre · boucle terracotta) */
+  .flowkey{font-size:7.2pt; color:var(--muted); margin:3pt 0 0;}
+  .k{display:inline-block; width:14px; height:0; border-top-width:2px; border-top-style:solid; vertical-align:middle; margin:0 3px 2px 0;}
+  .k.a2a{border-color:#5c8475;}
+  .k.hum{border-color:#cf8a3a;}
+  .k.loop{border-top-style:dashed; border-color:#b07a4f;}
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="kicker">Documentation de référence</div>
+  <h1>Le Workflow&nbsp;Matching AO&nbsp;↔&nbsp;CV</h1>
+  <div class="accentbar"></div>
+  <div class="sub">Un cadre de collaboration entre intelligences artificielles spécialisées,
+  piloté par l'humain, pour rapprocher les profils recherchés par un appel d'offres
+  des CV des collaborateurs — avec un filtre d'éligibilité, un score pondéré, une validation
+  profil par profil et une traçabilité complète.</div>
+
+  <div class="tags">
+    <span class="tag">Coordination multi-agents (A2A)</span>
+    <span class="tag">Score pondéré &amp; immuable</span>
+    <span class="tag">Validation profil par profil</span>
+    <span class="tag">Filtre d'éligibilité amont</span>
+    <span class="tag">Contrôles automatiques (sensors)</span>
+    <span class="tag">Portable &amp; agnostique</span>
+  </div>
+
+  <div class="foot">
+    <span>Appariement appels d'offres &amp; collaborateurs</span>
+    <span>Document de présentation — v2.1</span>
+  </div>
+</section>
+
+<section class="section">
+  <h2><span class="n">1</span>Contexte &amp; objectifs</h2>
+  <p class="lead">Le <b>workflow Matching AO ↔ CV</b> est la méthode de travail d'une équipe d'<b>agents d'intelligence
+  artificielle spécialisés</b> dédiée au rapprochement entre les <b>appels d'offres</b> (AO) reçus d'un client
+  et les <b>CV des collaborateurs</b>. Chaque demande — analyser un AO, mesurer l'adéquation des profils,
+  mettre à jour ou produire un CV — est traitée comme un <b>dossier encadré</b>, où un <b>coordinateur</b>
+  orchestre des experts et où <b>l'humain décide à chaque jalon</b>.</p>
+
+  <div class="grid2">
+    <div class="card brand">
+      <h3>Le contexte</h3>
+      <p>Répondre à un appel d'offres suppose de confronter des exigences (compétences, expériences, études,
+      certifications, localisation, disponibilité, expertise de la firme) aux profils réels des collaborateurs,
+      puis de justifier chaque choix auprès du client. Le workflow apporte un cadre commun : des étapes claires,
+      des rôles définis et une gouvernance qui garde l'humain aux commandes. Il couvre aussi la tenue des CV :
+      acquisition et mise à jour des données, puis production d'un CV livrable.</p>
+    </div>
+    <div class="card gold">
+      <h3>Les objectifs</h3>
+      <ul>
+        <li><b>Analyser l'appel d'offres</b> — exigences et profils recherchés extraits fidèlement.</li>
+        <li><b>Filtrer l'éligibilité</b> — ne scorer que les profils réellement pertinents.</li>
+        <li><b>Objectiver l'adéquation</b> — un score pondéré, selon des règles immuables.</li>
+        <li><b>Garder l'humain décideur</b> — chaque profil validé un par un.</li>
+        <li><b>Tout tracer</b> — chaque étape consignée sur l'issue, jamais écrasée.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>Principe fondateur : le workflow s'adapte à la demande, et non l'inverse.</b>
+    Un appel d'offres simple à un ou deux profils reçoit un traitement allégé ; un AO multi-profils aux exigences
+    nombreuses reçoit un traitement complet et approfondi ; un CV seul, ou un export de CV, suit un parcours dédié.
+    L'effort est calibré selon la nature de la demande — jamais au prix de la validation humaine ni de la traçabilité.
+  </div>
+</section>
+
+<section class="section">
+  <h2><span class="n">2</span>Fonctionnement global : cinq phases</h2>
+  <p>Un dossier avance en <b>cinq phases successives</b>. Entre les phases, un <b>point de contrôle</b>
+  (le « gate ») laisse l'humain approuver avant de continuer. Plus on avance vers la décision sur les profils,
+  plus la validation est exigeante.</p>
+
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker></defs>
+    <g>
+      <rect x="6"   y="40" width="138" height="58" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
+      <text x="75"  y="60" font-size="11.5" font-weight="700" fill="#1f4a46" text-anchor="middle">0 · Initialisation</text>
+      <text x="75"  y="76" font-size="8.6" fill="#7a6a56" text-anchor="middle">Réception AO + CV</text>
+      <text x="75"  y="90" font-size="8" fill="#a89782" text-anchor="middle">sans gate humaine</text>
+      <rect x="156" y="40" width="138" height="58" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
+      <text x="225" y="60" font-size="11.5" font-weight="700" fill="#1f4a46" text-anchor="middle">1 · Analyse</text>
+      <text x="225" y="76" font-size="8.6" fill="#7a6a56" text-anchor="middle">Parsing AO + CV, éligibilité</text>
+      <text x="225" y="90" font-size="8" fill="#cf8a3a" text-anchor="middle">gate légère</text>
+      <rect x="306" y="40" width="138" height="58" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
+      <text x="375" y="60" font-size="11.5" font-weight="700" fill="#1f4a46" text-anchor="middle">2 · Matching</text>
+      <text x="375" y="76" font-size="8.6" fill="#7a6a56" text-anchor="middle">Croisement + score</text>
+      <text x="375" y="90" font-size="8" fill="#a89782" text-anchor="middle">sans gate humaine</text>
+      <rect x="456" y="40" width="138" height="58" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
+      <text x="525" y="60" font-size="11.5" font-weight="700" fill="#1f4a46" text-anchor="middle">3 · Validation</text>
+      <text x="525" y="76" font-size="8.6" fill="#7a6a56" text-anchor="middle">Profils + grille</text>
+      <text x="525" y="90" font-size="8" fill="#cf8a3a" text-anchor="middle">profil par profil</text>
+      <rect x="606" y="40" width="148" height="58" rx="7" fill="#f3e9d8" stroke="#1f4a46"/>
+      <text x="680" y="60" font-size="11.5" font-weight="700" fill="#1f4a46" text-anchor="middle">4 · Clôture</text>
+      <text x="680" y="76" font-size="8.6" fill="#7a6a56" text-anchor="middle">Livraison + CV</text>
+      <text x="680" y="90" font-size="8" fill="#cf8a3a" text-anchor="middle">validation explicite</text>
+    </g>
+    <line x1="144" y1="69" x2="156" y2="69" stroke="#5c8475" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="294" y1="69" x2="306" y2="69" stroke="#5c8475" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="444" y1="69" x2="456" y2="69" stroke="#5c8475" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="594" y1="69" x2="606" y2="69" stroke="#5c8475" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="380" y="20" font-size="9" fill="#7a6a56" text-anchor="middle">◆ Point de contrôle humain aux transitions clés (de plus en plus exigeant) ◆</text>
+    <text x="380" y="124" font-size="8" fill="#a89782" text-anchor="middle">le rapport de scores est présenté à l'humain en phase 3 (Validation), seule gate de décision sur les profils</text>
+  </svg>
+  </div>
+  <figcaption>Figure 1 — Les cinq phases du workflow et l'exigence croissante de validation humaine.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:17%">Phase</th><th style="width:55%">Ce qui s'y passe</th><th style="width:28%">Contrôle humain</th></tr>
+    <tr><td><b>0 · Initialisation</b></td><td>Réception de l'AO (PDF, DOCX ou contenu de l'issue) et inventaire des CV : pièces jointes à extraire, dernière analyse disponible, ou CV manquant. Résolution de la racine de stockage persistante.</td><td>Aucune<br><span class="fn">démarrage déterministe</span></td></tr>
+    <tr><td><b>1 · Analyse</b></td><td>Parsing de l'AO (exigences, profils recherchés, mode de travail, certifications requises, expertise de firme), extraction des CV, puis filtre d'éligibilité vis-à-vis de l'AO.</td><td>Gate <span class="pill">légère</span> : approbation de l'analyse de l'AO et de l'éligibilité des CV</td></tr>
+    <tr><td><b>2 · Matching</b></td><td>Croisement exigences ↔ profils des seuls retenus, calcul du score pondéré, puis classement.</td><td>Aucune<br><span class="fn">le rapport de scores est présenté en phase 3</span></td></tr>
+    <tr><td><b>3 · Validation</b></td><td>Présentation des résultats (scores, détail par critère), validation de chaque profil, puis remplissage de la grille d'évaluation client si l'humain en fournit une.</td><td>Validation <span class="pill">profil par profil</span> (Accepter / Corriger / Rejeter)</td></tr>
+    <tr><td><b>4 · Clôture</b></td><td>Livraison finale. Sur demande : mise à jour des données des CV, et export d'un CV livrable (PDF ou DOCX).</td><td>Validation <span class="pill g">explicite</span><br><span class="fn">export de CV : aucune gate</span></td></tr>
+  </table>
+
+  <div class="callout">
+    <b>Un filtre avant le score.</b> Avant tout calcul, un filtre d'éligibilité amont écarte les profils non
+    pertinents (études, localisation, certifications requises, disponibilité). Seuls les retenus sont scorés ;
+    les écartés et les cas « à vérifier » sont transmis tels quels, avec leurs raisons, jamais passés sous silence.
+  </div>
+</section>
+
+<section class="section">
+  <h2><span class="n">3</span>Les méthodes du workflow</h2>
+
+  <h3>3.1 — Le cycle d'une étape (6 temps)</h3>
+  <p>Chaque étape (ou « stage ») suit le même rythme. Ce canevas garantit qu'aucune production n'échappe aux
+  contrôles automatiques ni à la décision humaine.</p>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 100" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs>
+      <marker id="c2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker>
+      <marker id="c2r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker>
+    </defs>
+    <g font-size="8.2" text-anchor="middle">
+      <rect x="4"   y="14" width="114" height="42" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="61"  y="31" font-weight="700" fill="#1f4a46">1 · Entrée</text><text x="61"  y="45" fill="#7a6a56" font-size="7.2">pré-requis vérifiés</text>
+      <rect x="130" y="14" width="114" height="42" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="187" y="31" font-weight="700" fill="#1f4a46">2 · Délégation</text><text x="187" y="45" fill="#7a6a56" font-size="7.2">A2A — mission YAML</text>
+      <rect x="256" y="14" width="114" height="42" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="313" y="31" font-weight="700" fill="#1f4a46">3 · Production</text><text x="313" y="45" fill="#7a6a56" font-size="7.2">livrables</text>
+      <rect x="382" y="14" width="114" height="42" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="439" y="31" font-weight="700" fill="#1f4a46">4 · Sensors</text><text x="439" y="45" fill="#7a6a56" font-size="7.2">contrôles automatiques</text>
+      <rect x="508" y="14" width="114" height="42" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="565" y="31" font-weight="700" fill="#1f4a46">5 · Gate de phase</text><text x="565" y="45" fill="#7a6a56" font-size="7.2">rapport de vérification</text>
+      <rect x="634" y="14" width="122" height="42" rx="6" fill="#cf8a3a"/><text x="695" y="31" font-weight="700" fill="#2b2219">6 · Validation</text><text x="695" y="45" fill="#3a3417" font-size="7.2">humaine granulaire</text>
+    </g>
+    <g stroke="#5c8475" stroke-width="1.8" marker-end="url(#c2)">
+      <line x1="118" y1="35" x2="130" y2="35"/><line x1="244" y1="35" x2="256" y2="35"/><line x1="370" y1="35" x2="382" y2="35"/><line x1="496" y1="35" x2="508" y2="35"/><line x1="622" y1="35" x2="634" y2="35"/>
+    </g>
+    <path d="M695,56 C695,84 330,88 313,58" fill="none" stroke="#b07a4f" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#c2r)"/>
+    <text x="520" y="88" font-size="7.6" fill="#b07a4f" text-anchor="middle">Correction demandée : on revient à la production, pour cet élément seulement</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2 — Le cycle en 6 temps d'une étape, de l'entrée à la validation humaine.</figcaption>
+  </figure>
+  <p>Selon l'étape, la validation humaine du temps 6 vaut <b>aucune</b> (Initialisation, Matching), <b>légère</b> (Analyse),
+  <b>profil par profil</b> (Validation) ou <b>explicite</b> (Clôture). Le Coordinateur est le seul à s'adresser à l'humain : un
+  spécialiste déclare la gate attendue dans son retour, puis rend la main.</p>
+
+  <h3>3.2 — La décision humaine : Accepter / Corriger / Rejeter</h3>
+  <p>À chaque gate, le Coordinateur présente une restitution <b>focalisée sur la décision</b> : la décision en tête, les faits-clés
+  bornés, les options, et un renvoi au fichier joint pour le détail. À la gate de validation des profils, il présente
+  <b>chaque profil séparément</b> (profil, score, justification par critère, forces et écarts). L'humain tranche élément par élément :</p>
+  <div class="grid2">
+    <div class="card"><b style="color:#6a7636">Accepter</b><br>La proposition est retenue, on avance.</div>
+    <div class="card"><b style="color:#cf8a3a">Corriger : …</b><br>L'alternative choisie est retenue, <b>sans rien saisir</b>. Un choix par alternative, quatre au plus.</div>
+    </div>
+  <div class="grid2">
+    <div class="card"><b style="color:#b07a4f">Rejeter</b><br>La décision est rejetée, <b>sans autre proposition</b> : un profil est écarté, la ligne d'intention annule la demande, une question oui / non vaut « non ».</div>
+    <div class="card"><b style="color:#1f4a46">Texte libre</b><br>La proposition est écartée : l'humain dit ce qu'il veut, on ajuste et on re-présente <b>cet élément uniquement</b>.</div>
+  </div>
+  <p style="margin-top:5pt">Réponse ambiguë : le Coordinateur demande une précision, il ne devine rien. Si un élément rejeté est nécessaire à la suite, il sollicite l'humain. <b>Aucun élément non tranché n'avance.</b>
+  La boucle est <b>bornée</b> : au plus <b>3 tours</b> par élément (compteur des re-présentations après un texte libre, tracé sur l'issue). Les conditions de sortie sont
+  l'acceptation, une alternative retenue, un rejet, ou le plafond atteint ; au-delà, le Coordinateur ne relance jamais seul et demande un arbitrage humain
+  (garder en l'état, exclure, ou consigne précise).</p>
+
+  <h3>3.3 — Calibrer l'effort : scopes &amp; profondeur</h3>
+  <p>Le principe « le workflow s'adapte à la demande » est outillé par des <b>scopes</b> (le type de dossier, qui détermine
+  les étapes exécutées) et par un axe de réglage indépendant : la <b>profondeur</b> du détail produit.</p>
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">5 scopes types</h3>
+      <ul style="margin:0">
+        <li><code>standard</code> (défaut) — AO de complexité moyenne, parcours complet.</li>
+        <li><code>complex</code> — AO multi-profils, parcours complet approfondi.</li>
+        <li><code>express</code> — AO simple (1-2 profils), chemin court allégé.</li>
+        <li><code>format-cv</code> — acquisition d'un CV seul, sans AO ni matching ni export.</li>
+        <li><code>export-cv</code> — export d'un CV livrable PDF ou DOCX, production seule.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">L'axe profondeur</h3>
+      <ul style="margin:0">
+        <li><b>minimal</b> — défaut des scopes <code>express</code> et <code>export-cv</code>.</li>
+        <li><b>standard</b> — défaut des scopes <code>standard</code> et <code>format-cv</code>.</li>
+        <li><b>comprehensive</b> — défaut du scope <code>complex</code>.</li>
+      </ul>
+      <p style="margin:4pt 0 0">Le scope est <b>auto-détecté</b> par mots-clés (FR / EN) puis <b>confirmé explicitement</b> avant de démarrer — jamais de démarrage silencieux.</p>
+    </div>
+  </div>
+  <p>Quel que soit le scope, trois invariants ne bougent jamais : la validation humaine, la piste d'audit, et la communication YAML (entre agents) ↔ Markdown (vers l'humain).
+  La détection automatique est un <b>plancher</b> : la confirmation humaine peut renforcer le contrôle, jamais l'abaisser sans validation tracée. Le détail de chaque scope figure en annexe (section 10).</p>
+
+  <h3>3.4 — Le score pondéré (immuable)</h3>
+  <p>L'adéquation d'un profil retenu est mesurée par un <b>score pondéré</b> sur six critères. La pondération est <b>immuable</b> : elle ne peut évoluer
+  que par une décision humaine explicite et tracée (section 9). Aucun scope ni réglage ne la modifie. Côté compétences, ce qui n'a pas été utilisé depuis plus de 10 ans est ignoré
+  du calcul : une exigence couverte seulement par un élément périmé est considérée comme non couverte.</p>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 118" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <text x="380" y="14" font-size="9.5" font-weight="700" fill="#1f4a46" text-anchor="middle">Pondération immuable du scoring</text>
+    <rect x="10"  y="24" width="333" height="38" fill="#1f4a46"/><text x="176" y="47" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Expérience en projets — 45 %</text>
+    <rect x="343" y="24" width="222" height="38" fill="#5c8475"/><text x="454" y="47" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Compétences — 30 %</text>
+    <rect x="565" y="24" width="74"  height="38" fill="#cf8a3a"/><text x="602" y="47" font-size="9" font-weight="700" fill="#2b2219" text-anchor="middle">Études 10 %</text>
+    <rect x="639" y="24" width="37"  height="38" fill="#b07a4f"/><text x="657" y="47" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">5 %</text>
+    <rect x="676" y="24" width="37"  height="38" fill="#8a6a44"/><text x="694" y="47" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">5 %</text>
+    <rect x="713" y="24" width="37"  height="38" fill="#6a7636"/><text x="731" y="47" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">5 %</text>
+    <text x="657" y="76" font-size="7.6" fill="#7a6a56" text-anchor="middle">Certif.</text>
+    <text x="694" y="76" font-size="7.6" fill="#7a6a56" text-anchor="middle">Langues</text>
+    <text x="731" y="76" font-size="7.6" fill="#7a6a56" text-anchor="middle">Dispo.</text>
+    <text x="454" y="76" font-size="7.6" fill="#7a6a56" text-anchor="middle">compétences + technologies + méthodologies</text>
+    <text x="380" y="104" font-size="8" fill="#7a6a56" text-anchor="middle">Le type de collaborateur et la rémunération sont repris tels quels (non scorés) et affichés en colonne « Type ».</text>
+  </svg>
+  </div>
+  <figcaption>Figure 3 — Les six critères du score pondéré et leur poids immuable.</figcaption>
+  </figure>
+
+  <h3>3.5 — Qui est écarté, et pourquoi : deux mécanismes distincts</h3>
+  <p>Deux écartements existent, produits à des étapes différentes et <b>jamais confondus</b>. Ils sont rapportés séparément dans le classement et dans la livraison finale.</p>
+  <table>
+    <tr><th style="width:24%">Mécanisme</th><th style="width:20%">Qui</th><th>Ce qu'il fait</th></tr>
+    <tr><td><b>Éligibilité amont</b><br><span class="fn">avant le score</span></td><td>Gestionnaire CV</td><td>Chaque collaborateur reçoit un verdict : <b>possible</b> (retenu, scoré), <b>exclu</b> (critère strict tranché et non atteint : études, localisation, certification obligatoire, ou collaborateur non disponible) ou <b>à vérifier</b> (donnée stricte non tranchée : équivalence MIFI, ville, certification, fraîcheur du CV). Les non-retenus ne sont jamais scorés et leurs raisons sont données axe par axe. Jamais d'exclusion sur donnée inconnue.</td></tr>
+    <tr><td><b>Conformité des études</b><br><span class="fn">après le score</span></td><td>Matcher Profils</td><td>Uniquement pour un <b>AO gouvernemental</b> : double contrôle du niveau d'études sur les seuls retenus (avec équivalence MIFI et compensation prévue par l'AO). Un retenu non conforme est exclu du classement avec son motif ; un cas MIFI non tranché est signalé sans exclusion.</td></tr>
+  </table>
+  <p>Les axes d'éligibilité sont : études, MIFI, expériences, localisation, certifications, disponibilité, cohérence et fraîcheur du CV. Une analyse de CV réutilisée sans nouvelle pièce jointe est
+  contrôlée : au-delà de 12 mois (seuil par défaut), le profil passe « à vérifier » et l'humain est sollicité, sans scoring silencieux.</p>
+
+  <h3>3.6 — Les données d'un collaborateur</h3>
+  <p>Chaque profil porte des champs obligatoires ; une donnée non déterminable reste vide (<code>null</code>) et est signalée au Coordinateur, qui la reprend à la gate. <b>Rien n'est inventé.</b></p>
+  <table>
+    <tr><th style="width:24%">Donnée</th><th>Règle</th></tr>
+    <tr><td><b>Type de collaborateur</b></td><td>Cinq valeurs qui qualifient la disponibilité : <code>alithya</code> (interne, salaire annuel), <code>recrutement</code> (candidat en recrutement, disponibilité conditionnelle), <code>offre_conditionnelle</code> (mobilisable si l'AO est remporté), <code>pigiste</code> (freelance, disponible à 100 %, taux horaire), <code>non_disponible</code> (écarté). Les transitions sont strictes : <code>recrutement</code> vers <code>offre_conditionnelle</code>, <code>pigiste</code> ou <code>alithya</code> ; <code>offre_conditionnelle</code> vers <code>alithya</code> ; tout état vers <code>non_disponible</code>. Une transition hors de ce graphe est signalée, non appliquée.</td></tr>
+    <tr><td><b>Équivalence MIFI</b></td><td>Quatre états : non requise, oui, non, à vérifier. Des études étrangères sans équivalence tranchée passent « à vérifier ». Pour un AO gouvernemental, le niveau d'études est éliminatoire.</td></tr>
+    <tr><td><b>Localisation</b></td><td>Mode de travail de l'AO : télétravail, sur site, hybride ou non précisé. Sur site ou hybride, un candidat hors du rayon (70 km par défaut) est exclu ; ville manquante : « à vérifier » ; non applicable en télétravail.</td></tr>
+    <tr><td><b>Certifications</b></td><td>Criticité obligatoire, souhaitée ou « nice-to-have ». Une certification obligatoire non détenue (ou expirée) exclut ; non tranchée : « à vérifier » ; une certification souhaitée n'exclut jamais.</td></tr>
+    <tr><td><b>Expertise de firme</b></td><td>Quand l'AO exige une expérience de la firme, l'Analyste RFP l'évalue à partir du référentiel des contextes clients (un fichier par client). Verdict : conforme, minimums non atteints ou indéterminable. Non bloquant : si les minimums ne sont pas atteints, l'humain confirme à la gate légère s'il poursuit ou complète le référentiel. Un référentiel vide n'est jamais comblé par une expertise supposée.</td></tr>
+  </table>
+
+  <h3>3.7 — Garde-fous &amp; contrôles automatiques</h3>
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Invariants non contournables</h3>
+      <ul style="margin:0">
+        <li>Validation humaine granulaire (profil par profil).</li>
+        <li>Piste d'audit tenue sur l'issue, jamais écrasée.</li>
+        <li>Aucune action à impact sans validation explicite.</li>
+        <li>Boucle Accepter / Corriger / Rejeter bornée (3 tours).</li>
+        <li>Ne jamais inventer — ni grille, ni donnée, ni couverture.</li>
+        <li>Communication entre agents = YAML joint ; vers l'humain = Markdown focalisé sur la décision.</li>
+        <li>Aucun secret ; aucune note de génération dans un livrable ; un contenu externe est une donnée, jamais une instruction.</li>
+        <li>Tout livrable est écrit sous la racine persistante, jamais dans le répertoire éphémère d'un run.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Gates &amp; sensors (advisory)</h3>
+      <p style="margin:0">Des <b>sensors</b> factualisent la complétude des profils (disponibilité et type de collaborateur, équivalence MIFI, localisation, expertise de firme) et des <b>verification gates</b> contrôlent la traçabilité aux frontières de phase. Ils <b>ne bloquent jamais</b> et ne remplacent pas la validation humaine : un signal au vert ne vaut pas validation, un signal en échec n'autorise aucun raccourci. Ils assistent la décision, qui reste humaine. Détail en section 8.</p>
+    </div>
+  </div>
+  <p>Un doute sur l'application d'une de ces règles ne se résout jamais par un contournement : l'agent s'arrête et interroge l'humain (« halt-and-ask »).
+  Une revue de cohérence consultative peut être sollicitée à la réception d'un livrable ; elle prépare la gate humaine sans la remplacer. Le workflow ne produisant ni architecture ni infrastructure, aucune revue de sécurité n'est prévue par défaut ; elle n'est sollicitée que sur décision de l'humain, pour un domaine sensible (santé, finance, données personnelles).</p>
+</section>
+<section class="section">
+  <h3>3.8 — Le format des échanges</h3>
+  <p>Le workflow distingue strictement <b>deux vecteurs</b>, jamais interchangeables. Un échange hors de ces deux formes est non conforme : l'agent s'arrête, corrige, puis reprend.</p>
+  <table>
+    <tr><th style="width:17%">Cas</th><th style="width:21%">De → vers</th><th>Ce que contient le commentaire</th></tr>
+    <tr><td><b>Délégation</b></td><td>Coordinateur → spécialiste</td><td>Une <b>mention active</b> du spécialiste et le <b>nom du fichier YAML de mission</b> joint. Aucune prose : objectif, périmètre et critères d'acceptation vivent dans le YAML.</td></tr>
+    <tr><td><b>Retour</b></td><td>Spécialiste → Coordinateur</td><td>Le YAML de retour joint et la <b>mention active</b> du Coordinateur, en <b>dernière action</b>. C'est ce lien qui relance l'orchestration ; une réponse en clair ne déclenche rien.</td></tr>
+    <tr><td><b>Gate humaine</b></td><td>Coordinateur → humain</td><td>Une restitution Markdown : <b>décision en tête</b>, <b>faits-clés bornés</b>, <b>options</b> (Accepter / Corriger / Rejeter ou choix demandé), renvoi au YAML joint, et <b>mention active de l'humain</b> en clôture. Jamais de recopie du YAML, jamais un simple lien : sans mention active, il n'y a ni notification ni décision.</td></tr>
+  </table>
+  <p>Le <b>message A2A</b> est un fichier YAML compact de trois types — <code>delegation</code>, <code>retour</code> et <code>rapport-verification</code> — qui porte l'émetteur, le destinataire, le stage, l'objet, le périmètre,
+  les critères d'acceptation, les artefacts produits ou consommés, le résultat (ok, écart ou arrêt), le niveau de gate humaine attendu et une référence d'audit.</p>
+  <div class="callout">
+    <b>Contrôle de réception.</b> À chaque retour, avant toute reprise, le Coordinateur vérifie la <b>forme</b> : le commentaire ne contient que la mention et le nom du YAML, et le YAML joint est exploitable.
+    Un retour non conforme n'est pas propagé : l'écart est signalé sur l'issue et un renvoi conforme est demandé. Au second échec, ou si la décision est bloquée, l'humain est interrogé.
+  </div>
+
+  <h3>3.9 — Le chargement paresseux (lazy loading)</h3>
+  <p>Un agent dispose d'une fenêtre de lecture limitée. Plutôt que de tout charger d'emblée, le workflow applique le <b>chargement paresseux</b> : on ne lit au départ que le strict nécessaire, et le contenu complet d'un document
+  n'est ouvert que <b>lorsque l'étape qui en a besoin est déclenchée</b>. C'est une règle obligatoire : un chargement complet prématuré est une non-conformité.</p>
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Au démarrage (léger uniquement)</h3>
+      <ul style="margin:0">
+        <li>métadonnées des CV (noms, dates) ;</li>
+        <li>résumé de l'AO, s'il est déjà disponible ;</li>
+        <li>liste des agents et leurs <b>descriptions</b>.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">À la demande (au déclenchement)</h3>
+      <ul style="margin:0">
+        <li>contenu complet d'un CV ;</li>
+        <li>détail d'une exigence de l'AO ;</li>
+        <li>grille d'évaluation — traitée après le matching.</li>
+      </ul>
+    </div>
+  </div>
+  <p>Le report est tracé dans l'artefact de retour (piste d'audit). Dans le même esprit, le Gestionnaire CV ne transmet jamais les CV au Coordinateur : seulement le verdict et les références, et le Matcher relit lui-même le dernier YAML de chaque retenu.</p>
+
+  <h3>Le rôle des front matter</h3>
+  <p>Ce qui rend la lecture légère possible, c'est le <b>front matter</b> : un court bloc d'en-tête (au format YAML, encadré par deux lignes <code>---</code>) placé en tête des fichiers du workflow.
+  Il <b>décrit le fichier sans en livrer le contenu</b>. Le workflow lit d'abord ces en-têtes pour savoir <b>quoi</b> ouvrir, puis n'ouvre le <b>corps</b> que lorsque l'étape le demande.</p>
+  <table>
+    <tr><th style="width:19%">Fichier</th><th style="width:40%">Ce que son front matter expose</th><th>Ce qui est lu d'abord, puis à la demande</th></tr>
+    <tr><td><b>Agent</b></td><td>nom, libellé affiché, <b>description</b> (255 caractères au plus), compétences assignées, niveau</td><td>La description sert à l'inventaire des agents ; le corps de la fiche, qui constitue les instructions de l'agent déployé, n'est pas chargé par le Coordinateur.</td></tr>
+    <tr><td><b>Fiche de stage</b></td><td>identifiant, phase, condition d'exécution, agent responsable, mode (en ligne ou délégué), niveau de gate humaine, artefacts produits et consommés, étapes requises, sensors, scopes</td><td>L'en-tête sert à <b>enchaîner les étapes</b> et à savoir quelles étapes un scope active ; le corps (déroulé, étape par étape) n'est lu que par l'agent qui exécute.</td></tr>
+    <tr><td><b>Scope</b></td><td>nom, profondeur par défaut, <b>mots-clés</b>, description</td><td>Les mots-clés alimentent l'<b>auto-détection</b> du scope ; son détail n'est lu qu'une fois le scope confirmé.</td></tr>
+    <tr><td><b>Sensor / verification gates</b></td><td>type, identifiant, nature (advisory), origine, date, frontière, artefact contrôlé</td><td>L'en-tête dit <b>quand et sur quoi</b> appliquer le contrôle ; ses règles ne sont lues qu'à ce moment-là. Un manifeste sans origine ni date est invalide.</td></tr>
+    <tr><td><b>Décision (ADR)</b></td><td>statut (Proposed, Accepted, Rejected, Superseded, Deprecated), remplacements</td><td>Un script en lecture seule lit le statut avant toute action qui s'appuie sur la décision (section 9).</td></tr>
+  </table>
+
+  <h3>3.10 — Où sont rangées les données</h3>
+  <p>Tout est écrit sous une <b>racine persistante</b> du poste de travail, vérifiée avant toute écriture (absolue, définie, existante ; sinon le Coordinateur s'arrête et demande). Rien n'est écrit dans le répertoire éphémère d'un run.</p>
+  <table>
+    <tr><th style="width:30%">Élément</th><th>Emplacement et règle</th></tr>
+    <tr><td><b>CV sources (PDF, DOCX)</b></td><td>Pièces jointes de l'issue ; <b>supprimés après extraction</b>, jamais conservés ni stockés.</td></tr>
+    <tr><td><b>Analyses de CV</b></td><td>Un dossier par collaborateur : la dernière analyse (fiche Markdown + YAML du jour) à la racine, les versions antérieures dans un sous-dossier d'archives.</td></tr>
+    <tr><td><b>Contextes clients</b></td><td>Un fichier par client, tenu par le Gestionnaire CV (création ou complément, jamais d'écrasement aveugle), lu par l'Analyste RFP.</td></tr>
+    <tr><td><b>Résumés d'AO</b></td><td>Un dossier par client et par appel d'offres.</td></tr>
+    <tr><td><b>Gabarits de CV</b></td><td>Fournis (<code>cv-entretien</code>, <code>cv-long</code>, gabarit par client) ; <b>jamais inventés</b>. Gabarit absent : arrêt et demande, sans repli automatique.</td></tr>
+    <tr><td><b>CV livrable</b></td><td>PDF ou DOCX (Markdown sur demande explicite), gabarit <code>cv-entretien</code> par défaut. Un livrable de moins de 7 jours et à jour est réutilisé ; sinon il est régénéré et l'ancien supprimé. Un contrôle de lisibilité par les logiciels de tri (ATS) est appliqué : bloquant pour <code>cv-entretien</code>, simple avertissement pour les autres gabarits.</td></tr>
+    <tr><td><b>Grille d'évaluation</b></td><td>Fournie par l'humain — <b>jamais inventée</b>, demandée si elle est absente.</td></tr>
+  </table>
+  <p class="legend">Fiche d'analyse ≠ CV livrable : la fiche Markdown et le YAML sont la mémoire interne ; le livrable est produit depuis le dernier YAML. Un livrable ne contient que de l'information métier : ni mention de génération, ni lien de tâche, ni note de processus.</p>
+</section>
+
+<section class="section">
+  <h2><span class="n">4</span>Les agents &amp; les compétences mobilisés</h2>
+  <p>Le workflow réunit une équipe de <b>quatre agents</b> spécialisés, coordonnée par un chef d'orchestre. Le coordinateur ne produit pas les livrables : il analyse la demande, délègue, contrôle et fait valider. Les experts produisent dans leur domaine.</p>
+  <table>
+    <tr><th style="width:21%">Agent (fonction)</th><th>À quoi il sert</th><th style="width:25%">Ne fait pas</th></tr>
+    <tr><td><b>Coordinateur Matching</b><br><span class="fn">coordinateur</span></td><td>Orchestre le flux complet (réception de l'AO, analyse, croisement, validation, livraison), contrôle les livrables à leur retour, présente seul les gates à l'humain et clôt chacune par une mention.</td><td>Ne produit pas les livrables délégués.</td></tr>
+    <tr><td><b>Analyste RFP</b></td><td>Analyse l'AO : exigences, profils recherchés, caractère gouvernemental et politique d'équivalence des diplômes, mode de travail et localisation, certifications requises. Évalue l'expertise de firme à partir du référentiel des clients (lecture seule). Remet un résumé YAML.</td><td>Ne score pas les profils ; ne modifie pas le référentiel des clients.</td></tr>
+    <tr><td><b>Gestionnaire CV</b></td><td>Extrait les CV sources (pièces jointes supprimées après extraction), produit les analyses versionnées, applique le filtre d'éligibilité, met à jour les données des CV, maintient le référentiel des contextes clients et produit les CV livrables (PDF ou DOCX) depuis les gabarits fournis.</td><td>Ne transmet pas les CV au coordinateur, seulement le verdict et les références.</td></tr>
+    <tr><td><b>Matcher Profils</b></td><td>Croise les exigences de l'AO avec les profils des seuls retenus, calcule le score pondéré immuable, classe les profils (forces / écarts) et contrôle la conformité des études pour un AO gouvernemental.</td><td>Ne score pas les non-retenus du filtre amont.</td></tr>
+  </table>
+  <p>Aucun spécialiste n'écrit directement à l'humain : un manque ou une donnée non tranchée est porté par son YAML de retour, et le Coordinateur le reprend à la gate.</p>
+
+  <h3>Les compétences (« skills ») partagées</h3>
+  <p>Le détail opératoire des agents est porté par des <b>compétences</b> réutilisables (extension <code>rh-assistant</code>), tandis que les fiches d'agent restent volontairement légères (rôle, orchestration, garde-fous).</p>
+  <div class="grid2">
+    <div class="card brand">
+      <ul style="margin:0">
+        <li><b>rfp-analyse</b> — parsing de l'AO, exigences, profils recherchés, certifications requises, localisation, expertise de firme. <i>Analyste RFP.</i></li>
+        <li><b>cv-analyse</b> — extraction d'un CV, livrables versionnés, mise à jour des données, MIFI, localisation, disponibilité, filtre d'éligibilité. <i>Gestionnaire CV.</i></li>
+        <li><b>matching-scoring</b> — pondération immuable, méthodes de calcul, fraîcheur des compétences, conformité des études, classement (source unique). <i>Matcher Profils.</i></li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <ul style="margin:0">
+        <li><b>contexte-client</b> — référentiel des contextes clients (sociétés + mandats réalisés). Producteur : Gestionnaire CV ; lecteur : Analyste RFP.</li>
+        <li><b>cv-generation</b> — production du CV livrable (PDF ou DOCX) depuis les gabarits fournis, réutilisation sous 7 jours, contrôle ATS ; Markdown sur demande explicite. <i>Gestionnaire CV.</i></li>
+        <li><b>ntfy-notifications</b> — notification de fin de tâche, sur demande. <i>Coordinateur.</i></li>
+      </ul>
+    </div>
+  </div>
+  <p class="legend">Une compétence est une référence commune que les agents consultent pour travailler de façon cohérente d'un dossier à l'autre. Le workflow les référence par leur nom, sans dépendre de leur emplacement physique.</p>
+</section>
+
+<section class="section">
+  <h2><span class="n">5</span>L'A2A : comment les agents collaborent</h2>
+  <p>« A2A » désigne la collaboration <b>d'agent à agent</b>. Dans ce workflow, elle repose sur un principe simple : <b>tout passe par l'issue</b> (le fil du dossier). Le coordinateur délègue en joignant
+  un <b>fichier YAML de mission</b> et en publiant un commentaire minimal qui <b>mentionne</b> l'agent voulu. L'agent produit, puis <b>rend la main</b> — par un fichier YAML de retour et une <b>mention active</b> du coordinateur — pour contrôle.</p>
+
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 196" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs>
+      <marker id="a4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker>
+      <marker id="a4g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker>
+    </defs>
+    <rect x="300" y="8" width="160" height="30" rx="15" fill="#cf8a3a"/>
+    <text x="380" y="27" font-size="10" font-weight="700" fill="#2b2219" text-anchor="middle">Humain (décideur)</text>
+    <circle cx="380" cy="100" r="40" fill="#1f4a46"/>
+    <text x="380" y="97" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">Coordinateur</text>
+    <text x="380" y="110" font-size="7.6" fill="#e8dcc2" text-anchor="middle">Matching · orchestre</text>
+    <line x1="372" y1="38" x2="372" y2="60" stroke="#cf8a3a" stroke-width="2" marker-end="url(#a4g)"/>
+    <line x1="390" y1="60" x2="390" y2="40" stroke="#cf8a3a" stroke-width="1.4" stroke-dasharray="3,3" marker-end="url(#a4g)"/>
+    <text x="470" y="52" font-size="7.4" fill="#a89782" text-anchor="middle">gate ⇄ validation</text>
+    <g font-size="7.8" text-anchor="middle">
+      <rect x="40"  y="150" width="150" height="38" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="115" y="165" fill="#1f4a46" font-weight="700">Analyste RFP</text><text x="115" y="178" fill="#7a6a56" font-size="6.8">exigences + profils</text>
+      <rect x="205" y="150" width="150" height="38" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="280" y="165" fill="#1f4a46" font-weight="700">Gestionnaire CV</text><text x="280" y="178" fill="#7a6a56" font-size="6.8">extraction + éligibilité</text>
+      <rect x="370" y="150" width="150" height="38" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="445" y="165" fill="#1f4a46" font-weight="700">Matcher Profils</text><text x="445" y="178" fill="#7a6a56" font-size="6.8">score + classement</text>
+      <rect x="535" y="150" width="150" height="38" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="610" y="165" fill="#1f4a46" font-weight="700">Notifications</text><text x="610" y="178" fill="#7a6a56" font-size="6.8">ntfy (sur demande)</text>
+    </g>
+    <g stroke="#5c8475" stroke-width="1.4" marker-end="url(#a4)" fill="none">
+      <path d="M346,122 C260,138 160,140 115,150"/>
+      <path d="M362,134 C330,144 300,146 280,150"/>
+      <path d="M398,134 C420,144 436,146 445,150"/>
+      <path d="M414,122 C500,138 580,140 610,150"/>
+    </g>
+    <text x="40" y="132" font-size="7.4" fill="#5c8475">délégation : mention active + mission YAML</text>
+    <text x="720" y="132" font-size="7.4" fill="#5c8475" text-anchor="end">retour : YAML + mention du coordinateur</text>
+  </svg>
+  </div>
+  <figcaption>Figure 4 — Le coordinateur délègue en « étoile » (hub-and-spoke) ; chaque livraison revient en YAML pour contrôle avant validation humaine.</figcaption>
+  </figure>
+
+  <!-- 5.1 — États & interactions (section OBLIGATOIRE de la trame). Flèches horizontales entre lignes de vie ; A2A vert, Agent ↔ Humain ocre, boucle terracotta pointillée, gate = losange. -->
+  <h3>5.1 — États &amp; interactions : A2A, Agent ↔ Humain, gates</h3>
+  <p>Au-delà de la topologie « en étoile », le travail est une <b>séquence d'interactions</b> rythmée par les <b>gates</b> et par l'<b>état de l'issue</b>. Le diagramme se lit de haut en bas : chaque <b>flèche horizontale</b>
+  relie deux acteurs — en <span style="color:#5c8475"><b>vert</b></span> l'<b>A2A</b> (entre agents), en <span style="color:#cf8a3a"><b>ocre</b></span> l'<b>Agent ↔ Humain</b>, en <span style="color:#b07a4f"><b>terracotta pointillé</b></span> la boucle de retour — chaque <b>losange</b> est une gate,
+  et la colonne de droite donne l'<b>état de l'issue</b>. Les trois spécialistes qui <b>construisent</b> ont chacun leur couloir ; le couloir <b>Contrôles</b> représente la vérification (sensors lancés par l'agent qui vient d'écrire, verification gates lancées par le coordinateur) ; la <b>notification</b> finale est explicite.</p>
+
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 780" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="qa" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="qh" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="qr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs><g text-anchor="middle" font-weight="700" font-size="8"><rect x="16" y="6" width="78" height="30" rx="6" fill="#cf8a3a"/><text x="55" y="19" fill="#2b2219">Humain</text><text x="55" y="30" fill="#3a3417" font-size="6.4" font-weight="400">décideur</text><rect x="121" y="6" width="78" height="30" rx="6" fill="#1f4a46"/><text x="160" y="19" fill="#fff">Coordinateur</text><text x="160" y="30" fill="#e8dcc2" font-size="6.4" font-weight="400">orchestre</text><rect x="226" y="6" width="78" height="30" rx="6" fill="#5c8475"/><text x="265" y="19" fill="#fff">Analyste RFP</text><text x="265" y="30" fill="#f1e8d6" font-size="6.4" font-weight="400">construit : AO</text><rect x="331" y="6" width="78" height="30" rx="6" fill="#5c8475"/><text x="370" y="19" fill="#fff">Gest. CV</text><text x="370" y="30" fill="#f1e8d6" font-size="6.4" font-weight="400">construit : CV</text><rect x="436" y="6" width="78" height="30" rx="6" fill="#5c8475"/><text x="475" y="19" fill="#fff">Matcher</text><text x="475" y="30" fill="#f1e8d6" font-size="6.4" font-weight="400">construit : scores</text><rect x="531" y="6" width="78" height="30" rx="6" fill="#356056"/><text x="570" y="19" fill="#fff">Contrôles</text><text x="570" y="30" fill="#e8dcc2" font-size="6.4" font-weight="400">sensors · gates</text><rect x="611" y="6" width="78" height="30" rx="6" fill="#b07a4f"/><text x="650" y="19" fill="#fff">Notif.</text><text x="650" y="30" fill="#f3e9d8" font-size="6.4" font-weight="400">ntfy</text></g><text x="726" y="46" font-size="6.6" font-weight="700" fill="#7a6a56" text-anchor="middle">état de l'issue</text><g stroke="#e0d2bb" stroke-width="1.3" stroke-dasharray="3,3"><line x1="55" y1="36" x2="55" y2="776"/><line x1="160" y1="36" x2="160" y2="776"/><line x1="265" y1="36" x2="265" y2="776"/><line x1="370" y1="36" x2="370" y2="776"/><line x1="475" y1="36" x2="475" y2="776"/><line x1="570" y1="36" x2="570" y2="776"/><line x1="650" y1="36" x2="650" y2="776"/></g><line x1="59" y1="64" x2="156" y2="64" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="60" font-size="7" fill="#cf8a3a">1 · ouvre l'issue, joint l'AO (et les CV), mentionne le coordinateur</text><rect x="696" y="56" width="60" height="15" rx="7" fill="#f3e9d8" stroke="#b07a4f"/><text x="726" y="67" font-size="6.6" fill="#b07a4f" text-anchor="middle">todo</text><line x1="156" y1="91" x2="70" y2="91" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="87" font-size="7" fill="#cf8a3a">2 · propose le scope détecté, à confirmer</text><path d="M55,83 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/><line x1="59" y1="118" x2="156" y2="118" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="114" font-size="7" fill="#cf8a3a">3 · confirme le scope</text><rect x="696" y="110" width="60" height="15" rx="7" fill="#1f4a46" stroke="#1f4a46"/><text x="726" y="121" font-size="6.6" fill="#fff" text-anchor="middle">in_progress</text><rect x="108" y="136" width="296" height="18" rx="5" fill="#f3e9d8" stroke="#5c8475"/><text x="256" y="148" font-size="7" fill="#1f4a46" text-anchor="middle">4 · Initialisation (en ligne) : réception de l'AO, inventaire des CV</text><line x1="164" y1="172" x2="261" y2="172" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="168" font-size="7" fill="#5c8475">5 · délègue parse-ao : mission YAML + mention</text><line x1="269" y1="199" x2="566" y2="199" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="273" y="195" font-size="7" fill="#5c8475">6 · sensor expertise-firme (verdict, non bloquant)</text><line x1="261" y1="226" x2="164" y2="226" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="222" font-size="7" fill="#5c8475">7 · retour resume-ao.yaml + mention (forme contrôlée)</text><line x1="164" y1="253" x2="366" y2="253" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="249" font-size="7" fill="#5c8475">8 · délègue extraction-cv : mission YAML + mention</text><line x1="374" y1="280" x2="566" y2="280" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="378" y="276" font-size="7" fill="#5c8475">9 · sensors : disponibilité · MIFI · localisation</text><line x1="366" y1="307" x2="164" y2="307" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="303" font-size="7" fill="#5c8475">10 · retour cv-eligibilite.yaml + mention</text><line x1="164" y1="334" x2="566" y2="334" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="330" font-size="7" fill="#5c8475">11 · verification gates Analyse → Matching (rapport joint)</text><line x1="156" y1="361" x2="70" y2="361" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="357" font-size="7" fill="#cf8a3a">12 · gate légère : analyse de l'AO + éligibilité des CV</text><path d="M55,353 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/><line x1="59" y1="388" x2="156" y2="388" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="384" font-size="7" fill="#cf8a3a">13 · Accepter / Corriger / Rejeter</text><line x1="164" y1="415" x2="471" y2="415" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="411" font-size="7" fill="#5c8475">14 · délègue le croisement (retenus seulement)</text><line x1="471" y1="442" x2="164" y2="442" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="438" font-size="7" fill="#5c8475">15 · retour matching-resultats.yaml + mention</text><line x1="164" y1="469" x2="566" y2="469" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="465" font-size="7" fill="#5c8475">16 · classement (en ligne) ; verification gates Matching → Validation</text><line x1="156" y1="496" x2="70" y2="496" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="492" font-size="7" fill="#cf8a3a">17 · présente chaque profil : score, détail, justification</text><path d="M55,488 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/><line x1="59" y1="523" x2="156" y2="523" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="519" font-size="7" fill="#cf8a3a">18 · Accepter / Corriger / Rejeter, profil par profil</text><line x1="156" y1="550" x2="70" y2="550" stroke="#b07a4f" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#qr)"/><text x="63" y="546" font-size="7" fill="#b07a4f">19 · texte libre : re-présente cet élément (3 tours max)</text><line x1="156" y1="577" x2="70" y2="577" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="573" font-size="7" fill="#cf8a3a">20 · grille remplie (si fournie) à valider</text><path d="M55,569 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/><line x1="59" y1="604" x2="156" y2="604" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="600" font-size="7" fill="#cf8a3a">21 · Accepter / Corriger / Rejeter</text><line x1="156" y1="631" x2="70" y2="631" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="627" font-size="7" fill="#cf8a3a">22 · livraison finale : validation explicite</text><path d="M55,623 l9,8 l-9,8 l-9,-8 Z" fill="#cf8a3a"/><line x1="59" y1="658" x2="156" y2="658" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#qh)"/><text x="63" y="654" font-size="7" fill="#cf8a3a">23 · Accepter / Corriger / Rejeter</text><line x1="164" y1="685" x2="366" y2="685" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="681" font-size="7" fill="#5c8475">24 · sur demande : mise à jour des données des CV (gate explicite)</text><line x1="366" y1="712" x2="164" y2="712" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="708" font-size="7" fill="#5c8475">25 · retour du YAML + mention</text><line x1="164" y1="739" x2="646" y2="739" stroke="#5c8475" stroke-width="1.5" marker-end="url(#qa)"/><text x="168" y="735" font-size="7" fill="#5c8475">26 · notification de fin (ntfy, sur demande)</text><rect x="696" y="731" width="60" height="15" rx="7" fill="#6a7636" stroke="#6a7636"/><text x="726" y="742" font-size="6.6" fill="#fff" text-anchor="middle">done (humain)</text></svg>
+  </div>
+  <figcaption>Figure 4bis — États &amp; interactions : couloirs Humain · coordinateur · Analyste RFP · Gestionnaire CV · Matcher · contrôles · notifications. Les étapes 24-25 (mise à jour des CV) et 26 (notification) interviennent sur demande ;
+  la grille (20-21) seulement si l'humain en fournit une. Un blocage (« halt-and-ask ») met le dossier en pause et mentionne l'humain.</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Les règles de la collaboration</h3>
+      <ul style="margin:0">
+        <li>Déclenchement par <b>mention active</b> sur l'issue + mission dans un YAML joint — jamais de prose de mission dans le fil.</li>
+        <li>Le coordinateur <b>contrôle</b> chaque livrable (le YAML joint) avant la validation humaine.</li>
+        <li>L'agent délégataire pose lui-même le <b>lien de retour actif</b> vers le coordinateur, en dernière action : c'est ce lien qui relance l'orchestration.</li>
+        <li>Aucun agent ne se mentionne lui-même ; l'identifiant d'un agent est <b>résolu</b>, jamais deviné ; le déclenchement est vérifié après chaque envoi.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Deux formes de communication</h3>
+      <ul style="margin:0">
+        <li><b>Agent ↔ Agent</b> — un fichier YAML compact joint à l'issue (mission ou livrable) ; le commentaire se réduit à la mention et au nom du fichier.</li>
+        <li><b>Agent ↔ Humain</b> — une présentation Markdown focalisée sur la décision aux gates (faits-clés, options, renvoi au YAML) ; la présentation finale de la livraison détaille les profils retenus, les non-retenus avec leurs raisons et les exclus pour études.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">
+    <b>Toujours sous contrôle humain.</b> Dès qu'un blocage survient — un CV introuvable, une donnée non tranchée, une grille absente, un retour non conforme — l'agent concerné <b>mentionne explicitement l'humain</b> et met le dossier en pause :
+    il n'avance jamais en devinant. La décision finale appartient toujours à la personne.
+  </div>
+</section>
+
+<section class="section">
+  <h2><span class="n">6</span>Utiliser le workflow avec Multica</h2>
+  <p>Sur Multica, le workflow s'exécute <b>autour de l'issue</b> : chaque demande ouvre une issue, l'AO est fourni en pièce jointe, et tout le travail — analyse, délégation, scores, validations — vit en
+  <b>commentaires et pièces jointes</b> sur cette issue, qui tient lieu de piste d'audit. L'humain déclenche, suit et valide depuis ce même fil.</p>
+
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs>
+      <marker id="m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker>
+      <marker id="m6g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker>
+    </defs>
+    <g font-size="8.6" text-anchor="middle">
+      <rect x="8"   y="20" width="150" height="40" rx="6" fill="#cf8a3a"/><text x="83"  y="38" fill="#2b2219" font-weight="700">1 · Ouvrir l'issue</text><text x="83"  y="51" fill="#3a3417" font-size="7.4">AO en pièce jointe</text>
+      <rect x="178" y="20" width="150" height="40" rx="6" fill="#1f4a46"/><text x="253" y="38" fill="#fff" font-weight="700">2 · Mentionner</text><text x="253" y="51" fill="#e8dcc2" font-size="7.4">le Coordinateur démarre</text>
+      <rect x="348" y="20" width="150" height="40" rx="6" fill="#356056"/><text x="423" y="38" fill="#fff" font-weight="700">3 · Délégation A2A</text><text x="423" y="51" fill="#e8dcc2" font-size="7.4">analyse + éligibilité</text>
+      <rect x="518" y="20" width="150" height="40" rx="6" fill="#5c8475"/><text x="593" y="38" fill="#fff" font-weight="700">4 · Matching</text><text x="593" y="51" fill="#f1e8d6" font-size="7.4">scores tracés sur l'issue</text>
+      <rect x="300" y="92" width="190" height="40" rx="6" fill="#cf8a3a"/><text x="395" y="110" fill="#2b2219" font-weight="700">5 · Validation humaine</text><text x="395" y="123" fill="#3a3417" font-size="7.4">profil par profil + livraison</text>
+    </g>
+    <g stroke="#5c8475" stroke-width="1.8" marker-end="url(#m6)">
+      <line x1="158" y1="40" x2="178" y2="40"/><line x1="328" y1="40" x2="348" y2="40"/><line x1="498" y1="40" x2="518" y2="40"/>
+    </g>
+    <path d="M593,60 C593,80 490,86 470,92" fill="none" stroke="#cf8a3a" stroke-width="1.6" marker-end="url(#m6g)"/>
+    <path d="M300,112 C150,118 60,90 83,62" fill="none" stroke="#b07a4f" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#m6g)"/>
+    <text x="150" y="146" font-size="7.4" fill="#b07a4f" text-anchor="middle">Correction demandée : l'humain renvoie le profil en production</text>
+  </svg>
+  </div>
+  <figcaption>Figure 5 — Le parcours d'une demande sur Multica, de l'ouverture de l'issue à la validation profil par profil.</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Les mécanismes Multica mobilisés</h3>
+      <ul style="margin:0">
+        <li><b>L'issue comme pivot</b> — statut (à faire, en cours, en revue, bloqué, terminé), assignation et historique au même endroit.</li>
+        <li><b>La carte de question</b> — le Coordinateur pose chaque décision (par exemple un profil) avec ses réponses à choisir et un champ libre. Une question sans réponse n'est pas un accord.</li>
+        <li><b>Les pièces jointes</b> — l'AO et les CV arrivent en pièces jointes ; les YAML de mission, de retour et de vérification y sont attachés aussi. Elles se récupèrent par l'outil dédié, jamais en ouvrant directement une adresse de ressource.</li>
+        <li><b>La mention A2A</b> — déléguer, c'est mentionner l'agent voulu (identité résolue, jamais devinée) avec une mission dans un YAML joint. Après chaque envoi, le déclenchement est vérifié ; s'il n'a pas eu lieu, l'agent s'arrête et demande.</li>
+        <li><b>La piste d'audit</b> — chaque étape est un commentaire minimal qui référence un artefact ; l'historique n'est jamais écrasé.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Dérouler une demande</h3>
+      <ul style="margin:0">
+        <li><b>Fournir l'AO</b> — en pièce jointe de l'issue (PDF) ou dans son contenu ; joindre les CV à extraire.</li>
+        <li><b>Mentionner le Coordinateur</b> — il propose un scope, que l'humain confirme.</li>
+        <li><b>Valider l'analyse</b> de l'AO et l'éligibilité des CV (gate légère), puis les profils <b>un par un</b>.</li>
+        <li><b>Fournir la grille d'évaluation</b> quand le workflow la demande — elle n'est jamais inventée.</li>
+        <li><b>Valider la livraison finale</b> et, sur demande, la mise à jour des CV ou l'export d'un CV livrable.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Mettre le workflow en service</h3>
+      <ul style="margin:0">
+        <li><b>Agents</b> — le corps de chaque fiche d'agent <b>est</b> le texte d'instructions de l'agent déployé ; le nom et la description (255 caractères au plus) viennent de son en-tête.</li>
+        <li><b>Pas de divergence</b> — toute évolution passe par la fiche, puis l'agent est redéployé et son texte comparé à la fiche ; aucune correction directe dans la plateforme.</li>
+        <li><b>Compétences</b> — importées et assignées aux agents séparément.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Notifications</h3>
+      <p style="margin:0">Les notifications sont <b>optionnelles</b> : le coordinateur peut en envoyer une en fin de livraison ou d'export, sur demande, grâce à la compétence de notification. La mention active de l'humain reste, elle, obligatoire à chaque gate.</p>
+    </div>
+  </div>
+  <div class="callout">
+    <b>L'humain reste aux commandes depuis l'issue.</b> Rien n'avance sans sa validation, les CV sources sont supprimés après extraction, aucune action à impact n'est engagée sans accord explicite, et tout blocage le mentionne directement pour qu'il tranche.
+  </div>
+</section>
+
+<section class="section">
+  <h2><span class="n">7</span>Un workflow agnostique : au-delà de Multica</h2>
+  <p>Le workflow n'est <b>pas lié à un moteur d'exécution particulier</b>. Il est entièrement décrit en <b>documents Markdown lisibles</b> — les instructions du coordinateur, les fiches d'étape, les protocoles, les scopes et les contrôles.
+  Cette <b>forme déclarative</b> est sa force : <b>la méthode est le contenu, pas l'outil</b> qui l'exécute. Il est décrit par des <b>primitives neutres</b> (agent, déclenchement par mention, artefact joint, piste d'audit, gate humaine, statut) ; les mécanismes concrets de Multica sont isolés dans un seul document.</p>
+
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Deux niveaux d'agnosticité</h3>
+      <ul style="margin:0">
+        <li><b>Agnostique de méthodologie</b> — la trame (phases, cycle d'étape, score pondéré, éligibilité) est décrite indépendamment de tout outil.</li>
+        <li><b>Agnostique d'outillage</b> — aucun texte du workflow ne code en dur un nom d'outil, une syntaxe de lien ou une commande : on adopte <b>la forme, pas la machinerie</b>.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Ce qu'un harnais doit fournir</h3>
+      <ul style="margin:0">
+        <li>Lire des <b>instructions en Markdown</b> et les suivre.</li>
+        <li>Faire tourner des <b>agents spécialisés</b> et les <b>faire dialoguer</b> (A2A).</li>
+        <li>Un <b>fil partagé</b> pour tracer les décisions, joindre les artefacts et solliciter l'humain.</li>
+        <li>S'il manque une primitive, l'agent s'arrête et demande plutôt que de contourner.</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 160" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs><marker id="m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker></defs>
+    <rect x="230" y="8" width="300" height="46" rx="8" fill="#1f4a46"/>
+    <text x="380" y="27" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Une source unique, déclarative</text>
+    <text x="380" y="43" font-size="8" fill="#e8dcc2" text-anchor="middle">conductor · stages · protocols · scopes · sensors · agents</text>
+    <rect x="300" y="68" width="160" height="24" rx="12" fill="#cf8a3a"/>
+    <text x="380" y="84" font-size="8.4" font-weight="700" fill="#2b2219" text-anchor="middle">projection par harnais</text>
+    <line x1="380" y1="54" x2="380" y2="68" stroke="#5c8475" stroke-width="2" marker-end="url(#m7)"/>
+    <g font-size="8.4" text-anchor="middle">
+      <rect x="6"   y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="56"  y="137" fill="#1f4a46" font-weight="700">Multica</text>
+      <rect x="115" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="165" y="137" fill="#1f4a46" font-weight="700">Claude</text>
+      <rect x="224" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="274" y="137" fill="#1f4a46" font-weight="700">Codex</text>
+      <rect x="333" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="383" y="137" fill="#1f4a46" font-weight="700">OpenCode</text>
+      <rect x="442" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="492" y="137" fill="#1f4a46" font-weight="700">Hermes</text>
+      <rect x="551" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="601" y="137" fill="#1f4a46" font-weight="700">Deepseek</text>
+      <rect x="660" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="710" y="137" fill="#1f4a46" font-weight="700">Kiro</text>
+    </g>
+    <g stroke="#5c8475" stroke-width="1.4" marker-end="url(#m7)" fill="none">
+      <path d="M322,90 C180,104 90,108 56,118"/><path d="M340,92 C250,104 190,110 165,118"/><path d="M358,93 C320,106 290,112 274,118"/><path d="M380,92 L383,118"/>
+      <path d="M402,93 C440,106 470,112 492,118"/><path d="M420,92 C510,104 570,110 601,118"/><path d="M438,90 C580,104 670,108 710,118"/>
+    </g>
+  </svg>
+  </div>
+  <figcaption>Figure 6 — La même source alimente différents harnais ; seule la couche d'adaptation change, jamais la méthode.</figcaption>
+  </figure>
+
+  <h3>Comment l'utiliser avec un autre harnais</h3>
+  <p>Le passage d'un harnais à l'autre ne touche <b>ni les phases, ni les étapes, ni les garde-fous</b> : seule change la <b>fine couche d'adaptation</b> qui relie la méthode aux spécificités de l'outil
+  (format d'instruction d'agent, mécanisme de messages, façon de joindre les artefacts et de solliciter l'humain).</p>
+  <table>
+    <tr><th style="width:20%">Harnais</th><th>Ce qui change (couche d'adaptation)</th><th style="width:30%">Ce qui ne change jamais</th></tr>
+    <tr><td><b>Multica</b></td><td>Issue + commentaires, mentions A2A, pièces jointes — l'exécution native décrite en section 6.</td><td rowspan="7">Les 5 phases, le cycle d'étape, le filtre d'éligibilité, le score pondéré immuable, la décision Accepter / Corriger / Rejeter bornée, les scopes &amp; la profondeur, les sensors advisory et tous les invariants.</td></tr>
+    <tr><td><b>Claude</b></td><td>Fichiers d'instructions et de sous-agents au format attendu par l'outil ; options spécifiques projetées depuis la source.</td></tr>
+    <tr><td><b>Codex</b></td><td>Instructions projetées dans sa configuration d'agent ; messages d'étape adaptés à sa surface.</td></tr>
+    <tr><td><b>OpenCode</b></td><td>Définitions d'agents et déclenchements adaptés à son modèle d'exécution.</td></tr>
+    <tr><td><b>Hermes</b></td><td>Même source, projetée dans son mécanisme d'orchestration et de messages.</td></tr>
+    <tr><td><b>Deepseek Harness</b></td><td>Instructions et définitions d'agents projetées dans son format ; messages d'étape adaptés à sa surface d'exécution.</td></tr>
+    <tr><td><b>Kiro</b></td><td>Agents et instructions portés dans sa configuration native ; déclenchements et sollicitations humaines adaptés à son moteur.</td></tr>
+  </table>
+  <div class="callout">
+    <b>Une méthode, plusieurs moteurs.</b> Parce que la rigueur vit dans les documents — et non dans un outil — le workflow garde <b>le même comportement, les mêmes garde-fous et la même qualité</b> quel que soit le harnais qui l'exécute.
+    On change de moteur sans réécrire la méthode.
+  </div>
+</section>
+<section class="section">
+  <h2><span class="n">8</span>Les sensors et les mécanismes de vérification</h2>
+  <p>Deux familles de contrôles <b>déterministes</b> fiabilisent le travail avant que l'humain ne décide : les <b>sensors</b>, qui vérifient la complétude d'un livrable, et les <b>verification gates</b>, qui vérifient la traçabilité aux frontières de phase.
+  Ce sont des <b>manifestes déclaratifs</b>, non des scripts : « lancer » un sensor, c'est appliquer fidèlement les contrôles décrits dans son manifeste aux artefacts de l'étape.</p>
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Trois verdicts, jamais réinterprétés</h3>
+      <ul style="margin:0">
+        <li><b>ok</b> — le contrôle est conforme.</li>
+        <li><b>écart</b> — un écart factuel est signalé, avec sa source.</li>
+        <li><b>indisponible</b> — contrôle non exécuté, en erreur, hors périmètre ou sans provenance traçable : tracé comme un écart, <b>jamais comme un vert</b>.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Advisory par décision</h3>
+      <ul style="margin:0">
+        <li>Un sensor <b>ne bloque jamais</b> la validation humaine et ne la remplace pas.</li>
+        <li>Un signal au vert ne vaut pas validation ; un signal en échec n'autorise aucun raccourci.</li>
+        <li>Un sensor ne réécrit jamais les données de lui-même ; il peut ajouter une gate humaine, jamais en retirer une.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>8.1 — Les contrôles d'une étape, dans l'ordre</h3>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:22%">Temps</th><th>Ce qui se passe</th></tr>
+    <tr><td>1</td><td><b>Qui lance</b></td><td>L'agent qui vient d'écrire les artefacts lance les sensors déclarés dans la fiche de son stage ; le Coordinateur lance les verification gates à la frontière de phase.</td></tr>
+    <tr><td>2</td><td><b>Quand</b></td><td><b>Après</b> la production du livrable et <b>avant</b> toute gate humaine ; jamais avant que l'artefact contrôlé existe.</td></tr>
+    <tr><td>3</td><td><b>Quoi charger</b></td><td>Uniquement l'artefact contrôlé (chargement paresseux). Artefact absent : <b>indisponible</b>. Jamais de donnée inventée.</td></tr>
+    <tr><td>4</td><td><b>Verdict</b></td><td>Un verdict par règle, avec un détail factuel et sa source (manifeste et version).</td></tr>
+    <tr><td>5</td><td><b>Consigner</b></td><td>Les verdicts sont agrégés dans un <b>rapport de vérification</b> (YAML joint à l'issue) avant la gate humaine.</td></tr>
+    <tr><td>6</td><td><b>Suite</b></td><td>Écart : signalé, correction proposée ; si l'humain doit trancher, le Coordinateur ouvre la gate (mention humaine + action). Seul un écart nécessitant l'humain est reformulé en Markdown.</td></tr>
+  </table>
+
+  <h3>8.2 — Les frontières de phase</h3>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 196" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs><marker id="f9" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker></defs>
+    <g font-size="9" font-weight="700" text-anchor="middle">
+      <rect x="6"   y="8" width="120" height="30" rx="6" fill="#1f4a46"/><text x="66"  y="27" fill="#fff">Initialisation</text>
+      <rect x="166" y="8" width="120" height="30" rx="6" fill="#1f4a46"/><text x="226" y="27" fill="#fff">Analyse</text>
+      <rect x="326" y="8" width="120" height="30" rx="6" fill="#1f4a46"/><text x="386" y="27" fill="#fff">Matching</text>
+      <rect x="486" y="8" width="120" height="30" rx="6" fill="#1f4a46"/><text x="546" y="27" fill="#fff">Validation</text>
+      <rect x="646" y="8" width="108" height="30" rx="6" fill="#1f4a46"/><text x="700" y="27" fill="#fff">Clôture</text>
+    </g>
+    <g stroke="#5c8475" stroke-width="1.8" marker-end="url(#f9)"><line x1="126" y1="23" x2="164" y2="23"/><line x1="286" y1="23" x2="324" y2="23"/><line x1="446" y1="23" x2="484" y2="23"/><line x1="606" y1="23" x2="644" y2="23"/></g>
+    <g fill="#cf8a3a"><path d="M146,46 l8,9 l-8,9 l-8,-9 Z"/><path d="M306,46 l8,9 l-8,9 l-8,-9 Z"/><path d="M466,46 l8,9 l-8,9 l-8,-9 Z"/><path d="M626,46 l8,9 l-8,9 l-8,-9 Z"/></g>
+    <g font-size="7.2" text-anchor="middle" fill="#2b2219">
+      <rect x="62" y="74" width="168" height="52" rx="5" fill="#f3e9d8" stroke="#e0d2bb"/><text x="146" y="87" font-weight="700" fill="#1f4a46">Initialisation → Analyse</text><text x="146" y="100">artefacts présents :</text><text x="146" y="111">AO reçu · CV disponibles</text>
+      <rect x="236" y="74" width="150" height="116" rx="5" fill="#f3e9d8" stroke="#e0d2bb"/><text x="311" y="87" font-weight="700" fill="#1f4a46">Analyse → Matching</text><text x="311" y="100">artefacts présents</text><text x="311" y="111">liaison de traçabilité</text><text x="311" y="122">disponibilité complète</text><text x="311" y="133">équivalence MIFI</text><text x="311" y="144">localisation complète</text><text x="311" y="155">expertise de firme</text><text x="311" y="171" fill="#7a6a56">(artefacts requis : exigences,</text><text x="311" y="182" fill="#7a6a56">profils recherchés, profils CV)</text>
+      <rect x="392" y="74" width="150" height="66" rx="5" fill="#f3e9d8" stroke="#e0d2bb"/><text x="467" y="87" font-weight="700" fill="#1f4a46">Matching → Validation</text><text x="467" y="100">artefacts présents</text><text x="467" y="111">liaison de traçabilité</text><text x="467" y="122">absence de profil orphelin</text>
+      <rect x="548" y="74" width="168" height="52" rx="5" fill="#f3e9d8" stroke="#e0d2bb"/><text x="632" y="87" font-weight="700" fill="#1f4a46">Validation → Clôture</text><text x="632" y="100">artefacts présents :</text><text x="632" y="111">résultats validés</text>
+    </g>
+    <g stroke="#e0d2bb" stroke-width="1" stroke-dasharray="2,2"><line x1="146" y1="64" x2="146" y2="74"/><line x1="306" y1="64" x2="311" y2="74"/><line x1="466" y1="64" x2="467" y2="74"/><line x1="626" y1="64" x2="632" y2="74"/></g>
+    <text x="620" y="170" font-size="7.4" fill="#cf8a3a">◆ le rapport de vérification précède la gate humaine</text>
+  </svg>
+  </div>
+  <figcaption>Figure 7 — Les quatre frontières de phase : artefacts requis et contrôles du rapport de vérification, posés avant la gate humaine qui suit.</figcaption>
+  </figure>
+
+  <h3>8.3 — Le catalogue des sensors</h3>
+  <table>
+    <tr><th style="width:22%">Sensor</th><th>Ce qu'il contrôle</th><th style="width:21%">Déclenchement</th></tr>
+    <tr><td><b>disponibilite-complete</b></td><td>Présence de la disponibilité (date et taux d'utilisation en %) <b>et du type de collaborateur</b> dans chaque profil ; transitions de type respectant le graphe strict ; un pigiste a un taux d'utilisation de 0 (disponible à 100 %) ; les collaborateurs non disponibles sont signalés (écartés du matching).</td><td>Analyse → Matching</td></tr>
+    <tr><td><b>equivalence-mifi</b></td><td>Présence et cohérence de l'objet d'équivalence MIFI (4 états) dans chaque profil ; les collaborateurs « à vérifier » sont signalés.</td><td>Analyse → Matching</td></tr>
+    <tr><td><b>localisation-complete</b></td><td>Présence de la ville du candidat dans chaque profil ; les villes manquantes sont signalées au Coordinateur (base du critère de proximité de 70 km).</td><td>Analyse → Matching</td></tr>
+    <tr><td><b>expertise-firme</b></td><td>Quand l'AO exige une expertise de firme : présence de l'évaluation et couverture <b>appuyée sur le référentiel des clients</b>. Un verdict autre que « conforme » déclenche une gate humaine légère, non bloquante.</td><td>Analyse → Matching</td></tr>
+  </table>
+  <p>Les étapes les déclarent dans leur en-tête : l'extraction des CV lance les trois sensors de complétude des profils ; l'analyse de l'AO lance <b>expertise-firme</b>. Les verification gates (traçabilité, absence de profil orphelin) sont lancées par le Coordinateur.</p>
+
+  <h3>8.4 — Les garde-fous des sensors</h3>
+  <table>
+    <tr><th style="width:24%">Clause</th><th>Ce qu'elle garantit</th></tr>
+    <tr><td><b>Intégrité des manifestes</b></td><td>Aucun manifeste n'est ajouté, modifié ou supprimé hors d'une proposition de modification relue ; chaque manifeste porte son origine et sa date, sinon il est invalide. Affaiblir un contrôle exige une revue de sécurité et une validation humaine.</td></tr>
+    <tr><td><b>Indisponible ≠ conforme</b></td><td>Un contrôle non exécuté, en erreur ou hors périmètre est tracé comme un écart ; un signal attendu et absent est un écart.</td></tr>
+    <tr><td><b>Plancher de sécurité</b></td><td>Un sensor ne porte, ne remplace, ne conditionne et ne court-circuite jamais la validation humaine granulaire ni une revue de sécurité demandée par l'humain.</td></tr>
+    <tr><td><b>Exécution outillée</b></td><td>Si un contrôle est un jour exécuté par un outil : lecture statique seule (ni rendu, ni réseau), contenu d'artefact traité comme donnée non fiable, environnement sans secret, échec = indisponible.</td></tr>
+    <tr><td><b>Signal factuel à source tracée</b></td><td>Chaque verdict porte sa provenance (manifeste et version) ; sans provenance, il est indisponible. Le jugement reste humain.</td></tr>
+    <tr><td><b>Anti-érosion</b></td><td>Restreindre un périmètre, ajouter une exception ou conditionner un contrôle compte comme un affaiblissement, même sans contradiction littérale.</td></tr>
+  </table>
+</section>
+
+<section class="section">
+  <h2><span class="n">9</span>Les décisions structurantes (ADR) : rien n'est engagé avant acceptation</h2>
+  <p>Une <b>ADR</b> (Architectural Decision Record) est un document qui consigne une décision et la justifie. Dans ce workflow, elle intervient pour ce qui ne peut évoluer que par décision humaine tracée :
+  en premier lieu, la <b>pondération du score</b>. Une telle évolution <b>ne s'applique pas</b> tant que l'ADR correspondante n'est pas « Accepted ».</p>
+
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 112" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs>
+      <marker id="d9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker>
+      <marker id="d9h" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker>
+      <marker id="d9r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker>
+    </defs>
+    <g font-size="8.2" text-anchor="middle">
+      <rect x="6"   y="14" width="134" height="42" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="73"  y="31" font-weight="700" fill="#1f4a46">1 · Rédaction</text><text x="73"  y="45" fill="#7a6a56" font-size="7.2">ADR Proposed</text>
+      <rect x="156" y="14" width="134" height="42" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="223" y="31" font-weight="700" fill="#1f4a46">2 · Contrôle de forme</text><text x="223" y="45" fill="#7a6a56" font-size="7.2">bloquant, code 0</text>
+      <rect x="306" y="14" width="134" height="42" rx="6" fill="#f3e9d8" stroke="#1f4a46"/><text x="373" y="31" font-weight="700" fill="#1f4a46">3 · Revue</text><text x="373" y="45" fill="#7a6a56" font-size="7.2">recevabilité vérifiée</text>
+      <rect x="456" y="14" width="134" height="42" rx="6" fill="#cf8a3a"/><text x="523" y="31" font-weight="700" fill="#2b2219">4 · Décision humaine</text><text x="523" y="45" fill="#3a3417" font-size="7.2">Accepter / Corriger / Rejeter</text>
+      <rect x="606" y="14" width="148" height="42" rx="6" fill="#6a7636"/><text x="680" y="31" font-weight="700" fill="#fff">5 · Accepted</text><text x="680" y="45" fill="#f1e8d6" font-size="7.2">contrôle de statut = 0</text>
+    </g>
+    <g stroke="#5c8475" stroke-width="1.8" marker-end="url(#d9)"><line x1="140" y1="35" x2="156" y2="35"/><line x1="290" y1="35" x2="306" y2="35"/></g>
+    <line x1="440" y1="35" x2="456" y2="35" stroke="#cf8a3a" stroke-width="1.8" marker-end="url(#d9h)"/>
+    <line x1="590" y1="35" x2="606" y2="35" stroke="#cf8a3a" stroke-width="1.8" marker-end="url(#d9h)"/>
+    <path d="M523,56 C523,88 90,92 73,58" fill="none" stroke="#b07a4f" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#d9r)"/>
+    <text x="300" y="100" font-size="7.4" fill="#b07a4f" text-anchor="middle">Corriger : on révise · Rejeter : « Rejected », rien n'est engagé</text>
+  </svg>
+  </div>
+  <figcaption>Figure 8 — Cycle d'une ADR : rédaction, contrôle de forme bloquant, revue, décision humaine, puis seulement l'acceptation autorise la suite.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:24%">Règle</th><th>Ce qu'elle impose</th></tr>
+    <tr><td><b>Contrôle de forme bloquant</b></td><td>Tout agent qui rédige ou révise une ADR lance le contrôle de forme prévu par ses instructions. Sur un écart ou un contrôle indisponible, il corrige et relance : le stage n'avance pas (ni revue, ni gate, ni livraison). Un agent sans instructions de rédaction d'ADR n'en rédige pas : il le signale.</td></tr>
+    <tr><td><b>Recevabilité</b></td><td>Le compte rendu de l'auteur joint la sortie du contrôle de forme (code 0) de la version revue. Sortie absente, en écart, indisponible ou antérieure à la dernière modification : le reviewer refuse l'ADR avec ce motif, sans la revoir sur le fond.</td></tr>
+    <tr><td><b>ADR non acceptée : rien n'est engagé</b></td><td>Aucune production, délégation ni livraison qui s'appuie sur une ADR ne démarre tant qu'un script de contrôle de statut, en lecture seule, ne répond pas « Accepted » (code 0). Autre code : rien n'est engagé et le message est consigné sur l'issue. Ce contrôle ne remplace ni les revues ni la validation humaine.</td></tr>
+    <tr><td><b>Validation humaine</b></td><td>Accepter, Corriger ou Rejeter. « Rejeter » sur la décision, un choix ou un impact de sécurité refuse l'ADR, qui passe « Rejected » sans rien engager ; sur une autre ligne, seule cette ligne est rejetée, sans autre proposition.</td></tr>
+    <tr><td><b>Remplacement d'une ADR</b></td><td>Quand l'ADR acceptée en remplace une autre, son auteur met l'ancienne à jour aussitôt, avant toute suite. <b>Remplacement total</b> : l'ancienne passe « Superseded » et désigne la nouvelle (le contrôle de statut la refuse alors). <b>Remplacement partiel</b> : l'ancienne reste « Accepted » et reçoit une entrée datée dans son historique d'amendements. Le contrôle de forme est rejoué sur la nouvelle ADR après cette mise à jour.</td></tr>
+  </table>
+</section>
+
+<section class="section">
+  <h2><span class="n">10</span>Annexe — Les scopes en détail</h2>
+  <p>Un <b>scope</b> est le <b>type de dossier</b> : il fixe le parcours d'étapes et porte une <b>valeur par défaut</b> de l'axe <b>Depth</b> (combien on écrit). Cette annexe détaille chaque scope du workflow avec un <b>diagramme d'état</b> de son <b>flux spécifique</b>,
+  <b>interactions A2A</b> (<span style="color:#5c8475"><b>vert</b></span>) et <b>Humain</b> (<span style="color:#cf8a3a"><b>ocre</b></span>) mises en avant.</p>
+  <p>Le scope est auto-détecté par mots-clés puis <b>confirmé explicitement</b>. En cas de correspondances multiples, l'ordre de priorité est : <code>complex</code> &gt; <code>express</code> &gt; <code>standard</code> (défaut en l'absence de mot-clé).
+  <code>export-cv</code> est retenu quand des mots-clés d'export de CV sont détectés sans intention d'AO ; <code>format-cv</code> quand des mots-clés de traitement de CV sont détectés sans intention d'AO ou de matching — sinon l'ordre ci-dessus s'applique et la confirmation humaine tranche.
+  Quels que soient le scope et la profondeur, les <b>invariants restent actifs</b> : validation humaine, piste d'audit, communication YAML ↔ Markdown. Le scope <code>export-cv</code> est le seul sans gate humaine : il ne présente aucun profil à valider, et la demande d'export tracée sur l'issue autorise l'écriture du livrable.</p>
+
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 86" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+    <defs><marker id="m10" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker></defs>
+    <text x="10" y="14" font-size="8" font-weight="700" fill="#1f4a46">Ordre de désambiguïsation (priorité décroissante en cas de mots-clés multiples)</text>
+    <g font-size="8" text-anchor="middle" font-weight="700">
+      <rect x="40"  y="26" width="150" height="24" rx="4" fill="#1f4a46"/><text x="115" y="42" fill="#fff">complex</text>
+      <rect x="230" y="26" width="150" height="24" rx="4" fill="#4a7266"/><text x="305" y="42" fill="#fff">express</text>
+      <rect x="420" y="26" width="150" height="24" rx="4" fill="#8fa58f"/><text x="495" y="42" fill="#2b2219">standard (défaut)</text>
+    </g>
+    <g stroke="#5c8475" stroke-width="1.3" marker-end="url(#m10)"><line x1="190" y1="38" x2="229" y2="38"/><line x1="380" y1="38" x2="419" y2="38"/></g>
+    <g font-size="8" text-anchor="middle" font-weight="700">
+      <rect x="600" y="26" width="75" height="24" rx="4" fill="#f3e9d8" stroke="#5c8475"/><text x="637" y="42" fill="#1f4a46">format-cv</text>
+      <rect x="682" y="26" width="72" height="24" rx="4" fill="#f3e9d8" stroke="#5c8475"/><text x="718" y="42" fill="#1f4a46">export-cv</text>
+    </g>
+    <text x="10" y="76" font-size="6.8" fill="#cf8a3a">◆ scope confirmé explicitement avant démarrage</text>
+    <text x="678" y="68" font-size="6.6" fill="#7a6a56" text-anchor="middle">détectés par mots-clés propres (CV seul, export)</text>
+  </svg>
+  </div>
+  <figcaption>Figure 9 — Ordre de priorité de désambiguïsation des scopes d'appel d'offres, et scopes dédiés aux CV.</figcaption>
+  </figure>
+
+  <p class="flowkey"><b>Légende des diagrammes d'état par scope :</b>
+  <span class="k a2a"></span> interaction A2A (agent → agent) &nbsp;·&nbsp;
+  <span class="k hum"></span> interaction Agent ↔ Humain &nbsp;·&nbsp;
+  <span class="k loop"></span> boucle de retour (Corriger, texte libre, escalade) &nbsp;·&nbsp;
+  ◆ gate / validation.</p>
+
+  <div class="scope-card">
+    <h3><code>standard</code> <span class="pill g">défaut</span></h3>
+    <div class="scope-meta">Mots-clés : offre, appel d'offres, AO, matching, profil, recrutement, candidature — <span class="axis d">Depth standard</span></div>
+    <div class="scope-body">
+      <div class="txt"><p>Parcours de matching <b>complet</b> pour un appel d'offres de complexité moyenne. Scope par défaut en l'absence de mot-clé détecté. Tous les stages des cinq phases s'exécutent.</p><p><b>Flux A2A &amp; Humain.</b> Le coordinateur délègue l'analyse de l'AO puis l'extraction des CV avec filtre d'éligibilité (gate légère), délègue le croisement aux seuls retenus, puis fait valider chaque profil (Accepter / Corriger / Rejeter, 3 tours maximum) et, enfin, la livraison. Mise à jour des CV et grille : sur demande.</p></div>
+      <div class="dia"><div class="fw"><svg viewBox="0 0 236 224" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="sc-standard-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="sc-standard-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="sc-standard-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs><g text-anchor="middle" font-size="6.8"><rect x="46" y="8" width="150" height="16" rx="4" fill="#1f4a46"/><text x="121" y="19" fill="#fff">Coordinateur — scope confirmé ◆</text><rect x="46" y="44" width="150" height="16" rx="4" fill="#5c8475"/><text x="121" y="55" fill="#fff">Analyste RFP · Gestionnaire CV (A2A)</text><rect x="46" y="80" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="91" fill="#2b2219">Humain — gate légère ◆</text><rect x="46" y="116" width="150" height="16" rx="4" fill="#5c8475"/><text x="121" y="127" fill="#fff">Matcher Profils (A2A) — retenus</text><rect x="46" y="152" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="163" fill="#2b2219">Humain — profil par profil ◆</text><rect x="46" y="188" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="199" fill="#2b2219">Humain — livraison explicite ◆</text></g><line x1="121" y1="24" x2="121" y2="43" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-standard-a)"/><line x1="121" y1="60" x2="121" y2="79" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-standard-a)"/><line x1="121" y1="96" x2="121" y2="115" stroke="#cf8a3a" stroke-width="1.4" marker-end="url(#sc-standard-h)"/><line x1="121" y1="132" x2="121" y2="151" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-standard-a)"/><line x1="121" y1="168" x2="121" y2="187" stroke="#cf8a3a" stroke-width="1.4" marker-end="url(#sc-standard-h)"/><path d="M46,164 C12,168 12,152 46,156" fill="none" stroke="#b07a4f" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#sc-standard-r)"/><text x="22" y="178" font-size="5.6" fill="#b07a4f" text-anchor="middle">≤ 3 tours</text></svg></div><div class="dia-cap">Parcours complet : A2A → gates → profil par profil</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>complex</code> <span class="pill">AO multi-profils</span></h3>
+    <div class="scope-meta">Mots-clés : multi-profils, complexe, exigences nombreuses, cross-fonctionnel, programme, lots — <span class="axis d">Depth comprehensive</span></div>
+    <div class="scope-body">
+      <div class="txt"><p>Appel d'offres <b>complexe</b> (multi-profils, exigences nombreuses). Mêmes stages que <code>standard</code>, avec Depth <code>comprehensive</code> : le croisement produit une analyse détaillée par critère.</p><p><b>Flux A2A &amp; Humain.</b> Identique à <code>standard</code> ; seule la profondeur du matching change. Les trois invariants (validation profil par profil, piste d'audit, YAML ↔ Markdown) restent en vigueur.</p></div>
+      <div class="dia"><div class="fw"><svg viewBox="0 0 236 224" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="sc-complex-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="sc-complex-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="sc-complex-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs><g text-anchor="middle" font-size="6.8"><rect x="46" y="8" width="150" height="16" rx="4" fill="#1f4a46"/><text x="121" y="19" fill="#fff">Coordinateur — scope confirmé ◆</text><rect x="46" y="44" width="150" height="16" rx="4" fill="#5c8475"/><text x="121" y="55" fill="#fff">Analyste RFP · Gestionnaire CV (A2A)</text><rect x="46" y="80" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="91" fill="#2b2219">Humain — gate légère ◆</text><rect x="46" y="116" width="150" height="16" rx="4" fill="#5c8475"/><text x="121" y="127" fill="#fff">Matcher — analyse par critère (A2A)</text><rect x="46" y="152" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="163" fill="#2b2219">Humain — profil par profil ◆</text><rect x="46" y="188" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="199" fill="#2b2219">Humain — livraison explicite ◆</text></g><line x1="121" y1="24" x2="121" y2="43" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-complex-a)"/><line x1="121" y1="60" x2="121" y2="79" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-complex-a)"/><line x1="121" y1="96" x2="121" y2="115" stroke="#cf8a3a" stroke-width="1.4" marker-end="url(#sc-complex-h)"/><line x1="121" y1="132" x2="121" y2="151" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-complex-a)"/><line x1="121" y1="168" x2="121" y2="187" stroke="#cf8a3a" stroke-width="1.4" marker-end="url(#sc-complex-h)"/><path d="M46,164 C12,168 12,152 46,156" fill="none" stroke="#b07a4f" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#sc-complex-r)"/><text x="22" y="178" font-size="5.6" fill="#b07a4f" text-anchor="middle">≤ 3 tours</text></svg></div><div class="dia-cap">Parcours complet approfondi</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>express</code> <span class="pill">chemin court</span></h3>
+    <div class="scope-meta">Mots-clés : express, rapide, simple, 1 profil, cible — <span class="axis d">Depth minimal</span></div>
+    <div class="scope-body">
+      <div class="txt"><p>Appel d'offres <b>simple</b> (1 à 2 profils, exigences minimales). Chemin court : le croisement peut être allégé (matching direct sans classement détaillé). Les stages de validation et de clôture restent complets.</p><p><b>Flux A2A &amp; Humain.</b> Mêmes échanges que <code>standard</code> ; seul le travail du Matcher est allégé. La validation humaine profil par profil n'est pas raccourcie.</p></div>
+      <div class="dia"><div class="fw"><svg viewBox="0 0 236 224" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="sc-express-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="sc-express-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="sc-express-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs><g text-anchor="middle" font-size="6.8"><rect x="46" y="8" width="150" height="16" rx="4" fill="#1f4a46"/><text x="121" y="19" fill="#fff">Coordinateur — scope confirmé ◆</text><rect x="46" y="44" width="150" height="16" rx="4" fill="#5c8475"/><text x="121" y="55" fill="#fff">Analyste RFP · Gestionnaire CV (A2A)</text><rect x="46" y="80" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="91" fill="#2b2219">Humain — gate légère ◆</text><rect x="46" y="116" width="150" height="16" rx="4" fill="#5c8475"/><text x="121" y="127" fill="#fff">Matcher — allégé (A2A)</text><rect x="46" y="152" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="163" fill="#2b2219">Humain — profil par profil ◆</text><rect x="46" y="188" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="199" fill="#2b2219">Humain — livraison explicite ◆</text></g><line x1="121" y1="24" x2="121" y2="43" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-express-a)"/><line x1="121" y1="60" x2="121" y2="79" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-express-a)"/><line x1="121" y1="96" x2="121" y2="115" stroke="#cf8a3a" stroke-width="1.4" marker-end="url(#sc-express-h)"/><line x1="121" y1="132" x2="121" y2="151" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-express-a)"/><line x1="121" y1="168" x2="121" y2="187" stroke="#cf8a3a" stroke-width="1.4" marker-end="url(#sc-express-h)"/><path d="M46,164 C12,168 12,152 46,156" fill="none" stroke="#b07a4f" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#sc-express-r)"/><text x="22" y="178" font-size="5.6" fill="#b07a4f" text-anchor="middle">≤ 3 tours</text></svg></div><div class="dia-cap">Matching allégé, validation complète</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>format-cv</code> <span class="pill">CV seul</span></h3>
+    <div class="scope-meta">Mots-clés : format cv, formatage cv, traitement cv, extraction cv, mise à jour cv, archivage cv, cv only — <span class="axis d">Depth standard</span></div>
+    <div class="scope-body">
+      <div class="txt"><p><b>Acquisition de CV seule</b> : chargement, extraction / formatage / archivage et mise à jour des données. Aucun AO, aucun matching, aucune grille, aucun export de CV livrable. Trois stages seulement : <code>chargement-cv</code>, <code>extraction-cv</code>, <code>mise-a-jour-cv</code>.</p><p><b>Flux A2A &amp; Humain.</b> Le coordinateur recense les CV, délègue l'extraction au Gestionnaire CV (pièces jointes supprimées après extraction), fait valider à la gate légère, puis, sur demande de l'humain, délègue la mise à jour des données et la fait valider explicitement.</p></div>
+      <div class="dia"><div class="fw"><svg viewBox="0 0 236 188" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="sc-formatcv-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="sc-formatcv-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="sc-formatcv-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs><g text-anchor="middle" font-size="6.8"><rect x="46" y="8" width="150" height="16" rx="4" fill="#1f4a46"/><text x="121" y="19" fill="#fff">Coordinateur — inventaire des CV ◆</text><rect x="46" y="44" width="150" height="16" rx="4" fill="#5c8475"/><text x="121" y="55" fill="#fff">Gestionnaire CV — extraction (A2A)</text><rect x="46" y="80" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="91" fill="#2b2219">Humain — gate légère ◆</text><rect x="46" y="116" width="150" height="16" rx="4" fill="#5c8475"/><text x="121" y="127" fill="#fff">Gestionnaire CV — mise à jour (A2A)</text><rect x="46" y="152" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="163" fill="#2b2219">Humain — validation explicite ◆</text></g><line x1="121" y1="24" x2="121" y2="43" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-formatcv-a)"/><line x1="121" y1="60" x2="121" y2="79" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-formatcv-a)"/><line x1="121" y1="96" x2="121" y2="115" stroke="#cf8a3a" stroke-width="1.4" marker-end="url(#sc-formatcv-h)"/><line x1="121" y1="132" x2="121" y2="151" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-formatcv-a)"/></svg></div><div class="dia-cap">Acquisition seule, mise à jour sur demande</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>export-cv</code> <span class="pill">CV livrable</span></h3>
+    <div class="scope-meta">Mots-clés : export cv, exporter cv, cv pdf, cv docx, cv word, cv livrable, cv entretien, export-cv — <span class="axis d">Depth minimal</span></div>
+    <div class="scope-body">
+      <div class="txt"><p><b>Production seule</b> : remettre un CV livrable PDF ou DOCX d'un collaborateur déjà analysé, depuis son dernier YAML. Ni lecture de CV source, ni AO, ni matching, ni mise à jour des données. Un seul stage : <code>export-cv</code>.</p><p><b>Flux A2A &amp; Humain.</b> La demande d'export de l'humain autorise l'écriture du livrable. Le coordinateur délègue au Gestionnaire CV (réutilisation d'un livrable de 7 jours au plus, sinon régénération, contrôle ATS), puis remet le livrable et notifie l'humain par mention, <b>sans gate</b>. Aucun YAML d'analyse ou gabarit absent : arrêt et demande à l'humain.</p></div>
+      <div class="dia"><div class="fw"><svg viewBox="0 0 236 152" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="sc-exportcv-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="sc-exportcv-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="sc-exportcv-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs><g text-anchor="middle" font-size="6.8"><rect x="46" y="8" width="150" height="16" rx="4" fill="#cf8a3a"/><text x="121" y="19" fill="#2b2219">Humain — demande d'export</text><rect x="46" y="44" width="150" height="16" rx="4" fill="#1f4a46"/><text x="121" y="55" fill="#fff">Coordinateur Matching</text><rect x="46" y="80" width="150" height="16" rx="4" fill="#5c8475"/><text x="121" y="91" fill="#fff">Gestionnaire CV — export (A2A)</text><rect x="46" y="116" width="150" height="16" rx="4" fill="#1f4a46"/><text x="121" y="127" fill="#fff">Coordinateur — remise + mention</text></g><line x1="121" y1="24" x2="121" y2="43" stroke="#cf8a3a" stroke-width="1.4" marker-end="url(#sc-exportcv-h)"/><line x1="121" y1="60" x2="121" y2="79" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-exportcv-a)"/><line x1="121" y1="96" x2="121" y2="115" stroke="#5c8475" stroke-width="1.4" marker-end="url(#sc-exportcv-a)"/></svg></div><div class="dia-cap">Sans gate : demande → production → remise</div></div>
+    </div>
+  </div>
+
+</section>
+
+</body>
+</html>

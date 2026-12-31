@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Changed
+- **Skill `guide-utilisation-workflow-generation` : sources HTML des trois guides versionnées** (HOM-830). Ajout des sources `homelab` (v2.4) et `matching-cv-ao` (v2.1) dans `assets/` ; le gabarit `core` `gabarit-guide-workflow.html` est renommé `guide-utilisation-workflow-core.html`. Chaque guide se met à jour directement dans sa source.
 - **Skill `workflow-modification`** (HOM-743) : une tâche et une PR par ADR dès deux nouvelles ADR ; lots en parallèle si leurs fichiers sont disjoints, sinon en vagues successives ; les changements sans ADR rejoignent un lot.
 - **Skill `laya` : verdicts `accepter`, `corriger`, `rejeter`** (HOM-709, ADR-0155). `laya_journal.py verdict` n'accepte plus `keep`, `modify`, `redo` ; ceux déjà consignés restent lus.
 

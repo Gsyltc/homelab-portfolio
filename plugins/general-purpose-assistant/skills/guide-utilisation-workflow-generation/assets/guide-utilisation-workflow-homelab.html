@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Workflow Homelab — Documentation</title>
+<style>
+  :root{
+    --ink:#2b2219;
+    --muted:#7a6a56;
+    --brand:#1f4a46;
+    --brand2:#5c8475;
+    --accent:#cf8a3a;
+    --line:#e0d2bb;
+    --soft:#faf4e9;
+    --soft2:#f3e9d8;
+    --ok:#6a7636;
+  }
+  @page{
+    size:A4;
+    margin:15mm 15mm 14mm 15mm;
+    @bottom-left{
+      content:"Auteur : Sylvain Goubaud · 2026";
+      font-family:"Noto Sans","DejaVu Sans",sans-serif;
+      font-size:7.5pt; color:#7a6a56;
+    }
+    @bottom-center{
+      content:"Workflow Homelab — Documentation";
+      font-family:"Noto Sans","DejaVu Sans",sans-serif;
+      font-size:7.5pt; color:#a89782;
+    }
+    @bottom-right{
+      content:"page " counter(page) " / " counter(pages);
+      font-family:"Noto Sans","DejaVu Sans",sans-serif;
+      font-size:7.5pt; color:#a89782;
+    }
+  }
+  @page:first{ margin:0; @bottom-left{content:none;} @bottom-center{content:none;} @bottom-right{content:none;} }
+
+  *{box-sizing:border-box;}
+  html{font-family:"Noto Sans","DejaVu Sans",sans-serif; color:var(--ink); font-size:9.6pt; line-height:1.45;}
+  body{margin:0;}
+
+  h1,h2,h3{font-weight:700; color:var(--brand); margin:0;}
+  h2{font-size:14pt; margin:11pt 0 5pt; padding-bottom:3pt; border-bottom:2px solid var(--brand2);}
+  h2 .n{color:var(--accent); font-weight:800; margin-right:5pt;}
+  h3{font-size:10.5pt; color:var(--brand2); margin:9pt 0 3pt;}
+  p{margin:0 0 5pt;}
+  ul{margin:3pt 0 6pt; padding-left:15pt;}
+  li{margin:1.5pt 0;}
+  b,strong{color:var(--ink);}
+  .lead{color:var(--muted);}
+  h2,h3{break-after:avoid;}
+  table tr{break-inside:avoid;}
+  .grid2{break-inside:avoid;}
+
+  .cover{
+    height:297mm; color:#fff; position:relative; padding:34mm 22mm 0;
+    background:linear-gradient(180deg,#15332e 0%,#1f4a46 34%,#4a6a52 60%,#9c7a44 82%,#cf8a3a 100%);
+  }
+  .cover:before{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:70mm;
+    background:linear-gradient(180deg,rgba(207,138,58,0) 0%,rgba(207,138,58,.35) 100%);
+  }
+  .cover .kicker{letter-spacing:3.5px; font-size:10pt; text-transform:uppercase; color:#e8dcc2; font-weight:600;}
+  .cover h1{color:#fff; font-size:40pt; line-height:1.05; margin:10mm 0 4mm; letter-spacing:-.5px;}
+  .cover .accentbar{width:34mm; height:4px; background:var(--accent); margin:0 0 7mm;}
+  .cover .sub{font-size:13pt; color:#ecdfc8; max-width:120mm; line-height:1.5;}
+  .cover .tags{position:absolute; bottom:40mm; left:22mm; right:22mm; display:flex; gap:8px; flex-wrap:wrap;}
+  .cover .tag{border:1px solid rgba(43,34,25,.45); border-radius:30px; padding:4px 12px; font-size:8.5pt; color:#2b2219; background:rgba(255,248,235,.35);}
+  .cover .foot{position:absolute; bottom:16mm; left:22mm; right:22mm; font-size:8.5pt; color:#3a2a14; display:flex; justify-content:space-between; border-top:1px solid rgba(43,34,25,.35); padding-top:5mm;}
+
+  .grid2{display:flex; gap:10px;}
+  .grid2>div{flex:1;}
+  .card{background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:8px 11px; break-inside:avoid;}
+  .card.brand{border-left:3px solid var(--brand2);}
+  .card.gold{border-left:3px solid var(--accent);}
+  .callout{background:var(--soft2); border-left:4px solid var(--accent); padding:7px 11px; border-radius:0 5px 5px 0; margin:6pt 0;}
+  .callout b{color:var(--brand);}
+
+  table{width:100%; border-collapse:collapse; margin:5pt 0 7pt; font-size:8.6pt;}
+  th{background:var(--brand); color:#fff; text-align:left; padding:5px 7px; font-weight:600;}
+  td{padding:4px 7px; border-bottom:1px solid var(--line); vertical-align:top;}
+  tr:nth-child(even) td{background:var(--soft);}
+  td .fn{color:var(--muted);}
+
+  .pill{display:inline-block; background:var(--brand2); color:#fff; border-radius:20px; padding:1px 8px; font-size:7.6pt; font-weight:600;}
+  .pill.g{background:var(--accent);}
+  .pill.ok{background:var(--ok);}
+
+  figure{margin:5pt 0; break-inside:avoid;}
+  figcaption{font-size:8pt; color:var(--muted); margin-top:3pt; text-align:center;}
+  .fig-wrap{border:1px solid var(--line); border-radius:6px; background:#fff; padding:7px;}
+
+  .legend{font-size:7.8pt; color:var(--muted); margin-top:2pt;}
+
+  /* Annexe — fiche de scope + diagrammes d'état par scope (voir SKILL.md § Conventions des diagrammes d'interaction) */
+  .scope-card{border:1px solid var(--line); border-radius:7px; background:var(--soft); padding:9px 12px; margin:7pt 0; break-inside:avoid;}
+  .scope-card h3{margin-top:0; display:flex; align-items:baseline; gap:7px;}
+  .scope-card h3 code{font-family:"Noto Sans Mono","DejaVu Sans Mono",monospace; font-size:10.5pt; color:var(--brand); background:#fff; border:1px solid var(--line); border-radius:4px; padding:0 6px;}
+  .scope-meta{font-size:7.9pt; color:var(--muted); margin:1pt 0 5pt;}
+  .scope-body{display:flex; gap:11px; align-items:stretch;}
+  .scope-body .txt{flex:1.05;}
+  .scope-body .dia{flex:1; min-width:0;}
+  .dia .fw{border:1px solid var(--line); border-radius:6px; background:#fff; padding:5px; height:100%;}
+  .dia-cap{font-size:7.2pt; color:var(--muted); text-align:center; margin-top:2pt;}
+  .axis{display:inline-block; border-radius:4px; padding:1px 7px; font-size:7.6pt; font-weight:600; margin-right:4px;}
+  .axis.d{background:var(--brand2); color:#fff;}
+  .axis.v{background:var(--ok); color:#fff;}
+  .axis.vhi{background:#b07a4f; color:#fff;}
+  /* Légende du code couleur des flèches (A2A vert · Humain ocre · boucle terracotta) */
+  .flowkey{font-size:7.2pt; color:var(--muted); margin:3pt 0 0;}
+  .k{display:inline-block; width:14px; height:0; border-top-width:2px; border-top-style:solid; vertical-align:middle; margin:0 3px 2px 0;}
+  .k.a2a{border-color:#5c8475;}
+  .k.hum{border-color:#cf8a3a;}
+  .k.loop{border-top-style:dashed; border-color:#b07a4f;}
+  .dia .fw{height:auto;}
+  .section.annex{break-before:page;}
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="kicker">Documentation de référence</div>
+  <h1>Le Workflow&nbsp;Homelab</h1>
+  <div class="accentbar"></div>
+  <div class="sub">Un cadre de collaboration entre intelligences artificielles spécialisées,
+  piloté par l'humain, pour créer et faire évoluer les stacks, la configuration et les services
+  d'un Homelab avec rigueur, traçabilité et sécurité.</div>
+  <div class="tags">
+    <span class="tag">Coordination multi-agents (A2A)</span>
+    <span class="tag">Validation humaine à chaque étape</span>
+    <span class="tag">Sécurité systématique</span>
+    <span class="tag">Docker Swarm · Terraform · n8n · Home Assistant</span>
+    <span class="tag">Portable &amp; agnostique</span>
+  </div>
+  <div class="foot">
+    <span>DevOps Homelab — Tech Lead &amp; spécialistes</span>
+    <span>Document de présentation — v2.4</span>
+  </div>
+</section>
+<section class="section">
+  <h2><span class="n">1</span>Contexte &amp; objectifs</h2>
+  <p class="lead">Le <b>workflow Homelab</b> est la méthode de travail d'une équipe d'<b>agents d'intelligence artificielle
+  spécialisés</b> en DevOps Homelab. Chaque demande, qu'il s'agisse de créer une stack, d'ajouter ou de retirer un service,
+  de faire évoluer une configuration, de corriger un paramètre, de monter une version ou d'appliquer un correctif de sécurité,
+  est traitée comme un chantier encadré. Un <b>Tech Lead</b> orchestre des spécialistes, et <b>l'humain décide à chaque jalon</b>.</p>
+
+  <div class="grid2">
+    <div class="card brand">
+      <h3>Le contexte</h3>
+      <p>Un Homelab mêle des stacks Docker Swarm, de l'infrastructure Terraform et Proxmox, des flux d'automatisation (n8n),
+      de la domotique (Home Assistant) et un déploiement par Kestra. Ces changements touchent des secrets, des réseaux,
+      le routage Traefik et des mises en service. Le workflow apporte un cadre commun : des étapes claires, des rôles bien
+      définis et une gouvernance qui garde l'humain aux commandes.</p>
+    </div>
+    <div class="card gold">
+      <h3>Les objectifs</h3>
+      <ul>
+        <li><b>Adapter l'effort au besoin</b> : léger pour un simple paramètre, complet pour une nouvelle stack.</li>
+        <li><b>Garantir la traçabilité</b> : chaque décision est consignée sur l'issue et justifiée.</li>
+        <li><b>Sécuriser par défaut</b> : contrôle de sécurité systématique (secrets, exposition, hardening).</li>
+        <li><b>Garder l'humain décideur</b> : aucune action à impact sans sa validation explicite.</li>
+        <li><b>Apprendre dans le temps</b> : les corrections deviennent des règles durables.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>Principe fondateur : le workflow s'adapte au travail, et non l'inverse.</b>
+    Un simple changement de variable reçoit un traitement minimal&nbsp;; une nouvelle stack ou un correctif de sécurité reçoit un
+    traitement complet et renforcé. L'effort est calibré selon l'intention, l'état existant de la stack (docker-compose,
+    configuration Terraform, secrets Vault, routes Traefik), la complexité et le risque.
+  </div>
+</section>
+<section class="section">
+  <h2><span class="n">2</span>Fonctionnement global : six phases</h2>
+  <p>Un chantier avance en <b>six phases successives</b>. Entre les phases, un <b>point de contrôle</b> (le « gate »)
+  laisse l'humain approuver avant de continuer. Plus on avance, plus la validation est exigeante. Chaque phase a un seul rôle :
+  la Production crée, la Validation valide, le Déploiement agit.</p>
+
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="arl" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="6" y="38" width="112" height="62" rx="7" fill="#f3e9d8" stroke="#1f4a46"/><text x="62.0" y="57" font-size="9.6" font-weight="700" fill="#1f4a46" text-anchor="middle">0 · Initialisation</text><text x="62.0" y="73" font-size="7" fill="#7a6a56" text-anchor="middle">Observer · verrouiller</text><text x="62.0" y="83" font-size="7" fill="#7a6a56" text-anchor="middle">journaliser</text><text x="62.0" y="95" font-size="7.4" font-weight="700" fill="#cf8a3a" text-anchor="middle">aucune question</text>
+<line x1="118" y1="69" x2="129" y2="69" stroke="#5c8475" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="130" y="38" width="112" height="62" rx="7" fill="#f3e9d8" stroke="#1f4a46"/><text x="186.0" y="57" font-size="9.6" font-weight="700" fill="#1f4a46" text-anchor="middle">1 · Idéation</text><text x="186.0" y="73" font-size="7" fill="#7a6a56" text-anchor="middle">Le QUOI : intention,</text><text x="186.0" y="83" font-size="7" fill="#7a6a56" text-anchor="middle">scope, faisabilité</text><text x="186.0" y="95" font-size="7.4" font-weight="700" fill="#cf8a3a" text-anchor="middle">gate léger</text>
+<line x1="242" y1="69" x2="253" y2="69" stroke="#5c8475" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="254" y="38" width="112" height="62" rx="7" fill="#f3e9d8" stroke="#1f4a46"/><text x="310.0" y="57" font-size="9.6" font-weight="700" fill="#1f4a46" text-anchor="middle">2 · Cadrage</text><text x="310.0" y="73" font-size="7" fill="#7a6a56" text-anchor="middle">Le COMMENT : paramètres,</text><text x="310.0" y="83" font-size="7" fill="#7a6a56" text-anchor="middle">arbitrages · ADR</text><text x="310.0" y="95" font-size="7.4" font-weight="700" fill="#cf8a3a" text-anchor="middle">gate granulaire</text>
+<line x1="366" y1="69" x2="377" y2="69" stroke="#5c8475" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="378" y="38" width="112" height="62" rx="7" fill="#f3e9d8" stroke="#1f4a46"/><text x="434.0" y="57" font-size="9.6" font-weight="700" fill="#1f4a46" text-anchor="middle">3 · Production</text><text x="434.0" y="73" font-size="7" fill="#7a6a56" text-anchor="middle">Compose · Terraform · revue</text><text x="434.0" y="83" font-size="7" fill="#7a6a56" text-anchor="middle">contrôle central</text><text x="434.0" y="95" font-size="7.4" font-weight="700" fill="#cf8a3a" text-anchor="middle">gate granulaire</text>
+<line x1="490" y1="69" x2="501" y2="69" stroke="#5c8475" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="502" y="38" width="112" height="62" rx="7" fill="#f3e9d8" stroke="#1f4a46"/><text x="558.0" y="57" font-size="9.6" font-weight="700" fill="#1f4a46" text-anchor="middle">4 · Validation</text><text x="558.0" y="73" font-size="7" fill="#7a6a56" text-anchor="middle">Validation humaine,</text><text x="558.0" y="83" font-size="7" fill="#7a6a56" text-anchor="middle">une autorisation / action</text><text x="558.0" y="95" font-size="7.4" font-weight="700" fill="#cf8a3a" text-anchor="middle">validation explicite</text>
+<line x1="614" y1="69" x2="625" y2="69" stroke="#5c8475" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="626" y="38" width="112" height="62" rx="7" fill="#f3e9d8" stroke="#1f4a46"/><text x="682.0" y="57" font-size="9.6" font-weight="700" fill="#1f4a46" text-anchor="middle">5 · Déploiement</text><text x="682.0" y="73" font-size="7" fill="#7a6a56" text-anchor="middle">Dépôt · Vault · Git · Kestra</text><text x="682.0" y="83" font-size="7" fill="#7a6a56" text-anchor="middle">clôture</text><text x="682.0" y="95" font-size="7.4" font-weight="700" fill="#cf8a3a" text-anchor="middle">actions autorisées</text>
+<text x="380" y="18" font-size="9" fill="#7a6a56" text-anchor="middle">◆ Point de contrôle humain à chaque transition de phase, de plus en plus exigeant ◆</text>
+<path d="M558,102 L558,120 L434,120 L434,102" fill="none" stroke="#b07a4f" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arl)"/>
+<text x="380" y="134" font-size="7.8" fill="#b07a4f" text-anchor="middle">Corriger / texte libre : retour à la Production, pour cet élément seulement</text></svg>
+  </div>
+  <figcaption>Figure 1 — Les six phases du workflow Homelab et l'exigence croissante de validation humaine.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:15%">Phase</th><th style="width:58%">Ce qui s'y passe</th><th style="width:27%">Contrôle humain</th></tr>
+    <tr><td><b>0 · Initialisation</b></td><td>Observer, verrouiller, journaliser : consignation de la demande brute, pose du label Homelab, détection du domaine (stack, n8n, Home Assistant) et de la stack (existante ou nouvelle), lecture et pose du verrou de concurrence. Aucune décision.</td><td>Aucun<br><span class="fn">aucune question</span></td></tr>
+    <tr><td><b>1 · Idéation</b></td><td>Décider le QUOI : aiguillage du domaine, intention (y compris le type de demande : ajout, retrait, remplacement ou modification d'un service), scope, documentation officielle (stacks seulement), cible Swarm ou Proxmox. Pour n8n et Home Assistant : documentation en lecture seule par l'Expert. Pour une montée de version : analyse d'impact.</td><td><span class="pill">léger</span> posté seulement s'il reste une décision de QUOI</td></tr>
+    <tr><td><b>2 · Cadrage</b></td><td>Décider le COMMENT : présélections (authentification, base de données, criticité de supervision, groupes, Valkey), collecte des paramètres requis, version d'image, clés Vault, liste des actions à la charge de l'humain. Puis, si la demande le requiert, l'ADR de service (3.8). Pour n8n et Home Assistant en écriture : proposition cadrée.</td><td><span class="pill">granulaire</span> pour les paramètres, puis pour l'ADR de service</td></tr>
+    <tr><td><b>3 · Production</b></td><td>Créer les livrables (Terraform, docker-compose, propositions n8n et Home Assistant), puis une revue unique (Analyste QA et Architecte de sécurité en parallèle) et le contrôle qualité central.</td><td><span class="pill">granulaire</span> pour arbitrer les impacts significatifs</td></tr>
+    <tr><td><b>4 · Validation</b></td><td>Valider la conformité et produire une autorisation par action prévue. Aucune action réelle.</td><td><span class="pill g">explicite</span> (léger pour une montée de version)</td></tr>
+    <tr><td><b>5 · Déploiement</b></td><td>Exécuter les actions autorisées : dépôt des fichiers, écriture des clés Vault, mise à disposition par Git, lancement Kestra, application n8n ou Home Assistant, clôture, puis capitalisation des règles.</td><td>Confirmation des actions humaines, puis accord de lancement Kestra ; sinon autorisations déjà données ; <span class="pill">granulaire</span> pour les règles proposées</td></tr>
+  </table>
+
+  <p>Le <b>gate léger</b> de l'Idéation n'est posté que s'il reste une décision de QUOI. Sinon, les éléments déduits (intention, scope,
+  axes, cible) sont consignés sur l'issue puis repris en tête du premier message du Cadrage, où chacun est validé séparément.
+  Le scope n'est jamais engagé en silence : rien n'est produit avant ce premier message à l'humain.</p>
+
+  <h3>La validation finale, en quatre décisions</h3>
+  <p>En fin de Production, l'humain reçoit un seul message qui regroupe quatre décisions, chacune validée séparément. Un « oui » à l'une
+  ne vaut jamais « oui » aux autres.</p>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:30%">Décision</th><th style="width:65%">Ce que l'humain autorise</th></tr>
+    <tr><td>1</td><td><b>Livrables</b></td><td>Une décision par fichier (compose, <code>.tfvars</code>), avec ses points d'information.</td></tr>
+    <tr><td>2</td><td><b>Dépôt et mise à disposition par Git</b></td><td>Chemins de destination, dépôt distant, branche dédiée et branche cible. Proposition par défaut : <b>commit + push + PR/MR</b> (GitHub ou GitLab). Alternative : « commit seul ». <i>Rejeter</i> : rien n'est livré. En réponse libre, l'humain peut décider autre chose, puis le confirme. <b>Cet accord n'autorise jamais la fusion.</b></td></tr>
+    <tr><td>3</td><td><b>Écriture des clés Vault</b></td><td>Proposition par défaut : <b>oui</b> (<i>Accepter</i> = oui, <i>Rejeter</i> = non). Sans réponse, c'est non, et « Accepter sauf … » ne l'accepte pas. Le message montre nom, catégorie et état de chaque clé, jamais une valeur.</td></tr>
+    <tr><td>4</td><td><b>Déploiement Kestra</b></td><td>Intention de déployer, avec l'environnement visé. Proposition par défaut : <b>oui</b> ; <i>Rejeter</i> = non (déploiement manuel). Sans réponse, c'est non, et « Accepter sauf … » ne l'accepte pas. Le lancement exige un accord distinct, recueilli après le contrôle des valeurs et la confirmation des actions humaines.</td></tr>
+  </table>
+
+  <h3>La phase de Déploiement, action par action</h3>
+  <p>Chaque action réelle est un stage distinct, qui consomme son autorisation. La liste exécutée est la liste autorisée : une liste
+  modifiée après l'accord annule l'accord.</p>
+  <table>
+    <tr><th style="width:7%">Ordre</th><th style="width:50%">Action</th><th style="width:43%">Autorisation consommée</th></tr>
+    <tr><td>1</td><td>Dépôt des fichiers dans le répertoire de travail, puis vérification des empreintes.</td><td>Dépôt (décision 2 de la validation finale)</td></tr>
+    <tr><td>2</td><td>Écriture des clés Vault (création seule, jamais d'écrasement), puis clé de version.</td><td>Écriture Vault (décision 3, réponse propre exigée). La clé de version n'a pas d'autorisation propre : la version validée au Cadrage et la validation des livrables en tiennent lieu.</td></tr>
+    <tr><td>3</td><td>Mise à disposition par Git, confiée à l'Experte d'archivage : branche dédiée, commit, push et ouverture de la PR/MR, ou commit seul selon l'accord. Jamais de push sur <code>main</code>, <code>ci</code> ou <code>master</code>, jamais de force push, aucun secret.</td><td>Dépôt (la même autorisation couvre le niveau de livraison retenu, jamais la fusion)</td></tr>
+    <tr><td>4</td><td>Lancement Kestra après contrôle bloquant des valeurs Vault, de l'accès au flux et confirmation des actions humaines, puis rejeu du contrôle juste avant l'appel.</td><td>Intention (décision 4), une confirmation par action humaine, puis un accord unique de lancement</td></tr>
+    <tr><td>5</td><td>Clôture : contrôle final, récapitulatif, suppression du répertoire de relecture, issue terminée.</td><td>Validation humaine explicite de la voie</td></tr>
+    <tr><td>6</td><td>Capitalisation des règles, dans un message séparé de la validation des livrables.</td><td>Une décision par règle proposée (granulaire)</td></tr>
+  </table>
+  <div class="callout">
+    <b>La fusion reste humaine.</b> La mise à disposition par Git est soumise à <b>deux validations distinctes</b> : la livraison
+    (décision 2), puis la fusion, qui demande <b>toujours</b> une seconde approbation humaine explicite, postérieure à la remontée du lien.
+    Aucun agent ne fusionne ni n'initie de fusion. Une fois le merge confirmé par l'humain, la copie locale est alignée sans rien
+    écraser (<code>git pull --ff-only</code>, modifications non commitées de l'humain préservées) ; en cas de divergence, l'agent s'arrête
+    et le signale.
+  </div>
+  <div class="callout">
+    <b>Les actions à votre charge sont confirmées avant le lancement.</b> Créer une base de données, un répertoire ou un client
+    d'authentification reste parfois à l'humain. Ces actions sont listées au Cadrage, complétées par celles signalées en Production et en revue.
+    Avant le lancement, le Tech Lead pose <b>une question par action</b> : <i>Accepter</i> = réalisée, <i>Rejeter</i> = pas encore.
+    Tant qu'une action n'est pas confirmée, <b>le déploiement est bloqué</b> ; une absence de réponse vaut « pas réalisée », et
+    « Accepter sauf … » ne confirme rien. La parole d'un agent ne confirme jamais. Sans action requise, ou en déploiement manuel, aucune question.
+    Une liste absente ou illisible bloque le lancement (hors montée de version, qui n'a de liste que si une action est signalée).
+    La clôture rappelle les actions confirmées.
+  </div>
+  <p>Un commit, un push ou une ouverture de PR/MR en échec (authentification refusée, jeton absent, outil manquant) prévient l'humain sur
+  l'issue avec la cause factuelle, sans bloquer le lancement Kestra ni la clôture, et sans repli silencieux sur un lien « nouvelle PR ».
+  Les fichiers déposés restent en place. Le récapitulatif de clôture indique le niveau atteint : « PR/MR créée » (avec son lien),
+  « poussé », « commit seul (non poussé) » ou « non poussé / PR/MR non créée ».</p>
+</section>
+<section class="section">
+  <h2><span class="n">3</span>Les méthodes du workflow</h2>
+
+  <h3>3.1 — Le cycle d'une étape (6 temps)</h3>
+  <p>Chaque étape (ou « stage ») suit le même rythme. Ce canevas garantit qu'aucune production n'échappe au contrôle qualité,
+  sécurité et humain.</p>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 92" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="ar2o" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs><g font-size="8.6" text-anchor="middle">
+<rect x="4" y="30" width="112" height="38" rx="6" fill="#1f4a46"/><text x="60.0" y="47" fill="#fff" font-weight="700">1 · Entrée</text><text x="60.0" y="60" fill="#e8dcc2" font-size="7.4">pré-requis vérifiés</text>
+<line x1="116" y1="49" x2="127" y2="49" stroke="#5c8475" stroke-width="1.8" marker-end="url(#ar2)"/>
+<rect x="128" y="30" width="112" height="38" rx="6" fill="#356056"/><text x="184.0" y="47" fill="#fff" font-weight="700">2 · Délégation</text><text x="184.0" y="60" fill="#e8dcc2" font-size="7.4">A2A, mission cadrée</text>
+<line x1="240" y1="49" x2="251" y2="49" stroke="#5c8475" stroke-width="1.8" marker-end="url(#ar2)"/>
+<rect x="252" y="30" width="112" height="38" rx="6" fill="#5c8475"/><text x="308.0" y="47" fill="#fff" font-weight="700">3 · Production</text><text x="308.0" y="60" fill="#f1e8d6" font-size="7.4">compose · Terraform</text>
+<line x1="364" y1="49" x2="375" y2="49" stroke="#5c8475" stroke-width="1.8" marker-end="url(#ar2)"/>
+<rect x="376" y="30" width="112" height="38" rx="6" fill="#5c8475"/><text x="432.0" y="47" fill="#fff" font-weight="700">4 · Sensors</text><text x="432.0" y="60" fill="#f1e8d6" font-size="7.4">contrôles automatiques</text>
+<line x1="488" y1="49" x2="499" y2="49" stroke="#5c8475" stroke-width="1.8" marker-end="url(#ar2)"/>
+<rect x="500" y="30" width="112" height="38" rx="6" fill="#356056"/><text x="556.0" y="47" fill="#fff" font-weight="700">5 · Gate</text><text x="556.0" y="60" fill="#e8dcc2" font-size="7.4">traçabilité</text>
+<line x1="612" y1="49" x2="623" y2="49" stroke="#5c8475" stroke-width="1.8" marker-end="url(#ar2)"/>
+<rect x="624" y="30" width="112" height="38" rx="6" fill="#cf8a3a"/><text x="680.0" y="47" fill="#2b2219" font-weight="700">6 · Validation</text><text x="680.0" y="60" fill="#3a3417" font-size="7.4">humaine, granulaire</text>
+</g><path d="M676,70 L676,82 L308,82 L308,70" fill="none" stroke="#b07a4f" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#ar2o)"/>
+<text x="492" y="90" font-size="7.4" fill="#b07a4f" text-anchor="middle">Corriger / texte libre : on revient à la production, pour cet élément seulement</text></svg>
+  </div>
+  <figcaption>Figure 2 — Le cycle en 6 temps d'une étape, de l'entrée à la validation humaine.</figcaption>
+  </figure>
+
+  <h3>3.2 — La décision humaine : Accepter / Corriger / Rejeter</h3>
+  <p>À chaque point de validation, le Tech Lead présente <b>chaque choix séparément</b> : le choix, sa justification, une alternative et
+  une proposition par défaut. L'humain tranche <b>élément par élément</b> :</p>
+  <div class="grid2">
+    <div class="card"><span class="pill ok">Accepter</span> &nbsp;La proposition est retenue, on avance.</div>
+    <div class="card"><span class="pill">Corriger : …</span> &nbsp;L'alternative choisie est retenue, sans rien saisir. Un choix par alternative, quatre au plus.</div>
+    </div>
+  <div class="grid2">
+    <div class="card"><span class="pill g">Rejeter</span> &nbsp;La décision est rejetée, sans autre proposition.</div>
+    <div class="card"><span class="pill">Texte libre</span> &nbsp;La proposition est écartée ; le Tech Lead applique ce que dit l'humain et re-présente cet élément seul.</div>
+  </div>
+  <ul>
+    <li><b>Sur Multica, chaque question est une carte de question</b> : une question par décision, avec des choix à cocher (« Accepter », une « Corriger » par alternative, « Rejeter ») et un champ libre, la proposition par défaut étant marquée recommandée. Au-delà de 10 questions, les cartes se suivent. Les autres plateformes gardent un message avec un tableau de décisions.</li>
+    <li>Sur la ligne d'intention, <b>Rejeter annule la demande</b>. Si l'élément rejeté est nécessaire à la suite, l'humain est sollicité. Sur une question en oui / non, Rejeter vaut « non ».</li>
+    <li>Sur un appel n8n ou Home Assistant, « Corriger » fait reproduire la proposition avant une nouvelle validation ; « Rejeter » retire l'appel de la liste autorisée.</li>
+    <li>L'humain peut répondre « Accepter sauf … » : tout est accepté, sauf les éléments listés avec leur réponse. Chaque ligne est tracée séparément.</li>
+    <li>Un silence ne vaut jamais « Accepter » : sans réponse, rien n'est validé. Sur les actions à impact (écriture Vault, lancement Kestra, publication d'un flux n8n, activation d'une automatisation Home Assistant), l'absence de réponse vaut « non ».</li>
+    <li>Un élément qui dépend d'une valeur manquante n'est jamais validé seul : il est présenté <b>avec</b> la valeur manquante. Une valeur inconnue n'est jamais inventée ; si l'humain choisit de l'omettre, ce renoncement est tracé et l'élément dépendant est retiré.</li>
+  </ul>
+  <p class="legend">Aucun élément non validé n'avance. Jamais d'approbation globale « tout ou rien ». L'état de chaque décision est tenu dans un registre
+  (<code>decisions.json</code>) par un script, jamais relu dans le fil de commentaires.</p>
+
+  <h3>3.3 — Calibrer l'effort : scopes &amp; axes</h3>
+  <p>Le principe « le workflow s'adapte au travail » est outillé par des <b>scopes</b> (le type de chantier, qui détermine les étapes
+  exécutées) et par deux réglages indépendants : la <b>profondeur</b> (Depth, combien on écrit) et le <b>niveau de vérification</b>
+  (à quel point on vérifie). Le scope est détecté par mots-clés puis <b>confirmé explicitement</b> avant de démarrer. Les dix scopes
+  sont détaillés en annexe (section 8).</p>
+  <table>
+    <tr><th style="width:25%">Scope</th><th style="width:43%">Intention type</th><th style="width:16%">Depth</th><th style="width:16%">Vérification</th></tr>
+    <tr><td><b>stack-update</b> <span class="pill">défaut</span></td><td>Modification d'une stack existante</td><td>standard</td><td>standard</td></tr>
+    <tr><td><b>new-stack</b></td><td>Création complète d'une nouvelle stack</td><td>comprehensive</td><td>renforcé</td></tr>
+    <tr><td><b>config-change</b></td><td>Variable existante, sans impact sécurité</td><td>minimal</td><td>advisory</td></tr>
+    <tr><td><b>security-patch</b></td><td>Tout impact sécurité (authentification, réseau, exposition, secrets, hardening, Traefik)</td><td>comprehensive</td><td>renforcé</td></tr>
+    <tr><td><b>infra-terraform</b></td><td>Infrastructure Terraform / Proxmox</td><td>standard</td><td>standard</td></tr>
+    <tr><td><b>service-version-update</b></td><td>Montée de version d'un service existant</td><td>standard</td><td>standard</td></tr>
+    <tr><td><b>n8n-ecriture</b> · <b>n8n-lecture</b></td><td>Demande n8n : changer un flux, ou l'analyser sans le changer</td><td>standard</td><td>standard</td></tr>
+    <tr><td><b>home-assistant-ecriture</b> · <b>home-assistant-lecture</b></td><td>Demande Home Assistant : changer un élément, ou l'analyser</td><td>standard</td><td>standard</td></tr>
+  </table>
+  <p>Depth prend les valeurs <i>minimal</i>, <i>standard</i> ou <i>comprehensive</i>. La vérification prend les valeurs <i>advisory</i> (validité YAML
+  et cohérence de base, signalées sans bloquer), <i>standard</i> (vérification QA complète : compatibilité Swarm, réseaux, volumes, secrets,
+  hardening standard, cohérence Traefik) ou <i>renforcé</i> (le standard, plus un audit de sécurité approfondi). Sur <code>security-patch</code> et
+  <code>new-stack</code>, ces deux axes ne peuvent jamais être abaissés. Un scope joue sur le nombre d'étapes, jamais sur qui les exécute.</p>
+
+  <h3>3.4 — La mémoire de règles (apprentissage)</h3>
+  <p>Le workflow apprend des corrections humaines. Chaque fois qu'une personne corrige ou rejette un choix, ou qu'un défaut de convention
+  revient (secret sans <code>_FILE</code>, section <code>deploy</code> manquante, réseau Traefik oublié), cela devient un <b>candidat-règle</b>,
+  consigné sur l'issue. En fin de workflow, le Tech Lead qualifie les candidats : seuls les candidats <b>structurants</b> (ils touchent un invariant ou un
+  contrat) ou <b>récurrents</b> (déjà vus dans au moins deux chantiers) sont proposés à l'humain, dans un message séparé de la validation des
+  livrables. Les autres sont inscrits au récapitulatif, sans message ; ce récapitulatif est présenté quand il atteint 10 lignes ou sur demande.
+  Après confirmation explicite de l'humain et contrôle de conflit, la règle est écrite et s'applique au chantier <b>suivant</b>, jamais rétroactivement.</p>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 124" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1f4a46"/></marker></defs>
+<text x="10" y="16" font-size="9" font-weight="700" fill="#1f4a46">Quatre couches (priorité décroissante)</text><g font-size="8.4" text-anchor="middle">
+<rect x="10" y="24" width="170" height="34" rx="5" fill="#1f4a46"/><text x="95" y="39" fill="#fff" font-weight="700">global</text><text x="95" y="51" fill="#e8dcc2" font-size="6.8">Invariants et conventions valables partout</text>
+<text x="185" y="45" fill="#7a6a56" font-size="10">&gt;</text>
+<rect x="195" y="24" width="170" height="34" rx="5" fill="#356056"/><text x="280" y="39" fill="#fff" font-weight="700">stack</text><text x="280" y="51" fill="#e8dcc2" font-size="6.8">Propre à une stack (traefik, gitea…)</text>
+<text x="370" y="45" fill="#7a6a56" font-size="10">&gt;</text>
+<rect x="380" y="24" width="170" height="34" rx="5" fill="#5c8475"/><text x="465" y="39" fill="#fff" font-weight="700">phase</text><text x="465" y="51" fill="#e8dcc2" font-size="6.8">Propre à une phase du workflow</text>
+<text x="555" y="45" fill="#7a6a56" font-size="10">&gt;</text>
+<rect x="565" y="24" width="170" height="34" rx="5" fill="#b07a4f"/><text x="650" y="39" fill="#fff" font-weight="700">scope</text><text x="650" y="51" fill="#e8dcc2" font-size="6.8">Propre à un scope (les 10 scopes)</text>
+</g><text x="10" y="82" font-size="9" font-weight="700" fill="#cf8a3a">Cycle d'apprentissage</text><g font-size="7.8" text-anchor="middle" fill="#2b2219">
+<text x="75" y="104" font-size="7.2">Capture à l'arbitrage</text>
+<line x1="118" y1="101" x2="165" y2="101" stroke="#cf8a3a" stroke-width="1.6" marker-end="url(#ar3)"/>
+<text x="230" y="104" font-size="7.2">Qualification en fin de workflow</text>
+<line x1="293" y1="101" x2="342" y2="101" stroke="#cf8a3a" stroke-width="1.6" marker-end="url(#ar3)"/>
+<text x="385" y="104" font-size="7.2">Confirmation humaine</text>
+<line x1="426" y1="101" x2="499" y2="101" stroke="#cf8a3a" stroke-width="1.6" marker-end="url(#ar3)"/>
+<text x="540" y="104" font-size="7.2">Contrôle de conflit</text>
+<line x1="579" y1="101" x2="632" y2="101" stroke="#cf8a3a" stroke-width="1.6" marker-end="url(#ar3)"/>
+<text x="675" y="104" font-size="7.2">Écriture de la règle</text>
+</g><text x="750" y="118" font-size="7" fill="#7a6a56" text-anchor="end">La règle écrite s'applique au chantier suivant, jamais rétroactivement</text></svg>
+  </div>
+  <figcaption>Figure 3 — Couches de la mémoire de règles (global &gt; stack &gt; phase &gt; scope) et cycle d'apprentissage.</figcaption>
+  </figure>
+  <p>Un candidat qui affaiblirait un invariant ou un garde-fou, même sans contradiction littérale, est rejeté d'office. La promotion d'une règle vers la
+  couche global passe toujours par le contrôle de sécurité de l'Architecte de sécurité Homelab. L'Initialisation ne capte ni ne remonte rien.</p>
+</section>
+
+<section class="section">
+  <h3>3.5 — Garde-fous &amp; contrôles automatiques</h3>
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Invariants non contournables</h3>
+      <ul style="margin:0">
+        <li>Aucune action à impact sans accord humain explicite.</li>
+        <li>Mise à disposition par Git : deux validations distinctes (livraison, puis fusion) ; aucun agent ne fusionne.</li>
+        <li>Terraform ne déploie jamais (<code>init</code>, <code>apply</code> et <code>destroy</code> interdits) ; jamais de <code>${SNI}</code> dans un livrable ; aucun secret en clair.</li>
+        <li>Les valeurs Vault ne sont jamais affichées : nom et existence seulement.</li>
+        <li>Un seul traitement en cours par stack (verrou), affiné par artefact.</li>
+        <li>n8n et Home Assistant : le Tech Lead ne lit ni n'exécute aucun contenu, il délègue à l'Expert.</li>
+        <li>Présélections : l'authentification, la base de données, la criticité de supervision, les groupes et Valkey ne passent que par le stage de présélection ; doute ou indisponibilité, la décision revient à l'humain.</li>
+        <li>Impact de version : un enjeu relevé bloque l'issue, et seul l'humain la débloque.</li>
+        <li>Plancher de sécurité des scopes, piste d'audit sur l'issue, décision structurante tracée.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Gates &amp; sensors</h3>
+      <p style="margin-top:0"><b>Sept verification gates</b> contrôlent la traçabilité aux frontières de phases (artefacts présents, liaison de traçabilité, absence
+      d'orphelin) et le Tech Lead poste un « Rapport de vérification » avant toute validation humaine. <b>Quinze sensors</b> déterministes
+      vérifient les livrables et les prérequis :</p>
+      <ul style="margin:0">
+        <li><b>environnement</b> : répertoire de travail résolu, détection de stack et de domaine ;</li>
+        <li><b>Cadrage</b> : présélections complètes, paramètres requis ;</li>
+        <li><b>livrables</b> : validité YAML, section <code>deploy</code> Swarm, secret en clair (livrables et ADR de service), absence de <code>${SNI}</code>, cohérence Traefik, version de chaque livrable ;</li>
+        <li><b>version</b> : constats d'impact (rupture annoncée, avis de sécurité, variables modifiées, pré-version) et acceptation du blocage ;</li>
+        <li><b>Vault</b> : valeur provisoire absente, existence des secrets.</li>
+      </ul>
+    </div>
+  </div>
+  <p>Les gates et sensors sont <b>advisory par défaut</b> : ils factualisent la traçabilité, mais ne remplacent ni la validation humaine, ni le contrôle QA, ni le
+  contrôle de sécurité. Un sensor non exécuté est « indisponible », jamais « conforme ». Exceptions bloquantes : le répertoire de travail non résolu et
+  l'acceptation d'un enjeu de version ; le secret en clair et la variable <code>${SNI}</code> sur <code>security-patch</code> et <code>new-stack</code> ;
+  les présélections, les paramètres requis et la version des livrables sur <code>new-stack</code> et <code>infra-terraform</code>, où l'absence du livrable
+  <code>.tfvars</code> est aussi bloquante. Sur une <b>ADR de service</b>, un secret détecté bloque <b>quel que soit le scope</b>, avant les revues, puis à nouveau après toute correction.
+  Dans ses tableaux (hors comparatifs), un paramètre au nom de secret n'accepte aucune valeur libre : seuls un nom de clé Vault déclaré, une référence ou quelques mots prévus passent.
+  La détection repose sur des motifs et ne remplace pas la relecture de sécurité. Même bloquant, un sensor ne décide pas à la place de l'humain.</p>
+  <p><b>Commentaires des livrables.</b> Le <code>docker-compose.yml</code> et le <code>config.tfvars</code> portent une ligne de commentaire concise par bloc
+  (rôle ou raison du choix), sans bannière ni paraphrase champ par champ.</p>
+
+  <h3>3.6 — Le format de retour d'un agent</h3>
+  <p>Le destinataire fixe la forme. Vers l'humain, seul le Tech Lead parle : prose réduite, sections fixes (résumé, décisions, paramètres déduits), les décisions posées en carte de question sur Multica (ailleurs en tableau) avec une proposition par défaut pour chaque question, aucun secret. À chaque gate posté, une <b>notification courte</b> (une phrase) est envoyée à l'humain,
+  sans aucune valeur ni détail du livrable. Entre agents, la mission et le livrable voyagent dans un <b>fichier YAML joint</b> à l'issue ; le commentaire se réduit à la mention active et au nom du
+  fichier. Un producteur (Docker, Terraform, n8n, Home Assistant) joint son livrable et un message de retour (résultat, verdicts des sensors, artefacts). Un reviewer (QA, sécurité) joint un
+  compte-rendu de verdict : <b>OK</b>, <b>RENVOI</b> ou <b>BLOQUÉ</b>, avec ses points, triés par gravité (<code>critical</code>, <code>major</code>, <code>warning</code>, <code>info</code>), et ses sensors.
+  Les producteurs <b>rappellent toujours le Tech Lead</b> en fin de tâche ; il n'agit qu'une fois tous les retours attendus présents.</p>
+  <table>
+    <tr><th style="width:34%">Résultat d'une revue des livrables</th><th>Ce qui se passe</th></tr>
+    <tr><td>Aucun écart critique ni majeur</td><td>Le reviewer clôt sa tâche. La clôture des deux revues réveille le Tech Lead (le reviewer le mentionne si la revue voisine est bloquée).</td></tr>
+    <tr><td>Écart <b>critique ou majeur</b></td><td><b>Halt-and-ask</b> : le reviewer bloque sa tâche et rappelle le Tech Lead, qui bloque l'issue, interroge l'humain avec une synthèse et le <b>notifie</b>. La tâche est close quand l'écart est levé (re-revue conforme ou décision humaine tracée).</td></tr>
+    <tr><td>Corrections à faire</td><td>Correctifs et re-revues <b>rouvrent les tâches existantes</b> : aucune nouvelle tâche.</td></tr>
+  </table>
+
+  <h3>3.7 — Chargement paresseux (lazy loading) et front matter</h3>
+  <p>Pour tenir dans la fenêtre de contexte, le Tech Lead ne charge au démarrage que le strict nécessaire : l'annuaire des agents et des skills
+  (descriptions, pas instructions), le contexte de la stack visée et les règles de la couche global. Tout le reste est chargé au moment où l'étape qui en a
+  besoin se déclenche : fiche de l'étape courante, protocoles, instructions détaillées d'un spécialiste, gabarits, règles de couche stack, phase ou scope.
+  Un spécialiste qui reçoit une délégation ne recharge que sa fiche d'étape et les protocoles qu'elle cite. Ce qui a été chargé est consigné sur l'issue.
+  Chaque fichier expose un <b>front matter</b> (en-tête structuré) lu en premier, avant le corps :</p>
+  <table>
+    <tr><th style="width:18%">Fichier</th><th>Ce que l'en-tête expose</th></tr>
+    <tr><td><b>Fiche de stage</b></td><td>phase, exécution (toujours ou conditionnelle), agent principal et de soutien, mode (en ligne, sous-agent, pipeline ou à plusieurs), niveau de gate humain, artefacts produits et consommés, étapes requises, sensors, scopes</td></tr>
+    <tr><td><b>Agent</b></td><td>nom, libellé, description (utilisée pour le routage), skills, outils interdits, niveau de modèle (jugement, équilibré, gabarit)</td></tr>
+    <tr><td><b>Scope</b></td><td>nom, Depth, vérification, mots-clés de détection</td></tr>
+    <tr><td><b>Sensor et gate</b></td><td>périmètre de déclenchement, sévérité par défaut et par scope, artefacts requis par frontière</td></tr>
+  </table>
+
+  <h3>3.8 — L'ADR de service : tracer la décision et les valeurs retenues</h3>
+  <p>Une <b>ADR</b> (Architectural Decision Record) est une fiche qui consigne une décision et sa justification. Une ADR de service est rédigée au <b>Cadrage</b>,
+  <b>après la validation des paramètres</b> et avant toute production, pour un <b>ajout</b>, une <b>suppression</b>, un <b>remplacement</b>, ou une <b>modification qui change une décision de cadrage</b>
+  (base de données, stockage, cible…). Un changement d'authentification, de FQDN ou d'exposition, de réseau, de ports, de volumes hôte, de clés Vault ou de privilèges la déclenche toujours.
+  Une montée de version n'en produit pas, pas plus que les demandes n8n et Home Assistant.</p>
+  <ul>
+    <li><b>Rédaction</b> par le Tech Lead (statut « Proposed »), après une <b>recherche de remplacement</b> parmi les ADR actives, avec un tableau pour / contre par candidat. La section « Décision » porte un tableau <b>paramètre · valeur retenue · source</b> ; les clés Vault y figurent par leur nom seul.</li>
+    <li><b>Contrôles avant revue</b> : contrôle de forme et recherche de secrets, tous deux bloquants.</li>
+    <li><b>Deux revues, l'une après l'autre</b> : l'Analyste QA (cohérence, recherche de remplacement, concordance du tableau avec les paramètres), puis l'Architecte de sécurité Homelab (exposition, authentification, secrets, données). Elles <b>ne bloquent pas</b> : leurs constats sont présentés au gate, les critiques et majeurs en tête, chacun sur sa ligne.</li>
+    <li><b>Un seul gate granulaire</b> : service et domaine, décision et valeurs retenues, remplacements candidats, liens vers les ADR actives, notes de sécurité et de cohérence. <i>Rejeter</i> sur le service, la décision ou les notes de sécurité <b>refuse l'ADR</b> ; sur une autre ligne, il écarte ce point sans autre proposition. Un constat critique ou majeur rejeté reste ouvert et l'ADR n'est pas acceptée. Toute correction rejoue les contrôles et les deux revues, dans les mêmes tâches.</li>
+    <li><b>Accepted</b> : le workflow continue en Production. <b>Rejected</b> : aucune production ni déploiement ; l'issue reste bloquée jusqu'au commit de l'ADR par l'humain (ou son renoncement tracé), puis elle est terminée.</li>
+    <li>Une ADR acceptée est immuable : une modification passe par une nouvelle ADR qui la complète ou la remplace. L'ancienne ne passe à « Superseded » qu'à la clôture, sur confirmation humaine (service retiré, ou nouvelle configuration en place).</li>
+  </ul>
+
+  <h3>3.9 — Les présélections du Cadrage</h3>
+  <p>Avant de poser des questions, le Cadrage <b>présélectionne</b> le COMMENT. Pour six décisions (authentification, base de données, criticité de supervision Uptime Kuma, groupe
+  principal Authentik, groupe additionnel OIDC, besoin de Valkey), l'outil d'analyse Laya extrait des faits de la documentation officielle et <b>une règle fixée par contrat</b> tranche : le modèle ne choisit
+  jamais la valeur. En cas de doute, d'abstention, d'échec ou d'indisponibilité du service, la ligne est présentée sans proposition et l'humain choisit. Les valeurs imposées par une convention
+  (réseau Traefik, nom de domaine, stockage) sont présentées comme paramètres déduits. Pour une stack existante, les valeurs actuelles sont lues dans sa configuration par un script.</p>
+</section>
+<section class="section">
+  <h2><span class="n">4</span>Les agents &amp; les compétences mobilisés</h2>
+  <p>Le workflow réunit une équipe DevOps Homelab coordonnée par un chef d'orchestre. Le Tech Lead analyse, découpe, délègue, contrôle et fait valider ;
+  les spécialistes produisent dans leur domaine. Deux agents, l'Experte d'archivage et l'Agent de notifications, sont des agents <b>communs</b> : leur définition
+  est unique, hébergée dans un répertoire d'agents communs, et ne décrit aucun workflow en particulier.</p>
+  <table>
+    <tr><th style="width:21%">Agent (fonction)</th><th>À quoi il sert</th></tr>
+    <tr><td><b>Tech Lead Homelab</b></td><td>Coordinateur et contrôleur qualité central. Analyse la demande, applique la règle de documentation officielle, pose le verrou par stack, délègue, sollicite le contrôle de sécurité et demande les validations humaines. Rédige l'ADR de service. Il ne produit pas les livrables. Aucune issue ne part en revue sans son contrôle.</td></tr>
+    <tr><td><b>Spécialiste Docker</b></td><td>Crée et modifie les docker-compose optimisés Swarm (variables, conventions <code>_FILE</code>, volumes, healthcheck, hardening). Le tag d'image est un placeholder <code>${VERSION}</code>.</td></tr>
+    <tr><td><b>Spécialiste Terraform</b></td><td>Écrit et modifie les <code>.tf</code> et <code>.tfvars</code>. N'exécute jamais <code>init</code>, <code>apply</code> ou <code>destroy</code> ; jamais de <code>${SNI}</code>.</td></tr>
+    <tr><td><b>Analyste QA</b></td><td>Vérifie les livrables (YAML, compatibilité Swarm, hardening, cohérence Traefik, configuration Terraform) et rapporte les défauts au Tech Lead, sans corriger. Porte la revue de sécurité technique. Relit aussi l'ADR de service (cohérence), sans la modifier.</td></tr>
+    <tr><td><b>Architecte de sécurité Homelab</b></td><td>Jugement de sécurité de posture : secrets, exposition, permissions, durcissement, Traefik. Contrôleur de la couche global de la mémoire de règles. Relit l'ADR de service (revue de sécurité adversariale). Périmètre : sécurité de base d'un homelab, sans conformité réglementaire.</td></tr>
+    <tr><td><b>Spécialiste Déploiement Kestra</b></td><td>Seul agent avec accès à Kestra : vérifie l'accès au flux <code>configure_service</code> et lance le déploiement sur l'ordre du Tech Lead, après l'accord unique de lancement.</td></tr>
+    <tr><td><b>Expert n8n</b></td><td>Toute tâche n8n via MCP : documentation en lecture seule, proposition, puis écriture uniquement sur l'autorisation exacte de l'humain.</td></tr>
+    <tr><td><b>Expert Home Assistant</b></td><td>Toute tâche Home Assistant via le MCP officiel : même séquence documentation, proposition, application sur autorisation.</td></tr>
+    <tr><td><b>Experte d'archivage</b> <span class="fn">(commun)</span></td><td>Reçoit du Tech Lead une tâche aux paramètres déjà résolus et assure la mise à disposition des fichiers déposés : par défaut commit, push et PR/MR, ou commit seul si l'humain l'a accepté. Elle ne décide ni du niveau de livraison ni de la branche, et ne fusionne jamais sans autorisation explicite.</td></tr>
+    <tr><td><b>Agent de notifications</b> <span class="fn">(commun)</span></td><td>Notifie (ntfy) l'humain à chaque gate posté, déclenché uniquement par le Tech Lead.</td></tr>
+  </table>
+
+  <h3>Les compétences (« skills ») mobilisées</h3>
+  <div class="grid2">
+    <div class="card"><ul style="margin:0">
+      <li><b>docker-composer</b> : création de docker-compose optimisés Swarm.</li>
+      <li><b>configuration-applications</b> : configuration Terraform des applications.</li>
+      <li><b>dockerfile-validator</b> : vérification de la forme des images.</li>
+      <li><b>terraform-qa</b> : vérification des livrables Terraform.</li>
+      <li><b>cybersecurite</b> : analyse de sécurité (Architecte de sécurité).</li>
+    </ul></div>
+    <div class="card"><ul style="margin:0">
+      <li><b>homelab-vault-access</b> : accès Vault, présence seulement, jamais la valeur.</li>
+      <li><b>traefik-manager-read</b> : lecture de la cohérence du routage Traefik.</li>
+      <li><b>laya</b> : présélection et analyse d'impact de version.</li>
+      <li><b>create-architecture-decision-record</b> : rédaction des ADR de service.</li>
+      <li><b>archify</b> : diagrammes des propositions n8n et Home Assistant.</li>
+      <li><b>git-delivery</b> : commit, push et PR/MR, GitHub ou GitLab (Experte d'archivage).</li>
+      <li><b>ntfy-notifications</b> : notifications (Agent de notifications).</li>
+    </ul></div>
+  </div>
+  <p>Le workflow ne remplace pas ces compétences : il fixe la gouvernance et l'ordre d'exécution entre agents, et en orchestre l'usage.</p>
+</section>
+
+<section class="section">
+  <h2><span class="n">5</span>L'A2A : comment les agents collaborent</h2>
+  <p>« A2A » désigne la collaboration d'agent à agent. Elle repose sur un principe simple : <b>tout passe par l'issue</b>, le fil du chantier. Le Tech Lead délègue
+  en publiant un commentaire qui mentionne l'agent voulu (lien actif, identifiant toujours résolu dans l'annuaire, jamais deviné) et lui confie une mission cadrée,
+  jointe en fichier YAML. L'agent produit, puis mentionne en retour le Tech Lead.</p>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 200" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="a4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="a4g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker></defs>
+<rect x="300" y="6" width="160" height="28" rx="14" fill="#cf8a3a"/><text x="380" y="24" font-size="10" font-weight="700" fill="#2b2219" text-anchor="middle">Humain (décideur)</text>
+<circle cx="380" cy="92" r="38" fill="#1f4a46"/><text x="380" y="88" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text><text x="380" y="99" font-size="7" fill="#e8dcc2" text-anchor="middle">orchestre</text><text x="380" y="108" font-size="6.4" fill="#e8dcc2" text-anchor="middle">contrôle qualité</text>
+<line x1="372" y1="34" x2="372" y2="55" stroke="#cf8a3a" stroke-width="2" marker-end="url(#a4g)"/><line x1="390" y1="55" x2="390" y2="36" stroke="#cf8a3a" stroke-width="1.4" stroke-dasharray="3,3" marker-end="url(#a4g)"/>
+<text x="470" y="48" font-size="7.4" fill="#a89782" text-anchor="middle">demande ⇄ validation</text>
+<rect x="6" y="152" width="78" height="36" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="45.0" y="167" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Spéc. Docker</text><text x="45.0" y="179" font-size="6.2" fill="#7a6a56" text-anchor="middle">compose Swarm</text>
+<path d="M346,124 C280,146 45,138 45,152" fill="none" stroke="#5c8475" stroke-width="1.2" marker-end="url(#a4)"/>
+<rect x="90.5" y="152" width="78" height="36" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="129.5" y="167" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Spéc. Terraform</text><text x="129.5" y="179" font-size="6.2" fill="#7a6a56" text-anchor="middle">.tf / .tfvars</text>
+<path d="M355,124 C305,146 130,138 130,152" fill="none" stroke="#5c8475" stroke-width="1.2" marker-end="url(#a4)"/>
+<rect x="175.0" y="152" width="78" height="36" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="214.0" y="167" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Analyste QA</text><text x="214.0" y="179" font-size="6.2" fill="#7a6a56" text-anchor="middle">sécurité technique</text>
+<path d="M363,124 C330,146 214,138 214,152" fill="none" stroke="#5c8475" stroke-width="1.2" marker-end="url(#a4)"/>
+<rect x="259.5" y="152" width="78" height="36" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="298.5" y="167" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Archi. sécurité</text><text x="298.5" y="179" font-size="6.2" fill="#7a6a56" text-anchor="middle">posture</text>
+<path d="M372,124 C356,146 298,138 298,152" fill="none" stroke="#5c8475" stroke-width="1.2" marker-end="url(#a4)"/>
+<rect x="344.0" y="152" width="78" height="36" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="383.0" y="167" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert n8n</text><text x="383.0" y="179" font-size="6.2" fill="#7a6a56" text-anchor="middle">flux via MCP</text>
+<path d="M380,124 C381,146 383,138 383,152" fill="none" stroke="#5c8475" stroke-width="1.2" marker-end="url(#a4)"/>
+<rect x="428.5" y="152" width="78" height="36" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="467.5" y="167" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert Home Asst.</text><text x="467.5" y="179" font-size="6.2" fill="#7a6a56" text-anchor="middle">domotique via MCP</text>
+<path d="M389,124 C406,146 468,138 468,152" fill="none" stroke="#5c8475" stroke-width="1.2" marker-end="url(#a4)"/>
+<rect x="513.0" y="152" width="78" height="36" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="552.0" y="167" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Spéc. Kestra</text><text x="552.0" y="179" font-size="6.2" fill="#7a6a56" text-anchor="middle">accès au flux</text>
+<path d="M397,124 C432,146 552,138 552,152" fill="none" stroke="#5c8475" stroke-width="1.2" marker-end="url(#a4)"/>
+<rect x="597.5" y="152" width="78" height="36" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="636.5" y="167" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Experte archivage</text><text x="636.5" y="179" font-size="6.2" fill="#7a6a56" text-anchor="middle">commit · PR/MR</text>
+<path d="M406,124 C457,146 636,138 636,152" fill="none" stroke="#5c8475" stroke-width="1.2" marker-end="url(#a4)"/>
+<rect x="682.0" y="152" width="78" height="36" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="721.0" y="167" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Notifications</text><text x="721.0" y="179" font-size="6.2" fill="#7a6a56" text-anchor="middle">ntfy</text>
+<path d="M414,124 C482,146 721,138 721,152" fill="none" stroke="#5c8475" stroke-width="1.2" marker-end="url(#a4)"/>
+<text x="40" y="136" font-size="7.4" fill="#5c8475">délégation : mention active + mission cadrée</text><text x="720" y="136" font-size="7.4" fill="#5c8475" text-anchor="end">retour : livrable + mention du Tech Lead</text></svg>
+  </div>
+  <figcaption>Figure 4 — Le Tech Lead délègue en étoile ; chaque livraison revient au Tech Lead, qui contrôle avant la validation humaine.
+  L'Experte d'archivage et l'Agent de notifications sont des agents communs.</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Les règles de la collaboration</h3>
+      <ul style="margin:0">
+        <li>Déclenchement par <b>mention valide</b> ; un nom en texte brut ne déclenche rien.</li>
+        <li>Chaque tâche suit son cycle de statut : à faire, en cours, en revue, terminé ; bloqué en cas d'obstacle.</li>
+        <li>Production et revue sont <b>deux étapes</b> : la revue ne démarre qu'une fois tous les livrables terminés. Les producteurs rappellent toujours le Tech Lead, qui n'agit qu'une fois tous les retours présents.</li>
+        <li>Le contrôle de sécurité est à deux niveaux : sécurité technique (Analyste QA), puis jugement de posture (Architecte de sécurité). Écart critique ou majeur : revue bloquée, issue bloquée, humain interrogé et notifié.</li>
+        <li>Les reviewers rapportent au Tech Lead, qui renvoie un seul lot de correctifs aux créateurs, dans les tâches existantes rouvertes.</li>
+        <li>L'ADR d'un service est relue par deux reviewers l'un après l'autre ; ces revues ne bloquent pas, l'humain tranche au gate.</li>
+        <li>Les spécialistes n'appellent jamais l'Agent de notifications ni un reviewer ; seul le Tech Lead le fait.</li>
+        <li>Un seul traitement par stack : les demandes concurrentes sont mises en file.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Les domaines délégués</h3>
+      <ul style="margin:0">
+        <li><b>n8n et Home Assistant</b> suivent le même flux standard que les stacks, de l'Idéation au Déploiement. L'Expert documente dès la fiche de documentation, en lecture seule ; le Tech Lead ne lit ni n'exécute aucun contenu.</li>
+        <li>Sous un scope de <b>lecture</b>, la Production rend un rapport d'analyse : aucun Cadrage, aucune Validation, aucune application.</li>
+        <li>Une demande ambiguë hors stack passe d'abord par le <b>triage de domaine</b>, jamais tranchée au jugé.</li>
+        <li>La reprise de la lecture vers l'écriture est déclenchée par <b>l'humain seul</b>, par une demande de modification sur l'issue.</li>
+        <li>Les Experts n'écrivent jamais de leur propre initiative : l'application exécute exactement la liste d'appels autorisée, et annule dans l'ordre inverse au premier échec.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout"><b>Toujours sous contrôle humain.</b> Dès qu'un blocage survient (information manquante, contradiction de règles, mention en échec),
+  l'agent concerné mentionne l'humain, passe l'issue en bloqué et met le chantier en pause : il n'avance jamais en devinant. La décision finale appartient à la personne.</div>
+
+  <div style="break-before:page;break-inside:avoid"><h3 style="margin-top:0">5.1 — États &amp; interactions : A2A, Agent ↔ Humain, gates</h3>
+  <p>Le diagramme se lit de haut en bas. Chaque <b>flèche horizontale</b> est un message entre deux acteurs :
+  <span style="color:#5c8475"><b>A2A en vert</b></span>, <span style="color:#cf8a3a"><b>Agent ↔ Humain en ocre</b></span>, <span style="color:#b07a4f"><b>boucle de retour en pointillé terracotta</b></span> ;
+  chaque <b>losange</b> est un gate. La colonne de droite donne l'<b>état de l'issue</b>. Les deux constructeurs ont chacun leur sous-issue (étape 1) ; la revue QA et sécurité forme une
+  seconde étape. Les producteurs rappellent le Tech Lead, qui attend tous les retours ; un écart critique ou majeur bloque la revue puis l'issue. Chaque gate posté s'accompagne d'une notification ; elle n'est détaillée
+  qu'à la validation finale.</p>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 809" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="t5" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="t5h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="t5r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<g text-anchor="middle" font-weight="700" font-size="7.6">
+<rect x="22" y="6" width="76" height="30" rx="6" fill="#cf8a3a"/><text x="60" y="19" fill="#2b2219">Humain</text><text x="60" y="30" fill="#3a3417" font-size="6.2" font-weight="400">décideur</text>
+<rect x="110" y="6" width="76" height="30" rx="6" fill="#1f4a46"/><text x="148" y="19" fill="#fff">Tech Lead</text><text x="148" y="30" fill="#e8dcc2" font-size="6.2" font-weight="400">orchestre</text>
+<rect x="194" y="6" width="76" height="30" rx="6" fill="#5c8475"/><text x="232" y="19" fill="#fff">Spéc. Docker</text><text x="232" y="30" fill="#f1e8d6" font-size="6.2" font-weight="400">compose</text>
+<rect x="276" y="6" width="76" height="30" rx="6" fill="#5c8475"/><text x="314" y="19" fill="#fff">Spéc. Terraform</text><text x="314" y="30" fill="#f1e8d6" font-size="6.2" font-weight="400">.tfvars</text>
+<rect x="358" y="6" width="76" height="30" rx="6" fill="#356056"/><text x="396" y="19" fill="#fff">Analyste QA</text><text x="396" y="30" fill="#e8dcc2" font-size="6.2" font-weight="400">sécurité tech.</text>
+<rect x="440" y="6" width="76" height="30" rx="6" fill="#356056"/><text x="478" y="19" fill="#fff">Archi. sécurité</text><text x="478" y="30" fill="#e8dcc2" font-size="6.2" font-weight="400">posture</text>
+<rect x="522" y="6" width="76" height="30" rx="6" fill="#5c8475"/><text x="560" y="19" fill="#fff">Experte archiv.</text><text x="560" y="30" fill="#f1e8d6" font-size="6.2" font-weight="400">commit · PR/MR</text>
+<rect x="602" y="6" width="76" height="30" rx="6" fill="#b07a4f"/><text x="640" y="19" fill="#fff">Notifs</text><text x="640" y="30" fill="#f3e9d8" font-size="6.2" font-weight="400">ntfy</text>
+</g><text x="716" y="46" font-size="6.4" font-weight="700" fill="#7a6a56" text-anchor="middle">état de l'issue</text>
+<g stroke="#e0d2bb" stroke-width="1.2" stroke-dasharray="3,3"><line x1="60" y1="36" x2="60" y2="807"/><line x1="148" y1="36" x2="148" y2="807"/><line x1="232" y1="36" x2="232" y2="807"/><line x1="314" y1="36" x2="314" y2="807"/><line x1="396" y1="36" x2="396" y2="807"/><line x1="478" y1="36" x2="478" y2="807"/><line x1="560" y1="36" x2="560" y2="807"/><line x1="640" y1="36" x2="640" y2="807"/></g>
+<rect x="20" y="47" width="660" height="13" rx="3" fill="#f3e9d8"/><text x="350" y="56" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Initialisation et Idéation</text>
+<line x1="63" y1="70" x2="145" y2="70" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="66" font-size="6.8" fill="#cf8a3a">1 · ouvre l'issue, mentionne le Tech Lead</text>
+<rect x="702.0" y="61" width="28.0" height="14" rx="7" fill="#f3e9d8" stroke="#b07a4f"/><text x="716" y="71" font-size="6.4" fill="#b07a4f" text-anchor="middle">todo</text>
+<rect x="41.0" y="78" width="214.0" height="14" rx="7" fill="#fbf7ee" stroke="#1f4a46"/><text x="148" y="88" font-size="6.8" fill="#1f4a46" text-anchor="middle">verrou de stack · domaine · scope · documentation officielle</text>
+<rect x="689.75" y="76" width="52.5" height="14" rx="7" fill="#1f4a46" stroke="#1f4a46"/><text x="716" y="86" font-size="6.4" fill="#fff" text-anchor="middle">in_progress</text>
+<line x1="139" y1="104" x2="63" y2="104" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="100" font-size="6.8" fill="#cf8a3a">2 · gate léger (si décision restante)</text>
+<path d="M60,96 l8,8 l-8,8 l-8,-8 Z" fill="#cf8a3a"/>
+<line x1="63" y1="121" x2="145" y2="121" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="117" font-size="6.8" fill="#cf8a3a">Accepter / Corriger / Rejeter</text>
+<rect x="20" y="133" width="660" height="13" rx="3" fill="#f3e9d8"/><text x="350" y="142" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Cadrage</text>
+<line x1="139" y1="156" x2="63" y2="156" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="152" font-size="6.8" fill="#cf8a3a">3 · gate granulaire : présélections, paramètres, Vault, version</text>
+<path d="M60,148 l8,8 l-8,8 l-8,-8 Z" fill="#cf8a3a"/>
+<line x1="63" y1="173" x2="145" y2="173" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="169" font-size="6.8" fill="#cf8a3a">Accepter / Corriger / Rejeter</text>
+<line x1="151" y1="190" x2="393" y2="190" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="186" font-size="6.8" fill="#5c8475">3b · ADR de service (si requise) : revue de cohérence</text>
+<line x1="393" y1="207" x2="151" y2="207" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="203" font-size="6.8" fill="#5c8475">rapport · tâche close</text>
+<line x1="151" y1="224" x2="475" y2="224" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="220" font-size="6.8" fill="#5c8475">3c · puis revue de sécurité de l'ADR</text>
+<line x1="475" y1="241" x2="151" y2="241" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="237" font-size="6.8" fill="#5c8475">rapport · tâche close</text>
+<line x1="139" y1="258" x2="63" y2="258" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="254" font-size="6.8" fill="#cf8a3a">3d · gate de l'ADR (granulaire)</text>
+<path d="M60,250 l8,8 l-8,8 l-8,-8 Z" fill="#cf8a3a"/>
+<line x1="63" y1="275" x2="145" y2="275" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="271" font-size="6.8" fill="#cf8a3a">Accepter / Corriger / Rejeter</text>
+<rect x="20" y="287" width="660" height="13" rx="3" fill="#f3e9d8"/><text x="350" y="296" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Production : étape 1 (livrables), étape 2 (revue unique)</text>
+<line x1="151" y1="310" x2="311" y2="310" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="306" font-size="6.8" fill="#5c8475">4 · délègue .tfvars (sous-issue étape 1)</text>
+<rect x="675.75" y="301" width="80.5" height="14" rx="7" fill="#1f4a46" stroke="#1f4a46"/><text x="716" y="311" font-size="6.4" fill="#fff" text-anchor="middle">étape 1 in_progress</text>
+<line x1="151" y1="327" x2="229" y2="327" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="323" font-size="6.8" fill="#5c8475">4b · délègue compose (sous-issue étape 1)</text>
+<line x1="311" y1="344" x2="151" y2="344" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="340" font-size="6.8" fill="#5c8475">5 · livrable .tfvars · done + rappel</text>
+<line x1="229" y1="361" x2="151" y2="361" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="357" font-size="6.8" fill="#5c8475">5b · livrable compose · done + rappel</text>
+<rect x="688.0" y="352" width="56.0" height="14" rx="7" fill="#6a7636" stroke="#6a7636"/><text x="716" y="362" font-size="6.4" fill="#fff" text-anchor="middle">étape 1 done</text>
+<rect x="98.75" y="369" width="98.5" height="14" rx="7" fill="#fbf7ee" stroke="#1f4a46"/><text x="148" y="379" font-size="6.8" fill="#1f4a46" text-anchor="middle">tous les retours présents</text>
+<line x1="151" y1="395" x2="393" y2="395" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="391" font-size="6.8" fill="#5c8475">6 · revue QA (sous-issue étape 2)</text>
+<rect x="675.75" y="386" width="80.5" height="14" rx="7" fill="#1f4a46" stroke="#1f4a46"/><text x="716" y="396" font-size="6.4" fill="#fff" text-anchor="middle">étape 2 in_progress</text>
+<line x1="151" y1="412" x2="475" y2="412" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="408" font-size="6.8" fill="#5c8475">6b · revue sécurité (étape 2, en parallèle)</text>
+<line x1="393" y1="429" x2="151" y2="429" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="425" font-size="6.8" fill="#5c8475">7 · rapport QA · close, ou bloquée si écart grave</text>
+<line x1="475" y1="446" x2="151" y2="446" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="442" font-size="6.8" fill="#5c8475">7b · posture · close, ou bloquée si écart grave</text>
+<line x1="139" y1="463" x2="63" y2="463" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="459" font-size="6.8" fill="#cf8a3a">7c · halt-and-ask + ntfy : écart critique ou majeur</text>
+<path d="M60,455 l8,8 l-8,8 l-8,-8 Z" fill="#cf8a3a"/>
+<rect x="696.75" y="454" width="38.5" height="14" rx="7" fill="#b07a4f" stroke="#b07a4f"/><text x="716" y="464" font-size="6.4" fill="#fff" text-anchor="middle">blocked</text>
+<line x1="63" y1="480" x2="145" y2="480" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="476" font-size="6.8" fill="#cf8a3a">Accepter / Corriger / Rejeter</text>
+<line x1="151" y1="497" x2="229" y2="497" stroke="#b07a4f" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#t5r)"/>
+<text x="154" y="493" font-size="6.8" fill="#b07a4f">8 · RENVOI : correctifs, mêmes tâches rouvertes</text>
+<rect x="689.75" y="488" width="52.5" height="14" rx="7" fill="#1f4a46" stroke="#1f4a46"/><text x="716" y="498" font-size="6.4" fill="#fff" text-anchor="middle">in_progress</text>
+<rect x="77.30000000000001" y="505" width="141.39999999999998" height="14" rx="7" fill="#fbf7ee" stroke="#1f4a46"/><text x="148" y="515" font-size="6.8" fill="#1f4a46" text-anchor="middle">contrôle qualité central (GO / RENVOI)</text>
+<rect x="20" y="526" width="660" height="13" rx="3" fill="#f3e9d8"/><text x="350" y="535" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Validation</text>
+<line x1="151" y1="549" x2="637" y2="549" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="545" font-size="6.8" fill="#5c8475">9 · notification « revue prête »</text>
+<rect x="693.25" y="540" width="45.5" height="14" rx="7" fill="#cf8a3a" stroke="#cf8a3a"/><text x="716" y="550" font-size="6.4" fill="#2b2219" text-anchor="middle">in_review</text>
+<line x1="637" y1="566" x2="63" y2="566" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="562" font-size="6.8" fill="#cf8a3a">ntfy</text>
+<line x1="139" y1="583" x2="63" y2="583" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="579" font-size="6.8" fill="#cf8a3a">10 · validation finale : livrables, dépôt + Git, Vault, Kestra</text>
+<path d="M60,575 l8,8 l-8,8 l-8,-8 Z" fill="#cf8a3a"/>
+<line x1="63" y1="600" x2="145" y2="600" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="596" font-size="6.8" fill="#cf8a3a">Accepter / Corriger / Rejeter, une décision à la fois</text>
+<line x1="151" y1="617" x2="229" y2="617" stroke="#b07a4f" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#t5r)"/>
+<text x="154" y="613" font-size="6.8" fill="#b07a4f">Corriger / texte libre : retour à la Production</text>
+<rect x="672.25" y="608" width="87.5" height="14" rx="7" fill="#1f4a46" stroke="#1f4a46"/><text x="716" y="618" font-size="6.4" fill="#fff" text-anchor="middle">in_progress (reprise)</text>
+<rect x="20" y="629" width="660" height="13" rx="3" fill="#f3e9d8"/><text x="350" y="638" font-size="7.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Déploiement (une autorisation par action)</text>
+<rect x="67.4" y="643" width="161.2" height="14" rx="7" fill="#fbf7ee" stroke="#1f4a46"/><text x="148" y="653" font-size="6.8" fill="#1f4a46" text-anchor="middle">11 · dépôt des fichiers, puis écriture Vault</text>
+<rect x="693.25" y="641" width="45.5" height="14" rx="7" fill="#cf8a3a" stroke="#cf8a3a"/><text x="716" y="651" font-size="6.4" fill="#2b2219" text-anchor="middle">in_review</text>
+<line x1="151" y1="669" x2="557" y2="669" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="665" font-size="6.8" fill="#5c8475">12 · commit + push + PR/MR (branche dédiée)</text>
+<line x1="557" y1="686" x2="151" y2="686" stroke="#5c8475" stroke-width="1.5" marker-end="url(#t5)"/>
+<text x="154" y="682" font-size="6.8" fill="#5c8475">branche, commit, lien PR/MR · ou avertissement</text>
+<line x1="145" y1="703" x2="63" y2="703" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="699" font-size="6.8" fill="#cf8a3a">13 · lien remonté : la fusion reste humaine</text>
+<line x1="63" y1="720" x2="145" y2="720" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="716" font-size="6.8" fill="#cf8a3a">14 · seconde approbation : fusion (jamais par un agent)</text>
+<line x1="139" y1="737" x2="63" y2="737" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="733" font-size="6.8" fill="#cf8a3a">15 · une question par action humaine (sinon bloqué)</text>
+<path d="M60,729 l8,8 l-8,8 l-8,-8 Z" fill="#cf8a3a"/>
+<line x1="63" y1="754" x2="145" y2="754" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="750" font-size="6.8" fill="#cf8a3a">Accepter (réalisée) / Rejeter (pas encore)</text>
+<line x1="63" y1="771" x2="145" y2="771" stroke="#cf8a3a" stroke-width="1.5" marker-end="url(#t5h)"/>
+<text x="66" y="767" font-size="6.8" fill="#cf8a3a">16 · accord unique de lancement Kestra</text>
+<rect x="64.10000000000001" y="779" width="167.79999999999998" height="14" rx="7" fill="#fbf7ee" stroke="#1f4a46"/><text x="148" y="789" font-size="6.8" fill="#1f4a46" text-anchor="middle">17 · lancement du flux (Spéc. Kestra), clôture</text>
+<rect x="702.0" y="777" width="28.0" height="14" rx="7" fill="#6a7636" stroke="#6a7636"/><text x="716" y="787" font-size="6.4" fill="#fff" text-anchor="middle">done</text>
+</svg>
+  </div>
+  <figcaption>Figure 5 — Diagramme d'états et d'interactions, scope de stack (Docker et Terraform). Couloirs : Humain, Tech Lead, deux constructeurs, Analyste QA,
+  Architecte de sécurité, Experte d'archivage, Notifications. Les étapes 3b à 3d ne s'exécutent que si la demande requiert une ADR de service ; 7c seulement sur écart critique ou majeur ; 15 seulement s'il y a des actions à la charge de l'humain.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section class="section">
+  <h2><span class="n">6</span>Utiliser le workflow avec Multica</h2>
+  <p>Sur Multica, le workflow s'exécute autour de l'issue : chaque demande ouvre une issue, et tout le travail (analyse, délégation, décisions, validations) vit en
+  commentaires sur cette issue, qui tient lieu de piste d'audit. L'humain déclenche, suit et valide depuis ce même fil.</p>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="m6g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs><g font-size="8.6" text-anchor="middle">
+<rect x="8" y="20" width="168" height="40" rx="6" fill="#cf8a3a"/><text x="92" y="38" fill="#2b2219" font-weight="700">1 · Ouvrir l'issue</text><text x="92" y="51" fill="#3a3417" font-size="7.4">la demande = une issue</text>
+<line x1="176" y1="40" x2="196" y2="40" stroke="#5c8475" stroke-width="1.8" marker-end="url(#m6)"/>
+<rect x="196" y="20" width="168" height="40" rx="6" fill="#1f4a46"/><text x="280" y="38" fill="#fff" font-weight="700">2 · Mentionner le Tech Lead</text><text x="280" y="51" fill="#e8dcc2" font-size="7.4">le workflow démarre</text>
+<line x1="364" y1="40" x2="384" y2="40" stroke="#5c8475" stroke-width="1.8" marker-end="url(#m6)"/>
+<rect x="384" y="20" width="168" height="40" rx="6" fill="#356056"/><text x="468" y="38" fill="#fff" font-weight="700">3 · Délégation A2A</text><text x="468" y="51" fill="#e8dcc2" font-size="7.4">mention des spécialistes</text>
+<line x1="552" y1="40" x2="572" y2="40" stroke="#5c8475" stroke-width="1.8" marker-end="url(#m6)"/>
+<rect x="572" y="20" width="168" height="40" rx="6" fill="#5c8475"/><text x="656" y="38" fill="#fff" font-weight="700">4 · Production</text><text x="656" y="51" fill="#f1e8d6" font-size="7.4">tracée en commentaires</text>
+<rect x="298" y="92" width="168" height="40" rx="6" fill="#cf8a3a"/><text x="382" y="110" fill="#2b2219" font-weight="700">5 · Validation humaine</text><text x="382" y="123" fill="#3a3417" font-size="7.4">choix par choix, sur l'issue</text></g>
+<path d="M592,60 C592,80 480,86 466,96" fill="none" stroke="#cf8a3a" stroke-width="1.6" marker-end="url(#m6g)"/>
+<path d="M298,112 C150,118 60,90 90,62" fill="none" stroke="#b07a4f" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#m6g)"/>
+<text x="150" y="144" font-size="7.4" fill="#b07a4f" text-anchor="middle">Corriger / texte libre : l'humain renvoie l'élément en production</text></svg>
+  </div>
+  <figcaption>Figure 6 — Le parcours d'une demande sur Multica, de l'ouverture de l'issue à la validation humaine.</figcaption>
+  </figure>
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Les mécanismes mobilisés</h3>
+      <ul style="margin:0">
+        <li><b>L'issue comme pivot</b> : statut (à faire, en cours, en revue, bloqué, terminé), assignation et historique au même endroit.</li>
+        <li><b>Les étiquettes</b> : <code>Homelab</code> à l'Initialisation, le domaine en Idéation (Home Assistant), la cible une fois validée.</li>
+        <li><b>Les sous-issues d'étape</b> : la Production est l'étape 1, la revue l'étape 2. Correctifs et re-vérifications rouvrent ces tâches. Le Tech Lead est réveillé à la clôture d'une étape et par les mentions des producteurs et des reviewers.</li>
+        <li><b>Les cartes de question</b> : toute question ou décision est posée en carte, à répondre par des choix. Une question sans réponse n'est pas un accord ; avec une note jointe, rien n'est enregistré et la carte est reposée. Seule compte la réponse de l'humain mentionné, sous la carte la plus récente.</li>
+        <li><b>La mention A2A</b> : déléguer, c'est mentionner l'agent avec un fichier de mission joint.</li>
+        <li><b>Le verrou par stack</b> : une clé de métadonnée garantit un seul traitement en cours par stack ; les autres demandes attendent.</li>
+        <li><b>La piste d'audit</b> : chaque étape est un commentaire, l'historique n'est jamais écrasé.</li>
+        <li><b>Les pièces jointes</b> : livrables, missions et rapports sont attachés à l'issue.</li>
+        <li><b>Le répertoire de relecture</b> : les fichiers générés attendent la validation dans un répertoire exclu de git, supprimé à la clôture.</li>
+        <li><b>La notification</b> : une phrase courte à chaque gate posté, envoyée juste avant la carte.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Mettre le workflow en service</h3>
+      <ul style="margin:0">
+        <li><b>Agents</b> : créer l'équipe (Tech Lead, spécialistes, agents communs), chacun porté par sa définition. Le corps de la fiche est le texte d'instructions de l'agent déployé : toute modification de fiche est suivie de la resynchronisation de l'agent.</li>
+        <li><b>Compétences</b> : les skills sont d'abord importées dans l'espace de travail, puis assignées aux agents. Présente dans le dépôt, une compétence n'est pas active tant qu'elle n'est pas importée.</li>
+        <li><b>Démarrage</b> : ouvrir l'issue, décrire le besoin, mentionner le Tech Lead. Le workflow se déroule et sollicite l'humain à chaque jalon.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout"><b>L'humain reste aux commandes depuis l'issue.</b> Rien n'avance sans sa validation. Aucune action à impact (dépôt de fichiers, mise à disposition par Git, écriture Vault,
+  flux Kestra, application n8n ou Home Assistant) n'est engagée sans accord explicite, et tout blocage le mentionne directement.</div>
+</section>
+
+<section class="section">
+  <h2><span class="n">7</span>Un workflow agnostique : au-delà de Multica</h2>
+  <p>Le workflow n'est pas lié à un moteur d'exécution particulier. Il est décrit en documents Markdown lisibles : les instructions du coordinateur, les fiches d'étape, les protocoles,
+  la mémoire de règles, les scopes et les contrôles. Cette forme déclarative est sa force : la méthode est le contenu, pas l'outil qui l'exécute. Les comportements propres à une plateforme
+  sont isolés dans un protocole de plateforme dédié.</p>
+  <div class="grid2">
+    <div class="card brand">
+      <h3 style="margin-top:0">Deux niveaux d'agnosticité</h3>
+      <ul style="margin:0">
+        <li><b>De la cible</b> : même méthode pour Swarm, Proxmox, Terraform, n8n ou Home Assistant ; le domaine est aiguillé par le triage et le scope.</li>
+        <li><b>De l'outillage</b> : la description est séparée de tout moteur. Les contrôles automatiques sont des scripts Python standard, sans dépendance.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h3 style="margin-top:0">Ce qu'un harnais doit fournir</h3>
+      <ul style="margin:0">
+        <li>Lire des instructions en Markdown et les suivre.</li>
+        <li>Faire tourner des agents spécialisés et les faire dialoguer (A2A).</li>
+        <li>Un fil partagé pour tracer les décisions et solliciter l'humain.</li>
+      </ul>
+    </div>
+  </div>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 160" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker></defs>
+<rect x="230" y="8" width="300" height="46" rx="8" fill="#1f4a46"/><text x="380" y="27" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">Une source unique, déclarative</text><text x="380" y="43" font-size="7.8" fill="#e8dcc2" text-anchor="middle">conductor · stages · protocols · rules · scopes · sensors · agents</text>
+<rect x="300" y="68" width="160" height="24" rx="12" fill="#cf8a3a"/><text x="380" y="84" font-size="8.4" font-weight="700" fill="#2b2219" text-anchor="middle">projection par harnais</text><line x1="380" y1="54" x2="380" y2="68" stroke="#5c8475" stroke-width="2" marker-end="url(#m7)"/><g font-size="8.4" text-anchor="middle">
+<rect x="6" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="56" y="137" fill="#1f4a46" font-weight="700">Multica</text>
+<rect x="115" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="165" y="137" fill="#1f4a46" font-weight="700">Claude</text>
+<rect x="224" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="274" y="137" fill="#1f4a46" font-weight="700">Codex</text>
+<rect x="333" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="383" y="137" fill="#1f4a46" font-weight="700">OpenCode</text>
+<rect x="442" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="492" y="137" fill="#1f4a46" font-weight="700">Hermes</text>
+<rect x="551" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="601" y="137" fill="#1f4a46" font-weight="700">Deepseek</text>
+<rect x="660" y="118" width="100" height="30" rx="6" fill="#f3e9d8" stroke="#5c8475"/><text x="710" y="137" fill="#1f4a46" font-weight="700">Kiro</text>
+</g><g stroke="#5c8475" stroke-width="1.3" marker-end="url(#m7)" fill="none">
+<path d="M322,92 C322,106 56,106 56,118"/>
+<path d="M341,92 C341,106 165,106 165,118"/>
+<path d="M361,92 C361,106 274,106 274,118"/>
+<path d="M380,92 C380,106 383,106 383,118"/>
+<path d="M399,92 C399,106 492,106 492,118"/>
+<path d="M418,92 C418,106 601,106 601,118"/>
+<path d="M438,92 C438,106 710,106 710,118"/>
+</g></svg>
+  </div>
+  <figcaption>Figure 7 — La même source alimente différents harnais ; seule la couche d'adaptation change, jamais la méthode.</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:15%">Harnais</th><th>Ce qui change (couche d'adaptation)</th></tr>
+    <tr><td><b>Multica</b></td><td>Issue et commentaires, mentions A2A, verrou par métadonnée, pièces jointes : l'exécution native décrite en section 6</td></tr>
+    <tr><td><b>Claude</b></td><td>Fichiers d'instructions et de sous-agents au format attendu par l'outil</td></tr>
+    <tr><td><b>Codex</b></td><td>Instructions projetées dans sa configuration d'agent ; messages d'étape adaptés</td></tr>
+    <tr><td><b>OpenCode</b></td><td>Définitions d'agents et déclenchements adaptés à son modèle d'exécution</td></tr>
+    <tr><td><b>Hermes</b></td><td>Même source, projetée dans son mécanisme d'orchestration et de messages</td></tr>
+    <tr><td><b>Deepseek</b></td><td>Instructions et définitions d'agents projetées dans son format</td></tr>
+    <tr><td><b>Kiro</b></td><td>Agents et instructions portés dans sa configuration native ; déclenchements et sollicitations humaines adaptés à son moteur</td></tr>
+  </table>
+  <div class="callout"><b>Ce qui ne change jamais :</b> les six phases, le cycle d'étape, la décision Accepter / Corriger / Rejeter, les scopes et axes, la mémoire de règles, le contrôle
+  de sécurité et tous les invariants. Une méthode, plusieurs moteurs.</div>
+</section>
+<section class="section annex">
+  <h2><span class="n">8</span>Annexe — Les scopes en détail</h2>
+  <p>Un <b>scope</b> est le <b>type de chantier</b> : il fixe le parcours d'étapes et porte des <b>valeurs par défaut</b> pour deux axes, <b>Depth</b> (combien on écrit)
+  et <b>Vérification</b> (à quel point on vérifie). Chaque scope est détecté par mots-clés, puis <b>confirmé explicitement</b> avant de démarrer. L'auto-détection est un plancher :
+  la confirmation humaine peut monter le contrôle, jamais le descendre sans trace. Cette annexe détaille les dix scopes : intention, axes par défaut, garde-fous propres et diagramme
+  de flux avec les interactions <span style="color:#5c8475"><b>A2A</b></span> et <span style="color:#cf8a3a"><b>Humain</b></span>. Quels que soient le scope et les axes, les invariants restent actifs.</p>
+  <figure>
+  <div class="fig-wrap">
+  <svg viewBox="0 0 760 92" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="m10" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker></defs>
+<text x="10" y="14" font-size="8" font-weight="700" fill="#1f4a46">Ordre de désambiguïsation (priorité décroissante en cas de mots-clés multiples)</text><g font-size="7.4" text-anchor="middle" font-weight="700">
+<rect x="10" y="24" width="112" height="22" rx="4" fill="#1f4a46"/><text x="66.0" y="38" fill="#fff">security-patch</text>
+<line x1="122" y1="35" x2="133" y2="35" stroke="#5c8475" stroke-width="1.3" marker-end="url(#m10)"/>
+<rect x="133.6" y="24" width="112" height="22" rx="4" fill="#2a5650"/><text x="189.6" y="38" fill="#fff">new-stack</text>
+<line x1="245.6" y1="35" x2="256.6" y2="35" stroke="#5c8475" stroke-width="1.3" marker-end="url(#m10)"/>
+<rect x="257.2" y="24" width="112" height="22" rx="4" fill="#356056"/><text x="313.2" y="38" fill="#fff">infra-terraform</text>
+<line x1="369.2" y1="35" x2="380.2" y2="35" stroke="#5c8475" stroke-width="1.3" marker-end="url(#m10)"/>
+<rect x="380.79999999999995" y="24" width="112" height="22" rx="4" fill="#4a7266"/><text x="436.79999999999995" y="38" fill="#fff">service-version-update</text>
+<line x1="492.79999999999995" y1="35" x2="503.79999999999995" y2="35" stroke="#5c8475" stroke-width="1.3" marker-end="url(#m10)"/>
+<rect x="504.4" y="24" width="112" height="22" rx="4" fill="#5c8475"/><text x="560.4" y="38" fill="#fff">stack-update</text>
+<line x1="616.4" y1="35" x2="627.4" y2="35" stroke="#5c8475" stroke-width="1.3" marker-end="url(#m10)"/>
+<rect x="628.0" y="24" width="112" height="22" rx="4" fill="#8fa58f"/><text x="684.0" y="38" fill="#fff">config-change</text>
+</g><rect x="10" y="54" width="740" height="16" rx="4" fill="#f3e9d8" stroke="#b07a4f" stroke-dasharray="3,2"/><text x="380" y="65" font-size="7.4" fill="#2b2219" text-anchor="middle" font-weight="700">Branches par domaine (hors stack) : n8n-ecriture · n8n-lecture · home-assistant-ecriture · home-assistant-lecture</text>
+<text x="10" y="84" font-size="6.6" fill="#cf8a3a">◆ scope confirmé explicitement avant démarrage ; le doute ne bascule JAMAIS vers config-change</text><text x="750" y="84" font-size="6.6" fill="#7a6a56" text-anchor="end">← le plus contraignant l'emporte</text></svg>
+  </div>
+  <figcaption>Figure 8 — Ordre de priorité de désambiguïsation des scopes (le plus contraignant l'emporte).</figcaption>
+  </figure>
+  <p class="flowkey"><b>Légende des diagrammes par scope :</b>
+  <span class="k a2a"></span> interaction A2A (agent → agent) &nbsp;·&nbsp;
+  <span class="k hum"></span> interaction Agent ↔ Humain &nbsp;·&nbsp;
+  <span class="k loop"></span> boucle de retour (RENVOI, Corriger, escalade) &nbsp;·&nbsp;
+  ◆ gate ou validation. Cadre vert : agent ; cadre ocre : humain ; cadre plein sombre : Tech Lead.</p>
+  <div class="scope-card">
+    <h3><code>stack-update</code> <span class="pill g">scope par défaut</span></h3>
+    <div class="scope-meta"><span class="axis d">Depth standard</span><span class="axis v">Vérification standard</span> Mots-clés : modification · mise à jour · évolution · ajustement · ajout service · changement</div>
+    <div class="scope-body">
+      <div class="txt"><p>Modification ou évolution d'une stack existante (ajout ou retrait de service, version d'image, configuration structurante). Ni création complète, ni simple variable. Scope retenu en l'absence de mot-clé.</p><p><b>Flux A2A &amp; Humain.</b> Le Tech Lead confirme le scope, l'humain valide les paramètres, puis le Spécialiste Docker (et le Spécialiste Terraform si besoin) produit. Une revue unique réunit l'Analyste QA et l'Architecte de sécurité. Toutes les phases s'exécutent et aucune responsabilité de spécialiste ne passe au Tech Lead. Un ajout, une suppression, un remplacement ou une décision de cadrage modifiée donne lieu à une ADR après les paramètres (3.8).</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 310" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="su-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="su-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="su-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">détecte et confirme le scope</text>
+<rect x="18" y="43" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,48.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="54.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate léger et gate Cadrage</text>
+<rect x="18" y="72" width="200" height="26" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,81.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="83" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate ADR de service (si requise)</text>
+<text x="122.0" y="92" font-size="5.8" fill="#7a6a56" text-anchor="middle">après les revues QA puis sécurité</text>
+<rect x="18" y="109" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="120" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Spéc. Docker (+ Terraform si besoin)</text>
+<text x="118.0" y="129" font-size="5.8" fill="#7a6a56" text-anchor="middle">livrables, sous-issues étape 1</text>
+<rect x="18" y="146" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#356056" stroke-width="0.9"/>
+<text x="118.0" y="157" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Analyste QA ∥ Archi. sécurité</text>
+<text x="118.0" y="166" font-size="5.8" fill="#7a6a56" text-anchor="middle">critique / majeur : halt-and-ask</text>
+<rect x="18" y="183" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="194" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="203" font-size="5.8" fill="#e8dcc2" text-anchor="middle">contrôle qualité central</text>
+<rect x="18" y="220" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,225.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="231.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · validation granulaire</text>
+<rect x="18" y="249" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="260" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Dépôt · Vault · Git (Experte)</text>
+<text x="118.0" y="269" font-size="5.8" fill="#7a6a56" text-anchor="middle">actions confirmées, puis Kestra sur accord</text>
+<rect x="18" y="286" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="297.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#su-h)"/>
+<line x1="118.0" y1="61" x2="118.0" y2="71" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#su-h)"/>
+<line x1="118.0" y1="98" x2="118.0" y2="108" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#su-h)"/>
+<line x1="118.0" y1="135" x2="118.0" y2="145" stroke="#5c8475" stroke-width="1.3" marker-end="url(#su-a)"/>
+<line x1="118.0" y1="172" x2="118.0" y2="182" stroke="#5c8475" stroke-width="1.3" marker-end="url(#su-a)"/>
+<line x1="118.0" y1="209" x2="118.0" y2="219" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#su-h)"/>
+<line x1="118.0" y1="238" x2="118.0" y2="248" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#su-h)"/>
+<line x1="118.0" y1="275" x2="118.0" y2="285" stroke="#5c8475" stroke-width="1.3" marker-end="url(#su-a)"/>
+<path d="M18,159.0 C2,159.0 2,122.0 18,122.0" fill="none" stroke="#b07a4f" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#su-r)"/>
+</svg>
+      </div><div class="dia-cap">Parcours standard : A2A, revue unique, validation</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>new-stack</code> <span class="pill g">plancher</span></h3>
+    <div class="scope-meta"><span class="axis d">Depth comprehensive</span><span class="axis vhi">Vérification renforcé</span> Mots-clés : création · nouvelle stack · nouveau service · déployer · installer · mettre en place</div>
+    <div class="scope-body">
+      <div class="txt"><p>Création complète d'une stack : cas le plus exigeant. Toutes les étapes, arbitrage Swarm ou Proxmox, collecte exhaustive des paramètres, choix automatique de l'authentification présélectionné.</p><p><b>Flux A2A &amp; Humain.</b> Après la validation des paramètres, une ADR de service est rédigée, relue (QA puis sécurité) et validée à son gate ; un refus arrête la demande avant la Production. Compose et Terraform sont produits en parallèle (deux sous-issues). Le livrable Terraform est obligatoire : son absence bloque le passage à la Validation. Audit de sécurité renforcé, sensors de sécurité bloquants. Depth et vérification ne peuvent pas être abaissées.</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 339" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="ns-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="ns-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="ns-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">scope confirmé, cible Swarm / Proxmox</text>
+<rect x="18" y="43" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,48.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="54.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate léger, gate Cadrage</text>
+<rect x="18" y="72" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="83" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Revues ADR : Analyste QA, puis Archi. sécurité</text>
+<text x="118.0" y="92" font-size="5.8" fill="#7a6a56" text-anchor="middle">non bloquantes</text>
+<rect x="18" y="109" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,114.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="120.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate de l'ADR de service</text>
+<rect x="18" y="138" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="149" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Spéc. Terraform ∥ Spéc. Docker</text>
+<text x="118.0" y="158" font-size="5.8" fill="#7a6a56" text-anchor="middle">.tfvars obligatoire</text>
+<rect x="18" y="175" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#356056" stroke-width="0.9"/>
+<text x="118.0" y="186" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Analyste QA ∥ Archi. sécurité</text>
+<text x="118.0" y="195" font-size="5.8" fill="#7a6a56" text-anchor="middle">audit renforcé · grave : halt-and-ask</text>
+<rect x="18" y="212" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="223" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="232" font-size="5.8" fill="#e8dcc2" text-anchor="middle">contrôle central, barrière bloquante</text>
+<rect x="18" y="249" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,254.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="260.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · validation granulaire</text>
+<rect x="18" y="278" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="289" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Dépôt · Vault · version · Git (Experte)</text>
+<text x="118.0" y="298" font-size="5.8" fill="#7a6a56" text-anchor="middle">actions confirmées, puis Kestra sur accord</text>
+<rect x="18" y="315" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="326.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ns-h)"/>
+<line x1="118.0" y1="61" x2="118.0" y2="71" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ns-h)"/>
+<line x1="118.0" y1="98" x2="118.0" y2="108" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ns-h)"/>
+<line x1="118.0" y1="127" x2="118.0" y2="137" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ns-h)"/>
+<line x1="118.0" y1="164" x2="118.0" y2="174" stroke="#5c8475" stroke-width="1.3" marker-end="url(#ns-a)"/>
+<line x1="118.0" y1="201" x2="118.0" y2="211" stroke="#5c8475" stroke-width="1.3" marker-end="url(#ns-a)"/>
+<line x1="118.0" y1="238" x2="118.0" y2="248" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ns-h)"/>
+<line x1="118.0" y1="267" x2="118.0" y2="277" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ns-h)"/>
+<line x1="118.0" y1="304" x2="118.0" y2="314" stroke="#5c8475" stroke-width="1.3" marker-end="url(#ns-a)"/>
+<path d="M18,188.0 C2,188.0 2,151.0 18,151.0" fill="none" stroke="#b07a4f" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#ns-r)"/>
+</svg>
+      </div><div class="dia-cap">ADR, production parallèle, audit renforcé, validation</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>config-change</code> <span class="pill">chemin court</span></h3>
+    <div class="scope-meta"><span class="axis d">Depth minimal</span><span class="axis v">Vérification advisory</span> Mots-clés : variable · valeur · paramètre existant · ajuster valeur · retouche</div>
+    <div class="scope-body">
+      <div class="txt"><p>Modification d'une variable existante, sans aucun impact sécurité. Chemin court : seul le stage de configuration Terraform est ignoré. Jamais de transfert de responsabilité vers le Tech Lead, jamais de levée de la validation humaine avant une action à impact.</p><p><b>Flux A2A &amp; Humain.</b> Retouche ciblée du Spécialiste Docker, QA advisory qui signale sans bloquer, validation humaine. Une ADR de service n'est produite que si une décision de cadrage change. Au moindre doute de sécurité, ou dès qu'un déclencheur d'un scope plus élevé s'applique, le travail remonte : le doute ne bascule jamais vers config-change.</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 273" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="cc-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="cc-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="cc-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">scope confirmé</text>
+<rect x="18" y="43" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,48.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="54.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate Cadrage</text>
+<rect x="18" y="72" width="200" height="26" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,81.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="83" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate ADR de service (si requise)</text>
+<text x="122.0" y="92" font-size="5.8" fill="#7a6a56" text-anchor="middle">après les revues QA puis sécurité</text>
+<rect x="18" y="109" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="120" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Spéc. Docker · retouche ciblée</text>
+<text x="118.0" y="129" font-size="5.8" fill="#7a6a56" text-anchor="middle">Depth minimale</text>
+<rect x="18" y="146" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#356056" stroke-width="0.9"/>
+<text x="118.0" y="157" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Analyste QA · advisory</text>
+<text x="118.0" y="166" font-size="5.8" fill="#7a6a56" text-anchor="middle">signale sans bloquer</text>
+<rect x="18" y="183" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,188.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="194.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · validation</text>
+<rect x="18" y="212" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="223" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Dépôt · Git · Kestra sur accord</text>
+<text x="118.0" y="232" font-size="5.8" fill="#7a6a56" text-anchor="middle">actions humaines confirmées avant</text>
+<rect x="18" y="249" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="260.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#cc-h)"/>
+<line x1="118.0" y1="61" x2="118.0" y2="71" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#cc-h)"/>
+<line x1="118.0" y1="98" x2="118.0" y2="108" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#cc-h)"/>
+<line x1="118.0" y1="135" x2="118.0" y2="145" stroke="#5c8475" stroke-width="1.3" marker-end="url(#cc-a)"/>
+<line x1="118.0" y1="172" x2="118.0" y2="182" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#cc-h)"/>
+<line x1="118.0" y1="201" x2="118.0" y2="211" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#cc-h)"/>
+<line x1="118.0" y1="238" x2="118.0" y2="248" stroke="#5c8475" stroke-width="1.3" marker-end="url(#cc-a)"/>
+</svg>
+      </div><div class="dia-cap">Chaîne courte : retouche, QA advisory, validation</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>security-patch</code> <span class="pill g">plancher · priorité</span></h3>
+    <div class="scope-meta"><span class="axis d">Depth comprehensive</span><span class="axis vhi">Vérification renforcé</span> Mots-clés : sécurité · hardening · secret · auth · exposition · permissions · Traefik · CVE · faille</div>
+    <div class="scope-body">
+      <div class="txt"><p>Toute modification à impact sécurité : authentification, réseau, exposition, secrets, hardening, permissions, Traefik. Traçabilité renforcée, analyse d'impact et de non-régression avant recommandation. Il l'emporte sur tous les autres scopes de stack.</p><p><b>Flux A2A &amp; Humain.</b> Le constructeur concerné produit le correctif, l'Analyste QA mène un audit renforcé et l'Architecte de sécurité rend son jugement de posture ; critique ou majeur, l'issue est bloquée et l'humain tranche. Un changement de paramètre de sécurité d'une stack donne toujours lieu à une ADR (3.8). Les sensors de secret en clair et de <code>${SNI}</code> sont bloquants. Tout abaissement du contrôle exige une validation humaine explicite et tracée.</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 310" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="sp-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="sp-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="sp-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">scope prioritaire</text>
+<rect x="18" y="43" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,48.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="54.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate léger, gate Cadrage</text>
+<rect x="18" y="72" width="200" height="26" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,81.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="83" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate ADR de service (si requise)</text>
+<text x="122.0" y="92" font-size="5.8" fill="#7a6a56" text-anchor="middle">après les revues QA puis sécurité</text>
+<rect x="18" y="109" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="120" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Constructeur Docker / Terraform</text>
+<text x="118.0" y="129" font-size="5.8" fill="#7a6a56" text-anchor="middle">correctif</text>
+<rect x="18" y="146" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#356056" stroke-width="0.9"/>
+<text x="118.0" y="157" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Analyste QA · audit renforcé</text>
+<text x="118.0" y="166" font-size="5.8" fill="#7a6a56" text-anchor="middle">secret / SNI bloquants</text>
+<rect x="18" y="183" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#356056" stroke-width="0.9"/>
+<text x="118.0" y="194" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Archi. sécurité · jugement de posture</text>
+<text x="118.0" y="203" font-size="5.8" fill="#7a6a56" text-anchor="middle">critique / majeur : humain</text>
+<rect x="18" y="220" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,225.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="231.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · validation explicite</text>
+<rect x="18" y="249" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="260" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Dépôt · Vault · Git · Kestra</text>
+<text x="118.0" y="269" font-size="5.8" fill="#7a6a56" text-anchor="middle">actions humaines confirmées avant</text>
+<rect x="18" y="286" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="297.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#sp-h)"/>
+<line x1="118.0" y1="61" x2="118.0" y2="71" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#sp-h)"/>
+<line x1="118.0" y1="98" x2="118.0" y2="108" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#sp-h)"/>
+<line x1="118.0" y1="135" x2="118.0" y2="145" stroke="#5c8475" stroke-width="1.3" marker-end="url(#sp-a)"/>
+<line x1="118.0" y1="172" x2="118.0" y2="182" stroke="#5c8475" stroke-width="1.3" marker-end="url(#sp-a)"/>
+<line x1="118.0" y1="209" x2="118.0" y2="219" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#sp-h)"/>
+<line x1="118.0" y1="238" x2="118.0" y2="248" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#sp-h)"/>
+<line x1="118.0" y1="275" x2="118.0" y2="285" stroke="#5c8475" stroke-width="1.3" marker-end="url(#sp-a)"/>
+<path d="M18,159.0 C2,159.0 2,122.0 18,122.0" fill="none" stroke="#b07a4f" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#sp-r)"/>
+</svg>
+      </div><div class="dia-cap">Audit renforcé et arbitrage humain des écarts majeurs</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>infra-terraform</code> <span class="pill"></span></h3>
+    <div class="scope-meta"><span class="axis d">Depth standard</span><span class="axis v">Vérification standard</span> Mots-clés : terraform · proxmox · infrastructure · tfvars · provider · VM · LXC · community-scripts</div>
+    <div class="scope-body">
+      <div class="txt"><p>Travaux d'infrastructure centrés Terraform et Proxmox (<code>.tfvars</code>, VM, LXC, arbitrage Proxmox ou Swarm). Accent sur le Spécialiste Terraform, qui prépare uniquement les fichiers ; aucun compose n'est produit.</p><p><b>Flux A2A &amp; Humain.</b> Terraform n'est jamais déployé par l'agent (<code>init</code>, <code>apply</code> et <code>destroy</code> interdits), jamais de <code>${SNI}</code>, aucun secret en clair. Une ADR précède la production quand la demande le requiert (3.8). Un impact structurant sur l'authentification, l'exposition, les secrets ou le réseau fait remonter vers security-patch.</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 273" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="it-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="it-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="it-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">scope, cible Proxmox</text>
+<rect x="18" y="43" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,48.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="54.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate léger, gate Cadrage</text>
+<rect x="18" y="72" width="200" height="26" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,81.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="83" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate ADR de service (si requise)</text>
+<text x="122.0" y="92" font-size="5.8" fill="#7a6a56" text-anchor="middle">après les revues QA puis sécurité</text>
+<rect x="18" y="109" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="120" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Spéc. Terraform · .tf / .tfvars</text>
+<text x="118.0" y="129" font-size="5.8" fill="#7a6a56" text-anchor="middle">ne déploie JAMAIS</text>
+<rect x="18" y="146" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#356056" stroke-width="0.9"/>
+<text x="118.0" y="157" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Analyste QA ∥ Archi. sécurité</text>
+<text x="118.0" y="166" font-size="5.8" fill="#7a6a56" text-anchor="middle">configuration vérifiée</text>
+<rect x="18" y="183" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,188.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="194.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · validation granulaire</text>
+<rect x="18" y="212" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="223" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Dépôt · Vault · Git · Kestra sur accord</text>
+<text x="118.0" y="232" font-size="5.8" fill="#7a6a56" text-anchor="middle">actions humaines confirmées avant</text>
+<rect x="18" y="249" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="260.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#it-h)"/>
+<line x1="118.0" y1="61" x2="118.0" y2="71" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#it-h)"/>
+<line x1="118.0" y1="98" x2="118.0" y2="108" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#it-h)"/>
+<line x1="118.0" y1="135" x2="118.0" y2="145" stroke="#5c8475" stroke-width="1.3" marker-end="url(#it-a)"/>
+<line x1="118.0" y1="172" x2="118.0" y2="182" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#it-h)"/>
+<line x1="118.0" y1="201" x2="118.0" y2="211" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#it-h)"/>
+<line x1="118.0" y1="238" x2="118.0" y2="248" stroke="#5c8475" stroke-width="1.3" marker-end="url(#it-a)"/>
+<path d="M18,159.0 C2,159.0 2,122.0 18,122.0" fill="none" stroke="#b07a4f" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#it-r)"/>
+</svg>
+      </div><div class="dia-cap">Terraform seul : fichiers préparés, jamais exécutés</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>service-version-update</code> <span class="pill">spécialisation de stack-update</span></h3>
+    <div class="scope-meta"><span class="axis d">Depth standard</span><span class="axis v">Vérification standard</span> Mots-clés : nouvelle version · montée de version · bump · release · upgrade · mise à niveau</div>
+    <div class="scope-body">
+      <div class="txt"><p>Un service existant tourne déjà et une nouvelle version est sortie. Parcours en trois temps : analyse d'impact de version, écriture de la clé de version dans Vault, déploiement Kestra. L'analyse lit les notes de chaque version stable entre l'actuelle et la visée, et relève ruptures, avis de sécurité, variables d'environnement modifiées et pré-versions.</p><p><b>Flux A2A &amp; Humain.</b> Un enjeu détecté bloque l'issue ; seul l'humain la débloque, par une acceptation dédiée qui nomme la version et chaque enjeu. Un gate léger unique autorise l'écriture de la clé (<code>VERSION</code>, ou une clé par service) et consigne l'intention de déployer. Aucun fichier n'est déposé : Kestra réutilise le fichier Terraform existant, sous un accord de lancement distinct. Un enjeu de sécurité bascule vers security-patch, après l'acceptation dédiée si un blocage est en cours. Aucune ADR ; les actions humaines ne sont confirmées que si l'une est signalée.</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 257" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="vu-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="vu-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="vu-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">scope, analyse d'impact de version</text>
+<rect x="18" y="43" width="200" height="26" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,52.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="54" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Enjeu détecté : issue bloquée</text>
+<text x="122.0" y="63" font-size="5.8" fill="#7a6a56" text-anchor="middle">acceptation dédiée de l'humain</text>
+<rect x="18" y="80" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,85.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="91.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate léger unique</text>
+<rect x="18" y="109" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="120" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Écriture de la clé de version dans Vault</text>
+<text x="118.0" y="129" font-size="5.8" fill="#7a6a56" text-anchor="middle">aucun fichier déposé</text>
+<rect x="18" y="146" width="200" height="18" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="157.5" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Contrôle des valeurs · accès Kestra</text>
+<rect x="18" y="175" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,180.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="186.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · accord de lancement</text>
+<rect x="18" y="204" width="200" height="18" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="215.5" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Flux Kestra configure_service</text>
+<rect x="18" y="233" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="244.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#vu-h)"/>
+<line x1="118.0" y1="69" x2="118.0" y2="79" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#vu-h)"/>
+<line x1="118.0" y1="98" x2="118.0" y2="108" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#vu-h)"/>
+<line x1="118.0" y1="135" x2="118.0" y2="145" stroke="#5c8475" stroke-width="1.3" marker-end="url(#vu-a)"/>
+<line x1="118.0" y1="164" x2="118.0" y2="174" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#vu-h)"/>
+<line x1="118.0" y1="193" x2="118.0" y2="203" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#vu-h)"/>
+<line x1="118.0" y1="222" x2="118.0" y2="232" stroke="#5c8475" stroke-width="1.3" marker-end="url(#vu-a)"/>
+</svg>
+      </div><div class="dia-cap">Analyse d'impact, gate léger unique, Vault, Kestra</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>n8n-ecriture</code> <span class="pill">branche par domaine</span></h3>
+    <div class="scope-meta"><span class="axis d">Depth standard</span><span class="axis v">Vérification standard</span> Mots-clés : flux · workflow + ajouter · créer · modifier · supprimer · publier</div>
+    <div class="scope-body">
+      <div class="txt"><p>Demande n8n qui change un flux (ajout, création, modification, suppression, publication). Flux standard, de l'Idéation au Déploiement, porté par l'Expert n8n.</p><p><b>Flux A2A &amp; Humain.</b> L'Expert n8n documente en lecture seule, propose, puis applique sur autorisation. Le Tech Lead n'exécute ni ne lit aucun contenu n8n. L'humain valide un appel à la fois, annulation comprise ; la publication est une décision à part, « non » par défaut. Au premier échec, les appels passés sont annulés dans l'ordre inverse et l'issue est bloquée.</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 265" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="ne-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="ne-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="ne-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">triage, domaine n8n</text>
+<rect x="18" y="43" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="54" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert n8n · documente</text>
+<text x="118.0" y="63" font-size="5.8" fill="#7a6a56" text-anchor="middle">lecture MCP seule</text>
+<rect x="18" y="80" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,85.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="91.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate léger</text>
+<rect x="18" y="109" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,114.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="120.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate Cadrage n8n-proposal</text>
+<rect x="18" y="138" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="149" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert n8n · proposition</text>
+<text x="118.0" y="158" font-size="5.8" fill="#7a6a56" text-anchor="middle">modifications, appels, annulations</text>
+<rect x="18" y="175" width="200" height="26" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,184.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="186" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · une décision par appel</text>
+<text x="122.0" y="195" font-size="5.8" fill="#7a6a56" text-anchor="middle">publication : défaut non</text>
+<rect x="18" y="212" width="200" height="18" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="223.5" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert n8n · applique la liste autorisée</text>
+<rect x="18" y="241" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="252.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#5c8475" stroke-width="1.3" marker-end="url(#ne-a)"/>
+<line x1="118.0" y1="69" x2="118.0" y2="79" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ne-h)"/>
+<line x1="118.0" y1="98" x2="118.0" y2="108" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ne-h)"/>
+<line x1="118.0" y1="127" x2="118.0" y2="137" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ne-h)"/>
+<line x1="118.0" y1="164" x2="118.0" y2="174" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ne-h)"/>
+<line x1="118.0" y1="201" x2="118.0" y2="211" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#ne-h)"/>
+<line x1="118.0" y1="230" x2="118.0" y2="240" stroke="#5c8475" stroke-width="1.3" marker-end="url(#ne-a)"/>
+<path d="M18,188.0 C2,188.0 2,151.0 18,151.0" fill="none" stroke="#b07a4f" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#ne-r)"/>
+</svg>
+      </div><div class="dia-cap">Documentation, proposition, validation par appel, application</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>n8n-lecture</code> <span class="pill">défaut en cas de doute</span></h3>
+    <div class="scope-meta"><span class="axis d">Depth standard</span><span class="axis v">Vérification standard</span> Mots-clés : flux · workflow + analyser · diagnostiquer · optimiser · expliquer · lire</div>
+    <div class="scope-body">
+      <div class="txt"><p>Demande n8n sans changement demandé : analyse, diagnostic, optimisation. Scope proposé en cas de doute.</p><p><b>Flux A2A &amp; Humain.</b> Aucune écriture. Pas de Cadrage, pas de Validation, pas d'application : la Production rend un rapport d'analyse. Seul l'humain fait passer de la lecture à l'écriture, par une demande de modification sur l'issue.</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 178" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="nl-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="nl-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="nl-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">triage, domaine n8n</text>
+<rect x="18" y="43" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="54" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert n8n · documente</text>
+<text x="118.0" y="63" font-size="5.8" fill="#7a6a56" text-anchor="middle">lecture MCP seule</text>
+<rect x="18" y="80" width="200" height="26" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,89.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="91" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate léger</text>
+<text x="122.0" y="100" font-size="5.8" fill="#7a6a56" text-anchor="middle">scope lecture par défaut</text>
+<rect x="18" y="117" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="128" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert n8n · rapport d'analyse</text>
+<text x="118.0" y="137" font-size="5.8" fill="#7a6a56" text-anchor="middle">aucune écriture</text>
+<rect x="18" y="154" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="165.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#5c8475" stroke-width="1.3" marker-end="url(#nl-a)"/>
+<line x1="118.0" y1="69" x2="118.0" y2="79" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#nl-h)"/>
+<line x1="118.0" y1="106" x2="118.0" y2="116" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#nl-h)"/>
+<line x1="118.0" y1="143" x2="118.0" y2="153" stroke="#5c8475" stroke-width="1.3" marker-end="url(#nl-a)"/>
+</svg>
+      </div><div class="dia-cap">Lecture seule : rapport d'analyse</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>home-assistant-ecriture</code> <span class="pill">branche par domaine</span></h3>
+    <div class="scope-meta"><span class="axis d">Depth standard</span><span class="axis v">Vérification standard</span> Mots-clés : automatisation · scène · script · entité · appareil + ajouter · modifier · activer · commander</div>
+    <div class="scope-body">
+      <div class="txt"><p>Demande Home Assistant qui change un élément (ajout, création, modification, suppression, activation, désactivation, commande d'un appareil). Flux standard porté par l'Expert Home Assistant.</p><p><b>Flux A2A &amp; Humain.</b> Même principe que n8n-ecriture : documentation en lecture seule, proposition (dont le contrôle du YAML contre le guide du serveur), validation d'un appel à la fois, application via le MCP officiel avec l'attestation du serveur relue juste avant chaque appel qui l'exige, puis relecture de l'état. L'activation d'une automatisation est une décision à part, « non » par défaut.</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 265" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="he-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="he-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="he-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">triage, domaine Home Assistant</text>
+<rect x="18" y="43" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="54" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert HA · documente</text>
+<text x="118.0" y="63" font-size="5.8" fill="#7a6a56" text-anchor="middle">lecture MCP seule</text>
+<rect x="18" y="80" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,85.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="91.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate léger</text>
+<rect x="18" y="109" width="200" height="18" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,114.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="120.5" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate Cadrage home-assistant-proposal</text>
+<rect x="18" y="138" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="149" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert HA · proposition</text>
+<text x="118.0" y="158" font-size="5.8" fill="#7a6a56" text-anchor="middle">modifications, appels, annulations</text>
+<rect x="18" y="175" width="200" height="26" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,184.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="186" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · une décision par appel</text>
+<text x="122.0" y="195" font-size="5.8" fill="#7a6a56" text-anchor="middle">activation : défaut non</text>
+<rect x="18" y="212" width="200" height="18" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="223.5" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert HA · applique, relit l'état</text>
+<rect x="18" y="241" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="252.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#5c8475" stroke-width="1.3" marker-end="url(#he-a)"/>
+<line x1="118.0" y1="69" x2="118.0" y2="79" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#he-h)"/>
+<line x1="118.0" y1="98" x2="118.0" y2="108" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#he-h)"/>
+<line x1="118.0" y1="127" x2="118.0" y2="137" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#he-h)"/>
+<line x1="118.0" y1="164" x2="118.0" y2="174" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#he-h)"/>
+<line x1="118.0" y1="201" x2="118.0" y2="211" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#he-h)"/>
+<line x1="118.0" y1="230" x2="118.0" y2="240" stroke="#5c8475" stroke-width="1.3" marker-end="url(#he-a)"/>
+<path d="M18,188.0 C2,188.0 2,151.0 18,151.0" fill="none" stroke="#b07a4f" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#he-r)"/>
+</svg>
+      </div><div class="dia-cap">Documentation, proposition, validation par appel, application</div></div>
+    </div>
+  </div>
+  <div class="scope-card">
+    <h3><code>home-assistant-lecture</code> <span class="pill">défaut en cas de doute</span></h3>
+    <div class="scope-meta"><span class="axis d">Depth standard</span><span class="axis v">Vérification standard</span> Mots-clés : automatisation · scène · script · entité · appareil + analyser · diagnostiquer · état · historique</div>
+    <div class="scope-body">
+      <div class="txt"><p>Demande Home Assistant sans changement demandé : analyse, diagnostic, état, historique, optimisation.</p><p><b>Flux A2A &amp; Humain.</b> Aucune écriture : un rapport d'analyse remplace Cadrage, Validation et application. Seul l'humain fait passer de la lecture à l'écriture.</p></div>
+      <div class="dia"><div class="fw">
+<svg viewBox="0 0 236 178" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs><marker id="hl-a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c8475"/></marker><marker id="hl-h" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cf8a3a"/></marker><marker id="hl-r" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b07a4f"/></marker></defs>
+<rect x="18" y="6" width="200" height="26" rx="4" fill="#1f4a46" stroke="#1f4a46" stroke-width="0.9"/>
+<text x="118.0" y="17" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle">Tech Lead</text>
+<text x="118.0" y="26" font-size="5.8" fill="#e8dcc2" text-anchor="middle">triage, domaine Home Assistant</text>
+<rect x="18" y="43" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="54" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert HA · documente</text>
+<text x="118.0" y="63" font-size="5.8" fill="#7a6a56" text-anchor="middle">lecture MCP seule</text>
+<rect x="18" y="80" width="200" height="26" rx="4" fill="#f3e9d8" stroke="#cf8a3a" stroke-width="0.9"/>
+<path d="M25,89.0 l4,4 l-4,4 l-4,-4 Z" fill="#cf8a3a"/>
+<text x="122.0" y="91" font-size="6.4" font-weight="700" fill="#2b2219" text-anchor="middle">Humain · gate léger</text>
+<text x="122.0" y="100" font-size="5.8" fill="#7a6a56" text-anchor="middle">scope lecture par défaut</text>
+<rect x="18" y="117" width="200" height="26" rx="4" fill="#fbf7ee" stroke="#5c8475" stroke-width="0.9"/>
+<text x="118.0" y="128" font-size="6.4" font-weight="700" fill="#1f4a46" text-anchor="middle">Expert HA · rapport d'analyse</text>
+<text x="118.0" y="137" font-size="5.8" fill="#7a6a56" text-anchor="middle">aucune écriture</text>
+<rect x="18" y="154" width="200" height="18" rx="4" fill="#eef0dc" stroke="#6a7636" stroke-width="0.9"/>
+<text x="118.0" y="165.5" font-size="6.4" font-weight="700" fill="#4a5224" text-anchor="middle">Clôture · issue terminée</text>
+<line x1="118.0" y1="32" x2="118.0" y2="42" stroke="#5c8475" stroke-width="1.3" marker-end="url(#hl-a)"/>
+<line x1="118.0" y1="69" x2="118.0" y2="79" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#hl-h)"/>
+<line x1="118.0" y1="106" x2="118.0" y2="116" stroke="#cf8a3a" stroke-width="1.3" marker-end="url(#hl-h)"/>
+<line x1="118.0" y1="143" x2="118.0" y2="153" stroke="#5c8475" stroke-width="1.3" marker-end="url(#hl-a)"/>
+</svg>
+      </div><div class="dia-cap">Lecture seule : rapport d'analyse</div></div>
+    </div>
+  </div>
+
+</section>
+
+</body>
+</html>

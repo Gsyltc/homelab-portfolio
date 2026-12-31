@@ -1,6 +1,6 @@
 ---
 name: guide-utilisation-workflow-generation
-description: "Mode opératoire pour produire et mettre à jour les guides d'utilisation des workflows (core, homelab, matching-cv-ao) au format PDF. Définit la trame éditoriale, les conventions des diagrammes d'interaction, la charte graphique (couleurs inspirées de Dalí), le pied de page, le gabarit HTML de construction et la commande de régénération (WeasyPrint). Utiliser à chaque création ou mise à jour d'un guide-utilisation-workflow-<workflow>.pdf."
+description: "Mode opératoire pour produire et mettre à jour les guides d'utilisation des workflows (core, homelab, matching-cv-ao) au format PDF. Définit la trame éditoriale, les conventions des diagrammes d'interaction, la charte graphique (couleurs inspirées de Dalí), le pied de page, les sources HTML des trois guides et la commande de régénération (WeasyPrint). Utiliser à chaque création ou mise à jour d'un guide-utilisation-workflow-<workflow>.pdf."
 ---
 
 # Génération des guides d'utilisation des workflows
@@ -9,18 +9,18 @@ Mode opératoire **unique** pour produire et **mettre à jour** les guides d'uti
 
 ## Workflow
 
-- Step 1: Gabarit copié (guide core : gabarit modifié directement, version de couverture incrémentée)
-- Step 2: Contenu issu de la source unique du workflow, trame, conventions et charte respectées ; aucun autre workflow référencé
-- Step 3: Régénérer le PDF : `weasyprint fichier-de-travail.html docs/guide-utilisation-workflow-<workflow>.pdf` → code de sortie 0
+- Step 1: Modifier directement la source HTML du guide dans `assets/` et incrémenter la version de couverture
+- Step 2: Tirer le contenu de la source unique du workflow ; respecter trame, conventions et charte ; ne référencer aucun autre workflow
+- Step 3: Régénérer le PDF : `weasyprint assets/guide-utilisation-workflow-<workflow>.html <racine-du-dépôt>/docs/guide-utilisation-workflow-<workflow>.pdf` → code de sortie 0
 - Step 4: Rendu vérifié (pages, diagramme 5.1, annexe, débordements)
 - Step 5: Seul le PDF reste dans docs/
 - Step 6: Accord humain obtenu avant commit, push ou PR
 
 ## Critères de complétion
 
-- [ ] La commande `weasyprint fichier-de-travail.html docs/guide-utilisation-workflow-<workflow>.pdf` se termine avec le code de sortie 0.
+- [ ] La commande `weasyprint` de Step 3 se termine avec le code de sortie 0.
 - [ ] Le fichier `docs/guide-utilisation-workflow-<workflow>.pdf` existe et sa date de modification est postérieure à celle du HTML source.
-- [ ] `ls docs/` ne liste, pour ce guide, que le PDF (aucun HTML ni fichier de travail).
+- [ ] `ls docs/` ne liste, pour ce guide, que le PDF, et `git status` montre la source HTML modifiée dans `assets/`.
 - [ ] Le PDF ouvert montre le diagramme 5.1 (flèches alignées sur les lignes de vie, notification présente) et, en annexe, un diagramme par scope avec légende.
 - [ ] Une recherche des noms des autres workflows dans le HTML source ne renvoie aucune occurrence.
 - [ ] L'accord explicite de l'humain avant commit, push ou PR est consigné sur l'issue.
@@ -29,8 +29,16 @@ Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 ## Livrable et emplacement
 
-- **Format livré : PDF uniquement.** Le HTML est un **élément de construction**, pas un livrable : il n'est **pas conservé** dans `docs/`. Le gabarit de construction vit dans cette skill (`assets/gabarit-guide-workflow.html`).
-- **Le gabarit porte le contenu à jour du guide `core`** (version de couverture comprise) : il est la **source de régénération** de `guide-utilisation-workflow-core.pdf`. Toute mise à jour du guide core se fait **dans le gabarit**, puis le PDF est régénéré depuis lui — jamais en retouchant le PDF seul (sinon le gabarit décroche et la régénération suivante perd du contenu). Pour les autres workflows, le gabarit sert de point de départ à adapter.
+- **Format livré : PDF uniquement.** Le HTML est une **source de construction**, pas un livrable : il n'est **jamais placé** dans `docs/`.
+- **Sources HTML : une par workflow, versionnées dans `assets/`** (chemin relatif à cette skill), nommées `guide-utilisation-workflow-<workflow>.html`, comme le PDF qu'elles produisent :
+
+  | Workflow | Source | PDF |
+  | --- | --- | --- |
+  | `core` | `assets/guide-utilisation-workflow-core.html` | `docs/guide-utilisation-workflow-core.pdf` |
+  | `homelab` | `assets/guide-utilisation-workflow-homelab.html` | `docs/guide-utilisation-workflow-homelab.pdf` |
+  | `matching-cv-ao` | `assets/guide-utilisation-workflow-matching-cv-ao.html` | `docs/guide-utilisation-workflow-matching-cv-ao.pdf` |
+
+- **La source porte le contenu à jour du guide** (version de couverture comprise). Toute mise à jour se fait **dans la source**, puis le PDF est régénéré depuis elle, jamais en retouchant le PDF seul (sinon la source décroche et la régénération suivante perd du contenu).
 - **Répertoire de stockage : `docs/`** (à la racine des guides existants).
 - **Nommage du fichier : `guide-utilisation-workflow-<workflow>.pdf`** où `<workflow>` ∈ { `core`, `homelab`, `matching-cv-ao` }.
 
@@ -60,7 +68,7 @@ Ces conventions **font partie de la trame** et doivent être conservées à chaq
 
 ## Charte graphique
 
-Charte sobre inspirée des couleurs de *Réminiscence archéologique de l'Angélus de Millet* (Salvador Dalí). Couleurs **centralisées dans les variables CSS `:root`** du gabarit — réhabiller un guide = modifier ces variables, sans toucher au contenu :
+Charte sobre inspirée des couleurs de *Réminiscence archéologique de l'Angélus de Millet* (Salvador Dalí). Couleurs **centralisées dans les variables CSS `:root`** de chaque source HTML — réhabiller un guide = modifier ces variables, sans toucher au contenu :
 
 | Variable | Rôle | Valeur |
 | --- | --- | --- |
@@ -74,19 +82,19 @@ Charte sobre inspirée des couleurs de *Réminiscence archéologique de l'Angél
 
 - **Couverture** : ciel vert-sarcelle sombre fondant vers un horizon ocre bas (dégradé vertical), évoquant la plaine au crépuscule du tableau.
 - **Pied de page** (toutes les pages de contenu, pas la couverture) : « **Auteur : Sylvain Goubaud · 2026** » à gauche, titre au centre, pagination à droite.
-- **Diagrammes** : **SVG en ligne** dans le HTML (aucune dépendance externe, aucun réseau) ; les modifier directement dans le gabarit.
+- **Diagrammes** : **SVG en ligne** dans le HTML (aucune dépendance externe, aucun réseau) ; les modifier directement dans la source HTML.
 
 ## Mode opératoire
 
-1. **Copier le gabarit** `assets/gabarit-guide-workflow.html` vers un fichier de travail. Pour le guide `core`, modifier **directement le gabarit** (puis incrémenter la version de couverture `Document de présentation — vX.Y`).
-2. **Adapter le contenu** au workflow visé à partir de sa **source unique** `<workflow>/common/conductor.md`, ses fiches de stage `<workflow>/common/stages/` et ses protocoles `<workflow>/common/protocols/` (plus `scopes/`, `rules/`, `sensors/`, `agents/`). Ne rien inventer ; rester fidèle à la source. Conserver les sections obligatoires de la trame et les « Conventions des diagrammes d'interaction ».
+1. **Ouvrir la source** `assets/guide-utilisation-workflow-<workflow>.html`, la modifier **directement** et incrémenter la version de couverture `Document de présentation — vX.Y`.
+2. **Adapter le contenu** à partir de la **source unique** du workflow : `<workflow>/common/conductor.md`, ses fiches de stage `<workflow>/common/stages/` et ses protocoles `<workflow>/common/protocols/` (plus `scopes/`, `rules/`, `sensors/`, `agents/`). Ne rien inventer ; rester fidèle à la source. Conserver les sections obligatoires de la trame et les « Conventions des diagrammes d'interaction ».
 3. **Ne référencer que le workflow visé** — aucune référence aux autres workflows (cloisonnement, `AGENTS.md`).
-4. **Régénérer le PDF** avec WeasyPrint :
+4. **Régénérer le PDF** avec WeasyPrint, depuis le répertoire de la skill :
    ```sh
-   weasyprint fichier-de-travail.html docs/guide-utilisation-workflow-<workflow>.pdf
+   weasyprint assets/guide-utilisation-workflow-<workflow>.html <racine-du-dépôt>/docs/guide-utilisation-workflow-<workflow>.pdf
    ```
 5. **Vérifier le rendu** (nombre de pages, lisibilité, pas de débordement) avant livraison. **Contrôler spécifiquement** : le diagramme 5.1 (flèches horizontales alignées sur les lignes de vie, couloirs distincts, notification présente) et l'annexe (un diagramme de flux par scope, légende présente, code couleur A2A / Humain respecté).
-6. **Ne conserver que le PDF** dans `docs/` (voir « Livrable et emplacement »).
+6. **Ne conserver que le PDF** dans `docs/` et **livrer la source HTML modifiée avec lui** (voir « Livrable et emplacement »).
 
 ## Garde-fous
 
