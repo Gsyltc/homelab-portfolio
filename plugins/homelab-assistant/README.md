@@ -19,6 +19,7 @@ plugins/homelab-assistant/
 ├── CHANGELOG.md
 ├── README.md
 └── skills/
+    ├── agent-onboarding/             # SKILL.md + scripts/ + references/ + tests/
     ├── authentik-read/               # SKILL.md + scripts/ + tests/
     ├── configuration-applications/   # SKILL.md + references/
     ├── docker-composer/              # SKILL.md + references/
@@ -42,6 +43,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
+| `agent-onboarding` | Tech Lead Homelab — création d'agents authentifiés : compte de service Authentik, entité, alias et groupe Vault, rappels des étapes manuelles (ADR-0171). Contrôle des droits avant écriture, `provision` réservé à l'humain | `scripts/`, `references/`, `tests/` |
 | `authentik-read` | Tech Lead Homelab — lecture seule d'applications Authentik (contrôle post-déploiement) | `scripts/`, `tests/` |
 | `uptime-kuma-read` | Tech Lead Homelab — lecture seule des moniteurs Uptime Kuma (contrôle post-déploiement) | `scripts/`, `tests/` |
 | `configuration-applications` | Spécialiste Terraform — configuration des stacks (`.tf`/`.tfvars`) | `references/` (authentification, criticités Kuma, domaines, template) |
@@ -87,6 +89,7 @@ la spec l'interdit — §7.2.1 / §9.2).
   - `traefik-manager-read` : `TRAEFIK_MANAGER_URL`, `TRAEFIK_MANAGER_API_KEY`.
   - `kestra-connexion-homelab` : `HOMELAB_DOMAIN`, `AUTHENTIK_APP_USER`, `AUTHENTIK_APP_PASSWORD`.
   - `authentik-read` : `AUTHENTIK_URL`, `AUTHENTIK_API_TOKEN`.
+  - `agent-onboarding` : `AUTHENTIK_URL`, `AUTHENTIK_PROVISION_TOKEN`, `VAULT_ADDR`, `VAULT_TOKEN` ou `VAULT_WRITE_APPROLE_ROLE_ID` / `VAULT_WRITE_APPROLE_SECRET_ID`, accessor non secret `VAULT_JWT_ACCESSOR` (ou `VAULT_JWT_ROLE`). Aucune valeur d'App Password n'est lue : l'humain la copie depuis Authentik et la saisit à la main.
   - `uptime-kuma-read` : `UPTIME_KUMA_URL` ; `UPTIME_KUMA_USERNAME` et `UPTIME_KUMA_PASSWORD` seulement si Kuma exige une authentification.
   - `pfsense-apex-aliases` : `PFSENSE_NEXUS_URL`, `PFSENSE_JWT` (jamais affichés ni écrits dans les sauvegardes ; cf. `skills/pfsense-apex-aliases/references/api-nexus.md`).
 - Les occurrences de `password` / `secret` présentes dans

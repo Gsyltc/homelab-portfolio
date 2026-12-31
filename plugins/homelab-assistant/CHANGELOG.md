@@ -5,6 +5,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 
 ## [Non publié]
 
+### Added
+- **Skill `agent-onboarding`** (HOM-833, ADR-0171) : les Tech Leads créent les agents authentifiés. `provision_agent_accounts.py` (commandes `rights`, `accounts`, `vault-identities`, `onboard`) crée le compte Authentik avec son App Password (clé jamais lue), l'entité, l'alias sur le montage `agent-jwt` et l'appartenance au groupe `gaston-agents`, contrôle les droits avant toute écriture et les demande à l'humain s'ils manquent, relit sur chaque entité son lien au groupe `gaston-agents` (échec s'il est absent), puis rappelle les étapes manuelles (App Password renseigné à la main, variables d'environnement, secret de l'agent). `provision` et `setup` restent humains. Tests hors ligne. `plugin.json` passe en `1.7.0`. Après la fusion : import de la skill dans le workspace, rattachement au Tech Lead et variable `VAULT_JWT_ACCESSOR`.
+
 ### Changed
 - **`homelab-vault-access` 1.6.1** (HOM-839, ADR-0169) : la référence d'écriture de la clé de version couvre la remise de l'ancien numéro sur abandon écrit et ne dit plus que le « oui » autorise le déploiement Kestra.
 
