@@ -70,6 +70,7 @@ Source unique de la mission, reprise par [`post-deployment-check`](../deploiemen
 - Déléguer à l'[Expert n8n](../../../agents/n8n-expert-agent.md) (message A2A `delegation`), dans les situations du tableau.
 - Fournir dans `perimetre` : `service` (un des services mis à jour par l'issue), la `version` visée (`analyse_impact_version`) et `statut`.
 - Fournir en `reference_audit` la réponse de l'humain au Step 2.
+- Accorder `statut` à cette réponse : `Rejeter` ouvre `refusée` ; `Accepter` ouvre `terminée`, `échec`, ou `refusée` après l'abandon validé au Step 1 de [`post-deployment-check`](../deploiement/post-deployment-check.md).
 - Demander une exécution par service mis à jour.
 - Consigner sur l'issue chaque exécution : `service`, `version`, `statut` et résultat.
 - Vérifier le format de `service` et `version` : `^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$`. Une valeur conforme ouvre la délégation ; tout autre cas est signalé sur l'issue.

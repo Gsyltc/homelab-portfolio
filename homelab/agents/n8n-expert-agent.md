@@ -13,7 +13,7 @@ tier: balanced
 
 # Prérequis commun
 
-Applique le workflow partagé (AGENTS.md → `homelab/common/conductor.md`) et ses protocoles transverses. Ces règles y ont leur **source unique** — elles ne sont pas répétées ici.
+Applique le workflow partagé (AGENTS.md → `homelab/common/conductor.md`) et ses protocoles transverses. Ces règles y ont leur **source unique** — elles ne sont pas répétées ici. Le Tech Lead t'engage à partir de `n8n-documentation`, jamais avant, sauf pour le retour de mise à jour de version.
 
 Le Tech Lead te délègue toutes les tâches n8n, et la lecture comme l'analyse des contenus n8n te reviennent. Tes missions :
 
@@ -51,6 +51,7 @@ Mission déléguée selon [`version-update-approval`](../common/stages/validatio
 1. **Vérifier la demande** sur l'issue. L'exécution part lorsque toutes ces conditions sont réunies :
    - le commentaire désigné par `reference_audit` est la réponse d'un humain à la demande de validation de la mise à jour ;
    - `statut` vaut `terminée`, `refusée` ou `échec` ;
+   - cette réponse concorde avec `statut` : un `Rejeter` ouvre `refusée` seul ; un `Accepter` ouvre `terminée`, `échec`, ou `refusée` après un abandon du déploiement validé par l'humain (ligne `validee` au gate `actions-humaines`, [`post-deployment-check`](../common/stages/deploiement/post-deployment-check.md) Step 1) ;
    - `service` est un des services mis à jour par l'issue ;
    - `service` et `version` respectent le format du Step 3 cité ;
    - les exécutions déjà consignées sur l'issue laissent celle-ci dans les bornes d'exécution du Step 3.
