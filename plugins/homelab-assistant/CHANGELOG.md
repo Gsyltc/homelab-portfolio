@@ -5,6 +5,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 
 ## [Non publié]
 
+### Changed
+- **`homelab-vault-access` 1.6.1** (HOM-839, ADR-0169) : la référence d'écriture de la clé de version couvre la remise de l'ancien numéro sur abandon écrit et ne dit plus que le « oui » autorise le déploiement Kestra.
+
 ### Added
 - **Skill `kestra-connexion-homelab`** (HOM-837) : versionnée dans le dépôt depuis la version du workspace et adaptée à Authentik (Basic du compte de service à chaque requête, à la place de `KESTRA_BASIC_AUTH`). Script de vérification en lecture seule `kestra_check.py`, tests hors ligne, interdiction de lire la source des flux, `mode=plan` soumis à la double validation. `plugin.json` passe en `1.6.0`.
 

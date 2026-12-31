@@ -23,7 +23,7 @@ outputs: "Acceptation légère unique : autorisation d'écrire la clé de versio
 
 ## Objectif
 
-Après l'analyse d'impact (OK, ou enjeux acceptés par l'humain), obtenir **une seule** acceptation humaine légère qui autorise l'écriture de la clé `VERSION` dans Vault **et** consigne l'intention de déployer le service. Elle n'autorise pas le lancement : celui-ci exige un accord distinct, recueilli par [`kestra-deployment`](../deploiement/kestra-deployment.md) après contrôle des valeurs. L'écriture relève du Déploiement ([`version-update-application`](../deploiement/version-update-application.md)).
+Après l'analyse d'impact (OK, ou enjeux acceptés par l'humain), obtenir **une seule** acceptation humaine légère qui autorise l'écriture de la clé `VERSION` dans Vault **et** consigne l'intention de mettre à jour le service. Elle n'autorise pas le lancement : celui-ci exige un accord distinct, recueilli par [`kestra-deployment`](../deploiement/kestra-deployment.md) après contrôle des valeurs. L'écriture relève du Déploiement ([`version-update-application`](../deploiement/version-update-application.md)).
 
 ## Steps
 
@@ -38,11 +38,13 @@ En revue.
 Le Tech Lead présente à l'humain, de façon concise : le **scope proposé** (`scope_propose`) et l'**intention déduite** de la demande (mettre à jour le service vers la version visée), que cette acceptation confirme (aucun gate de QUOI en Idéation pour ce scope : [`intent-scope-approval`](../ideation/intent-scope-approval.md)) ; le service visé, l'écart de version (version
 actuelle → version visée, **sans** divulguer d'autres clés Vault), le résultat de l'analyse
 d'impact (aucun breaking change, aucun enjeu de configuration) et ce qu'une
-acceptation couvre : l'écriture et l'intention de déployer, **pas** le lancement. Si un enjeu a été relevé, le Tech Lead présente aussi la version et
+acceptation couvre : l'écriture et l'intention de mettre à jour, **pas** le lancement. Si un enjeu a été relevé, le Tech Lead présente aussi la version et
 chaque enjeu acceptés, avec la référence de l'acceptation dédiée :
 
-1. l'**écriture de la clé de version** (`VERSION`, ou chaque clé `VERSION_<NOM_DU_SERVICE>` concernée pour une stack multi-services) du montage `env_variables/data/<service>` dans Vault ;
-2. l'**intention de déployer** le service via Kestra (`configure_services`), à partir du fichier Terraform **existant** (`terraform/swarm/<service>` pour Docker Swarm, `terraform/services/<service>` pour Proxmox). Le lancement reste soumis au contrôle des valeurs et à l'accord distinct de `kestra-deployment`.
+1. l'**écriture de la clé de version** (`VERSION`, ou chaque clé `VERSION_<NOM_DU_SERVICE>` concernée pour une stack multi-services) du montage `env_variables/data/<service>` dans Vault, au moment fixé par [`version-update-application`](../deploiement/version-update-application.md) Step 2 ;
+2. l'**intention de mettre à jour** le service, selon son type :
+   - **Docker Swarm** : déploiement via Kestra (`configure_services`), à partir du fichier Terraform **existant** (`terraform/swarm/<service>`). La clé est écrite si le déploiement est possible, et l'ancien numéro est remis sur abandon écrit. Le lancement reste soumis au contrôle des valeurs et à l'accord distinct de `kestra-deployment`.
+   - **Proxmox** : mise à jour **manuelle** par l'humain, sans flux Kestra. La clé est écrite après sa confirmation.
 
 Le message annonce aussi les exécutions du flux n8n du Step 3 (`refusée`, `terminée` ou `échec`), qui agissent sur le mail et le suivi de la demande : la réponse de l'humain les autorise, et `Rejeter` fait supprimer ce mail par n8n.
 

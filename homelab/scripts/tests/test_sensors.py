@@ -1804,6 +1804,17 @@ class TestGateConditions(unittest.TestCase):
         for art in self.PHASE0:
             self.assertIn("✅", self.line(out, art))
 
+    def test_cloture_version_proxmox_sans_deploiement_kestra(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = sensor.main(["--root", str(self.p.root), "gate", "phase5-cloture",
+                              "--scope", "service-version-update", "--condition", "autorisation=aucune"])
+        self.assertEqual(rc, 0)
+        out = buf.getvalue()
+        self.assertIn("sans objet", self.line(out, "deploiement_kestra_si_demande"))
+        for art in ("version_ecrite_vault", "controle_post_deploiement"):
+            self.assertNotIn("sans objet", self.line(out, art))
+
     def test_domaine_ambigu_garde_le_verrou(self):
         out = self.gate("--condition", "domaine=ambigu")
         self.assertIn("(sans objet : domaine = ambigu)", self.line(out, "detection_stack_existante_vs_nouvelle"))

@@ -13,7 +13,7 @@ Source unique des scopes, des axes et de la matrice stage × scope, référencé
 | [`config-change`](../../scopes/config-change.md) | Variable existante, sans impact sécurité | minimal | advisory | Chemin court |
 | [`security-patch`](../../scopes/security-patch.md) | Tout impact sécurité (auth, réseau, exposition, secrets, hardening, Traefik) | comprehensive | renforcé *(plancher)* | **Architecte de sécurité Homelab pilote**, sensors sécurité bloquants |
 | [`infra-terraform`](../../scopes/infra-terraform.md) | Infra Terraform / Proxmox | standard | standard | Accent Spécialiste Terraform, compose ignoré |
-| [`service-version-update`](../../scopes/service-version-update.md) | Mise à jour d'un service existant sur une nouvelle version disponible | standard | standard | Analyse d'impact de version → gate léger unique → écriture Vault `VERSION` + déploiement Kestra |
+| [`service-version-update`](../../scopes/service-version-update.md) | Mise à jour d'un service existant sur une nouvelle version disponible | standard | standard | Analyse d'impact de version → gate léger unique → écriture Vault `VERSION` + déploiement Kestra (Proxmox : mise à jour manuelle) |
 | [`n8n-ecriture`](../../scopes/n8n-ecriture.md) | Demande n8n qui change un flux (ajout, création, modification, suppression, publication) | standard | standard | Flux standard, Expert n8n |
 | [`n8n-lecture`](../../scopes/n8n-lecture.md) | Demande n8n sans changement (analyse, diagnostic, optimisation) ; défaut en cas de doute | standard | standard | Flux standard sans Cadrage ni écriture, Expert n8n |
 | [`home-assistant-ecriture`](../../scopes/home-assistant-ecriture.md) | Demande Home Assistant qui change un élément (ajout, création, modification, suppression, activation, désactivation, commande d'un appareil) | standard | standard | Flux standard, Expert Home Assistant |
@@ -119,7 +119,7 @@ Légende : ✅ stage actif sous ce scope · ❌ stage ignoré (`SKIP`) · 🔒 v
 > - Idéation resserrée et Cadrage ignoré (pas de création d'artefact de stack).
 > - L'essentiel se joue dans [`version-impact-analysis`](../stages/ideation/version-impact-analysis.md) (analyse de la release, breaking change → issue bloquée si enjeu), puis en Validation dans [`version-update-approval`](../stages/validation/version-update-approval.md) et en Déploiement dans [`version-update-application`](../stages/deploiement/version-update-application.md).
 >   - `version-update-approval` **porte le gate léger unique**.
->   - Sur une **seule** acceptation humaine, `version-update-application` écrit `VERSION` dans Vault, puis `kestra-deployment` déploie.
+>   - Sur une **seule** acceptation humaine, en Docker Swarm, `version-update-application` écrit `VERSION` dans Vault si le déploiement est possible, puis `kestra-deployment` déploie ; sous Proxmox, l'humain met à jour, puis la clé est écrite.
 > - Les stages de production d'artefacts (`terraform-configuration`, `docker-compose-creation`, `quality-assurance`) sont **ignorés** : la mise à jour réutilise le fichier Terraform **existant** du service.
 > - Enjeu sécurité sur la montée de version : le scope bascule sur `security-patch` (report de priorité), après l'acceptation dédiée si un halt est en cours.
 

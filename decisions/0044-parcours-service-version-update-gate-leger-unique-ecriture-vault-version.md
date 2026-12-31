@@ -105,6 +105,8 @@ Autoriser l'écriture de n'importe quelle clé du montage `env_variables/` pour 
 
   > Statut **Accepted** — validation humaine granulaire explicite obtenue (sylvain.rodgers, 2026-10-30, acceptation de la PR #294). Ce changement est **documentaire** (contrat `homelab/common/`, scopes, skill `homelab-vault-access`) : les invariants de gouvernance-sécurité restent **préservés à l'identique** (voir § Conséquences / POS-005).
 
+- 2026-12-31 : le déploiement Kestra des services Proxmox sur ce parcours est remplacé par une mise à jour manuelle ; la clé de version est écrite après sa confirmation (Docker Swarm : seulement si le déploiement est possible, avec remise de l'ancien numéro sur abandon écrit) ([ADR-0169](0169-homelab-mise-a-jour-de-version-proxmox-manuelle-et-ordre-d-ecriture.md)).
+
 ## Références
 
 - **REF-001** : autopilot **`Service Update Webhook - DevOps`** (id `e207439d-ca28-4bd9-8379-1cceb10ee409`) — point d'entrée d'analyse du parcours.
