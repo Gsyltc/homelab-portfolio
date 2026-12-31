@@ -91,6 +91,10 @@ Les tableaux `kuma_interval`, `kuma_max_retries`, `kuma_retry_interval`, `kuma_t
 | `kuma_level` | `string` (scalaire) | Criticité du healthcheck Uptime Kuma : `FATAL`, `ERROR`, `WARN` ou `INFO` (choix validé avec l'humain en cas de doute). Pilote les valeurs des tableaux `kuma_*`. | `"FATAL"` |
 | `kuma_delai` | `string` (scalaire, optionnel) | Délai d'attente après le déploiement de la stack avant la création des moniteurs Uptime Kuma (`time_sleep` du playbook swarm). Défaut du playbook : `"1m"` ; à renseigner uniquement si la stack nécessite une valeur différente (ex. `"2m"` pour fireflyiii). Ne pas l'écrire si le défaut suffit. | `"2m"` |
 
+### Uptime Kuma — variables facultatives du module
+
+Défauts définis dans `variables.tf` du module Terraform ; ne les écrire que si la stack s'en écarte : `kuma_url`, `kuma_tcp_name`, `kuma_ports`, `kuma_active`, `kuma_notification_names` (liste, défaut `["nodered"]`).
+
 ### Authentik — configuration commune
 
 Section écrite uniquement si au moins un service de la stack utilise l'un des trois modes Authentik.

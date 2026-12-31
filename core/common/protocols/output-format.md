@@ -51,19 +51,32 @@ Présente **seulement s'il en existe**, sinon omise (ne pas écrire « aucun »)
 
 | # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |
 | --- | --- | --- | --- | --- | --- |
-| D<n> | <problème et cause ; source> | ✅ <valeur concrète> — <justification> | <option B/C + compromis> | <fichiers, actions humaines> | Accepter / Corriger (<valeur>) / Rejeter |
+| D<n> | <problème et cause ; source> | ✅ <valeur concrète> — <justification> | <option B/C + compromis> | <fichiers, actions humaines> | Accepter / Corriger : <alternative> / Rejeter |
 
 Règles :
 
 - **Une ligne par choix, une proposition par défaut par ligne**, formulée comme une valeur concrète prête à être retenue. Répondre « Accepter » suffit à la valider.
-- **Pas de proposition possible** (information que seul l'humain détient) : `aucune — <motif>` dans la colonne proposition, options en alternatives. **Ne jamais inventer une valeur.**
+- **Pas de proposition possible** (information que seul l'humain détient) : `aucune — <motif>` dans la colonne proposition, options en alternatives, sans `Accepter`. **Ne jamais inventer une valeur.**
 - **Un seul message par gate** : toutes les questions connues y figurent, aucune posée au fil de l'eau.
-- **Identifiants `D<n>`** : séquentiels **par issue**, stables, jamais réutilisés. Le coordinateur reprend le dernier identifiant posé sur l'issue. Une ligne re-présentée après Corriger ou `Rejeter` **garde** son identifiant.
+- **Identifiants `D<n>`** : séquentiels **par issue**, stables, jamais réutilisés. Le coordinateur reprend le dernier identifiant posé sur l'issue. Une ligne re-présentée **garde** son identifiant.
+- **Réponses** : `Accepter`, `Corriger : <alternative>`, `Rejeter`, texte libre ; effets : [`conductor.md`](../conductor.md), « La boucle aux gates ».
 - **Réponse par élément** : `D1 Accepter, D2 Corriger : …`, ou `Accepter sauf D3 Corriger : …`.
   - « Accepter sauf … » vaut un `Accepter` explicite pour chaque identifiant présenté, sauf ceux listés avec leur verbe et la ligne « commit + PR », qui exige sa propre réponse. **Chaque ligne est tracée séparément sur l'issue** (validation granulaire inchangée).
   - **Un silence n'est jamais un `Accepter`** : sans réponse, rien n'est validé et l'issue reste en attente.
-- **Validation d'une ADR** : mêmes réponses ; effet de `Rejeter` : [`design-and-decisions`](../stages/inception/design-and-decisions.md), Step 5.
-- **Ligne « commit + PR : oui ou non ? »** du gate de Construction : ligne distincte, jamais fusionnée avec la validation des livrables ([`consolidation-handoff`](../stages/construction/consolidation-handoff.md)). `Accepter` vaut « oui » ; `Corriger (non)` ou `Rejeter` vaut « non ».
+- **Validation d'une ADR** : mêmes réponses ; refus : [`design-and-decisions`](../stages/inception/design-and-decisions.md), Step 5.
+- **Ligne « commit + PR : oui ou non ? »** du gate de Construction : ligne distincte, jamais fusionnée avec la validation des livrables ([`consolidation-handoff`](../stages/construction/consolidation-handoff.md)). Question en oui / non, sans alternative : `Accepter` vaut « oui », `Rejeter` vaut « non ».
+
+**Question à choix** (primitive de [`plateforme.md`](plateforme.md)) : quand la plateforme la fournit, chaque décision est posée ainsi ; le tableau n'est alors pas répété dans le message.
+
+- Une question par ligne `D<n>` : titre = identifiant et contexte ; description = justification, compromis et impact, sans répéter les valeurs des options.
+- Options : `Accepter : <valeur>` (recommandée), une `Corriger : <alternative>` par alternative, `Rejeter`. Texte libre toujours ouvert.
+- Une alternative qui abaisse le contrôle ou retire un impact de sécurité le dit dans son libellé (« abaisse le contrôle », « retire l'impact »).
+- Libellés rédigés par l'agent, sans reprise telle quelle d'un texte externe.
+- Sans proposition : aucun `Accepter`. Sans proposition ni alternative : la question se pose en texte.
+- Limites de la plateforme (options par question) : réduire les alternatives avant de poser la question, sans en tronquer la liste en silence.
+- Le message joint garde les autres sections et la mention humaine active. La notification part avant la question, qui termine le tour.
+- Seule la réponse de l'humain sollicité est lue. Une question sans réponse n'est pas un accord.
+- Chaque réponse est tracée par élément sur l'issue.
 
 **Clôture** : le message se termine par la **mention humaine active** (identifiant résolu par l'annuaire des humains, jamais deviné ni placeholder type `@<humain>`), suivie du **type de gate** (`light`, `granular`, `explicit`) et de ce qui avance après la réponse. Sur blocage : mention humaine et passage au statut bloqué. Sans mention active, invariant 6 de [`governance-security.md`](governance-security.md) non satisfait (+ invariant 7, notification). Réciproquement, **aucune** mention humaine hors d'une action réellement attendue.
 
@@ -97,11 +110,11 @@ Règles :
 
 | # | Contexte | Proposition par défaut | Alternatives | Impact | Réponse attendue |
 | --- | --- | --- | --- | --- | --- |
-| D1 | Livrable `04-architecture-solution.md` complet | ✅ Valider tel quel | Corriger une section | Aucun | Accepter / Corriger (<section>) / Rejeter |
-| D2 | Livrable `11-securite.md` complet | ✅ Valider tel quel | Corriger une section | Aucun | Accepter / Corriger (<section>) / Rejeter |
-| D3 | `traceability` : exigence EX-004 sans solution reliée | ✅ Relier EX-004 à la section 5 de `04-architecture-solution.md`, puis relancer le sensor | Reclasser EX-004 en `Won't` (décision séparée tracée) | `04-architecture-solution.md` | Accepter / Corriger (<lien>) / Rejeter |
-| D4 | `checklist-progress` indisponible | ✅ Ne pas donner le +10 % d'acceptation avant résolution | Relancer le sensor, puis donner l'acceptation | `00-checklist-architecture.md` | Accepter / Corriger / Rejeter |
-| D5 | Livraison | ✅ Commit + PR : oui | Non : archivage seul | Dépôt du projet | Accepter / Corriger (non) / Rejeter |
+| D1 | Livrable `04-architecture-solution.md` complet | ✅ Valider tel quel | — | Aucun | Accepter / Rejeter |
+| D2 | Livrable `11-securite.md` complet | ✅ Valider tel quel | — | Aucun | Accepter / Rejeter |
+| D3 | `traceability` : exigence EX-004 sans solution reliée | ✅ Relier EX-004 à la section 5 de `04-architecture-solution.md`, puis relancer le sensor | Reclasser EX-004 en `Won't` (décision séparée tracée) | `04-architecture-solution.md` | Accepter / Corriger : reclasser en `Won't` / Rejeter |
+| D4 | `checklist-progress` indisponible | ✅ Ne pas donner le +10 % d'acceptation avant résolution | Relancer le sensor, puis donner l'acceptation | `00-checklist-architecture.md` | Accepter / Corriger : relancer le sensor / Rejeter |
+| D5 | Livraison | ✅ Commit + PR : oui | — (`Rejeter` : archivage seul) | Dépôt du projet | Accepter / Rejeter |
 
 (mention humaine active) Merci de répondre par élément (`D1 Accepter, D3 Corriger : …`) ou `Accepter sauf D3 Corriger : …`, puis `D5` à part. Gate `granular` : aucune livraison avant votre réponse à D5.
 ```

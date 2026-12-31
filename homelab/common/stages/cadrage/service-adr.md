@@ -90,13 +90,13 @@ Un seul message, au format [`output-format`](../../protocols/output-format.md) �
 - les notes d'implémentation de sécurité, avec le rapport joint ;
 - les notes d'implémentation de cohérence, avec le rapport joint.
 
-`Rejeter` refuse l'ADR sur trois lignes : le service et son domaine, la décision et sa justification, les notes de sécurité. Chacune l'annonce dans la colonne `Impact` (« Rejeter refuse l'ADR »). Sur les autres lignes, une autre proposition est présentée.
+`Rejeter` refuse l'ADR sur trois lignes : le service et son domaine, la décision et sa justification, les notes de sécurité. Chacune l'annonce dans la colonne `Impact` (« Rejeter refuse l'ADR »). Sur les autres lignes, il rejette la décision de la ligne (candidat écarté, lien non posé, note de cohérence non retenue, ancienne ADR non remplacée), sans autre proposition. Sur un constat `critical` / `major` : la correction proposée n'est pas appliquée, le constat reste ouvert, l'ADR ne passe pas `Accepted` et l'humain est sollicité sur la suite.
 
 L'humain décide :
 
-- **`Accepter` sur toutes les lignes** : `## Status` passe à `Accepted` ; renseigner `accepte_par` et `accepte_le`. Le workflow continue en Production.
+- **`Accepter` sur toutes les lignes**, ou, après un `Corriger` ou un `Rejeter`, `Accepter` sur une **nouvelle** ligne « décision et justification » portant l'ADR modifiée, sans ligne `en_attente` ni `a_representer`, sans refus ni constat `critical` / `major` ouvert : `## Status` passe à `Accepted` ; renseigner `accepte_par` et `accepte_le`. Le workflow continue en Production.
 - **`Rejeter` sur une ligne qui refuse l'ADR** (prime sur les autres réponses) : `## Status` passe à `Rejected` ; les raisons du refus et ce qui pourrait changer l'avis sont ajoutés à `Contexte` / `Alternatives étudiées` avant le passage au statut. Aucune production, aucun déploiement. L'issue n'est pas terminée avant le Step 7 : la trace d'un refus n'est durable qu'une fois l'ADR commitée.
-- **`Corriger`, ou `Rejeter` sur une autre ligne** : reprendre à l'étape concernée, avec une autre proposition après `Rejeter`. Toute modification du contenu de l'ADR, sans exception, rejoue d'abord le contrôle de forme et le scan de secrets (Step 4 points 4 et 5), puis les deux revues du Step 5, la revue de sécurité comprise (plancher SG-3), en rouvrant les tâches de revue existantes. Une correction qui change un paramètre s'applique comme au [`required-parameters-collection`](required-parameters-collection.md) Step 11 point 1 (`parametres.json`, sensor, clés Vault induites, reprise de la pré-sélection).
+- **`Corriger`, ou `Rejeter` sur une autre ligne** (prime sur l'acceptation) : reprendre à l'étape concernée, puis présenter la nouvelle ligne « décision et justification ». Toute modification du contenu de l'ADR, sans exception, rejoue d'abord le contrôle de forme et le scan de secrets (Step 4 points 4 et 5), puis les deux revues du Step 5, la revue de sécurité comprise (plancher SG-3), en rouvrant les tâches de revue existantes. Une correction qui change un paramètre s'applique comme au [`required-parameters-collection`](required-parameters-collection.md) Step 11 point 1 (`parametres.json`, sensor, clés Vault induites, reprise de la pré-sélection).
 
 Une ADR `Accepted` est immuable : toute évolution passe par `## Historique des amendements` ou par une nouvelle ADR.
 

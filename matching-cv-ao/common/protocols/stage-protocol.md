@@ -13,7 +13,7 @@ flowchart LR
     P --> S[4 Sensors]
     S --> G[5 Gate de phase]
     G --> V[6 Validation humaine]
-    V -.->|Corriger / Rejeter| P
+    V -.->|Correction demandée| P
 ```
 
 | Temps | Acteur | Action |
@@ -41,7 +41,7 @@ python3 "$CORE_HOME/matching-cv-ao/scripts/adr_status.py" --root "<projet>" --ad
 
 Avant l'appel, la racine du projet et le chemin de l'ADR respectent `^[A-Za-z0-9/._-]+$` ; sinon halt-and-ask, sans lancer la commande. Autre code que 0 : ne rien engager, consigner le message sur l'issue. Ce contrôle ne remplace ni les revues ni la validation humaine.
 
-**Validation d'une ADR** : `Accepter` / `Corriger` / `Rejeter`. `Rejeter` sur la décision, un choix ou un impact de sécurité refuse l'ADR, qui passe `Rejected` sans rien engager ; sur une autre ligne, une alternative est proposée.
+**Validation d'une ADR** : `Accepter` / `Corriger : <alternative>` / `Rejeter`. `Rejeter` sur la décision, un choix ou un impact de sécurité refuse l'ADR, qui passe `Rejected` sans rien engager ; sur une autre ligne, il rejette cette ligne seule, sans autre proposition ; si elle est nécessaire à la suite, l'humain est sollicité.
 
 **Remplacement d'une ADR** : quand l'ADR acceptée porte `supersedes`, son auteur met l'ancienne à jour aussitôt après l'acceptation, avant toute suite.
 

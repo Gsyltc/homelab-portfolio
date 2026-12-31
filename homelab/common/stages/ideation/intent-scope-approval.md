@@ -49,7 +49,7 @@ Le stage s'exécute toujours, après `intent-capture`, `scope-detection`, `domai
 - Domaine à arbitrer (`domaine_a_arbitrer` présent) : seule la ligne de domaine est évaluée. Les autres lignes dépendent d'entrées pas encore produites (scope, documentation du flux ou de l'élément) : elles sont évaluées après la réponse, à la seconde présentation (Step 2).
 - Scope `service-version-update` : hors de ce stage (un seul gate léger par parcours). Son scope proposé et son intention déduite sont confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2.
 - Aucune ligne décision : aller au Step 4. Sinon : Step 2.
-- Un seul gate léger par parcours : un `Corriger` ou un `Rejeter` re-présente la ligne dans le même gate, sans nouveau gate.
+- Un seul gate léger par parcours : une ligne `a_representer` est re-présentée dans le même gate, sans nouveau gate. `Rejeter` sur la ligne `intention` annule la demande ([`conductor`](../../conductor.md), « La boucle aux gates »).
 
 ### Step 2 — Présenter le gate
 
@@ -67,7 +67,7 @@ Première sollicitation de l'humain : tout ce qui précède s'exécute sans ques
 2. Réponse (Step 3) : le domaine tranché est consigné (`routage_domaine_decide`), l'étiquette de domaine posée ([`domain-triage`](domain-triage.md) Step 4).
 3. Après la réponse, dans cet ordre : [`scope-detection`](scope-detection.md) Step 2 sous le domaine tranché, puis [`n8n-documentation`](n8n-documentation.md) ou [`home-assistant-documentation`](home-assistant-documentation.md).
 4. Seconde présentation, même gate `proposition-initiale`, sans nouveau gate : Step 1 réévalué sur les artefacts produits. Lignes décision (intention, scope et axes, flux ou élément) validées séparément ; lignes non décision en « Paramètres déduits ».
-5. Aucune ligne décision à la seconde présentation : Step 4. Un `Corriger` ou un `Rejeter` de la ligne de domaine reprend à l'étape 1.
+5. Aucune ligne décision à la seconde présentation : Step 4. Une nouvelle réponse sur la ligne de domaine reprend à l'étape 1.
 6. Exception de graphe : le front-matter déclare l'ordre nominal (documentation du flux ou de l'élément avant le gate). Pour un domaine à arbitrer, la première présentation précède ces stages : c'est la seule exception. Dans ce cas seulement, ce stage produit `routage_domaine_decide` ; dans les autres cas, `domain-triage` le produit.
 
 ### Step 3 — Capter les candidats

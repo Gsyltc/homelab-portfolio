@@ -243,6 +243,7 @@ boundaries:
       - cle_version_ecrite                 # écriture de la clé de version tracée, stack Docker (voie standard)
       - version_ecrite_vault               # écriture de la clé de version tracée (voie version)
       - deploiement_kestra_si_demande      # conditionnel, sur « oui » explicite (voies standard et version)
+      - controle_post_deploiement          # rapport du contrôle en lecture seule (voies standard et version)
       - flux_n8n_applique                  # voie n8n-ecriture (appels exécutés, ou issue bloquée)
       - modification_home_assistant_appliquee  # voie home-assistant-ecriture (appels exécutés, ou issue bloquée)
     source_stages:
@@ -251,6 +252,7 @@ boundaries:
       cle_version_ecrite: version-key-write
       version_ecrite_vault: version-update-application
       deploiement_kestra_si_demande: kestra-deployment
+      controle_post_deploiement: post-deployment-check
       flux_n8n_applique: n8n-application
       modification_home_assistant_appliquee: home-assistant-application
     livrables_deposes: true                # postérieure au dépôt : `--dir` inclut le compose et les `.tfvars` déposés de la stack
@@ -272,6 +274,8 @@ boundaries:
       - artifact: version_ecrite_vault
         scopes: [service-version-update]
       - artifact: deploiement_kestra_si_demande
+        scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
+      - artifact: controle_post_deploiement
         scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform, service-version-update]
       - artifact: flux_n8n_applique
         scopes: [n8n-ecriture]

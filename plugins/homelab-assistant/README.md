@@ -4,7 +4,7 @@ Plugin conforme à **Agent Plugins v1.0.0** regroupant les skills DevOps/Homelab
 de l'espace de travail. Il permet à un agent d'accompagner les tâches courantes
 du homelab : configuration de stacks (Terraform), génération de
 `docker-compose.yml`, validation de Dockerfile (stacks *build-from-source*),
-accès aux secrets Vault et lecture de l'état Traefik.
+accès aux secrets Vault, connexion à Kestra et lecture de l'état Traefik.
 
 La skill de notifications `ntfy-notifications` est **mutualisée** et n'appartient
 pas à ce plugin : elle est conservée dans le plugin `general-purpose-assistant`
@@ -19,13 +19,16 @@ plugins/homelab-assistant/
 ├── CHANGELOG.md
 ├── README.md
 └── skills/
+    ├── authentik-read/               # SKILL.md + scripts/ + tests/
     ├── configuration-applications/   # SKILL.md + references/
     ├── docker-composer/              # SKILL.md + references/
     ├── dockerfile-validator/         # SKILL.md + scripts/ + references/ + examples/ + tests/
     ├── homelab-vault-access/         # SKILL.md
+    ├── kestra-connexion-homelab/     # SKILL.md + scripts/ + tests/
     ├── pfsense-apex-aliases/         # SKILL.md + scripts/ + sensors/ + references/
     ├── terraform-qa/                 # SKILL.md + references/
-    └── traefik-manager-read/         # SKILL.md
+    ├── traefik-manager-read/         # SKILL.md
+    └── uptime-kuma-read/             # SKILL.md + scripts/ + tests/
 ```
 
 Chaque dossier immédiat sous `skills/` contient un `SKILL.md` conforme à la
@@ -39,12 +42,15 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
+| `authentik-read` | Tech Lead Homelab — lecture seule d'applications Authentik (contrôle post-déploiement) | `scripts/`, `tests/` |
+| `uptime-kuma-read` | Tech Lead Homelab — lecture seule des moniteurs Uptime Kuma (contrôle post-déploiement) | `scripts/`, `tests/` |
 | `configuration-applications` | Spécialiste Terraform — configuration des stacks (`.tf`/`.tfvars`) | `references/` (authentification, criticités Kuma, domaines, template) |
 | `docker-composer` | Spécialiste Docker / Analyste QA — génération de `docker-compose.yml` | `references/` (network, template ; tag d'image `${VERSION}`) |
 | `dockerfile-validator` | Analyste QA — lint/audit/scan de Dockerfile (stacks *build-from-source* uniquement) | `scripts/`, `references/`, `examples/`, `tests/` |
 | `terraform-qa` | Analyste QA — vérification adversariale d'une configuration Terraform (`.tf`/`.tfvars`) | `references/` (cloudflare-dns-nb) |
 | `homelab-vault-access` | Spécialiste Docker / Analyste QA / Spécialiste Terraform — accès Vault (AppRole), lecture seule sauf quatre écritures encadrées : les clés de version `VERSION` / `VERSION_<NOM_DU_SERVICE>` (mise à jour d'un service), ces mêmes clés à la création seule sur la version validée au Cadrage (ADR-0111, sans question), les clés `generable` d'une nouvelle stack préfixées `to_change` et les clés `humain` à valeur déduite validée (ADR-0057, sur « oui » explicite) | — |
-| `traefik-manager-read` | Spécialiste Docker / Analyste QA / Architecte sécurité — lecture Traefik Manager | — |
+| `kestra-connexion-homelab` | Spécialiste Kestra — accès à Kestra à travers Authentik (vérification en lecture seule, règles de lancement de `deploy_stack`) | `scripts/`, `tests/` |
+| `traefik-manager-read` | Tech Lead / Spécialiste Docker / Analyste QA / Architecte sécurité — lecture Traefik Manager | — |
 | `pfsense-apex-aliases` | Ajout / suppression d'aliases sur l'entrée apex du DNS Resolver Netgate Nexus (`PFSENSE_NEXUS_URL`, `PFSENSE_JWT`), sauvegarde préalable, sensors et rollback automatique | `scripts/`, `sensors/` (manifestes + tests), `references/api-nexus.md` |
 
 La skill de notifications (`ntfy-notifications`) est **mutualisée** : son porteur
@@ -52,7 +58,7 @@ est l'Agent de notifications, dont la définition est partagée (`common/agents/
 reste dans le plugin `general-purpose-assistant` et n'est **pas** dupliquée ici.
 
 Les skills non-homelab de l'espace de travail (les 4 skills `investissement-*`
-de l'équipe finance et les skills `kestra-*` externes) sont **exclus** de ce
+de l'équipe finance et les skills Kestra externes `kestra-ops`, `kestra-flow`, `kestra-flow-hardening`) sont **exclus** de ce
 plugin ; les skills `investissement-*` disposent de leur propre plugin
 `investment-assistant`.
 
@@ -79,6 +85,9 @@ la spec l'interdit — §7.2.1 / §9.2).
   - `homelab-vault-access` : `VAULT_ADDR`, `VAULT_APPROLE_ROLE_ID`,
     `VAULT_APPROLE_SECRET_ID` (jamais de `role_id`/`secret_id` en clair).
   - `traefik-manager-read` : `TRAEFIK_MANAGER_URL`, `TRAEFIK_MANAGER_API_KEY`.
+  - `kestra-connexion-homelab` : `HOMELAB_DOMAIN`, `AUTHENTIK_APP_USER`, `AUTHENTIK_APP_PASSWORD`.
+  - `authentik-read` : `AUTHENTIK_URL`, `AUTHENTIK_API_TOKEN`.
+  - `uptime-kuma-read` : `UPTIME_KUMA_URL` ; `UPTIME_KUMA_USERNAME` et `UPTIME_KUMA_PASSWORD` seulement si Kuma exige une authentification.
   - `pfsense-apex-aliases` : `PFSENSE_NEXUS_URL`, `PFSENSE_JWT` (jamais affichés ni écrits dans les sauvegardes ; cf. `skills/pfsense-apex-aliases/references/api-nexus.md`).
 - Les occurrences de `password` / `secret` présentes dans
   `dockerfile-validator` sont des **exemples pédagogiques** (Dockerfiles

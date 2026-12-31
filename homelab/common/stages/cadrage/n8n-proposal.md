@@ -67,8 +67,8 @@ Chaque décision porte la signature `n8n-cible`, `n8n-element-<n>` ou `n8n-piste
 ### Step 7 — Lire les réponses
 
 1. Lire la réponse par `gate.py parse`, consigner les `candidats` sur l'issue ([`output-format`](../../protocols/output-format.md) § « Capture des candidats-règles »).
-2. `Corriger` ou `Rejeter` : l'Expert n8n révise `cadrage-n8n.md`, le Tech Lead re-présente les lignes concernées dans le même gate.
-3. Toutes les lignes validées : produire `cadrage_n8n` (cible, éléments à modifier ou corriger, suggestions retenues).
+2. `Corriger` : l'Expert n8n révise `cadrage-n8n.md`, le Tech Lead re-présente les lignes `a_representer` dans le même gate. `Rejeter` : l'Expert n8n retire l'élément, sans autre proposition.
+3. Toutes les lignes tranchées : produire `cadrage_n8n` (cible, éléments à modifier ou corriger, suggestions retenues).
 
 Fin de mission : [`producer-report`](../../protocols/producer-report.md).
 

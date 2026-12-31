@@ -135,7 +135,7 @@
 
   <div class="foot">
     <span>Architecture de solution &amp; intégration</span>
-    <span>Document de présentation — v2.3</span>
+    <span>Document de présentation — v2.4</span>
   </div>
 </section>
 
@@ -280,7 +280,7 @@
       <line x1="612" y1="49" x2="624" y2="49"/>
     </g>
     <path d="M690,70 L690,82 L308,82 L308,70" fill="none" stroke="#cf8a3a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#ar2)"/>
-    <text x="500" y="90" font-size="7.4" fill="#cf8a3a" text-anchor="middle">Corriger / Rejeter : on revient à la production, pour cet élément seulement</text>
+    <text x="500" y="90" font-size="7.4" fill="#cf8a3a" text-anchor="middle">Corriger / texte libre : on revient à la production, pour cet élément seulement</text>
   </svg>
   </div>
   <figcaption>Figure 2 — Le cycle en 6 temps d'une étape, de l'entrée à la validation humaine.</figcaption>
@@ -289,12 +289,17 @@
   <h3>3.2 — La décision humaine : Accepter / Corriger / Rejeter</h3>
   <p>À chaque point de validation, le coordinateur présente <b>chaque choix séparément</b>
   (le choix, sa justification, une alternative). L'humain tranche <b>élément par élément</b> :</p>
+  <div style="break-inside:avoid">
   <div class="grid2">
-    <div class="card"><span class="pill ok">Accepter</span> &nbsp;L'élément est validé, on avance.</div>
-    <div class="card"><span class="pill">Corriger</span> &nbsp;Le coordinateur ajuste et re-présente cet élément seul.</div>
-    <div class="card"><span class="pill g">Rejeter</span> &nbsp;La proposition est écartée ; le coordinateur en propose une autre.</div>
+    <div class="card"><span class="pill ok">Accepter</span> &nbsp;La proposition est retenue, on avance.</div>
+    <div class="card"><span class="pill">Corriger : …</span> &nbsp;L'alternative choisie est retenue, sans rien saisir. Un choix par alternative proposée.</div>
+    </div>
+  <div class="grid2">
+    <div class="card"><span class="pill g">Rejeter</span> &nbsp;La décision est rejetée, sans autre proposition.</div>
+    <div class="card"><span class="pill">Texte libre</span> &nbsp;La proposition est écartée ; l'humain dit ce qu'il veut et l'élément est re-présenté seul.</div>
   </div>
-  <p class="legend">Aucun élément non validé n'avance. Jamais d'approbation globale « tout ou rien ». Sur une question en oui / non (par exemple l'enregistrement d'une règle apprise), « Rejeter » vaut « non ». À la validation d'une ADR, « Rejeter » sur la décision, sur un choix ou sur un impact de sécurité refuse l'ADR (section 8) ; sur toute autre ligne, une alternative est proposée.</p>
+  </div>
+  <p class="legend">Aucun élément non validé n'avance. Jamais d'approbation globale « tout ou rien ». Sur la ligne d'intention, « Rejeter » <b>annule la demande</b>. Si l'élément rejeté est nécessaire à la suite, l'humain est sollicité ; une exigence ou un écart de sécurité l'est toujours. Sur une question en oui / non (par exemple l'enregistrement d'une règle apprise), « Rejeter » vaut « non ». À la validation d'une ADR, « Rejeter » sur la décision, sur un choix ou sur un impact de sécurité refuse l'ADR (section 8) ; sur toute autre ligne, seul l'élément est écarté.</p>
 
   <h3>3.3 — Calibrer l'effort : scopes &amp; axes</h3>
   <p>Le principe « le workflow s'adapte au travail » est outillé par des <b>scopes</b> (le type de
@@ -415,8 +420,8 @@
     </div>
     <div class="card gold">
       <p>Chaque décision est une ligne <b>D1, D2…</b> avec son contexte, une <b>proposition par défaut</b>, les alternatives et l'impact.
-      Répondre <b>« Accepter »</b> suffit à la valider ; on répond par élément (« D1 Accepter, D2 Corriger : … ») ou
-      « Accepter sauf D3 Corriger : … ». La ligne « commit + PR » exige toujours sa propre réponse : « Accepter » vaut « oui », « Corriger (non) » ou « Rejeter » vaut « non ». <b>Un silence n'est jamais un Accepter.</b> Sans proposition possible : « aucune » et son motif, jamais une valeur inventée.</p>
+      Répondre <b>« Accepter »</b> suffit à la valider ; on répond par élément (« D1 Accepter, D2 Corriger : &lt;alternative&gt; ») ou
+      « Accepter sauf D3 Corriger : … ». La ligne « commit + PR » exige toujours sa propre réponse : « Accepter » vaut « oui », « Rejeter » vaut « non ». <b>Un silence n'est jamais un Accepter.</b> Sans proposition possible : « aucune » et son motif, jamais une valeur inventée.</p>
       <p>Entre agents, les échanges restent des fichiers YAML joints, sans prose. La section « Décisions à prendre » n'apparaît <b>jamais</b> sur un simple retour entre agents.</p>
       <p class="legend">La concision ne relâche aucune règle de gating ; elle met l'arbitrage en forme, sans s'y substituer.</p>
     </div>
@@ -488,7 +493,7 @@
   <i>quand</i> lire, jamais <i>s'il faut</i> respecter une règle.</div>
 
   <h3>3.8 — OpenSpec : proposé par défaut, placé phase par phase</h3>
-  <p><b>La méthodologie du projet est découverte, sans question, à l'Initialization</b> : d'abord la description du projet, puis l'ADR du projet ; sans description, le fichier README du projet puis l'ADR. Trois états sont possibles. <b>Connue</b> : elle est appliquée, sans question (« Aucune » est une valeur connue). <b>Inconnue</b> : OpenSpec est <b>proposé</b> sur une ligne distincte du gate léger d'Ideation ; « Accepter » retient OpenSpec, « Corriger » indique une autre méthodologie (par exemple BMAD) ou « Aucune ». <b>À confirmer</b> (sources divergentes) : même ligne, avec les valeurs constatées, sans choix silencieux. La méthodologie retenue est tracée dans une ADR du projet, dans le README et, si la plateforme le permet, dans la description du projet, sans jamais écraser une valeur existante. Rien d'OpenSpec n'est écrit avant l'acceptation. Sous <code>express</code> et <code>poc</code>, la proposition est <b>minimale</b> et exécutée en ligne, jamais supprimée. Tout ce qui touche OpenSpec est fait par
+  <p><b>La méthodologie du projet est découverte, sans question, à l'Initialization</b> : d'abord la description du projet, puis l'ADR du projet ; sans description, le fichier README du projet puis l'ADR. Trois états sont possibles. <b>Connue</b> : elle est appliquée, sans question (« Aucune » est une valeur connue). <b>Inconnue</b> : OpenSpec est <b>proposé</b> sur une ligne distincte du gate léger d'Ideation ; « Accepter » retient OpenSpec, « Corriger : Aucune » écarte toute méthodologie, et une autre méthodologie (par exemple BMAD) se donne en texte libre. <b>À confirmer</b> (sources divergentes) : même ligne, avec les valeurs constatées, sans choix silencieux. La méthodologie retenue est tracée dans une ADR du projet, dans le README et, si la plateforme le permet, dans la description du projet, sans jamais écraser une valeur existante. Rien d'OpenSpec n'est écrit avant l'acceptation. Sous <code>express</code> et <code>poc</code>, la proposition est <b>minimale</b> et exécutée en ligne, jamais supprimée. Tout ce qui touche OpenSpec est fait par
   l'<b>OpenSpec Expert</b>, qui n'est plus en appui des étapes de conception et de production.</p>
   <table>
     <tr><th style="width:19%">Phase</th><th style="width:44%">Ce qui s'y fait</th><th>Contrôle humain</th></tr>
@@ -769,7 +774,7 @@
     </g>
     <path d="M593,60 C593,80 470,86 460,92" fill="none" stroke="#cf8a3a" stroke-width="1.6" marker-end="url(#m6g)"/>
     <path d="M300,112 C150,118 60,90 83,62" fill="none" stroke="#cf8a3a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#m6g)"/>
-    <text x="150" y="146" font-size="7.4" fill="#cf8a3a" text-anchor="middle">Corriger / Rejeter : l'humain renvoie l'élément en production</text>
+    <text x="150" y="146" font-size="7.4" fill="#cf8a3a" text-anchor="middle">Corriger / texte libre : l'humain renvoie l'élément en production</text>
   </svg>
   </div>
   <figcaption>Figure 5 — Le parcours d'une demande sur Multica, de l'ouverture de l'issue à la validation humaine.</figcaption>
@@ -782,6 +787,7 @@
         <li><b>L'issue comme pivot</b> — statut, priorité, assignation et historique au même endroit ; statuts dédiés « ADR Proposée » et « ADR Acceptée » pour le flux de décision.</li>
         <li><b>La mention A2A</b> — déléguer, c'est mentionner l'agent voulu avec une mission cadrée ; l'identité de l'agent est résolue automatiquement, jamais devinée.</li>
         <li><b>La piste d'audit</b> — chaque étape est un commentaire ; l'historique n'est jamais écrasé.</li>
+        <li><b>La carte de question</b> — chaque décision est posée avec ses réponses à choisir (« Accepter », une « Corriger » par alternative, « Rejeter ») et un champ libre ; quatre alternatives au plus par question.</li>
         <li><b>Les pièces jointes</b> — les livrables (documents, diagrammes, PDF) sont attachés à l'issue ; la question « commit + Pull Request : oui ou non ? » est posée au gate unique de Construction, sur une ligne distincte.</li>
       </ul>
     </div>
@@ -950,7 +956,7 @@
     <li><b>Production</b> — l'Architecte de solution rédige la conception et la décision ; les autres experts la challengent (mode « nuée »). La décision est tracée dans le registre du projet.</li>
     <li><b>Revues — cohérence puis sécurité</b>, séquentielles et <b>sans gate</b> : chaque reviewer retourne son rapport à l'auteur, sans boucle de renvoi. La revue de sécurité est <b>adaptée</b> (l'ADR et ses impacts de sécurité) ; elle est <b>complète</b> sous <code>security-patch</code> et <code>enterprise</code>, et dès qu'un impact de sécurité est critique ou douteux. Les reviewers ajoutent des <b>notes d'implémentation</b> (marquées sécurité ou cohérence) que l'auteur reporte telles quelles dans l'ADR ; elles sont ensuite reprises dans la mission de chaque producteur. L'auteur n'est jamais son propre relecteur.</li>
     <li><b>ADR Proposée</b> — une fois les deux revues indépendantes intégrées, l'ADR est posée en proposition : une <b>décision humaine est attendue</b>.</li>
-    <li><b>Décision humaine</b> — au gate granulaire d'Inception, une ligne par choix de l'ADR, avec les deux rapports de revue : la décision sur l'ADR a sa <b>propre ligne</b>. « Accepter » (tous les choix validés) l'accepte ; « Rejeter » sur cette ligne, sur un choix ou sur un impact de sécurité la <b>refuse</b> ; « Corriger » la fait corriger puis re-présenter. Sur toute autre ligne (besoin, spécification, couverture), « Rejeter » fait proposer une alternative et l'ADR reste en cours. Seule une réponse « Rejeter » citée sur l'issue vaut refus : jamais un silence ni un « Corriger ». Rien n'est écrit « Accepté » sans cet arbitrage.</li>
+    <li><b>Décision humaine</b> — au gate granulaire d'Inception, une ligne par choix de l'ADR, avec les deux rapports de revue : la décision sur l'ADR a sa <b>propre ligne</b>. « Accepter » (tous les choix validés) l'accepte ; « Rejeter » sur cette ligne, sur un choix ou sur un impact de sécurité la <b>refuse</b> ; « Corriger » la fait corriger puis re-présenter. Sur toute autre ligne (besoin, spécification, couverture), « Rejeter » écarte l'élément sans autre proposition et l'ADR reste en cours. Seule une réponse « Rejeter » citée sur l'issue vaut refus : jamais un silence ni un « Corriger ». Rien n'est écrit « Accepté » sans cet arbitrage.</li>
     <li><b>Livrables</b> — une fois la décision inscrite dans l'ADR par l'Architecte de solution (à la demande du coordinateur) et le statut vérifié, ses sous-issues de livrable (enfants) sont créées et lancées ; l'issue ADR reste <b>bloquée</b> tant qu'elles tournent.</li>
     <li><b>Mise à disposition puis clôture</b> — quand tous les livrables sont terminés et validés au gate unique de Construction, ils sont <b>d'abord</b> mis à disposition (commit + PR si l'humain l'a autorisé sur sa ligne distincte, sinon archivage, puis notification), <b>ensuite</b> l'ADR passe à « ADR Acceptée » de façon dérivée.</li>
   </ol>
@@ -983,7 +989,7 @@
     <li><b>Inscription du refus</b> — l'ADR passe à « Rejected » ; les clés <code>rejete_par</code> (qui a refusé) et <code>rejete_le</code> (date) remplacent celles de l'acceptation. L'ADR est conservée.</li>
     <li><b>Spécification abandonnée</b> (OpenSpec actif) — l'OpenSpec Expert l'archive, <b>sans fusion des deltas</b> dans les spécifications vivantes : rien n'est déployé. Elle est conservée avec l'ADR.</li>
     <li><b>Publication sans question</b> — le refus vaut accord pour le commit, le push et la Pull Request du <b>seul</b> fichier de l'ADR et de la spécification archivée. Le coordinateur balaie d'abord ces fichiers (secrets, données personnelles) ; en cas d'écart, d'indisponibilité ou de doute, il s'arrête et interroge l'humain. L'Experte d'archivage fait la publication ; le <b>merge reste soumis à l'accord de l'humain</b>. Sans Git, ces fichiers sont archivés par dossier.</li>
-    <li><b>Autres fichiers écrits</b> par ce travail et non commités — le coordinateur les présente (créés, modifiés) et demande « rollback : oui ou non ? », l'issue passant à « blocked » avec mention de l'humain. Seul un « oui » explicite autorise un retrait : « Accepter », « Rejeter », un silence ou une réponse ambiguë ne retirent rien. Avec « oui », l'Experte d'archivage sauvegarde d'abord un patch, supprime les seuls fichiers créés par ce travail et n'annule, dans un fichier modifié, que les blocs de ce travail. Avec « non », ils restent, non commités. Sans autre fichier écrit, aucune question.</li>
+    <li><b>Autres fichiers écrits</b> par ce travail et non commités — le coordinateur les présente (créés, modifiés) et demande « rollback : oui ou non ? », l'issue passant à « blocked » avec mention de l'humain. Seul un « oui » explicite autorise un retrait et « Rejeter » vaut « non » : « Accepter », un silence ou une réponse ambiguë ne retirent rien. Avec « oui », l'Experte d'archivage sauvegarde d'abord un patch, supprime les seuls fichiers créés par ce travail et n'annule, dans un fichier modifié, que les blocs de ce travail. Avec « non », ils restent, non commités. Sans autre fichier écrit, aucune question.</li>
     <li><b>Annulation</b> — l'issue ADR puis l'issue d'origine passent à « cancelled ». Si le commit ou la PR échoue, l'issue ADR reste « blocked » avec mention de l'humain, sans annulation. Si l'humain reformule la décision, une nouvelle issue d'origine et une nouvelle issue ADR sont ouvertes.</li>
   </ol>
 </section>

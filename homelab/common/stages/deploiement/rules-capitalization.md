@@ -40,7 +40,7 @@ Chaque candidat est structurant, récurrent ou ordinaire. Un candidat ordinaire 
 ### Step 3 — Présenter
 
 - **Rien à présenter** : aucun message, aucune notification, fin du stage.
-- **Forme** : un message **distinct** de celui de la validation des livrables, du dépôt et du déploiement. [`output-format`](../../protocols/output-format.md), une décision par candidat structurant ou récurrent (règle courte, couche et portée proposées, **proposition par défaut**), réponse ✅ Accepter / 💬 Corriger / ❌ Rejeter par candidat.
+- **Forme** : un message **distinct** de celui de la validation des livrables, du dépôt et du déploiement. [`output-format`](../../protocols/output-format.md), une décision par candidat structurant ou récurrent (règle courte, couche et portée proposées, **proposition par défaut**), réponse ✅ Accepter / 💬 Corriger / ❌ Rejeter par candidat (`Rejeter` : la règle n'est pas écrite). Une alternative nomme la règle, sa couche et sa portée.
 - **Récapitulatif** : ajouté au message quand il compte 10 lignes ou sur demande de l'humain.
 - **Notification** : une phrase courte accompagne le message (`<Prénom>, merci de statuer sur les règles proposées de la phase de clôture pour la stack <stack>`).
 

@@ -8,6 +8,25 @@ ce fichier en donne la lecture chronologique côté produit.
 
 ## [Non publié]
 
+### Added
+- **Skill `kestra-connexion-homelab`** (HOM-837) : connexion du Spécialiste Kestra à travers Authentik, plugin `homelab-assistant` 1.6.0, skill déclarée dans la fiche du Spécialiste Déploiement Kestra. Prérequis : import dans le workspace, rattachement à l'agent et variable `HOMELAB_DOMAIN` dans son environnement.
+
+### Changed
+- **Guides d'utilisation `core` v2.4, `homelab` v2.4 et `matching-cv-ao` v2.1** (HOM-829) : nouveau sens des réponses de validation (ADR-0165 à 0167), et en `homelab` les propositions par défaut « oui » de l'écriture Vault et du déploiement Kestra.
+- **`homelab` : options de validation nommées** (HOM-823, ADR-0166). Une option `Corriger : <alternative>` par alternative (4 au plus), retenue sans saisie ; `Rejeter` rejette sans autre proposition et annule la demande sur la ligne d'intention ; à la livraison Git, `Commit seul` devient une alternative. L'écriture Vault et le déploiement Kestra proposent « oui » (`Rejeter` = non, sans réponse = non, réponse propre exigée). `gate.py` attend `alternatives` en liste.
+- **`core` : options de validation nommées** (HOM-823, ADR-0165). Mêmes réponses, avec la carte de question décrite au protocole de plateforme.
+- **`matching-cv-ao` : options de validation nommées** (HOM-823, ADR-0167). Mêmes réponses, avec la carte de question ; `Rejeter` sur un profil l'écarte.
+- **`homelab` : plusieurs notifications Uptime Kuma par stack** (HOM-785 ; sans ADR). Le contrôle post-déploiement compare la liste `kuma_notification_names` (défaut `["nodered"]`), qui remplace `kuma_notification_name` dans le module Terraform.
+
+### Changed
+- **`homelab` : contrôle post-déploiement d'un Uptime Kuma sans authentification** (HOM-785, ADR-0164 amendée). La skill `uptime-kuma-read` lit les moniteurs sans identifiants quand ils sont absents ou vides.
+
+### Fixed
+- **`homelab` : contrôle post-déploiement, `main_group` absent de `config.tfvars`** (HOM-785 ; sans ADR). Le script applique le défaut Terraform `Canada` au lieu de rendre « indisponible », ce qui bloquait la clôture des stacks concernées.
+
+### Added
+- **`homelab` : contrôle en lecture seule après le déploiement d'un service** (HOM-785, ADR-0164). Nouveau stage `post-deployment-check` : le Tech Lead compare Authentik, Traefik Manager et Uptime Kuma à la configuration attendue (`post_deploy_check.py`) ; écart ou contrôle indisponible : issue bloquée et notification ; déploiement manuel : confirmation de l'humain attendue. Nouvelles skills `authentik-read` et `uptime-kuma-read`. Plugin `homelab-assistant` 1.5.0. Prérequis : variables d'environnement du Tech Lead et agent à resynchroniser.
+
 ### Changed
 - **`homelab` : nom du flux Kestra corrigé** (HOM-781 ; sans ADR). Le flux de déploiement s'appelle `configure_services` (namespace `gaston.deploiement`), non `configure_service`, dans `kestra-deployment`, `version-update-approval`, le scope `service-version-update` et `RULE-GL-013`.
 - **`homelab` : revues livrées « en revue » et réveil à la livraison** (HOM-771, ADR-0162). Le reviewer passe sa tâche en revue (bloqué sur écart critique ou majeur), sans mention ; le Tech Lead clôt les revues après lecture, relance une fois une revue sans rapport et vérifie le réglage de réveil avant d'en ouvrir. Remplace la règle de HOM-767 ci-dessous. Prérequis : Multica 0.18.0 ou plus, réglage « Une fois toutes livrées » ; agents reviewers à resynchroniser.

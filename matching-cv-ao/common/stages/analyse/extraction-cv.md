@@ -71,7 +71,7 @@ Appliquer le retour de [stage-protocol](../../protocols/stage-protocol.md) (temp
 Une fois le retour reçu, contrôler le livrable puis présenter à l'humain une **gate focalisée sur la décision** (pas de recopie/reformulation intégrale du YAML ; le YAML joint reste la source/audit) :
 - **Décision en tête** : valider l'éligibilité des CV (arbitrer les `a_verifier`, confirmer les exclusions).
 - **Faits-clés bornés** : verdict par collaborateur (`possible` / `a_verifier` / `exclu`) avec les **raisons par axe** (localisation > rayon, études non atteintes, certification obligatoire absente, fraîcheur, etc.) ; `a_verifier` en attente mis en évidence (MIFI, ville, certification, fraîcheur — ne rien inventer).
-- **Options** : Accepter / Corriger / Rejeter.
+- **Options** : `Accepter` / `Corriger : <alternative>` / `Rejeter`.
 - **Renvoi** au `cv-eligibilite.yaml` joint pour le détail complet.
 
 Clore par la **mention humaine active** (obligatoire) puis vérifier le déclenchement et les `trigger_outcomes` ; s'il n'a pas eu lieu ⇒ **halt-and-ask**.
