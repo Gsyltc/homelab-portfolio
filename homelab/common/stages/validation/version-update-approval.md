@@ -63,6 +63,7 @@ Source unique de la mission, reprise par [`post-deployment-check`](../deploiemen
 | Situation | `statut` | Stage |
 |---|---|---|
 | `Rejeter` sur l'acceptation du Step 2 | `refusée` | celui-ci |
+| Refus écrit pendant un halt d'enjeu | `refusée` | [`version-impact-analysis`](../ideation/version-impact-analysis.md) Step 4 |
 | Contrôle post-déploiement conforme | `terminée` | `post-deployment-check` |
 | Exécution Kestra en échec ou interrompue, contrôle en écart ou indisponible | `échec` | `post-deployment-check` |
 | Abandon écrit du déploiement | `refusée` | `post-deployment-check` |
@@ -71,8 +72,9 @@ Source unique de la mission, reprise par [`post-deployment-check`](../deploiemen
 
 - Déléguer à l'[Expert n8n](../../../agents/n8n-expert-agent.md) (message A2A `delegation`), dans les situations du tableau.
 - Fournir dans `perimetre` : `service` (un des services mis à jour par l'issue), la `version` visée (`analyse_impact_version`) et `statut`.
-- Fournir en `reference_audit` la réponse de l'humain au Step 2.
-- Accorder `statut` à cette réponse : `Rejeter` ouvre `refusée` ; `Accepter` ouvre `terminée`, `échec`, ou `refusée` après l'abandon validé au Step 1 de [`post-deployment-check`](../deploiement/post-deployment-check.md).
+- Fournir en `reference_audit` la réponse de l'humain au Step 2, ou son refus pendant le halt d'enjeu.
+- Refus pendant le halt : le compte-rendu de blocage annonce l'exécution et la suppression du mail, et le refus qui suit vaut autorisation. Un refus antérieur à cette annonce exige en plus une demande écrite de l'humain pour le transmettre, fournie aussi en `reference_audit`.
+- Accorder `statut` à cette réponse : le refus pendant le halt ouvre `refusée` seul ; `Rejeter` ouvre `refusée` ; `Accepter` ouvre `terminée`, `échec`, ou `refusée` après l'abandon validé au Step 1 de [`post-deployment-check`](../deploiement/post-deployment-check.md).
 - Demander une exécution par service mis à jour.
 - Consigner sur l'issue chaque exécution : `service`, `version`, `statut` et résultat.
 - Vérifier le format de `service` et `version` : `^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$`. Une valeur conforme ouvre la délégation ; tout autre cas est signalé sur l'issue.
@@ -81,7 +83,7 @@ Source unique de la mission, reprise par [`post-deployment-check`](../deploiemen
 
 **Bornes d'exécution**
 
-- Les situations du tableau sont les seules à déclencher une exécution. L'absence de réponse, l'ajustement du scope ou de l'intention, l'analyse bloquée, le reroutage vers `security-patch`, le contrôle des valeurs non conforme et le refus du seul lancement Kestra laissent n8n inchangé.
+- Les situations du tableau sont les seules à déclencher une exécution. L'absence de réponse, l'ajustement du scope ou de l'intention, l'analyse bloquée sans refus écrit, le service introuvable, le contrôle indisponible, une autre version visée, le reroutage vers `security-patch`, le contrôle des valeurs non conforme et le refus du seul lancement Kestra laissent n8n inchangé.
 - Une exécution unique par `service`, `version` et `statut`.
 - Après `échec`, un `terminée` ou un `refusée` reste possible, et il clôt la série.
 

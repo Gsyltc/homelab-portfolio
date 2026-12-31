@@ -29,6 +29,8 @@ MAX_NAME = 64
 SIGNAL_RE = re.compile(r"^[a-z_]{1,32}$")
 FORBIDDEN = ("mention:", "](", "![", "<", ">", "`", "://", "www.", "javascript:", "mailto:", "xmpp:")
 DIFF_STATES = ("realise", "indisponible")
+REFUSAL_NOTICE = ("**En cas de refus** : un refus écrit de la mise à jour exécute le flux n8n avec `refusée` ; "
+                  "n8n supprime alors le mail de la demande. Votre réponse vaut autorisation.")
 
 
 def _text(value) -> bool:
@@ -117,6 +119,7 @@ def render(p: dict) -> str:
     if p["halt"]:
         out += ["", "## Enjeux à accepter", ""] + [f"- `{e}`" for e in p["enjeux"]]
         out += ["", f"**Recommandation** : {r['recommandation']}"]
+        out += ["", REFUSAL_NOTICE]
         if "impact_securite" in p["enjeux"]:
             out += ["", "**Report de priorité** : `security-patch`, après l'acceptation."]
     return "\n".join(out) + "\n"

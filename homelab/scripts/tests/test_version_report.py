@@ -40,6 +40,11 @@ class TestVersionReport(unittest.TestCase):
         self.assertNotIn("AUCUN", out)
         self.assertIn("analyse bloquée", out)
 
+    def test_effet_d_un_refus_annonce_sur_halt_seulement(self):
+        halted = version_report.render(analyse(True, ["source_incomplete"], recommandation="Compléter les sources."))
+        self.assertIn(version_report.REFUSAL_NOTICE, halted)
+        self.assertNotIn(version_report.REFUSAL_NOTICE, version_report.render(analyse()))
+
     def test_donnees_incoherentes_refusees(self):
         variable = [{"nom": "A", "etat": "ajoutee"}]
         cases = (analyse(variables=variable), analyse(True, ["rupture"], variables=variable, recommandation="x"),

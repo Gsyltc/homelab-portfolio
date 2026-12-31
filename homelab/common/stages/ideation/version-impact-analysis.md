@@ -4,7 +4,7 @@ phase: ideation
 execution: CONDITIONAL
 condition: "Scope proposé service-version-update — mise à jour d'un service existant sur une nouvelle version disponible"
 lead_agent: Tech Lead Homelab
-support_agents: []
+support_agents: [Expert n8n]
 mode: inline
 summary_confirmation: required
 reviewer: null
@@ -16,7 +16,7 @@ requires_stage: [stack-detection, scope-detection]
 sensors: [version-impact-checks, version-impact-acceptance]
 scopes: [service-version-update]
 inputs: "Demande brute (service, version cible, lien de la release) + stack existante détectée + scope proposé"
-outputs: "Analyse d'impact de version consignée (type de service, version actuelle Vault, breaking changes / enjeux de config) ; issue bloquée si enjeu détecté ou service introuvable"
+outputs: "Analyse d'impact de version consignée (type de service, version actuelle Vault, breaking changes / enjeux de config) ; issue bloquée si enjeu détecté ou service introuvable ; retour n8n `refusée` sur refus écrit d'un halt d'enjeu"
 ---
 
 # Analyse d'impact de version
@@ -87,7 +87,7 @@ Les déclarer dans un fichier JSON (format : sensor [`version-impact-checks`](..
 
 Produire l'artefact `analyse_impact_version` : le fichier d'analyse ci-dessous et son compte-rendu (§ Format de compte-rendu). Le scope proposé et l'intention déduite sont confirmés au gate de [`version-update-approval`](../validation/version-update-approval.md) Step 2.
 
-- **Enjeu détecté** (halt du sensor ou de Laya, ou breaking change, version non stable, migration de configuration relevés à la lecture) → **halt**, un arrêt qui n'est pas un gate : passer l'issue au statut **bloqué**, poster le compte-rendu, alerter l'humain (gate `blocage` et notification : [`output-format`](../../protocols/output-format.md)), et **ne rien engager d'autre**.
+- **Enjeu détecté** (halt du sensor ou de Laya, ou breaking change, version non stable, migration de configuration relevés à la lecture) → **halt**, un arrêt qui n'est pas un gate : passer l'issue au statut **bloqué**, poster le compte-rendu, alerter l'humain (gate `blocage` et notification : [`output-format`](../../protocols/output-format.md)), et **ne rien engager d'autre** (seule suite d'un refus : le retour ci-dessous).
 - **Déblocage** : seul l'humain débloque, par une **acceptation formelle dédiée** : un message qui nomme la version et l'enjeu accepté (ex. « J'accepte la version X malgré <enjeu> »). Un commentaire ordinaire, un `Accepter` d'un autre gate ou le silence ne valent pas acceptation. Aucun agent ne rouvre l'issue de lui-même. Conditions, toutes vérifiées sur la ligne de l'issue :
   1. auteur de type **humain** (jamais un agent) ;
   2. message **postérieur** au commentaire de blocage ;
@@ -96,6 +96,7 @@ Produire l'artefact `analyse_impact_version` : le fichier d'analyse ci-dessous e
   5. la trace sur l'issue cite l'identifiant du commentaire (auteur, date, référence).
 
 Consigner le résultat dans `${WORK_DIRECTORY}/.a-valider/<id-tâche>/<stack>/analyse-impact-version.json` (format et contrôles : sensor [`version-impact-acceptance`](../../../sensors/sensors/version-impact-acceptance.md) ; `controles` reprend les motifs du sensor `version-impact-checks`, `enjeux` les enjeux nommés du Step 3) : version visée, motifs, enjeux, halt, `rapport`, commentaire de blocage puis, après l'acceptation, auteur (type lu sur l'issue), commentaire, date, version et enjeux acceptés. Sans acceptation conforme, le sensor est en écart bloquant et la Validation ne démarre pas.
+- **Refus pendant le halt d'enjeu** : un message d'un **humain** (type d'auteur lu sur l'issue), postérieur au commentaire de blocage, qui refuse la mise à jour ou annule la demande. En cas de doute, le lui demander, issue bloquée. Une autre version visée, un reroutage ou le silence ne sont pas un refus. Sur refus : déléguer à l'Expert n8n le retour `refusée` ([`version-update-approval`](../validation/version-update-approval.md) Step 3), attendre son retour, puis consigner l'annulation de la demande, libérer les verrous ([`governance-security.md`](../../protocols/governance-security.md) § Concurrence) et terminer l'issue. Une exécution impossible ou en erreur est signalée et la demande reste annulée. Le halt n'est pas levé : aucune écriture ni aucun déploiement.
 - **Impact sécurité détecté** (motif `impact_securite`, ou auth, exposition, secrets relevés à la lecture) → **report de priorité** : la demande relève de `security-patch` ; le signaler et re-router (plancher renforcé, sensors sécurité bloquants). Auth, exposition ou secrets relevés à la lecture sans autre enjeu : report immédiat, sans halt. **Le halt précède le report** : avec un enjeu relevé, re-router seulement après l'acceptation dédiée et `version-impact-acceptance` conforme. Le report ne lève pas le halt et ne remplace pas l'acceptation.
 - **Analyse OK** (aucun breaking change, aucun enjeu de configuration, **toutes les sources déclarées lues intégralement** par le Tech Lead, une ligne le consigne dans l'analyse) → aucun gate à ce stage : le parcours se poursuit vers la Validation, où le gate léger unique autorisera l'écriture Vault et consignera l'intention de déployer ([`version-update-approval`](../validation/version-update-approval.md)), exécutées ensuite au Déploiement.
 

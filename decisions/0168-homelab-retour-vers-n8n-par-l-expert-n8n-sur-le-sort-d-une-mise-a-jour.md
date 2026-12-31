@@ -116,3 +116,4 @@ Une seule exécution suit la réponse de l'humain.
 ## Historique des amendements
 
 - **2026-12-31** : précision sur l'exception bornée. Avant d'exécuter le flux, l'Expert n8n lit son identifiant et le nom de son déclencheur webhook. Cette identification s'ajoute à la lecture du résultat de l'exécution.
+- **2026-12-31** : remplacement partiel par [ADR-0170](0170-homelab-retour-vers-n8n-sur-refus-pendant-le-blocage-de-l-analyse-d-impact.md). Deux parties changent : « analyse bloquée » ne figure plus parmi les cas sans exécution pour un refus écrit pendant un blocage sur enjeu, et l'autorisation peut venir de la réponse à l'annonce du blocage.
