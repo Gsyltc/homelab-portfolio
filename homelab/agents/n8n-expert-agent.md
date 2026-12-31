@@ -49,9 +49,10 @@ Une mission par stage. Lis la fiche du stage, applique-la.
 Mission déléguée selon [`version-update-approval`](../common/stages/validation/version-update-approval.md) Step 3.
 
 1. **Vérifier la demande** sur l'issue. L'exécution part lorsque toutes ces conditions sont réunies :
-   - le commentaire désigné par `reference_audit` est la réponse d'un humain à la demande de validation de la mise à jour ;
+   - le commentaire désigné par `reference_audit` est la réponse d'un humain à la demande de validation de la mise à jour, ou son refus écrit pendant un halt d'enjeu (le compte-rendu de blocage liste des enjeux), postérieur au commentaire de blocage ;
+   - ce refus suit un compte-rendu de blocage qui annonce l'exécution ; sinon, `reference_audit` désigne aussi la demande écrite d'un humain de le transmettre ;
    - `statut` vaut `terminée`, `refusée` ou `échec` ;
-   - cette réponse concorde avec `statut` : un `Rejeter` ouvre `refusée` seul ; un `Accepter` ouvre `terminée`, `échec`, ou `refusée` après un abandon du déploiement validé par l'humain (ligne `validee` au gate `actions-humaines`, [`post-deployment-check`](../common/stages/deploiement/post-deployment-check.md) Step 1) ;
+   - cette réponse concorde avec `statut` : un refus pendant le halt ouvre `refusée` seul ; un `Rejeter` ouvre `refusée` seul ; un `Accepter` ouvre `terminée`, `échec`, ou `refusée` après un abandon du déploiement validé par l'humain (ligne `validee` au gate `actions-humaines`, [`post-deployment-check`](../common/stages/deploiement/post-deployment-check.md) Step 1) ;
    - `service` est un des services mis à jour par l'issue ;
    - `service` et `version` respectent le format du Step 3 cité ;
    - les exécutions déjà consignées sur l'issue laissent celle-ci dans les bornes d'exécution du Step 3.

@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Added
+- **`homelab` : retour vers n8n sur un refus pendant le blocage de l'analyse d'impact** (HOM-844, ADR-0170, remplace en partie ADR-0168). Un refus écrit d'un halt d'enjeu envoie `refusée` et annule la demande ; le compte-rendu de blocage annonce cet effet. Après la fusion : agents Tech Lead et Expert n8n à comparer avec leurs fiches.
 - **Sources HTML des guides `homelab` et `matching-cv-ao` versionnées** (HOM-830, sans ADR : documentation), dans la skill `guide-utilisation-workflow-generation` ; le gabarit `core` est renommé `guide-utilisation-workflow-core.html`.
 - **`homelab` : mise à jour manuelle sous Proxmox et clé de version écrite seulement si le déploiement est possible** (HOM-839, ADR-0169, remplace en partie ADR-0044). Proxmox : aucun flux Kestra, clé écrite après confirmation. Docker Swarm : accès Kestra vérifié avant l'écriture, ancien numéro remis sur abandon écrit. Plugin `homelab-assistant` 1.6.1 (référence d'écriture de `homelab-vault-access`). Après la fusion : skill du workspace à mettre à jour.
 - **`homelab` : retour vers n8n sur le sort d'une mise à jour de version** (HOM-838, ADR-0168). Sous `service-version-update`, l'Expert n8n exécute par MCP « FLOW - Confirmation de mise à jour de Service » avec `service`, `version` et `statut` (`refusée`, `terminée`, `échec`) ; mission de retour confiée à l’Expert n8n. Prérequis avant la fusion : flux adapté et publié (HOM-840) ; agents Tech Lead et Expert n8n à resynchroniser.

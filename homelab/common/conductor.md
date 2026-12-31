@@ -84,7 +84,7 @@ flowchart TD
   | Home Assistant | [`home-assistant-documentation`](stages/ideation/home-assistant-documentation.md) | [`home-assistant-proposal`](stages/cadrage/home-assistant-proposal.md) | [`home-assistant-produce`](stages/production/home-assistant-produce.md) | [`home-assistant-application`](stages/deploiement/home-assistant-application.md) |
 
 - **Reprise n8n et Home Assistant, lecture → écriture** : seul l'humain la déclenche, par une demande de modification sur l'issue, y compris rouverte après la clôture. Le scope passe à `n8n-ecriture` ou `home-assistant-ecriture` sans nouveau gate léger (la demande vaut confirmation) et le Tech Lead relance au Cadrage (`n8n-proposal` ou `home-assistant-proposal`), sur la base du rapport. Les Experts n8n et Home Assistant n'écrivent jamais de leur propre initiative.
-- **Parcours `service-version-update`** : analyse d'impact de version en Idéation, sans gate propre ; un enjeu relevé est un halt (issue bloquée), jamais un gate ; le gate léger unique est celui de `version-update-approval` (`human_gate: light`), qui présente aussi l'enjeu déjà accepté et ne remplace pas l'acceptation dédiée. Identité et garde-fous : [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
+- **Parcours `service-version-update`** : analyse d'impact de version en Idéation, sans gate propre ; un enjeu relevé est un halt (issue bloquée), jamais un gate ; un refus écrit pendant ce halt envoie `refusée` à n8n puis annule la demande ; le gate léger unique est celui de `version-update-approval` (`human_gate: light`), qui présente aussi l'enjeu déjà accepté et ne remplace pas l'acceptation dédiée. Identité et garde-fous : [`../scopes/service-version-update.md`](../scopes/service-version-update.md).
 
 ---
 
@@ -276,7 +276,7 @@ Aucun scope, aucune règle apprise, aucun gate/sensor advisory ne peut désactiv
   - **Délégation** : toutes les tâches, lectures et analyses n8n reviennent à l'Expert n8n, celles de Home Assistant à l'Expert Home Assistant.
   - **Domaine** : détecté en Initialisation, routé par [`domain-triage`](stages/ideation/domain-triage.md). Une demande ambiguë hors stack est décidée d'après la plateforme nommée avec l'objet, sur le seul texte de la demande.
   - **Écriture et exécution MCP** : réservées à `n8n-application`, à `home-assistant-application` et au retour de mise à jour de version.
-  - **Mission « retour de mise à jour de version »** (`service-version-update`, Expert n8n, autorisée par la réponse de l'humain à [`version-update-approval`](stages/validation/version-update-approval.md) Step 3) :
+  - **Mission « retour de mise à jour de version »** (`service-version-update`, Expert n8n, autorisée par la réponse de l'humain à la validation, ou par son refus pendant le halt d'enjeu, selon [`version-update-approval`](stages/validation/version-update-approval.md) Step 3) :
     - identifier le flux « FLOW - Confirmation de mise à jour de Service » (identifiant et nom du déclencheur) ;
     - exécuter sa version publiée avec les champs `service`, `version` et `statut`, dans les situations du Step 3 ;
     - lire le résultat de l'exécution, ce qui borne l'accès au flux.

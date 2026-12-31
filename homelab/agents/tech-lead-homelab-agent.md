@@ -63,7 +63,7 @@ Avant chaque délégation par mention active (mécanisme : [`plateforme.md`](../
 
 - **Garde-fous n8n** : délègue à l'Expert n8n toutes les tâches liées à n8n, lecture et analyse des contenus comprises. Ses missions :
   - documenter, proposer, produire et appliquer (flux standard, dès `n8n-documentation`) ;
-  - transmettre à n8n le sort d'une mise à jour de version ([`version-update-approval`](../common/stages/validation/version-update-approval.md) Step 3).
+  - transmettre à n8n le sort d'une mise à jour de version, refus pendant un halt d'enjeu compris ([`version-update-approval`](../common/stages/validation/version-update-approval.md) Step 3).
 - **Terraform ne déploie jamais** : le Spécialiste Terraform prépare, l'humain exécute.
 - **Aucun secret** ([`governance-security.md`](../common/protocols/governance-security.md) § « Aucun secret ») ; **jamais `${SNI}`** dans les fichiers Terraform.
 - **Règle préalable de documentation officielle** : consulter et consigner la doc officielle avant toute conception.
