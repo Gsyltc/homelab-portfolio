@@ -3,7 +3,8 @@
 Plugin conforme à **Agent Plugins v1.0.0** regroupant les skills **transverses**
 de l'espace de travail — celles qui ne sont rattachées à aucun domaine métier
 précis et sont **mutualisées** entre les agents : notifications push, génération
-des guides d'utilisation des workflows et création/validation d'Agent Skills.
+des guides d'utilisation des workflows, création/validation d'Agent Skills et
+chargement des secrets propres à chaque agent depuis Vault.
 
 ## Structure (Agent Plugins v1.0.0)
 
@@ -14,6 +15,7 @@ plugins/general-purpose-assistant/
 ├── CHANGELOG.md
 ├── README.md
 └── skills/
+    ├── agent-secrets/                            # SKILL.md + scripts/ + references/ + tests/
     ├── guide-utilisation-workflow-generation/   # SKILL.md + assets/
     ├── laya/                                     # SKILL.md + scripts/ + references/
     ├── ntfy-notifications/                       # SKILL.md + scripts/ + references/
@@ -32,6 +34,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
+| `agent-secrets` | Capacité technique, tous agents : charger les secrets `agents_secrets/<workflow>/agent-<nom>` comme variables d'environnement d'une commande, avec l'identité OIDC Authentik de l'agent (ADR-0171). Environnement : `VAULT_ADDR`, `AGENT_OIDC_TOKEN_URL`, `AGENT_OIDC_CLIENT_ID`, `AGENT_OIDC_USERNAME`, `AGENT_OIDC_APP_PASSWORD` | `scripts/`, `references/`, `tests/` |
 | `ntfy-notifications` | Agent de notifications (partagé, `common/agents/`) — envoi de notifications push via ntfy pour tout évènement à partager avec l'humain, en un seul appel de script | `scripts/send.py`, `references/configuration.md` |
 | `guide-utilisation-workflow-generation` | Rédaction documentaire — production et mise à jour des guides d'utilisation des workflows (`core`, `homelab`, `matching-cv-ao`) au format PDF (trame éditoriale, conventions de diagrammes, charte graphique, sources HTML, régénération WeasyPrint) | `assets/` (source HTML de chacun des trois guides) |
 | `laya` | Capacité technique — démarrer `laya-serve` si injoignable (jamais deux fois), l'appeler avec un contrat fourni, mesurer (extrait ciblé, garde de preuve, règle `premier_oui`, `plus_fort_score`, `etapes` ou `tous_les_oui` du contrat, échec fermé), tenir le journal des passages et le scoring, garder les données privées hors git, l'arrêter ; aucune règle ni valeur de workflow | `scripts/`, `references/` |
@@ -58,6 +61,8 @@ la spec l'interdit — §7.2.1 / §9.2).
   les paramètres d'accès ntfy via des variables d'environnement documentées
   (`NTFY_URL`, `NTFY_CHANNEL`, `NTFY_USER`, `NTFY_PASSWORD`), jamais leurs
   valeurs ; le mot de passe n'est jamais affiché ni loggé en clair.
+- `agent-secrets` ne garde dans l'environnement que les identifiants d'accès ;
+  les valeurs lues dans Vault ne vivent que le temps de la commande lancée.
 - Les skills de ce plugin décrivent des **mécaniques** (envoi de notifications,
   génération de guides, création de skills) et n'embarquent aucune donnée
   sensible.
