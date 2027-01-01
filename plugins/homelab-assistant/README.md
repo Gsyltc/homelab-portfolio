@@ -44,7 +44,7 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
 | `agent-onboarding` | Tech Lead Homelab — création d'agents authentifiés : compte de service Authentik, entité, alias et groupe Vault, rappels des étapes manuelles (ADR-0171). Contrôle des droits avant écriture, `provision` réservé à l'humain | `scripts/`, `references/`, `tests/` |
-| `authentik-read` | Tech Lead Homelab — lecture seule d'applications Authentik (contrôle post-déploiement) | `scripts/`, `tests/` |
+| `authentik-read` | Tech Lead Homelab — lecture seule d'applications, de comptes et de groupes Authentik (contrôle post-déploiement, diagnostic d'accès) | `scripts/`, `tests/` |
 | `uptime-kuma-read` | Tech Lead Homelab — lecture seule des moniteurs Uptime Kuma (contrôle post-déploiement) | `scripts/`, `tests/` |
 | `configuration-applications` | Spécialiste Terraform — configuration des stacks (`.tf`/`.tfvars`) | `references/` (authentification, criticités Kuma, domaines, template) |
 | `docker-composer` | Spécialiste Docker / Analyste QA — génération de `docker-compose.yml` | `references/` (network, template ; tag d'image `${VERSION}`) |
@@ -87,7 +87,7 @@ la spec l'interdit — §7.2.1 / §9.2).
   - `homelab-vault-access` : `VAULT_ADDR`, `VAULT_APPROLE_ROLE_ID`,
     `VAULT_APPROLE_SECRET_ID` (jamais de `role_id`/`secret_id` en clair).
   - `traefik-manager-read` : `TRAEFIK_MANAGER_URL`, `TRAEFIK_MANAGER_API_KEY`.
-  - `kestra-connexion-homelab` : `HOMELAB_DOMAIN`, `AUTHENTIK_APP_USER`, `AUTHENTIK_APP_PASSWORD`.
+  - `kestra-connexion-homelab` : `HOMELAB_DOMAIN`, puis `AUTHENTIK_APP_USER` / `AUTHENTIK_APP_PASSWORD` ou, à défaut, `AGENT_OIDC_USERNAME` / `AGENT_OIDC_APP_PASSWORD`.
   - `authentik-read` : `AUTHENTIK_URL`, `AUTHENTIK_API_TOKEN`.
   - `agent-onboarding` : `AUTHENTIK_URL`, `AUTHENTIK_PROVISION_TOKEN`, `VAULT_ADDR`, `VAULT_TOKEN` ou `VAULT_WRITE_APPROLE_ROLE_ID` / `VAULT_WRITE_APPROLE_SECRET_ID`, accessor non secret `VAULT_JWT_ACCESSOR` (ou `VAULT_JWT_ROLE`). Aucune valeur d'App Password n'est lue : l'humain la copie depuis Authentik et la saisit à la main.
   - `uptime-kuma-read` : `UPTIME_KUMA_URL` ; `UPTIME_KUMA_USERNAME` et `UPTIME_KUMA_PASSWORD` seulement si Kuma exige une authentification.

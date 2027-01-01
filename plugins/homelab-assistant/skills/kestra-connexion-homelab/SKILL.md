@@ -1,7 +1,7 @@
 ---
 name: kestra-connexion-homelab
 description: "Joindre le Kestra du Homelab à travers Authentik : hôte, tenant, API, serveur MCP, identifiants par variables d'environnement, flux de déploiement exposé par l'outil deploy_stack. Utiliser avant toute opération sur Kestra : vérifier l'accès, lister les outils MCP, lancer un déploiement validé. Déclencheurs : Kestra, MCP, deploy_stack, configure_services, Authentik, 302, 401."
-compatibility: "curl et python3 ; variables HOMELAB_DOMAIN, AUTHENTIK_APP_USER et AUTHENTIK_APP_PASSWORD ; accès réseau à kestra.<HOMELAB_DOMAIN>."
+compatibility: "curl et python3 ; variables HOMELAB_DOMAIN et, au choix, AUTHENTIK_APP_USER / AUTHENTIK_APP_PASSWORD ou AGENT_OIDC_USERNAME / AGENT_OIDC_APP_PASSWORD ; accès réseau à kestra.<HOMELAB_DOMAIN>."
 metadata:
   user-invocable: "false"
   author: Gsyltc
@@ -11,7 +11,7 @@ metadata:
 
 ## Workflow
 
-- Step 1: Vérifier que HOMELAB_DOMAIN, AUTHENTIK_APP_USER et AUTHENTIK_APP_PASSWORD sont définies, sans lire leurs valeurs
+- Step 1: Vérifier, sans lire leurs valeurs, que HOMELAB_DOMAIN et une paire d'identifiants (section Authentification) sont définies
 - Step 2: Lancer `python3 scripts/kestra_check.py` (lecture seule)
 - Step 3: Contrôler le code retour et rapporter tout échec tel quel
 - Step 4: Pour un lancement, exiger les deux validations explicites (Tech Lead puis humain)
@@ -38,10 +38,15 @@ Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 ## Authentification
 
-Authentik précède Kestra et attend un compte de service, pas le compte Kestra.
+Authentik précède Kestra et attend un compte Authentik avec son App Password. La skill ne porte aucun identifiant propre à Kestra.
 
-- En-tête Basic `AUTHENTIK_APP_USER` / `AUTHENTIK_APP_PASSWORD` à **chaque requête** : un cookie de session seul reçoit un 302.
-- Un 302 ou un 401 se rapporte tel quel : ne pas essayer d'autres identifiants.
+Paires de variables, dans cet ordre fixe. La première dont les deux variables sont définies est retenue, sans mélanger les paires :
+
+1. `AUTHENTIK_APP_USER` / `AUTHENTIK_APP_PASSWORD`
+2. `AGENT_OIDC_USERNAME` / `AGENT_OIDC_APP_PASSWORD` (identité de l'agent)
+
+- En-tête Basic à **chaque requête** : un cookie de session seul reçoit un 302.
+- Un 302 ou un 401 se rapporte tel quel : aucun second essai, ni avec l'autre paire ni avec d'autres identifiants.
 
 ## Secrets
 
@@ -84,7 +89,11 @@ Une requête MCP s'envoie ainsi. Le corps ne contient aucun secret.
 ```bash
 kestra_mcp() {  # $1 : corps JSON-RPC ; arguments suivants : options curl
   local body=$1; shift
-  printf 'user = "%s:%s"\n' "$AUTHENTIK_APP_USER" "$AUTHENTIK_APP_PASSWORD" |
+  local user=AUTHENTIK_APP_USER password=AUTHENTIK_APP_PASSWORD
+  if [ -z "${AUTHENTIK_APP_USER:-}" ] || [ -z "${AUTHENTIK_APP_PASSWORD:-}" ]; then
+    user=AGENT_OIDC_USERNAME password=AGENT_OIDC_APP_PASSWORD
+  fi
+  printf 'user = "%s:%s"\n' "${!user}" "${!password}" |
     curl -q -sS -K - "$@" \
       -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
       --data "$body" "https://kestra.${HOMELAB_DOMAIN}/api/v1/main/mcp/default"

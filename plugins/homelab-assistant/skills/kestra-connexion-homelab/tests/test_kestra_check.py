@@ -72,6 +72,24 @@ class KestraCheck(unittest.TestCase):
         done, calls = self.run_check(AUTHENTIK_APP_PASSWORD="")
         self.assertEqual((done.returncode, calls), (2, []))
         self.assertIn("AUTHENTIK_APP_PASSWORD", done.stderr)
+        self.assertIn("AGENT_OIDC_APP_PASSWORD", done.stderr)
+
+    def test_agent_identity_used_without_app_variables(self):
+        done, calls = self.run_check(AUTHENTIK_APP_USER="", AUTHENTIK_APP_PASSWORD="",
+                                     AGENT_OIDC_USERNAME="judith", AGENT_OIDC_APP_PASSWORD="autre")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual({c["stdin"] for c in calls}, {'user = "judith:autre"\n'})
+
+    def test_app_variables_win_and_no_second_attempt(self):
+        done, calls = self.run_check(STATUS="401", AGENT_OIDC_USERNAME="judith",
+                                     AGENT_OIDC_APP_PASSWORD="autre")
+        self.assertEqual((done.returncode, len(calls)), (2, 1))
+        self.assertTrue(calls[0]["stdin"].startswith('user = "agent:'))
+
+    def test_pairs_are_never_mixed(self):
+        done, calls = self.run_check(AUTHENTIK_APP_PASSWORD="", AGENT_OIDC_USERNAME="judith",
+                                     AGENT_OIDC_APP_PASSWORD="autre")
+        self.assertEqual({c["stdin"] for c in calls}, {'user = "judith:autre"\n'})
 
     def test_domain_cannot_redirect_credentials(self):
         done, calls = self.run_check(HOMELAB_DOMAIN="x.test/@evil")
