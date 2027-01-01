@@ -427,7 +427,7 @@ class TestRequiredParameters(unittest.TestCase):
             "traefik_network": "traefik_frontend",
             "valkey_enabled": False,
             "database_service": "mariadb",
-            "terraform": {"kuma_level": "WARN", "main_group": "Canada", "icons": "nextcloud", "publisher": ["Sync-in"]},
+            "terraform": {"cloudflare_dns_nb": 1, "kuma_level": "WARN", "main_group": "Canada", "icons": "nextcloud", "publisher": ["Sync-in"]},
             "vault": {"secrets": [{"nom": "auth.encryptionKey", "besoin": "clé de chiffrement exigée par la doc", "categorie": "generable", "etat": "a_renseigner"},
                                   {"nom": "OIDC_CLIENT_SECRET", "besoin": "client secret OIDC", "categorie": "humain", "etat": "a_renseigner"}],
                       "variables": [{"nom": "publicUrl", "besoin": "URL publique exigée par la doc", "categorie": "variable", "etat": "renseigne"},
@@ -486,6 +486,7 @@ class TestRequiredParameters(unittest.TestCase):
         self.assertIn("terraform.publisher : sans objet", found)
         for k in ("main_group", "publisher"):
             del params["terraform"][k]
+        params["terraform"]["cloudflare_dns_nb"] = 0
         self.assertEqual(verdict(self.run_with(params)), OK)
 
     def test_main_group_must_be_a_known_authentik_group(self):
@@ -510,16 +511,114 @@ class TestRequiredParameters(unittest.TestCase):
         params["terraform"]["oauth_additionnal_mapping"] = "Gestion Gaston"
         self.assertIn("oauth_additionnal_mapping : sans objet", self.findings(self.run_with(params)))
 
+    def terraform_findings(self, auth, cible="swarm", **terraform) -> str:
+        params = self.valid()
+        params["cible"] = cible
+        del params["oidc"]
+        if cible == "proxmox":
+            del params["storage"], params["traefik_network"]
+        params.pop("auth_type")
+        if auth:
+            params["auth_type"] = auth
+        if auth == "local":
+            params["auth_source"] = "https://x.example.test/docs/auth"
+        params["terraform"] = {"kuma_level": "WARN"}
+        if cible == "swarm":
+            params["terraform"]["icons"] = "x"
+            if auth == "forwardauth":
+                params["terraform"]["main_group"] = "Canada"
+        params["terraform"].update(terraform)
+        return self.findings(self.run_with(params))
+
+    def test_kuma_disabled_needs_no_level(self):
+        for cible in ("swarm", "proxmox"):
+            params = {"cible": cible, "kuma_enabled": False, "cloudflare_dns_nb": 0}
+            found = self.terraform_findings("none", **params)
+            self.assertIn("terraform.kuma_level : sans objet", found)
+        params = self.valid()
+        del params["terraform"]["kuma_level"]
+        self.assertIn("terraform.kuma_level : requis", self.findings(self.run_with(params)))
+        params["terraform"]["kuma_enabled"] = False
+        self.assertEqual(verdict(self.run_with(params)), OK)
+        for bad in (0, 1, "false", None):
+            params["terraform"]["kuma_enabled"] = bad
+            found = self.findings(self.run_with(params))
+            self.assertIn("terraform.kuma_enabled : booléen attendu", found)
+            self.assertIn("terraform.kuma_level : requis", found)
+
+    def test_unexposed_service_without_authentik_is_valid(self):
+        for cible in ("swarm", "proxmox"):
+            for auth in (None, "none"):
+                self.assertEqual(self.terraform_findings(auth, cible, cloudflare_dns_nb=0), "", (cible, auth))
+            self.assertEqual(self.terraform_findings("local", cible, cloudflare_dns_nb=0, authentik_mandatory=False), "")
+            self.assertIn("authentik_mandatory : false requis",
+                          self.terraform_findings("local", cible, cloudflare_dns_nb=0))
+
+    def test_exposed_service_without_authentik(self):
+        for cible in ("swarm", "proxmox"):
+            for auth in (None, "none"):
+                for mandatory in (False, True):
+                    found = self.terraform_findings(auth, cible, cloudflare_dns_nb=1, authentik_mandatory=mandatory)
+                    self.assertIn("0 requis sans authentification", found, (cible, auth, mandatory))
+            self.assertIn("authentik_mandatory : false requis",
+                          self.terraform_findings("local", cible, cloudflare_dns_nb=1))
+            self.assertEqual(self.terraform_findings("local", cible, cloudflare_dns_nb=1, authentik_mandatory=False), "")
+
+    def test_authentik_auth_refuses_mandatory_false(self):
+        self.assertEqual(self.terraform_findings("forwardauth", cloudflare_dns_nb=1), "")
+        self.assertIn("authentik_mandatory : false refusé",
+                      self.terraform_findings("forwardauth", cloudflare_dns_nb=0, authentik_mandatory=False))
+
+    def test_cloudflare_dns_nb_is_required(self):
+        self.assertIn("cloudflare_dns_nb : requis", self.terraform_findings("forwardauth"))
+        for bad in (-1, "0", True):
+            self.assertIn("cloudflare_dns_nb : requis",
+                          self.terraform_findings("forwardauth", cloudflare_dns_nb=bad), bad)
+
+    def test_local_auth_needs_a_source(self):
+        params = self.valid()
+        del params["oidc"], params["terraform"]["main_group"], params["terraform"]["publisher"]
+        params["auth_type"] = "local"
+        params["terraform"]["authentik_mandatory"] = False
+        self.assertIn("auth_source : requis", self.findings(self.run_with(params)))
+        params["auth_source"] = "route en place : securedLocalAuth"
+        self.assertEqual(verdict(self.run_with(params)), OK)
+        params["auth_type"] = "none"
+        self.assertIn("auth_source : sans objet", self.findings(self.run_with(params)))
+
+    def test_disabled_supervision_is_traced(self):
+        sibling = self.REL.replace("parametres.json", "preselection.json")
+        params = self.valid()
+        del params["terraform"]["kuma_level"]
+        params["terraform"]["kuma_enabled"] = False
+        exposition = {"recommande": "1", "alternatives": ["0"]}
+        self.p.write(sibling, json.dumps({"exposition": exposition, "kuma": {"recommande": "WARN"}}))
+        self.assertIn("non tracé", self.findings(self.run_with(params)))
+        self.p.write(sibling, json.dumps({"exposition": exposition, "kuma": {"sans_objet": "kuma_enabled = false : x"}}))
+        self.assertEqual(verdict(self.run_with(params)), OK)
+
+    def test_exposure_matches_preselection(self):
+        sibling = self.REL.replace("parametres.json", "preselection.json")
+        params = self.valid()
+        self.p.write(sibling, json.dumps({"exposition": {"recommande": "0", "deduit": True}}))
+        self.assertIn("non proposée par preselection.json", self.findings(self.run_with(params)))
+        self.p.write(sibling, json.dumps({"exposition": {"recommande": "0", "alternatives": ["1"]}}))
+        self.assertEqual(verdict(self.run_with(params)), OK)
+        self.p.write(sibling, "{}")
+        self.assertIn("non proposée", self.findings(self.run_with(params)))
+        params["terraform"]["cloudflare_dns_nb"] = 0
+        self.assertEqual(verdict(self.run_with(params)), OK)
+
     def test_kuma_level_applies_to_proxmox(self):
         params = self.valid()
         params["cible"] = "proxmox"
         for k in ("storage", "traefik_network"):
             params.pop(k)
-        params["terraform"] = {"kuma_level": "FATAL"}
+        params["terraform"] = {"cloudflare_dns_nb": 1, "kuma_level": "FATAL"}
         self.assertEqual(verdict(self.run_with(params)), OK)
         del params["terraform"]
         self.assertIn("terraform : requis", self.findings(self.run_with(params)))
-        params["terraform"] = {"kuma_level": "FATAL", "icons": "proxmox"}
+        params["terraform"] = {"cloudflare_dns_nb": 1, "kuma_level": "FATAL", "icons": "proxmox"}
         self.assertIn("terraform.icons : clé inconnue", self.findings(self.run_with(params)))
 
     def test_missing_fqdn_is_gap(self):
@@ -578,7 +677,7 @@ class TestRequiredParameters(unittest.TestCase):
         params["cible"] = "proxmox"
         for k in ("storage", "traefik_network"):
             del params[k]
-        params["terraform"] = {"kuma_level": "WARN"}
+        params["terraform"] = {"cloudflare_dns_nb": 1, "kuma_level": "WARN"}
         self.assertEqual(verdict(self.run_with(params)), OK)
 
     def test_valkey_enabled_requis_sur_proxmox_aussi(self):
@@ -586,7 +685,7 @@ class TestRequiredParameters(unittest.TestCase):
         params["cible"] = "proxmox"
         for k in ("storage", "traefik_network", "valkey_enabled"):
             del params[k]
-        params["terraform"] = {"kuma_level": "WARN"}
+        params["terraform"] = {"cloudflare_dns_nb": 1, "kuma_level": "WARN"}
         self.assertIn("valkey_enabled : booléen requis", self.findings(self.run_with(params)))
         params["valkey_enabled"] = True
         self.assertEqual(verdict(self.run_with(params)), OK)
@@ -1122,6 +1221,8 @@ class TestPreselectionComplete(unittest.TestCase):
             "fqdn": {"recommande": "sync-in.example.test", "deduit": True,
                      "justification": "convention du Homelab : nom de la stack sous le domaine",
                      "source": "environnement-homelab"},
+            "exposition": {"recommande": "1", "alternatives": ["0"], "justification": "application courante",
+                           "source": "https://sync-in.com/docs/"},
             "storage": {"server": "truenas", "paths": ["/mnt/datas/${ENVIRONMENT}/services/sync-in"]},
             "vault": {"secrets": [{"nom": "SYNC_IN_KEY", "besoin": "clé de chiffrement exigée par la documentation",
                                    "categorie": "generable", "etat": "a_renseigner"}],
@@ -1163,6 +1264,19 @@ class TestPreselectionComplete(unittest.TestCase):
         p["valkey"] = {"sans_objet": "hors périmètre"}
         self.assertEqual(verdict(self.run_with(p)), OK)
 
+    def test_exposition_required_and_checked(self):
+        p = self.valid()
+        del p["exposition"]
+        self.assertIn("exposition : requis", self.findings(self.run_with(p)))
+        p["exposition"] = {"recommande": 0, "justification": "x", "source": "y"}
+        found = self.findings(self.run_with(p))
+        self.assertIn("exposition.recommande", found)
+        self.assertIn("`deduit: true` requis", found)
+        p["exposition"] = {"recommande": "0", "deduit": True, "justification": "x", "source": "y"}
+        self.assertIn("réservé à une stack existante", self.findings(self.run_with(p)))
+        p["cibles"] = {"actuelle": "docker-swarm"}
+        self.assertEqual(verdict(self.run_with(p)), OK)
+
     def test_kuma_level_must_be_known(self):
         p = self.valid()
         p["kuma"]["recommande"] = "CRITICAL"
@@ -1173,6 +1287,8 @@ class TestPreselectionComplete(unittest.TestCase):
         p["kuma"] = {"options": ["FATAL", "ERROR", "WARN", "INFO"], "justification": "doute Laya", "source": "https://x.io/"}
         self.assertEqual(verdict(self.run_with(p)), OK)
         p["kuma"] = {"sans_objet": "cible Proxmox"}
+        self.assertIn("kuma.sans_objet", self.findings(self.run_with(p)))
+        p["kuma"] = {"sans_objet": "kuma_enabled = false : « pas de supervision »"}
         self.assertEqual(verdict(self.run_with(p)), OK)
 
     def test_main_group_must_be_a_known_authentik_group(self):

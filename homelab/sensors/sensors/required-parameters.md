@@ -39,6 +39,7 @@ Check déterministe exécuté par le Tech Lead **au stage** [`required-parameter
   "valkey_enabled": false,
   "database_service": "mariadb",
   "terraform": {
+    "cloudflare_dns_nb": 1,
     "kuma_level": "WARN",
     "main_group": "<groupe Authentik validé>",
     "oauth_additionnal_mapping": "<groupe additionnel, facultatif>",
@@ -67,13 +68,33 @@ Check déterministe exécuté par le Tech Lead **au stage** [`required-parameter
 | `cible` | Requis | `swarm` ou `proxmox` (cible validée au gate léger `intent-scope-approval` ou au message du Cadrage). |
 | `auth_type` | Optionnel | `none`, `local`, `forwardauth`, `oidc`. |
 | `fqdn` | Requis | Nom de domaine complet, sous le domaine de [`environnement-homelab`](../../common/protocols/environnement-homelab.md) (`HOMELAB_DOMAIN` absente : `⛔`). |
+| `auth_source` | Requis | Si `auth_type` = `local`, absent sinon : documentation ou route en place qui atteste l'authentification locale. |
 | `oidc` | Requis | Si `auth_type` = `oidc`, absent sinon. `idp` = `authentik` ; `client_name` non vide ; `redirect_uri` commence par `https://<fqdn>/` ; `scopes` contient `openid`. |
 | `storage` | Requis | Si `cible` = `swarm`. `server` = serveur NFS de [`environnement-homelab`](../../common/protocols/environnement-homelab.md) ; chaque chemin = `nfs_path` du même fichier. |
 | `traefik_network` | Requis | Si `cible` = `swarm`. Réseau listé dans [`environnement-homelab`](../../common/protocols/environnement-homelab.md). |
 | `valkey_enabled` | Requis | Booléen, `swarm` et `proxmox`. |
 | `database_service` | Optionnel | `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
-| `terraform` | Requis | Clés : `kuma_level` (`FATAL`, `ERROR`, `WARN`, `INFO` ; Docker Swarm **et** Proxmox), puis, Docker Swarm seulement : `icons` (minuscules, chiffres, `.`, `_`, `-`), `main_group` (groupe de [`preselection`](../../common/stages/cadrage/preselection.md) ; requis si `auth_type` = `forwardauth` ou `oidc`, absent sinon), `oauth_additionnal_mapping` (facultatif, `oidc` seulement : groupe de la même liste, différent de `main_group`), `publisher` (liste d'une entrée non vide ; requis si `auth_type` = `oidc`, absent sinon). Les tableaux `kuma_*` n'en font pas partie. Collecte : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) « Détail : Terraform ». |
+| `terraform` | Requis | Clés communes à Docker Swarm et Proxmox : `cloudflare_dns_nb`, `kuma_level`, `kuma_enabled`, `authentik_mandatory` (règles : « Supervision et exposition » ci-dessous). Docker Swarm seulement : `icons` (minuscules, chiffres, `.`, `_`, `-`), `main_group` (groupe de [`preselection`](../../common/stages/cadrage/preselection.md) ; requis si `auth_type` = `forwardauth` ou `oidc`, absent sinon), `oauth_additionnal_mapping` (facultatif, `oidc` seulement : groupe de la même liste, différent de `main_group`), `publisher` (liste d'une entrée non vide ; requis si `auth_type` = `oidc`, absent sinon). Les tableaux `kuma_*` n'en font pas partie. Collecte : [`required-parameters-collection`](../../common/stages/cadrage/required-parameters-collection.md) « Step 5 ». |
 | `vault` | Requis | `secrets` et `variables`, listes (éventuellement vides) d'objets `{nom, besoin, categorie?, etat}`. **Aucun champ de valeur**, sauf la clé de version. Règles de champs : voir « Champs de `vault` » ci-dessous. |
+
+### Supervision et exposition
+
+| Clé de `terraform` | Règle |
+| --- | --- |
+| `kuma_enabled` | Booléen, absente = `true`. `true` : `kuma_level` requis (`FATAL`, `ERROR`, `WARN`, `INFO`). `false` : `kuma_level` interdit. |
+| `cloudflare_dns_nb` | Requis : entier positif ou nul, `0` = non exposé. |
+| `authentik_mandatory` | Booléen, absente = `true`. `false` requis si `auth_type` = `local`, refusé si `forwardauth` ou `oidc`. |
+
+| Service sans Authentik (`auth_type` absent, `none` ou `local`) | Verdict |
+| --- | --- |
+| `auth_type` absent ou `none`, `cloudflare_dns_nb` = `0` | Conforme |
+| `auth_type` = `local` et `authentik_mandatory` = `false`, exposé ou non | Conforme |
+| Exposé, `auth_type` absent ou `none` | Écart |
+| `auth_type` = `local` sans `authentik_mandatory` = `false` | Écart |
+
+Avec un `preselection.json` dans le même répertoire, un `cloudflare_dns_nb` > 0 doit être la valeur `recommande` ou une `alternatives` de sa section `exposition` ; sinon écart.
+
+Avec un `preselection.json` dans le même répertoire, `kuma_enabled` = `false` exige sa section `kuma` en `sans_objet` ; sinon écart.
 
 Contrôles transverses :
 - **Clé de version** : `cible` = `swarm` exige `VERSION` ou `VERSION_<SERVICE>` dans `vault.variables`, sauf `--scope infra-terraform`.

@@ -62,7 +62,13 @@ Déduit des middlewares Traefik configurés pour le service. La table de décisi
 
 ### 2. Nombre de services DNS à exposer (`cloudflare_dns_nb`)
 
-Règle de décision : compter les **noms d'hôte publics distincts** exposés par les règles Traefik de la stack (`traefik.http.routers.<r>.rule=Host(…)`). Chaque nom d'hôte public = 1 CNAME à créer dans Cloudflare.
+La valeur validée au cadrage (`cloudflare_dns_nb` des paramètres collectés) prime. Sans elle :
+
+- nouveau service de gestion, de supervision ou sensible (sécurité du Homelab, données), ou doute : `0`, et demander à l'humain s'il veut l'exposer ;
+- autre service : le nombre d'hôtes publics, affiché à l'humain qui peut le baisser à `0` ;
+- service existant : la valeur en place.
+
+Règle de comptage d'un service exposé : compter les **noms d'hôte publics distincts** exposés par les règles Traefik de la stack (`traefik.http.routers.<r>.rule=Host(…)`). Chaque nom d'hôte public = 1 CNAME à créer dans Cloudflare.
 
 Exemples :
 
@@ -73,7 +79,7 @@ Cas limites :
 
 - Plusieurs routeurs sur le même hôte (ex. routeur supplémentaire `PathPrefix(`/api`)` sur le même domaine) : compter les hôtes, pas les routeurs → toujours 1 CNAME.
 - Service purement interne (pas de règle `Host` publique, exposition réseau interne uniquement) : non compté.
-- Service exposé publiquement sans authentification centralisée (middleware `securedNoAuth`, `securedNoSSO`, `securedLocalAuth`) : validation obligatoire de l'humain avant de compter son CNAME — voir [references/authentification.md](references/authentification.md).
+- Service exposé publiquement sans authentification centralisée (middleware `securedNoAuth`, `securedNoSSO`, `securedLocalAuth`) : exposable seulement avec une authentification locale et `authentik_mandatory = false`, validés par l'humain — voir [references/authentification.md](references/authentification.md).
 - Règle wildcard ou `HostRegexp` rendant le nombre d'hôtes incertain → demander à l'humain.
 
 ### 3. Domaine de la stack
@@ -88,6 +94,8 @@ Cas limites :
 - Fonction absente du fichier de référence (aucun domaine ne convient) : ne jamais créer un nouveau domaine ni une variante orthographique → demander à l'humain.
 
 ### 4. Criticité de la stack (`kuma_level`)
+
+La supervision est active par défaut (`kuma_enabled = true`), sans question. `kuma_enabled = false` uniquement si l'humain le précise : ni `kuma_level` ni autre `kuma_*`. `kuma_notification_names` vaut `nodered`, sauf indication contraire.
 
 Règle de décision : proposer un niveau parmi `FATAL` / `ERROR` / `WARN` / `INFO` selon le type du service, d'après le guide de choix du fichier de référence [references/criticites-kuma.md](references/criticites-kuma.md), puis faire valider le niveau par l'humain dès qu'un doute subsiste.
 

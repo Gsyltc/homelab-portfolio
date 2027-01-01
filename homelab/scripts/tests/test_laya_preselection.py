@@ -120,6 +120,9 @@ class Base(unittest.TestCase):
         ]
 
     def write_preselection(self, data: dict) -> None:
+        # Section écrite par le stage, pas par le script : requise par le sensor.
+        data = {"exposition": {"recommande": "1", "alternatives": ["0"], "justification": "application courante",
+                               "source": LINK}, **data}
         self.preselection.write_text(json.dumps(data), encoding="utf-8")
 
     def write_manifest(self, pages: list[dict]) -> None:

@@ -16,7 +16,7 @@ requires_stage: [stack-detection, official-documentation, deployment-target-pres
 sensors: [preselection-complete]
 scopes: [stack-update, new-stack, config-change, security-patch, infra-terraform]
 inputs: "Stack détectée, documentation officielle, cibles disponibles, scope et cible retenus"
-outputs: "preselection.json : authentification, base de données, criticité Uptime Kuma, groupes Authentik, Valkey, réseau Traefik, FQDN, stockage et liste Vault, chacun avec sa justification"
+outputs: "preselection.json : authentification, base de données, criticité Uptime Kuma, groupes Authentik, Valkey, réseau Traefik, FQDN, exposition, stockage et liste Vault, chacun avec sa justification"
 ---
 
 # Pré-sélection du COMMENT
@@ -53,7 +53,7 @@ python3 "$CORE_HOME/homelab/scripts/existing_config.py" --work-dir "${WORK_DIREC
 ```
 
 - `sections` : recopier telles quelles dans `preselection.json`.
-- `non_lues` : aucune valeur déduite à la main. Ligne à choix : `options`, motif en `justification`, fichier en `source` ; `groupe_additionnel` : `propositions` vides ; `fqdn` : le demander à l'humain (halt-and-ask).
+- `non_lues` : aucune valeur déduite à la main. Ligne à choix : `options`, motif en `justification`, fichier en `source` ; `groupe_additionnel` : `propositions` vides ; `fqdn` et `exposition` : le demander à l'humain (halt-and-ask).
 - Code 2 : stack introuvable, halt-and-ask.
 - `sans_objet`, prioritaire sur la sortie du script : règles des steps suivants ; `main_group` si `auth` (Step 2) n'est ni `forwardauth` ni `oidc` ; `groupe_additionnel` si `auth` n'est pas `oidc`.
 
@@ -63,9 +63,11 @@ python3 "$CORE_HOME/homelab/scripts/existing_config.py" --work-dir "${WORK_DIREC
 
 | Section | Valeur actuelle lue dans |
 | --- | --- |
-| `auth` | La configuration de la stack (règle de la skill `configuration-applications`) |
+| `auth` | La configuration de la stack. Middleware `securedLocalAuth` sur la route en place (lue en lecture seule, ou label du compose) : `local`. Route illisible ou ambiguë : `options` |
 | `database` | La configuration de la stack |
 | `valkey`, stack Proxmox | Sa configuration (`true` si elle se connecte à Valkey ou Redis, sinon `options`, jamais `false`) |
+
+**Supervision** : active par défaut (`kuma_enabled = true`), sans question ni décision. `kuma_enabled = false` uniquement si l'humain le précise : passer `--sans-objet kuma="kuma_enabled = false : <citation de la demande>"` ; sur une stack existante, la section `kuma` vaut `{"sans_objet": "kuma_enabled = false : <citation de la demande ou configuration en place>"}`.
 
 **Nouvelle stack, pages** : lire la documentation officielle (artefact `lien_documentation_officielle`) **une seule fois** : un fichier texte par page, hors dépôt, et un manifeste JSON qui affecte chaque page aux décisions concernées.
 
@@ -120,6 +122,18 @@ N'arrête que le serveur démarré par le script. Code 2 : corriger l'entrée (m
 - Nouvelle stack : `<stack_name>.<domaine du homelab>` ([`environnement-homelab`](../../protocols/environnement-homelab.md), source unique), calculé par `python3 "$CORE_HOME/homelab/scripts/fqdn.py" --stack "<stack>" [--sous-domaine "<préfixe>"]`. `--sous-domaine` : convention différente des stacks existantes. Avant l'appel, `<stack>` respecte `^[a-z0-9-]+$` et `<préfixe>` `^[a-z0-9.-]+$` ; sinon halt-and-ask, sans lancer la commande. Code 2 : aucun FQDN, halt-and-ask.
 - Nouvelle stack : `deduit: true`, sauf deux noms plausibles : `alternatives`. Stack existante à plusieurs URL : aucune proposition (Step 1).
 - Un `Corriger` limité au sous-domaine se recompose avec `--sous-domaine`.
+
+`exposition` (`cloudflare_dns_nb`, écrite dans ce Step) :
+
+| Service | `recommande` | Alternative |
+| --- | --- | --- |
+| Nouveau, de gestion, de supervision ou sensible (impact sur la sécurité du Homelab ou des données) | `0` | `alternatives` : le nombre d'hôtes publics. La ligne demande à l'humain s'il veut exposer le service |
+| Autre nouveau service | Nombre d'hôtes publics (`1` en général) | `alternatives: ["0"]` |
+| Stack existante | Valeur en place (script du Step 1) | `deduit: true` |
+
+- En cas de doute sur la sensibilité : le service est sensible.
+- `justification` : le classement retenu et sa raison. `source` : documentation officielle ou configuration actuelle.
+- Les lignes `exposition` et `auth` sont validées au gate du Cadrage, dans le tableau du message.
 
 ### Step 5 — Stockage (`storage`)
 

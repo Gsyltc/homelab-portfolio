@@ -34,7 +34,9 @@ Prérequis ADR : si `adr_service` existe, lancer le [contrôle avant la Producti
 Le Tech Lead ordonne au **Spécialiste Terraform** (mission + mention valide) de créer / modifier les **variables Terraform** de la stack (skill `configuration-applications`).
 
 - La délégation se fait **en parallèle** de celle au Spécialiste Docker (deux sous-issues de l'étape 1). Verrou par artefact : [`governance-security.md`](../../protocols/governance-security.md) § concurrence.
-- Les variables sont cohérentes avec les **paramètres collectés en Cadrage** : auth, `cloudflare_dns_nb`, domaine / FQDN d'exposition, etc. `kuma_level`, `icons`, `main_group` et `publisher` sont repris de `terraform` dans `parametres.json` : aucune question à l'humain pour eux.
+- Les variables sont cohérentes avec les **paramètres collectés en Cadrage** : auth, `cloudflare_dns_nb`, domaine / FQDN d'exposition, etc. `cloudflare_dns_nb`, `kuma_level`, `kuma_enabled`, `authentik_mandatory`, `icons`, `main_group` et `publisher` sont repris de `terraform` dans `parametres.json` : aucune question à l'humain pour eux.
+- `config.tfvars` porte toujours `kuma_enabled` (`true` par défaut). Avec `false`, aucun autre `kuma_*`. `kuma_notification_names` : défaut `nodered`, écrit seulement s'il diffère.
+- `authentik_mandatory = false` est écrit pour un service à authentification locale, absent sinon.
 - La sous-issue Terraform passe en cours dès que son travail démarre. Cycle : [`stage-protocol.md` § Cycle de statut des sous-issues & barrière de stage](../../protocols/stage-protocol.md#cycle-de-statut-des-sous-issues--barrière-de-stage).
 
 Sur scope `new-stack` / `infra-terraform`, ce stage est **obligatoire et inconditionnel** : le Tech Lead ne peut ni le sauter ni le déclarer « non requis ». Ne pas produire le livrable `.tfvars` sur ces scopes est un **écart bloquant** (frontière `phase3-phase4`), non une décision légitime d'un coordinateur (invariant — SEC-1).

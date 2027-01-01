@@ -5,6 +5,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 
 ## [Non publié]
 
+### Changed
+- **Skills `configuration-applications` et `terraform-qa`** (HOM-860, ADR-0173) : `kuma_enabled`, `authentik_mandatory`, exposition validée au cadrage, `securedLocalAuth` classé en authentification locale ; `terraform-qa` exige les URL en clair et refuse `${SNI}`. `plugin.json` passe en `1.8.0`.
+
 ### Added
 - **Skill `agent-onboarding`** (HOM-833, ADR-0171) : les Tech Leads créent les agents authentifiés. `provision_agent_accounts.py` (commandes `rights`, `accounts`, `vault-identities`, `onboard`) crée le compte Authentik avec son App Password (clé jamais lue), l'entité, l'alias sur le montage `agent-jwt` et l'appartenance au groupe `gaston-agents`, contrôle les droits avant toute écriture et les demande à l'humain s'ils manquent, relit sur chaque entité son lien au groupe `gaston-agents` (échec s'il est absent), puis rappelle les étapes manuelles (App Password renseigné à la main, variables d'environnement, secret de l'agent). `provision` et `setup` restent humains. Tests hors ligne. `plugin.json` passe en `1.7.0`. Après la fusion : import de la skill dans le workspace, rattachement au Tech Lead et variable `VAULT_JWT_ACCESSOR`.
 

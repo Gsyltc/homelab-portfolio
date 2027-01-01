@@ -34,7 +34,7 @@ Statuer sur la validité d'un fichier de configuration Terraform (`.tf` / `.tfva
 
 - Il ne **modifie** jamais le fichier vérifié (ni ne propose de patch appliqué) : il constate les défauts, décrit la correction et renvoie à l'auteur, qui l'applique.
 - Il n'**exécute** jamais Terraform (`terraform init`, `plan`, `apply`, `destroy`, `validate`…) ni aucun outil de déploiement : la vérification est statique, par lecture du fichier.
-- Il ne juge pas la **posture de sécurité globale** de la stack (architecture, choix d'authentification, exposition) : seuls les défauts listés dans les points de contrôle sont dans son périmètre. Les deux exceptions ciblées sont l'absence de `${SNI}` et l'absence de secret en clair (points 4 et 5), traitées comme défauts critiques du fichier.
+- Il ne juge pas la **posture de sécurité globale** de la stack (architecture, choix d'authentification, exposition) : seuls les défauts listés dans les points de contrôle sont dans son périmètre. Les exceptions ciblées sont la cohérence de l'exposition avec l'authentification (point 3), l'absence de `${SNI}` et l'absence de secret en clair (points 4 et 5).
 
 ---
 
@@ -53,20 +53,22 @@ Vérifier les six points suivants. Chaque écart constaté devient une entrée d
 Le fichier doit respecter le **template de configuration de stack** — format de sortie officiel documenté dans
 [`../configuration-applications/references/template-stack.md`](../configuration-applications/references/template-stack.md), qui reste la source de vérité du format.
 
-- Les blocs **Général**, **Cloudflare** et **Uptime Kuma** sont présents avec toutes leurs variables.
+- Les blocs **Général**, **Cloudflare** et **Uptime Kuma** sont présents avec toutes leurs variables ; avec `kuma_enabled = false`, le bloc Uptime Kuma se réduit à cette ligne.
 - Les blocs **Authentik** (configuration commune, OAuth, ForwardAuth) ne sont écrits **que si** le mode correspondant est réellement utilisé par au moins un service : jamais de bloc vide ni de scalaire orphelin pour un mode non utilisé.
 - Chaque **tableau** a **une entrée par service** concerné, dans un ordre cohérent d'un tableau à l'autre.
 
 ### 3. Cohérence des variables
 
 - `name` et `domain` cohérents entre eux et avec le contenu de la stack.
-- `cloudflare_dns_nb` = **nombre d'hôtes publics distincts** exposés par la stack (voir [`references/cloudflare-dns-nb.md`](references/cloudflare-dns-nb.md)).
+- `cloudflare_dns_nb` = valeur validée au cadrage ; `0` = non exposé, sinon **nombre d'hôtes publics distincts** (voir [`references/cloudflare-dns-nb.md`](references/cloudflare-dns-nb.md)).
 - Type d'authentification cohérent : les sections Authentik présentes correspondent aux modes réellement utilisés, et un service n'apparaît que dans la section de son mode.
-- Criticité Kuma cohérente : `kuma_level` renseigné, et les tableaux `kuma_*` portent des valeurs **cohérentes avec ce niveau** (une entrée par service monitoré).
+- Service exposé sans section Authentik : `authentik_mandatory = false` présent et authentification locale attestée (`auth_type = local` des paramètres), sinon `cloudflare_dns_nb = 0` ; jamais avec une section Authentik.
+- `kuma_enabled = false` : aucun autre `kuma_*` (écart `critical` : le module créerait les moniteurs).
+- Criticité Kuma cohérente quand `kuma_enabled` vaut `true` : `kuma_level` renseigné, et les tableaux `kuma_*` portent des valeurs **cohérentes avec ce niveau** (une entrée par service monitoré).
 
 ### 4. Absence de `${SNI}` — défaut critique
 
-Aucun domaine ni URL ne doit apparaître **en clair** dans le fichier : ils passent par la variable / placeholder `${SNI}`. Tout domaine ou URL écrit en clair est un **défaut critique**.
+Les domaines et les URL sont écrits **en clair** dans le fichier. Toute occurrence de la variable `${SNI}` (ou `$SNI`) est un **défaut critique**.
 
 ### 5. Absence de secret en clair — défaut critique
 

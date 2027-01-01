@@ -6,20 +6,21 @@ Fichier de référence de la skill `configuration-applications`. Il regroupe tou
 
 ## Type d'authentification : règle de décision
 
-Règle de décision : examiner, pour chaque service exposé, ses labels Traefik et ses variables d'environnement / fichiers de configuration dans le docker compose, puis trancher entre les quatre cas.
+Règle de décision : examiner, pour chaque service exposé, ses labels Traefik et ses variables d'environnement / fichiers de configuration dans le docker compose, puis trancher entre les cas du tableau.
 
 Indices concrets permettant de trancher :
 
 | Cas | Middleware(s) du Homelab | Indices dans le docker compose |
 |---|---|---|
-| **Pas d'authentification** | `securedNoAuth`, `securedNoSSO`, `securedLocalAuth` | Aucun middleware d'authentification sur le routeur Traefik du service, et aucune trace OAuth / ForwardAuth dans les variables d'environnement ou fichiers de config montés. Seuls des labels Traefik « standards » sont présents (`rule`, `entrypoints`, `tls.certresolver`, `service.port`). |
+| **Pas d'authentification** | `securedNoAuth`, `securedNoSSO` | Aucun middleware d'authentification sur le routeur Traefik du service, et aucune trace OAuth / ForwardAuth dans les variables d'environnement ou fichiers de config montés. Seuls des labels Traefik « standards » sont présents (`rule`, `entrypoints`, `tls.certresolver`, `service.port`). |
+| **Authentification locale** | `securedLocalAuth` | L'application s'authentifie elle-même, sans Authentik. Route en place lue en lecture seule, ou label du compose. Aucune section Authentik ; écrire `authentik_mandatory = false`. |
 | **ForwardAuth** | `securedWithForwardAuth` | Un middleware `forwardAuth` est appliqué au routeur du service. Deux formes possibles : référence à un middleware Authentik existant (`traefik.http.routers.<r>.middlewares=<app>-outpost@authentik` ou `authentik@file`), ou définition locale (`traefik.http.middlewares.<m>.forwardauth.address=http://…/outpost.goauthentik.io/…`). Souvent accompagné d'un routeur dédié à l'outpost : `traefik.http.routers.<r>-outpost.rule=Path(`/outpost.goauthentik.io/`)`. → renseigner `forwardauth[]` (et `skip_path_regex[]` si nécessaire). |
 | **SAML** | *(retiré — non supporté, voir ADR-0020)* | SAML et LDAP ne sont plus pris en charge par le workflow ni ce template ; une stack requérant SAML est remontée à l'humain (réintégration tracée dans l'ADR-0020). |
 | **OAuth** | `securedWithOIDC` | Pas de middleware `forwardAuth` ; l'application est cliente OAuth2/OIDC : variables contenant `OAUTH` ou `OIDC` (`OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `OIDC_ISSUER`…), URI de callback de type `/oauth2/callback` ou `/authorization-code/callback`, URLs Authentik de la forme `/application/o/<slug>/authorize` ou `/token`. → renseigner `oauth[]`, `allowed_redirect_uris[][]`. |
 
 La colonne « Middleware(s) du Homelab » donne la correspondance officielle entre les middlewares nommés du provider fichier (`<nom>@file`) et le type d'authentification : c'est l'indice prioritaire dès qu'un middleware de cette liste est référencé sur le routeur du service.
 
-**Pour `securedNoAuth`, `securedNoSSO` et `securedLocalAuth` (pas d'authentification) : validation obligatoire de l'humain pour décider si le DNS du service doit être exposé publiquement, le service n'étant protégé par aucune sécurité centralisée.**
+**Exposition sans Authentik** : un service exposé (`cloudflare_dns_nb` > 0) exige une authentification locale et `authentik_mandatory = false`, validés par l'humain. Avec `securedNoAuth` ou `securedNoSSO` et sans authentification propre : `cloudflare_dns_nb = 0`.
 
 Exemple ForwardAuth :
 
@@ -39,7 +40,7 @@ environment:
 
 Cas limites :
 
-- Service non exposé par Traefik (aucun label Traefik) : il n'a pas d'intégration Authentik → cas « Pas d'authentification », même si l'application possède son propre login interne (un login applicatif natif n'est pas une intégration Authentik et ne remplit aucune section OAuth/ForwardAuth).
+- Service non exposé par Traefik (aucun label Traefik) : il n'a pas d'intégration Authentik → aucune intégration Authentik ; « Authentification locale » si l'application possède son propre login, sinon « Pas d'authentification ». Un login interne (un login applicatif natif n'est pas une intégration Authentik et ne remplit aucune section OAuth/ForwardAuth).
 - Middleware référencé mais défini hors du compose (provider fichier ou dynamique) : se baser sur la colonne « Middleware(s) du Homelab » de la table ci-dessus ; si le nom n'y figure pas et que sa nature reste incertaine → demander à l'humain.
 - Un même service présentant à la fois un middleware `forwardAuth` ET des variables OAuth : ambiguïté → demander à l'humain.
 - Stack multi-services avec des modes différents : classer chaque service indépendamment ; un service n'apparaît que dans la section du template correspondant à son propre mode.
@@ -51,6 +52,7 @@ Un service n'apparaît que dans la section du template correspondant à son prop
 | Cas | Section / variables du template à remplir |
 |---|---|
 | **Pas d'authentification** | Aucune section Authentik pour ce service. Si aucun service de la stack n'utilise Authentik : aucune section Authentik du tout (ni commune, ni OAuth/ForwardAuth). |
+| **Authentification locale** | Aucune section Authentik ; `authentik_mandatory = false`. |
 | **ForwardAuth** | « Authentik - ForwardAuth » : `forwardauth[]` (+ `skip_path_regex[]` si nécessaire). |
 | **OAuth** | « Authentik - OAuth » : `oauth[]`, `allowed_redirect_uris[][]`, plus les scalaires `oauth_email_verified` et `oauth_additionnal_mapping`. |
 

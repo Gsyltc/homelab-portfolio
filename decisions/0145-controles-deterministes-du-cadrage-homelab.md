@@ -110,6 +110,7 @@ Classer la nature du service par le modèle.
   - Les motifs partagés couvrent les deux sensors du Cadrage et le contrôle des ADR de service. La détection des livrables et celle des messages gardent leurs propres motifs.
   - Dans les JSON, une valeur hors guillemets faite de lettres seules n'est pas détectée ; la liste des jetons reconnus est finie.
 - `2026-12-28` — Remplacée en partie par [ADR-0157](0157-adr-de-service-apres-les-decisions-de-cadrage.md) : le statut de l'ADR est contrôlé avant la production, plus pendant le cadrage.
+- `2027-01-01` — Lecture d'une stack existante : l'exposition est lue aussi (variable absente = `0`, défaut du module), et `kuma_enabled = false` donne une supervision sans objet ([ADR-0173](0173-homelab-supervision-et-exposition-declarees-par-service.md)).
 
 ## Références
 
