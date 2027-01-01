@@ -4,7 +4,9 @@ Fichier de référence de la skill `terraform-qa`, pour le contrôle de cohéren
 
 ## Règle
 
-`cloudflare_dns_nb` = **nombre de noms d'hôte publics distincts** exposés par la stack. Chaque nom d'hôte public distinct correspond à **un CNAME** à créer dans Cloudflare.
+La valeur validée au cadrage prime : `0` pour un service non exposé, même avec une règle `Host`.
+
+Pour un service exposé, `cloudflare_dns_nb` = **nombre de noms d'hôte publics distincts** exposés par la stack. Chaque nom d'hôte public distinct correspond à **un CNAME** à créer dans Cloudflare.
 
 Lors de la vérification, la valeur écrite dans le fichier doit être **égale** au nombre d'hôtes publics distincts que la configuration expose. Un écart est un défaut de cohérence à signaler (RENVOI).
 

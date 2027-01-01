@@ -33,9 +33,10 @@ ID = "required-parameters"
 
 
 KEYS = {"stack_name", "cible", "auth_type", "fqdn", "oidc", "storage", "traefik_network",
-        "valkey_enabled", "database_service", "terraform", "vault"}
+        "valkey_enabled", "database_service", "terraform", "vault", "auth_source"}
 OIDC_KEYS = {"idp", "client_name", "redirect_uri", "scopes"}
-TERRAFORM_KEYS = {"kuma_level", "main_group", "oauth_additionnal_mapping", "icons", "publisher"}
+DECLARED_KEYS = {"kuma_level", "kuma_enabled", "cloudflare_dns_nb", "authentik_mandatory"}  # Swarm et Proxmox
+TERRAFORM_KEYS = DECLARED_KEYS | {"main_group", "oauth_additionnal_mapping", "icons", "publisher"}
 KUMA_LEVELS = {"FATAL", "ERROR", "WARN", "INFO"}
 AUTHENTIK_AUTH = {"forwardauth", "oidc"}  # types qui passent par Authentik : main_group requis
 ICON_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
@@ -112,6 +113,12 @@ def check(params: dict, scope: str | None = None) -> tuple[list[str], list[str]]
     if auth is not None and auth not in AUTH_TYPES:
         gaps.append(f"auth_type : valeurs {sorted(AUTH_TYPES)}")
 
+    if auth == "local":
+        if not _nonempty_str(params.get("auth_source")):
+            gaps.append("auth_source : requis si auth_type = local (documentation ou route en place)")
+    elif "auth_source" in params:
+        gaps.append("auth_source : sans objet si auth_type ≠ local")
+
     fqdn = params.get("fqdn")
     check_fqdn(fqdn, gaps, missing_src)
 
@@ -179,15 +186,50 @@ def _check_swarm(params: dict, stack, gaps: list[str], missing_src: list[str]) -
         gaps.append(f"traefik_network : réseau inconnu (attendus : {', '.join(sorted(nets))})")
 
 
+def _flag(tf: dict, key: str, gaps: list[str]) -> bool:
+    """Booléen, vrai par défaut ; toute autre valeur est un écart et vaut vrai (le plus strict)."""
+    value = tf.get(key, True)
+    if isinstance(value, bool):
+        return value
+    gaps.append(f"terraform.{key} : booléen attendu (true ou false)")
+    return True
+
+
+def _check_kuma(tf: dict, gaps: list[str]) -> None:
+    """Supervision active par défaut : `kuma_level` requis, sauf `kuma_enabled = false`."""
+    if _flag(tf, "kuma_enabled", gaps):
+        if tf.get("kuma_level") not in KUMA_LEVELS:
+            gaps.append(f"terraform.kuma_level : requis, valeurs {sorted(KUMA_LEVELS)}")
+    elif "kuma_level" in tf:
+        gaps.append("terraform.kuma_level : sans objet si kuma_enabled = false")
+
+
+def _check_exposure(tf: dict, auth, gaps: list[str]) -> None:
+    """Authentification locale : `authentik_mandatory = false` ; exposé sans Authentik : authentification locale."""
+    mandatory = _flag(tf, "authentik_mandatory", gaps)
+    if auth in AUTHENTIK_AUTH and not mandatory:
+        gaps.append("terraform.authentik_mandatory : false refusé si auth_type = forwardauth ou oidc")
+    if auth == "local" and mandatory:
+        gaps.append("terraform.authentik_mandatory : false requis si auth_type = local")
+    dns = tf.get("cloudflare_dns_nb")
+    if type(dns) is not int or dns < 0:
+        gaps.append("terraform.cloudflare_dns_nb : requis, entier positif ou nul (0 = non exposé)")
+        return
+    if dns == 0 or auth in AUTHENTIK_AUTH:
+        return
+    if auth != "local":
+        gaps.append("terraform.cloudflare_dns_nb : 0 requis sans authentification (auth_type absent ou none)")
+
+
 def _check_terraform(params: dict, cible: str, auth, gaps: list[str], missing_src: list[str]) -> None:
     """Paramètres de `config.tfvars` collectés au Cadrage (mêmes noms que les variables Terraform)."""
     tf = params.get("terraform")
     if not isinstance(tf, dict):
-        gaps.append("terraform : requis (kuma_level ; sur Docker Swarm aussi icons, + main_group / publisher selon auth_type)")
+        gaps.append("terraform : requis (cloudflare_dns_nb, kuma_level ; sur Docker Swarm aussi icons, + main_group / publisher selon auth_type)")
         return
-    _unknown(tf, TERRAFORM_KEYS if cible == "swarm" else {"kuma_level"}, "terraform.", gaps)
-    if tf.get("kuma_level") not in KUMA_LEVELS:
-        gaps.append(f"terraform.kuma_level : requis, valeurs {sorted(KUMA_LEVELS)}")
+    _unknown(tf, TERRAFORM_KEYS if cible == "swarm" else DECLARED_KEYS, "terraform.", gaps)
+    _check_kuma(tf, gaps)
+    _check_exposure(tf, auth, gaps)
     if cible != "swarm":
         return  # icons, groupes et publisher : Docker Swarm seulement
     icons = tf.get("icons")
@@ -223,6 +265,36 @@ def _check_terraform(params: dict, cible: str, auth, gaps: list[str], missing_sr
         gaps.append("terraform.publisher : sans objet si auth_type ≠ oidc")
 
 
+def _check_proposed_exposure(ctx: Ctx, rel: str, params: dict, gaps: list[str]) -> None:
+    """L'exposition retenue est `0` ou une valeur proposée par `preselection.json` (même répertoire)."""
+    tf = params.get("terraform")
+    dns = tf.get("cloudflare_dns_nb") if isinstance(tf, dict) else None
+    sibling = str(Path(rel).with_name("preselection.json"))
+    if type(dns) is not int or dns <= 0 or not (ctx.root / sibling).is_file():
+        return
+    try:
+        section = json.loads(ctx.text(sibling))["exposition"]
+        proposed = [section["recommande"], *section.get("alternatives", [])]
+    except (ValueError, KeyError, TypeError):
+        proposed = []
+    if str(dns) not in proposed:
+        gaps.append("terraform.cloudflare_dns_nb : valeur non proposée par preselection.json (section exposition)")
+
+
+def _check_disabled_trace(ctx: Ctx, rel: str, params: dict, gaps: list[str]) -> None:
+    """`kuma_enabled = false` : `preselection.json` (même répertoire) trace la désactivation."""
+    tf = params.get("terraform")
+    sibling = str(Path(rel).with_name("preselection.json"))
+    if not (isinstance(tf, dict) and tf.get("kuma_enabled") is False) or not (ctx.root / sibling).is_file():
+        return
+    try:
+        traced = "sans_objet" in json.loads(ctx.text(sibling))["kuma"]
+    except (ValueError, KeyError, TypeError):
+        traced = False
+    if not traced:
+        gaps.append("terraform.kuma_enabled : false non tracé dans preselection.json (kuma.sans_objet)")
+
+
 def run(ctx: Ctx) -> list[Result]:
     results: list[Result] = []
     for rel in ctx.targets:
@@ -235,6 +307,8 @@ def run(ctx: Ctx) -> list[Result]:
             results.append(Result(ID, rel, UNAVAILABLE, "indisponible : objet JSON attendu"))
             continue
         gaps, missing_src = check(params, ctx.scope)
+        _check_proposed_exposure(ctx, rel, params, gaps)
+        _check_disabled_trace(ctx, rel, params, gaps)
         if missing_src:
             results.append(Result(ID, rel, UNAVAILABLE, "indisponible : source de référence illisible",
                                   missing_src + gaps))

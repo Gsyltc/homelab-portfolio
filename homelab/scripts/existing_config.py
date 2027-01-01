@@ -3,7 +3,7 @@
 
   existing_config.py --work-dir D --stack S --cible <docker-swarm|proxmox>
 
-Lit `config.tfvars` (criticité Uptime Kuma, groupes Authentik, FQDN) et, sur Docker Swarm, le compose
+Lit `config.tfvars` (criticité Uptime Kuma et `kuma_enabled`, exposition, groupes Authentik, FQDN) et, sur Docker Swarm, le compose
 (réseau Traefik, Valkey). L'authentification et la base de données ne sont pas lues ici.
 
 Sortie JSON : `sections` (prêtes à recopier dans `preselection.json`) et `non_lues` (section -> motif).
@@ -104,6 +104,14 @@ def _scalar(text: str, key: str) -> list[str]:
     return re.findall(rf'^[ \t]*{key}[ \t]*=[ \t]*"([^"\n]*)"', text, re.M)
 
 
+def _number(text: str, key: str) -> list[str]:
+    return re.findall(rf'^[ \t]*{key}[ \t]*=[ \t]*([0-9]{{1,2}})[ \t]*$', text, re.M)
+
+
+def _declared(text: str, key: str) -> bool:
+    return re.search(rf'^[ \t]*{key}[ \t]*=', text, re.M) is not None
+
+
 def _fqdns(text: str) -> list[str]:
     start = SERVICE_URL_RE.search(text)
     end = text.find("]", start.end()) if start else -1
@@ -135,13 +143,21 @@ def read(work: Path, stack: str, target: str) -> dict | None:
 
     tf_rel = f"{tf_dir}/config.tfvars"
     tfvars = _read(work, tf_rel) if tf_dir in found else None
-    names = ["kuma", "fqdn"] + (["main_group", "groupe_additionnel"] if target == SWARM else [])
+    names = ["kuma", "fqdn", "exposition"] + (["main_group", "groupe_additionnel"] if target == SWARM else [])
     if target != SWARM:
         sections.update({name: {"sans_objet": "cible non Docker Swarm"} for name in ("main_group", "groupe_additionnel")})
     if tfvars is None:
         unread.update({name: f"{tf_rel} absent ou illisible" for name in names})
     else:
-        keep("kuma", *_single(_scalar(tfvars, "kuma_level"), contract_values("kuma-level-preselection")), tf_rel)
+        if set(re.findall(r'^[ \t]*kuma_enabled[ \t]*=[ \t]*(true|false)[ \t]*$', tfvars, re.M)) == {"false"}:
+            sections["kuma"] = {"sans_objet": f"kuma_enabled = false : configuration en place ({tf_rel})"}
+        else:
+            keep("kuma", *_single(_scalar(tfvars, "kuma_level"), contract_values("kuma-level-preselection")), tf_rel)
+        # Variable absente : le module ne crée aucun CNAME (défaut 0). Déclarée mais illisible : aucune proposition.
+        found_dns = _number(tfvars, "cloudflare_dns_nb")
+        if not found_dns and not _declared(tfvars, "cloudflare_dns_nb"):
+            found_dns = ["0"]
+        keep("exposition", *_single(found_dns, set(found_dns)), tf_rel)
         hosts = set(_fqdns(tfvars))
         if homelab_domain() is None:
             unread["fqdn"] = f"domaine du homelab absent ({DOMAIN_VAR})"

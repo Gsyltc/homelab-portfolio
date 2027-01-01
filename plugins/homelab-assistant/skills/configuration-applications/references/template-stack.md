@@ -21,9 +21,13 @@ service_url             = [ "url des services de la stack" ]           # tableau
 icons                   = "icone de la stack"    # icone representant la stack ; disponible sur https://github.com/homarr-labs/dashboard-icons
 
 ## Cloudflare
-cloudflare_dns_nb       = 1            # nombre de CNAME a creer dans Cloudflare
+cloudflare_dns_nb       = 1            # nombre de CNAME a creer dans Cloudflare ; 0 = service non expose
+
+## Authentification locale   <-- incluse uniquement pour un service a authentification locale
+authentik_mandatory     = false            # le service s'authentifie lui-meme, sans Authentik
 
 ## Kuma
+kuma_enabled            = true            # true par defaut ; false sur demande explicite, sans autre variable kuma_*
 kuma_http_name          = ["nom des services"]   # tableau contenant les noms de tous les services de la stack devant etre monitores par Uptime Kuma
 kuma_interval           = [ 30 ]       # tableau contenant les intervalles du healthcheck Uptime Kuma
 kuma_max_retries        = [ 1 ]        # tableau contenant le nombre maximum de tentatives du healthcheck Uptime Kuma
@@ -74,7 +78,8 @@ Types utilisés : scalaire (`string`, `bool`, `number`) ou tableau (`string[]`, 
 
 | Variable | Type | Rôle | Exemple |
 |---|---|---|---|
-| `cloudflare_dns_nb` | `number` (scalaire) | Nombre de CNAME à créer dans Cloudflare pour la stack (= nombre de services exposés, déduit des labels Traefik). | `1` |
+| `cloudflare_dns_nb` | `number` (scalaire) | Nombre de CNAME à créer dans Cloudflare pour la stack (= nombre d'hôtes publics, `0` = non exposé). La valeur validée au cadrage prime sur les labels Traefik. | `1` |
+| `authentik_mandatory` | `bool` (scalaire) | `false` pour tout service à authentification locale (hors Authentik) ; absent sinon. | `false` |
 
 ### Uptime Kuma
 
@@ -82,6 +87,7 @@ Les tableaux `kuma_interval`, `kuma_max_retries`, `kuma_retry_interval`, `kuma_t
 
 | Variable | Type | Rôle | Exemple |
 |---|---|---|---|
+| `kuma_enabled` | `bool` (scalaire) | `true` par défaut. `false` sur demande explicite : aucun autre `kuma_*` n'est écrit. | `true` |
 | `kuma_http_name` | `string[]` (tableau) | Noms des services de la stack devant être monitorés par Uptime Kuma. | `["portainer"]` |
 | `kuma_interval` | `number[]` (tableau) | Intervalles du healthcheck Uptime Kuma. | `[ 30 ]` |
 | `kuma_max_retries` | `number[]` (tableau) | Nombre maximum de tentatives du healthcheck avant passage en échec. | `[ 1 ]` |

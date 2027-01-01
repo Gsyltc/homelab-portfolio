@@ -45,9 +45,12 @@ Réunir tous les paramètres requis avant de générer quoi que ce soit : dédui
 | Nom de la stack `${stack_name}` | Oui | Demande | Texte alphanumérique. |
 | Type d'authentification `${auth_type}` | Optionnel | Pré-sélection (Laya) | `none`, `local`, `forwardauth`, `oidc`. Voir Step 2. |
 | FQDN d'exposition `${fqdn}` | Déductible | Pré-sélection | Nom de domaine complet : [`preselection`](preselection.md) Step 4. |
+| Exposition `cloudflare_dns_nb` | Swarm, Proxmox | Pré-sélection | Nombre d'hôtes publics, `0` = non exposé : [`preselection`](preselection.md) Step 4. |
+| Supervision `kuma_enabled` | Facultatif | Défaut `true` | `false` seulement si l'humain le précise. Jamais une question. |
+| Dispense d'Authentik `authentik_mandatory` | Authentification `local` | Cadrage | `false` si `auth_type` = `local`, absent sinon. |
 | Service base de données `${database_service}` | Optionnel | Pré-sélection (Laya) | `postgres`, `mysql`, `mariadb`, `mongodb`, `none`. |
 | Réseau Traefik `${traefik_network}` | Déductible | Pré-sélection | [`preselection`](preselection.md) Step 3. |
-| Criticité Uptime Kuma `kuma_level` | Swarm, Proxmox | Pré-sélection (Laya) | `FATAL`, `ERROR`, `WARN`, `INFO`. |
+| Criticité Uptime Kuma `kuma_level` | Si `kuma_enabled` = `true` | Pré-sélection (Laya) | `FATAL`, `ERROR`, `WARN`, `INFO`. |
 | Groupe Authentik principal `main_group` | `forwardauth`, `oidc` | Pré-sélection (Laya) | Un groupe défini par le stage. |
 | Groupe additionnel `oauth_additionnal_mapping` | `oidc`, facultatif | Pré-sélection (Laya, mode choix) | Un groupe proposé par Laya parmi les groupes du stage autres que `main_group`, ou aucun. Sans choix : clé absente de `parametres.json`. |
 | Paramètres OIDC `${oidc_params}` | Déductible (`oidc`) | Cadrage | IdP, nom du client, redirect URI, scopes. Voir Step 3. |
@@ -98,6 +101,14 @@ Règles :
 ### Step 5 — Terraform
 
 Variables de `config.tfvars` (format : skill `configuration-applications`). Les demander ici évite un gate en Production. Les tableaux `kuma_*` découlent de `kuma_level` : ne pas les demander.
+
+- `cloudflare_dns_nb` : ligne `exposition` validée de `preselection.json`, écrite en entier dans `terraform`. Un `Corriger` vers une valeur non proposée se reporte d'abord dans la section `exposition`.
+- `kuma_enabled` : absent de `parametres.json` quand il vaut `true`. Sur demande explicite : `false`, sans `kuma_level`.
+- `kuma_notification_names` : `nodered` par défaut, sauf indication contraire de l'humain. Jamais une question.
+- `authentik_mandatory` : `false` quand `auth_type` = `local`, exposé ou non, en « Paramètres déduits ».
+- `auth_source` (clé de premier niveau) : quand `auth_type` = `local`, la documentation ou la route en place qui l'atteste.
+- Un service exposé sans aucune authentification n'est pas conforme : proposer `cloudflare_dns_nb` = `0` ou une authentification.
+- Stack exposée : `auth_type` est toujours renseigné, lu dans la configuration en place pour une stack existante, y compris sous `infra-terraform`.
 
 Une décision par paramètre d'origine **Cadrage** : la valeur est une proposition, jamais une validation implicite, présentée avec sa source.
 

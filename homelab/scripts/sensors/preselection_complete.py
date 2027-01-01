@@ -30,7 +30,7 @@ from sensorlib.secrets import secret_gaps  # noqa: E402
 ID = "preselection-complete"
 
 SECTIONS = {"cibles", "auth", "database", "reseau", "kuma", "main_group", "groupe_additionnel", "valkey",
-            "fqdn", "storage", "vault"}
+            "fqdn", "storage", "vault", "exposition"}
 # Section -> contrat qui porte ses valeurs.
 CONTRACTS = {"auth": "auth-preselection", "database": "database-preselection",
              "kuma": "kuma-level-preselection", "valkey": "valkey-need-preselection"}
@@ -39,6 +39,7 @@ EXTRA_VALUES = {"auth": {"none"}}
 TARGETS = {"docker-swarm", "proxmox"}
 
 URL_RE = re.compile(r"^https?://\S+$")
+KUMA_OFF_RE = re.compile(r"^kuma_enabled = false\s*:\s*\S")
 PROXMOX_RE = re.compile(
     r"^https://(?:raw\.githubusercontent\.com/community-scripts/ProxmoxVE/main/ct/[a-z0-9._-]+\.sh"
     r"|community-scripts\.org/scripts/[a-z0-9._-]+)$")
@@ -199,6 +200,32 @@ def _check_fqdn_section(sec, gaps: list[str], warnings: list[str]) -> None:
         gaps.append("fqdn.source : requise (convention du Homelab ou stack existante)")
 
 
+def _check_exposure_section(sec, existing: bool, gaps: list[str]) -> None:
+    """`exposition` : `cloudflare_dns_nb` proposé (`recommande` + `alternatives` ou `deduit`)."""
+    if not isinstance(sec, dict):
+        gaps.append("exposition : requis (preselection)")
+        return
+    _unknown(sec, {"recommande", "alternatives", "deduit", "justification", "source"}, "exposition.", gaps)
+    rec, alts, deduit = sec.get("recommande"), sec.get("alternatives"), sec.get("deduit")
+
+    def number(v) -> bool:
+        return isinstance(v, str) and re.fullmatch(r"0|[1-9][0-9]?", v) is not None
+
+    if not number(rec):
+        gaps.append("exposition.recommande : nombre d'hôtes publics attendu, en chaîne (« 0 » = non exposé)")
+    if "deduit" in sec and (deduit is not True or "alternatives" in sec):
+        gaps.append("exposition : `deduit: true` seul, ou `alternatives`")
+    elif deduit is not True and not (isinstance(alts, list) and alts and all(number(a) and a != rec for a in alts)
+                                     and len(set(alts)) == len(alts)):
+        gaps.append("exposition : `alternatives` (nombres distincts de `recommande`) ou `deduit: true` requis")
+    if deduit is True and not existing:
+        gaps.append("exposition.deduit : réservé à une stack existante ; un nouveau service propose `alternatives`")
+    if not _str(sec.get("justification")):
+        gaps.append("exposition.justification : requise (classement du service)")
+    if not _str(sec.get("source")):
+        gaps.append("exposition.source : requise (lien vers la doc, ou configuration actuelle)")
+
+
 def _check_not_applicable(name: str, sec, gaps: list[str]) -> bool:
     """`{sans_objet: raison}` : True si la section l'est (écart signalé si la raison manque)."""
     if not (isinstance(sec, dict) and "sans_objet" in sec):
@@ -242,6 +269,9 @@ def check(p: dict, warnings: list[str] | None = None, stack: str | None = None) 
     else:
         _check_choice("reseau", p.get("reseau"), nets, "preselection", gaps, warnings)
     _check_decision("kuma", p, gaps, warnings)
+    kuma = p.get("kuma")
+    if isinstance(kuma, dict) and _str(kuma.get("sans_objet")) and not KUMA_OFF_RE.match(kuma["sans_objet"]):
+        gaps.append("kuma.sans_objet : « kuma_enabled = false : <demande de l'humain ou configuration en place> » attendu")
     _check_decision("valkey", p, gaps, warnings)
     groups = authentik_groups()
     if groups is None:
@@ -252,6 +282,8 @@ def check(p: dict, warnings: list[str] | None = None, stack: str | None = None) 
         _check_additional(p.get("groupe_additionnel"), groups,
                           main.get("recommande") if isinstance(main, dict) else None, gaps)
     _check_fqdn_section(p.get("fqdn"), gaps, warnings)
+    cibles = p.get("cibles")
+    _check_exposure_section(p.get("exposition"), isinstance(cibles, dict) and "actuelle" in cibles, gaps)
     if not _check_not_applicable("storage", p.get("storage"), gaps):
         missing: list[str] = []
         check_storage(p.get("storage"), stack, gaps, missing)

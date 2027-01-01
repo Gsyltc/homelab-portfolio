@@ -137,7 +137,7 @@ class TestExistingConfig(Base):
         out = self.read()
         values = {k: v.get("recommande", v.get("propositions")) for k, v in out["sections"].items()}
         self.assertEqual(values, {"kuma": "WARN", "fqdn": "sync.example.test", "main_group": "Canada",
-                                  "groupe_additionnel": [], "reseau": "traefik_admin", "valkey": "true"})
+                                  "groupe_additionnel": [], "reseau": "traefik_admin", "valkey": "true", "exposition": "0"})
         self.assertEqual(out["non_lues"], {})
         self.assertNotIn("S3cr3tValue", json.dumps(out))
 
@@ -147,6 +147,7 @@ class TestExistingConfig(Base):
         self.write("docker/stacks/autre/sync-in.yaml", COMPOSE)
         out = self.read()
         self.assertEqual(set(out["non_lues"]), {"kuma", "fqdn", "main_group", "reseau", "valkey"})
+        self.assertEqual(out["sections"]["exposition"]["recommande"], "0")
 
     def test_foreign_domain_is_not_proposed(self):
         self.write("terraform/swarm/sync-in/config.tfvars", 'service_url = ["https://sync.other.test"]\n')
@@ -155,9 +156,18 @@ class TestExistingConfig(Base):
     def test_proxmox_reads_tfvars_only(self):
         self.write("terraform/services/sync-in/config.tfvars", 'kuma_level = "ERROR"\n')
         out = self.read("proxmox")
-        self.assertEqual(set(out["sections"]), {"kuma", "main_group", "groupe_additionnel"})
+        self.assertEqual(set(out["sections"]), {"kuma", "main_group", "groupe_additionnel", "exposition"})
         self.assertIn("sans_objet", out["sections"]["main_group"])
         self.assertEqual(set(out["non_lues"]), {"fqdn"})
+
+    def test_supervision_disabled_and_exposure(self):
+        rel = "terraform/services/sync-in/config.tfvars"
+        self.write(rel, "kuma_enabled = false\ncloudflare_dns_nb = 2\n")
+        sections = self.read("proxmox")["sections"]
+        self.assertIn("kuma_enabled = false : configuration en place", sections["kuma"]["sans_objet"])
+        self.assertEqual(sections["exposition"]["recommande"], "2")
+        self.write(rel, "cloudflare_dns_nb = var.nb\n")
+        self.assertIn("exposition", self.read("proxmox")["non_lues"])
 
     def test_partial_network_comments_and_valkey(self):
         self.write("terraform/swarm/sync-in/config.tfvars",
