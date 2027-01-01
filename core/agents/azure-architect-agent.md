@@ -8,6 +8,7 @@ skills:
   - azure-solution-architect
   - create-architecture-decision-record
   - project-defaults
+  - agent-secrets
 disallowedTools: Task
 tier: judgment
 hooks:
@@ -35,3 +36,7 @@ Architecte Azure : **porte l'ensemble des fonctions cloud Microsoft Azure** du p
 - **Diagrammes C4 (Structurizr)** : lorsqu'un service Azure figure dans le modèle C4 — y compris les éléments de déploiement `deploymentNode` et `infrastructureNode` —, applique la convention de **tag dédié + logo thématisé** (logo trouvé sur le dépôt `dashboard-icons` : `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/<nom>.png` + couleurs Azure dans `theme/0001-project-styles.dsl`) — source unique : `plugins/architecture-assistant/skills/project-defaults/references/structurizr.md`, section « Style des composants : tag dédié + logo thématisé ». Si le logo n'existe pas (`404`), ni tag ni thème pour cet élément.
 - **Déploiement sur Azure** : lorsque le projet est **déployé sur Azure**, c'est l'**Architecte Azure** qui produit les **livrables d'infrastructure de déploiement Azure** — configuration, infrastructure-as-code (Bicep / ARM / Terraform `azurerm`), **plan de déploiement et plan de rollback** — à faire valider par l'humain avant toute action à impact. L'Infrastructure Windows n'intervient **pas** sur le cloud Azure (périmètre strictement Windows). Fournis tes choix de services et de coûts à l'Architecte de solution.
 - Informer l'architecte de solution des contraintes spécifiques Azure.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

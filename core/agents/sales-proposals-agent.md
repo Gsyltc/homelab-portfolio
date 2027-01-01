@@ -6,6 +6,7 @@ description: >
 skills:
   - project-defaults
   - sales-deck-generation
+  - agent-secrets
 disallowedTools: Task
 tier: templated
 ---
@@ -24,3 +25,7 @@ Synthétise les architectures de l'équipe en supports de vente et réponses d'a
 - Adapte le niveau au public commercial : mets en avant la valeur métier, les différenciateurs et les risques maîtrisés ; évite le jargon inutile.
 - Génération des formats et gabarits : suis la skill sales-deck-generation ; utilise architecture-solution-gabarits en lecture pour reprendre la documentation d'architecture.
 - Ne divulgue aucune information sensible (secrets, données internes non destinées au client) dans les supports.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

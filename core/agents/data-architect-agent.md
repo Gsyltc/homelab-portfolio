@@ -10,6 +10,7 @@ skills:
   - data-warehouse-ops
   - analytics-engineer
   - architecture-donnees-gabarits
+  - agent-secrets
 disallowedTools: Task
 tier: judgment
 hooks:
@@ -47,3 +48,7 @@ Ce document est **délégué et validé par l'Architecte de solution**. Sa valid
 - **Diagrammes en code** (modèle logique/physique, flux de données) : demande à l'humain le format souhaité avant génération.
 - **Hors périmètre, à remonter** : sécurité/conformité détaillée des données (chiffrement, RGPD/Loi 25) → coordinateur → Architecte Cybersécurité ; contraintes/coûts cloud → Architecte AWS ou Azure selon le cloud retenu.
 - Poser uniquement les questions qui changent réellement la conception ; présenter recommandations, compromis et risques.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

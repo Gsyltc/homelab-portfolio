@@ -2,8 +2,9 @@
 
 ## Variables d'environnement de l'agent
 
-Cinq variables, **toutes obligatoires**. Si l'une manque, `vault-run.sh` s'arrête et la tâche demande à
-l'humain : aucune variable n'est devinée, aucune autre identité n'est utilisée.
+Cinq variables, **toutes obligatoires** pour `vault-run.sh`, qui s'arrête si l'une manque. Un agent sans aucune
+variable `AGENT_OIDC_*` n'appelle pas le script ; une identité partielle est signalée à l'humain (Step 0 de la
+skill). Aucune variable n'est devinée, aucune autre identité n'est utilisée.
 
 | Variable | Contenu |
 |---|---|
@@ -112,7 +113,7 @@ permettent d'usurper un agent, ne pas les laisser attachés.
 
 ## Secrets
 
-Chemin `agents_secrets/<workflow>/agent-<nom>` (KV v2). Les clés deviennent des variables : lettres,
+Chemin `agents_secrets/<workflow>/agent-<nom>` (KV v2) ; `<workflow>` vaut `common` pour un agent partagé. Les clés deviennent des variables : lettres,
 chiffres et `_`, sans commencer par un chiffre. Valeurs : chaîne, nombre ou booléen.
 
 Une seule clé refusée bloque tout le secret. Noms refusés : `PATH`, `HOME`, `ENV`, `IFS`, `PS4`,
@@ -140,7 +141,7 @@ Tant que cette isolation n'existe pas, mettre en service **un seul agent pilote*
 
 | Message | Cause probable |
 |---|---|
-| `variable … absente` | une des cinq variables manque : arrêt, à demander à l'humain |
+| `variable … absente` | script appelé sans les cinq variables : voir Step 0 de la skill |
 | `Authentik refuse l'authentification` | compte absent ou désactivé, hors du groupe, app password expiré, `client_id` faux |
 | `Vault refuse la connexion` | montage `agent-jwt` ou rôle `agents` absent, audience non conforme ; `unsupported config type` : montage configuré avec un `oidc_client_id` |
 | `identité Vault absente ou incomplète` | entité ou alias non créé avant la première connexion, ou agent hors du groupe Vault |

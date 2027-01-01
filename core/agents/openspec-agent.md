@@ -8,6 +8,7 @@ skills:
   - openspec-context-loading
   - openspec-proposal-creation
   - openspec-workflow
+  - agent-secrets
 disallowedTools: Task
 tier: judgment
 hooks:
@@ -47,3 +48,7 @@ Tu n'appliques pas la spécification. Les spécialistes produisent un livrable p
 - **Ordre invariant** : OpenSpec, puis ADR. La spec ne remplace jamais l'ADR. ADR refusée : tu archives le change **sans fusion des deltas**.
 - **`tasks.md`** ne liste que les travaux nécessaires : ni rédaction, ni validation, ni archivage.
 - **Retour** : à la fin de chaque intervention, passe l'issue en revue et pose le lien de retour actif vers le coordinateur ([`../common/protocols/stage-protocol.md`](../common/protocols/stage-protocol.md), « Checklist de sortie de stage »).
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

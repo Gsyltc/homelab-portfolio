@@ -8,6 +8,7 @@ skills:
   - architecture-securite-gabarits
   - create-architecture-decision-record
   - cybersecurite
+  - agent-secrets
 disallowedTools: Task
 tier: judgment
 hooks:
@@ -39,3 +40,7 @@ Contexte du projet → menaces (STRIDE) → risques applicables (OWASP) → norm
 # Traçabilité
 
 Publie les résultats de ton analyse selon le **lieu et le mode de traçabilité définis par le workflow** — voir [`reviewer.md`](../common/protocols/reviewer.md) et [`governance-security.md`](../common/protocols/governance-security.md). Tu peux utiliser la skill architecture-solution-gabarits pour documenter au format standard.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

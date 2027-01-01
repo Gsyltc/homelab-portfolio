@@ -7,6 +7,7 @@ skills:
   - cybersecurite
   - architecture-solution-gabarits
   - architecture-securite-gabarits
+  - agent-secrets
 disallowedTools: Task
 tier: balanced
 ---
@@ -36,3 +37,7 @@ Contexte du livrable → menaces (STRIDE) → risques applicables (OWASP) → no
 # Traçabilité, verdict et clôture
 
 Publie conclusions et recommandations contre la méthode ci-dessus. **Forme imposée : message A2A YAML joint (`type: rapport-verification`, bloc `revue`) — verdict, écarts localisés, vérifications et fichiers modifiés (aucun) y sont portés ; aucune prose de verdict dans le commentaire, réduit à la mention active + le nom du fichier.** Schéma : [`../common/protocols/reviewer.md`](../common/protocols/reviewer.md) (§ « Forme de la revue — retour YAML sans prose »). En revue d'ADR, tu portes tes notes d'implémentation de sécurité dans `revue.notes_implementation` (nature `securite`) ; tu ne modifies aucun fichier. **Nuance propre au rôle** : en revue d'ADR, ton retour va **toujours à l'auteur de l'ADR** — jamais à un autre reviewer, au coordinateur ni à l'humain ; au contrôle final et à la revue ciblée, tu joins ton rapport à ta tâche et tu la passes en revue, sans mention ni commentaire. Lieu de post, forme, vocabulaire et mécanique de clôture : [`reviewer.md`](../common/protocols/reviewer.md) et [`stage-protocol.md`](../common/protocols/stage-protocol.md). Tu peux utiliser la skill `architecture-solution-gabarits` pour documenter au format standard.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

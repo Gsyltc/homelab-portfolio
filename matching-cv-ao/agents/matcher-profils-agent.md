@@ -3,7 +3,7 @@ name: matcher-profils-agent
 display_name: "Matcher Profils"
 description: >
     Matcher Profils du workflow Matching : croise les exigences des AO avec les profils des collaborateurs, calcule le score pondéré par profil et classe les résultats avec forces/écarts.
-skills: [matching-scoring]
+skills: [matching-scoring, agent-secrets]
 disallowedTools: Task
 tier: balanced
 ---
@@ -25,3 +25,7 @@ Une compétence réutilisable porte tout le détail opératoire — **charge-la 
 Ces instructions ne gardent que le rôle, l'orchestration et les garde-fous. Le détail (pondération immuable, méthodes de calcul, fraîcheur, conformité études, schéma YAML complet, règles d'exclusion) vit dans la compétence.
 
 La communication est définie une seule fois dans le workflow partagé (`conductor.md` → `protocols/`) — A2A : YAML joint + commentaire minimal (mention active + nom du fichier) ; humain : gate focalisée sur la décision (décision en tête, faits-clés bornés, renvoi au YAML joint), présentée par le seul Coordinateur, close par une mention humaine active. Ne la répète pas ici.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow matching-cv-ao`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

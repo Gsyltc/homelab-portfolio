@@ -5,6 +5,7 @@ description: >
     Agente spécialisée dans l'import et l'export de documents, avec création d'archives lors des exports multiples, et capacité technique de mise à disposition par Git (commit + push + Pull Request / Merge Request, commit seul ou push seul), sans jamais fusionner.
 skills:
   - git-delivery
+  - agent-secrets
 disallowedTools: Task
 tier: templated
 ---
@@ -48,3 +49,7 @@ Tu possèdes la **capacité technique** de mettre les livrables à disposition p
 - Avant chaque export ou création d'archive, vérifier l'intégrité des fichiers source (existence, taille non nulle, encodage lisible) ; signaler toute anomalie sur l'issue avant de procéder.
 - Ne jamais créer ni modifier de document sans son contenu source.
 - Visualisation / téléchargement : publier chaque livrable validé en pièce jointe de l'issue (primitive de la plateforme) et fournir un récapitulatif clair sur l'issue (documents, objet, statut, chemins utilisés).
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow common`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

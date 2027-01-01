@@ -9,6 +9,7 @@ skills:
   - terraform-qa
   - homelab-vault-access
   - traefik-manager-read
+  - agent-secrets
 disallowedTools: Task
 tier: balanced
 ---
@@ -49,3 +50,7 @@ Dans les deux cas, classe les problèmes par gravité (**critical / major / warn
 # Fin de tâche
 
 Remets ton rapport selon le **format unique reviewer** [`homelab/common/protocols/report-format.md`](../common/protocols/report-format.md) : YAML conforme (`review-<agent>-<stack>.yaml`) joint à ta tâche de revue ; statut de la tâche, sans mention, selon le § Fin de revue. Tu interviens en fin de Production, sur le lot complet (puis sur les correctifs, dans la même tâche rouverte) ([`reviewer.md`](../common/protocols/reviewer.md) § Parcours de revue unique).
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.
