@@ -8,6 +8,9 @@ ce fichier en donne la lecture chronologique côté produit.
 
 ## [Non publié]
 
+### Changed
+- **Les fiches d'agent ne nomment plus les outils de secrets et d'identité** (HOM-871, sans ADR : formulation). Les fiches des trois workflows et de `common/` parlent du « coffre de secrets » et du « fournisseur d'identité » ; l'interdiction de contourner est inchangée. Les identifiants (`homelab-vault-access`, `authentik-read`) restent. Après la fusion : instructions des agents à resynchroniser.
+
 ### Added
 - **Tous les agents chargent leurs secrets Vault** (HOM-859, ADR-0172, remplace en partie ADR-0171) : les fiches des trois workflows et de `common/` lisent `agent-secrets` après leurs instructions. Après la fusion, dans cet ordre : skills à réimporter et rattacher, puis instructions des agents à resynchroniser ; secrets d'agent à créer (notification : `agents_secrets/common/`).
 - **`homelab` : supervision et exposition déclarées pour chaque service** (HOM-860, ADR-0173, ADR-0145 amendée). `kuma_enabled` (booléen, défaut `true`), `cloudflare_dns_nb` proposé à `0` pour un service de gestion, de supervision ou sensible, `authentik_mandatory = false` pour un service exposé à authentification locale ; un service exposé sans authentification est en écart. `terraform-qa` refuse désormais `${SNI}` au lieu de l'exiger. Après la fusion : skills `configuration-applications` et `terraform-qa` à mettre à jour dans le workspace ; variables Terraform : HOM-866.

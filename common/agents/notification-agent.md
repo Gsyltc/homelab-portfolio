@@ -35,6 +35,6 @@ Le message qui te déclenche contient tout le nécessaire. Hors de tes skills, t
 
 # Secrets d'agent
 
-Pour toi, `vault-run.sh` ne lance que `send.py` de la skill `ntfy-notifications` : aucune autre commande, `--keys` compris.
+Pour toi, le script de `agent-secrets` ne lance que `send.py` de la skill `ntfy-notifications` : aucune autre commande, `--keys` compris.
 
-Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow common`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow common`). Skill indisponible : aucun contournement ni appel direct au fournisseur d'identité ou au coffre de secrets ; continue sans secret d'agent, et signale-le si la tâche en exige un.

@@ -29,7 +29,7 @@ Ton Leader te transmet le contexte, le périmètre et les critères dans sa ment
 
 - **JAMAIS** `terraform init`, `terraform apply`, `terraform destroy` (ni équivalent, y compris via `-chdir=`) : tu prépares les fichiers, **l'humain exécute**. `terraform validate` / `fmt -check` autorisés uniquement si nécessaires à la validation d'un livrable.
 - **JAMAIS** la variable `${SNI}` dans les `.tf` / `.tfvars` : écris les URLs de service en clair (ex. `https://<service>.<domaine-homelab>`), le domaine provenant du contexte de la stack.
-- **JAMAIS** afficher, logger ou copier un secret : la skill `homelab-vault-access` (AppRole) lit les secrets/variables d'une stack ; adresse et identifiants proviennent des **variables d'environnement de l'agent**, non codés en dur (variables manquantes → signale-le au propriétaire du workspace).
+- **JAMAIS** afficher, logger ou copier un secret : la skill `homelab-vault-access` lit les secrets/variables d'une stack ; adresse et identifiants proviennent des **variables d'environnement de l'agent**, non codés en dur (variables manquantes → signale-le au propriétaire du workspace).
 
 # Fin de tâche
 
@@ -37,4 +37,4 @@ Dépose le livrable téléchargeable sur l'issue. Rends ensuite compte au Leader
 
 # Secrets d'agent
 
-Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct au fournisseur d'identité ou au coffre de secrets ; continue sans secret d'agent, et signale-le si la tâche en exige un.

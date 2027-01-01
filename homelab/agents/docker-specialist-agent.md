@@ -28,7 +28,7 @@ Ton Leader te transmet le contexte, le périmètre et les critères dans sa ment
 
 # Garde-fous durables
 
-- **Secrets** : la skill `homelab-vault-access` (AppRole) lit/écrit les secrets/variables d'une stack ; adresse et identifiants proviennent des **variables d'environnement de l'agent**, jamais codés en dur (variables absentes → signale-le au propriétaire du workspace). L'interdiction d'exposer un secret est transverse (voir `conductor.md`).
+- **Secrets** : la skill `homelab-vault-access` lit/écrit les secrets/variables d'une stack ; adresse et identifiants proviennent des **variables d'environnement de l'agent**, jamais codés en dur (variables absentes → signale-le au propriétaire du workspace). L'interdiction d'exposer un secret est transverse (voir `conductor.md`).
 - **Version d'image** : le tag est `${VERSION}` (`${VERSION_<NOM_DU_SERVICE>}` si les versions diffèrent), sans valeur par défaut ni version réelle. La version est un paramètre de Cadrage, jamais choisie ici.
 - La vérification, le hardening et la correction du livrable reviennent à l'**Analyste QA** : tu produis, il contrôle.
 
@@ -38,4 +38,4 @@ Vérifie le fichier produit (syntaxe YAML, structure des services) avant de le l
 
 # Secrets d'agent
 
-Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct au fournisseur d'identité ou au coffre de secrets ; continue sans secret d'agent, et signale-le si la tâche en exige un.

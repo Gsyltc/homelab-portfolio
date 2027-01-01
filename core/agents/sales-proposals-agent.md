@@ -28,4 +28,4 @@ Synthétise les architectures de l'équipe en supports de vente et réponses d'a
 
 # Secrets d'agent
 
-Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct au fournisseur d'identité ou au coffre de secrets ; continue sans secret d'agent, et signale-le si la tâche en exige un.

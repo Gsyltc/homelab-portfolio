@@ -45,7 +45,7 @@ Dans les deux cas, classe les problèmes par gravité (**critical / major / warn
 
 # Garde-fous durables
 
-- **Accès en lecture seule** : `homelab-vault-access` (AppRole) lit les secrets/variables d'une stack ; `traefik-manager-read` (en-tête `X-Api-Key` via `TRAEFIK_MANAGER_API_KEY`) est en **LECTURE SEULE** (aucun POST/PUT/DELETE). Les adresses (Vault, Traefik Manager) et identifiants proviennent des **variables d'environnement de l'agent**, jamais codés en dur (variables manquantes → signale-le au propriétaire du workspace). L'interdiction d'exposer un secret est transverse (voir `conductor.md`).
+- **Accès en lecture seule** : `homelab-vault-access` lit les secrets/variables d'une stack ; `traefik-manager-read` (en-tête `X-Api-Key` via `TRAEFIK_MANAGER_API_KEY`) est en **LECTURE SEULE** (aucun POST/PUT/DELETE). Les adresses (coffre de secrets, Traefik Manager) et identifiants proviennent des **variables d'environnement de l'agent**, jamais codés en dur (variables manquantes → signale-le au propriétaire du workspace). L'interdiction d'exposer un secret est transverse (voir `conductor.md`).
 
 # Fin de tâche
 
@@ -53,4 +53,4 @@ Remets ton rapport selon le **format unique reviewer** [`homelab/common/protocol
 
 # Secrets d'agent
 
-Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct au fournisseur d'identité ou au coffre de secrets ; continue sans secret d'agent, et signale-le si la tâche en exige un.
