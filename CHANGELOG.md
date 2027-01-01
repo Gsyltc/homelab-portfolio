@@ -9,6 +9,7 @@ ce fichier en donne la lecture chronologique côté produit.
 ## [Non publié]
 
 ### Changed
+- **Spécialiste Déploiement Kestra : accès à Kestra lancé directement** (HOM-914, sans ADR). `kestra_check.py` et les requêtes à Kestra utilisent l'identité de l'environnement de l'agent, hors du script de chargement des secrets. Après la fusion : skill `kestra-connexion-homelab` à réimporter et instructions de l'agent à resynchroniser.
 - **Les fiches d'agent ne nomment plus les outils de secrets et d'identité** (HOM-871, sans ADR : formulation). Les fiches des trois workflows et de `common/` parlent du « coffre de secrets » et du « fournisseur d'identité » ; l'interdiction de contourner est inchangée. Les identifiants (`homelab-vault-access`, `authentik-read`) restent. Après la fusion : instructions des agents à resynchroniser.
 
 ### Added

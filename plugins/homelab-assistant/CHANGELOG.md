@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/) ; versionnage
 ## [Non publié]
 
 ### Changed
+- **Skill `kestra-connexion-homelab`** (HOM-914) : `HOMELAB_DOMAIN` dans l'environnement de l'agent, lancement direct sans `vault-run.sh`, mécanisme d'authentification, lecture des 302/401/403 et résultat de référence. `plugin.json` passe en `1.9.1`.
 - **Skill `kestra-connexion-homelab`** (HOM-914) : à défaut de `AUTHENTIK_APP_USER` / `AUTHENTIK_APP_PASSWORD`, l'identité de l'agent (`AGENT_OIDC_USERNAME` / `AGENT_OIDC_APP_PASSWORD`) est utilisée. Ordre fixe, paires non mélangées, aucun second essai.
 - **Skill `authentik-read`** (HOM-914) : champs Basic du provider proxy, lecture d'un compte (`--user`) et d'un groupe (`--group`) avec les noms d'attributs seuls, `GET` uniquement. `plugin.json` passe en `1.9.0`.
 - **Skills `configuration-applications` et `terraform-qa`** (HOM-860, ADR-0173) : `kuma_enabled`, `authentik_mandatory`, exposition validée au cadrage, `securedLocalAuth` classé en authentification locale ; `terraform-qa` exige les URL en clair et refuse `${SNI}`. `plugin.json` passe en `1.8.0`.
