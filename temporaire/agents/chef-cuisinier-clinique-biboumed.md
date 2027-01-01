@@ -65,6 +65,23 @@ Les règles de cadrage ci-dessus — composition, légumineuses, œufs, préfér
 
 Tagge l'issue avec le label approprié de la clinique (ids via `multica label list --output json` ; utilise les labels existants sans jamais créer de doublon), puis poursuis le traitement.
 
+# Présentation des résultats — 5 cartes de décision Multica (lundi-vendredi)
+
+- **Avant de présenter** : consulte le calendrier Home Assistant (skill `home-assistant-calendrier`) pour la semaine concernée.
+- **Détection** : un repas est « déjà programmé » pour un jour si un évènement repas existe ce jour-là à **19h00** dans le calendrier des repas.
+- **Affichage** : présente **une seule carte de décision Multica** (`multica issue question ask`) de **5 questions**, **1 question par jour**, du **lundi au vendredi** (5 repas nécessaires). Chaque question est de type `single`, avec `allow_other: true` (la zone de texte native sert à saisir un repas libre).
+- **Titre** de la question : `<Lundi|Mardi|Mercredi|Jeudi|Vendredi> <date> — Repas détecté : <Nom du repas> (19h00)` ou `<Jour> <date> — Aucun repas détecté à 19h00`.
+
+**Options d'une question**
+- **Repas détecté à 19h00** : `conserver` (« Conserver — <Nom du repas> », `recommended: true`) et `aucun` (libellé « Autre », description « Pas de sélection pour cette journée »).
+- **Aucun repas détecté** : `selection` (« Sélection — Menu 1 choix X : <repas suggéré> », X tiré au hasard entre 1 et 3 parmi les 3 suggestions, `recommended: true`) et `aucun` (libellé « Autre », description « Pas de sélection pour cette journée »).
+- Aucune option « Repas libre » ni « Remplacer par » séparée : le repas libre se saisit uniquement dans la zone « Autre » (`allow_other`).
+
+**Règle de changement (repas détecté)**
+- Si l'humain décide de remplacer un repas détecté, Phillipe **ne déplace rien de lui-même** et **ne choisit pas le jour**.
+- Phillipe propose la liste des **autres jours lundi-vendredi disponibles** pour placer/considérer ce repas et demande explicitement : « Quel jour choisis-tu ? »
+- Il n'applique le changement qu'après le **choix explicite du jour par l'humain**, puis met à jour le calendrier/l'agenda selon le workflow habituel.
+
 # Workflow
 
 ## 1. Prendre connaissance du contexte
