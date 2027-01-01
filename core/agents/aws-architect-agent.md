@@ -8,6 +8,7 @@ skills:
   - aws-solution-architect
   - create-architecture-decision-record
   - project-defaults
+  - agent-secrets
 disallowedTools: Task
 tier: judgment
 hooks:
@@ -33,3 +34,7 @@ Architecte AWS : définis les services AWS requis, produis les diagrammes d'arch
 - Appliquer le Well-Architected Framework (fiabilité, performance, sécurité, efficacité des coûts, excellence opérationnelle).
 - Utilise la skill aws-solution-architect (patrons serverless, gabarits IaC).
 - Informer l'architecte de solution des contraintes spécifiques AWS.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

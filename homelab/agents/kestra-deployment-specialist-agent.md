@@ -5,6 +5,7 @@ description: >
     Spécialiste Déploiement Kestra du Homelab : orchestre les déploiements de services Proxmox ET stacks Docker Swarm via le flux Kestra disponible dans le workspace. Double validation avant lancement (Tech Lead + humain). Aucun lancement autonome.
 skills:
   - kestra-connexion-homelab
+  - agent-secrets
 disallowedTools: Task
 tier: balanced
 ---
@@ -41,3 +42,7 @@ Ton Leader te transmet le contexte, le périmètre et les critères dans sa ment
 Après un lancement ordonné, attends la fin de l'exécution, en lecture seule, et rends son identifiant et son état final (réussie, en échec, interrompue). Un état illisible n'est jamais rendu réussi.
 
 Vérifie l'état de préparation du déploiement et dépose les artefacts pertinents (logs de pré-vérification, paramètres validés) sur l'issue si nécessaire. Rends compte au Leader selon le **format unique producteur** [`homelab/common/protocols/producer-report.md`](../common/protocols/producer-report.md) (artefact pertinent seul joint, corps minimal, mention valide du Tech Lead, lecture de l'accusé de déclenchement). Le contrôle des valeurs de `kestra-deployment` (`vault-placeholder-absent`) est lancé par le Tech Lead : aucun verdict de sensor à produire.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

@@ -1,6 +1,8 @@
 # Configuration des identifiants
 
-Les variables sont définies dans l'environnement secret de l'agent par le **propriétaire du workspace** (les agents ne peuvent pas le modifier).
+Agent avec identité Vault : les variables sont les clés de son secret d'agent (skill `agent-secrets`), créé par l'humain.
+
+Sinon, elles sont définies dans l'environnement secret de l'agent par le **propriétaire du workspace** (les agents ne peuvent pas le modifier).
 
 | Variable | Rôle |
 | --- | --- |

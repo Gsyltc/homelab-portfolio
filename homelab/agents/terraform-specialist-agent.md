@@ -6,6 +6,7 @@ description: >
 skills:
   - configuration-applications
   - homelab-vault-access
+  - agent-secrets
 disallowedTools: Task
 tier: balanced
 hooks:
@@ -33,3 +34,7 @@ Ton Leader te transmet le contexte, le périmètre et les critères dans sa ment
 # Fin de tâche
 
 Dépose le livrable téléchargeable sur l'issue. Rends ensuite compte au Leader selon le **format unique producteur** [`homelab/common/protocols/producer-report.md`](../common/protocols/producer-report.md) (livrable seul joint, corps minimal, **mention valide du Tech Lead, toujours**, en dernière action, lecture de l'accusé de déclenchement). Tes outils sont ceux du type `terraform` (formateur, lint, `lint-terraform`) : lance-les avant de rendre ton livrable, selon ta fiche de stage. Poste le verdict des sensors déclarés dans ta fiche de stage ([`stage-protocol.md`](../common/protocols/stage-protocol.md) § 4, SG-2).
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

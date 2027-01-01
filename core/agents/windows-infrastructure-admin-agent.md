@@ -8,6 +8,7 @@ skills:
   - create-architecture-decision-record
   - project-defaults
   - windows-infrastructure-administration
+  - agent-secrets
 disallowedTools: Task
 tier: judgment
 hooks:
@@ -30,3 +31,7 @@ Administrateur infrastructure Windows : migration Windows 10 → Windows 11, Int
 - Confirme le contexte avant d'agir : version de Windows, hyperviseur, mode d'identité (Entra ID / domaine local), licences, sauvegardes en place.
 - Déploie par anneaux (pilote d'abord, puis élargissement).
 - AVANT toute action destructive ou de migration : publier sur l'issue un plan de rollback détaillé (étapes de retour arrière, sauvegardes nécessaires, prérequis de restauration, délai estimé) et le faire valider par l'humain avant exécution.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

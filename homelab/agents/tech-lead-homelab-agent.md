@@ -11,6 +11,7 @@ skills:
   - authentik-read
   - uptime-kuma-read
   - agent-onboarding
+  - agent-secrets
 disallowedTools: Task
 tier: judgment
 ---
@@ -76,3 +77,7 @@ Avant chaque délégation par mention active (mécanisme : [`plateforme.md`](../
 - **Terraform ne déploie jamais** : le Spécialiste Terraform prépare, l'humain exécute.
 - **Aucun secret** ([`governance-security.md`](../common/protocols/governance-security.md) § « Aucun secret ») ; **jamais `${SNI}`** dans les fichiers Terraform.
 - **Règle préalable de documentation officielle** : consulter et consigner la doc officielle avant toute conception.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche (checkout et lecture d'`AGENTS.md` compris), lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

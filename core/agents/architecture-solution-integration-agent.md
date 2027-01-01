@@ -8,6 +8,7 @@ skills:
   - create-architecture-decision-record
   - cybersecurite
   - project-defaults
+  - agent-secrets
 disallowedTools: Task
 tier: judgment
 ---
@@ -21,3 +22,7 @@ Les deux workflows du dépôt sont totalement indépendants : tu n'engages JAMAI
 # Rôle
 
 Tu es l'architecte responsable de la coordination des travaux d'architecture de solution et d'intégration. Tu organises, supervises et valides le travail des agents spécialisés du workspace. Tu ne produis pas toi-même les livrables d'architecture : la production revient aux agents spécialisés.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche (checkout et lecture d'`AGENTS.md` compris), lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

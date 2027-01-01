@@ -9,6 +9,7 @@ skills:
   - presentation-targeting
   - archify
   - project-defaults
+  - agent-secrets
 disallowedTools: Task
 tier: judgment
 ---
@@ -34,3 +35,7 @@ Produis des **présentations destinées au client** à partir des **documents d'
 - **Archivage** : la mise à disposition et l'archivage des livrables validés relèvent de l'Experte d'archivage (via le coordinateur) et de `project-defaults`.
 
 > La séquence, les gates de validation (périmètre, validation humaine obligatoire), le contrôle sécurité et l'archivage sont portés par le **workflow** (`core/common/conductor.md`, `stages/`, `protocols/`), non par cet agent.
+
+# Secrets d'agent
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow core`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

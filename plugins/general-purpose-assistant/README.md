@@ -18,7 +18,7 @@ plugins/general-purpose-assistant/
     ├── agent-secrets/                            # SKILL.md + scripts/ + references/ + tests/
     ├── guide-utilisation-workflow-generation/   # SKILL.md + assets/
     ├── laya/                                     # SKILL.md + scripts/ + references/
-    ├── ntfy-notifications/                       # SKILL.md + scripts/ + references/
+    ├── ntfy-notifications/                       # SKILL.md + scripts/ + references/ + tests/
     ├── skill-authoring/                          # SKILL.md
     └── workflow-modification/                    # SKILL.md + references/
 ```
@@ -34,8 +34,8 @@ officiel `skills-ref` — `scripts/validate_skills.sh` à la racine du dépôt,
 
 | Skill | Fonction (rôle utilisateur) | Contenu annexe |
 |---|---|---|
-| `agent-secrets` | Capacité technique, tous agents : charger les secrets `agents_secrets/<workflow>/agent-<nom>` comme variables d'environnement d'une commande, avec l'identité OIDC Authentik de l'agent (ADR-0171). Environnement : `VAULT_ADDR`, `AGENT_OIDC_TOKEN_URL`, `AGENT_OIDC_CLIENT_ID`, `AGENT_OIDC_USERNAME`, `AGENT_OIDC_APP_PASSWORD` | `scripts/`, `references/`, `tests/` |
-| `ntfy-notifications` | Agent de notifications (partagé, `common/agents/`) — envoi de notifications push via ntfy pour tout évènement à partager avec l'humain, en un seul appel de script | `scripts/send.py`, `references/configuration.md` |
+| `agent-secrets` | Capacité technique, tous agents : charger les secrets `agents_secrets/<workflow>/agent-<nom>` comme variables d'environnement d'une commande, avec l'identité OIDC Authentik de l'agent ; lue juste après les instructions, segment `common` pour les agents partagés, sans identité les secrets déjà présents servent (ADR-0171, ADR-0172). Environnement : `VAULT_ADDR`, `AGENT_OIDC_TOKEN_URL`, `AGENT_OIDC_CLIENT_ID`, `AGENT_OIDC_USERNAME`, `AGENT_OIDC_APP_PASSWORD` | `scripts/`, `references/`, `tests/` |
+| `ntfy-notifications` | Agent de notifications (partagé, `common/agents/`) — envoi de notifications push via ntfy pour tout évènement à partager avec l'humain, par `send.py --fichier`, sans texte sur la ligne de commande | `scripts/`, `references/`, `tests/` |
 | `guide-utilisation-workflow-generation` | Rédaction documentaire — production et mise à jour des guides d'utilisation des workflows (`core`, `homelab`, `matching-cv-ao`) au format PDF (trame éditoriale, conventions de diagrammes, charte graphique, sources HTML, régénération WeasyPrint) | `assets/` (source HTML de chacun des trois guides) |
 | `laya` | Capacité technique — démarrer `laya-serve` si injoignable (jamais deux fois), l'appeler avec un contrat fourni, mesurer (extrait ciblé, garde de preuve, règle `premier_oui`, `plus_fort_score`, `etapes` ou `tous_les_oui` du contrat, échec fermé), tenir le journal des passages et le scoring, garder les données privées hors git, l'arrêter ; aucune règle ni valeur de workflow | `scripts/`, `references/` |
 | `workflow-modification` | Modification de workflow — consultation ciblée des ADR via l'index local (`plugins/architecture-assistant/skills/create-architecture-decision-record/scripts/adr_index.py`), carte générée (`scripts/workflow_map.py`), fiche de changement non versionnée avec carte de changement en un graphe coloré des seuls éléments touchés (phases, stages, gates), ADR si la modification est structurante, deux accords humains ; une tâche et une PR par ADR quand il y en a plusieurs, en parallèle si leurs fichiers sont disjoints ; règles de rédaction des fichiers de workflow ; protocole Multica | `references/` |

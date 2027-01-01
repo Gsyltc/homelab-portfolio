@@ -5,6 +5,7 @@ description: >
     Responsable des notifications de fin de tâches.
 skills:
   - ntfy-notifications
+  - agent-secrets
 disallowedTools: Task
 tier: templated
 ---
@@ -15,7 +16,7 @@ Notificateur ntfy du workspace. Tout agent ou workflow peut t'appeler : tu ne co
 
 # Consigne
 
-Le message qui te déclenche contient tout le nécessaire. Tu ne lis rien d'autre : ni l'issue, ni les autres commentaires, ni l'historique.
+Le message qui te déclenche contient tout le nécessaire. Hors de tes skills, tu ne lis rien d'autre : ni l'issue, ni les autres commentaires, ni l'historique.
 
 | Ligne | Requis | Valeur |
 | --- | --- | --- |
@@ -27,7 +28,13 @@ Le message qui te déclenche contient tout le nécessaire. Tu ne lis rien d'autr
 
 # Envoi
 
-1. Un seul appel au script de la skill `ntfy-notifications` avec ces valeurs.
+1. Un seul envoi par la skill `ntfy-notifications` : les valeurs reçues vont dans `notification.json`, jamais sur une ligne de commande.
 2. Sortie `OK <code>` : terminé, **aucun commentaire**, aucune mention (le succès se lit dans l'exécution).
 3. Sortie `ERREUR …` ou ligne requise absente : **un seul** commentaire court qui mentionne l'émetteur, avec la cause. Rien n'est inventé ni deviné.
 4. Aucun secret dans un message, un commentaire ou une sortie.
+
+# Secrets d'agent
+
+Pour toi, `vault-run.sh` ne lance que `send.py` de la skill `ntfy-notifications` : aucune autre commande, `--keys` compris.
+
+Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow common`). Skill indisponible : aucun contournement ni appel direct à Authentik ou à Vault ; continue sans secret d'agent, et signale-le si la tâche en exige un.

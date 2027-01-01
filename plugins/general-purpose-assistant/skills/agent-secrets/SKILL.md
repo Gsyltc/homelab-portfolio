@@ -1,6 +1,6 @@
 ---
 name: agent-secrets
-description: "Charger depuis Vault les secrets propres à l'agent (agents_secrets/<workflow>/agent-<nom>) comme variables d'environnement d'UNE commande, avec l'identité OIDC Authentik de l'agent. Utiliser dès qu'une commande a besoin d'un secret personnel de l'agent : jeton ou clé d'API, secret de webhook, mot de passe d'application. Ne couvre pas les secrets des stacks. Déclencheurs : secret d'agent, agents_secrets, variable d'environnement depuis Vault, vault-run."
+description: "Charger depuis Vault les secrets propres à l'agent (agents_secrets/<workflow>/agent-<nom>) comme variables d'environnement d'UNE commande, avec l'identité OIDC Authentik de l'agent. Lire juste après les instructions de l'agent, et utiliser dès qu'une commande a besoin d'un secret personnel de l'agent : jeton ou clé d'API, secret de webhook, mot de passe d'application. Ne couvre pas les secrets des stacks. Déclencheurs : secret d'agent, agents_secrets, variable d'environnement depuis Vault, vault-run."
 compatibility: "bash, curl, jq ; accès HTTPS à Authentik et à Vault"
 metadata:
   author: Gsyltc
@@ -14,22 +14,30 @@ processus, une variable chargée ne survit pas à la suivante.
 
 ## Workflow
 
-- Step 0: Vérifier que les cinq variables d'environnement sont présentes ; l'une manque : arrêt et demande à l'humain (halt-and-ask), sans la deviner
-- Step 1: Relever le nom du workflow de la tâche, tel qu'il est nommé ; s'il n'est pas connu, le demander à l'humain
+- Step 0: Vérifier les variables d'identité, sans afficher de valeur. Aucune variable `AGENT_OIDC_*` : agent sans identité, ne pas appeler le script, utiliser les secrets déjà présents ; un secret nécessaire manque : arrêt et demande à l'humain (halt-and-ask). Au moins une variable `AGENT_OIDC_*` mais pas les cinq variables : arrêt et signalement à l'humain
+- Step 1: Relever le segment `<workflow>` : le workflow de la définition de l'agent, ou `common` pour un agent partagé ; s'il n'est pas connu, le demander à l'humain
 - Step 2: Lister les noms de clés : `bash $SKILL_DIR/scripts/vault-run.sh --workflow <workflow> --keys`
 - Step 3: Lancer la commande : `bash $SKILL_DIR/scripts/vault-run.sh --workflow <workflow> -- <commande>`
 - Step 4: Sur erreur, rapporter le message tel quel à l'humain et arrêter la tâche qui dépend du secret
 
 ## Critères de complétion
 
-- [ ] Les cinq variables d'environnement étaient présentes, sinon l'humain a été sollicité.
-- [ ] La commande a été lancée par `vault-run.sh` et son code retour est rapporté.
+- [ ] Les cinq variables d'environnement étaient présentes ; sans identité, seuls des secrets déjà présents ont servi ; identité partielle, l'humain a été sollicité.
+- [ ] Avec les cinq variables, la commande a été lancée par `vault-run.sh` et son code retour est rapporté.
 - [ ] Aucune valeur de secret n'apparaît dans les sorties, commentaires, livrables ou notifications.
 - [ ] Une identité absente, un refus ou un secret manquant est signalé à l'humain, sans contournement.
 
 Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 ## Usage
+
+Vérification de Step 0 (noms seulement) :
+
+```bash
+for v in VAULT_ADDR AGENT_OIDC_TOKEN_URL AGENT_OIDC_CLIENT_ID AGENT_OIDC_USERNAME AGENT_OIDC_APP_PASSWORD; do
+  [ -n "${!v:-}" ] && echo "$v présente" || echo "$v absente"
+done
+```
 
 La commande voit une variable par clé du secret. Pour qu'elle soit développée dans la commande et
 non par le shell appelant, l'écrire entre apostrophes dans `bash -c`.
@@ -56,7 +64,7 @@ bash "$SKILL_DIR/scripts/vault-run.sh" --workflow <workflow> -- bash -c '
 - Aucun appel direct à Authentik ou à Vault pour lire un secret : passer par le script.
 - Ne lire que son propre secret. Aucune écriture dans `agents_secrets` : réservée à l'humain.
 - Aucun repli sur une autre identité (AppRole des stacks comprise).
-- Variable d'environnement absente : halt-and-ask à l'humain. Le montage Vault (`agent-jwt`) et le rôle (`agents`) sont des valeurs par défaut de la skill : ne pas les demander.
+- Identité partielle, ou secret nécessaire absent sans identité : halt-and-ask à l'humain. Le montage Vault (`agent-jwt`) et le rôle (`agents`) sont des valeurs par défaut de la skill : ne pas les demander.
 
 ## Références
 
