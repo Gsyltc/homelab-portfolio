@@ -11,7 +11,9 @@ import re
 import subprocess
 import sys
 
-VARIABLES = ("HOMELAB_DOMAIN", "AUTHENTIK_APP_USER", "AUTHENTIK_APP_PASSWORD")
+# Ordre fixe : la première paire complète est la seule essayée.
+CREDENTIALS = (("AUTHENTIK_APP_USER", "AUTHENTIK_APP_PASSWORD"),
+               ("AGENT_OIDC_USERNAME", "AGENT_OIDC_APP_PASSWORD"))
 MCP_PATH = "/api/v1/main/mcp/default"
 TOOL = "deploy_stack"
 
@@ -21,10 +23,14 @@ class Failure(Exception):
 
 
 def settings(env):
-    missing = [name for name in VARIABLES if not env.get(name)]
+    domain = env.get("HOMELAB_DOMAIN")
+    pair = next((p for p in CREDENTIALS if all(env.get(name) for name in p)), None)
+    missing = [] if domain else ["HOMELAB_DOMAIN"]
+    if not pair:
+        missing.append(" ou ".join(" + ".join(p) for p in CREDENTIALS))
     if missing:
         raise Failure("variables absentes : " + ", ".join(missing))
-    domain, user, password = (env[name] for name in VARIABLES)
+    user, password = (env[name] for name in pair)
     if not re.fullmatch(r"[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+", domain):
         raise Failure("HOMELAB_DOMAIN n'est pas un nom de domaine")
     if ":" in user or any(c in user + password for c in "\r\n"):
