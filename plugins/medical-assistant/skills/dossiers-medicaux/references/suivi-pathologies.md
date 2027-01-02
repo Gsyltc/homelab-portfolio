@@ -39,6 +39,8 @@ En dehors de ces cas, ne pas charger ces fichiers : s'en tenir à `synthese.md` 
 
 `suivi.md` est la **source de vérité** de la pathologie : il conserve l'historique complet, même les éléments anciens ou terminés (jamais effacés). Il est créé et tenu à partir du gabarit `gabarits/gabarit-suivi-pathologie.md`, **structure de référence** (Identification, Historique, Traitements, Suivi spécialisé, Éléments en cours / archivés, Points de vigilance, Questions ouvertes).
 
+- **Historique = ordre décroissant (plus récent → plus ancien).** Toute nouvelle entrée est ajoutée en tête du tableau « Historique ». Les anciennes restent en place (jamais supprimées).
+
 - **Archivage avant modification** : avant toute modification de `suivi.md`, archiver la copie précédente dans `pathologies/<slug>/archives/` sous `<date-du-jour>-suivi.md` (format `yyyy-MM-dd_hh-mm`), même approche que `synthese.md`.
 - **Contenu clinique uniquement** (règle d'or n°2 de la skill) : aucun méta-commentaire de process (relecture, rectificatif, mise en forme, document reçu, rapport ajouté ensuite…) ; seuls les faits cliniques et leur historique y figurent.
 - **Axes clos** : prose réduite au strict nécessaire (voir « Évaluation de pertinence » ci-dessous).
