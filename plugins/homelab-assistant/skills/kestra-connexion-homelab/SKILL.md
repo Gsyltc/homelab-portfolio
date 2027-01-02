@@ -1,7 +1,7 @@
 ---
 name: kestra-connexion-homelab
 description: "Joindre le Kestra du Homelab à travers Authentik : hôte, tenant, API, serveur MCP, identifiants par variables d'environnement, flux de déploiement exposé par l'outil deploy_stack. Utiliser avant toute opération sur Kestra : vérifier l'accès, lister les outils MCP, lancer un déploiement validé. Déclencheurs : Kestra, MCP, deploy_stack, configure_services, Authentik, 302, 401."
-compatibility: "curl et python3 ; variables HOMELAB_DOMAIN et, au choix, AUTHENTIK_APP_USER / AUTHENTIK_APP_PASSWORD ou AGENT_OIDC_USERNAME / AGENT_OIDC_APP_PASSWORD ; accès réseau à kestra.<HOMELAB_DOMAIN>."
+compatibility: "curl et python3 ; dans l'environnement de l'agent : HOMELAB_DOMAIN et, au choix, AUTHENTIK_APP_USER / AUTHENTIK_APP_PASSWORD ou AGENT_OIDC_USERNAME / AGENT_OIDC_APP_PASSWORD ; accès réseau à kestra.<HOMELAB_DOMAIN>."
 metadata:
   user-invocable: "false"
   author: Gsyltc
@@ -12,7 +12,7 @@ metadata:
 ## Workflow
 
 - Step 1: Vérifier, sans lire leurs valeurs, que HOMELAB_DOMAIN et une paire d'identifiants (section Authentification) sont définies
-- Step 2: Lancer `python3 scripts/kestra_check.py` (lecture seule)
+- Step 2: Lancer directement `python3 scripts/kestra_check.py` (lecture seule), sans `vault-run.sh`
 - Step 3: Contrôler le code retour et rapporter tout échec tel quel
 - Step 4: Pour un lancement, exiger les deux validations explicites (Tech Lead puis humain)
 - Step 5: Rendre compte sans secret, sans source de flux et sans en-tête HTTP
@@ -24,6 +24,12 @@ metadata:
 - [ ] Ni identifiant, ni domaine, ni source de flux n'apparaît dans le compte rendu.
 
 Si un critère échoue, corriger puis relancer la validation avant de continuer.
+
+## Prérequis
+
+- `HOMELAB_DOMAIN`, valeur non secrète, est définie dans l'**environnement de l'agent**, pas dans Vault. Absente : la demander à l'humain, sans la fixer soi-même.
+- Une paire d'identifiants (section Authentification) est définie dans le même environnement.
+- Lancer `kestra_check.py` et les requêtes à Kestra **directement**, jamais à travers `vault-run.sh` de la skill `agent-secrets` : ce script retire `AGENT_OIDC_APP_PASSWORD` de l'environnement de la commande, et `kestra_check.py` s'arrête alors en code 2 (« variables absentes »).
 
 ## Coordonnées
 
@@ -40,13 +46,23 @@ Si un critère échoue, corriger puis relancer la validation avant de continuer.
 
 Authentik précède Kestra et attend un compte Authentik avec son App Password. La skill ne porte aucun identifiant propre à Kestra.
 
+Mécanisme : Authentik valide le Basic (App Password), retire `Authorization`, puis réinjecte un Basic de Kestra tiré des attributs `kestra_username` / `kestra_password` du groupe `kestra-users`, seul groupe lié à l'application.
+
 Paires de variables, dans cet ordre fixe. La première dont les deux variables sont définies est retenue, sans mélanger les paires :
 
 1. `AUTHENTIK_APP_USER` / `AUTHENTIK_APP_PASSWORD`
 2. `AGENT_OIDC_USERNAME` / `AGENT_OIDC_APP_PASSWORD` (identité de l'agent)
 
 - En-tête Basic à **chaque requête** : un cookie de session seul reçoit un 302.
-- Un 302 ou un 401 se rapporte tel quel : aucun second essai, ni avec l'autre paire ni avec d'autres identifiants.
+- Un 302, un 401 ou un 403 se rapporte tel quel : aucun second essai, ni avec l'autre paire ni avec d'autres identifiants.
+
+Lecture des échecs :
+
+| Statut | Cause à vérifier |
+| --- | --- |
+| 302 | Basic non reconnu par Authentik |
+| 401 | attributs `kestra_*` absents, ou différents du Basic de Kestra |
+| 403 | politique de l'application |
 
 ## Secrets
 
@@ -68,6 +84,8 @@ Le script lit `/api/v1/configs`, puis ouvre une session MCP et appelle `tools/li
 | 0 | API à 200 et `deploy_stack` exposé |
 | 1 | Kestra joint, `deploy_stack` absent |
 | 2 | Kestra non joint (variable manquante, redirection, refus, réponse illisible) |
+
+Résultat de référence (HOM-914) : code 0, `/api/v1/configs` à 200, outils `hello_world` et `deploy_stack`.
 
 ## Lancer `deploy_stack`
 

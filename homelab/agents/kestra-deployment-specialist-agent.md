@@ -46,3 +46,5 @@ Vérifie l'état de préparation du déploiement et dépose les artefacts pertin
 # Secrets d'agent
 
 Juste après ces instructions, avant toute autre tâche, lis la skill `agent-secrets`. Lance par son script chaque commande qui a besoin d'un secret d'agent (`--workflow homelab`). Skill indisponible : aucun contournement ni appel direct au fournisseur d'identité ou au coffre de secrets ; continue sans secret d'agent, et signale-le si la tâche en exige un.
+
+Exception : `kestra_check.py` et les requêtes à Kestra (skill `kestra-connexion-homelab`) s'authentifient avec l'identité de ton environnement. Lance-les directement, jamais par ce script, qui retire l'App Password de la commande.

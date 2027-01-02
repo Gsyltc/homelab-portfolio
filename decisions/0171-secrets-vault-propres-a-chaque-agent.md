@@ -111,6 +111,7 @@ Un lanceur sur la machine d'exécution exporte tous les secrets avant le démarr
 - `2026-12-31` : Les App Passwords expirent après 180 jours ; un contrôle hebdomadaire signale à l'humain ceux qui expirent sous 30 jours, et l'humain fait la rotation.
 - `2026-12-31` : Le groupe `gaston-agents` porte aussi des policies sur les secrets des stacks. Tant que leur analyse, reportée par l'humain, n'est pas faite, CRI-001 et POS-003 ne sont pas garantis. Analyse reportée par Sylvain Goubaud (HOM-853).
 - `2027-01-01` : Remplacement partiel par [ADR-0172](0172-chargement-des-secrets-vault-par-tous-les-agents.md). Pour un agent sans aucune variable `AGENT_OIDC_*`, l'arrêt sans repli et l'obligation des cinq variables d'amorçage ne s'appliquent plus : il utilise les secrets de son environnement et s'arrête seulement si un secret nécessaire manque. Une identité partielle, refusée ou inattendue provoque toujours l'arrêt.
+- `2027-01-01` : L'App Password de l'agent sert aussi à l'authentifier auprès de Kestra, à travers Authentik, en plus d'obtenir le jeton Vault (PR #525). Cette authentification lit le mot de passe dans l'environnement de l'agent, hors du script de chargement des secrets.
 
 ## Références
 
