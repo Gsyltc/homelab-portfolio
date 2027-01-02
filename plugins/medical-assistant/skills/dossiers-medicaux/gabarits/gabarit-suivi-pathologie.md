@@ -42,14 +42,14 @@ AVERTISSEMENT : contenu consultatif — la validation d'un médecin diplômé es
 ## Historique
 
 <!--
-Événements datés, du plus ancien au plus récent : diagnostic, poussées/épisodes, hospitalisations,
-décisions thérapeutiques, changements de statut. Faits cliniques uniquement.
+Événements datés, du plus récent au plus ancien : diagnostic, poussées/épisodes, hospitalisations,
+décisions thérapeutiques, changements de statut. Faits cliniques uniquement. Ne jamais supprimer une entrée.
 -->
 
-| Date (yyyy-MM-dd) | Événement                         | Détail clinique                       |
-| ----------------- | --------------------------------- | ------------------------------------- |
-| [date]            | [diagnostic / poussée / décision] | [description factuelle]               |
-|                   |                                   |                                       |
+| Date | Événement | Détail clinique |
+| --- | --- | --- |
+| [AAAA-MM-JJ] (plus récent) | [poussée / décision / épisode récent] | [description factuelle] |
+| [AAAA-MM-JJ] | [diagnostic / événement antérieur] | [description factuelle] |
 
 ---
 
