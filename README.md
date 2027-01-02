@@ -127,4 +127,4 @@ Lire [`CONTRIBUTING.md`](CONTRIBUTING.md) avant d'ouvrir une *pull request*, et 
 
 ## Licence
 
-Distribué sous licence **MIT** — voir [`LICENCE`](LICENCE).
+Distribué sous licence **AGPL-3.0** — voir [`LICENCE`](LICENCE).
